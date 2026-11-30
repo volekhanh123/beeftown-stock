@@ -78,13 +78,18 @@ export const PHAP_NHAN = {
  * "former District 1" (en), "구 1군" (ko) — đúng ba cách đó, không cách nào khác: luật PHUONG_QUAN
  * của web/kiem-tra/mau-dia-diem.mjs chỉ cho ba cụm này qua, "Quận 1" trơ trọi vẫn bị bắt. Khu vực nằm
  * trong DIA_CHI_NHA_HANG (mọi chỗ in địa chỉ), diaChiNgan và các thẻ mô tả; JSON-LD giữ streetAddress
- * là "Tầng 3, 63 Hồ Tùng Mậu" vì schema.org không có trường quận (addressLocality là chỗ của phường).
+ * là "Tầng 3, 63 Hồ Tùng Mậu" vì schema.org không có trường quận.
+ *
+ * JSON-LD (30/11/2026, sau thư Search Console về JobPosting): addressLocality là THÀNH PHỐ theo
+ * schema.org ("Mountain View" trong ví dụ của nó), không phải phường — nên ghi "TP.HCM", như
+ * addressRegion. postalCode là mã bưu chính cấp thành phố của TP.HCM, 70000 (mã đại diện, đúng
+ * với mọi phường — không cần biết phường). Mã theo phường chỉ được ghi khi đã có giấy xác nhận phường.
  *
  * KHÔNG CÓ TÊN PHƯỜNG: phường của 63 Hồ Tùng Mậu chưa có giấy xác nhận, nên không
  * ghi ở đâu cả — trang, thẻ mô tả, JSON-LD. Địa chỉ này KHÔNG liên quan tới
  * PHAP_NHAN.diaChi ở trên. Khi có giấy, sửa CÙNG LÚC:
- *   · mã: thêm khóa phuong vào đây, ghép vào DIA_CHI_NHA_HANG, khai addressLocality
- *     trong diaChiCoCauTruc() (lib/trang-cong-khai.ts);
+ *   · mã: thêm khóa phuong vào đây, ghép vào DIA_CHI_NHA_HANG, ghép phường vào streetAddress
+ *     và đổi maBuuChinh sang mã của phường trong diaChiCoCauTruc() (lib/trang-cong-khai.ts);
  *   · kiểm thử: crm/test/test-cong-khai-dia-diem.mjs nhóm 4, test-cong-khai-trang-chu.mjs
  *     nhóm 4, luật PHUONG_QUAN và bảng câu thử trong web/kiem-tra/mau-dia-diem.mjs (cả
  *     test-cong-khai-cau-chu.mjs nhóm 7 chạy luật đó), kiểm tra JSON-LD trong
@@ -101,6 +106,8 @@ export const DIA_CHI_PHAN = {
   duong: 'Tầng 3, 63 Hồ Tùng Mậu',
   khu: 'Quận 1 cũ',
   thanhPho: 'TP.HCM',
+  // Chỉ cho JSON-LD (postalCode), không in ra trang: mã bưu chính đại diện của TP.HCM.
+  maBuuChinh: '70000',
 } as const;
 export const DIA_CHI_NHA_HANG = `${DIA_CHI_PHAN.duong}, ${DIA_CHI_PHAN.khu}, ${DIA_CHI_PHAN.thanhPho}`;
 

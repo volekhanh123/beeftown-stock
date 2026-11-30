@@ -477,7 +477,8 @@ try {
              typeof them.diaChiJsonLd?.streetAddress === 'string'
                && (URL_NGOAI
                  ? them.diaChiJsonLd.streetAddress.includes(DUONG_NHA_HANG)
-                 : them.diaChiJsonLd.streetAddress === DIA_CHI_JSON_LD && !('addressLocality' in them.diaChiJsonLd)
+                 : them.diaChiJsonLd.streetAddress === DIA_CHI_JSON_LD
+                   && them.diaChiJsonLd.addressLocality === 'TP.HCM' && them.diaChiJsonLd.postalCode === '70000'
                    && !/phường/iu.test(JSON.stringify(them.diaChiJsonLd)))
                && !TEN_DIA_CHI_KHAC.tim(JSON.stringify(them.diaChiJsonLd)) && !SO_NHA_KHAC.tim(JSON.stringify(them.diaChiJsonLd)),
              JSON.stringify(them.diaChiJsonLd)),
