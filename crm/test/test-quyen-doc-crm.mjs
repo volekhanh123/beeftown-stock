@@ -244,6 +244,8 @@ await nhom('1 · TÁM BẢNG NỘI DUNG — chỉ bốn vai CRM đang làm đọ
 
   // Trang Tổng quan (VAI_CRM, có thu ngân) đọc ba view này: thu ngân phải thấy như chủ — không thì
   // dòng việc "còn thiếu" thành xanh giả.
+  // Từ 0129 mọi món còn dùng đã công bố, view món còn vướng rỗng: đưa một món về nháp để phép so có dòng để so.
+  await db.query(`update mon_an set trang_thai = 'nhap' where ma = 'F27'`);
   for (const view of ['v_cong_bo_con_thieu', 'v_anh_con_thieu', 'v_mon_con_vuong']) {
     const chu = await duoi(UID.chu, `select count(*)::int n from ${view}`);
     const tn = await duoi(UID.thuNganA, `select count(*)::int n from ${view}`);

@@ -49,7 +49,7 @@ export const CAM = [
   { re: /c(ò|o)n \d+ b(à|a)n|chỉ c(ò|o)n \d+|only \d+ (tables?|seats?) left|\d+\s?(개\s?)?(테이블|자리|석)\s?(만\s?)?남/i,
     vi_sao: 'Hook khan hiếm. Số bàn trống bị chặn ở tầng server, không được tới trình duyệt.' },
   { re: /\d+(\.\d{3})+\s?(đ|vnđ|vnd|₫|동|원)|\d+(,\d{3})+\s?(đ|vnđ|vnd|₫|dong|동|원)/i,
-    vi_sao: 'Giá tiền. Trang công khai chỉ in giá đã chốt (giá món đã duyệt ở trang Thực đơn, giá gói ở trang Mua thịt về), trong phần tử data-tien — chỗ miễn duy nhất của bộ quét (web/kiem-tra/chu-hien-ra.mjs). Số tiền ở chỗ khác — mô tả món, bản dịch, tiêu đề, thẻ meta — vẫn bị chặn; bò tại quầy không bao giờ có giá trên web.' },
+    vi_sao: 'Giá tiền. Chưa món nào có gia_da_duyet = true.' },
 ];
 
 /**
