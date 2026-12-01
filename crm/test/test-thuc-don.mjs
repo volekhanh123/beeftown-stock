@@ -16,6 +16,9 @@
  * trước 0129 (thực đơn chốt 01/12/2026), tức là trên danh mục cuốn bản sáng.
  */
 
+import { readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { dungDatabaseTrong } from './kho-chung.mjs';
 
 let dat = 0, hong = 0;
@@ -49,7 +52,9 @@ console.log('='.repeat(60));
 const { db: seedDb } = await dungDatabaseTrong({ den: 11 });
 // Dừng trước 0129: mục 2–7 thử các luật của 0011 (giá chưa duyệt, CHECK công bố đòi mô tả…) trên danh mục cuốn bản
 // sáng; 0129 thay danh mục và nới CHECK (mô tả được trống) — test-cong-khai-thuc-don.mjs kiểm trạng thái đó.
-const { db } = await dungDatabaseTrong({ den: 128 });
+const SO_CHOT = Number(readdirSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'supabase', 'migrations'))
+  .find(f => /^\d{4}_thuc_don_chot_gia\.sql$/.test(f))?.slice(0, 4));
+const { db } = await dungDatabaseTrong({ den: SO_CHOT - 1 });
 
 /** Bật một công tắc nội dung (chạy với quyền migration, không cần đăng nhập). */
 async function batCongTac(khoa) {

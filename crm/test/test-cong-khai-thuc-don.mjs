@@ -26,7 +26,7 @@
  *      bản chép tay, mọi khóa phải là mã nhóm đang dùng của 0129.
  */
 
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dungDatabase, taoBoDem } from './kho-chung.mjs';
@@ -171,7 +171,9 @@ const HUONG_DAN = readFileSync(join(GOC, 'web', 'THUC-DON.md'), 'utf8');
 const KHOI = Object.fromEntries([...HUONG_DAN.matchAll(/<!--\s*sql:([a-z0-9-]+)\s*-->\s*```sql\n([\s\S]*?)```/g)].map(m => [m[1], m[2]]));
 const COT_DONG_THUC_DON = [...readFileSync(join(LIB, 'thuc-don.ts'), 'utf8')
   .match(/export interface DongThucDon \{([\s\S]*?)\n\}/)?.[1].matchAll(/^\s+([a-z_]+):/gm) ?? []].map(m => m[1]);
-const SQL_0129 = readFileSync(join(GOC, 'crm', 'supabase', 'migrations', '0129_thuc_don_chot_gia.sql'), 'utf8');
+// Tìm theo tên, không theo số: PR khác gộp trước thì số migration này có thể phải đánh lại.
+const THU_MUC_MIGRATION = join(GOC, 'crm', 'supabase', 'migrations');
+const SQL_0129 = readFileSync(join(THU_MUC_MIGRATION, readdirSync(THU_MUC_MIGRATION).find(f => /^\d{4}_thuc_don_chot_gia\.sql$/.test(f))), 'utf8');
 
 /**
  * Thực đơn chốt 01/12/2026 — CHÉP TAY từ file sự thật thuc_don.toml (bảng giá John 30/11, 36 món; 3 soju không công
@@ -254,8 +256,8 @@ await nhom('4 · MIGRATION 0129 VÀ CÁC KHỐI SQL CỦA web/THUC-DON.md (PGlit
 
   // ---- Bước 0 · Bước 1 -------------------------------------------------------
   const { rows: [dm] } = await db.query(KHOI['kiem-danh-muc']);
-  ok('Khối "kiem-danh-muc" ra đúng 13 nhóm dùng · 7 nhóm tắt · 33 món công bố · 35 thu hồi · 0 nháp · 33 có giá · 0 soju mở',
-     [dm.nhom_dang_dung, dm.nhom_da_tat, dm.mon_da_cong_bo, dm.mon_da_thu_hoi, dm.mon_nhap, dm.mon_co_gia, dm.soju_con_mo].map(Number).join() === '13,7,33,35,0,33,0',
+  ok('Khối "kiem-danh-muc" ra đúng 13 nhóm dùng · 8 nhóm tắt · 33 món công bố · 35 thu hồi · 0 nháp · 33 có giá · 0 soju mở',
+     [dm.nhom_dang_dung, dm.nhom_da_tat, dm.mon_da_cong_bo, dm.mon_da_thu_hoi, dm.mon_nhap, dm.mon_co_gia, dm.soju_con_mo].map(Number).join() === '13,8,33,35,0,33,0',
      JSON.stringify(dm));
   const { rows: ct } = await db.query(KHOI['kiem-cong-tac']);
   ok('Khối "kiem-cong-tac": hai công tắc, đều tắt trên database mới', ct.length === 2 && ct.every(r => r.dang_bat === false), JSON.stringify(ct));
@@ -264,8 +266,11 @@ await nhom('4 · MIGRATION 0129 VÀ CÁC KHỐI SQL CỦA web/THUC-DON.md (PGlit
   ok('25 món của 0096 không còn bán (lẩu, món tắt trên FABi, ba soju) ở da_thu_hoi, mỗi món có lý do',
      thuHoi.length === 25 && thuHoi.every(r => (r.can_xac_nhan ?? '').length > 10), `${thuHoi.length} món`);
   const { rows: nhomTat } = await db.query(`select ma from nhom_mon where not dang_dung order by ma`);
-  ok('Nhóm Lẩu, Soju, Highball, Makgeolli, Món đặc trưng đã tắt',
-     ['dac-trung', 'highball', 'lau', 'makgeolli', 'soju'].every(m => nhomTat.some(g => g.ma === m)), nhomTat.map(g => g.ma).join(','));
+  ok('Nhóm Lẩu, Soju, Highball, Makgeolli, Món đặc trưng và nhóm "Đã tắt" đều tắt',
+     ['da-tat', 'dac-trung', 'highball', 'lau', 'makgeolli', 'soju'].every(m => nhomTat.some(g => g.ma === m)), nhomTat.map(g => g.ma).join(','));
+  const { rows: [{ n: thuHoiNhomMo }] } = await db.query(`select count(*)::int as n from mon_an m join nhom_mon g on g.id = m.nhom_mon_id
+    where m.trang_thai = 'da_thu_hoi' and g.dang_dung`);
+  ok('Không món đã thu hồi nào còn trong nhóm đang dùng (công bố nhầm cũng không lên trang)', thuHoiNhomMo === 0, `${thuHoiNhomMo} món`);
   const { rows: gia } = await db.query(`select ma, gia, gia_da_duyet, gia_de_xuat from mon_an where ma = any($1)`, [MA_CHOT]);
   const saiGia = THUC_DON_CHOT.filter(([m, , , g]) => {
     const r = gia.find(x => x.ma === m);
@@ -398,6 +403,10 @@ await nhom('4 · MIGRATION 0129 VÀ CÁC KHỐI SQL CỦA web/THUC-DON.md (PGlit
   ok('Ai đó công bố lại một soju (database cho, vì chỉ có tên) → trang VẪN không có soju: nhóm soju đã tắt',
      loiSoju === null && !(await xem()).some(r => SOJU.includes(r.mon_ma)), loiSoju ?? '');
   await db.query(`update mon_an set trang_thai = 'da_thu_hoi' where ma = 'D18'`);
+  const loiCam = await db.query(`update mon_an set trang_thai = 'da_cong_bo' where ma in ('D09', 'D17', 'S01')`).then(() => null, e => e.message);
+  ok('Công bố nhầm nước ép cam, bia chai, Set 4 sốt (đã tắt trên FABi, chỉ có tên) → trang VẪN không có: nhóm "Đã tắt"',
+     loiCam === null && !(await xem()).some(r => ['D09', 'D17', 'S01'].includes(r.mon_ma)), loiCam ?? '');
+  await db.query(`update mon_an set trang_thai = 'da_thu_hoi' where ma in ('D09', 'D17', 'S01')`);
 
   // ---- Gỡ -------------------------------------------------------------------
   const rKiem = await db.query(KHOI.kiem);

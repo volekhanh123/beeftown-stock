@@ -40,7 +40,9 @@ Khánh chốt giá ngày 30/11/2026 (bảng giá John) trên FABi và menu QR. M
 - **Không lẩu, không món đã tắt trên FABi từ 30/11/2026.** 25 món của cuốn cũ (0096) đã thu hồi kèm lý do ở cột
   `can_xac_nhan`: Bộ sốt đặc trưng (S01), ba lẩu (F15, F16, F20), Salad nấm, Trứng hấp, Toowoomba, Carbonara
   cũ, highball, makgeolli nguyên bản, bia chai, nước ép, ade cũ, soda, nước có ga, ba soju. Nhóm Món đặc trưng,
-  Lẩu, Highball, Soju, Makgeolli đã tắt. Lẩu quay lại thì là món mới, migration mới.
+  Lẩu, Highball, Soju, Makgeolli đã tắt; món đã thu hồi còn ở nhóm đang dùng sang nhóm tắt "Đã tắt, không bán"
+  (`da-tat`) — lỡ bấm công bố lại ở `/noi-bo/thuc-don` cũng không lên trang. Lẩu quay lại thì là món mới,
+  migration mới.
 - **Mô tả** là chữ `ta` / `ta_anh` của file sự thật (menu in). Ba món đổi tên 30/11 (Canh đậu phụ mala, Khoai
   tây chiên kimchi bò, Bánh gạo phô mai) và bia, ade, nước chưa có mô tả: trang in tên và giá. Bếp chốt mô tả
   thì ghi ở `/noi-bo/thuc-don`.
@@ -88,7 +90,7 @@ Trước bước 3 không gì hiện ra: trang vẫn như hôm nay — trừ khi
 
 <!-- sql:kiem-danh-muc -->
 ```sql
--- Phải ra: 13 · 7 · 33 · 35 · 0 · 33 · 0
+-- Phải ra: 13 · 8 · 33 · 35 · 0 · 33 · 0
 select
   (select count(*) from nhom_mon where dang_dung)                as nhom_dang_dung,
   (select count(*) from nhom_mon where not dang_dung)            as nhom_da_tat,

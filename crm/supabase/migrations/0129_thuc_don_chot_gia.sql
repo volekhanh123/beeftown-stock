@@ -51,7 +51,8 @@
 --      tiếng Anh không lùi về chữ Việt.
 --   4. Câu cảnh báo của hai món sống (F03, F19), ba thứ tiếng.
 --   5. 25 món của 0096 không còn trong thực đơn → 'da_thu_hoi' kèm lý do ở can_xac_nhan (KHÔNG xóa). Ba soju vẫn bán
---      tại quán nhưng không bao giờ lên web (Khánh 01/12: ≥ 15 độ) — thu hồi VÀ nhóm soju tắt, hai lớp.
+--      tại quán nhưng không bao giờ lên web (Khánh 01/12: ≥ 15 độ) — thu hồi VÀ nhóm soju tắt, hai lớp. Mọi món
+--      đã thu hồi còn nằm trong nhóm đang dùng sang nhóm tắt mới 'da-tat' — công bố nhầm cũng không lên trang.
 --   6. Phiên bản thực đơn 'v3.0', hiệu lực 01/12/2026 (trang in "Thực đơn cập nhật 01/12/2026").
 --   7. Sổ bản dịch (0036): ô dịch đã có chữ → bản TAY của đúng chữ tiếng Việt hiện tại (máy không dịch đè); ô trống →
 --      bỏ khỏi sổ (máy dịch).
@@ -327,6 +328,17 @@ begin
     ('D20', 'Soju mận (ITEM-Z6M1): vẫn bán tại quán nhưng KHÔNG đưa lên web hay Google — soju từ 15 độ (Khánh 01/12/2026). Đừng công bố lại.')
   ) as d(ma, ly_do)
   where m.ma = d.ma;
+
+  -- Món đã thu hồi mà vẫn nằm trong nhóm ĐANG DÙNG (của 0096 và 0129: bia chai, nước ép, ade cũ, soda, Set 4 sốt…)
+  -- sang nhóm 'da-tat' (tắt). Vì sao: CHECK mới (mục 1) cho công bố món chỉ có tên, nên một cú "Lưu và công bố"
+  -- nhầm ở /noi-bo/thuc-don sẽ đưa món đã tắt trên FABi lên trang. Ở nhóm tắt thì thuc_don_cong_khai() không bao giờ
+  -- trả nó, như soju. Không xóa, không đổi trạng thái; lý do vẫn ở can_xac_nhan.
+  insert into nhom_mon (ma, ten_vi, ten_en, ten_ko, loai, thu_tu, dang_dung)
+  values ('da-tat', 'Đã tắt, không bán', 'Discontinued', null, 'mon_chinh', 99, false)
+  on conflict (ma) do update set dang_dung = false;
+  update mon_an m set nhom_mon_id = (select id from nhom_mon where ma = 'da-tat')
+  from nhom_mon g
+  where g.id = m.nhom_mon_id and g.dang_dung and m.trang_thai = 'da_thu_hoi';
 
   -- ---------------------------------------------------------------------------
   -- 6 · PHIÊN BẢN THỰC ĐƠN
