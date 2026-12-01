@@ -6,7 +6,7 @@
  *
  * Khánh chốt cuốn menu in "bản sáng" ngày 11/10/2026. 0096 đưa danh mục trong database (seed 0011:
  * 13 nhóm, 31 món) về đúng cuốn: 17 nhóm dùng, 42 món còn dùng, 10 món thu hồi, 3 nhóm tắt — và
- * KHÔNG công bố gì. Điều cần chứng minh, ngay sau 0096:
+ * KHÔNG công bố gì. Điều cần chứng minh, ngay sau 0096 (database chỉ nạp tới 0096 — 0129 thay danh mục sau đó):
  *
  *   1. Danh mục: đúng nhóm, tên ba thứ tiếng, thứ tự; đúng số món từng nhóm, thứ tự món; 52 dòng.
  *   2. Không món nào công bố, không giá (gia_de_xuat chỉ 4 món = 69.000), không độ cay duyệt (độ cay
@@ -86,7 +86,8 @@ const TEN_MAU = {
   D28: ['Nước có ga', 'Sparkling water', '탄산수'],
 };
 
-const { db, duoi, duoiAnon } = await dungDatabase();
+// Database dừng NGAY SAU 0096: từ 0129 danh mục là thực đơn chốt 01/12/2026 (test-cong-khai-thuc-don.mjs kiểm).
+const { db, duoi, duoiAnon } = await dungDatabase({ den: SO_MIGRATION });
 const mon = async () => (await db.query(`
   select m.*, g.ma as nhom_ma, g.dang_dung as nhom_dang_dung
   from mon_an m join nhom_mon g on g.id = m.nhom_mon_id order by g.thu_tu, m.thu_tu`)).rows;

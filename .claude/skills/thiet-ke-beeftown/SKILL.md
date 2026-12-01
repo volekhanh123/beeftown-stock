@@ -268,8 +268,9 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
   ảnh phải từ 768px, các món còn lại lưới thẻ ảnh trên chữ dưới từ 600px; **dưới 600px món đứng sau món
   dẫn đầu là hàng gọn** — ảnh nhỏ 128px (`--k-10`, khung `gon` của `ANH_CUA_MON`) bên trái, chữ bên phải;
   nhóm không có món dẫn đầu (hai tartare) giữ thẻ to; Đồ uống chưa có món không cồn thì vẫn in tên các nhóm
-  không cồn cạnh ảnh ba ly không cồn; không giá
-  khi `gia` null, không độ cay, không sao "Nên thử". Bố cục và lý do: `web/THIET-KE.md` mục 1, "Trang Thực đơn".
+  không cồn cạnh ảnh ba ly không cồn. Giá đã duyệt (từ migration 0129) dạng "239.000 đ" (`dinhDangGia`)
+  chỉ trong `<span data-tien>`; không giá khi `gia` null, bò tại quầy không bao giờ có giá; không độ cay,
+  không sao "Nên thử". Bố cục và lý do: `web/THIET-KE.md` mục 1, "Trang Thực đơn".
 - **Form**: nhãn trên ô (không placeholder thay nhãn), ô một dòng cao đúng 48px (kể cả ô ngày) nền
   trắng viền `--vien-o`, ô tự điền (`:autofill`) vẫn nền trắng, lỗi sát ô
   bằng câu chữ màu đỏ đậm (`.loi-o` + `aria-invalid` + `aria-describedby`), không tick sẵn ô đồng ý

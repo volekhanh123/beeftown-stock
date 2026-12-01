@@ -153,9 +153,11 @@ export async function chupDatabaseTrong(duongDan) {
 /**
  * Dựng database: mô phỏng Supabase → nạp migration → hai chi nhánh → nhân sự.
  * Trả về db cùng các hàm chạy dưới danh nghĩa một người.
+ * `den`: chỉ nạp đến migration số này — cho kiểm thử giữ trạng thái NGAY SAU một migration dữ liệu cũ (vd. danh
+ * mục 0096 trước khi 0129 thay thực đơn). Không có thì nạp đủ.
  */
-export async function dungDatabase() {
-  const { db } = await dungDatabaseTrong();
+export async function dungDatabase({ den = Infinity } = {}) {
+  const { db } = await dungDatabaseTrong({ den });
 
   const { rows: [cnA] } = await db.query(
     `insert into chi_nhanh (ma, ten) values ('q1', 'Beeftown Quận 1') returning *`);

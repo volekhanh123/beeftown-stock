@@ -4,7 +4,8 @@
  *
  * Chỉ trình bày đúng những gì thuc_don_cong_khai() trả (lib/thuc-don.ts):
  *  · giá: CHỈ khi mon.gia !== null — null nghĩa là chưa duyệt, hoặc nhóm "xem giá
- *    tại quầy"; khi đó không có phần tử giá nào, không "Liên hệ", không gạch ngang;
+ *    tại quầy"; khi đó không có phần tử giá nào, không "Liên hệ", không gạch ngang.
+ *    Giá đã duyệt in "15.000 đ" trong <span data-tien> (bộ quét chữ cấm miễn đúng chỗ đó);
  *  · nhãn: hai nhãn có căn cứ trong database (Món sống, Có cồn) — không tự thêm
  *    chay, cay, dị ứng;
  *  · món sống luôn đi kèm câu cảnh báo của chính món đó (thuc-don.ts đã bỏ món
@@ -34,7 +35,7 @@ const id = `td-nhom-${nhom.ma.replace(/[^a-z0-9-]/gi, '-')}`;
     {nhom.mon.map(m => (
       <li class="mon">
         <p class="mon-ten">{m.ten}</p>
-        {!khongGia && m.gia !== null && <p class="mon-gia">{dinhDangGia(m.gia)}</p>}
+        {!khongGia && m.gia !== null && <p class="mon-gia"><span data-tien>{dinhDangGia(m.gia)}</span></p>}
         {m.moTa && <p class="mon-mo-ta">{m.moTa}</p>}
         {m.khauPhan && <p class="mon-goc">{m.khauPhan}</p>}
         {(m.laMonSong || m.coCon) && (

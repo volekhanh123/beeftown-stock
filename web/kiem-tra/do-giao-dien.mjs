@@ -30,7 +30,7 @@ export const PHEP_DO = {
   anh: 'ảnh: ảnh AI nào cũng có nhãn "Ảnh minh họa" nhìn thấy, đọc được; nhãn của ảnh tách nền không che món (0 điểm ảnh đặc dưới nhãn); không bóng đổ; đúng tỷ lệ khung; không chữ, logo hay phần tử nào đè lên ảnh; chỉ ảnh màn đầu tải ngay',
   nhanKhay: 'thẻ "Cách đọc nhãn khay": đặt thẳng, không bóng đổ, nền trắng hoặc F4, đủ 5 trường theo thứ tự, chỉ tên trường (không giá trị mẫu), đủ lớn để đọc; logo chính đỏ ≥ 160px đúng tỷ lệ',
   trangChu: 'trang chủ: đủ 8 khối theo thứ tự, dải đen và dải đỏ giữ nguyên, khối sáng trắng / F4; màn đầu có ảnh, không logo trong khối hình, câu chính đứng trước ảnh trên điện thoại, hai cột cân nhau trên máy tính, tagline "Pick it, grill it, love it!" là một dải đỏ gọn không đè lên ảnh; ba bước, cả bữa, đi nhóm đúng bố cục',
-  thucDon: 'thực đơn: "Bò tại quầy" vẫn dải đen, có ảnh lát bò và thẻ đọc nhãn khay; "Món ăn" chưa có món thì có ảnh sốt chấm, đã có món thì từng nhóm kiểu cuốn menu (tên nhóm 28px tới cỡ h1, chữ hoa); thẻ món không tràn chữ, thẻ dẫn đầu từ 768px có ảnh bên phải chữ, dưới 600px món đứng sau món dẫn đầu là hàng gọn (ảnh 112–128px bên trái chữ, nhãn ảnh một dòng ở 20 % đáy khung), nhóm không có món dẫn đầu giữ thẻ to; "Đồ uống" có ảnh ba ly không cồn, chưa công bố đồ uống không cồn nào thì vẫn có tên các nhóm không cồn; không phần tử giá',
+  thucDon: 'thực đơn: "Bò tại quầy" vẫn dải đen, có ảnh lát bò và thẻ đọc nhãn khay; "Món ăn" chưa có món thì có ảnh sốt chấm, đã có món thì từng nhóm kiểu cuốn menu (tên nhóm 28px tới cỡ h1, chữ hoa); thẻ món không tràn chữ, thẻ dẫn đầu từ 768px có ảnh bên phải chữ, dưới 600px món đứng sau món dẫn đầu là hàng gọn (ảnh 112–128px bên trái chữ, nhãn ảnh một dòng ở 20 % đáy khung), nhóm không có món dẫn đầu giữ thẻ to; "Đồ uống" có ảnh ba ly không cồn, chưa công bố đồ uống không cồn nào thì vẫn có tên các nhóm không cồn; giá chỉ trong <span data-tien> dạng "239.000 đ", nhóm Bò tại quầy không giá',
   oForm: 'form: nhãn, ô nhập, ô chọn, nút không đè lên nhau',
   logoDungNen: 'logo bộ 21/10/2026 đúng bản cho nền (bản trắng trên đen / đỏ, bản đỏ / đen trên nền sáng), không đặt trên ảnh, không kéo giãn; lockup ≥ 160px, brandmark ≥ 48px; không còn hình của bộ cũ (lớp nen-van-mo, net, trang-tri, net-goc; nền hay mặt nạ trỏ /thuong-hieu/)',
 };
@@ -924,8 +924,15 @@ function doKhiDungYen(conChay = []) {
       const tenKhongCon = [...(doUong?.querySelectorAll('.td-danh-muc li') ?? [])].filter(li => !coNhanCoCon(li));
       if (!tenKhongCon.length) kq.thucDon.push(`"Đồ uống": ${uongDaCo.length} món đã công bố đều có cồn mà không có tên nhóm đồ uống không cồn nào cạnh ảnh ba ly không cồn`);
     }
-    // Giá chưa duyệt không bao giờ có phần tử giá (database trả null).
-    if (document.querySelector('.mon-gia')) kq.thucDon.push('có phần tử giá (.mon-gia) trên trang');
+    // Giá (từ migration 0129): chỉ giá đã duyệt (database trả null cho giá chưa duyệt), mỗi phần tử giá đúng một
+    // <span data-tien> dạng "239.000 đ" — chỗ duy nhất bộ quét chữ cấm miễn. Nhóm bò tại quầy không bao giờ có giá.
+    for (const g of document.querySelectorAll('.mon-gia')) {
+      if (!(g.children.length === 1 && g.firstElementChild.matches('span[data-tien]') && /^\d{1,3}(?:\.\d{3})+ đ$/.test(g.textContent.trim()))) {
+        kq.thucDon.push(`phần tử giá không đúng dạng <span data-tien>239.000 đ</span>: «${g.textContent.trim()}»`);
+      }
+    }
+    const nhomBo = document.getElementById('td-nhom-bo-tai-quay')?.closest('.td-nhom');
+    if (nhomBo?.querySelector('.mon-gia')) kq.thucDon.push('nhóm Bò tại quầy có phần tử giá');
     // Tên nhóm kiểu tiêu đề trang của cuốn: chữ hoa, đậm 800, ≥ 28px và không to hơn h1 (dải tối dùng tiêu đề nhỏ).
     const coH1 = so(getComputedStyle(document.querySelector('h1') ?? document.body).fontSize);
     for (const t of moi('.tdn:not(.tdn-tieu-de-nho) .tdn-ten').filter(hien)) {

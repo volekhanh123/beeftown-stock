@@ -458,7 +458,9 @@ export type KhungAnhMon = '4x3' | '4x5' | '1x1';
 
 /**
  * ẢNH CỦA TỪNG MÓN trên trang Thực đơn — khóa là MÃ MÓN (mon_an.ma, cột mon_ma của
- * thuc_don_cong_khai()), theo bảng danh mục cuốn bản sáng 11/10/2026. Món không có ở đây thì
+ * thuc_don_cong_khai()), theo bảng danh mục cuốn bản sáng 11/10/2026. Từ migration 0129 (thực đơn chốt
+ * 01/12/2026) các mã S01, F07, F08, F14, F15, F16, F18, F20, F21, F22, F23, D14 đã thu hồi — ảnh của
+ * chúng không hiện ở đâu (dọn ở PR riêng); món mới và món đổi công thức mang mã mới, không có ảnh. Món không có ở đây thì
  * thẻ món không có ảnh (không khung thay thế, không ô trống). Đổi ảnh của một món: sửa ở đây và
  * danh-sach.json, chạy lại tao-co-anh.py. Ảnh chỉ hiện khi món đã công bố — bảng này không đưa
  * món nào lên trang.

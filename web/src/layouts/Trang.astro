@@ -146,6 +146,7 @@ if (geo) duLieuCoCauTruc.geo = geo;
 const gioJson = gioMoCuaJsonLd(khongLapChiMuc ? [] : await docGioMoCuaTrongLuot(Astro.request, nd));
 if (gioJson.length) duLieuCoCauTruc.openingHoursSpecification = gioJson;
 // Trang Thực đơn luôn có (khối món bên trong mới theo công tắc hien_thuc_don): hasMenu trỏ về bản cùng thứ tiếng của trang.
+// Khi đã công bố món, chính trang đó in khối JSON-LD Menu (url = địa chỉ này, @id = địa chỉ này + "#thuc-don").
 if (goc) duLieuCoCauTruc.hasMenu = goc + duongDanTuongUng('/thuc-don', ngonNgu);
 // Mạng xã hội và Zalo OA: mỗi cái chỉ khi đã công bố trong /noi-bo (lienHe — link không an toàn coi như chưa công bố).
 const sameAs = [lh.facebook, lh.instagram, lh.tiktok, lh.zalo].filter(Boolean);

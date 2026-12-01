@@ -17,7 +17,8 @@
  *      mà lưu bản thiếu khác với món nháp chưa công bố được).
  *   4. Trên database thật (PGlite, đủ migration), CHÍNH câu UPDATE thư viện dựng ra: ba vai biên
  *      tập ghi được, thu ngân / vai kho / người đã nghỉ / anon không; CHECK mon_an_cong_bo_phai_sach
- *      chặn món chưa sạch và câu lỗi thật khớp biểu thức thư viện bắt; công bố → hiện trên
+ *      chặn món chưa sạch ([ngoặc vuông], món sống thiếu cảnh báo — mô tả trống thì được từ 0129) và câu
+ *      lỗi thật khớp biểu thức thư viện bắt; giá không đổi; công bố → hiện trên
  *      thuc_don_cong_khai(), gỡ → biến mất.
  *   5. Hợp đồng với database: VAI_SUA_MON = vai của policy mon_an_sua; menu = vai của mon_an_doc;
  *      mọi khóa của MonAn, COT_SUA, COT_DICH là cột thật; O_DICH_MON khớp cot_ban_dich().
@@ -131,10 +132,18 @@ await nhom('1b · Lỗi của người gõ: không gọi database', async () => 
     const kq = await TD.luuMon(c, ID, formSoan('luu', them), 'vi');
     ok(`${ten} → báo lỗi, giữ chữ đã gõ, không gọi database`, !kq.ok && mau.test(kq.cau) && kq.daGo && c.goi.length === 0, kq.cau);
   }
-  for (const [ten, them] of [['mô tả trống', { mo_ta_vi: '' }], ['mô tả còn [ngoặc vuông]', { mo_ta_vi: '[Mô tả sau khi duyệt công thức]' }]]) {
+  for (const [ten, them] of [['mô tả còn [ngoặc vuông]', { mo_ta_vi: '[Mô tả sau khi duyệt công thức]' }]]) {
     const c = clientGia(() => ({ data: [{ id: ID }], error: null }));
     const kq = await TD.luuMon(c, ID, formSoan('luu_cong_bo', them), 'vi');
     ok(`Công bố khi ${ten} → "Chưa công bố được", không gọi database`, !kq.ok && /Chưa công bố được/.test(kq.cau) && c.goi.length === 0, kq.cau);
+  }
+  {
+    // 0129 (Khánh 01/12/2026: "Ghi tên + giá"): món công bố được khi chưa có mô tả — thư viện gửi database như thường.
+    const c = clientGia(() => ({ data: [{ id: ID }], error: null }));
+    const kq = await TD.luuMon(c, ID, formSoan('luu_cong_bo', { mo_ta_vi: '' }), 'vi');
+    const up = c.goi.find(q => q.loai === 'update');
+    ok('Công bố khi mô tả trống → được (0129), một câu UPDATE đổi trạng thái, mô tả null',
+       kq.ok && up?.tri.trang_thai === 'da_cong_bo' && up?.tri.mo_ta_vi === null, kq.cau);
   }
   const c = clientGia(() => ({ data: [{ id: ID }], error: null }));
   const kq = await TD.luuMon(c, ID, formSoan('xoa'), 'vi');
@@ -143,6 +152,8 @@ await nhom('1b · Lỗi của người gõ: không gọi database', async () => 
   ok('Câu lỗi có bản tiếng Anh', en.cau === 'The dish has no name.', en.cau);
   ok('laChuTam giống la_van_ban_tam(): null, rỗng, [ngoặc vuông] là tạm; câu thật thì không',
      TD.laChuTam(null) && TD.laChuTam('  ') && TD.laChuTam('Sốt [chờ]') && !TD.laChuTam('Sốt mè rang.'));
+  ok('coNgoacVuong giống CHECK của 0129 cho mô tả: chỉ [ngoặc vuông] là chưa sạch; null, rỗng thì được',
+     TD.coNgoacVuong('Sốt [chờ]') && !TD.coNgoacVuong(null) && !TD.coNgoacVuong('') && !TD.coNgoacVuong('Sốt mè rang.'));
 });
 
 // ===========================================================================
@@ -268,6 +279,9 @@ async function congKhai() { return (await db.query(`select mon_ma from thuc_don_
 
 await nhom('4 · Database thật: đúng câu UPDATE của thư viện, dưới từng vai', async () => {
   await db.query(`insert into noi_dung_cong_bo (khoa, kieu, gia_tri_bool, trang_thai) values ('hien_thuc_don', 'bool', true, 'da_cong_bo')`);
+  // 0129 đã công bố cả thực đơn chốt: đưa F01 về nháp (chưa giá) để thử lại đường "nháp → công bố" của màn này.
+  await db.query(`update mon_an set trang_thai = 'nhap', gia = null, gia_da_duyet = false, gia_duyet_luc = null where ma = 'F01'`);
+  const giaTruoc = JSON.stringify((await db.query(`select ma, gia, gia_de_xuat from mon_an order by ma`)).rows);
   let f01 = await docDong('F01');
 
   for (const [ten, uid, thamSo] of [
@@ -310,8 +324,14 @@ await nhom('4 · Database thật: đúng câu UPDATE của thư viện, dưới 
   ok(`Món sống ${song} công bố khi chưa có cảnh báo → database chặn`, /mon_an_cong_bo_phai_sach/.test(khongCB.loi ?? ''), khongCB.loi);
   const coCB = await chayNhuThuVien(UID.qlA, ms.id, ms.phien, formThat('luu_cong_bo', { canh_bao: 'Thịt bò sống. Phụ nữ mang thai và trẻ nhỏ không nên dùng.' }));
   ok(`Món sống ${song} có cảnh báo → quản lý công bố được`, coCB.rows?.length === 1, coCB.loi);
-  ok('Giá của món vừa công bố vẫn trống (thư viện không bao giờ ghi giá)',
-     (await db.query(`select gia, gia_de_xuat from mon_an where ma in ('F01', $1)`, [song])).rows.every(x => x.gia === null && x.gia_de_xuat === null));
+  ok('Giá của mọi món không đổi sau các lần lưu, công bố (thư viện không bao giờ ghi giá)',
+     JSON.stringify((await db.query(`select ma, gia, gia_de_xuat from mon_an order by ma`)).rows) === giaTruoc);
+
+  // 0129: món đang công bố lưu với mô tả trống → database cho (tên + giá là đủ), món vẫn trên trang.
+  const f24 = await docDong('F24');
+  const trongMoTa = await chayNhuThuVien(UID.mktA, f24.id, f24.phien, formThat('luu', { ten_vi: 'Salad bò', mo_ta_vi: '' }));
+  ok('Món đang công bố lưu với mô tả trống → database cho (CHECK 0129), món vẫn trên trang',
+     trongMoTa.rows?.length === 1 && (await docDong('F24')).mo_ta_vi === null && (await congKhai()).includes('F24'), trongMoTa.loi);
 
   const f02 = await docDong('F02');
   const qlB = await chayNhuThuVien(UID.qlB, f02.id, f02.phien, formThat('luu', { mo_ta_vi: 'Món dùng chung mọi chi nhánh.' }));

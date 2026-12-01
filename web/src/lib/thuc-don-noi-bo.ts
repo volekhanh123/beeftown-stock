@@ -11,9 +11,10 @@
  *   · policy mon_an_sua: chủ nhà hàng, quản lý và marketing sửa được. Vai khác
  *     gửi UPDATE thì database lọc mất dòng (0 dòng), không báo lỗi — nên lưu
  *     xong 0 dòng phải đọc lại mới biết vì sao.
- *   · CHECK mon_an_cong_bo_phai_sach (0011): món chỉ công bố được khi tên và mô
- *     tả tiếng Việt đã viết xong (không rỗng, không còn [ngoặc vuông]), và món
- *     sống phải có câu cảnh báo.
+ *   · CHECK mon_an_cong_bo_phai_sach (0011, nới ở 0129): món chỉ công bố được khi
+ *     tên tiếng Việt đã viết xong (không rỗng, không còn [ngoặc vuông]); mô tả được
+ *     để trống (Khánh 01/12/2026: "Ghi tên + giá") nhưng có chữ thì không còn
+ *     [ngoặc vuông]; món sống phải có câu cảnh báo.
  *
  * Giao diện chỉ ẩn nút cho gọn mắt — ai gọi thẳng vẫn bị database chặn.
  *
@@ -37,10 +38,10 @@ import { CAU_MAT_MANG_GHI, laLoiMang } from './qua-tai.ts';
 const CAU = {
   chuaTen:      { vi: 'Chưa điền tên món.', en: 'The dish has no name.' },
   thuTuSai:     { vi: 'Thứ tự phải là số từ 0 đến 999.', en: 'The order must be a number from 0 to 999.' },
-  chuaSach:     { vi: 'Chưa công bố được: tên và mô tả tiếng Việt phải viết xong — không để trống, không còn chữ trong ngoặc vuông kiểu [chờ duyệt]. Món sống còn phải có câu cảnh báo.',
-                  en: 'Cannot publish yet: the Vietnamese name and description must be finished — nothing empty, no bracketed text like [chờ duyệt] left. A raw dish also needs a warning.' },
-  dangHienPhaiSach: { vi: 'Món đang công bố nên không lưu được bản viết dở: tên và mô tả tiếng Việt phải còn đủ, món sống phải có câu cảnh báo. Muốn sửa dở dang thì gỡ món khỏi trang trước.',
-                      en: 'The dish is live, so an unfinished version cannot be saved: the Vietnamese name and description must stay filled in, and a raw dish needs its warning. To work on it unfinished, take the dish off the page first.' },
+  chuaSach:     { vi: 'Chưa công bố được: tên tiếng Việt phải viết xong, tên và mô tả không còn chữ trong ngoặc vuông kiểu [chờ duyệt] (mô tả được để trống). Món sống còn phải có câu cảnh báo.',
+                  en: 'Cannot publish yet: the Vietnamese name must be finished, and the name and description must have no bracketed text like [chờ duyệt] left (the description may be empty). A raw dish also needs a warning.' },
+  dangHienPhaiSach: { vi: 'Món đang công bố nên không lưu được bản viết dở: tên tiếng Việt phải còn đủ, tên và mô tả không còn chữ trong ngoặc vuông, món sống phải có câu cảnh báo. Muốn sửa dở dang thì gỡ món khỏi trang trước.',
+                      en: 'The dish is live, so an unfinished version cannot be saved: the Vietnamese name must stay filled in, the name and description must have no bracketed text, and a raw dish needs its warning. To work on it unfinished, take the dish off the page first.' },
   khongQuyen:   { vi: 'Tài khoản của bạn không có quyền làm việc này.', en: 'Your account is not allowed to do this.' },
   daLuu:        { vi: 'Đã lưu.', en: 'Saved.' },
   daLuuCongBo:  { vi: 'Đã lưu và công bố lên trang Thực đơn.', en: 'Saved and published on the Menu page.' },
@@ -160,6 +161,11 @@ const COT_NHOM = 'id, ma, ten_vi, ten_en, thu_tu, dang_dung, khong_niem_yet_gia'
 /** Giống la_van_ban_tam() của 0008: rỗng, null, hoặc còn [ngoặc vuông]. */
 export function laChuTam(t: string | null | undefined): boolean {
   return t == null || t.trim() === '' || /\[.*\]/.test(t);
+}
+
+/** Mô tả theo CHECK của 0129: trống thì được, có chữ thì không còn [ngoặc vuông]. */
+export function coNgoacVuong(t: string | null | undefined): boolean {
+  return t != null && /\[.*\]/.test(t);
 }
 
 /** Câu lỗi cho người đọc. */
@@ -284,7 +290,7 @@ export async function luuMon(
   if (viec === 'luu_cong_bo') {
     // Hỏi trước điều database sẽ hỏi, cho câu báo rõ. Món sống thiếu cảnh báo thì để database chặn:
     // cờ món sống không nằm trong form, và database mới là luật.
-    if (laChuTam(dong.ten_vi) || laChuTam(dong.mo_ta_vi)) return { ok: false, cau: t.chuaSach, daGo: dong };
+    if (laChuTam(dong.ten_vi) || coNgoacVuong(dong.mo_ta_vi)) return { ok: false, cau: t.chuaSach, daGo: dong };
     dong.trang_thai = 'da_cong_bo';
   }
 

@@ -35,13 +35,13 @@
  * ở xa / mạng 4G chậm — để kịp bấm lần hai trong lúc lần một còn đang chạy):
  *   rong          database nối rồi nhưng CHƯA công bố gì: mọi khóa null, thực đơn rỗng
  *   day-du        Facebook, Maps, hotline, email đã công bố; form hỏi bàn mở; thực đơn
- *                 và đồ uống có cồn bật; thực đơn = danh mục cuốn menu bản sáng (MON_MAU: 22 món
- *                 ăn, ba ly signature; không món nào có giá)
+ *                 và đồ uống có cồn bật; thực đơn = thực đơn chốt 01/12/2026 của migration 0129
+ *                 (MON_MAU: 33 món, giá đã duyệt; không soju, không lẩu)
  *   khong-con-tat như day-du nhưng công tắc hien_do_uong_co_con TẮT: thuc_don_cong_khai() không trả
- *                 ba ly signature (như hàm thật), trang không nhắc đồ uống có cồn ở đâu
+ *                 ba ly signature và bia Sapporo (như hàm thật), trang không nhắc đồ uống có cồn ở đâu
  *   thuc-don-thu-suc  như day-du, thêm MON_THU_SUC: một món Bò tại quầy (B01 — nhóm thịt bò có món,
- *                 không in giá), nhóm mã lạ chưa có câu, món không ảnh, tên và mô tả rất dài, hai nhóm
- *                 đồ uống dạng danh sách — thẻ món phải chịu được
+ *                 database lỡ trả giá, trang vẫn không in), nhóm mã lạ chưa có câu, món không ảnh, tên
+ *                 và mô tả rất dài, giá bảy chữ số — thẻ món phải chịu được
  *   dat-ban-dong  như day-du nhưng form hỏi bàn đang tắt
  *   dat-ban-loi   như day-du; tao_dat_ban trả 400 "Khung giờ … ngày … đã hết bàn"
  *   dat-ban-500   như day-du; tao_dat_ban trả 500
@@ -401,166 +401,116 @@ export function menuMuaThitVe(kichBan, nn = 'vi') {
 }
 
 // ---------------------------------------------------------------------------
-// Thực đơn mẫu — ĐÚNG danh mục của cuốn menu bản sáng Khánh chốt 11/10/2026 (bảng danh mục 11/10,
-// migration 0096) ở trạng thái "đã công bố hết những món công bố được": 22 món ăn (kể cả Set 4 sốt S01)
-// và ba ly signature. Tên, mô tả ba thứ tiếng chép NGUYÊN VĂN bảng danh mục. 17 đồ uống dạng danh sách
-// (highball, bia, soju, makgeolli, nước ép & ade, nước ngọt, nước suối) KHÔNG trả về: cuốn không có mô tả
-// cho chúng, database đòi mô tả mới cho công bố. KHÔNG món nào có giá (gia null) — đúng như database:
-// 69.000đ của Set 4 sốt và ba ly signature chỉ là giá đề xuất chờ duyệt, không bao giờ tới trang.
-// Thứ tự: nhom_mon.thu_tu rồi mon_an.thu_tu, như thuc_don_cong_khai() trả.
+// Thực đơn mẫu — ĐÚNG các dòng thuc_don_cong_khai() trả sau migration 0129 (thực đơn chốt 01/12/2026, bảng giá
+// John 30/11) khi bật hai công tắc: 33 món công khai, giá đã duyệt, mức cay đã duyệt (trang không in mức cay).
+// Tên, mô tả ba thứ tiếng chép NGUYÊN VĂN kết quả của database — kể cả chỗ tiếng Hàn còn trống và database lùi
+// về tiếng Anh (máy dịch chưa chạy). Ba soju không bao giờ có ở đây (thu hồi, nhóm soju tắt). Thứ tự:
+// nhom_mon.thu_tu rồi mon_an.thu_tu, như thuc_don_cong_khai() trả. crm/test/test-cong-khai-thuc-don.mjs so từng
+// dòng với database thật: sửa migration mà quên chỗ này là đỏ.
 // ---------------------------------------------------------------------------
-// Nhóm theo thu_tu của bảng nhóm (0096). bo-tai-quay không có món nào trong danh mục.
+// Nhóm theo thu_tu của bảng nhóm (0129). bo-tai-quay không có món nào trong danh mục.
 const NHOM = {
-  'goi-them':          { loai: 'goi_them', xemTaiQuay: false, ten: ba('Gọi thêm tùy chọn', 'Add-ons', '추가 메뉴') },
-  'bo-tai-quay':       { loai: 'thit_bo', xemTaiQuay: true, ten: ba('Bò tại quầy', 'Beef at the Counter', '정육 코너') },
-  'dac-trung':         { loai: 'khai_vi', xemTaiQuay: false, ten: ba('Món đặc trưng', 'Signature', '시그니처 메뉴') },
-  'lau':               { loai: 'mon_chinh', xemTaiQuay: false, ten: ba('Lẩu', 'Hot pot', '전골') },
-  'salad':             { loai: 'khai_vi', xemTaiQuay: false, ten: ba('Salad', 'Salads', '샐러드') },
-  'mon-them':          { loai: 'khai_vi', xemTaiQuay: false, ten: ba('Món thêm', 'Sides', '사이드 메뉴') },
-  'canh':              { loai: 'mon_chinh', xemTaiQuay: false, ten: ba('Canh', 'Stews', '찌개') },
-  'com':               { loai: 'mon_chinh', xemTaiQuay: false, ten: ba('Cơm', 'Rice', '밥') },
-  'mi-y':              { loai: 'mon_chinh', xemTaiQuay: false, ten: ba('Mì', 'Noodles & pasta', '면·파스타') },
-  'do-uong-signature': { loai: 'do_uong', xemTaiQuay: false, ten: ba('Signature', 'Signature drinks', '시그니처 드링크') },
-  'highball':          { loai: 'do_uong', xemTaiQuay: false, ten: ba('Highball', 'Highball', '하이볼') },
-  'khong-con':         { loai: 'do_uong', xemTaiQuay: false, ten: ba('Nước ép & ade', 'Juice & ade', '주스·에이드') },
+  'goi-them':           { loai: 'goi_them', xemTaiQuay: false, ten: ba('Bộ sốt', 'Sauces & sides', 'Sauces & sides') },
+  'bo-tai-quay':        { loai: 'thit_bo', xemTaiQuay: true, ten: ba('Bò tại quầy', 'Beef at the Counter', '정육 코너') },
+  'salad':              { loai: 'khai_vi', xemTaiQuay: false, ten: ba('Tartare & Salad', 'Tartare & salad', 'Tartare & salad') },
+  'com':                { loai: 'mon_chinh', xemTaiQuay: false, ten: ba('Cơm', 'Rice', '밥') },
+  'mi-y':               { loai: 'mon_chinh', xemTaiQuay: false, ten: ba('Mì Ý', 'Pasta', 'Pasta') },
+  'mien-mi':            { loai: 'mon_chinh', xemTaiQuay: false, ten: ba('Miến & Mì', 'Noodles', 'Noodles') },
+  'canh':               { loai: 'mon_chinh', xemTaiQuay: false, ten: ba('Canh Hàn Quốc', 'Korean stews', '찌개') },
+  'mon-them':           { loai: 'khai_vi', xemTaiQuay: false, ten: ba('Món ăn kèm & Tráng miệng', 'Sides & dessert', 'Sides & dessert') },
   // Chỉ kịch bản thuc-don-thu-suc: một nhóm mã lạ, chưa có câu dưới tên nhóm, chưa có ảnh.
-  'nhom-thu':          { loai: 'khai_vi', xemTaiQuay: false, ten: ba('Nhóm thử chưa có câu', 'Test group without a line', '문구 없는 테스트 그룹') },
+  'nhom-thu':           { loai: 'khai_vi', xemTaiQuay: false, ten: ba('Nhóm thử chưa có câu', 'Test group without a line', '문구 없는 테스트 그룹') },
+  'do-uong-signature':  { loai: 'do_uong', xemTaiQuay: false, ten: ba('Signature', 'Signature drinks', '시그니처 드링크') },
+  'bia':                { loai: 'do_uong', xemTaiQuay: false, ten: ba('Bia', 'Beer', '맥주') },
+  'khong-con':          { loai: 'do_uong', xemTaiQuay: false, ten: ba('Ade', 'Ades', 'Ades') },
+  'nuoc-ngot':          { loai: 'do_uong', xemTaiQuay: false, ten: ba('Nước ngọt', 'Soft drinks', '탄산음료') },
+  'nuoc-suoi':          { loai: 'do_uong', xemTaiQuay: false, ten: ba('Nước suối', 'Water', '생수') },
 };
 
-// Câu cảnh báo chung của hai món sống (nguyên văn tờ kẹp của cuốn).
+// Câu cảnh báo chung của hai món sống (migration 0129).
 const CANH_BAO_SONG = ba(
-  'Món có bò sống và lòng đỏ trứng sống. Người đang mang thai, trẻ nhỏ, người lớn tuổi nên hỏi nhân viên trước khi gọi.',
-  'Contains raw beef and raw egg yolk. If you are pregnant, or ordering for a child or an older guest, please ask our staff first.',
-  '생소고기와 날계란 노른자가 들어간 메뉴예요. 임산부, 어린이, 어르신은 주문 전에 직원에게 문의해 주세요.',
+  'Món có thịt bò sống. Người đang mang thai, trẻ nhỏ, người lớn tuổi nên hỏi nhân viên trước khi gọi.',
+  'Contains raw beef. If you are pregnant, or ordering for a child or an older guest, please ask our staff first.',
+  '생소고기가 들어간 메뉴예요. 임산부, 어린이, 어르신은 주문 전에 직원에게 문의해 주세요.',
 );
 
-/** Món mẫu, theo thứ tự database trả (nhom_mon.thu_tu, mon_an.thu_tu). */
+/** Món mẫu, theo thứ tự database trả (nhom_mon.thu_tu, mon_an.thu_tu). gia: giá đã duyệt; mucCay: mức cay đã duyệt. */
 export const MON_MAU = [
-  { nhom: 'goi-them', ma: 'S01', ten: ba('Set 4 sốt', 'Signature set', '시그니처 소스 4종 세트'),
-    moTa: ba('4 sốt hâm nóng ngay trên vỉ: phô mai, tare, ssamjang, sốt cay Tứ Xuyên. Kèm kimchi nhà làm và rau cuốn. Thêm 1 lần.',
-             'Four sauces, served warm on the grill: cheese, tare, ssamjang and Sichuan chili. With house kimchi and wrap greens. One refill.',
-             '치즈, 타레, 쌈장, 쓰촨식 매운 소스 네 가지를 그릴 위에서 따뜻하게 데워 드려요. 직접 담근 김치와 쌈 채소가 함께 나오고, 한 번 리필해 드려요.') },
-  { nhom: 'dac-trung', ma: 'F03', ten: ba('Tartare bò hoa tuyết', 'Snow flower flank tartare', '눈꽃치즈 소고기 타르타르'),
-    moTa: ba('Nạm có thớ rõ, vị bò đậm, dai vừa. Thịt tươi xếp như cánh hoa, phủ phô mai Grana Padano hoặc Parmigiano bào mịn như tuyết. Trộn lòng đỏ trứng với gia vị Hàn mặn ngọt. Vị mặn của phô mai, độ béo của lòng đỏ làm tròn vị bò.',
-             'Flank, for its clear grain and deep beef flavour, arranged like petals under grated Grana Padano or Parmigiano. Mix in the yolk and our sweet-savoury Korean seasoning.',
-             '결이 선명하고 풍미가 진한 플랭크 부위를 꽃잎처럼 담고, 그라나 파다노 또는 파르미지아노 치즈를 눈처럼 갈아 올렸어요. 노른자와 달콤짭짤한 한국식 양념을 넣어 비벼 드세요.'),
+  { nhom: 'goi-them', ma: 'S02', ten: ba('Rau cuốn', 'Vegetable Set', 'Vegetable Set'), gia: 20000,
+    moTa: ba('Rau tươi ăn kèm thịt nướng.', 'Fresh vegetables to wrap with your grilled beef.', 'Fresh vegetables to wrap with your grilled beef.') },
+  { nhom: 'goi-them', ma: 'S03', ten: ba('Sốt phô mai', 'Cheese Fondue', 'Cheese Fondue'), gia: 15000,
+    moTa: ba('Sốt gọi riêng.', 'Sauce, ordered separately.', 'Sauce, ordered separately.') },
+  { nhom: 'goi-them', ma: 'S04', ten: ba('Sốt Tare Nhật Bản', 'Japanese Tare Sauce', 'Japanese Tare Sauce'), gia: 15000,
+    moTa: ba('Sốt gọi riêng.', 'Sauce, ordered separately.', 'Sauce, ordered separately.') },
+  { nhom: 'goi-them', ma: 'S05', ten: ba('Sốt Ssamjang Hàn Quốc', 'Korean Ssamjang', 'Korean Ssamjang'), gia: 15000,
+    moTa: ba('Sốt gọi riêng.', 'Sauce, ordered separately.', 'Sauce, ordered separately.') },
+  { nhom: 'goi-them', ma: 'S06', ten: ba('Dầu ớt cay', 'Spicy Chili Oil', 'Spicy Chili Oil'), gia: 15000,
+    moTa: ba('Sốt gọi riêng.', 'Sauce, ordered separately.', 'Sauce, ordered separately.') },
+  { nhom: 'goi-them', ma: 'S07', ten: ba('Kimchi', 'House-made Kimchi', 'House-made Kimchi'), gia: 25000,
+    moTa: ba('Kimchi nhà làm gọi riêng.', 'House-made kimchi, ordered separately.', 'House-made kimchi, ordered separately.') },
+  { nhom: 'salad', ma: 'F03', ten: ba('Tartare bò hoa tuyết', 'Snow Flower Flank Tartare', '눈꽃치즈 소고기 타르타르'), gia: 239000, mucCay: 2,
+    moTa: ba('Tartare từ phần thịt bụng bò tươi, trộn cùng sốt đặc trưng và phủ phô mai bào mịn, mang đến hương vị đậm đà, tinh tế.', 'Fresh flank beef tartare seasoned with our signature sauce and topped with finely grated cheese for a rich, delicate flavor.', 'Fresh flank beef tartare seasoned with our signature sauce and topped with finely grated cheese for a rich, delicate flavor.'),
     laMonSong: true, canhBao: CANH_BAO_SONG },
-  { nhom: 'dac-trung', ma: 'F19', ten: ba('Cơm trộn tartare bò cay', 'Spicy flank tartare rice bowl', '매콤 육회비빔밥'),
-    moTa: ba('Nạm, phần cắt có ít trên mỗi con bò, cùng rau củ giòn theo mùa và sốt cay riêng của Beeftown. Trộn đều bò, sốt và cơm: một bát bibimbap tươi, cay dịu, làm vị bò rõ hơn.',
-             'Flank, a cut each animal yields little of, with crisp seasonal vegetables and our own spicy sauce. Mix it through the rice, a fresh take on bibimbap.',
-             '소 한 마리에서 조금밖에 나오지 않는 플랭크 부위에 아삭한 제철 채소와 Beeftown만의 매콤한 소스를 곁들였어요. 밥과 함께 고루 비벼 드세요.'),
+  { nhom: 'salad', ma: 'F01', ten: ba('Caesar Salad', 'Caesar Salad', '시저 샐러드'), gia: 89000,
+    moTa: ba('Xà lách romaine tươi cùng phô mai Parmesan và bánh mì nướng giòn, trộn sốt Caesar béo.', 'Fresh romaine lettuce with Parmesan cheese and crispy croutons, tossed in a creamy Caesar.', 'Fresh romaine lettuce with Parmesan cheese and crispy croutons, tossed in a creamy Caesar.') },
+  { nhom: 'salad', ma: 'F24', ten: ba('Salad bò', 'Beef Salad', 'Beef Salad'), gia: 109000,
+    moTa: ba('Bò thái lát kết hợp xà lách tươi, cà chua bi, dưa leo, trộn cùng sốt chua nhẹ.', 'Beef with fresh lettuce, cherry tomatoes, cucumber, tossed in a light, tangy dressing.', 'Beef with fresh lettuce, cherry tomatoes, cucumber, tossed in a light, tangy dressing.') },
+  { nhom: 'com', ma: 'F04', ten: ba('Cơm trứng cá phô mai', 'Cheese Al-bap', '치즈 알밥'), gia: 137000, mucCay: 0,
+    moTa: ba('Cơm kiểu Hàn với kimchi, rong biển và phô mai tan chảy, đậm vị và béo thơm.', 'Korean rice with kimchi, seaweed, and melted cheese, offering rich flavors and a delightful variety of textures.', 'Korean rice with kimchi, seaweed, and melted cheese, offering rich flavors and a delightful variety of textures.') },
+  { nhom: 'com', ma: 'F19', ten: ba('Cơm trộn bò sống cay', 'Spicy Flank Tartare Rice Bowl', '매콤 육회비빔밥'), gia: 169000, mucCay: 2,
+    moTa: ba('Tartare bò tươi cùng rau củ nhiều màu trên nền cơm, dùng kèm sốt bibimbap Hàn Quốc đặc trưng của quán.', 'Fresh flank beef tartare served over rice with colorful vegetables and our signature Korean bibimbap sauce.', 'Fresh flank beef tartare served over rice with colorful vegetables and our signature Korean bibimbap sauce.'),
     laMonSong: true, canhBao: CANH_BAO_SONG },
-  { nhom: 'lau', ma: 'F15', ten: ba('Lẩu kim chi', 'Kimchi hot pot', '김치전골'),
-    moTa: ba('Nấu từ kimchi nhà làm, với thịt heo, đậu hũ và nấm. Nước dùng chua, cay.',
-             'Made with our house kimchi, pork, tofu and mushrooms. Sour, spicy broth.',
-             '직접 담근 김치에 돼지고기, 두부, 버섯을 넣어 끓였어요. 새콤하고 매콤한 국물이에요.') },
-  { nhom: 'lau', ma: 'F16', ten: ba('Lẩu bò bulgogi', 'Bulgogi hot pot', '불고기전골'),
-    moTa: ba('Bò thái mỏng ướp bulgogi, miến, nấm. Nước dùng ngọt thanh.',
-             'Thin-sliced bulgogi beef in a light, sweet broth.',
-             '얇게 썬 불고기와 당면, 버섯을 넣었어요. 국물이 달큰하고 깔끔해요.') },
-  { nhom: 'lau', ma: 'F20', ten: ba('Lẩu nấm', 'Mushroom hot pot', '버섯전골'),
-    moTa: ba('Nhiều loại nấm tươi, đậu hũ, cải thảo. Nước dùng thanh.',
-             'Assorted fresh mushrooms in a light broth.',
-             '여러 가지 생버섯과 두부, 배추를 넣었어요. 국물이 맑고 담백해요.') },
-  { nhom: 'salad', ma: 'F21', ten: ba('Salad nấm', 'Grilled mushroom salad', '구운 버섯 샐러드'),
-    moTa: ba('Nấm nướng trên rau xanh, sốt mè. Ăn xen với bò cho đỡ ngán.',
-             'Grilled mushrooms on fresh greens with sesame dressing.',
-             '신선한 채소 위에 구운 버섯을 올리고 참깨 드레싱을 곁들였어요.') },
-  { nhom: 'salad', ma: 'F01', ten: ba('Caesar salad', 'Caesar salad', '시저 샐러드'),
-    moTa: ba('Xà lách romaine, bánh mì nướng giòn, phô mai bào, sốt Caesar.',
-             'Romaine, croutons, shaved parmesan and Caesar dressing.',
-             '로메인, 크루통, 파르메산 치즈에 시저 드레싱을 곁들였어요.') },
-  { nhom: 'salad', ma: 'F10', ten: ba('Miến trộn Hàn', 'Hot plate japchae', '철판 잡채'),
-    moTa: ba('Miến xào với bò và rau củ, dọn trên chảo gang nóng.',
-             'Glass noodles stir-fried with beef and vegetables, on a sizzling plate.',
-             '소고기와 채소를 넣고 볶은 당면을 뜨거운 철판에 담아 드려요.') },
-  { nhom: 'mon-them', ma: 'F22', ten: ba('Trứng hấp núi lửa', 'Bomb egg soufflé', '폭탄 계란찜'),
-    moTa: ba('Trứng hấp trong thố đá, phồng cao, mềm và nóng.',
-             'Fluffy steamed egg, served hot in a stone pot.',
-             '뚝배기에 봉긋하게 부풀려 낸, 부드럽고 뜨거운 계란찜이에요.') },
-  { nhom: 'mon-them', ma: 'F23', ten: ba('Khoai tây chiên sốt bò', 'Beef chili fries', '비프 칠리 프라이'),
-    moTa: ba('Khoai tây chiên giòn, phủ sốt bò bằm và sốt phô mai.',
-             'Crispy fries topped with minced beef sauce and cheese sauce.',
-             '바삭한 감자튀김에 다진 소고기 소스와 치즈 소스를 올렸어요.') },
-  { nhom: 'mon-them', ma: 'F18', ten: ba('Bánh gạo chiên phô mai', 'Fried injeolmi rice cake', '치즈 인절미 튀김'),
-    moTa: ba('Vỏ giòn, nhân phô mai kéo sợi, rắc bột đậu nành rang.',
-             'Crispy outside, stretchy cheese inside, dusted with roasted soybean powder.',
-             '겉은 바삭하고 속에는 치즈가 쭉 늘어나요. 볶은 콩가루를 뿌렸어요.') },
-  { nhom: 'canh', ma: 'F12', ten: ba('Canh kim chi', 'Kimchi jjigae', '김치찌개'),
-    moTa: ba('Nấu từ kimchi nhà làm, thịt heo, đậu hũ. Chua, cay.',
-             'House kimchi, pork and tofu. Sour and spicy.',
-             '직접 담근 김치에 돼지고기와 두부를 넣어 끓였어요. 새콤하고 매콤해요.') },
-  { nhom: 'canh', ma: 'F14', ten: ba('Đậu phụ hầm', 'Sundubu jjigae', '순두부찌개'),
-    moTa: ba('Đậu hũ non mềm trong nước dùng cay, nóng.',
-             'Silky soft tofu in a hot, spicy broth.',
-             '부드러운 순두부를 뜨겁고 매콤한 국물에 끓였어요.') },
-  { nhom: 'canh', ma: 'F13', ten: ba('Canh tương đậu', 'Doenjang jjigae', '된장찌개'),
-    moTa: ba('Tương đậu nành, đậu hũ và rau củ. Vị đậm.',
-             'Soybean paste with tofu and vegetables. Rich and savoury.',
-             '된장에 두부와 채소를 넣어 끓였어요. 맛이 깊고 구수해요.') },
-  { nhom: 'com', ma: 'F06', ten: ba('Cơm kim chi bò', 'Beef kimchi fried rice', '소고기 김치볶음밥'),
-    moTa: ba('Cơm rang kimchi nhà làm với bò, trứng ốp la.',
-             'Fried rice with house kimchi and beef, topped with a fried egg.',
-             '직접 담근 김치와 소고기를 넣어 볶고, 계란 프라이를 올렸어요.') },
-  { nhom: 'com', ma: 'F05', ten: ba('Cơm trộn Hàn', 'Bibimbap', '비빔밥'),
-    moTa: ba('Cơm, rau trộn, bò, trứng. Trộn cùng tương ớt.',
-             'Rice with vegetables, beef and egg. Mix in the chili paste.',
-             '밥에 나물, 소고기, 계란을 올렸어요. 고추장과 함께 비벼 드세요.') },
-  { nhom: 'com', ma: 'F04', ten: ba('Cơm trộn trứng cá', 'Cheese al-bap', '치즈 알밥'),
-    moTa: ba('Cơm bát đá nóng, phô mai, trứng cá, rau củ giòn.',
-             'Hot stone-bowl rice with cheese, fish roe and crunchy vegetables.',
-             '뜨거운 돌솥밥에 치즈, 날치알, 아삭한 채소를 올렸어요.') },
-  { nhom: 'mi-y', ma: 'F11', ten: ba('Mì lạnh cay', 'Signature spicy cold noodles', '시그니처 매운 냉면'),
-    moTa: ba('Mì lạnh sốt cay, nước dùng đá. Kèm cơm, khoảng 70% chén thường.',
-             'Spicy cold noodles with icy broth. With rice, about 70% of a regular bowl.',
-             '매콤한 양념의 냉면에 살얼음 육수를 곁들였어요. 밥은 보통 공기의 70% 정도로 함께 나와요.') },
-  { nhom: 'mi-y', ma: 'F08', ten: ba('Mì Toowoomba', 'Toowoomba pasta', '투움바 파스타'),
-    moTa: ba('Tôm và nấm trong sốt kem, cay nhẹ ở hậu vị.',
-             'Shrimp and mushrooms in a creamy sauce with a gentle heat.',
-             '새우와 버섯을 넣은 크림소스 파스타예요. 끝맛이 살짝 매콤해요.') },
-  { nhom: 'mi-y', ma: 'F07', ten: ba('Mì carbonara', 'Carbonara pasta', '카르보나라 파스타'),
-    moTa: ba('Sốt trứng và phô mai, thêm lòng đỏ tươi.',
-             'Egg and cheese sauce, finished with a fresh yolk.',
-             '계란과 치즈로 만든 소스에 신선한 노른자를 올렸어요.') },
-  { nhom: 'mi-y', ma: 'F09', ten: ba('Mì bò sốt cà', 'Beef tomato pasta', '비프 토마토 파스타'),
-    moTa: ba('Sốt cà chua nấu với bò bằm.',
-             'Minced beef simmered in a rich tomato sauce.',
-             '다진 소고기를 넣고 진하게 끓인 토마토소스 파스타예요.') },
-  { nhom: 'do-uong-signature', ma: 'D13', ten: ba('Milky Cloud Makgeolli', 'Milky Cloud Makgeolli', '밀키 클라우드 막걸리'),
-    moTa: ba('Makgeolli sữa. Makgeolli, sữa, kẹo cứng nghiền.',
-             'Makgeolli, milk, crushed hard candy.',
-             '막걸리에 우유와 잘게 부순 사탕을 더했어요.'),
-    coCon: true },
-  { nhom: 'do-uong-signature', ma: 'D01', ten: ba('Strawberry Crush', 'Strawberry Crush', '스트로베리 크러시'),
-    moTa: ba('Highball dâu. Siro dâu, soda, whisky, dâu sấy.',
-             'Strawberry syrup, soda, whisky, dried strawberry.',
-             '딸기 시럽, 탄산수, 위스키에 말린 딸기를 올렸어요.'),
-    coCon: true },
-  { nhom: 'do-uong-signature', ma: 'D14', ten: ba('Berry Rouge Highball', 'Berry Rouge Highball', '베리 루즈 하이볼'),
-    moTa: ba('Highball quả mọng. Hương quả mọng, chua nhẹ, ngọt dịu.',
-             'Deep berry, bright acidity, soft sweetness.',
-             '베리 향에 가벼운 산미와 은은한 단맛이 어우러져요.'),
-    coCon: true },
+  { nhom: 'com', ma: 'F05', ten: ba('Cơm trộn Hàn Quốc', 'Bibimbap', '비빔밥'), gia: 139000, mucCay: 1,
+    moTa: ba('Thịt bò mềm và rau củ nhiều màu trên nền cơm, dùng cùng sốt bibimbap Hàn Quốc đặc trưng của quán.', 'Tender beef and colorful vegetables served over rice with our signature Korean bibimbap sauce.', 'Tender beef and colorful vegetables served over rice with our signature Korean bibimbap sauce.') },
+  { nhom: 'com', ma: 'F06', ten: ba('Cơm chiên kimchi bò', 'Beef Kimchi Fried Rice', '소고기 김치볶음밥'), gia: 129000, mucCay: 1,
+    moTa: ba('Cơm chiên cùng thịt bò mềm và kimchi lên men, cân bằng vị chua nhẹ và cay dịu.', 'Savory fried rice with tender beef and fermented kimchi, bringing a delicious balance of tangy and mildly spicy flavors.', 'Savory fried rice with tender beef and fermented kimchi, bringing a delicious balance of tangy and mildly spicy flavors.') },
+  { nhom: 'mi-y', ma: 'F25', ten: ba('Mì Ý sốt kem bò Bulgogi', 'Bulgogi Carbonara', 'Bulgogi Carbonara'), gia: 127000, mucCay: 0,
+    moTa: ba('Mì Ý sốt kem béo mịn cùng bò Bulgogi, hành tây và nấm, phủ phô mai bào.', 'Pasta in a creamy sauce with bulgogi beef, onions and mushrooms, finished with grated cheese.', 'Pasta in a creamy sauce with bulgogi beef, onions and mushrooms, finished with grated cheese.') },
+  { nhom: 'mi-y', ma: 'F09', ten: ba('Mì Ý bò bằm sốt cà chua', 'Bolognese', '비프 토마토 파스타'), gia: 133000, mucCay: 0,
+    moTa: ba('Thịt bò đậm vị kết hợp với sốt cà chua thơm ngon, tạo nên món mì Ý ngon miệng, cân bằng hương vị.', 'Savory beef and flavorful tomato sauce come together in a delicious, well-balanced pasta.', 'Savory beef and flavorful tomato sauce come together in a delicious, well-balanced pasta.') },
+  { nhom: 'mi-y', ma: 'F26', ten: ba('Mì Ý tôm sốt kem cà chua', 'Shrimp Rosé Pasta', 'Shrimp Rosé Pasta'), gia: 135000, mucCay: 1,
+    moTa: ba('Mì Ý sốt kem cà chua hồng cam, kết hợp tôm mọng ngọt, nấm và phô mai bào.', 'Pasta with succulent shrimp and mushrooms in a creamy tomato rosé sauce, finished with grated cheese.', 'Pasta with succulent shrimp and mushrooms in a creamy tomato rosé sauce, finished with grated cheese.') },
+  { nhom: 'mien-mi', ma: 'F10', ten: ba('Miến xào chảo nóng', 'Hot Plate Japchae', '철판 잡채'), gia: 129000, mucCay: 0,
+    moTa: ba('Miến Hàn Quốc xào cùng thịt bò mềm và rau củ nhiều màu, dọn nóng hổi trên chảo.', 'Korean glass noodles stir-fried with tender beef and colorful vegetables, served sizzling on a hot plate.', 'Korean glass noodles stir-fried with tender beef and colorful vegetables, served sizzling on a hot plate.') },
+  { nhom: 'mien-mi', ma: 'F11', ten: ba('Mì lạnh cay đặc trưng', 'Signature Spicy Cold Noodles', '시그니처 매운 냉면'), gia: 119000, mucCay: 3,
+    moTa: ba('Mì Hàn Quốc dai ngon, trộn cùng sốt đặc trưng với vị ngọt, chua và cay.', 'Chewy Korean noodles tossed in our signature sweet, tangy, and spicy sauce.', 'Chewy Korean noodles tossed in our signature sweet, tangy, and spicy sauce.') },
+  { nhom: 'canh', ma: 'F12', ten: ba('Canh kimchi', 'Kimchi Jjigae', '김치찌개'), gia: 132000, mucCay: 2,
+    moTa: ba('Canh Hàn Quốc đậm đà, cay nồng, nấu từ kimchi ủ chín và thịt heo mềm.', 'A rich and spicy Korean stew made with aged kimchi and tender pork.', 'A rich and spicy Korean stew made with aged kimchi and tender pork.') },
+  { nhom: 'canh', ma: 'F27', ten: ba('Canh đậu phụ mala', 'Korean Mala Tofu Stew', 'Korean Mala Tofu Stew'), gia: 137000 },
+  { nhom: 'canh', ma: 'F13', ten: ba('Canh tương đậu', 'Doenjang Jjigae', '된장찌개'), gia: 137000, mucCay: 1,
+    moTa: ba('Canh tương đậu Hàn Quốc đậm đà, nấu với thịt bò, đậu phụ và rau củ tươi.', 'A savory Korean soybean paste stew with beef, tofu, and fresh vegetables.', 'A savory Korean soybean paste stew with beef, tofu, and fresh vegetables.') },
+  { nhom: 'mon-them', ma: 'F28', ten: ba('Khoai tây chiên kimchi bò', 'Beef Kimchi Fries', 'Beef Kimchi Fries'), gia: 99000 },
+  { nhom: 'mon-them', ma: 'F30', ten: ba('Kem', 'Ice Cream', 'Ice Cream'), gia: 49000,
+    moTa: ba('Kem mát lạnh, béo mịn, dùng kèm syrup chocolate hoặc caramel tùy chọn.', 'Smooth, creamy ice cream served with your choice of chocolate or caramel syrup.', 'Smooth, creamy ice cream served with your choice of chocolate or caramel syrup.') },
+  { nhom: 'mon-them', ma: 'F29', ten: ba('Bánh gạo phô mai', 'Cheesy Rice Cake', 'Cheesy Rice Cake'), gia: 99000 },
+  { nhom: 'do-uong-signature', ma: 'D13', ten: ba('Milky Cloud Makgeolli', 'Milky Cloud Makgeolli', '밀키 클라우드 막걸리'), gia: 79000,
+    moTa: ba('Makgeolli, sữa, kẹo cứng.', 'Makgeolli, milk, crushed hard candy.', 'Makgeolli, milk, crushed hard candy.'), coCon: true },
+  { nhom: 'do-uong-signature', ma: 'D01', ten: ba('Strawberry Crush', 'Strawberry Crush', '스트로베리 크러시'), gia: 79000,
+    moTa: ba('Siro dâu, soda, whisky, dâu sấy.', 'Strawberry syrup, soda, whisky, dried strawberry.', 'Strawberry syrup, soda, whisky, dried strawberry.'), coCon: true },
+  { nhom: 'do-uong-signature', ma: 'D29', ten: ba('Ruby Rouge', 'Ruby Rouge', 'Ruby Rouge'), gia: 79000,
+    moTa: ba('Cocktail rượu vang. Hương quả mọng, chua nhẹ, ngọt dịu.', 'Wine cocktail. Deep berry, bright acidity, soft sweetness.', 'Wine cocktail. Deep berry, bright acidity, soft sweetness.'), coCon: true },
+  { nhom: 'bia', ma: 'D16', ten: ba('Bia tươi Sapporo', 'Sapporo Draft', 'Sapporo Draft'), gia: 79000, coCon: true },
+  { nhom: 'khong-con', ma: 'D30', ten: ba('Ade dâu', 'Strawberry Ade', 'Strawberry Ade'), gia: 63000 },
+  { nhom: 'khong-con', ma: 'D31', ten: ba('Ade yuzu', 'Yuzu Ade', 'Yuzu Ade'), gia: 63000 },
+  { nhom: 'nuoc-ngot', ma: 'D24', ten: ba('Cola', 'Cola', '콜라'), gia: 30000 },
+  { nhom: 'nuoc-ngot', ma: 'D25', ten: ba('Cola không đường', 'Zero Cola', '제로 콜라'), gia: 30000 },
+  { nhom: 'nuoc-suoi', ma: 'D27', ten: ba('Nước không ga', 'Still Water', '생수'), gia: 15000 },
 ];
 
 /**
  * Kịch bản thuc-don-thu-suc: dữ liệu mà database có thể trả SAU NÀY, để thử thẻ món chịu được — thêm vào
- * MON_MAU: một món của nhóm Bò tại quầy (thit_bo — trang vẽ nhóm này với khongGia: không bao giờ in giá);
- * một nhóm mã lạ (chưa có câu dưới tên nhóm) với một món không có ảnh, tên rất dài và mô tả dài;
- * hai nhóm đồ uống dạng danh sách (tên theo danh mục; mô tả là câu của seed 0011 — bản cuốn chưa có mô tả).
+ * MON_MAU: một món của nhóm Bò tại quầy (thit_bo — trang vẽ nhóm này với khongGia: không bao giờ in giá, kể cả
+ * khi database lỡ trả giá); một nhóm mã lạ (chưa có câu dưới tên nhóm) với một món không có ảnh, tên rất dài,
+ * mô tả dài và giá bảy chữ số.
  */
 export const MON_THU_SUC = [
-  { nhom: 'bo-tai-quay', ma: 'B01', ten: ba('Thăn lưng bò', 'Striploin', '채끝') },
-  { nhom: 'nhom-thu', ma: 'X01',
+  { nhom: 'bo-tai-quay', ma: 'B01', ten: ba('Thăn lưng bò', 'Striploin', '채끝'), gia: 950000 },
+  { nhom: 'nhom-thu', ma: 'X01', gia: 1250000,
     ten: ba('Cơm trộn tartare bò cay kèm rau củ giòn theo mùa và sốt cay riêng', 'Spicy flank tartare rice bowl with crisp seasonal vegetables and our own spicy sauce',
             '아삭한 제철 채소와 Beeftown만의 매콤한 소스를 곁들인 매콤 소고기 타르타르 비빔밥'),
     moTa: ba('Nạm, phần cắt có ít trên mỗi con bò, cùng rau củ giòn theo mùa và sốt cay riêng của Beeftown. Trộn đều bò, sốt và cơm: một bát bibimbap tươi, cay dịu, làm vị bò rõ hơn. Nạm có thớ rõ, vị bò đậm, dai vừa. Trộn lòng đỏ trứng với gia vị Hàn mặn ngọt.',
              'Flank, a cut each animal yields little of, with crisp seasonal vegetables and our own spicy sauce. Mix it through the rice, a fresh take on bibimbap. Flank, for its clear grain and deep beef flavour.',
              '소 한 마리에서 조금밖에 나오지 않는 플랭크 부위에 아삭한 제철 채소와 Beeftown만의 매콤한 소스를 곁들였어요. 밥과 함께 고루 비벼 드세요. 결이 선명하고 풍미가 진한 플랭크 부위예요.') },
-  { nhom: 'highball', ma: 'D02', ten: ba('Highball cổ điển', 'Classic highball', '클래식 하이볼'),
-    moTa: ba('Whisky, soda và chanh.', 'Whisky, soda and lemon.', '위스키, 탄산수, 레몬.'), coCon: true },
-  { nhom: 'khong-con', ma: 'D09', ten: ba('Nước cam', 'Orange juice', '오렌지 주스'),
-    moTa: ba('Nước cam dùng lạnh.', 'Orange juice, served cold.', '차갑게 드리는 오렌지 주스.') },
 ];
 
 const THU_TU_NHOM = Object.keys(NHOM);
@@ -585,15 +535,15 @@ export function thucDon(kichBan, nn) {
     mon_ma: m.ma,
     ten: m.ten[n],
     mo_ta: m.moTa?.[n] ?? null,
-    gia: null,
-    muc_cay: null,
+    gia: m.gia ?? null,
+    muc_cay: m.mucCay ?? null,
     co_con: m.coCon === true,
     la_mon_song: m.laMonSong === true,
     canh_bao: m.canhBao?.[n] ?? null,
     khau_phan: null,
-    // Đúng khối phien-ban của web/THUC-DON.md (v2.0, ngày Khánh chốt cuốn).
-    phien_ban: 'v2.0',
-    cap_nhat_ngay: '2026-10-11',
+    // Đúng phiên bản migration 0129 tạo (v3.0, ngày chốt thực đơn).
+    phien_ban: 'v3.0',
+    cap_nhat_ngay: '2026-12-01',
   }));
 }
 

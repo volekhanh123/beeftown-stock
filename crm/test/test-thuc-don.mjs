@@ -12,10 +12,13 @@
  *
  * Mục 1 kiểm SEED CỦA 0011 trên database chỉ nạp tới 0011 — đúng thứ production đã
  * chạy. Từ 0096 danh mục là cuốn menu bản sáng (42 món còn dùng, 10 món thu hồi):
- * test-thuc-don-ban-sang.mjs kiểm danh mục đó. Mục 2–7 chạy trên database đủ
- * migration, tức là trên danh mục mới.
+ * test-thuc-don-ban-sang.mjs kiểm danh mục đó. Mục 2–7 chạy trên database nạp tới
+ * trước 0129 (thực đơn chốt 01/12/2026), tức là trên danh mục cuốn bản sáng.
  */
 
+import { readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { dungDatabaseTrong } from './kho-chung.mjs';
 
 let dat = 0, hong = 0;
@@ -47,7 +50,11 @@ console.log('='.repeat(60));
 // khẳng định "anon không làm được X" đều đúng một cách rỗng) rồi nạp migration: dungDatabaseTrong() của kho-chung.mjs.
 // Hai database: seedDb dừng ở 0011 (mục 1, seed gốc); db nạp mọi migration (mục 2–7).
 const { db: seedDb } = await dungDatabaseTrong({ den: 11 });
-const { db } = await dungDatabaseTrong();
+// Dừng trước 0129: mục 2–7 thử các luật của 0011 (giá chưa duyệt, CHECK công bố đòi mô tả…) trên danh mục cuốn bản
+// sáng; 0129 thay danh mục và nới CHECK (mô tả được trống) — test-cong-khai-thuc-don.mjs kiểm trạng thái đó.
+const SO_CHOT = Number(readdirSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'supabase', 'migrations'))
+  .find(f => /^\d{4}_thuc_don_chot_gia\.sql$/.test(f))?.slice(0, 4));
+const { db } = await dungDatabaseTrong({ den: SO_CHOT - 1 });
 
 /** Bật một công tắc nội dung (chạy với quyền migration, không cần đăng nhập). */
 async function batCongTac(khoa) {

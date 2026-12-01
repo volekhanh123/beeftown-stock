@@ -87,7 +87,7 @@ await nhom('1 · BA ĐƯỜNG DẪN MUA THỊT VỀ: CHỈ SỐ TIỀN ĐÚNG D�
   ok('Trang Mua thịt về: "400.000 đ" trong JSON-LD vẫn bị báo',
      coLyDoGia(trang('<script type="application/ld+json">{"description":"Ribeye 400.000 đ"}</script>'), '/mua-thit-ve'));
 
-  for (const duong of ['/thuc-don', '/en/menu', '/', '/dat-ban', '/mua-thit-ve-cu', '/mua-thit-ve/them', '/en/buy-meat-2']) {
+  for (const duong of ['/', '/den-beeftown', '/thuc-don-cu', '/en/menu/x', '/dat-ban', '/mua-thit-ve-cu', '/mua-thit-ve/them', '/en/buy-meat-2']) {
     ok(`Trang khác (${duong}): "400.000 đ" trong data-tien vẫn bị báo`, coLyDoGia(trang(giaGoi('400.000 đ')), duong));
   }
 
@@ -151,7 +151,7 @@ await nhom('2 · TEXTAREA data-tien (TIN ĐƠN): BỎ SỐ TIỀN, CHỮ CÒN L�
   ok('Textarea data-tien: "400.000 đồng" vẫn bị báo (sau "đ" còn chữ)', coLyDoGia(trang(tin(['Tạm tính: 400.000 đồng'])), '/mua-thit-ve'));
   ok('Textarea KHÔNG có data-tien: số tiền vẫn bị báo',
      coLyDoGia(trang(`<textarea readonly>${TIN_THU.join('\n')}</textarea>`), '/mua-thit-ve'));
-  ok('Textarea data-tien trên trang khác (/thuc-don): số tiền vẫn bị báo', coLyDoGia(trang(tin(TIN_THU)), '/thuc-don'));
+  ok('Textarea data-tien trên trang khác (/dat-ban): số tiền vẫn bị báo', coLyDoGia(trang(tin(TIN_THU)), '/dat-ban'));
   ok('Số tiền ngay sau textarea (ngoài thẻ) vẫn bị báo',
      coLyDoGia(trang(`${tin(TIN_THU)}<p>Tổng 400.000 đ</p>`), '/mua-thit-ve'));
 });
@@ -168,18 +168,21 @@ await nhom('3 · chuHienRa ĐỌC NHƯ TRƯỚC: TITLE, META, JSON-LD; BỎ SCRI
      chuHienRa('<p>A &amp; B &lt;C&gt; &quot;D&quot; &#39;E&#39;</p>').includes(`A & B <C> "D" 'E'`)
        && timChuoiCam(chuHienRa('<p>rẻ&nbsp;hơn 30%</p>')).length > 0);
   ok('chuHienRa: chữ của hai khối liền nhau không dính vào nhau', /Một\s+Hai/.test(chuHienRa('<p>Một</p><p>Hai</p>')));
-  ok('boTienDaChot không đổi HTML của trang khác', boTienDaChot(trang(giaGoi('400.000 đ')), '/thuc-don') === trang(giaGoi('400.000 đ')));
+  ok('boTienDaChot không đổi HTML của trang khác', boTienDaChot(trang(giaGoi('400.000 đ')), '/den-beeftown') === trang(giaGoi('400.000 đ')));
+  ok('boTienDaChot bỏ giá đã duyệt trong data-tien của trang Thực đơn (0129), giữ số tiền ngoài data-tien',
+     !/239\.000/.test(boTienDaChot('<span data-tien>239.000 đ</span>', '/en/menu'))
+       && /199\.000 đ/.test(boTienDaChot('<p>Combo 199.000 đ</p><span data-tien>239.000 đ</span>', '/thuc-don')));
   ok('boTienDaChot không đổi chữ ngoài phần tử data-tien', boTienDaChot('<p>Giá 400.000 đ</p><span data-tien>1.000 đ</span>', '/mua-thit-ve').startsWith('<p>Giá 400.000 đ</p>'));
   ok('boTienDaChot nhận chuỗi lạ (null, số) không ném lỗi', (() => { try { boTienDaChot(null, '/mua-thit-ve'); boTienDaChot('<p></p>', null); return true; } catch { return false; } })());
 });
 
 // ===========================================================================
-await nhom('4 · BA ĐƯỜNG DẪN MIỄN KHỚP CAP_DUONG_DAN', async () => {
-  const dong = CAP_DUONG_DAN.find(d => d[0] === '/mua-thit-ve');
-  ok('Ba đường dẫn miễn khớp dòng /mua-thit-ve của CAP_DUONG_DAN',
-     !!dong && JSON.stringify([...DUONG_DAN_HIEN_GIA]) === JSON.stringify([...dong]),
-     `DUONG_DAN_HIEN_GIA ${JSON.stringify(DUONG_DAN_HIEN_GIA)} · CAP_DUONG_DAN ${JSON.stringify(dong ?? null)}`);
-  ok('Chỉ ba đường dẫn được miễn, không trang nào khác', DUONG_DAN_HIEN_GIA.length === 3);
+await nhom('4 · SÁU ĐƯỜNG DẪN MIỄN KHỚP CAP_DUONG_DAN (MUA THỊT VỀ, THỰC ĐƠN)', async () => {
+  const dong = ['/mua-thit-ve', '/thuc-don'].flatMap(goc => CAP_DUONG_DAN.find(d => d[0] === goc) ?? []);
+  ok('Sáu đường dẫn miễn khớp dòng /mua-thit-ve và /thuc-don của CAP_DUONG_DAN',
+     dong.length === 6 && JSON.stringify([...DUONG_DAN_HIEN_GIA]) === JSON.stringify(dong),
+     `DUONG_DAN_HIEN_GIA ${JSON.stringify(DUONG_DAN_HIEN_GIA)} · CAP_DUONG_DAN ${JSON.stringify(dong)}`);
+  ok('Chỉ sáu đường dẫn được miễn, không trang nào khác', DUONG_DAN_HIEN_GIA.length === 6);
   ok('DUONG_DAN_HIEN_GIA không sửa được lúc chạy (đóng băng)', Object.isFrozen(DUONG_DAN_HIEN_GIA));
 });
 

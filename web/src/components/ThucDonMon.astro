@@ -5,7 +5,8 @@
  * ThucDonNhomAnh dùng cho cả thẻ dẫn đầu (lon: tên to hơn, mô tả màu chữ chính) và thẻ nhỏ của lưới.
  * Chỉ trình bày đúng những gì thuc_don_cong_khai() trả (lib/thuc-don.ts):
  *  · tên món chữ thường đậm 700 (lý do: đầu ThucDonNhomAnh.astro);
- *  · giá CHỈ khi mon.gia !== null — null nghĩa là chưa duyệt: không phần tử giá, không "Liên hệ";
+ *  · giá CHỈ khi mon.gia !== null — null nghĩa là chưa duyệt: không phần tử giá, không "Liên hệ". Giá đã duyệt
+ *    in "239.000 đ" trong <span data-tien> (chỗ duy nhất bộ quét chữ cấm miễn số tiền — chu-hien-ra.mjs);
  *  · không độ cay, không sao "Nên thử" (số trong cuốn là số giả lập);
  *  · hai nhãn có căn cứ trong database (Món sống, Có cồn) — không tự thêm chay, cay, dị ứng;
  *  · món sống luôn đi kèm câu cảnh báo của chính món đó (thuc-don.ts đã bỏ món sống thiếu câu cảnh báo).
@@ -25,7 +26,7 @@ const { mon: m, ngonNgu, lon = false, khongGia = false } = Astro.props;
 ---
 <div class:list={['tdm', { 'tdm-lon': lon }]}>
   <p class="tdm-ten">{m.ten}</p>
-  {!khongGia && m.gia !== null && <p class="mon-gia">{dinhDangGia(m.gia)}</p>}
+  {!khongGia && m.gia !== null && <p class="mon-gia"><span data-tien>{dinhDangGia(m.gia)}</span></p>}
   {m.moTa && <p class="tdm-mo-ta">{m.moTa}</p>}
   {m.khauPhan && <p class="tdm-khau-phan">{m.khauPhan}</p>}
   {(m.laMonSong || m.coCon) && (

@@ -44,13 +44,11 @@ const t = dich(ngonNgu, {
   doUong: { vi: 'Đồ uống', en: 'Drinks', ko: '음료' },
   goiThem: { vi: 'Gọi thêm', en: 'Add-ons', ko: '추가 주문' },
 });
-// Tên nhóm lấy từ lib/chu.ts — MỘT bộ tên cho trang chủ và trang Thực đơn (cuốn menu bản sáng 11/10/2026).
-// Thứ tự: Salad, Món thêm, Canh, Cơm, Mì, Lẩu — thứ tự trang của cuốn, trừ Lẩu đưa xuống cuối vì chỉ bán
-// buổi trưa (gọi theo combo); Món đặc trưng không có ở đây vì đó là hai món riêng (hai tartare), không phải
-// một nhóm để giới thiệu bằng tên.
-const MON_AN = [tChung.nhomSalad, tChung.nhomMonThem, tChung.nhomCanh, tChung.nhomCom, tChung.nhomMi, tChung.nhomLau];
+// Tên nhóm lấy từ lib/chu.ts — MỘT bộ tên cho trang chủ và trang Thực đơn (thực đơn chốt 01/12/2026, migration
+// 0129), đúng thứ tự nhóm của thực đơn. Không lẩu, không soju.
+const MON_AN = [tChung.nhomSalad, tChung.nhomCom, tChung.nhomMi, tChung.nhomMien, tChung.nhomCanh, tChung.nhomMonThem];
 const DO_UONG = [tChung.nhomNuocEp, tChung.nhomNuocNgot, tChung.nhomNuocSuoi,
-  ...(coCon ? [tChung.nhomHighball, tChung.nhomSoju, tChung.nhomMakgeolli, tChung.nhomBia] : [])];
+  ...(coCon ? [tChung.nhomSignature, tChung.nhomBia] : [])];
 // Tiêu đề tách ở dấu phẩy: mỗi vế không gãy giữa chừng ("Cả bữa," / "cho cả bàn").
 const veTieuDe = t.tieuDe.split(/(?<=,)\s+/u);
 ---
