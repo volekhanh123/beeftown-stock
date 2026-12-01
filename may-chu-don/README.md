@@ -20,10 +20,11 @@ hay trả máy (bước 3).
 | Mã | Dùng cho | Kết quả VNPay báo về | Từ 13/11/2026 |
 |---|---|---|---|
 | `SLKGTE11` | Website, trang Mua thịt về | `https://beeftown.vn/hook/vnpay-ipn` | **đang dùng** |
+| `BEEFTOW2` | Website, trang Mua thịt về — cổng thật (VNPay cấp 01/12/2026) | `https://beeftown.vn/hook/vnpay-ipn` | khi web đặt `VNPAY_MOI_TRUONG=that` (`web/README.md`) |
 | `SLKGTE22` | Mini App (qua Checkout SDK của Zalo) và trang thử `/quay/vnpay-thu` | Zalo | ngưng |
 
-**Đừng chuyển máy chủ đơn hay Mini App sang `SLKGTE11`.** Mỗi mã chỉ báo kết quả về một địa chỉ, và địa chỉ của
-`SLKGTE11` là website: giao dịch tạo ở máy chủ đơn bằng mã đó sẽ bị website trả "không thấy đơn" (`RspCode 01`) —
+**Đừng chuyển máy chủ đơn hay Mini App sang `SLKGTE11` hay `BEEFTOW2`.** Mỗi mã chỉ báo kết quả về một địa chỉ, và địa chỉ của
+hai mã đó là website: giao dịch tạo ở máy chủ đơn bằng mã đó sẽ bị website trả "không thấy đơn" (`RspCode 01`) —
 khách trả tiền mà quầy không thấy đơn.
 
 **Việc Khánh làm khi ngưng** (không có bước nào bắt buộc ngay — Mini App chưa mở bán):

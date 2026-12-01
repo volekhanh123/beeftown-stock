@@ -2,7 +2,7 @@
 
 **Tạm ngưng (Khánh 13/11/2026):** Khánh không dùng Mini App nữa, máy chủ đơn ngưng theo. Mã giữ nguyên để dùng lại;
 không làm tính năng mới khi Khánh chưa bật lại. Mã VNPay `SLKGTE22` (của Mini App) ngưng; **đừng chuyển máy chủ đơn
-sang `SLKGTE11`** — IPN của mã đó trỏ về website, giao dịch tạo ở đây sẽ bị website trả "không thấy đơn". Việc Khánh
+sang `SLKGTE11` hay `BEEFTOW2`** (cổng thật của website, 01/12/2026) — IPN của hai mã đó trỏ về website, giao dịch tạo ở đây sẽ bị website trả "không thấy đơn". Việc Khánh
 làm khi ngưng và khi bật lại: `README.md`, "Tạm ngưng".
 
 Phiên Claude tự nạp file này khi đọc file trong `may-chu-don/`. Quy trình chung (9 mục "xong", kiểm thử trước khi mở
