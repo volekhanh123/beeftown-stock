@@ -279,6 +279,9 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
 
 ## Ảnh, logo
 
+- **Ảnh chụp thật tại Beeftown** (`mat-tien`, mặt tiền 63 Hồ Tùng Mậu, 01/12/2026): `minhHoa: false`, không nhãn, chỉ ở khối
+  "Địa chỉ và lối lên" của trang Đến Beeftown (`LenTang3` `anhMatTien`). Alt gọi tên Beeftown và GS25 nhưng **không số tầng**
+  (biển ghi tầng khác "tầng 3" của chữ công khai). Danh sách và ngân sách: `web/THIET-KE.md` mục 7, "Ảnh chụp thật tại Beeftown".
 - **Ảnh thật của người khác** (giấy phép cho dùng lại) chỉ có ở trang Các phần thịt bò (`/phan-thit-bo`, Khánh quyết
   23/11/2026): `minhHoa: false`, **không** nhãn "Ảnh minh họa", alt không nói đây là ảnh của quán, tên người chụp ghi ở cuối
   trang (CC BY 2.0: kèm giấy phép, trang gốc, việc đã chỉnh), không in tên trang ảnh kho. Nguồn: `web/cong-cu/anh/NGUON-ANH-PHAN-BO.md`.

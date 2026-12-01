@@ -12,6 +12,11 @@
  * là Claude đề xuất, chờ Khánh duyệt). Chỗ gửi xe, mốc đường, số bước, lối cho xe
  * lăn chưa ai xác nhận — không viết thêm ở đây.
  *
+ * Ảnh mặt tiền (anhMatTien, chỉ trang Đến Beeftown): ảnh chụp thật tòa nhà 63 Hồ Tùng Mậu ngày 01/12/2026
+ * (id mat-tien, lib/anh.ts) thay hình vẽ "3 + thang máy", đứng ngay cạnh câu chỉ đường để khách nhận ra tòa
+ * nhà — biển đỏ Beeftown trên cùng, GS25 ở tầng trệt. Ảnh thật: không nhãn "Ảnh minh họa". Trang chủ vẫn giữ
+ * hình vẽ (khối này ở trang chủ nói "tầng 3" bằng con số lớn).
+ *
  * Nút "Chỉ đường" chỉ hiện khi link Google Maps đã được công bố trong /noi-bo
  * (không tự chế link). "Sao chép địa chỉ" là nút bổ trợ: không có JavaScript thì
  * nút ẩn hẳn (thuộc tính hidden), địa chỉ vẫn là chữ chọn được.
@@ -20,6 +25,7 @@ import { chu, dich, duongDanTuongUng } from '../lib/chu';
 import { cumDiaChi, diaChi, lienHe } from '../lib/trang-cong-khai';
 import { cauGioMoCua, docGioMoCuaTrongLuot } from '../lib/gio-mo-cua';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
+import Anh from './Anh.astro';
 import BieuTuong from './BieuTuong.astro';
 
 interface Props {
@@ -35,9 +41,11 @@ interface Props {
   anHieu?: boolean;
   /** Tiêu đề khác thay "Beeftown ở tầng 3" (khi h1 của trang đã nói điều đó). */
   tieuDe?: string;
+  /** Ảnh chụp thật mặt tiền 63 Hồ Tùng Mậu thay hình vẽ (trang Đến Beeftown). Bản gọn bỏ qua. */
+  anhMatTien?: boolean;
 }
 const {
-  ngonNgu, noiDung: nd, gon = false, khongLinkDuongDen = false, capTieuDe = 2, anHieu = false, tieuDe,
+  ngonNgu, noiDung: nd, gon = false, khongLinkDuongDen = false, capTieuDe = 2, anHieu = false, tieuDe, anhMatTien = false,
 } = Astro.props;
 const t = chu(ngonNgu);
 const lh = lienHe(nd);
@@ -63,7 +71,13 @@ const c = dich(ngonNgu, {
     </div>
   </div>
 ) : (
-  <div class="lt3">
+  <div class:list={['lt3', { 'lt3-co-anh': anhMatTien }]}>
+    {anhMatTien ? (
+      <div class="lt3-anh">
+        <Anh id="mat-tien" ngonNgu={ngonNgu} khung="4x5" thayBang="loi-vao" nenKhung="kem"
+             sizes="(min-width: 600px) 420px, 360px" />
+      </div>
+    ) : (
     <div class="lt3-hinh" aria-hidden="true">
       <span class="lt3-so">3</span>
       {/* Thang máy: sàn, khung cửa, hai cánh, ô báo tầng có mũi tên đi lên, bảng nút gọi. */}
@@ -77,6 +91,7 @@ const c = dich(ngonNgu, {
         <path d="M169 97v1M169 110v1" stroke-width="4" />
       </svg>
     </div>
+    )}
     <div class="lt3-chu">
       {!anHieu && <p class="hieu">{c.hieu}</p>}
       <TieuDe class="lt3-tieu-de">{tieuDe ?? c.tieuDe}</TieuDe>
@@ -121,6 +136,9 @@ const c = dich(ngonNgu, {
   @media (min-width: 900px) { .lt3 { grid-template-columns: 5fr 7fr; gap: var(--k-8); } }
 
   .lt3-hinh { position: relative; color: var(--do); display: flex; align-items: flex-end; gap: var(--k-4); }
+  /* Ảnh mặt tiền (dọc 4:5): không rộng quá 420px — đủ đọc biển Beeftown và GS25, không đẩy câu chỉ đường xuống quá xa. */
+  .lt3-anh { width: min(100%, 420px); }
+  @media (max-width: 599px) { .lt3-anh { width: min(100%, 360px); } }
   .lt3-so {
     font-size: clamp(150px, 20vw, 280px); font-weight: 800; line-height: .8; letter-spacing: -.06em;
     color: var(--do);
