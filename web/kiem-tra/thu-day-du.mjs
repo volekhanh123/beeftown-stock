@@ -17,7 +17,8 @@
  * Bất biến:
  *   1. day-du: nút chính màn đầu là "Hỏi bàn" và dẫn tới /dat-ban đúng thứ tiếng; có
  *      link Facebook đã công bố, có nút Chỉ đường; thực đơn hiện món mẫu, nhãn Món
- *      sống kèm câu cảnh báo, nhãn Có cồn, KHÔNG một số tiền nào; /dat-ban có form và
+ *      sống kèm câu cảnh báo, nhãn Có cồn, giá đã duyệt CHỈ trong [data-tien] (không số tiền nào
+ *      khác); /dat-ban có form và
  *      khung giờ, meta description / og:description là câu "gửi yêu cầu, nhà hàng gọi
  *      lại" (chu.ts moTaHoiBan) và đoạn mở đầu nói nhà hàng gọi lại.
  *   2. Bấm đúp "Gửi yêu cầu" → tao_dat_ban được gọi ĐÚNG MỘT lần; trang sau nói "đã
@@ -54,15 +55,15 @@
  *       mở (sap-mo: "Đón bạn từ …"), đã mở (da-mo: "Mở cửa từ …"), hai trạng thái sau kèm dòng
  *       trạng thái dài hai câu — × vi/en/ko × 390, 900, 1024, 1440 px: câu chỉ đường dính ngay
  *       dưới dòng địa chỉ, ngày nằm trên một dòng, không ô nào tràn khung, không cuộn ngang.
- *  11. Trang Thực đơn theo cuốn menu bản sáng (day-du = danh mục 11/10/2026 đã công bố) ở 320 → 1440 px
+ *  11. Trang Thực đơn chốt 01/12/2026 (day-du = 33 món của migration 0129, có giá) ở 320 → 1440 px
  *       (vi; en, ko ở 390 và 1440): bấm từng tab, mọi món của dữ liệu giả hiện đúng tên ở đúng phần;
  *       món có ảnh (ANH_CUA_MON) thì ảnh có alt đúng thứ tiếng và nhãn "Ảnh minh họa"; món sống kèm câu
- *       cảnh báo; câu dưới tên nhóm đúng chữ; không số tiền, không phần tử giá; không cuộn ngang; đủ mười
+ *       cảnh báo; câu dưới tên nhóm đúng chữ; giá đúng của từng món trong [data-tien], bò tại quầy không
+ *       giá, không số tiền nào khác; không cuộn ngang; đủ mười
  *       bốn phép đo của do-giao-dien.mjs trên từng tab. khong-con-tat (công tắc đồ uống có cồn tắt): ba ly
  *       signature, nhãn Có cồn, dòng luật rượu đều không hiện. thuc-don-thu-suc: món không ảnh, tên và mô tả
- *       rất dài, nhóm lạ chưa có câu, nhóm đồ uống dạng danh sách — không tràn, vẫn đạt mọi phép đo.
- *       day-du chỉ có ba ly signature (có cồn) ở phần Đồ uống: tên ba nhóm không cồn phải đứng đầu cột
- *       thực đơn, cạnh ảnh ba ly không cồn; có món không cồn thì không có danh sách đó.
+ *       rất dài, giá bảy chữ số, nhóm lạ chưa có câu — không tràn, vẫn đạt mọi phép đo. Có món không
+ *       cồn thì không có danh sách tên nhóm không cồn chen trước đồ uống đã công bố.
  *  12. Trang Mua thịt về — khách đặt thẳng trên website, chỉ giao tận nơi (0113; kịch bản mua-thit-* của
  *       gia-supabase.mjs, menu thử MENU_THU — giá THỬ). Mở (vi/en/ko × 390, 1440 px): đủ gói đúng nhóm, đúng giá trong
  *       [data-tien], ô giao hàng có nhãn, nút Đặt hàng; không Zalo, không "nhận tại quầy"; điều hướng năm mục; không
@@ -136,7 +137,11 @@ const CHUP = process.argv.includes('--chup');
 // thì phép thử đổi theo, không phải chép tay hai nơi.
 const { CAP_DUONG_DAN, NGON_NGU, chu, duongDanTuongUng, cauLoiDatabase, DIA_CHI_NHA_HANG, PHAP_NHAN } =
   await import(pathToFileURL(join(WEB, 'src', 'lib', 'chu.ts')).href);
-const { NHAN_MON, CAU_NHOM } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'thuc-don.ts')).href);
+const { NHAN_MON, CAU_NHOM, dinhDangGia } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'thuc-don.ts')).href);
+/** Giá đã duyệt in trên trang Thực đơn: đúng một số tiền "239.000 đ" (dinhDangGia) — bộ quét chữ cấm miễn đúng dạng đó. */
+const MOT_GIA = /^\d{1,3}(?:\.\d{3})+ đ$/;
+/** Bỏ các số tiền đúng dạng giá đã duyệt khỏi chữ đã hiện (innerText) trước khi quét chữ cấm; dạng khác vẫn bị báo. */
+const boGiaDaDuyet = chu => chu.replace(/(?<![\p{N}.,])\d{1,3}(?:\.\d{3})+[ \u00a0]đ(?![\p{L}\p{N}])/gu, ' ');
 const { ANH_CUA_MON, DANH_MUC_ANH } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'anh.ts')).href);
 const { congNgay, homNayVn } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'gio-vn.ts')).href);
 const { dinhDangNgay } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'noi-dung.ts')).href);
@@ -399,25 +404,29 @@ try {
         await page.locator('main [role="tab"]').nth(i).click();
         chu_ += '\n' + await chuTrang('main');
       }
-      // Chữ ẩn cũng không được có số tiền: đọc cả DOM (bỏ script, style).
-      const chuDom = await page.evaluate(() => {
+      // Chữ ẩn cũng không được có số tiền: đọc cả DOM (bỏ script, style, và đúng các giá đã duyệt trong [data-tien]).
+      const { chuDom, giaThay } = await page.evaluate(() => {
+        const giaThay = [...document.querySelectorAll('[data-tien]')].map(e => e.textContent.trim());
         const b = document.body.cloneNode(true);
-        b.querySelectorAll('script, style, template').forEach(x => x.remove());
-        return b.textContent;
+        b.querySelectorAll('script, style, template, [data-tien]').forEach(x => x.remove());
+        return { chuDom: b.textContent, giaThay };
       });
       const thieuMon = MON_MAU.filter(m => !chu_.includes(m.ten[nn])).map(m => m.ten[nn]);
       const f03 = MON_MAU.find(m => m.laMonSong);
-      const cam = timChuoiCam(chu_ + '\n' + chuDom);
+      const cam = timChuoiCam(boGiaDaDuyet(chu_) + '\n' + chuDom);
+      const giaMong = MON_MAU.map(m => dinhDangGia(m.gia)).sort();
       const tot2 = [
         ok(`${thucDon}: hiện đủ tên món mẫu (bấm qua ${soTab} tab)`, thieuMon.length === 0, `thiếu: ${thieuMon.join(', ')}`),
         // innerText trả chữ ĐÃ qua text-transform (nhãn in hoa) — so không phân biệt hoa thường.
         ok(`${thucDon}: nhãn "${NHAN_MON.monSong[nn]}" kèm câu cảnh báo của món sống`,
            thuong(chu_).includes(thuong(NHAN_MON.monSong[nn])) && chu_.includes(f03.canhBao[nn])),
         ok(`${thucDon}: nhãn "${NHAN_MON.coCon[nn]}"`, thuong(chu_).includes(thuong(NHAN_MON.coCon[nn]))),
-        ok(`${thucDon}: KHÔNG một số tiền nào, không chữ cấm (timChuoiCam)`, cam.length === 0,
+        ok(`${thucDon}: ngoài giá đã duyệt trong [data-tien], KHÔNG một số tiền nào, không chữ cấm (timChuoiCam)`, cam.length === 0,
            cam.map(c => c.tim_thay).join(' · ')),
-        ok(`${thucDon}: không có phần tử giá (.mon-gia) — mọi món đều chưa duyệt giá`,
-           await page.locator('.mon-gia').count() === 0),
+        ok(`${thucDon}: đúng ${giaMong.length} giá đã duyệt, mỗi giá một phần tử [data-tien] dạng "239.000 đ", khớp giá từng món`,
+           giaThay.every(g => MOT_GIA.test(g)) && JSON.stringify([...giaThay].sort()) === JSON.stringify(giaMong)
+             && await page.locator('.mon-gia').count() === giaMong.length,
+           giaThay.join(', ')),
         ok(`${thucDon}: không có chữ "chờ duyệt"`, !/chờ duyệt|pending approval|승인\s?대기/i.test(chu_ + chuDom)),
       ];
       if (tot2.includes(false)) await chupLoi(`day-du${thucDon}`);
@@ -1237,12 +1246,13 @@ try {
   });
 
   // =========================================================================
-  // Trang Thực đơn sau khi Khánh công bố danh mục của cuốn menu bản sáng. Ba phần là ba tab: bấm từng tab như
+  // Trang Thực đơn sau khi Khánh bật thực đơn chốt 01/12/2026 (migration 0129). Ba phần là ba tab: bấm từng tab như
   // khách, cuộn cho ảnh lazy của phần vừa mở tải xong, rồi đo.
-  await nhom('11 · THỰC ĐƠN BẢN SÁNG ĐÃ CÔNG BỐ: TỪNG MÓN, ẢNH VÀ NHÃN, CẢNH BÁO MÓN SỐNG, CÔNG TẮC ĐỒ UỐNG CÓ CỒN, MỌI BỀ RỘNG', async () => {
+  await nhom('11 · THỰC ĐƠN CHỐT ĐÃ CÔNG BỐ: TỪNG MÓN, GIÁ, ẢNH VÀ NHÃN, CẢNH BÁO MÓN SỐNG, CÔNG TẮC ĐỒ UỐNG CÓ CỒN, MỌI BỀ RỘNG', async () => {
     // Phần của từng nhóm trên trang — theo loai của nhóm (lib/thuc-don.ts → VE_PHAN): gọi thêm và bò tại quầy
     // ở dải "Bò tại quầy", đồ uống ở "Đồ uống", còn lại ở "Món ăn".
-    const PHAN_CUA_NHOM = { 'goi-them': 'bo-tai-quay', 'bo-tai-quay': 'bo-tai-quay', highball: 'do-uong', 'khong-con': 'do-uong', 'do-uong-signature': 'do-uong' };
+    const PHAN_CUA_NHOM = { 'goi-them': 'bo-tai-quay', 'bo-tai-quay': 'bo-tai-quay', 'do-uong-signature': 'do-uong', bia: 'do-uong',
+      'khong-con': 'do-uong', 'nuoc-ngot': 'do-uong', 'nuoc-suoi': 'do-uong' };
     const phanCua = m => PHAN_CUA_NHOM[m.nhom] ?? 'mon-an';
     const NHAN_ANH = { vi: 'Ảnh minh họa', en: 'Illustrative image', ko: '연출 이미지' };
     /** Bấm tab, cuộn hết phần vừa mở cho ảnh lazy tải xong, về đầu trang; trả về các thẻ món đang hiện. */
@@ -1279,6 +1289,8 @@ try {
           }),
           cau: Object.fromEntries([...khoi.querySelectorAll('.tdn')].map(n => [n.querySelector('.tdn-ten')?.id ?? '', n.querySelector('.tdn-cau')?.textContent.trim() ?? null])),
           giaPhanTu: document.querySelectorAll('.mon-gia').length,
+          giaDung: [...document.querySelectorAll('.mon-gia')].every(g => g.children.length === 1 && g.firstElementChild.matches('span[data-tien]')
+            && /^\d{1,3}(?:\.\d{3})+ đ$/.test(g.textContent.trim())),
         };
       }, phan);
     };
@@ -1317,6 +1329,9 @@ try {
                 the.anh && the.anh.nhan !== NHAN_ANH[nn] ? `nhãn «${the.anh.nhan}»` : '', the.anh && !the.anh.daVe ? 'ảnh chưa tải về' : '']
                 : [the.anh ? 'món không có trong ANH_CUA_MON mà có ảnh' : '']),
               m.moTa && !the.chu.includes(m.moTa[nn]) ? 'thiếu mô tả' : '',
+              // Bò tại quầy: không bao giờ giá, kể cả khi database lỡ trả (B01 của thuc-don-thu-suc).
+              m.nhom === 'bo-tai-quay' ? (/\d{1,3}(?:\.\d{3})+ đ/.test(the.chu) ? 'bò tại quầy có giá' : '')
+                : m.gia != null && !the.chu.includes(dinhDangGia(m.gia)) ? `thiếu giá ${dinhDangGia(m.gia)}` : '',
               m.laMonSong && !(thuong(the.chu).includes(thuong(NHAN_MON.monSong[nn])) && the.chu.includes(m.canhBao[nn])) ? 'món sống thiếu nhãn hoặc câu cảnh báo' : '',
             ].filter(Boolean);
             thay.push(m.ma);
@@ -1328,7 +1343,7 @@ try {
             const mong = CAU_NHOM[ma]?.[nn] ?? null;
             tot.push(ok(`${nhan} · nhóm ${ma}: ${mong ? `câu dưới tên nhóm «${mong}»` : 'không có câu dưới tên nhóm'}`, cau === mong, `thấy «${cau}»`));
           }
-          tot.push(ok(`${nhan} · tab #${phan}: không phần tử giá (.mon-gia)`, kq.giaPhanTu === 0, `${kq.giaPhanTu} phần tử`));
+          tot.push(ok(`${nhan} · tab #${phan}: mọi phần tử giá (.mon-gia) chỉ chứa một <span data-tien> dạng "239.000 đ"`, kq.giaDung, `${kq.giaPhanTu} phần tử`));
           if (phan === 'do-uong') {
             // Đã công bố đồ uống mà chưa có món không cồn nào (day-du: chỉ ba ly signature, đều có cồn): cột thực đơn
             // mở đầu bằng tên các nhóm không cồn, đứng trước nhóm đầu tiên — cạnh ảnh ba ly không cồn. Có món không
@@ -1353,9 +1368,9 @@ try {
           }
           chuCaTrang += '\n' + await chuTrangCua(p, 'main');
         }
-        const cam = timChuoiCam(chuCaTrang);
+        const cam = timChuoiCam(boGiaDaDuyet(chuCaTrang));
         tot.push(
-          ok(`${nhan}: KHÔNG một số tiền nào, không chữ cấm trên cả ba tab`, cam.length === 0, cam.map(x => x.tim_thay).join(' · ')),
+          ok(`${nhan}: ngoài giá đã duyệt, KHÔNG một số tiền nào, không chữ cấm trên cả ba tab`, cam.length === 0, cam.map(x => x.tim_thay).join(' · ')),
           ok(`${nhan}: không lỗi JavaScript`, loiJs.length === 0, loiJs.slice(0, 3).join(' | ')),
           ...kiemThem(chuCaTrang),
         );
@@ -1370,7 +1385,7 @@ try {
     const CO_DAY_DU = [[320, 'vi'], [360, 'vi'], [390, 'vi'], [430, 'vi'], [768, 'vi'], [1024, 'vi'], [1440, 'vi'],
       [390, 'en'], [1440, 'en'], [390, 'ko'], [1440, 'ko']];
     for (const [rong, nn] of CO_DAY_DU) {
-      // Dữ liệu giả day-du: 22 món ăn và ba ly signature — mọi món phải hiện ở đúng phần.
+      // Dữ liệu giả day-du: 33 món của thực đơn chốt 01/12/2026 — mọi món phải hiện ở đúng phần, đúng giá.
       await thu({ kichBan: 'day-du', nn, rong, monMong: MON_MAU });
     }
     for (const [rong, nn] of [[390, 'vi'], [1440, 'vi'], [390, 'en'], [1440, 'ko']]) {
@@ -1378,7 +1393,7 @@ try {
       await thu({
         kichBan: 'khong-con-tat', nn, rong, monMong: MON_MAU.filter(m => !m.coCon),
         kiemThem: chuDoc => [
-          ok(`khong-con-tat ${duongDanTuongUng('/thuc-don', nn)} · ${rong}px: công tắc đồ uống có cồn tắt → không ly signature nào, không nhãn "${NHAN_MON.coCon[nn]}", không dòng luật rượu`,
+          ok(`khong-con-tat ${duongDanTuongUng('/thuc-don', nn)} · ${rong}px: công tắc đồ uống có cồn tắt → không ly signature, không bia, không nhãn "${NHAN_MON.coCon[nn]}", không dòng luật rượu`,
              !coCon.some(m => chuDoc.includes(m.ten[nn])) && !thuong(chuDoc).includes(thuong(NHAN_MON.coCon[nn])) && !chuDoc.includes(chu(nn).luatRuou),
              coCon.filter(m => chuDoc.includes(m.ten[nn])).map(m => m.ten[nn]).join(', ')),
         ],

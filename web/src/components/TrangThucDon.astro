@@ -25,12 +25,16 @@
  * tên trái / phải, Home / End), chỉ phần đang chọn hiện; mở đúng tab theo #hash
  * và ghi lại hash bằng history.replaceState (không thêm một bước "quay lại").
  *
+ * Giá (từ 0129): giá đã duyệt của từng món, trong <span data-tien>. Bò tại quầy không bao giờ có giá.
+ * JSON-LD: khi có món, một khối schema.org Menu (thucDonJsonLd) — Restaurant.hasMenu của Trang.astro
+ * trỏ về chính trang này.
+ *
  * Không có: giá chưa duyệt, mô tả nguyên liệu tự viết, nhãn chay / cay / dị ứng tự
  * thêm, độ cay, sao "Nên thử", combo, lời hứa bày nhiều món kèm.
  */
 import { chu, dich, duongDanTuongUng } from '../lib/chu';
-import { coKenhHoiBan } from '../lib/trang-cong-khai';
-import { NHAN_MON, type NhomMon, type ThucDon } from '../lib/thuc-don';
+import { coKenhHoiBan, jsonTrongScript } from '../lib/trang-cong-khai';
+import { NHAN_MON, thucDonJsonLd, type NhomMon, type ThucDon } from '../lib/thuc-don';
 import { ANH_CUA_MON } from '../lib/anh';
 import { dinhDangNgay, type NgonNgu, type NoiDung } from '../lib/noi-dung';
 import Anh from './Anh.astro';
@@ -149,14 +153,14 @@ const c = dich(ngonNgu, {
   },
 });
 
-// Lời giới thiệu theo nhóm món của cuốn menu bản sáng (11/10/2026) — chỉ dùng khi chưa công bố món nào.
-// Thứ tự: Salad, Món thêm, Canh, Cơm, Mì, Lẩu — thứ tự trang của cuốn, trừ Lẩu đưa xuống cuối vì chỉ bán
-// buổi trưa (gọi theo combo); Món đặc trưng không có ở đây vì đó là hai món riêng (hai tartare), không phải
-// một nhóm để giới thiệu bằng tên. Tên nhóm lấy từ lib/chu.ts: một bộ tên cho cả trang chủ lẫn trang này.
-const NHOM_MON_AN = [t.nhomSalad, t.nhomMonThem, t.nhomCanh, t.nhomCom, t.nhomMi, t.nhomLau];
+// Lời giới thiệu theo nhóm món của thực đơn chốt 01/12/2026 (migration 0129) — chỉ dùng khi chưa công bố món nào.
+// Đúng thứ tự nhóm của thực đơn; không lẩu (tắt từ 30/11/2026). Tên nhóm lấy từ lib/chu.ts: một bộ tên cho cả
+// trang chủ lẫn trang này.
+const NHOM_MON_AN = [t.nhomSalad, t.nhomCom, t.nhomMi, t.nhomMien, t.nhomCanh, t.nhomMonThem];
 const DO_UONG_KHONG_CON = [t.nhomNuocEp, t.nhomNuocNgot, t.nhomNuocSuoi];
-// Đồ uống có cồn: luật quảng cáo rượu bia — chỉ nhắc khi công tắc hien_do_uong_co_con bật.
-const DO_UONG_CO_CON = [t.nhomHighball, t.nhomSoju, t.nhomMakgeolli, t.nhomBia];
+// Đồ uống có cồn: luật quảng cáo rượu bia — chỉ nhắc khi công tắc hien_do_uong_co_con bật. Không soju (từ 15 độ,
+// không bao giờ lên web — Khánh 01/12/2026).
+const DO_UONG_CO_CON = [t.nhomSignature, t.nhomBia];
 
 const coMonAn = td.monAn.length > 0;
 const coDoUong = td.doUong.length > 0;
@@ -190,7 +194,13 @@ const PHAN = [
 ];
 
 const coKenh = coKenhHoiBan(nd);
+
+// JSON-LD Menu: địa chỉ tuyệt đối của trang cùng thứ tiếng — đúng địa chỉ Restaurant.hasMenu (Trang.astro) trỏ tới.
+const gocTrang = Astro.site?.origin ?? '';
+const jsonThucDon = thucDonJsonLd(td, ngonNgu, gocTrang ? gocTrang + duongDanTuongUng('/thuc-don', ngonNgu) : null);
 ---
+{/* Thẻ script cặp mở / đóng (không tự đóng "/>"): kiểm thử đọc mã nguồn tách thẻ script theo cặp. */}
+{jsonThucDon && <script type="application/ld+json" set:html={jsonTrongScript(jsonThucDon)} is:inline></script>}
 <section class="mo-dau-trang be-kem" aria-labelledby="td-tieu-de">
   <div class="khung">
     <p class="hieu">{t.thucDon}</p>
