@@ -92,6 +92,10 @@
  *      ViewContent), mỗi sự kiện chỉ kèm content_name và language. Bấm link tel:, Zalo, Messenger → Contact (cả bấm
  *      chuột giữa); link khác, chuột phải thì không. fbevents.js tải được (bản giả) thì nhận đủ lời gọi đã xếp hàng. Tắt JavaScript: ảnh noscript gọi đúng
  *      địa chỉ đo, trang vẫn đủ. Trang 404 không có pixel. Không lượt nào tới được Meta. Chạy cả với --url.
+ * 12b. Thẻ Google của Google Ads (src/lib/google-tag.ts; gtag.js bị chặn ở mọi nhóm — chan-meta.mjs, MAU_GOOGLE). Mọi
+ *      trang công khai có đúng một khối mã gốc, đúng từng chữ, ngay trước Meta Pixel; dataLayer đúng js + config; gtag.js
+ *      được chèn một lần, xin sau sự kiện load. Tắt JavaScript: không lượt nào ra Google. Trang 404 không có thẻ. Không
+ *      lượt nào tới được Google. Chạy cả với --url; `--chi 12` chạy cả nhóm này.
  *  13. Nút ngôn ngữ trên thanh đầu trang (768 và 1440 px, có và TẮT JavaScript; Khánh quyết 23/11/2026): một nút quả địa
  *      cầu ghi mã VI / EN / KO, lúc đầu đóng; bấm thì thả xuống Tiếng Việt · English · 한국어 đúng thứ tự, thứ tiếng
  *      đang xem không phải link, hai thứ tiếng kia dẫn tới đúng trang tương ứng; danh sách nằm trọn trong màn hình, ngay
@@ -107,7 +111,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as cho } from 'node:timers/promises';
 import { chromium } from 'playwright';
-import { MAU_META, moChromium, ghiPixel, docHangDoi, suKienTrong } from './chan-meta.mjs';
+import { MAU_META, MAU_GOOGLE, moChromium, ghiPixel, docHangDoi, docDataLayer, suKienTrong } from './chan-meta.mjs';
 import { TEN_DIA_CHI_KHAC, SO_NHA_KHAC, PHUONG_QUAN, CAU_THANG, boPhapNhan } from './mau-dia-diem.mjs';
 import { choDungYen, doGiaoDien, PHEP_DO } from './do-giao-dien.mjs';
 import { WEB, batMayChuBanBuild, tatMayChu } from './may-chu-ban-build.mjs';
@@ -116,6 +120,8 @@ import { taoChonNhom } from './chon-nhom.mjs';
 // Meta Pixel (nhóm 12): ID và mã gốc đọc từ chính thư viện của trang — crm/test/test-cong-khai-meta-pixel.mjs so mã gốc
 // đó với bản Meta đưa, đúng từng chữ. Tên trang thì chép quy tắc tay (bản tiếng Việt của đường dẫn, bỏ "/").
 const { MA_PIXEL, khoiMaPixel } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'meta-pixel.ts')).href);
+// Thẻ Google (nhóm 12b): cũng đọc từ chính thư viện — crm/test/test-cong-khai-google-tag.mjs so mã gốc với bản Google đưa.
+const { MA_THE_GOOGLE, khoiMaTheGoogle, urlGtag } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'google-tag.ts')).href);
 const { duongDanTuongUng, chu } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'chu.ts')).href);
 
 const ANH_LOI = join(WEB, 'kiem-tra', 'anh-loi');
@@ -2470,6 +2476,86 @@ try {
 
     ok('Không lượt nào tới được Meta trong cả nhóm (CI không gửi lượt đo nào lên Beeftown Pixel thật)', toiMeta.length === 0,
        toiMeta.slice(0, 3).join(' | '));
+    await ctx.close();
+  });
+
+  // =========================================================================
+  // Thẻ Google của Google Ads (lib/google-tag.ts, 01/12/2026): mọi nhóm trên đã chạy với gtag.js bị chặn (chan-meta.mjs,
+  // MAU_GOOGLE) — trang đủ khi khách chặn quảng cáo. Nhóm này kiểm chính thẻ. Chạy cả với --url (kiểm beeftown.vn sau
+  // deploy). `--chi 12` chạy cả nhóm này.
+  await nhom('12b · THẺ GOOGLE (GOOGLE ADS): MÃ GỐC Ở MỌI TRANG CÔNG KHAI, NGAY TRƯỚC META PIXEL, CHỈ js + config, gtag.js TẢI SAU TRANG, KHÔNG Ở TRANG 404', async () => {
+    const MA_THE = khoiMaTheGoogle();
+    const MA_PIXEL_GOC = khoiMaPixel();
+    const toiGoogle = [];   // lượt nào tới được Google (có trả lời) — phải rỗng
+    const ctx = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 } });
+    ctx.on('requestfinished', r => { if (MAU_GOOGLE.test(r.url())) toiGoogle.push(r.url()); });
+
+    for (const duong of trang) {
+      const page = await ctx.newPage();
+      const loiJs = [];
+      page.on('pageerror', e => loiJs.push(e.message));
+      // Thứ tự "sự kiện load của trang" và "lúc trình duyệt xin gtag.js" (tải sau trang, như fbevents.js).
+      const thuTuTai = [];
+      page.on('request', r => { if (r.url() === urlGtag()) thuTuTai.push('gtag.js'); });
+      page.on('load', () => thuTuTai.push('load'));
+      const html = await (await fetch(goc + duong)).text();
+      const iThe = html.indexOf(MA_THE), iPixel = html.indexOf(MA_PIXEL_GOC);
+      const giua = iThe < 0 ? '' : html.slice(iThe + MA_THE.length, iPixel).trim();
+      await page.goto(goc + duong, { waitUntil: 'load', timeout: 30000 });
+      // gtag.js được chèn lúc trình duyệt rảnh sau load (hạn 2,5 giây): đợi thẻ <script> của nó có trong trang.
+      await page.waitForFunction(u => [...document.scripts].some(s => s.src === u), urlGtag(), { timeout: 10000 }).catch(() => {});
+      const lenh = await page.evaluate(docDataLayer);
+      const soScript = await page.evaluate(u => [...document.scripts].filter(s => s.src === u).length, urlGtag());
+      const tot = [
+        ok(`${duong}: đúng một khối mã gốc thẻ Google, đúng từng chữ, trong <head>, ngay trước khối Meta Pixel`,
+           iThe > -1 && html.split(MA_THE).length === 2 && iThe < iPixel && giua === '' && iPixel < html.indexOf('</head>'),
+           iThe < 0 ? 'không thấy mã gốc' : `giữa hai khối: «${giua.slice(0, 80)}»`),
+        ok(`${duong}: HTML không có thẻ <script src> nào của Google (gtag.js chỉ được chèn bằng mã)`,
+           !/<script[^>]*\bsrc="https:\/\/www\.googletagmanager\.com/.test(html)),
+        ok(`${duong}: dataLayer đúng js + config ${MA_THE_GOOGLE} — không lệnh nào khác`,
+           JSON.stringify(lenh) === JSON.stringify([['js', 'ngay'], ['config', MA_THE_GOOGLE]]), JSON.stringify(lenh)),
+        ok(`${duong}: gtag.js được chèn đúng một lần, chỉ được xin SAU sự kiện load của trang (không chặn dựng trang)`,
+           soScript === 1 && JSON.stringify(thuTuTai) === JSON.stringify(['load', 'gtag.js']), `${soScript} · ${JSON.stringify(thuTuTai)}`),
+        ok(`${duong}: gtag.js bị chặn, trang không lỗi JavaScript`, !loiJs.length, loiJs.slice(0, 3).join(' | ')),
+      ];
+      if (tot.includes(false)) await chupLoi(page, `the-google${duong}`);
+      await page.close();
+    }
+
+    // Tắt JavaScript: thẻ Google không có <noscript> nào — không lượt nào ra Google.
+    {
+      const ctxTat = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+      for (const duong of ['/', '/en/menu', '/ko/book']) {
+        const page = await ctxTat.newPage();
+        const goiGoogle = [];
+        page.on('request', r => { if (MAU_GOOGLE.test(r.url())) goiGoogle.push(r.url()); });
+        await page.goto(goc + duong, { waitUntil: 'load', timeout: 30000 });
+        ok(`${duong} (tắt JavaScript): không lượt nào gọi Google`, goiGoogle.length === 0, goiGoogle.join(' | '));
+        await page.close();
+      }
+      await ctxTat.close();
+    }
+
+    // Trang 404 (khongLapChiMuc): không mã gốc, không dataLayer, không gtag, không xin gtag.js.
+    for (const [duong] of TRANG_KHONG_CO) {
+      const page = await ctx.newPage();
+      const loiJs = [];
+      const goiGoogle = [];
+      page.on('pageerror', e => loiJs.push(e.message));
+      page.on('request', r => { if (MAU_GOOGLE.test(r.url())) goiGoogle.push(r.url()); });
+      const html = await (await fetch(goc + duong)).text();
+      await page.goto(goc + duong, { waitUntil: 'load', timeout: 30000 });
+      await cho(500);
+      const kq = await page.evaluate(() => ({ dataLayer: typeof window.dataLayer, gtag: typeof window.gtag }));
+      ok(`${duong} (404): không mã thẻ Google, không dataLayer, không gtag, không xin gtag.js`,
+         !html.includes(MA_THE_GOOGLE) && !/googletagmanager|dataLayer|gtag\(/.test(html) && kq.dataLayer === 'undefined'
+           && kq.gtag === 'undefined' && !goiGoogle.length && !loiJs.length,
+         `${JSON.stringify(kq)} ${goiGoogle.join(' | ')} ${loiJs.join(' | ')}`);
+      await page.close();
+    }
+
+    ok('Không lượt nào tới được Google trong cả nhóm (CI không gửi lượt nào lên tài khoản Google Ads thật)', toiGoogle.length === 0,
+       toiGoogle.slice(0, 3).join(' | '));
     await ctx.close();
   });
 

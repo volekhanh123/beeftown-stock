@@ -16,13 +16,25 @@
  * Chặn bằng route có một cái giá: context có route thì Playwright TẮT bộ nhớ đệm HTTP của trình duyệt (nó gọi
  * Network.setCacheDisabled khi bật chặn lượt gọi). Phép thử cần bộ nhớ đệm thật — nút Quay lại về trang kết quả của
  * một form — mở Chromium bằng moChromiumKhongRoute(): chặn mọi tên miền ngoài ở tầng mạng của chính trình duyệt.
+ *
+ * THẺ GOOGLE CỦA GOOGLE ADS (web/src/lib/google-tag.ts, 01/12/2026) cùng một lý do: không chặn thì mỗi lượt CI gửi
+ * page_view lên tài khoản Google Ads thật. moChromium() chặn luôn gtag.js và mọi địa chỉ đo của Google (MAU_GOOGLE).
+ * Lệnh gtag() lúc đó nằm nguyên trong window.dataLayer: docDataLayer đọc ra.
  */
 
 /** Mọi địa chỉ của Meta mà Pixel gọi tới: connect.facebook.net (fbevents.js), www.facebook.com/tr (lượt đo). */
 export const MAU_META = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:facebook\.net|facebook\.com)(?::\d+)?\//i;
 
 /**
- * Mở Chromium mà mọi context tạo ra sau đó (newContext, newPage) chặn Meta. Gắn ở trình duyệt, không ở từng context:
+ * Mọi địa chỉ thẻ Google gọi tới: www.googletagmanager.com (gtag.js), google-analytics.com, googleadservices.com,
+ * doubleclick.net (lượt đo, danh sách quảng cáo lại), và đường đo của www.google.com (/pagead/, /ccm/, /rmkt/). Không
+ * chặn cả google.com: link bản đồ, phông, YouTube không qua đây.
+ */
+export const MAU_GOOGLE =
+  /^https?:\/\/(?:(?:[a-z0-9-]+\.)*(?:googletagmanager\.com|google-analytics\.com|googleadservices\.com|doubleclick\.net)(?::\d+)?\/|(?:www\.)?google\.com(?:\.[a-z]{2})?(?::\d+)?\/(?:pagead|ccm|rmkt)\/)/i;
+
+/**
+ * Mở Chromium mà mọi context tạo ra sau đó (newContext, newPage) chặn Meta và thẻ Google. Gắn ở trình duyệt, không ở từng context:
  * context mới thêm vào kiểm thử sau này tự được chặn — quên một chỗ là CI gửi lượt giả lên Pixel thật.
  */
 export async function moChromium(chromium, tuyChon) {
@@ -31,6 +43,7 @@ export async function moChromium(chromium, tuyChon) {
   trinhDuyet.newContext = async (...thamSo) => {
     const ctx = await taoContext(...thamSo);
     await ctx.route(MAU_META, tuyen => tuyen.abort('blockedbyclient'));
+    await ctx.route(MAU_GOOGLE, tuyen => tuyen.abort('blockedbyclient'));
     return ctx;
   };
   return trinhDuyet;
@@ -93,6 +106,15 @@ export async function ghiPixel(ctx) {
 export function docHangDoi() {
   const f = window.fbq;
   return f && Array.isArray(f.queue) ? f.queue.map(a => JSON.parse(JSON.stringify(Array.from(a)))) : null;
+}
+
+/**
+ * Chạy trong trang (page.evaluate): các lệnh gtag() còn trong window.dataLayer — gtag.js bị chặn nên không gì lấy chúng
+ * ra. Ngày của gtag('js', new Date()) đổi thành chữ 'ngay'. Trang không có thẻ Google → null.
+ */
+export function docDataLayer() {
+  const d = window.dataLayer;
+  return Array.isArray(d) ? d.map(a => Array.from(a, x => x instanceof Date ? 'ngay' : JSON.parse(JSON.stringify(x)))) : null;
 }
 
 /** Lời gọi gửi sự kiện (fbq('track', tên, tham số)) trong một danh sách lời gọi. */

@@ -53,8 +53,9 @@ export function datHsts(kq: Response): Response {
  *     (LenTang3.astro) và navigator.share (public/kho/js/in-an.js) cũng cần. Thêm một tính năng vào danh sách tắt: grep mã
  *     trước (geolocation, getUserMedia, PaymentRequest, <iframe allow=…, navigator.*).
  *
- * CỐ Ý CHƯA CÓ Content-Security-Policy: Meta Pixel, VNPay, YouTube, Supabase, script nội tuyến của Astro — một CSP sai là
- * trang hỏng, phải đo ở chế độ chỉ báo (Report-Only) trước; việc của một PR riêng. HSTS giữ nguyên, không đổi (xem trên).
+ * CỐ Ý CHƯA CÓ Content-Security-Policy: Meta Pixel, thẻ Google (gtag.js), VNPay, YouTube, Supabase, script nội tuyến của
+ * Astro — một CSP sai là trang hỏng, phải đo ở chế độ chỉ báo (Report-Only) trước; việc của một PR riêng. HSTS giữ nguyên,
+ * không đổi (xem trên).
  */
 export const HEADER_BAO_VE = {
   'X-Content-Type-Options': 'nosniff',

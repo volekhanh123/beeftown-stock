@@ -402,6 +402,45 @@ API) chưa làm. Tắt pixel: chưa có công tắc trong `/noi-bo` — gỡ kh�
 
 ---
 
+## Thẻ Google (đo quảng cáo Google Ads)
+
+Khánh giao 01/12/2026, sau email "Thiết lập thẻ Google trên trang web của bạn" của Google Ads (tài khoản 249-464-6711
+chưa thấy thẻ nào trên beeftown.vn). Mã thẻ `AW-18599576014`, công khai nên để thẳng trong mã (`src/lib/google-tag.ts`).
+Gắn y như Meta Pixel: mã gốc của Google trong `<head>` của `layouts/Trang.astro`, **ngay trước** khối Meta Pixel — mọi
+trang công khai vi / en / ko, **trừ trang 404**; không có ở `/noi-bo`, kho, `/hook`, `/mini-app`, Beeftown Cân, Mini App
+Zalo. Máy chủ không gọi Google: thẻ chạy trong trình duyệt khách.
+
+**Đợt này chỉ có thẻ gốc.** Nó tự gửi một lượt xem trang (`page_view`) mỗi lần mở trang — Google Ads đếm được người tới
+từ quảng cáo và gom danh sách người đã ghé trang để quảng cáo lại. **Chưa có sự kiện chuyển đổi nào** (đặt bàn, bấm gọi /
+Zalo, đặt mua thịt): mỗi sự kiện cần một hành động chuyển đổi tạo trong Google Ads (Mục tiêu → Chuyển đổi), có nhãn dạng
+`AW-18599576014/<nhãn>`. Có nhãn rồi thì đợt sau gửi `gtag('event', 'conversion', { send_to })` ở đúng những chỗ Meta
+Pixel đang gửi `Contact`, `InitiateCheckout`, `Lead`, và kể thêm nút trên ba trang Quyền riêng tư.
+
+**Bật cho mọi người, không hỏi đồng ý** — cùng quyết định với Meta Pixel (27/10/2026), cùng cái bù: **không gửi thông tin
+cá nhân nào cho Google**. `gtag('config')` chỉ có mã thẻ. Trong Google Ads, **Chuyển đổi nâng cao** (Enhanced
+conversions) và **dữ liệu do người dùng cung cấp** của thẻ Google phải **giữ Tắt**: bật thì thẻ tự đọc email, số điện
+thoại trong form gửi cho Google — trang Quyền riêng tư không còn đúng. Form có ô họ tên, số điện thoại là POST nên địa
+chỉ trang không mang chúng; địa chỉ trang kết quả VNPay mang mã đơn, số tiền, mã ngân hàng do VNPay gắn (Meta Pixel cũng
+nhận y như vậy), không có họ tên hay số điện thoại. Trang Quyền riêng tư (ba thứ tiếng, cùng mục với Meta Pixel) ghi
+đúng Google nhận gì.
+
+**Tải sau trang**, như `fbevents.js`: khối nội tuyến của Google (dựng `dataLayer`, `gtag('js')`, `gtag('config')`) chạy
+ngay ở `<head>` và giữ đúng từng chữ; thẻ `<script async src=gtag.js>` của bản Google bỏ đi, thay bằng đoạn chèn
+`gtag.js` sau sự kiện `load` rồi `requestIdleCallback` (hạn 2,5 giây; không có thì 200 ms). `gtag.js` tải xong tự đọc lại
+`dataLayer` — không lệnh nào mất. Khách rời trang trước sự kiện `load` thì lượt đó không có `page_view`. `gtag.js` bị
+chặn (trình chặn quảng cáo, mất mạng): `gtag()` chỉ đẩy lệnh vào mảng, trang chạy như không có thẻ.
+
+Kiểm thử: `crm/test/test-cong-khai-google-tag.mjs` (mã gốc đúng từng chữ trừ chỗ hoãn, tải sau trang, gắn ở đâu, quyền
+riêng tư), `kiem-tra/trinh-duyet.mjs` nhóm 12b. Hai file trình duyệt chặn Google ở mọi context (`MAU_GOOGLE` trong
+`kiem-tra/chan-meta.mjs`) — CI không gửi lượt nào lên tài khoản Google Ads thật.
+
+**Kiểm sau khi deploy:** mở [Tag Assistant](https://tagassistant.google.com) → Thêm miền `https://beeftown.vn` → trang
+mở ra, đợi vài giây → thấy thẻ `AW-18599576014` và lượt `page_view`. Trong Google Ads, trạng thái thẻ (Mục tiêu → Tóm
+tắt, hoặc Công cụ → Nguồn dữ liệu → Thẻ Google) chuyển sang đang hoạt động trong khoảng 24 giờ. Tắt thẻ: gỡ dòng
+`khoiMaTheGoogle()` trong `Trang.astro` rồi deploy.
+
+---
+
 ## Giao diện nội bộ
 
 `/noi-bo` cần một project Supabase đã chạy migration. Chưa nối thì trang đăng nhập nói thẳng là chưa nối và **không hiện ô đăng nhập** — một ô không đăng nhập được là lời nói dối có thêm bước.
