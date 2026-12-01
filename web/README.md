@@ -204,7 +204,7 @@ Khóa chữ chủ công bố thêm vào trang (chưa công bố thì dùng câu 
 
 ### VNPay cho Mua thịt về — khách trả trước (0115)
 
-Khánh 12/11/2026: "Đặt hàng đơn của bạn xác nhận là sai rồi, chưa link với VNPay để mở ra cổng thanh toán" — chọn **khách trả VNPay ở Mua thịt về** và **giá gói đã gồm phí giao**. Website nối thẳng cổng VNPay bằng **Terminal riêng của website** (`SLKGTE11`, đăng ký cho https://beeftown.vn). Terminal của Mini App (`SLKGTE22`) không dùng được: IPN của nó trỏ về Zalo (Checkout SDK).
+Khánh 12/11/2026: "Đặt hàng đơn của bạn xác nhận là sai rồi, chưa link với VNPay để mở ra cổng thanh toán" — chọn **khách trả VNPay ở Mua thịt về** và **giá gói đã gồm phí giao**. Website nối thẳng cổng VNPay bằng **Terminal riêng của website** (`SLKGTE11` ở cổng thử, đăng ký cho https://beeftown.vn; `BEEFTOW2` ở cổng thật, VNPay cấp 01/12/2026). Terminal của Mini App (`SLKGTE22`) không dùng được: IPN của nó trỏ về Zalo (Checkout SDK).
 
 **Luồng.** Bấm Đặt hàng → database ghi đơn (`tao_don_mua_thit`, như trên) → mở một lần trả (`mua_thit_mo_vnpay`, anon, theo `ma_gui` — số tiền là tạm tính của đơn, database chốt) → trình duyệt chuyển thẳng sang trang VNPay (đường dẫn ký HMAC-SHA512, hết hạn 15 phút) → khách trả → VNPay gọi **IPN** `https://beeftown.vn/hook/vnpay-ipn` (máy chủ với máy chủ — chỉ IPN ghi "đã trả") và đưa khách về **trang kết quả** `/mua-thit-ve/ket-qua` (`/en/buy-meat/result`, `/ko/buy-meat/result`). Hộp thư `/noi-bo/don-mua-thit` có dòng **Trả tiền**: "✓ Đã trả qua VNPay …, mã giao dịch VNPay …", "Chưa trả — khách đã mở trang VNPay n lần", hay "! Khách về trang kết quả với VNPay báo đã trả, nhưng VNPay chưa báo về website" (xem trang quản lý của VNPay trước khi giao). Khách trả hai lần → hộp thư ghi số phải hoàn. Còn cổng thử thì dòng "Đã trả" ghi thêm **"CỔNG THỬ của VNPay — không phải tiền thật, đừng giao như đơn đã trả"**: thẻ thử của VNPay là công khai, ai cũng "trả" được.
 
@@ -217,17 +217,29 @@ Khánh 12/11/2026: "Đặt hàng đơn của bạn xác nhận là sai rồi, ch
 
 Không mở được trang trả tiền (mất mạng, database từ chối) → thẻ "Beeftown đã nhận đơn của bạn" kèm câu đơn **CHƯA được trả tiền** và nút trả lại. Gửi lại form của đơn đã trả → thẻ "Đơn này đã được trả tiền", không mở lần mới.
 
-**Chưa cài đủ bốn bí mật thì trang chạy như trên** (quán gọi xác nhận, website không thu tiền) — không bao giờ thu tiền khi không ghi được kết quả về database. Đang dùng **cổng thử** (`sandbox.vnpayment.vn`, ghi cứng trong `src/lib/vnpay.ts`): trang ghi "Đang thử cổng VNPay: chỉ thẻ thử trả được, không trừ tiền thật" — **đừng bật công tắc Mua thịt về cho khách thật khi còn cổng thử**. Sang tiền thật là PR riêng (Terminal thật, dải IP thật của VNPay).
+**Chưa cài đủ bốn bí mật thì trang chạy như trên** (quán gọi xác nhận, website không thu tiền) — không bao giờ thu tiền khi không ghi được kết quả về database.
+
+**Hai cổng, chọn bằng `VNPAY_MOI_TRUONG`** (Khánh 01/12/2026 "lên live"; VNPay cấp Terminal thật `BEEFTOW2` cùng ngày):
+
+| `VNPAY_MOI_TRUONG` | Cổng | Terminal | Trang khách, hộp thư |
+|---|---|---|---|
+| vắng hoặc `thu` | cổng thử `sandbox.vnpayment.vn` | `SLKGTE11` | "Đang thử cổng VNPay: chỉ thẻ thử trả được, không trừ tiền thật"; dòng "Đã trả" ghi **CỔNG THỬ** |
+| `that` | cổng thật `pay.vnpay.vn` — **tiền thật** | `BEEFTOW2` | không còn hai dòng đó |
+| giá trị khác | — | — | cấu hình sai: trang chạy như chưa có VNPay, log một dòng nêu tên biến |
+
+Terminal và Secret Key phải cùng môi trường với biến này (Terminal thử trên cổng thật thì VNPay báo lỗi ngay trên trang của VNPay, không trừ tiền ai). Nhãn CỔNG THỬ của hộp thư theo môi trường **đang chạy**, không theo từng giao dịch: sang cổng thật thì đơn thử đã "trả" bằng thẻ thử cũng hiện "Đã trả" như tiền thật — hủy chúng trước (bước 1 bên dưới).
 
 **Bốn bí mật Worker** (đặt như các bí mật khác — dashboard Cloudflare → Workers & Pages → `beeftown` → Settings → Variables and Secrets → **Secret**, hoặc `npx wrangler secret put <TÊN>` trong `web/`; không ghi vào repo, chat hay `wrangler.toml`):
 
 | Bí mật | Là gì |
 |---|---|
-| `VNPAY_MA_TMN` | Mã Terminal của website: `SLKGTE11` |
-| `VNPAY_KHOA_BI_MAT` | Secret Key (vnp_HashSecret) của Terminal `SLKGTE11` — trong email VNPay gửi admin@beeftown.vn |
+| `VNPAY_MA_TMN` | Mã Terminal của website: `BEEFTOW2` (cổng thật) hoặc `SLKGTE11` (cổng thử) |
+| `VNPAY_KHOA_BI_MAT` | Secret Key (vnp_HashSecret) của đúng Terminal đó. `BEEFTOW2`: trong tệp `VNPAY-QR_PGW_BEEFTOW2_LIVE_Key.zip` của email VNPay 01/12/2026 (mật khẩu mở tệp VNPay gửi riêng cho đầu mối kỹ thuật). `SLKGTE11`: email VNPay gửi admin@beeftown.vn |
 | `VNPAY_MAY_EMAIL`, `VNPAY_MAY_MAT_KHAU` | Tài khoản máy vai `may_vnpay` (bên dưới) |
 
-Tùy chọn, không bí mật: `VNPAY_IP_IPN` — dải IP được gọi IPN (CIDR IPv4, cách nhau dấu phẩy). Vắng thì dùng dải VNPay báo cho môi trường thử: `113.20.124.24/29, 58.187.148.88/29`. IPN từ IP khác → `RspCode 03` và một dòng log.
+Thêm hai biến không bắt buộc — cũng đặt kiểu **Secret**: `wrangler.toml` không có `[vars]` hay `keep_vars`, nên biến kiểu Text đặt ở dashboard bị xóa ở lần deploy sau, còn Secret thì giữ.
+- `VNPAY_MOI_TRUONG` — `that` hoặc `thu` (bảng trên). Vắng là `thu`.
+- `VNPAY_IP_IPN` — dải IP được gọi IPN (CIDR IPv4, cách nhau dấu phẩy). Vắng thì dùng dải mặc định của môi trường: cổng thử `113.20.124.24/29, 58.187.148.88/29` (VNPay báo 12/11/2026); cổng thật `113.52.45.78, 116.97.245.130, 42.118.107.252, 113.20.97.250, 203.171.19.146, 103.220.87.4, 103.220.86.4` (`IP_IPN_THAT` — lấy từ tài liệu tích hợp VNPay của EzyPlatform, **VNPay chưa xác nhận với quán**: hỏi kythuatctt@vnpay.vn; VNPay gửi danh sách khác thì đặt biến này, không cần deploy). IPN từ IP khác → `RspCode 03` và một dòng log có IP đó.
 
 **Tạo tài khoản máy `may_vnpay` — một lần** (sau khi đã chạy 0114 rồi 0115):
 
@@ -241,13 +253,22 @@ Tùy chọn, không bí mật: `VNPAY_IP_IPN` — dải IP được gọi IPN (C
 
 Vai `may_vnpay` không đọc / ghi được bảng CRM, kho hay đơn nào; nó chỉ gọi `vnpay_ghi_ipn`, `vnpay_ghi_ve`.
 
-**Khai IPN ở VNPay.** Trang quản lý Terminal của VNPay (môi trường thử: tài khoản SIT VNPay cấp) → Terminal `SLKGTE11` → IPN URL: `https://beeftown.vn/hook/vnpay-ipn`. Return URL không cần khai — mỗi lần trả web gửi kèm đường về đúng thứ tiếng.
+**Khai IPN ở VNPay.** Cả hai Terminal cùng một địa chỉ IPN: `https://beeftown.vn/hook/vnpay-ipn` (GET). Môi trường thử: trang quản lý Terminal (tài khoản SIT VNPay cấp) → `SLKGTE11` → IPN URL. Môi trường thật: VNPay tự khai — gửi địa chỉ cho kythuatctt@vnpay.vn, nhắc mã `BEEFTOW2`. Return URL không cần khai — mỗi lần trả web gửi kèm đường về đúng thứ tiếng.
 
 **IPN trả lời** (luôn HTTP 200 + JSON, đúng bảng của VNPay; VNPay gọi lại khi không nhận được 00 / 02): `00` đã ghi · `01` không thấy giao dịch (hoặc Terminal khác) · `02` đã có kết quả (VNPay gửi lại) · `03` IP ngoài dải · `04` sai số tiền · `97` sai chữ ký · `99` chưa cài / lỗi database / mất mạng — **không bao giờ 00 khi database chưa xác nhận**. Log Workers ghi mã giao dịch và kết quả, không ghi chữ ký, khóa hay mật khẩu.
 
 **Đèn "Thanh toán VNPay"** (bảng sức khỏe, khối Toàn thương hiệu): **đỏ** khi khách về trang kết quả với mã 00 quá 10 phút (trong 24 giờ) mà VNPay chưa báo về — IPN hỏng (sai địa chỉ IPN, dải IP, tài khoản máy), đơn đã trả mà hộp thư chưa ghi; báo động gửi ngay như đèn hệ thống. "Chưa dùng" khi 30 ngày không ai mở trang trả tiền.
 
 **Việc Khánh thử thật trên cổng thử** (sau khi gộp, chạy migration, deploy, đặt bốn bí mật, khai IPN): đặt một đơn → sang trang VNPay → trả bằng thẻ thử NCB trong email VNPay → về trang "Beeftown đã nhận tiền" (hoặc "VNPay báo bạn đã trả xong", tải lại sau vài giây) → hộp thư ghi "Đã trả qua VNPay"; đặt đơn khác → bấm Hủy trên trang VNPay → trang "chưa được trả tiền" → bấm **Trả tiền qua VNPay** → trả xong; xem log Workers có dòng `[VNPay IPN] … da_ghi`. Hai giao dịch này cũng là ảnh Return URL / IPN cho phiếu kiểm thử (SIT) của Terminal `SLKGTE11`.
+
+**Sang cổng thật (tiền thật) — Khánh làm, theo đúng thứ tự:**
+
+1. **Dọn đơn thử.** `/noi-bo/don-mua-thit` → mục "Chờ gọi": bấm **"Khách hủy"** cho mọi đơn thử, nhất là đơn có dòng "Đã trả qua VNPay … CỔNG THỬ" (ngày 01/12/2026 có 4 đơn như vậy, đặt ngày 13/11). Sang cổng thật thì nhãn CỔNG THỬ biến mất và các đơn đó trông như khách đã trả tiền thật.
+2. **Gửi VNPay** (kythuatctt@vnpay.vn, nhắc Terminal `BEEFTOW2`): địa chỉ IPN `https://beeftown.vn/hook/vnpay-ipn`; xin danh sách IP máy chủ IPN của môi trường thật để đối chiếu `IP_IPN_THAT`.
+3. **Gộp PR, deploy** web như mọi lần. Chưa đặt `VNPAY_MOI_TRUONG` thì website vẫn ở cổng thử y như trước — deploy lúc nào cũng được.
+4. **Đặt ba bí mật cùng một lần** (dashboard Cloudflare → `beeftown` → Settings → Variables and Secrets — thêm / sửa cả ba rồi bấm **Deploy** một lần): `VNPAY_MA_TMN` = `BEEFTOW2`, `VNPAY_KHOA_BI_MAT` = Secret Key trong tệp `VNPAY-QR_PGW_BEEFTOW2_LIVE_Key.zip` (chép nguyên, không dấu cách, không qua chat), `VNPAY_MOI_TRUONG` = `that`. Hai bí mật tài khoản máy giữ nguyên.
+5. **Thử một đơn thật số nhỏ** bằng thẻ / ví của mình: trang VNPay là `pay.vnpay.vn` và không còn dòng "Đang thử cổng VNPay" → trả xong về "Beeftown đã nhận tiền" → hộp thư ghi "Đã trả qua VNPay" **không** có CỔNG THỬ → log Workers có `[VNPay IPN] … da_ghi`. Log ghi `từ chối IPN từ IP …` thay vào đó là danh sách IP chưa đủ: thêm IP đó vào `VNPAY_IP_IPN` (giữ cả 7 IP mặc định). Rồi hoàn tiền đơn thử ở trang quản lý của VNPay và bấm "Khách hủy".
+6. **Quay về cổng thử** (khi cần): đặt lại `VNPAY_MA_TMN` = `SLKGTE11`, Secret Key của `SLKGTE11`, `VNPAY_MOI_TRUONG` = `thu`.
 
 Mã: `src/lib/vnpay.ts` (cấu hình, ký, kiểm chữ ký, dải IP, câu mã phản hồi), `src/lib/vnpay-hook.ts` (IPN, trang kết quả — tài khoản máy), `luotDatHang` / `luotTraLai` / `xuLyKetQuaVnpay` trong `src/lib/xu-ly-form.ts`, `src/components/TrangKetQuaVnpay.astro`, `src/pages/hook/vnpay-ipn.ts` (và `src/worker.ts` chặn đường đó trước Astro). Kiểm thử: `crm/test/test-mua-thit-vnpay.mjs` (database), `test-mua-thit-vnpay-web.mjs` (web).
 

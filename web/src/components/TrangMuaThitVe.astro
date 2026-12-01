@@ -10,7 +10,7 @@
  *
  * VNPAY (0115, Khánh 12/11/2026 — traVnpay: Worker đã cài đủ bí mật VNPay, lib/xu-ly-form.ts vnpayChoTrang): đặt xong
  * khách được chuyển thẳng sang trang VNPay để trả đúng tổng tiền gói; giá gói đã gồm phí giao; quán gọi hẹn giờ giao.
- * Câu "Website không thu tiền", "quán báo phí giao" chỉ còn khi chưa cài. Cổng thử (sandbox) thì trang ghi rõ không
+ * Câu "Website không thu tiền", "quán báo phí giao" chỉ còn khi chưa cài. Cổng thử (VNPAY_MOI_TRUONG khác that) thì trang ghi rõ không
  * trừ tiền thật. Kết quả trả tiền ở trang riêng (TrangKetQuaVnpay.astro); thẻ "đã nhận đơn" ở đây chỉ hiện khi chưa
  * mở được trang trả tiền (kèm nút trả lại) hay đơn đã trả rồi.
  *
@@ -53,7 +53,7 @@
  *
  * CHÍNH SÁCH (Khánh giao 16/11/2026, hồ sơ thông báo website thương mại điện tử): câu cạnh nút Đặt hàng trỏ tới
  * Quyền riêng tư, Điều khoản, Đổi trả và hoàn tiền (lib/chinh-sach.ts); dưới "Giá gói đã gồm phí giao" có dòng VAT
- * (CHO_TRONG.VAT — còn chờ Sang, John trả lời). Dòng "Đang thử cổng VNPay" giữ nguyên cho tới khi sang cổng thật.
+ * (CHO_TRONG.VAT — còn chờ Sang, John trả lời). Dòng "Đang thử cổng VNPay" hiện khi VNPAY_MOI_TRUONG khác "that".
  */
 import { THUONG_HIEU, dich as dichCau, duongDanTuongUng } from '../lib/chu';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
@@ -63,7 +63,7 @@ import { tenHienThi } from '../lib/ten-phan-thit';
 import { CHU_DON, dinhDangTien, docGio, nhanGoi, rutGonMenu, tinhDon } from '../lib/don-mua-thit';
 import type { KetQuaDatHang } from '../lib/dat-hang-mua-thit';
 import { DUONG_KET_QUA_VNPAY } from '../lib/xu-ly-form';
-import { CONG_VNPAY } from '../lib/vnpay';
+import { laCongThuVnpay } from '../lib/vnpay';
 import { CHINH_SACH } from '../lib/chinh-sach';
 import { CHO_TRONG } from '../lib/cho-trong';
 import type { Gu, PhanCatGu } from '../lib/chon-theo-gu';
@@ -85,7 +85,7 @@ interface Props {
   theoGu?: readonly PhanCatGu[];
 }
 const { ngonNgu: nn, noiDung: nd, menu, trangThai, ketQua, thamSo, duongDan, traVnpay = false, theoGu = [] } = Astro.props;
-const congThu = /sandbox/.test(CONG_VNPAY);
+const congThu = await laCongThuVnpay();
 const lh = lienHe(nd);
 // JSON-LD Product + Offer: chỉ gói có giá đã công bố (sanPhamJsonLd — không có gì bịa).
 // Địa chỉ từng gói (neo #goi-<mã>), phí giao 0 đồng (chỉ khi trang in "Giá gói đã gồm phí giao" = traVnpay) và đổi trả:

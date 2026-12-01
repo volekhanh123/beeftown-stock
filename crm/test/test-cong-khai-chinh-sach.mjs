@@ -15,7 +15,7 @@
  *      mỗi chỗ có trang dùng — điền một chỗ là mọi trang đổi theo.
  *   4. Không deploy khi còn chỗ trống: kiem-tra/cho-con-trong.mjs bắt đúng dạng, gắn ở đầu cả hai lệnh deploy.
  *   5. Chân trang: email ngay dưới số điện thoại pháp nhân, nhóm CHÍNH SÁCH chín link, biểu tượng xác nhận ẩn.
- *   6. Trang Mua thịt về: câu cạnh nút Đặt hàng có ba link, dòng VAT, VNPay vẫn ở cổng thử.
+ *   6. Trang Mua thịt về: câu cạnh nút Đặt hàng có ba link, dòng VAT, dòng cổng thử theo VNPAY_MOI_TRUONG.
  *   7. Quyền riêng tư: mục "Ai giữ thông tin của bạn", thời hạn giữ đơn; địa chỉ đăng ký chỉ ở chân trang.
  *
  * Chữ cấm, chữ ghi chú review, chữ Việt lẫn trong bản en / ko và luật địa điểm của chữ tám trang chạy ở
@@ -255,7 +255,7 @@ await nhom('5 · CHÂN TRANG: EMAIL, NHÓM CHÍNH SÁCH, BIỂU TƯỢNG XÁC NH
 });
 
 // ===========================================================================
-await nhom('6 · MUA THỊT VỀ: BA LINK CẠNH NÚT ĐẶT HÀNG, DÒNG VAT, VNPAY VẪN Ở CỔNG THỬ', async () => {
+await nhom('6 · MUA THỊT VỀ: BA LINK CẠNH NÚT ĐẶT HÀNG, DÒNG VAT, DÒNG CỔNG THỬ THEO MÔI TRƯỜNG', async () => {
   const mtv = doc('components', 'TrangMuaThitVe.astro');
   ok('Câu cạnh nút Đặt hàng: "Xem" + Quyền riêng tư, Điều khoản, Đổi trả và hoàn tiền, viết liền một dòng',
      /\{c\.xemChinhSach\} <a href=\{duongQuyenRiengTu\}>\{c\.quyenRiengTu\}<\/a>, <a href=\{duongDieuKhoan\}>\{c\.dieuKhoan\}<\/a>, <a href=\{duongDoiTra\}>\{c\.doiTraHoanTien\}<\/a>\.<\/p>/.test(mtv));
@@ -269,8 +269,8 @@ await nhom('6 · MUA THỊT VỀ: BA LINK CẠNH NÚT ĐẶT HÀNG, DÒNG VAT, V
   ok('Dòng "Đang thử cổng VNPay" còn nguyên, hiện khi cổng là cổng thử',
      mtv.includes("vi: 'Đang thử cổng VNPay: chỉ thẻ thử trả được, không trừ tiền thật.'")
        && mtv.includes('{traVnpay && congThu && (<p class="mtv-ghi" data-cong-thu><strong>{c.congThu}</strong></p>)}'));
-  ok('VNPay vẫn ở cổng thử (sandbox.vnpayment.vn trong lib/vnpay.ts) — sang tiền thật là PR riêng khi Khánh báo',
-     /sandbox\.vnpayment\.vn/.test(doc('lib', 'vnpay.ts')));
+  ok('Dòng cổng thử theo môi trường đang chạy (VNPAY_MOI_TRUONG khác "that" → còn hiện)',
+     /const congThu = await laCongThuVnpay\(\);/.test(mtv) && /export function laCongThuTu[\s\S]{0,120}!== 'that'/.test(doc('lib', 'vnpay.ts')));
 });
 
 // ===========================================================================

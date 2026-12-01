@@ -16,7 +16,7 @@ import type { NgonNgu, NoiDung } from '../lib/noi-dung';
 import { lienHe } from '../lib/trang-cong-khai';
 import { dinhDangTien } from '../lib/don-mua-thit';
 import { DUONG_KET_QUA_VNPAY, type ManKetQuaVnpay } from '../lib/xu-ly-form';
-import { CONG_VNPAY } from '../lib/vnpay';
+import { laCongThuVnpay } from '../lib/vnpay';
 import BieuTuong from './BieuTuong.astro';
 
 interface Props {
@@ -26,7 +26,7 @@ interface Props {
 }
 const { ngonNgu: nn, noiDung: nd, man } = Astro.props;
 const lh = lienHe(nd);
-const congThu = /sandbox/.test(CONG_VNPAY);
+const congThu = await laCongThuVnpay();
 
 const c = dichCau(nn, {
   hieu: { vi: 'Mua thịt về', en: 'Take home', ko: '포장 구매' },
