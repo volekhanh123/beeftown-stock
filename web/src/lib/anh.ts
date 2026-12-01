@@ -18,7 +18,10 @@
  *        qua cầu nối Codex cùng ngày), vẫn có nhãn "Ảnh minh họa", cho tới khi có ảnh chụp
  *        thật. Lối vào và thang máy vẫn là KhungAnh: ảnh AI vẽ một cánh cửa, một thang máy
  *        không giống thật thì khách đi tìm dễ lạc.
- *  · ẢNH THẬT (minhHoa: false) — ảnh chụp thật. Chưa có ảnh chụp tại Beeftown. Hiện có bảy ảnh
+ *  · ẢNH THẬT (minhHoa: false) — ảnh chụp thật. Ảnh chụp tại Beeftown đầu tiên: mat-tien (mặt tiền tòa nhà
+ *    63 Hồ Tùng Mậu, chụp 01/12/2026 — không người, không món), ở khối "Địa chỉ và lối lên" của trang Đến
+ *    Beeftown, để khách nhận ra tòa nhà; không nhãn, alt chỉ tả thứ nhìn thấy và KHÔNG ghi số tầng (dòng chữ
+ *    pháp lý nhỏ trên biển ghi tầng khác với tầng 3 của mọi chữ công khai). Ngoài ra có bảy ảnh
  *    chụp của người khác, giấy phép cho dùng lại, ở trang Các phần thịt bò (id phan-bo-…, web/cong-cu/anh/NGUON-ANH-PHAN-BO.md):
  *    không nhãn "Ảnh minh họa" (Khánh quyết 23/11/2026), alt không nói đây là ảnh của quán. NGOẠI LỆ CÓ CHỦ ĐÍCH: phan-bo-diem-than
  *    là ảnh thật đã chỉnh bằng AI (GPT), Khánh duyệt dùng không nhãn; dòng nguồn ảnh trên trang nói rõ "chỉnh sửa bằng AI".
@@ -55,7 +58,8 @@ export type IdAnh = 'hero-vi-gas' | 'bo-van-mo-can' | 'bo-cat-lat' | 'sot-cham' 
   | 'mon-mi-lanh-cay' | 'mon-mi-toowoomba' | 'mon-mi-carbonara' | 'mon-mi-bo-sot-ca'
   | 'uong-milky-cloud-makgeolli' | 'uong-strawberry-crush' | 'uong-berry-rouge-highball' | 'uong-khong-con-ba-ly'
   | 'phan-bo-dau-than-ngoai' | 'phan-bo-de-suon' | 'phan-bo-diem-than' | 'phan-bo-nac-vai' | 'phan-bo-loi-vai' | 'phan-bo-la-galbi' | 'phan-bo-ba-chi'
-  | 'quay-chon-bo' | 'mua-thit-mat' | 'mua-thit-dong-lanh' | 'mua-kim-chi';
+  | 'quay-chon-bo' | 'mua-thit-mat' | 'mua-thit-dong-lanh' | 'mua-kim-chi'
+  | 'mat-tien';
 
 export interface MoTaAnh {
   /** Ảnh tạo bằng AI — trang phải ghi "Ảnh minh họa" ngay trên ảnh. */
@@ -444,6 +448,18 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
       vi: 'Những lát thịt bò thái mỏng, mỡ trắng xen nạc đỏ, xếp chồng lên nhau trên khay đen.',
       en: 'Thin slices of beef with white fat running between the red lean, laid in overlapping rows on a black tray.',
       ko: '검은 접시에 겹쳐 놓은 얇게 썬 소고기로, 붉은 살코기 사이에 흰 지방이 층을 이루고 있어요.',
+    },
+  },
+
+  // --- Ảnh chụp thật tại Beeftown -------------------------------------------------------------------------------
+  // Mặt tiền 63 Hồ Tùng Mậu, chụp 01/12/2026 (trang Đến Beeftown, LenTang3 anhMatTien). Ảnh của chính quán, không nhãn.
+  // Alt chỉ tả thứ nhìn thấy; không số tầng (đầu file), không tả lối vào (ảnh không cho thấy rõ cửa nào).
+  'mat-tien': {
+    minhHoa: false,
+    alt: {
+      vi: 'Mặt tiền tòa nhà số 63 Hồ Tùng Mậu nhìn từ dưới đường: biển đỏ Beeftown, Nhà hàng bò nướng ở trên cùng, biển của các quán khác ở những tầng giữa, cửa hàng GS25 ở tầng trệt.',
+      en: 'The front of the building at 63 Hồ Tùng Mậu seen from the street: the red Beeftown Beef BBQ Restaurant sign at the top, signs of other venues on the floors in between, and a GS25 store at street level.',
+      ko: '거리에서 올려다본 63 Hồ Tùng Mậu 건물 정면이에요. 맨 위에 빨간 Beeftown 소고기 구이 레스토랑 간판이, 그 아래에는 다른 가게 간판이, 맨 아래 거리 쪽에는 GS25 매장이 있어요.',
     },
   },
 };

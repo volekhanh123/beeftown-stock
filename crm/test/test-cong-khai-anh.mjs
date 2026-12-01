@@ -98,6 +98,10 @@ const ANH_AI = [...ANH_CHATGPT, ...ANH_MON, ...ANH_TAM];
 const DA_CHINH_AI = ['phan-bo-diem-than'];
 const ANH_THAT = ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai',
   'phan-bo-la-galbi', 'phan-bo-ba-chi'];
+// Ảnh CHỤP THẬT TẠI BEEFTOWN (của chính quán): mặt tiền 63 Hồ Tùng Mậu, 01/12/2026 — khối Địa chỉ và lối lên của trang Đến
+// Beeftown. minhHoa: false; alt được nói đây là Beeftown và có số nhà, nhưng KHÔNG ghi số tầng (dòng chữ nhỏ trên biển ghi
+// tầng khác với "tầng 3" của mọi chữ công khai).
+const ANH_QUAN = ['mat-tien'];
 // Ảnh đang đặt trên trang và khung của từng ảnh; bo-xeo-vi là ảnh dự phòng, chưa đặt ở đâu nên không dựng.
 const ANH_DA_DAT = {
   'hero-vi-gas': ['4x3', '4x5'],
@@ -115,6 +119,8 @@ const ANH_DA_DAT = {
   'mua-thit-mat': ['4x3', '1x1'], 'mua-thit-dong-lanh': ['4x3', '1x1'], 'mua-kim-chi': ['4x3', '1x1'],
   // Trang Các phần thịt bò (AnhPhanBo.astro): năm ảnh thật 4:3.
   ...Object.fromEntries(ANH_THAT.map(id => [id, ['4x3']])),
+  // Mặt tiền (LenTang3 anhMatTien): dọc 4:5.
+  'mat-tien': ['4x5'],
 };
 // Cỡ thật của các file gốc (để ngoài repo) — chép tay từ file. Tám PNG của ChatGPT; 26 file của cuốn menu bản sáng.
 const CO_GOC = {
@@ -137,12 +143,14 @@ const CO_GOC = {
   'phan-bo-dau-than-ngoai-4x3.jpg': [780, 585], 'phan-bo-de-suon-4x3.jpg': [900, 675], 'phan-bo-diem-than-4x3.png': [1448, 1086],
   'phan-bo-nac-vai-4x3.jpg': [810, 608], 'phan-bo-loi-vai-4x3.jpg': [810, 608],
   'phan-bo-la-galbi-4x3.jpg': [1137, 853], 'phan-bo-ba-chi-4x3.jpg': [630, 472],
+  // Ảnh chụp mặt tiền 01/12/2026, nguyên cỡ (dọc 3:4).
+  'mat-tien-3x4.jpg': [1500, 2000],
 };
 
 // ===========================================================================
-await nhom('1 · DANH MỤC ẢNH: ĐÚNG 44 ID, CỜ MINH HỌA, ALT BA THỨ TIẾNG TẢ ĐÚNG ẢNH', async () => {
+await nhom('1 · DANH MỤC ẢNH: ĐÚNG 45 ID, CỜ MINH HỌA, ALT BA THỨ TIẾNG TẢ ĐÚNG ẢNH', async () => {
   const idKhai = (doc(SRC, 'lib', 'anh.ts').match(/export\s+type\s+IdAnh\s*=\s*([^;]+);/)?.[1].match(/'([^']+)'/g) ?? []).map(s => s.slice(1, -1));
-  const mong = [...ANH_AI, ...ANH_THAT].sort();
+  const mong = [...ANH_AI, ...ANH_THAT, ...ANH_QUAN].sort();
   ok(`IdAnh khai đúng ${mong.length} id: ${mong.join(', ')}`, JSON.stringify([...idKhai].sort()) === JSON.stringify(mong), idKhai.join(', '));
   ok('DANH_MUC_ANH có đúng các id đó', JSON.stringify(Object.keys(DANH_MUC_ANH).sort()) === JSON.stringify(mong), Object.keys(DANH_MUC_ANH).join(', '));
 
@@ -155,6 +163,8 @@ await nhom('1 · DANH MỤC ẢNH: ĐÚNG 44 ID, CỜ MINH HỌA, ALT BA THỨ T
   // Than, lửa, khói: Beeftown nướng vỉ gas (THUONG-HIEU.md mục 2). "Hơi" (steam, 김) thì được.
   const THAN_LUA_KHOI = { vi: /(?<![\p{L}])(?:than|lửa|khói|củi)(?![\p{L}])/iu, en: /\b(?:flames?|fire|smok\w*|charcoal|embers?|coals?)\b/i, ko: /불꽃|연기|숯|화로|장작/u };
   const CHU_VIET = /[ăâđêôơưàáạảãầấậẩẫằắặẳẵèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]/i;
+  // Số tầng (ảnh của quán không được ghi: biển ghi tầng khác với chữ công khai).
+  const SO_TANG = { vi: /tầng\s*\d/iu, en: /\bfloor\s*\d|\d+(?:st|nd|rd|th)\s+floor/i, ko: /\d\s*층/u };
   // Số lượng món: alt không đếm "ba chén sốt", "bốn lát bò"… — set sốt và món thật chưa chốt số loại, ảnh là
   // ảnh minh họa. "Một" / "a" / "한" làm mạo từ ("một bàn tay", "a plate") thì được; "a pair of tongs" là một chiếc kẹp.
   const SO_LUONG = {
@@ -175,6 +185,12 @@ await nhom('1 · DANH MỤC ẢNH: ĐÚNG 44 ID, CỜ MINH HỌA, ALT BA THỨ T
       if (!ok(`${ten}: có alt, dài 30–220 ký tự, kết thúc bằng dấu chấm`, typeof a === 'string' && a.length >= 30 && a.length <= 220 && a.trim() === a && a.endsWith('.'), JSON.stringify(a))) continue;
       ok(`${ten}: không còn chữ của bộ ảnh cũ (vỉ gang, hương thảo, muối hạt, đĩa đá, bốn chén sốt)`, !CHU_ANH_CU.test(a), a.match(CHU_ANH_CU)?.[0]);
       ok(`${ten}: không chữ cấm`, timChuoiCam(a).length === 0, timChuoiCam(a).map(c => c.tim_thay).join(' | '));
+      if (ANH_QUAN.includes(id)) {
+        // Ảnh của chính quán: gọi đúng Beeftown và GS25 (điều khách dùng để nhận ra tòa nhà); không số tầng nào.
+        ok(`${ten}: ảnh của quán — alt gọi tên Beeftown và GS25, không ghi số tầng`,
+           /Beeftown/.test(a) && /GS25/.test(a) && !SO_TANG[nn].test(a), a.match(SO_TANG[nn])?.[0]);
+        continue;
+      }
       ok(`${ten}: tả món — không nói đây là ảnh của quán`, !NOI_LA_CUA_QUAN.test(a), a.match(NOI_LA_CUA_QUAN)?.[0]);
       // mua-kim-chi: kim chi là CHÍNH sản phẩm khách đặt ở trang Mua thịt về, không phải món phụ — alt phải gọi tên nó.
       if (id === 'mua-kim-chi') ok(`${ten}: ảnh sản phẩm kim chi — alt gọi đúng tên hàng khách đặt`, TEN_MON_PHU.test(a), a);
@@ -182,8 +198,10 @@ await nhom('1 · DANH MỤC ẢNH: ĐÚNG 44 ID, CỜ MINH HỌA, ALT BA THỨ T
       ok(`${ten}: không chữ về than, lửa, khói`, !THAN_LUA_KHOI[nn].test(a), a.match(THAN_LUA_KHOI[nn])?.[0]);
       ok(`${ten}: không ghi số lượng món (ba chén, bốn lát…) — món và set sốt thật chưa chốt số loại`, !SO_LUONG[nn].test(a), a.match(SO_LUONG[nn])?.[0]);
     }
+    // Tên đường giữ đúng chữ Việt có dấu ở mọi thứ tiếng (như địa chỉ trên trang) — bỏ ra trước khi dò chữ Việt lẫn vào.
+    const boTenDuong = s => (s ?? 'ă').replace(/Hồ Tùng Mậu/g, '');
     ok(`${id}: alt tiếng Anh không lẫn chữ Việt; alt tiếng Hàn là chữ Hàn, văn 해요체 (kết thúc "요.")`,
-       !CHU_VIET.test(mt.alt?.en ?? 'ă') && /[가-힣]/.test(mt.alt?.ko ?? '') && /요\.$/.test(mt.alt?.ko ?? '') && !CHU_VIET.test(mt.alt?.ko ?? 'ă'),
+       !CHU_VIET.test(boTenDuong(mt.alt?.en)) && /[가-힣]/.test(mt.alt?.ko ?? '') && /요\.$/.test(mt.alt?.ko ?? '') && !CHU_VIET.test(boTenDuong(mt.alt?.ko)),
        `${mt.alt?.en} · ${mt.alt?.ko}`);
   }
   // Phép dò phải thật sự bắt được chữ sai — thử ngay trên các alt của bộ ảnh cũ.
@@ -223,6 +241,10 @@ await nhom('2 · danh-sach.json: NGUỒN ĐÚNG SỰ THẬT, KHÔNG PHÓNG TO �
       ok(`${id}: nguồn ghi ChatGPT (qua Codex), tạo ngày 10/11/2026; mô tả nói rõ đây là ảnh tạm`,
          /ChatGPT/.test(mt.nguon?.cong_cu ?? '') && /Codex/.test(mt.nguon?.cong_cu ?? '') && /10\/11\/2026/.test(mt.nguon?.cong_cu ?? '')
            && typeof mt.mo_ta === 'string' && /ảnh tạm/.test(mt.mo_ta), JSON.stringify(mt.nguon));
+    } else if (ANH_QUAN.includes(id)) {
+      ok(`${id}: nguồn ghi ảnh chụp thật tại 63 Hồ Tùng Mậu, ngày 01/12/2026; không ChatGPT / Codex; có mô tả`,
+         /Ảnh chụp thật tại 63 Hồ Tùng Mậu, 01\/12\/2026/.test(mt.nguon?.cong_cu ?? '') && !/ChatGPT|Codex/.test(nguon)
+           && typeof mt.mo_ta === 'string' && mt.mo_ta.length > 20, JSON.stringify(mt.nguon));
     } else if (ANH_THAT.includes(id)) {
       // Ảnh chụp thật của người khác: nguồn trỏ tới tệp ghi tác giả và giấy phép, không nhận vơ là ảnh AI.
       ok(DA_CHINH_AI.includes(id) ? `${id}: nguồn ghi ảnh chụp thật đã CHỈNH SỬA BẰNG AI (CC BY 2.0), trỏ tới NGUON-ANH-PHAN-BO.md`
@@ -481,6 +503,8 @@ await nhom('5 · BỐN QUYẾT ĐỊNH CỦA KHÁNH (11/10/2026): DẢI TỐI, C
     'components/MuaThitThe.astro': ['mua-kim-chi', 'mua-thit-dong-lanh', 'mua-thit-mat'],
     // Năm ảnh CHỤP THẬT (không phải ảnh AI) của trang Các phần thịt bò — Khánh quyết 23/11/2026.
     'components/AnhPhanBo.astro': ANH_THAT,
+    // Ảnh chụp thật mặt tiền (không phải ảnh AI) — khối Địa chỉ và lối lên, chỉ trang Đến Beeftown (anhMatTien).
+    'components/LenTang3.astro': ANH_QUAN,
   };
   const ngoaiHaiTrang = goiAnh.filter(g => !['KhoiMoDau', 'QuayChonBo', 'BuaAnCungNhau', 'DiCungNhom', 'TrangThucDon', 'ThucDonNhomAnh'].some(c => g.file === `components/${c}.astro`)
     && !NOI_DUOC[g.file]?.includes(g.id));
@@ -500,7 +524,8 @@ await nhom('5 · BỐN QUYẾT ĐỊNH CỦA KHÁNH (11/10/2026): DẢI TỐI, C
   ok('Ảnh tạm chỉ ở đúng chỗ của nó: quay-chon-bo chỉ ở Đến Beeftown và màn đầu trang chủ, mua-… chỉ ở thẻ Mua thịt về',
      goiAnh.filter(g => ANH_TAM.includes(g.id)).every(g => NOI_DUOC[g.file]?.includes(g.id)));
   ok('Chỗ của ảnh AI khi chưa dựng cỡ không bao giờ là hình lối vào hay thang máy (thayBang chỉ khay / ban-nuong; quầy chỉ cho quay-chon-bo)',
-     goiAnh.every(g => [null, 'khay', 'ban-nuong'].includes(g.thayBang) || (g.thayBang === 'quay' && g.id === 'quay-chon-bo')),
+     goiAnh.every(g => [null, 'khay', 'ban-nuong'].includes(g.thayBang) || (g.thayBang === 'quay' && g.id === 'quay-chon-bo')
+       || (g.thayBang === 'loi-vao' && ANH_QUAN.includes(g.id))),
      goiAnh.map(g => g.thayBang).join(', '));
 });
 

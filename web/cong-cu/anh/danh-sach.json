@@ -582,6 +582,17 @@
       "khung": {
         "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 629] }
       }
+    },
+    "mat-tien": {
+      "mo_ta": "Mặt tiền tòa nhà 63 Hồ Tùng Mậu nhìn từ dưới đường: biển đỏ Beeftown trên cùng, GS25 ở tầng trệt — khối Địa chỉ và lối lên của trang Đến Beeftown (LenTang3, anhMatTien). Ảnh chụp thật của quán, không người, không món.",
+      "nguon": {
+        "cong_cu": "Ảnh chụp thật tại 63 Hồ Tùng Mậu, 01/12/2026 (file gốc 1500 × 2000 ngoài repo: Claude outputs/Anh_mat_tien_2026-12-01/beeftown-mat-tien-63-ho-tung-mau-loi-vao-canh-gs25.jpg — chép thành mat-tien-3x4.jpg trước khi chạy script)",
+        "da_chon": "cắt 4:5 giữa ảnh (bỏ một dải trời và vỉa hè), giữ cả biển Beeftown lẫn biển GS25; không qua công cụ tạo ảnh"
+      },
+      "goc": "mat-tien-3x4.jpg",
+      "khung": {
+        "4x5": { "fx": 0.5, "fy": 0.5, "rong": [400, 640, 960] }
+      }
     }
   },
   "du_phong": {
