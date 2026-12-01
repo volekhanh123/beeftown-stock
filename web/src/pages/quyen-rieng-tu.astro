@@ -5,6 +5,8 @@
    Mục "Khi bạn xem trang web này": Meta Pixel (lib/meta-pixel.ts) — Khánh chốt
    27/10/2026 bật cho mọi người, không hỏi đồng ý, nên trang phải nói đúng Meta
    nhận gì. Đổi sự kiện của pixel thì sửa danh sách nút ở đây, en/privacy, ko/privacy.
+   Cùng mục: thẻ Google của Google Ads (lib/google-tag.ts, Khánh giao 01/12/2026) —
+   hiện chỉ đo lượt xem trang; thêm sự kiện chuyển đổi thì kể nút ở đây và hai bản dịch.
    Mục "Ai giữ thông tin của bạn" (Khánh giao 16/11/2026, hồ sơ thông báo website thương mại điện tử): tên,
    mã số thuế, số điện thoại lấy từ PHAP_NHAN; địa chỉ đăng ký chỉ in ở chân trang (đúng một lần mỗi trang —
    web/kiem-tra/trinh-duyet.mjs); email và thời hạn giữ đơn mua thịt còn chờ trả lời (lib/cho-trong.ts). */
@@ -45,10 +47,22 @@ const nd = await docNoiDung('vi');
         kỳ thông tin nào bạn điền vào form.</p>
       <p>Meta xử lý dữ liệu này theo chính sách quyền riêng tư của Meta, và có
         thể lưu trên máy chủ ở nước ngoài.</p>
+      <p>Beeftown cũng dùng thẻ Google của Google Ads, công cụ đo lường quảng
+        cáo của Google. Khi bạn mở trang, thẻ này gửi cho Google: trang bạn đang
+        xem, trang đã dẫn bạn tới đây, địa chỉ IP, loại trình duyệt và một mã
+        cookie. Beeftown dùng các số này để biết quảng cáo trên Google và
+        YouTube đưa bao nhiêu người tới trang, và để hiện quảng cáo của
+        Beeftown cho người đã ghé trang.</p>
+      <p>Beeftown <strong>không gửi cho Google</strong> tên, số điện thoại hay
+        bất kỳ thông tin nào bạn điền vào form. Google xử lý dữ liệu này theo
+        chính sách quyền riêng tư của Google, và có thể lưu trên máy chủ ở
+        nước ngoài.</p>
       <p>Không muốn bị đo: bật chặn trình theo dõi trong trình duyệt, hoặc dùng
         tiện ích chặn quảng cáo — trang vẫn dùng được đầy đủ. Không muốn thấy
         quảng cáo dựa trên việc đã ghé trang: tắt quảng cáo dựa trên hoạt động
-        ngoài Meta trong Cài đặt quảng cáo của tài khoản Facebook.</p>
+        ngoài Meta trong Cài đặt quảng cáo của tài khoản Facebook, và tắt quảng
+        cáo được cá nhân hóa trong Trung tâm quảng cáo của tôi (My Ad Center) của
+        tài khoản Google.</p>
 
       <h2>Khi bạn nhắn Beeftown qua Messenger</h2>
       <p>Tin nhắn gửi Trang Facebook của Beeftown đi qua Messenger, một dịch vụ
