@@ -238,7 +238,8 @@ await nhom('4 · KIỂM THỬ TRÌNH DUYỆT CHẶN GOOGLE: CI KHÔNG GỬI LƯ�
   const CHAN_DUOC = [THE.urlGtag(), 'https://www.google-analytics.com/g/collect?v=2',
     'https://googleads.g.doubleclick.net/pagead/viewthroughconversion/18599576014/',
     'https://www.googleadservices.com/pagead/conversion/18599576014/', 'https://www.google.com/pagead/1p-user-list/18599576014/',
-    'https://www.google.com.vn/pagead/1p-user-list/18599576014/', 'https://www.google.com/ccm/collect', 'https://www.google.com/rmkt/collect/1/'];
+    'https://www.google.com.vn/pagead/1p-user-list/18599576014/', 'https://www.google.com/ccm/collect', 'https://www.google.com/rmkt/collect/1/',
+    'https://www.google.com/ads/ga-audiences?v=1'];
   const CHO_QUA = ['https://www.google.com/maps?q=Beeftown', 'https://maps.app.goo.gl/x', 'https://fonts.googleapis.com/css2',
     'https://www.youtube-nocookie.com/embed/x', 'http://127.0.0.1:4330/', 'https://googletagmanager.com.gia.example/gtag/js',
     'https://wwwXgoogle.com/pagead/x', 'https://beeftown.vn/?q=googletagmanager.com/'];

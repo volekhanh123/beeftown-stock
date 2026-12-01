@@ -27,11 +27,11 @@ export const MAU_META = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:facebook\.net|facebook\
 
 /**
  * Mọi địa chỉ thẻ Google gọi tới: www.googletagmanager.com (gtag.js), google-analytics.com, googleadservices.com,
- * doubleclick.net (lượt đo, danh sách quảng cáo lại), và đường đo của www.google.com (/pagead/, /ccm/, /rmkt/). Không
+ * doubleclick.net (lượt đo, danh sách quảng cáo lại), và đường đo của www.google.com (/pagead/, /ccm/, /rmkt/, /ads/). Không
  * chặn cả google.com: link bản đồ, phông, YouTube không qua đây.
  */
 export const MAU_GOOGLE =
-  /^https?:\/\/(?:(?:[a-z0-9-]+\.)*(?:googletagmanager\.com|google-analytics\.com|googleadservices\.com|doubleclick\.net)(?::\d+)?\/|(?:www\.)?google\.com(?:\.[a-z]{2})?(?::\d+)?\/(?:pagead|ccm|rmkt)\/)/i;
+  /^https?:\/\/(?:(?:[a-z0-9-]+\.)*(?:googletagmanager\.com|google-analytics\.com|googleadservices\.com|doubleclick\.net)(?::\d+)?\/|(?:www\.)?google\.com(?:\.[a-z]{2})?(?::\d+)?\/(?:pagead|ccm|rmkt|ads)\/)/i;
 
 /**
  * Mở Chromium mà mọi context tạo ra sau đó (newContext, newPage) chặn Meta và thẻ Google. Gắn ở trình duyệt, không ở từng context:
@@ -110,11 +110,14 @@ export function docHangDoi() {
 
 /**
  * Chạy trong trang (page.evaluate): các lệnh gtag() còn trong window.dataLayer — gtag.js bị chặn nên không gì lấy chúng
- * ra. Ngày của gtag('js', new Date()) đổi thành chữ 'ngay'. Trang không có thẻ Google → null.
+ * ra. Ngày của gtag('js', new Date()) đổi thành chữ 'ngay', hàm thành 'ham', undefined thành null (JSON không chép
+ * được hai thứ đó — một lệnh sau này kèm event_callback không làm phép thử ném lỗi). Trang không có thẻ Google → null.
  */
 export function docDataLayer() {
   const d = window.dataLayer;
-  return Array.isArray(d) ? d.map(a => Array.from(a, x => x instanceof Date ? 'ngay' : JSON.parse(JSON.stringify(x)))) : null;
+  const chep = x => x instanceof Date ? 'ngay' : typeof x === 'function' ? 'ham' : x === undefined ? null
+    : JSON.parse(JSON.stringify(x, (k, v) => typeof v === 'function' ? 'ham' : v));
+  return Array.isArray(d) ? d.map(a => Array.from(a, chep)) : null;
 }
 
 /** Lời gọi gửi sự kiện (fbq('track', tên, tham số)) trong một danh sách lời gọi. */
