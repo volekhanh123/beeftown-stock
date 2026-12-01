@@ -42,7 +42,11 @@ const { timChuoiCam } = await nap('chuoi-cam.js');
 const NGON_NGU = ['vi', 'en', 'ko'];
 const VIET = /[ạảãàáâậầấẩẫăắằẳẵặẹẻẽèéêệềếểễịỉĩìíọỏõòóôộồốổỗơợờớởỡụủũùúưựừứửữỵỷỹỳýđĐ]/;
 const KHOA = 'KHOABIMATTHU0123456789ABCDEFGHIJ';
-const CH = { maTmn: 'BTWEB001', khoaBiMat: KHOA, email: 'may-vnpay@beeftown.test', matKhau: 'mat-khau-may-dai-12345', ipIpn: [...V.IP_IPN_THU] };
+const CH = {
+  maTmn: 'BTWEB001', khoaBiMat: KHOA, email: 'may-vnpay@beeftown.test', matKhau: 'mat-khau-may-dai-12345', ipIpn: [...V.IP_IPN_THU],
+  moiTruong: 'thu', cong: V.CONG_VNPAY_THU,
+};
+const CH_THAT = { ...CH, ipIpn: [...V.IP_IPN_THAT], moiTruong: 'that', cong: V.CONG_VNPAY_THAT };
 const CAU_HINH = { ok: true, cauHinh: CH };
 const IP_VNPAY = '113.20.124.26';
 
@@ -152,13 +156,33 @@ await nhom('1 · CẤU HÌNH — THIẾU MỘT BÍ MẬT LÀ TRANG CHẠY NHƯ C
   ok('Secret Key ngắn hay có dấu cách → tắt', V.docCauHinhTu({ ...du, VNPAY_KHOA_BI_MAT: 'ngan' }).ok === false
      && V.docCauHinhTu({ ...du, VNPAY_KHOA_BI_MAT: 'co dau cach trong khoa nay' }).ok === false);
   const r = V.docCauHinhTu(du);
-  ok('Đủ bốn → bật, dải IP mặc định là dải VNPay báo cho môi trường thử',
-     r.ok && JSON.stringify(r.cauHinh.ipIpn) === JSON.stringify(['113.20.124.24/29', '58.187.148.88/29']), JSON.stringify(r));
+  ok('Đủ bốn, không VNPAY_MOI_TRUONG → bật ở cổng thử như trước, dải IP mặc định là dải VNPay báo cho môi trường thử',
+     r.ok && r.cauHinh.moiTruong === 'thu' && r.cauHinh.cong === 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html'
+       && JSON.stringify(r.cauHinh.ipIpn) === JSON.stringify(['113.20.124.24/29', '58.187.148.88/29']), JSON.stringify(r));
   const ip = V.docCauHinhTu({ ...du, VNPAY_IP_IPN: '1.2.3.0/24, 5.6.7.8' });
   ok('VNPAY_IP_IPN thay dải mặc định', ip.ok && ip.cauHinh.ipIpn.join() === '1.2.3.0/24,5.6.7.8');
   ok('VNPAY_IP_IPN sai dạng → tắt (không bao giờ nhận IPN từ mọi nơi)', V.docCauHinhTu({ ...du, VNPAY_IP_IPN: '*' }).ok === false
      && V.docCauHinhTu({ ...du, VNPAY_IP_IPN: '300.1.1.1' }).ok === false && V.docCauHinhTu({ ...du, VNPAY_IP_IPN: '1.2.3.4/33' }).ok === false);
-  ok('Cổng là môi trường thử (sandbox) — không biến nào đổi sang cổng thật', V.CONG_VNPAY === 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html');
+  ok('Hai cổng: thử sandbox.vnpayment.vn, thật pay.vnpay.vn',
+     V.CONG_VNPAY_THU === 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html' && V.CONG_VNPAY_THAT === 'https://pay.vnpay.vn/vpcpay.html');
+  for (const gt of ['that', 'THAT', ' That ']) {
+    const t = V.docCauHinhTu({ ...du, VNPAY_MOI_TRUONG: gt });
+    ok(`VNPAY_MOI_TRUONG "${gt}" → cổng thật, dải IP mặc định của môi trường thật (không còn dải thử)`,
+       t.ok && t.cauHinh.moiTruong === 'that' && t.cauHinh.cong === 'https://pay.vnpay.vn/vpcpay.html'
+         && t.cauHinh.ipIpn.join() === V.IP_IPN_THAT.join() && !t.cauHinh.ipIpn.some(d => V.IP_IPN_THU.includes(d)), JSON.stringify(t));
+  }
+  const thuRo = V.docCauHinhTu({ ...du, VNPAY_MOI_TRUONG: 'thu' });
+  ok('VNPAY_MOI_TRUONG "thu" → cổng thử', thuRo.ok && thuRo.cauHinh.moiTruong === 'thu' && thuRo.cauHinh.cong === V.CONG_VNPAY_THU);
+  for (const gt of ['live', 'production', 'thật', '1']) {
+    const t = V.docCauHinhTu({ ...du, VNPAY_MOI_TRUONG: gt });
+    ok(`VNPAY_MOI_TRUONG "${gt}" lạ → VNPay tắt (không đoán cổng), câu nêu tên biến`,
+       t.ok === false && !t.chuaCai && t.cau.includes('VNPAY_MOI_TRUONG') && !t.cau.includes(KHOA), JSON.stringify(t));
+  }
+  const thatIp = V.docCauHinhTu({ ...du, VNPAY_MOI_TRUONG: 'that', VNPAY_IP_IPN: '1.2.3.0/24' });
+  ok('Cổng thật + VNPAY_IP_IPN → dùng dải VNPay báo (thay dải mặc định)', thatIp.ok && thatIp.cauHinh.ipIpn.join() === '1.2.3.0/24');
+  ok('Nhãn cổng thử (trang, hộp thư): có, trừ khi VNPAY_MOI_TRUONG = that — kể cả khi bốn bí mật thiếu',
+     V.laCongThuTu({}) === true && V.laCongThuTu({ VNPAY_MOI_TRUONG: 'thu' }) === true && V.laCongThuTu({ VNPAY_MOI_TRUONG: 'live' }) === true
+       && V.laCongThuTu({ VNPAY_MOI_TRUONG: 'that' }) === false && V.laCongThuTu({ VNPAY_MOI_TRUONG: 'that', VNPAY_MA_TMN: '' }) === false);
 
   const goc = process.env;
   process.env = { ...goc, ...du, SITE_URL: 'https://beeftown.vn/' };
@@ -183,7 +207,15 @@ await nhom('2 · KÝ ĐƯỜNG DẪN TRẢ TIỀN (dich-vu-ngoai, chu-va-so, gio
                                         duongVe: 'https://beeftown.vn/mua-thit-ve/ket-qua', ms });
   const u = new URL(url);
   const p = Object.fromEntries(u.searchParams);
-  ok('Đi tới cổng thử của VNPay', `${u.origin}${u.pathname}` === V.CONG_VNPAY);
+  ok('Đi tới cổng thử của VNPay', `${u.origin}${u.pathname}` === V.CONG_VNPAY_THU);
+  const that = new URL(await V.taoLinkVnpay(CH_THAT, { maGiaoDich: 'AB23CD01', maDon: 'AB23CD', soTien: 250000, ngonNgu: 'vi', ip: '203.0.113.5',
+                                                      duongVe: 'https://beeftown.vn/mua-thit-ve/ket-qua', ms }));
+  ok('Cổng thật → pay.vnpay.vn, cùng tham số và cùng chữ ký (chỉ khác địa chỉ cổng)',
+     `${that.origin}${that.pathname}` === 'https://pay.vnpay.vn/vpcpay.html' && that.search === u.search);
+  let nemCong = false;
+  try { await V.taoLinkVnpay({ ...CH, cong: 'https://ke-gian.example/vpcpay.html' }, { maGiaoDich: 'AB23CD01', maDon: 'AB23CD', soTien: 250000, ngonNgu: 'vi', ip: null, duongVe: 'x', ms }); }
+  catch { nemCong = true; }
+  ok('Cổng lạ (không phải một trong hai cổng VNPay) → ném lỗi, không tạo đường dẫn', nemCong);
   ok('Đủ tham số PAY 2.1.0, số tiền × 100, tiền đồng', p.vnp_Version === '2.1.0' && p.vnp_Command === 'pay' && p.vnp_TmnCode === 'BTWEB001'
      && p.vnp_Amount === '25000000' && p.vnp_CurrCode === 'VND' && p.vnp_TxnRef === 'AB23CD01' && p.vnp_OrderType === 'other'
      && p.vnp_IpAddr === '203.0.113.5' && p.vnp_ReturnUrl === 'https://beeftown.vn/mua-thit-ve/ket-qua', JSON.stringify(p));
@@ -244,6 +276,9 @@ await nhom('4 · DẢI IP CỦA VNPAY', async () => {
   ok('Không IP, IP rác, IPv6 khác → từ chối', !V.ipTrongDanhSach(null, ds) && !V.ipTrongDanhSach('abc', ds) && !V.ipTrongDanhSach('2001:db8::1', ds)
      && !V.ipTrongDanhSach('113.20.124.300', ds));
   ok('Một IP lẻ (không /n) chỉ khớp đúng nó', V.ipTrongDanhSach('5.6.7.8', ['5.6.7.8']) && !V.ipTrongDanhSach('5.6.7.9', ['5.6.7.8']));
+  ok('Dải môi trường thật: 7 IP lẻ, IP của môi trường thử không lọt vào',
+     V.IP_IPN_THAT.length === 7 && V.IP_IPN_THAT.every(d => !d.includes('/')) && V.ipTrongDanhSach('103.220.86.4', V.IP_IPN_THAT)
+       && !V.ipTrongDanhSach('113.20.124.26', V.IP_IPN_THAT) && !V.ipTrongDanhSach('58.187.148.90', V.IP_IPN_THAT));
 });
 
 // ===========================================================================
@@ -258,6 +293,9 @@ await nhom('5 · IPN /hook/vnpay-ipn — MÃ TRẢ LỜI ĐÚNG BẢNG CỦA VNP
   ok('IP ngoài dải VNPay → 03 IP prohibited, không ghi', ngoai.ma === '03' && (await lan(ma)).trang_thai === 'cho', JSON.stringify(ngoai.than));
   const khongIp = await goiIpn(thamSoVe(ma, mo.soTien), { ip: null });
   ok('Không có CF-Connecting-IP → 03', khongIp.ma === '03');
+  const thuKhiThat = await goiIpn(thamSoVe(ma, mo.soTien), { cauHinh: { ok: true, cauHinh: CH_THAT } });
+  ok('Cổng thật: IPN từ IP của môi trường thử → 03, không ghi, log có IP', thuKhiThat.ma === '03' && (await lan(ma)).trang_thai === 'cho'
+     && thuKhiThat.log.some(c => c.includes(IP_VNPAY)), JSON.stringify(thuKhiThat.than));
   const sai = thamSoVe(ma, mo.soTien); sai.set('vnp_ResponseCode', '00'); sai.set('vnp_Amount', String(mo.soTien * 100 + 100));
   const saiKy = await goiIpn(sai);
   ok('Chữ ký sai → 97, không ghi, log không chứa chữ ký hay khóa', saiKy.ma === '97' && (await lan(ma)).trang_thai === 'cho'
@@ -347,7 +385,7 @@ await nhom('7 · ĐẶT HÀNG CÓ VNPAY → CHUYỂN THẲNG SANG VNPAY (bam-hai
   const body = formDon(g, '2');
   const l = await XL.luotDatHang(yeuCau(new URLSearchParams(body)), anon, '/mua-thit-ve', 'vi', VNPAY_TRANG, () => Date.parse('2026-11-12T23:50:00+07:00'));
   const u = l.sangVnpay ? new URL(l.ve) : null;
-  ok('Đã nhận → sangVnpay, đường dẫn tới cổng VNPay', l.sangVnpay === true && `${u?.origin}${u?.pathname}` === V.CONG_VNPAY, l.ve);
+  ok('Đã nhận → sangVnpay, đường dẫn tới cổng VNPay', l.sangVnpay === true && `${u?.origin}${u?.pathname}` === V.CONG_VNPAY_THU, l.ve);
   const ma = l.ketQua.ma;
   ok('TxnRef = mã đơn + 01, số tiền = 2 gói × giá đã chốt × 100', u?.searchParams.get('vnp_TxnRef') === `${ma}01`
      && u?.searchParams.get('vnp_Amount') === String(2 * GIA_GOI * 100), u?.search ?? '');
@@ -443,7 +481,7 @@ await nhom('9 · CÂU CHỮ BA THỨ TIẾNG, KHÔNG CHỮ CẤM (cau-chu)', asy
   ok('Trang kết quả: số tiền trong phần tử data-tien', /data-tien>\{dinhDangTien\(soTien\)\}/.test(kq));
   const hopThu = readFileSync(join(WEB, 'pages', 'noi-bo', 'don-mua-thit.astro'), 'utf8');
   ok('Hộp thư: cổng còn là cổng thử thì dòng "Đã trả" ghi rõ CỔNG THỬ, không phải tiền thật (ai cũng trả được bằng thẻ thử công khai)',
-     /const congThu = \/sandbox\/\.test\(CONG_VNPAY\);/.test(hopThu) && /\{congThu && <><br \/><strong data-cong-thu>\{t\.congThu\}<\/strong><\/>\}/.test(hopThu)
+     /const congThu = await laCongThuVnpay\(\);/.test(hopThu) &&/\{congThu && <><br \/><strong data-cong-thu>\{t\.congThu\}<\/strong><\/>\}/.test(hopThu)
      && /CỔNG THỬ của VNPay — không phải tiền thật/.test(hopThu) && /VNPay TEST gateway — not real money/.test(hopThu));
   for (const [f, cau] of [['quyen-rieng-tu.astro', /VNPay/], ['en/privacy.astro', /VNPay/], ['ko/privacy.astro', /VNPay/]]) {
     const s = readFileSync(join(WEB, 'pages', f), 'utf8');

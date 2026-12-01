@@ -13,15 +13,18 @@
  * 12/11/2026 — cùng cách ký với trang thử của máy chủ đơn (may-chu-don/src/vnpay-thu.ts), đã qua kiểm thử tự động
  * của VNPay (6/6). Dải IP VNPay gửi IPN ở môi trường thử: VNPay báo Khánh 12/11/2026.
  *
- * Chỉ môi trường thử (sandbox): cổng ghi cứng là sandbox.vnpayment.vn, không biến nào đổi được sang cổng thật —
- * chuyển sang tiền thật là một PR riêng (Terminal thật, dải IP thật của VNPay).
+ * Hai môi trường (Khánh 01/12/2026 "lên live", VNPay cấp Terminal thật BEEFTOW2): VNPAY_MOI_TRUONG = `that` → cổng
+ * thật pay.vnpay.vn, tiền thật; vắng hay `thu` → cổng thử sandbox.vnpayment.vn như trước. Giá trị khác → cấu hình sai,
+ * trang chạy như chưa có VNPay (không đoán cổng). Mã Terminal và Secret Key phải cùng môi trường với biến này: Terminal
+ * thử trên cổng thật (hay ngược lại) thì VNPay báo lỗi ngay trên trang của VNPay, không trừ tiền ai.
  *
  * Bốn bí mật Worker (web/README.md, "VNPay cho Mua thịt về") — THIẾU MỘT là trang chạy như chưa có VNPay (quán gọi
  * xác nhận, website không thu tiền): không bao giờ thu tiền khi không ghi được kết quả về database.
  *   VNPAY_MA_TMN        vnp_TmnCode — mã Terminal của website.
  *   VNPAY_KHOA_BI_MAT   vnp_HashSecret của Terminal đó. Không bao giờ ra nhật ký, trang hay database.
  *   VNPAY_MAY_EMAIL, VNPAY_MAY_MAT_KHAU  tài khoản máy vai may_vnpay (0114) — ghi kết quả IPN.
- * Tùy chọn: VNPAY_IP_IPN — dải IP được gửi IPN (CIDR IPv4, cách nhau dấu phẩy); vắng thì dải của môi trường thử.
+ * Tùy chọn: VNPAY_MOI_TRUONG — `that` hay `thu` (trên). VNPAY_IP_IPN — dải IP được gửi IPN (CIDR IPv4, cách nhau dấu
+ * phẩy); vắng thì dải mặc định của môi trường đang chạy (IP_IPN_THU / IP_IPN_THAT).
  *
  * File THUẦN (Web Crypto, không Supabase, không Astro) — kiểm thử: crm/test/test-mua-thit-vnpay-web.mjs.
  */
@@ -30,16 +33,35 @@ import { docChuoi, envNode, envWorker, type Env } from './bien-moi-truong.ts';
 import { gioVnTuMs, isoGioVn } from './gio-vn.ts';
 import type { NgonNgu } from './noi-dung.ts';
 
+export type MoiTruongVnpay = 'thu' | 'that';
+
 /** Cổng thanh toán VNPay — môi trường thử. */
-export const CONG_VNPAY = 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html';
+export const CONG_VNPAY_THU = 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html';
+/**
+ * Cổng thanh toán VNPay — môi trường thật. Đọc 01/12/2026: tài liệu tích hợp VNPay của EzyPlatform ghi Service URL
+ * production là địa chỉ này; gọi thử không tham số thì VNPay trả 302 về pay.vnpay.vn/Payment/Error.html?code=03 (trang
+ * lỗi "sai dữ liệu" của cổng thanh toán) — đúng là cổng của VNPay. Email cấp Terminal thật (BEEFTOW2) không ghi địa chỉ.
+ */
+export const CONG_VNPAY_THAT = 'https://pay.vnpay.vn/vpcpay.html';
+export const CONG_VNPAY: Readonly<Record<MoiTruongVnpay, string>> = { thu: CONG_VNPAY_THU, that: CONG_VNPAY_THAT };
 /** Phút để khách trả trên trang VNPay (vnp_ExpireDate). */
 export const PHUT_HET_HAN = 15;
 /** Dải IP VNPay gửi IPN ở môi trường thử (VNPay báo Khánh 12/11/2026, "case 10 whitelist IP"). */
 export const IP_IPN_THU: readonly string[] = ['113.20.124.24/29', '58.187.148.88/29'];
+/**
+ * IP VNPay gửi IPN ở môi trường thật — danh sách trong tài liệu tích hợp VNPay của EzyPlatform (đọc 01/12/2026), CHƯA
+ * được VNPay xác nhận với Beeftown: hỏi kythuatctt@vnpay.vn. VNPay báo danh sách khác thì đặt VNPAY_IP_IPN (không cần
+ * deploy). IPN từ IP ngoài danh sách → RspCode 03, log ghi IP; đèn "Thanh toán VNPay" đỏ sau 10 phút nếu khách đã về
+ * trang kết quả với mã 00 — hộp thư ghi "VNPay chưa báo về website", không bao giờ ghi đã trả khi IPN chưa vào.
+ */
+export const IP_IPN_THAT: readonly string[] = [
+  '113.52.45.78', '116.97.245.130', '42.118.107.252', '113.20.97.250', '203.171.19.146', '103.220.87.4', '103.220.86.4',
+];
+const IP_IPN_MAC_DINH: Readonly<Record<MoiTruongVnpay, readonly string[]>> = { thu: IP_IPN_THU, that: IP_IPN_THAT };
 
 export const TEN_BI_MAT_VNPAY = {
   maTmn: 'VNPAY_MA_TMN', khoaBiMat: 'VNPAY_KHOA_BI_MAT', email: 'VNPAY_MAY_EMAIL', matKhau: 'VNPAY_MAY_MAT_KHAU',
-  ipIpn: 'VNPAY_IP_IPN',
+  ipIpn: 'VNPAY_IP_IPN', moiTruong: 'VNPAY_MOI_TRUONG',
 } as const;
 
 export interface CauHinhVnpay {
@@ -49,6 +71,9 @@ export interface CauHinhVnpay {
   matKhau: string;
   /** Dải IP được gửi IPN, đã kiểm dạng. */
   ipIpn: string[];
+  moiTruong: MoiTruongVnpay;
+  /** Địa chỉ cổng thanh toán của môi trường đó (CONG_VNPAY). */
+  cong: string;
 }
 
 export type DocCauHinh =
@@ -66,6 +91,25 @@ function laCidr(s: string): boolean {
   return m[5] === undefined || Number(m[5]) <= 32;
 }
 
+/** VNPAY_MOI_TRUONG: vắng → 'thu' (như trước khi có biến); 'that' / 'thu' (không phân biệt hoa thường); khác → null. */
+export function docMoiTruongTu(...nguon: Env[]): MoiTruongVnpay | null {
+  const v = docChuoi(TEN_BI_MAT_VNPAY.moiTruong, ...nguon)?.toLowerCase();
+  if (v === undefined) return 'thu';
+  return v === 'that' || v === 'thu' ? v : null;
+}
+
+/**
+ * Trang khách và hộp thư có phải ghi "cổng thử" không: CÓ, trừ khi VNPAY_MOI_TRUONG = that. Chỉ đọc biến môi trường,
+ * không đọc bốn bí mật — bí mật lỗi thì không ai trả được, nhưng nhãn của đơn đã trả vẫn đúng với môi trường đang chạy.
+ */
+export function laCongThuTu(...nguon: Env[]): boolean {
+  return docMoiTruongTu(...nguon) !== 'that';
+}
+
+export async function laCongThuVnpay(env?: Env): Promise<boolean> {
+  return laCongThuTu(env, await envWorker(), envNode());
+}
+
 /** Đọc cấu hình từ một nguồn env (test truyền thẳng). Không bao giờ ném lỗi. */
 export function docCauHinhTu(...nguon: Env[]): DocCauHinh {
   const T = TEN_BI_MAT_VNPAY;
@@ -79,12 +123,17 @@ export function docCauHinhTu(...nguon: Env[]): DocCauHinh {
   if (khoaBiMat!.length < 16 || /\s/.test(khoaBiMat!)) {
     return { ok: false, chuaCai: false, cau: `${T.khoaBiMat} phải là Secret Key chép nguyên từ VNPay (ít nhất 16 ký tự, không dấu cách)` };
   }
+  const moiTruong = docMoiTruongTu(...nguon);
+  if (!moiTruong) return { ok: false, chuaCai: false, cau: `${T.moiTruong} phải là "that" (cổng thật) hoặc "thu" (cổng thử)` };
   const ipChu = docChuoi(T.ipIpn, ...nguon);
-  const ipIpn = ipChu ? ipChu.split(/[\s,]+/).filter(Boolean) : [...IP_IPN_THU];
+  const ipIpn = ipChu ? ipChu.split(/[\s,]+/).filter(Boolean) : [...IP_IPN_MAC_DINH[moiTruong]];
   if (!ipIpn.length || !ipIpn.every(laCidr)) {
     return { ok: false, chuaCai: false, cau: `${T.ipIpn} phải là danh sách dải IPv4, ví dụ 113.20.124.24/29, 58.187.148.88/29` };
   }
-  return { ok: true, cauHinh: { maTmn: maTmn!, khoaBiMat: khoaBiMat!, email: email!, matKhau: matKhau!, ipIpn } };
+  return {
+    ok: true,
+    cauHinh: { maTmn: maTmn!, khoaBiMat: khoaBiMat!, email: email!, matKhau: matKhau!, ipIpn, moiTruong, cong: CONG_VNPAY[moiTruong] },
+  };
 }
 
 /** Đọc cấu hình: env truyền vào → env Worker → process.env. */
@@ -165,7 +214,8 @@ export interface LanTra {
 }
 
 /** Đường dẫn tới cổng VNPay cho một lần trả. Ném khi số tiền hay mã không hợp lệ (lỗi lập trình, không phải của khách). */
-export async function taoLinkVnpay(ch: Pick<CauHinhVnpay, 'maTmn' | 'khoaBiMat'>, l: LanTra): Promise<string> {
+export async function taoLinkVnpay(ch: Pick<CauHinhVnpay, 'maTmn' | 'khoaBiMat' | 'cong'>, l: LanTra): Promise<string> {
+  if (ch.cong !== CONG_VNPAY_THU && ch.cong !== CONG_VNPAY_THAT) throw new Error('VNPay: cổng không hợp lệ');
   if (!Number.isSafeInteger(l.soTien) || l.soTien < 5_000 || l.soTien >= 1_000_000_000) throw new Error('VNPay: số tiền không hợp lệ');
   if (!/^[0-9A-Z]{6}[0-9]{2}$/.test(l.maGiaoDich) || !/^[0-9A-Z]{6}$/.test(l.maDon)) throw new Error('VNPay: mã giao dịch không hợp lệ');
   const ip = l.ip && /^[0-9a-fA-F:.]{3,45}$/.test(l.ip) ? l.ip : '127.0.0.1';
@@ -178,7 +228,7 @@ export async function taoLinkVnpay(ch: Pick<CauHinhVnpay, 'maTmn' | 'khoaBiMat'>
     vnp_CreateDate: ngayVnpay(l.ms), vnp_ExpireDate: ngayVnpay(l.ms + PHUT_HET_HAN * 60_000),
   };
   const chuoi = chuoiKy(thamSo);
-  return `${CONG_VNPAY}?${chuoi}&vnp_SecureHash=${await kyHmac(ch.khoaBiMat, chuoi)}`;
+  return `${ch.cong}?${chuoi}&vnp_SecureHash=${await kyHmac(ch.khoaBiMat, chuoi)}`;
 }
 
 // -----------------------------------------------------------------------------

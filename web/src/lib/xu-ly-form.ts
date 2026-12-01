@@ -289,7 +289,7 @@ export function ketQuaDatBan(ctx: Pick<APIContext, 'cookies'>, ngonNgu: NgonNgu)
 // -----------------------------------------------------------------------------
 /** VNPay của trang: cấu hình đủ bốn bí mật và đường dẫn đầy đủ VNPay đưa khách về. null = trang chạy như chưa có VNPay. */
 export interface VnpayTrang {
-  cauHinh: Pick<CauHinhVnpay, 'maTmn' | 'khoaBiMat'>;
+  cauHinh: Pick<CauHinhVnpay, 'maTmn' | 'khoaBiMat' | 'cong'>;
   duongVe: string;
 }
 

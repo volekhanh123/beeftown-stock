@@ -27,7 +27,7 @@ import { dichCau } from '../../lib/cau-noi-bo';
 import { CAU_DOC_FORM_HONG, chuyenHuongNoiBo, docBaoNoiBo, docFormNoiBo, type BaoNoiBo } from '../../lib/gui-noi-bo';
 import { dinhDangTien, nhanGoi } from '../../lib/don-mua-thit';
 import { gioVnTuMs } from '../../lib/gio-vn';
-import { CONG_VNPAY } from '../../lib/vnpay';
+import { laCongThuVnpay } from '../../lib/vnpay';
 
 const phien = Astro.locals.phien!;
 const { client, nhanSu } = phien;
@@ -119,7 +119,9 @@ const TEN_THU_TIENG: Record<string, HaiThuTieng> = {
 
 const duocXem = VAI_DON_MUA_THIT.includes(nhanSu.vai_tro);
 // Cổng VNPay còn là cổng thử (sandbox): ai cũng "trả" được bằng thẻ thử công khai của VNPay — dòng "Đã trả" ghi rõ.
-const congThu = /sandbox/.test(CONG_VNPAY);
+// Theo môi trường ĐANG chạy (VNPAY_MOI_TRUONG), không theo từng giao dịch: trước khi chuyển sang cổng thật, hủy các đơn
+// thử còn chờ gọi (web/README.md, "Sang cổng thật") — không thì đơn trả bằng thẻ thử hiện "Đã trả" như tiền thật.
+const congThu = await laCongThuVnpay();
 let bao: BaoNoiBo | null = docBaoNoiBo(Astro.cookies, Astro.url.pathname);
 
 // Vai không xem được hộp thư mà vẫn gửi form (tab cũ sau khi đổi vai): không làm gì, về chính trang bằng GET — trang
