@@ -7,12 +7,12 @@
  * Trang /noi-bo/kho/cai-dat/quet-ton-dau (Khánh 04/12/2026: "Cho tôi quét hàng loạt lên nhé, mở 1 cổng riêng").
  * Logic thuần ở web/src/lib/kho/quet-ton-dau.ts; ghi qua đúng kho_luu_ton_dau_ky của Tồn đầu kỳ (không hàm mới).
  *
- *   1–6. Hàm thuần: mỗi nhãn một gói, kg cộng theo gram; trừ bì mỗi gói; nhãn hỏng, mã lạ, món ngừng dùng; cùng một
+ *   1–6. Hàm thuần: mỗi nhãn một gói, kg cộng theo gram, KHÔNG trừ bì (kg = số trên nhãn, như FABi trừ kho); nhãn hỏng, mã lạ, món ngừng dùng; cùng một
  *        mã quét nhiều lần (tính đủ, liệt kê); ô mã, mã giảm giá; hạn = ngày + hạn mặc định (qua tháng, qua năm);
  *        nơi phải là kho / quầy đang dùng; món không đếm gói; quá nhiều mã; giá vốn chỉ người xem giá.
  *   7.   Trang: chặn quyền nhap như database, form xác nhận có ma_gui, giá chỉ khi xem giá, ô menu, mục hướng dẫn.
  *   8.   Database thật (PGlite, mọi migration): kết quả quét → kho_luu_ton_dau_ky — thủ kho (chờ duyệt), quản lý (tự
- *        duyệt, tồn quầy đúng kg đã trừ bì, đúng số gói, đúng hạn), bấm hai lần một lượt, NV quầy / vai khác chi nhánh
+ *        duyệt, tồn quầy đúng kg trên nhãn, đúng số gói, đúng hạn), bấm hai lần một lượt, NV quầy / vai khác chi nhánh
  *        / chưa đăng nhập bị từ chối. Cuối cùng kho_doi_soat_ton() rỗng.
  */
 
@@ -21,7 +21,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dungDatabase, taoBoDem, UID, maGui } from './kho-chung.mjs';
 import {
-  xemTruocQuetTonDau, ganGiaQuet, O_GIA_QUET, TOI_DA_NHAN_MOT_LUOT, BI_TOI_DA_GRAM,
+  xemTruocQuetTonDau, ganGiaQuet, O_GIA_QUET, TOI_DA_NHAN_MOT_LUOT,
 } from '../../web/src/lib/kho/quet-ton-dau.ts';
 import { dongGuiTonDau, docDongGuiTonDau } from '../../web/src/lib/kho/thiet-lap.ts';
 import { tinhSoKiemTra } from '../../web/src/lib/kho/ma-vach.ts';
@@ -77,22 +77,14 @@ await nhom('1 · MỖI NHÃN MỘT GÓI, KG CỘNG THEO GRAM', async () => {
 });
 
 // ===========================================================================
-await nhom('2 · TRỪ BÌ MỖI GÓI', async () => {
+await nhom('2 · KHÔNG TRỪ BÌ: KG VÀO TỒN = KG TRÊN NHÃN (FABi TRỪ KHO THEO SỐ ĐÓ)', async () => {
   const o = [nhan(1011, 452), nhan(1011, 1310), nhan(1014, 520)].join('\n');
   const kq = xemTruocQuetTonDau(o, ctx({ biGram: 20 }));
-  ok('Đầu thăn: (452 − 20) + (1310 − 20) = 1,722 kg', dongCua(kq, 'C-RIB-STEAK').so_kg === 1.722, String(dongCua(kq, 'C-RIB-STEAK')?.so_kg));
-  ok('Vụn xay: 520 − 20 = 0,5 kg', dongCua(kq, 'P-VUN-XAY').so_kg === 0.5);
-  ok('Không ghi bì = không trừ', dongCua(xemTruocQuetTonDau(o, ctx()), 'C-RIB-STEAK').so_kg === 1.762);
-  const nhe = xemTruocQuetTonDau([nhan(1011, 20), nhan(1011, 19), nhan(1011, 21)].join('\n'), ctx({ biGram: 20 }));
-  ok('Nhãn nhẹ hơn hoặc bằng bì → báo hỏng, không tính; nhãn 21 g còn 1 g', nhe.nhanHong.length === 2
-    && nhe.nhanHong.every(h => /bì 20 g/.test(h.loi)) && dongCua(nhe, 'C-RIB-STEAK')?.so_kg === 0.001 && dongCua(nhe, 'C-RIB-STEAK')?.so_goi === 1,
-    JSON.stringify(nhe.nhanHong));
-  for (const bi of [-1, BI_TOI_DA_GRAM + 1, 2.5, Number.NaN]) {
-    const sai = xemTruocQuetTonDau(o, ctx({ biGram: bi }));
-    ok(`Bì ${bi} → chặn, không dòng nào`, sai.loi.length === 1 && /Bì mỗi gói/.test(sai.loi[0]) && sai.dong.length === 0);
-  }
-  ok(`Bì ${BI_TOI_DA_GRAM} g vẫn nhận`, xemTruocQuetTonDau(nhan(1011, 1310), ctx({ biGram: BI_TOI_DA_GRAM })).loi.length === 0);
-  ok('Câu lỗi bì có bản tiếng Anh', /tare per pack/i.test(xemTruocQuetTonDau(o, ctx({ biGram: -1 }), 'en').loi[0]));
+  ok('Đầu thăn: 452 + 1310 g = 1,762 kg — tham số lạ biGram bị bỏ qua', dongCua(kq, 'C-RIB-STEAK').so_kg === 1.762);
+  ok('Vụn xay: 0,52 kg', dongCua(kq, 'P-VUN-XAY').so_kg === 0.52);
+  ok('Tóm tắt đếm khay: 3 nhãn = 3 (kể cả khay vụn xay không đếm gói)', kq.soGoi === 3);
+  const s = readFileSync(TRANG, 'utf8');
+  ok('Trang không có ô trừ bì (khay trừ ở cân, không ở kho)', !/name="bi"/.test(s) && !/biGram/.test(s));
 });
 
 // ===========================================================================
@@ -189,7 +181,8 @@ await nhom('7 · TRANG, MENU, HƯỚNG DẪN', async () => {
   const cotGia = [...html.matchAll(/\{t\.cotGia\}|O_GIA_QUET\}\$\{i\}/g)];
   ok('Cột và ô giá vốn chỉ khi xem giá', cotGia.length === 2 && cotGia.every(m => /coGia &&/.test(html.slice(Math.max(0, m.index - 200), m.index))),
      String(cotGia.length));
-  ok('Ô nhập cỡ chữ 16px, cao ≥ 48px', /\.qt-o \{[^}]*font-size: 16px[^}]*min-height: 48px/.test(s) && /\.qt-bi \{[^}]*font-size: 16px[^}]*min-height: 48px/.test(s));
+  ok('Ô nhập cỡ chữ 16px, cao ≥ 48px', /\.qt-o \{[^}]*font-size: 16px[^}]*min-height: 48px/.test(s));
+  ok('Lượt xác nhận lấy nơi từ các dòng đã gửi (câu báo nói đúng chỗ đã ghi)', /vtChon = noiDe\.find\(v => v\.id === doc\[0\]\.vi_tri_id\)/.test(s));
   ok('Không bẫy {x.length && …}', !/\{\s*[a-zA-Z_.]+\.length\s*&&/.test(s));
   const muc = MUC_KHO.find(m => m.link === '/noi-bo/kho/cai-dat/quet-ton-dau');
   ok('Ô menu dưới Tồn kho, cùng quyền nhap với dòng chặn', muc?.cha === 'ton' && muc.quyen.join() === 'nhap');
@@ -225,7 +218,7 @@ await nhom('8 · DATABASE THẬT: QUÉT → kho_luu_ton_dau_ky', async () => {
 
   // Thủ kho: quét 3 khay nạc vai + 1 khay mỡ, bì 20 g → chờ duyệt (thủ kho không duyệt phiếu nhập).
   const xemTk = xemTruocQuetTonDau([nhan(1011, 452), nhan(1011, 520), nhan(1011, 520), nhan(1014, 820)].join('\n'),
-    { matHang: monTk, viTri: await docVt(UID.thuKhoA), viTriId: vtA.quay, ngay: homNay, biGram: 20 });
+    { matHang: monTk, viTri: await docVt(UID.thuKhoA), viTriId: vtA.quay, ngay: homNay });
   ok('Xem trước của thủ kho: 2 món, không lỗi', xemTk.loi.length === 0 && xemTk.dong.length === 2, xemTk.loi.join(' | '));
   const guiTk = ganGiaQuet(dongGuiTonDau(xemTk.dong), new Map([[`${O_GIA_QUET}0`, '999000']]), false, () => '').gui;
   const tk = await luuTon(UID.thuKhoA, maGui(), guiTk);
@@ -236,24 +229,24 @@ await nhom('8 · DATABASE THẬT: QUÉT → kho_luu_ton_dau_ky', async () => {
   // Quản lý (tự duyệt bật trong cài đặt): vào tồn ngay.
   const monQl = await docMon(UID.qlA);
   const xemQl = xemTruocQuetTonDau([nhan(1011, 452), nhan(1011, 520), nhan(1011, 520), nhan(1014, 820)].join('\n'),
-    { matHang: monQl, viTri: await docVt(UID.qlA), viTriId: vtA.quay, ngay: homNay, biGram: 20 });
+    { matHang: monQl, viTri: await docVt(UID.qlA), viTriId: vtA.quay, ngay: homNay });
   const gia = ganGiaQuet(dongGuiTonDau(xemQl.dong), new Map([[`${O_GIA_QUET}0`, '420.000']]), true, () => '');
   const ma = maGui();
   const ql = await luuTon(UID.qlA, ma, gia.gui);
   ok('Quản lý ghi được → phiếu đã duyệt', ql.loi === null && ql.rows[0].kq.phieu[0]?.trang_thai === 'da_duyet', ql.loi ?? JSON.stringify(ql.rows?.[0]?.kq));
   const nac = await tonQuay('C-NACVAI');
-  ok('Tồn quầy nạc vai = (452 + 520 + 520 − 3 × 20) g = 1,432 kg, 3 gói', nac.kg === 1.432 && nac.goi === 3, JSON.stringify(nac));
-  ok('Tồn quầy mỡ = 0,8 kg (không đếm gói)', (await tonQuay('P-MO')).kg === 0.8);
+  ok('Tồn quầy nạc vai = 452 + 520 + 520 g = 1,492 kg (đúng số trên nhãn), 3 gói', nac.kg === 1.492 && nac.goi === 3, JSON.stringify(nac));
+  ok('Tồn quầy mỡ = 0,82 kg (không đếm gói)', (await tonQuay('P-MO')).kg === 0.82);
   const { rows: lo } = await db.query(`select m.ma, l.han_dung::text as han, l.nguon, g.gia_tri::float as gia_tri
     from kho_phieu_nhap_dong d join kho_lo l on l.id = d.lo_id join kho_mat_hang m on m.id = l.mat_hang_id join kho_lo_gia g on g.lo_id = l.id
     join kho_phieu_nhap p on p.id = d.phieu_nhap_id where p.ma_gui_chung = $1`, [ma]);
   const loNac = lo.find(x => x.ma === 'C-NACVAI');
   ok('Lô nguồn tồn đầu kỳ, hạn database = hạn trang đã hiện', lo.length === 2 && lo.every(x => x.nguon === 'ton_dau')
     && loNac?.han === dongCua(xemQl, 'C-NACVAI').han_se_dung, JSON.stringify(lo));
-  ok('Giá vốn lô = kg × giá đã gõ (1,432 × 420.000)', loNac?.gia_tri === 601440, String(loNac?.gia_tri));
+  ok('Giá vốn lô = kg × giá đã gõ (1,492 × 420.000)', loNac?.gia_tri === 626640, String(loNac?.gia_tri));
   const lai = await luuTon(UID.qlA, ma, gia.gui);
   ok('Bấm Xác nhận hai lần (cùng ma_gui): trả phiếu cũ, không cộng lần hai',
-     lai.loi === null && lai.rows[0].kq.da_co === true && (await tonQuay('C-NACVAI')).kg === 1.432);
+     lai.loi === null && lai.rows[0].kq.da_co === true && (await tonQuay('C-NACVAI')).kg === 1.492);
 
   // Quyền: đúng như dòng chặn của trang.
   const nv = await luuTon(UID.nvQuayA, maGui(), gia.gui);

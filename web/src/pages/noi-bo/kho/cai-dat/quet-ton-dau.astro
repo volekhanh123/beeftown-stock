@@ -19,13 +19,13 @@ import QuetMa from '../../../../components/kho/QuetMa.astro';
 import { moTrangKho, docFormGui, chuyenHuong } from '../../../../lib/kho/trang.ts';
 import { docCaiDat, docViTri, type CaiDat } from '../../../../lib/kho/danh-muc.ts';
 import { docMaTrenNhan } from '../../../../lib/kho/o-ma.ts';
-import { cauLoiKho, congNgay, dinhDangKg, dinhDangNgay, docSoNguyen, homNayVn, kqHai, laUuid, type KetQua } from '../../../../lib/kho/chung.ts';
+import { cauLoiKho, congNgay, dinhDangKg, dinhDangNgay, homNayVn, kqHai, laUuid, type KetQua } from '../../../../lib/kho/chung.ts';
 import {
   docMonTonDau, luuTonDauKy, kiemNgayTonDau, dongGuiTonDau, docDongGuiTonDau, dongTuGui, kqDaLuuTonDau, noiDeDuoc,
   type NoiTonDau, type DongTonDau,
 } from '../../../../lib/kho/thiet-lap.ts';
 import {
-  xemTruocQuetTonDau, ganGiaQuet, O_GIA_QUET, BI_TOI_DA_GRAM, type MonQuetTonDau, type KetQuaQuetTonDau,
+  xemTruocQuetTonDau, ganGiaQuet, O_GIA_QUET, type MonQuetTonDau, type KetQuaQuetTonDau,
 } from '../../../../lib/kho/quet-ton-dau.ts';
 import { dichNB } from '../../../../lib/ngon-ngu-noi-bo.ts';
 
@@ -59,22 +59,15 @@ const t = dichNB(nn, {
   noiDe: { vi: 'Hàng đang ở đâu', en: 'Where the goods are' },
   ngay: { vi: 'Ngày ghi tồn', en: 'Stock date' },
   ngayGoiY: { vi: 'Thường là hôm nay. Hạn dùng = ngày này + hạn mặc định của món.', en: 'Usually today. Use-by = this date + the item\'s default use-by.' },
-  bi: { vi: 'Trừ bì mỗi gói (gram)', en: 'Tare per pack (grams)' },
-  biGoiY: { vi: 'Nhãn in khi cân chưa trừ khay thì ghi số gram của một khay, ví dụ 20 — mỗi gói trừ đúng số đó. Cân đã trừ bì thì để trống.',
-            en: 'If the labels were printed without taking off the tray, enter the grams of one tray, for example 20 — each pack loses exactly that. If the scale already took the tare off, leave it empty.' },
-  daTruBi: {
-    vi: (g: number, goi: number) => `Đã trừ bì ${g} g cho mỗi gói (${goi} gói).`,
-    en: (g: number, goi: number) => `Took off a ${g} g tare per pack (${goi} ${s(goi, 'pack', 'packs')}).`,
-  },
   goiY: { vi: 'Quét lần lượt từng gói — mỗi nhãn một dòng. Quét xong bấm "Xem trước". Gói chưa có nhãn thì cân, in nhãn trên cân trước.',
           en: 'Scan the packs one by one — one label per line. When done, press "Preview". Packs without a label: weigh them and print a label on the scale first.' },
   xemTruocNut: { vi: 'Xem trước', en: 'Preview' },
   xemLai: { vi: 'Xem lại', en: 'Preview again' },
   xemTruoc: { vi: 'Xem trước', en: 'Preview' },
   tomTat: {
-    vi: (ma: number, goi: number, kg: string, mon: number, noi: string) => `Đọc ${ma} mã → ${goi} gói, ${kg} kg, ${mon} món vào ${noi}.`,
+    vi: (ma: number, goi: number, kg: string, mon: number, noi: string) => `Đọc ${ma} mã → ${goi} khay, ${kg} kg, ${mon} món vào ${noi}.`,
     en: (ma: number, goi: number, kg: string, mon: number, noi: string) =>
-      `Read ${ma} ${s(ma, 'code', 'codes')} → ${goi} ${s(goi, 'pack', 'packs')}, ${kg} kg, ${mon} ${s(mon, 'item', 'items')} into ${noi}.`,
+      `Read ${ma} ${s(ma, 'code', 'codes')} → ${goi} ${s(goi, 'tray', 'trays')}, ${kg} kg, ${mon} ${s(mon, 'item', 'items')} into ${noi}.`,
   },
   chuaGhi: { vi: 'Chưa ghi được.', en: 'Not saved yet.' },
   suaRoiXem: { vi: ' Sửa những chỗ này rồi bấm "Xem lại":', en: ' Fix these, then press "Preview again":' },
@@ -145,7 +138,6 @@ let vtChon: NoiTonDau | null = noiDe.find(v => v.id === vtUrl) ?? noiDe.find(v =
 let bao: KetQua | null = k.bao;
 let ngay = homNay;
 let maQuet = '';
-let biO = '';
 let xem: KetQuaQuetTonDau | null = null;
 /** Bảng hiện lại khi database từ chối lúc xác nhận (dựng từ đúng các dòng vừa gửi). */
 let dongLai: DongTonDau[] | null = null;
@@ -155,14 +147,12 @@ let maGui = '';
 if (form && k.chiNhanh) {
   ngay = String(form.get('ngay') ?? '').trim() || homNay;
   maQuet = String(form.get('ma_quet') ?? '');
-  biO = String(form.get('bi') ?? '').trim();
   vtChon = noiDe.find(v => v.id === String(form.get('vt') ?? '')) ?? vtChon;
   if (viec === 'xem') {
     if (loiDoc) bao = kqHai(false, CAU.chuaDocDanhMuc);
     else {
-      const biGram = docSoNguyen(biO, 0, BI_TOI_DA_GRAM);
       xem = xemTruocQuetTonDau(maQuet, {
-        matHang, viTri, viTriId: vtChon?.id ?? null, ngay, biGram: biGram === null ? 0 : biGram,
+        matHang, viTri, viTriId: vtChon?.id ?? null, ngay,
         mau: caiDat?.mau_ma_vach, soLeKg: caiDat?.so_le_kg ?? 3, oMa: maNhan?.oMa, maGiam: maNhan?.maGiam,
       }, nn);
       const loiNgay = kiemNgayTonDau(ngay, homNay, nn);
@@ -176,6 +166,8 @@ if (form && k.chiNhanh) {
     const doc = docDongGuiTonDau(String(form.get('dong') ?? ''), false);
     if (!doc || !laUuid(maGui)) bao = kqHai(false, CAU.hongTrang);
     else {
+      // Nơi của lượt xác nhận = nơi ghi trong các dòng (ô ẩn vt chỉ để hiện), để câu báo và nút nói đúng chỗ đã ghi.
+      vtChon = noiDe.find(v => v.id === doc[0].vi_tri_id) ?? vtChon;
       const tenMon = new Map(matHang.map(m => [m.id, m.ten]));
       const gia = ganGiaQuet(doc, form, coGia, id => tenMon.get(id) ?? '?', nn);
       dongLai = dongTuGui(doc, { matHang, viTri, ngay });
@@ -201,8 +193,6 @@ const tongKg = bang.reduce((c, d) => (d.dem_cai ? c : Math.round(c * 1000 + d.so
 const choXacNhan = bang.length > 0 && laUuid(maGui) && (dongLai !== null || (!!xem && xem.loi.length === 0)) && !!vtChon;
 const oGia = (i: number) => (giaLai ? String(giaLai.get(`${O_GIA_QUET}${i}`) ?? '') : '');
 const ngayMin = congNgay(homNay, -90);
-/** Bì đã trừ ở lượt xem trước (để ghi một câu dưới tóm tắt). */
-const biSo = (() => { const b = docSoNguyen(biO, 0, BI_TOI_DA_GRAM); return b !== null && !Number.isNaN(b) ? b : 0; })();
 ---
 <Kho k={k} huongDan="quet-ton-dau" tieuDe={t.tieuDe}>
   <h1>{t.tieuDe}</h1>
@@ -217,7 +207,7 @@ const biSo = (() => { const b = docSoNguyen(biO, 0, BI_TOI_DA_GRAM); return b !=
     <section class="nb-the" aria-labelledby="xem-truoc">
       <h2 id="xem-truoc" style="margin-top:0">{t.xemTruoc}</h2>
       {xem && vtChon && xem.dong.length > 0 && (
-        <p><strong>{t.tomTat(xem.soMa, tongGoi, dinhDangKg(tongKg, nn), xem.dong.length, vtChon.ten)}</strong>{biSo > 0 ? <>{' '}{t.daTruBi(biSo, tongGoi)}</> : ''}</p>
+        <p><strong>{t.tomTat(xem.soMa, tongGoi, dinhDangKg(tongKg, nn), xem.dong.length, vtChon.ten)}</strong></p>
       )}
       {xem && xem.loi.length > 0 && (
         <div class="nb-bao loi" role="alert">
@@ -251,7 +241,6 @@ const biSo = (() => { const b = docSoNguyen(biO, 0, BI_TOI_DA_GRAM); return b !=
           <input type="hidden" name="vt" value={vtChon?.id ?? ''} />
           <textarea name="dong" hidden aria-hidden="true">{JSON.stringify(dongGuiTonDau(bang))}</textarea>
           <textarea name="ma_quet" hidden aria-hidden="true">{maQuet}</textarea>
-          <input type="hidden" name="bi" value={biO} />
           {coGia && <p class="kho-phu">{tuDuyet ? t.giaTuDuyet : t.giaChoDuyet}</p>}
           <div class="kho-bang-khung">
             <table class="kho-bang">
@@ -301,11 +290,6 @@ const biSo = (() => { const b = docSoNguyen(biO, 0, BI_TOI_DA_GRAM); return b !=
         <small>{t.ngayGoiY}</small>
         <input type="date" name="ngay" value={ngay} min={ngayMin} max={homNay} required />
       </label>
-      <label class="nb-o">
-        <span>{t.bi}</span>
-        <small>{t.biGoiY}</small>
-        <input class="qt-bi" type="text" inputmode="numeric" name="bi" value={biO} maxlength="3" placeholder="0" autocomplete="off" />
-      </label>
       <QuetMa viec="xem" nhan={xem || dongLai ? t.xemLai : t.xemTruocNut} goiY={t.goiY} tuFocus={!xem && !dongLai} giaTri={maQuet} />
     </form>
   )}
@@ -314,6 +298,5 @@ const biSo = (() => { const b = docSoNguyen(biO, 0, BI_TOI_DA_GRAM); return b !=
 <style>
   .qt-ds { margin: .5rem 0 0; padding-left: 1.2rem; }
   /* Ô giá trong bảng: cỡ chữ 16px (iPhone không tự phóng to), cao ≥ 48px. */
-  .qt-bi { font-size: 16px; min-height: 48px; width: 7rem; }
   .qt-o { font-size: 16px; min-height: 48px; width: 9.5rem; padding: .4rem .5rem; border: 1px solid var(--vien-o); border-radius: 8px; background: var(--kem); }
 </style>

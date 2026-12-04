@@ -12,9 +12,9 @@
  *   · tra mã hàng ra món bằng bộ tra chung tra-ma-can.ts (mã của món, ô mã, mã giảm giá) — như Kiểm kê;
  *   · gom theo món: số gói = số nhãn, kg = tổng trọng lượng in trên nhãn (cộng theo gram);
  *   · hạn dùng = ngày ghi + hạn mặc định của món (như ô hạn để trống ở Tồn đầu kỳ).
- * Trừ bì (Khánh 04/12/2026: "chắc tôi cần -20gram của khay trước"): nhãn in khi cân chưa trừ khay thì trọng lượng trên
- * nhãn gồm cả khay — người quét ghi số gram bì mỗi gói, mỗi nhãn trừ đúng số đó trước khi cộng (nhãn nhẹ hơn hoặc
- * bằng bì: báo hỏng, không tính). Để trống = 0.
+ * KHÔNG trừ bì ở đây (Khánh 04/12/2026 hỏi "-20gram của khay"): kg vào tồn phải đúng trọng lượng trên nhãn, vì FABi tính
+ * tiền và iPOS trừ kho theo chính số đó — trừ bì ở kho mà nhãn còn gồm khay thì mỗi gói bán ra thiếu 20 g trên sổ.
+ * Khay trừ ở CÂN (phím Tare / khóa bì, hoặc bì đặt sẵn của từng hàng) trước khi in nhãn.
  * Nhãn hỏng, nhãn không ra món nào: báo rõ, không chặn các món còn lại — người quét để riêng gói đó.
  * Cùng một mã quét nhiều lần thì vẫn tính đủ (hai khay cùng món, cùng gram in ra cùng một mã) — trang liệt kê các
  * mã đó để người quét đếm lại khay trên quầy.
@@ -47,12 +47,7 @@ export interface NguCanhQuetTonDau {
   /** Ô mã, mã giảm giá đang có (o-ma.ts docMaTrenNhan) — không truyền thì chỉ tra mã của chính món. */
   oMa?: readonly OMaDeTra[];
   maGiam?: readonly MaGiamDeTra[];
-  /** Gram bì mỗi gói (khay) — trừ khỏi trọng lượng của từng nhãn. Trống / 0 = không trừ. */
-  biGram?: number;
 }
-
-/** Bì mỗi gói tối đa (gram) — khay, hộp của quầy nặng vài chục gram. */
-export const BI_TOI_DA_GRAM = 500;
 
 export interface KetQuaQuetTonDau {
   /** Mỗi món một dòng, theo thứ tự quét thấy lần đầu. */
@@ -61,7 +56,7 @@ export interface KetQuaQuetTonDau {
   loi: string[];
   /** Số mã trong ô quét. */
   soMa: number;
-  /** Số gói đã ra món (cộng mọi dòng). */
+  /** Số nhãn đã ra món (cộng mọi dòng, kể cả món không đếm gói — mỗi nhãn là một khay). */
   soGoi: number;
   /** Nhãn không đọc được: mã gõ / quét hỏng, sai số kiểm tra, không phải nhãn cân, nhãn không in kg. */
   nhanHong: { ma: string; loi: string }[];
@@ -71,14 +66,12 @@ export interface KetQuaQuetTonDau {
   trung: { ma: string; lan: number; tenMon: string }[];
 }
 
-const LOI: Record<'khongKg' | 'chuaChonNoi' | 'quaNhieu' | 'khongHan' | 'biSai', HaiThuTieng> = {
+const LOI: Record<'khongKg' | 'chuaChonNoi' | 'quaNhieu' | 'khongHan', HaiThuTieng> = {
   khongKg: { vi: 'Nhãn không in trọng lượng — mẫu mã vạch trong Cài đặt không có phần kg',
              en: 'The label carries no weight — the barcode pattern in Settings has no kg part' },
   chuaChonNoi: { vi: 'Chọn quầy hoặc kho để hàng.', en: 'Choose the counter or store the goods are in.' },
   quaNhieu: { vi: `Mỗi lượt tối đa ${TOI_DA_NHAN_MOT_LUOT} nhãn — xác nhận lượt này rồi quét tiếp lượt sau.`,
               en: `At most ${TOI_DA_NHAN_MOT_LUOT} labels per go — confirm this go, then scan the rest in another.` },
-  biSai: { vi: `Bì mỗi gói phải là số gram nguyên từ 0 tới ${BI_TOI_DA_GRAM}, ví dụ 20.`,
-           en: `The tare per pack must be a whole number of grams from 0 to ${BI_TOI_DA_GRAM}, for example 20.` },
   khongHan: { vi: 'chưa cài hạn dùng mặc định — vào Mặt hàng cài hạn, hoặc nhập món này ở Tồn đầu kỳ (ghi hạn tay)',
               en: 'has no default use-by — set one in Items, or enter this item in Opening stock (type the use-by)' },
 };
@@ -98,10 +91,6 @@ export function xemTruocQuetTonDau(noiDung: string, ctx: NguCanhQuetTonDau, nn: 
 
   const soLeKg = ctx.soLeKg ?? 3;
   const heSo = 10 ** soLeKg;
-  const biGram = ctx.biGram ?? 0;
-  if (!Number.isInteger(biGram) || biGram < 0 || biGram > BI_TOI_DA_GRAM) { ra.loi.push(c(LOI.biSai)); return ra; }
-  /** Bì theo đơn vị nhỏ nhất của mã vạch (3 số lẻ = gram). */
-  const bi = Math.round(biGram * heSo / 1000);
   const dangDung = ctx.matHang.filter(m => m.dang_dung);
   const bang = taoBangTraMaCan(dangDung, ctx.oMa ?? [], ctx.maGiam ?? []);
 
@@ -114,15 +103,9 @@ export function xemTruocQuetTonDau(noiDung: string, ctx: NguCanhQuetTonDau, nn: 
     if (doc.soKg === null) { ra.nhanHong.push({ ma: doc.ma, loi: c(LOI.khongKg) }); continue; }
     const mon = traMaCan(bang, doc.maCan)?.matHang ?? null;
     if (!mon) { maLa.set(doc.maCan, (maLa.get(doc.maCan) ?? 0) + 1); continue; }
-    const tinh = Math.round(doc.soKg * heSo) - (laDemCai({ loai: mon.loai }) ? 0 : bi);
-    if (tinh <= 0) {
-      ra.nhanHong.push({ ma: doc.ma, loi: c({ vi: `nhẹ hơn hoặc bằng bì ${biGram} g — kiểm tra lại ô bì`,
-                                              en: `weighs no more than the ${biGram} g tare — check the tare box` }) });
-      continue;
-    }
     const g = theoMon.get(mon.id) ?? { mon, soGoi: 0, gram: 0 };
     g.soGoi += 1;
-    g.gram += tinh;
+    g.gram += Math.round(doc.soKg * heSo);
     theoMon.set(mon.id, g);
     const l = lanQuet.get(doc.ma) ?? { lan: 0, tenMon: mon.ten };
     l.lan += 1;

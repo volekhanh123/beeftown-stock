@@ -654,8 +654,6 @@ export const MUC_HUONG_DAN: MucHuongDan[] = [
     buoc: [
       { vi: 'Mở **Tồn kho** → **Quét nhãn vào tồn**. Chọn nơi để hàng (thường là **Quầy thịt**) và ngày (thường là hôm nay).',
         en: 'Open **Stock on hand** → **Scan labels into stock**. Choose where the goods are (usually the **meat counter**) and the date (usually today).' },
-      { vi: 'Nhãn in khi cân chưa trừ khay: ghi số gram của một khay ở ô **Trừ bì mỗi gói**, ví dụ 20.',
-        en: 'Labels printed without taking off the tray: enter the grams of one tray in **Tare per pack**, for example 20.' },
       { vi: 'Quét lần lượt nhãn của từng gói (máy quét cầm tay, hoặc **Quét bằng camera**), rồi bấm **Xem trước**.',
         en: 'Scan the label of each pack in turn (handheld scanner, or **Scan with camera**), then press **Preview**.' },
       { vi: 'Soát số gói, số kg từng món. Nhãn hỏng, mã lạ, nhãn quét hai lần được liệt kê riêng — xử lý xong bấm **Xem lại**.',
@@ -666,6 +664,8 @@ export const MUC_HUONG_DAN: MucHuongDan[] = [
     meo: [
       { vi: 'Gói chưa có nhãn: cân và in nhãn trên cân trước, rồi mới quét.',
         en: 'Packs without a label: weigh them and print a label on the scale first, then scan.' },
+      { vi: 'Kho ghi đúng số kg trên nhãn — FABi tính tiền và trừ kho theo chính số đó. Khay phải được trừ trên cân (phím **Tare**) trước khi in nhãn.',
+        en: 'Stock records exactly the kg on the label — FABi charges and deducts stock by that same number. Take the tray off on the scale (the **Tare** key) before printing the label.' },
     ],
     link: { href: '/noi-bo/kho/cai-dat/quet-ton-dau', chu: { vi: 'Mở Quét nhãn vào tồn', en: 'Open Scan labels into stock' } },
   },
