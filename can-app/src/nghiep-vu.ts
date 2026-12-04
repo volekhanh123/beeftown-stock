@@ -75,8 +75,8 @@ import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { createClient, isAuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase-js';
 import {
-  BI_TOI_DA_G, MA_CAN_THU, MA_CAN_TRONG, TEN_PLU_TRONG, PLU_RIENG_TOI_DA, biHopLe, chuanMa, coBiKhac, docFileCan, dongPluRieng, ghiFileCan, giaTuFile,
-  lapKeHoach, soChuSoMa,
+  BI_TOI_DA_G, COT_BI, MA_CAN_THU, MA_CAN_TRONG, TEN_PLU_TRONG, PLU_RIENG_TOI_DA, biHopLe, chuanMa, coBiKhac, docFileCan, dongPluRieng, ghiFileCan, giaTuFile,
+  lapKeHoach, soChuSoMa, TS_DON_VI_KHOI_LUONG,
   LoiFileCan, type DongKeHoach, type DongPlu, type FileCan, type HangKho, type KeHoach, type LoaiDong,
 } from '../../web/src/lib/kho/can-tma.ts';
 import {
@@ -240,7 +240,8 @@ export function chuanBiKhay(j: unknown): BiKhay {
  * Gắn bì khay vào danh mục kho (HangKho.bi_khay_g). `giuBiCua` (tự gửi): file gốc — hàng mà bì trên cân sẽ ĐỔI thì không gắn
  * (lapKeHoach giữ nguyên cột 7), và hàng mới khi chưa hàng nào trên cân có bì (lần đầu bật bì) thì lên cân bì 0 như trước.
  * Đổi bì chỉ đi xuống cân khi người bấm Gửi xuống cân (xem trước, in thử tem) — bì đặt sẵn chưa thử trên cân thật. Trả
- * mã kho (HangKho.ma) của các hàng không gắn.
+ * mã kho (HangKho.ma) của các hàng không gắn. 2.19: trừ bì ghi theo đơn vị cũ sau khi đổi 212 (biSaiDonVi) — tự gửi cũng ghi
+ * lại, không thì cân không trừ khay (bì kg "2,2" dưới gam là 0,02 g) hay trừ 20 kg (bì gam "20,0" dưới kg).
  */
 export function ganBiKhay(matHang: HangKho[], bk: BiKhay, giuBiCua?: FileCan): { hang: HangKho[]; giu: Set<string> } {
   const giu = new Set<string>();
@@ -251,11 +252,39 @@ export function ganBiKhay(matHang: HangKho[], bk: BiKhay, giuBiCua?: FileCan): {
     const g = biCuaHang(bk, h.ma);
     if (giuBiCua) {
       const p = theoMa.get(chuanMa(h.ma_can));
-      if (p ? p.bi !== g && !coBiKhac(p.cot) : g > 0 && !daCoBi) { giu.add(h.ma); return h; }
+      if (p ? p.bi !== g && !coBiKhac(p.cot) && !biSaiDonVi(p, giuBiCua) : g > 0 && !daCoBi) { giu.add(h.ma); return h; }
     }
     return { ...h, bi_khay_g: g };
   });
   return { hang, giu };
+}
+
+/**
+ * 2.19 — bì cột 7 ghi theo đơn vị khối lượng cũ (vừa đổi thông số 212): cân để gam mà cột 7 có số lẻ (Beeftown Cân ghi bì
+ * gam luôn ",0"; bì kg 20 g là "2,2" = 0,02 g dưới gam), hay cân để kg mà bì quá BI_TOI_DA_G (bì gam "20,0" = 20 kg). Bì kg
+ * tròn ký ("1,0" = 1 kg) hay bì gam dưới 10 g không phân biệt được — khay của quán 20 g.
+ */
+export function biSaiDonVi(p: DongPlu, f: FileCan): boolean {
+  if (coBiKhac(p.cot)) return false;
+  return f.khoiLuongTheoGam ? /^\s*\d+,0*[1-9]\d*\s*$/.test(p.cot[COT_BI] ?? '') : p.bi !== null && p.bi > BI_TOI_DA_G;
+}
+
+/**
+ * 2.19 — trước khi đổi cân sang gam (212 = 4): dưới gam, đơn vị 1 của dòng PLU là GAM (giá cho 1 g). Beeftown Cân không ghi
+ * đơn vị 1 khi cân để gam, nhưng dòng giữ nguyên (hàng kho thiếu giá, hàng ngoài kho) thì chép từ cân y nguyên — nên chỉ cho
+ * đổi khi cân để giá theo 100 g (211 = 8, hàng cân ký đơn vị 8) và không còn hàng nào đơn vị 1 có giá. Ném LoiCan nói hàng nào.
+ */
+export function kiemDoiSangGam(f: FileCan): void {
+  if (!f.giaTheo100g) {
+    throw new LoiCan('Chỉ đổi sang gam được khi cân để giá theo 100 g (thông số 211 = 8, như cân của quán). Cân đang để giá theo kg: '
+      + 'hàng cân ký ghi đơn vị 1, dưới gam thành giá cho 1 g — đắt gấp 1000 lần. Chưa gửi gì.');
+  }
+  const sai = f.plu.filter(p => /^\s*0*1\s*$/.test(p.cachBan) && (p.gia ?? 0) > 0);
+  if (sai.length) {
+    throw new LoiCan(`Chưa đổi sang gam được: ${sai.length} hàng trên cân còn đơn vị 1 `
+      + `(${sai.slice(0, 5).map(p => `PLU ${p.so}${p.ten ? ` ${p.ten}` : ''}`).join(', ')}${sai.length > 5 ? '…' : ''}) — dưới gam đơn vị 1 `
+      + 'là giá cho 1 g. Thẻ Cân → Gửi xuống cân để hàng lên đơn vị 100 g (hàng bị giữ thì sửa trong kho trước), rồi đổi lại. Chưa gửi gì.');
+  }
 }
 
 /** Số dòng kế hoạch đổi bì trên cân: hàng trên cân có bì khác, hàng mới có bì > 0. */
@@ -611,10 +640,12 @@ function nhomMauTem(dong: string[]): string[][] {
 /**
  * Dòng PLU đọc từ cân qua cổng hai chiều (chuỗi byte) → DongPlu, giá theo số lẻ (thông số 202 / 203) của file `f` (file vừa
  * gửi / file gốc) — hai bên cùng một bộ đọc; không có file → 3 số lẻ như cân của quán. Dùng chung cho mọi lần đọc lại:
- * xacNhanSauGui, phucHoiSauXoa, lechCaiDat (PLU), goHangConLai, Chẩn đoán WiFi.
+ * xacNhanSauGui, phucHoiSauXoa, lechCaiDat (PLU), goHangConLai, Chẩn đoán WiFi. 2.19: mang cả thông số 211 / 212 của `f` —
+ * cân để gam (212 = 4) thì bì cột 7 và giá đơn vị 1 đọc theo gam; thiếu 212 thì bì "20,0" vừa gửi đọc lại thành 20 kg và
+ * lần gửi đúng bị báo "cân chưa nhận".
  */
 export function docPluDocLai(dong: string[], f: FileCan | null): DongPlu[] {
-  const soLe = f ? f.dong.filter(d => /^TMS\t20[23]\t/.test(d)) : [];
+  const soLe = f ? f.dong.filter(d => /^TMS\t(20[23]|21[12])\t/.test(d)) : [];
   return docFileCan(ghepFileUsb(f?.phienBan ?? '', { TMS: soLe, PLU: dong.filter(d => d.startsWith('PLU\t')) })).plu;
 }
 
@@ -2706,6 +2737,11 @@ export class UngDung {
     let du = this.docGoc();
     let doiTs: number[] = [], doiPhim: { trang: number; phim: number }[] = [], doiChu: number[] = [];
     if (Object.keys(thay).length) ({ du, doi: doiTs } = suaThongSoTrongFile(du, thay));
+    // 2.19: đổi đơn vị khối lượng phải đọc lại được cân (suaThongSo gửi 212 riêng rồi kiểm) — file USB không kiểm được gì.
+    if (doiTs.includes(TS_DON_VI_KHOI_LUONG)) {
+      throw new LoiCan('Đổi đơn vị khối lượng (kg / gam) không đi bằng USB được: chương trình phải đọc lại cân để biết cân đã nhận. '
+        + 'Bấm "Gửi thông số đã đổi xuống cân" (WiFi hay dây); muốn lưu file USB cho các thông số khác thì để Đơn vị khối lượng như cũ.');
+    }
     if (thayPhim.length) ({ du, doi: doiPhim } = suaPhimTrongFile(du, thayPhim));
     if (Object.keys(thayChu).length) ({ du, doi: doiChu } = suaChuChungTrongFile(du, thayChu));
     const goc = docFileCan(du);
@@ -2800,7 +2836,8 @@ export class UngDung {
    */
   tem(): {
     tem: TemXem | null;
-    hangMau: { so: number; ten: string; gia: number | null; theoGoi: boolean; hsd: number | null; maCan: string } | null;
+    /** `gia100g` (2.19): `gia` là giá 100 g (hàng cân ký, cân để 211 = 8) — tem mẫu nhân 10 khi tính thành tiền theo kg. */
+    hangMau: { so: number; ten: string; gia: number | null; gia100g: boolean; theoGoi: boolean; hsd: number | null; maCan: string } | null;
     danhMuc: { oThem: typeof O_THEM_DUOC; coChu: typeof CO_CHU; dieuKienIn: typeof DIEU_KIEN_IN; canhChu: typeof CANH_CHU; xoay: typeof XOAY;
       logo: typeof LOGO_TREN_SO_DO };
     goiYHsd: string[];
@@ -2810,6 +2847,9 @@ export class UngDung {
     kieuNgay: number;
     /** Dấu mẫu tem (dauTem) — trang gửi lại kèm thay đổi; mẫu tem đã đổi từ lúc mở thẻ thì không áp thay đổi cũ. */
     dau: string;
+    /** 2.19 — tem mẫu vẽ đúng đơn vị của cân: giá hàng mẫu là giá 100 g (211 = 8), khối lượng in bằng gam (212 = 4). */
+    giaTheo100g: boolean;
+    khoiLuongTheoGam: boolean;
   } {
     const du = this.docGoc();
     const goc = docFileCan(du);
@@ -2820,13 +2860,15 @@ export class UngDung {
       tem: xemTem(goc, daTat),
       // 2.17: cân để giá theo 100 g → tem in giá 100 g (DongPlu.gia của hàng cân ký là giá/kg).
       hangMau: p ? { so: p.so, ten: p.ten, gia: p.gia !== null && goc.giaTheo100g && p.cachBan !== '2' ? p.gia / 10 : p.gia,
-        theoGoi: p.cachBan === '2', hsd: p.hsd, maCan: p.ma } : null,
+        gia100g: p.gia !== null && goc.giaTheo100g && p.cachBan !== '2', theoGoi: p.cachBan === '2', hsd: p.hsd, maCan: p.ma } : null,
       danhMuc: { oThem: O_THEM_DUOC, coChu: CO_CHU, dieuKienIn: DIEU_KIEN_IN, canhChu: CANH_CHU, xoay: XOAY, logo: LOGO_TREN_SO_DO },
       goiYHsd: goiYHsd(goc, daTat),
       mauBeeftown: mauBeeftown(du, daTat, goc),
       donViSauSo: donViDangIn(goc),
       kieuNgay: Number.isInteger(k) ? k : 0,
       dau: dauTem(goc, daTat),
+      giaTheo100g: goc.giaTheo100g,
+      khoiLuongTheoGam: goc.khoiLuongTheoGam,
     };
   }
 
@@ -3838,7 +3880,7 @@ export class UngDung {
       }
       const ts = tuyChonTuThongSo(await kn.docPhan('TMS'));
       const plu = await kn.docPhan('PLU');
-      const kq = docNhatKy(dong, { mac, ...ts, pluLucDoc: pluLucDocTuDong(plu, ts.soLeDonGia) });
+      const kq = docNhatKy(dong, { mac, ...ts, pluLucDoc: pluLucDocTuDong(plu, ts.soLeDonGia, ts.khoiLuongTheoGam) });
       return { kq: { ...kq, loi: [...loiThem, ...kq.loi] }, mac, tuFid };
     }, timLai);
   }
@@ -4034,6 +4076,11 @@ export class UngDung {
    * TMS để kiểm (guiCaiDat); cổng hai chiều không nối được thì file nhỏ chỉ có khối đó qua cổng 33571. Đọc lại khớp hay
    * không đọc được → thay file gốc (xacNhan nói rõ); đọc lại thấy cân chưa nhận → báo lỗi, file gốc giữ nguyên.
    * Ghi thông số qua cổng hai chiều: CHƯA THỬ TRÊN CÂN THẬT.
+   *
+   * 2.19 — đổi đơn vị khối lượng (212): gửi RIÊNG dòng 212 trước, đọc lại thấy cân nhận mới gửi các thông số còn lại (số lẻ
+   * 200 / 201 / 208 đi kèm). Gửi chung một khối mà cân chặn 212 (thông số ẩn 241 "Weight Unit Allowed" của hãng) nhưng nhận số
+   * lẻ = 0 thì cân vẫn kg mà bỏ số lẻ: 0,120 kg hiện và in 0, mã vạch 00000, FABi tính 0 đ. Đổi 212 mà không đọc lại được cân
+   * (chỉ gửi được qua 33571) thì dừng, không ghi nhận gì: không biết cân đang theo đơn vị nào.
    */
   async suaThongSo(b: { thay?: unknown } = {}): Promise<{ doi: number[] } & KetQuaCaiDat> {
     await this.kiemQuyenCan('Gửi thông số xuống cân');
@@ -4045,7 +4092,33 @@ export class UngDung {
       const goc = this.docGoc();
       const kq = suaThongSoTrongFile(goc, thay);
       if (!kq.khoi.length) throw new LoiCan('Thông số chưa có gì thay đổi — không gửi gì.');
-      const nho = fileNho(docFileCan(goc).phienBan, kq.khoi);
+      const phienBan = docFileCan(goc).phienBan;
+      if (kq.doi.includes(TS_DON_VI_KHOI_LUONG)) {
+        const la212 = (k: string) => Number(k) === TS_DON_VI_KHOI_LUONG;
+        if (docFileCan(kq.du).khoiLuongTheoGam) kiemDoiSangGam(docFileCan(goc));
+        const kq1 = suaThongSoTrongFile(goc, Object.fromEntries(Object.entries(thay).filter(([k]) => la212(k))));
+        const nho1 = fileNho(phienBan, kq1.khoi);
+        const conLai = kq.doi.filter(id => id !== TS_DON_VI_KHOI_LUONG);
+        const gui1 = await this.guiCaiDat('TMS', kq1.khoi, nho1, 'đơn vị khối lượng (thông số 212)');
+        if (!gui1.xacNhan) {
+          throw new LoiCan(`${gui1.cauXacNhan} Đổi đơn vị khối lượng phải đọc lại được cân để biết cân đã nhận, nên chương trình chưa ghi `
+            + `nhận gì${conLai.length ? ` và chưa gửi thông số ${conLai.join(', ')}` : ''}. Nối cân qua WiFi (cổng hai chiều) hay dây `
+            + 'rồi gửi lại; trên cân kiểm khối lượng hiện kg hay gam.');
+        }
+        this.luuGoc(kq1.du, nho1);
+        if (!conLai.length) return { doi: kq.doi, ...gui1 };
+        const kq2 = suaThongSoTrongFile(kq1.du, Object.fromEntries(Object.entries(thay).filter(([k]) => !la212(k))));
+        const nho2 = fileNho(phienBan, kq2.khoi);
+        let gui2: KetQuaCaiDat;
+        try { gui2 = await this.guiCaiDat('TMS', kq2.khoi, nho2, `${kq2.doi.length} thông số`); }
+        catch (e) {
+          if (e instanceof LoiCan) throw new LoiCan(`Cân đã nhận đơn vị khối lượng (212), chương trình đã ghi nhận. Các thông số còn lại: ${e.message}`);
+          throw e;
+        }
+        this.luuGoc(kq2.du, nho2);
+        return { doi: kq.doi, ...gui2 };
+      }
+      const nho = fileNho(phienBan, kq.khoi);
       const gui = await this.guiCaiDat('TMS', kq.khoi, nho, `${kq.doi.length} thông số`);
       this.luuGoc(kq.du, nho);
       return { doi: kq.doi, ...gui };
