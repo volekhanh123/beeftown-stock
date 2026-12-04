@@ -75,7 +75,8 @@ import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { createClient, isAuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase-js';
 import {
-  MA_CAN_THU, MA_CAN_TRONG, TEN_PLU_TRONG, PLU_RIENG_TOI_DA, chuanMa, docFileCan, dongPluRieng, ghiFileCan, giaTuFile, lapKeHoach, soChuSoMa,
+  BI_TOI_DA_G, MA_CAN_THU, MA_CAN_TRONG, TEN_PLU_TRONG, PLU_RIENG_TOI_DA, biHopLe, chuanMa, coBiKhac, docFileCan, dongPluRieng, ghiFileCan, giaTuFile,
+  lapKeHoach, soChuSoMa,
   LoiFileCan, type DongKeHoach, type DongPlu, type FileCan, type HangKho, type KeHoach, type LoaiDong,
 } from '../../web/src/lib/kho/can-tma.ts';
 import {
@@ -198,6 +199,69 @@ export interface CauHinh {
 
 /** Một lần cân đổi địa chỉ mà chương trình tự tìm ra. */
 export interface DoiDiaChi { luc: string; tu: string; den: string }
+
+// -----------------------------------------------------------------------------
+// 2.18: BÌ KHAY ĐẶT SẴN (Tài liệu › Beeftown Can › bi-khay.json) — CHƯA THỬ TRÊN CÂN THẬT
+// -----------------------------------------------------------------------------
+/**
+ * Bì khay ghi vào cột 7 của mọi hàng từ kho (can-tma.ts `COT_BI`): gọi hàng là cân trừ khay — khối lượng trên tem, mã vạch,
+ * FABi, iPOS là thịt. Mặc định cả quán (`macDinh`, gam) và bì riêng theo mã món kho (`rieng`: kho_mat_hang.ma → gam; ô mã
+ * "<mã>#n" và mã giảm "<mã>~G%" theo bì của món). Lưu ở máy quầy (không phải cột của kho), cùng thư mục với file gốc — cập
+ * nhật chương trình chỉ thay file .exe nên không mất.
+ */
+export interface BiKhay { macDinh: number; rieng: Record<string, number> }
+/** Khánh 04/12/2026: khay của quán nặng khoảng 20 g. */
+export const BI_KHAY_MAC_DINH_G = 20;
+/** Số món có bì riêng tối đa (chặn file / yêu cầu lạ). */
+export const BI_KHAY_RIENG_TOI_DA = 2000;
+const MA_MON_TOI_DA = 80;
+
+/** Mã món kho của một dòng danh mục cân: ô mã "<mã>#<số ô>" và mã giảm "<mã>~G<%>" → "<mã>"; món thường giữ nguyên. */
+export const maMonCuaDong = (ma: string): string => String(ma ?? '').split(/[#~]/)[0];
+
+/** Bì (gam) của một dòng danh mục: bì riêng đúng mã dòng, rồi bì riêng của món, rồi mặc định. */
+export function biCuaHang(bk: BiKhay, ma: string): number {
+  return bk.rieng[ma] ?? bk.rieng[maMonCuaDong(ma)] ?? bk.macDinh;
+}
+
+/** Mã món dùng làm khoá bì riêng: không rỗng, không dấu cách hai đầu, không ký tự điều khiển, không quá dài. */
+const laMaMon = (k: string) => k.trim() === k && k.length > 0 && k.length <= MA_MON_TOI_DA && !/[\u0000-\u001f\u007f]/.test(k);
+
+/** File bì khay → BiKhay; không có file, hỏng, số sai → mặc định 20 g / bỏ dòng sai (không bao giờ ném). */
+export function chuanBiKhay(j: unknown): BiKhay {
+  const o = j && typeof j === 'object' ? j as Record<string, unknown> : {};
+  const rieng: Record<string, number> = {};
+  const r = o.rieng && typeof o.rieng === 'object' && !Array.isArray(o.rieng) ? o.rieng as Record<string, unknown> : {};
+  for (const [k, v] of Object.entries(r).slice(0, BI_KHAY_RIENG_TOI_DA)) if (laMaMon(k) && biHopLe(v)) rieng[k] = v;
+  return { macDinh: biHopLe(o.macDinh) ? o.macDinh : BI_KHAY_MAC_DINH_G, rieng };
+}
+
+/**
+ * Gắn bì khay vào danh mục kho (HangKho.bi_khay_g). `giuBiCua` (tự gửi): file gốc — hàng mà bì trên cân sẽ ĐỔI thì không gắn
+ * (lapKeHoach giữ nguyên cột 7), và hàng mới khi chưa hàng nào trên cân có bì (lần đầu bật bì) thì lên cân bì 0 như trước.
+ * Đổi bì chỉ đi xuống cân khi người bấm Gửi xuống cân (xem trước, in thử tem) — bì đặt sẵn chưa thử trên cân thật. Trả
+ * mã kho (HangKho.ma) của các hàng không gắn.
+ */
+export function ganBiKhay(matHang: HangKho[], bk: BiKhay, giuBiCua?: FileCan): { hang: HangKho[]; giu: Set<string> } {
+  const giu = new Set<string>();
+  const theoMa = new Map<string, DongPlu>();
+  for (const p of giuBiCua?.plu ?? []) if (p.ma && !theoMa.has(p.ma)) theoMa.set(p.ma, p);
+  const daCoBi = (giuBiCua?.plu ?? []).some(p => (p.bi ?? 0) > 0 && !coBiKhac(p.cot));
+  const hang = matHang.map((h) => {
+    const g = biCuaHang(bk, h.ma);
+    if (giuBiCua) {
+      const p = theoMa.get(chuanMa(h.ma_can));
+      if (p ? p.bi !== g && !coBiKhac(p.cot) : g > 0 && !daCoBi) { giu.add(h.ma); return h; }
+    }
+    return { ...h, bi_khay_g: g };
+  });
+  return { hang, giu };
+}
+
+/** Số dòng kế hoạch đổi bì trên cân: hàng trên cân có bì khác, hàng mới có bì > 0. */
+function demDoiBi(dong: DongKeHoach[]): number {
+  return dong.filter(d => d.bi !== undefined && (d.biCu !== undefined ? d.biCu !== d.bi : d.loai === 'them' && d.bi > 0)).length;
+}
 
 /** Kết quả dò WiFi tìm cân (nút Kiểm tra kết nối / Tìm cân). */
 export interface KetQuaTimCan extends KetQuaTim {
@@ -465,35 +529,39 @@ export interface LechPlu {
   gui: HangSoSanh;
   can: HangSoSanh | null;
 }
-/** Những gì so khi đọc lại: hsd = số ngày HSD đang ghi (null: không in HSD). */
-interface HangSoSanh { ma: string; ten: string; gia: number | null; hsd: number | null }
-const hangSoSanh = (p: DongPlu): HangSoSanh => ({ ma: p.ma, ten: p.ten, gia: p.gia, hsd: p.hsd });
+/** Những gì so khi đọc lại: hsd = số ngày HSD đang ghi (null: không in HSD); bi = bì đặt sẵn, gam (2.18). */
+interface HangSoSanh { ma: string; ten: string; gia: number | null; hsd: number | null; bi: number | null }
+const hangSoSanh = (p: DongPlu): HangSoSanh => ({ ma: p.ma, ten: p.ten, gia: p.gia, hsd: p.hsd, bi: p.bi });
 
 /**
  * So hàng vừa gửi với danh sách cân trả về: mỗi PLU vừa gửi phải có trên cân, cùng mã cân, giá, HSD (tự gửi mỗi đêm chỉ
- * đổi số ngày HSD — không so thì cân bỏ qua lần gửi đó vẫn ra "khớp") và tên (bỏ dấu cách ở hai đầu). Hàng cân có mà lần
- * gửi không có (còn nằm lại) không tính. Hai danh sách phải qua cùng một bộ đọc (docFileCan, cùng số lẻ của giá).
+ * đổi số ngày HSD — không so thì cân bỏ qua lần gửi đó vẫn ra "khớp"), bì (2.18 — so theo gam, không theo chữ: "2,2" và
+ * "20,3" cùng là 20 g) và tên (bỏ dấu cách ở hai đầu). Hàng cân có mà lần gửi không có (còn nằm lại) không tính. Hai danh
+ * sách phải qua cùng một bộ đọc (docFileCan, cùng số lẻ của giá).
  */
 export function soPluVuaGui(gui: DongPlu[], can: DongPlu[]): LechPlu[] {
   const theoSo = new Map(can.map(p => [p.so, p]));
   const ra: LechPlu[] = [];
   for (const p of gui) {
     const c = theoSo.get(p.so);
-    if (c && c.ma === p.ma && c.gia === p.gia && c.hsd === p.hsd && c.ten.trim() === p.ten.trim()) continue;
+    if (c && c.ma === p.ma && c.gia === p.gia && c.hsd === p.hsd && c.bi === p.bi && c.ten.trim() === p.ten.trim()) continue;
     ra.push({ so: p.so, gui: hangSoSanh(p), can: c ? hangSoSanh(c) : null });
   }
   return ra;
 }
 
-/** Câu báo khi đọc lại thấy cân chưa nhận lần gửi: nêu tối đa 5 hàng lệch (kèm HSD khi HSD khác), kèm cách làm. */
+/** Câu báo khi đọc lại thấy cân chưa nhận lần gửi: nêu tối đa 5 hàng lệch (kèm HSD, bì khi khác), kèm cách làm. */
 export function cauLechPlu(lech: LechPlu[], soDaGui: Set<number>, cachGui: CachGui = 'mot-chieu'): string {
   const gia = (g: number | null) => (g === null ? 'không có giá' : `${soKieuViet(g)} đ`);
   const hsd = (n: number | null) => (n === null ? 'không in HSD' : `HSD ${n} ngày`);
-  const moTa = (h: HangSoSanh, coHsd: boolean) => `"${h.ten}" mã ${h.ma || '—'} ${gia(h.gia)}${coHsd ? `, ${hsd(h.hsd)}` : ''}`;
+  const bi = (g: number | null) => (g === null ? 'bì không đọc được' : `bì ${soKieuViet(g)} g`);
+  const moTa = (h: HangSoSanh, coHsd: boolean, coBi = false) =>
+    `"${h.ten}" mã ${h.ma || '—'} ${gia(h.gia)}${coHsd ? `, ${hsd(h.hsd)}` : ''}${coBi ? `, ${bi(h.bi)}` : ''}`;
   const mot = (l: LechPlu) => {
     const coHsd = !!l.can && l.can.hsd !== l.gui.hsd;
+    const coBi = !!l.can && l.can.bi !== l.gui.bi;
     return l.can
-      ? `PLU ${l.so} trên cân vẫn là ${moTa(l.can, coHsd)} (gửi ${moTa(l.gui, coHsd)})`
+      ? `PLU ${l.so} trên cân vẫn là ${moTa(l.can, coHsd, coBi)} (gửi ${moTa(l.gui, coHsd, coBi)})`
       : `PLU ${l.so} không có trên cân (gửi ${moTa(l.gui, false)})`;
   };
   // Hàng lệch mà lần này không gửi: cân đã khác với chương trình ghi nhận từ trước (lần gửi cũ cân bỏ qua) — nói thẳng,
@@ -554,7 +622,7 @@ export function docPluDocLai(dong: string[], f: FileCan | null): DongPlu[] {
  * 2.7 — so khối vừa gửi ("DWL <phần>" … "END <phần>") với phần đó đọc lại từ cân qua cổng hai chiều. Trả các câu lệch
  * (rỗng = cân có đúng mọi dòng vừa gửi). Dòng cân có mà lần gửi không có thì không tính.
  *   TMS: thông số theo số, giá trị so theo số · TMT: chữ theo số, y nguyên byte · SCP: số PLU của (tầng, phím)
- *   PLU: đúng luật của gửi giá (soPluVuaGui — mã cân, giá, tên, HSD) · LAB: cả mẫu tem cùng số (dòng LAB, các ô LAS, LAE),
+ *   PLU: đúng luật của gửi giá (soPluVuaGui — mã cân, giá, tên, HSD, bì) · LAB: cả mẫu tem cùng số (dòng LAB, các ô LAS, LAE),
  *   so từng ô — số so theo giá trị, bỏ ô rỗng ở cuối dòng (cân có thể ghi lại khác vài ô trống / số 0 đầu).
  * Không bao giờ nhắc tới chữ cân có mà lần gửi không có (tên / mật khẩu WiFi không bao giờ vào câu báo).
  */
@@ -850,6 +918,10 @@ export interface XemTruoc {
   canChuaRo: CanChuaRo | null;
   /** 2.6: lần gửi gần nhất cân chưa xác nhận (null: không có, hay lần gửi gần nhất đã đọc lại khớp). */
   chuaXacNhan: ChuaXacNhan | null;
+  /** 2.18 — số dòng đổi bì khay trên cân (demDoiBi) — tự gửi không mang theo, phải xem trước rồi bấm Gửi. */
+  doiBi: number;
+  /** 2.18 — bì khay đang cài ở máy quầy (bi-khay.json). */
+  biKhay: BiKhay;
 }
 
 /** Dấu "hàng trên cân chưa rõ" (can-chua-ro.json): xoá qua WiFi hỏng sau khi đã gửi lệnh xoá cả danh sách. */
@@ -989,6 +1061,10 @@ export interface HangXem {
   hsd?: number | null;
   /** Hạn dùng kho muốn — chỉ khi kho quản HSD của hàng (han_dung_ngay). */
   hsdKho?: number | null;
+  /** 2.18 — bì đặt sẵn đang ghi trên cân (gam; null = không đọc được). Không có khoá: chưa biết (hàng chưa lên cân, dòng còn nằm lại). */
+  bi?: number | null;
+  /** 2.18 — bì khay cài ở máy quầy cho hàng (gam) — chỉ khi ghi được (dòng không có cờ trọng lượng cố định / bì %). */
+  biKho?: number;
   /** HSD kho lấy từ đâu ("lô L0012 hết hạn 03/10", "tảng #0142 · …") — chỉ khi có hsdKho. */
   hsdNguon?: string;
 }
@@ -1096,6 +1172,8 @@ interface KeHoachGui {
   /** tren-can.tsv (đã xác nhận) và cho-xac-nhan.tsv (2.9.3: lần gửi chưa xác nhận — có thể đã trên cân). */
   tren: Map<number, HangTrenCan>; cho: Map<number, HangTrenCan>; conLai: HangTrenCan[];
   ngayHsd: string;
+  /** 2.18 — tự gửi: số hàng của kế hoạch mà bì khay trên cân khác cài đặt nhưng giữ nguyên (ganBiKhay) — chờ người bấm Gửi. */
+  biCho: number;
 }
 
 /** Trang chỉ nhận tối đa chừng này dòng nhật ký một lần (bảng dài hơn thì tải CSV). */
@@ -1130,6 +1208,8 @@ export class UngDung {
    * đã trên cân": chỉ để tính hàng còn nằm lại; lần đọc lại khớp sau quyết định dòng nào vào tren-can.tsv. Hết cùng dấu.
    */
   readonly fileChoXacNhan: string;
+  /** Tài liệu\Beeftown Can\bi-khay.json — 2.18: bì khay mặc định và bì riêng theo món (BiKhay). */
+  readonly fileBiKhay: string;
   /** %APPDATA%\BeeftownCan\tu-dat-gio.json — 2.8: các lần tự chỉnh giờ cân trong ngày (TuDatGio). */
   readonly fileTuDatGio: string;
   /** %APPDATA%\BeeftownCan\ma-may.txt — 2.9: mã cài đặt của máy quầy (kho_may_can.ma_may), sinh một lần. */
@@ -1301,6 +1381,7 @@ export class UngDung {
     this.fileHsdNgayChoUsb = path.join(dd.duLieu, 'cho-usb', 'hsd-tinh-ngay.txt');
     this.fileChuaXacNhan = path.join(dd.duLieu, 'chua-xac-nhan.json');
     this.fileChoXacNhan = path.join(dd.duLieu, 'cho-xac-nhan.tsv');
+    this.fileBiKhay = path.join(dd.duLieu, 'bi-khay.json');
     this.fileTuDatGio = path.join(dd.cauHinh, 'tu-dat-gio.json');
     this.fileMaMay = path.join(dd.cauHinh, 'ma-may.txt');
     this.fileNhatKyDaGui = path.join(dd.cauHinh, 'nhat-ky-da-gui.json');
@@ -1361,6 +1442,45 @@ export class UngDung {
   }
 
   private ghiThem(them: Partial<CauHinh>) { ghiJson(this.fileCauHinh, { ...this.cauHinh(), ...them }, this.phu.vietByte); }
+
+  // ---- 2.18: bì khay ------------------------------------------------------------
+  /** Bì khay đang cài (bi-khay.json); chưa cài → 20 g cho mọi món. */
+  biKhay(): BiKhay {
+    let j: unknown = null;
+    try { j = JSON.parse(fs.readFileSync(this.fileBiKhay, 'utf8')); } catch { /* chưa cài / hỏng → mặc định */ }
+    return chuanBiKhay(j);
+  }
+
+  /**
+   * Lưu bì khay: `macDinh` gam (0–9.999), `rieng` mã món kho → gam; ô để trống (null, '') = theo mặc định (bỏ khỏi file).
+   * Chỉ ghi file ở máy quầy — chưa gửi gì xuống cân: lần bấm Gửi xuống cân sau mang bì mới (tự gửi không đổi bì).
+   * Số sai → LoiCan, không ghi gì.
+   */
+  async luuBiKhay(b: { macDinh?: unknown; rieng?: unknown } = {}): Promise<BiKhay> {
+    await this.kiemQuyenCan('Sửa bì khay');
+    const gam = (v: unknown, ten: string): number => {
+      const n = typeof v === 'number' ? v : typeof v === 'string' && /^\s*\d+\s*$/.test(v) ? Number(v) : NaN;
+      if (!biHopLe(n)) {
+        throw new LoiCan(`Bì khay ${ten} phải là số gam nguyên từ 0 đến ${BI_TOI_DA_G.toLocaleString('vi-VN')} (cân nhận tối đa 9,999 kg) — chưa lưu gì.`);
+      }
+      return n;
+    };
+    const macDinh = gam(b.macDinh, 'mặc định');
+    const rieng: Record<string, number> = {};
+    if (b.rieng !== undefined && b.rieng !== null) {
+      if (typeof b.rieng !== 'object' || Array.isArray(b.rieng)) throw new LoiCan('Danh sách bì riêng không đúng dạng — chưa lưu gì.');
+      const ds = Object.entries(b.rieng as Record<string, unknown>);
+      if (ds.length > BI_KHAY_RIENG_TOI_DA) throw new LoiCan(`Bì riêng tối đa ${BI_KHAY_RIENG_TOI_DA.toLocaleString('vi-VN')} món — chưa lưu gì.`);
+      for (const [k, v] of ds) {
+        if (!laMaMon(k)) throw new LoiCan(`Mã món "${k.slice(0, MA_MON_TOI_DA)}" không hợp lệ — chưa lưu gì.`);
+        if (v === null || v === '' || (typeof v === 'string' && !v.trim())) continue;   // ô trống = theo mặc định
+        rieng[k] = gam(v, `của món ${k}`);
+      }
+    }
+    const moi: BiKhay = { macDinh, rieng };
+    ghiJson(this.fileBiKhay, moi, this.phu.vietByte);
+    return moi;
+  }
 
   // ---- đăng nhập kho ---------------------------------------------------------
   /** `<địa chỉ kho>/kho-can.json` → địa chỉ Supabase + khoá anon. Không đọc được / thiếu → ném LoiCan. */
@@ -1988,17 +2108,22 @@ export class UngDung {
     return { dm, ngayHsd, soLanAp };
   }
 
-  /** Kế hoạch gửi: file gốc + danh mục kho (`kho` đọc sẵn — tự gửi; không có thì đọc ở đây). */
+  /**
+   * Kế hoạch gửi: file gốc + danh mục kho (`kho` đọc sẵn — tự gửi; không có thì đọc ở đây) + bì khay của máy quầy (2.18:
+   * tự gửi không đổi bì trên cân — ganBiKhay).
+   */
   private async dung(giuHangNgoaiKho: boolean, tuDong = false, kho?: KhoChoCan): Promise<KeHoachGui> {
     const goc = docFileCan(this.docGoc());
     const { dm, ngayHsd } = kho ?? await this.docKhoChoCan(tuDong);
     // boPhanChiDoc: không bao giờ gửi lại nhật ký bán (REP) / thông tin máy (INF) cũ xuống cân (2.2).
     const tuy = { giuHangNgoaiKho, giuGioCan: true, soChuSoMa: soChuSoMa(dm.mauMaVach), boPhanChiDoc: true };
-    const kh = lapKeHoach(goc, dm.matHang, tuy, 'vi');
+    const { hang, giu } = ganBiKhay(dm.matHang, this.biKhay(), tuDong ? goc : undefined);
+    const kh = lapKeHoach(goc, hang, tuy, 'vi');
     const du = ghiFileCan(goc, kh, tuy);
     const moi = docFileCan(du);
     const tren = this.docTrenCan(), cho = this.docChoXacNhan();
-    return { goc, kh, du, moi, tren, cho, conLai: conLaiSau(moi, hangCoTheTrenCan(tren, cho)), ngayHsd };
+    const biCho = kh.dong.filter(d => d.maKho !== undefined && giu.has(d.maKho) && d.loai !== 'bo_qua').length;
+    return { goc, kh, du, moi, tren, cho, conLai: conLaiSau(moi, hangCoTheTrenCan(tren, cho)), ngayHsd, biCho };
   }
 
   async xemTruoc(giuHangNgoaiKho = false): Promise<XemTruoc> {
@@ -2011,6 +2136,7 @@ export class UngDung {
       phienBanCan: goc.phienBan,
       dauVan: dauKeHoach(conLai, moi), doiHsd: demBatTatHsd(kh.dong, goc), demNguocHsd: demDemNguocHsd(kh.dong),
       ngayHsd, hsdTrenCan: this.hsdTrenCan(), canChuaRo: this.canChuaRo(), chuaXacNhan: this.chuaXacNhan(),
+      doiBi: demDoiBi(kh.dong), biKhay: this.biKhay(),
     };
   }
 
@@ -2354,9 +2480,11 @@ export class UngDung {
         // Xoá qua WiFi hỏng giữa chừng, hay lần gửi trước chưa đọc lại được: file gốc không nói được cân đang có gì — không
         // bao giờ báo "khớp kho"; gửi lại cả danh sách (guiPlu: cổng hai chiều, hỏng thì 33571; cân thêm / sửa theo số PLU
         // nên đặt lại mọi hàng lệnh xoá — hay lần gửi chưa xác nhận — có thể đã đổi).
+        // 2.18: bì khay trên cân khác cài đặt — tự gửi giữ nguyên bì (ganBiKhay), chỉ nhắc.
+        const nhacBi = p.biCho ? ` Bì khay của ${p.biCho} hàng khác cài đặt — tự gửi không đổi bì: mở thẻ Cân (quản lý, chủ), xem lại rồi bấm Gửi xuống cân.` : '';
         if (!chuaRo && !thuLai && p.kh.dem.them + p.kh.dem.sua === 0) {
           this.ghiNhanHsdKhop(p.kh, p.ngayHsd);   // HSD trên cân đúng số tính hôm nay
-          return { luc, daGui: false, cau: 'Cân đã khớp kho.' };
+          return { luc, daGui: false, cau: 'Cân đã khớp kho.' + nhacBi };
         }
         const demNguoc = demDemNguocHsd(p.kh.dong);
         const k = await this.guiKeHoach(p, Date.now() - this.lanDoHong >= DO_LAI_SAU_MS, true);
@@ -2378,7 +2506,7 @@ export class UngDung {
         }
         return { luc, daGui: true, cau: `Đã tự gửi ${p.kh.dem.them} thêm, ${p.kh.dem.sua} sửa (gửi ${k.soHangGui} hàng qua ${qua})`
           + (demNguoc ? `, HSD đếm ngược ${demNguoc} hàng — tính cho ngày ${ngayNgan(p.ngayHsd)}` : '')
-          + ketQua + diaChi };
+          + ketQua + diaChi + nhacBi };
       });
     } catch (e) {
       this.lanTuGui = { luc, daGui: false, cau: cauLoi(e), hong: true };
@@ -2604,14 +2732,15 @@ export class UngDung {
     const soKeHoach = new Set<number>();
 
     if (dm) {
-      const kh = lapKeHoach(goc, dm.matHang, { giuHangNgoaiKho: false, giuGioCan: true, soChuSoMa: soChuSo }, 'vi');
+      // Như Gửi xuống cân (dung): bì khay cài ở máy quầy là một phần của "khớp kho" (2.18).
+      const kh = lapKeHoach(goc, ganBiKhay(dm.matHang, this.biKhay()).hang, { giuHangNgoaiKho: false, giuGioCan: true, soChuSoMa: soChuSo }, 'vi');
       for (const d of kh.dong) if (d.so !== null) soKeHoach.add(d.so);
       this.ghiNhanHsdKhop(kh, ngayHsd);   // HSD trên cân đã đúng số tính hôm nay → ghi nhận
       for (const d of kh.dong) {
         const base = { phim: d.so !== null && d.goc ? phim.get(d.so) ?? null : null, maCan: d.maCan, maFabi: fabi(d.maCan) };
-        // HSD: đang ghi trên cân (dòng gốc), và kho muốn (chỉ khi kho quản HSD của hàng) kèm nguồn.
-        const hsd = { ...(d.goc ? { hsd: d.goc.hsd } : {}), ...(d.hsd !== undefined ? { hsdKho: d.hsd } : {}),
-                      ...(d.hsd !== undefined && d.hsdNguon ? { hsdNguon: d.hsdNguon } : {}) };
+        // HSD: đang ghi trên cân (dòng gốc), và kho muốn (chỉ khi kho quản HSD của hàng) kèm nguồn. Bì (2.18): như HSD.
+        const hsd = { ...(d.goc ? { hsd: d.goc.hsd, bi: d.goc.bi } : {}), ...(d.hsd !== undefined ? { hsdKho: d.hsd } : {}),
+                      ...(d.hsd !== undefined && d.hsdNguon ? { hsdNguon: d.hsdNguon } : {}), ...(d.bi !== undefined ? { biKho: d.bi } : {}) };
         if (d.loai === 'them') hang.push({ ...base, ...hsd, so: null, ten: d.ten, gia: d.gia, theoGoi: false, tinhTrang: 'chua_len', tenKho: d.ten, giaKho: d.gia });
         else if (d.loai === 'bo_qua') hang.push({ ...base, so: null, ten: d.ten, gia: d.gia, theoGoi: false, tinhTrang: 'khong_len', ghiChu: d.lyDo });
         else if (d.loai === 'xoa') {
@@ -2629,7 +2758,7 @@ export class UngDung {
     } else {
       for (const p of goc.plu) {
         hang.push({ so: p.so, phim: phim.get(p.so) ?? null, maCan: p.ma, maFabi: fabi(p.ma), ten: p.ten, gia: p.gia,
-          theoGoi: p.cachBan === '2', tinhTrang: laPluTrong(p) ? 'trong' : 'tren_can', hsd: p.hsd });
+          theoGoi: p.cachBan === '2', tinhTrang: laPluTrong(p) ? 'trong' : 'tren_can', hsd: p.hsd, bi: p.bi });
       }
     }
 

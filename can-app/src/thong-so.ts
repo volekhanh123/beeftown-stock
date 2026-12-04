@@ -72,7 +72,7 @@ export interface MucThongSo {
 }
 
 /** Thứ tự nhóm để giao diện xếp các thông số. */
-export const NHOM_THONG_SO = ['Ngày giờ', 'Hạn dùng (HSD)', 'In tem', 'Nhật ký bán', 'Giá và số lẻ', 'Mã vạch', 'Kết nối'] as const;
+export const NHOM_THONG_SO = ['Ngày giờ', 'Hạn dùng (HSD)', 'In tem', 'Bì (trừ khay)', 'Nhật ký bán', 'Giá và số lẻ', 'Mã vạch', 'Kết nối'] as const;
 
 const CHUA_THU = 'Chưa thử trên cân thật.';
 const THANG_TRUOC = 'Tháng đứng trước ngày: khách dễ đọc 09/10/26 thành ngày 9 tháng 10 trong khi thật là ngày 10 tháng 9.';
@@ -105,6 +105,8 @@ const soLe = (so: number): LuaChon[] => [0, 1, 2, 3, 4, 5].map(n => ({
  *                   Beeftown ghi đơn vị ở nhãn, nên tắt cho gọn và số to hơn (Khánh 02/11/2026). Chỉ đổi chữ in sau số.
  *   211           — (2.17) đơn vị của đơn giá: kg hay 100 g (Khánh 02/11/2026: giá trên 999.999 đ/kg). Đổi thì phải gửi lại
  *                   giá: can-tma.ts ghi dòng hàng đơn vị 8, giá 100 g khi file của cân có 211 = 8.
+ *   68            — (2.18) cân dùng bì tay hay bì đặt sẵn của hàng (cột 7 — bì khay Beeftown Cân gửi). 0 = chỉ bì tay thì
+ *                   bì khay gửi xuống không được trừ: phải xem được số này khi tem vẫn tính cả khay.
  *   22 (thêm)     — độ đậm khi in trên giấy tem. Lý do cho sửa: chỉ đổi độ đậm của đầu in nhiệt, đổi lại được
  *                   ngay, không đụng giá, dữ liệu hàng hay nhật ký; tem mờ / mã vạch khó quét là việc quán hay
  *                   gặp. Khoảng 0–15 theo Tm.xml của hãng.
@@ -286,6 +288,22 @@ export const THONG_SO: MucThongSo[] = [
     ],
     canhBao: `${CHUA_THU} Gửi xong, gửi giá, rồi cân thử một món: màn hình cân và tem phải hiện giá 100 g (1/10 giá/kg), `
       + 'thành tiền đúng như trước. Sai thì chọn lại Theo kg, gửi, rồi gửi giá.',
+  },
+
+  // ---- Bì (2.18 — bì khay đặt sẵn của từng hàng: cột 7 của dòng PLU, can-tma.ts COT_BI) ----------------------------
+  {
+    id: 68, ten: 'Bì đặt sẵn của hàng', nhom: 'Bì (trừ khay)', kieu: 'chon',
+    moTa: 'Gọi một hàng có bì đặt sẵn (Beeftown Cân gửi bì khay của từng hàng — thẻ Cân → Xem lại thay đổi từ kho → Bì khay) thì '
+      + 'cân trừ bì nào. "Chỉ bì tay": cân bỏ qua bì đặt sẵn, khối lượng trên tem gồm cả khay. Mặc định của hãng là bì tay '
+      + 'trước: có bấm Tare thì dùng bì vừa bấm, không bấm thì dùng bì đặt sẵn của hàng.',
+    luaChon: [
+      { gt: '0', ten: 'Chỉ bì tay (bỏ qua bì đặt sẵn)', canhBao: 'Bì khay gửi từ Beeftown Cân sẽ không được trừ — tem tính cả khay.' },
+      { gt: '1', ten: 'Bì tay trước, rồi bì đặt sẵn (mặc định của hãng)' },
+      { gt: '2', ten: 'Bì đặt sẵn của hàng trước' },
+      { gt: '3', ten: 'Chỉ bì đặt sẵn của hàng' },
+    ],
+    canhBao: `${CHUA_THU} Nghĩa từng số lấy từ danh mục thông số của hãng ("Tare selection"). Gửi xong: đặt khay rỗng lên cân, gọi một `
+      + 'hàng có bì khay — màn hiện khoảng -0.020 là cân đang trừ bì đặt sẵn.',
   },
 
   // ---- Mã vạch -------------------------------------------------------------------

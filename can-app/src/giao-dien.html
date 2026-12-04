@@ -793,6 +793,59 @@
   const DEM = [['them', 'thêm'], ['sua', 'sửa'], ['xoa', 'bỏ khỏi cân'], ['giu', 'giữ nguyên'], ['ngoai_kho', 'giữ, ngoài kho'], ['bo_qua', 'không đưa lên']];
   const giuNgoaiKho = () => $('giu-ngoai-kho').checked;
 
+  // ---- 2.18: bì khay (bi-khay.json ở máy quầy) -----------------------------------
+  /** Mã món kho của một dòng: ô mã "<mã>#n", mã giảm "<mã>~G%" → "<mã>" (như maMonCuaDong của nghiep-vu.ts). */
+  const maMon = (ma) => String(ma ?? '').split(/[#~]/)[0];
+  let moBiKhay = false;
+  /** Khung "Bì khay": mặc định cả quán + bì riêng theo món (các món có trong lần xem trước, và món đã cài mà kho không còn). */
+  function khungBiKhay(x) {
+    const bk = x.biKhay || { macDinh: 20, rieng: {} };
+    const mon = new Map();
+    for (const d of x.dong) {
+      if (!d.maKho) continue;
+      const k = maMon(d.maKho);
+      if (!mon.has(k) || d.maKho === k) mon.set(k, d.maKho === k ? d.ten : mon.get(k) ?? d.ten);
+    }
+    for (const k of Object.keys(bk.rieng)) if (!mon.has(k)) mon.set(k, '(không còn trong danh mục cân)');
+    const soRieng = Object.keys(bk.rieng).length;
+    let h = `<details class="khung-bi" id="khung-bi-khay"${moBiKhay ? ' open' : ''} style="margin:8px 0 12px"><summary><b>Bì khay</b> `
+      + `<span class="phu">— cân tự trừ <b>${e(biChu(bk.macDinh))}</b> mỗi lần gọi hàng${soRieng ? `, ${soRieng} món bì riêng` : ''}</span></summary>`
+      + '<p class="phu">Khối lượng trên tem, mã vạch, FABi, iPOS là thịt, không gồm khay. 0 = không trừ. Nên nhập số tròn (20, 25, 30 g…) — cân có thể làm tròn bì theo bước cân. Lưu ở máy này; muốn cân đổi thì lưu xong bấm <b>Gửi xuống cân</b> '
+      + '(tự gửi không đổi bì). Bì đặt sẵn <b>chưa thử trên cân thật</b>.</p>'
+      + `<div class="nut" style="margin-top:4px"><label>Mặc định cho mọi món <input type="number" id="bi-mac-dinh" min="0" max="9999" step="1" style="width:90px" value="${e(bk.macDinh)}"> g</label></div>`;
+    if (mon.size) {
+      h += '<div class="khung-bang" style="max-height:320px"><table><thead><tr><th>Món</th><th class="so">Mã kho</th><th>Bì riêng (g) — để trống: theo mặc định</th></tr></thead><tbody>';
+      for (const [k, ten] of [...mon].sort((a, b) => a[1].localeCompare(b[1], 'vi'))) {
+        const v = bk.rieng[k];
+        h += `<tr><td>${e(ten)}</td><td class="so">${e(k)}</td><td><input type="number" class="bi-rieng" data-ma="${e(k)}" min="0" max="9999" step="1" `
+          + `style="width:90px" value="${v === undefined ? '' : e(v)}" placeholder="${e(bk.macDinh)}"> g</td></tr>`;
+      }
+      h += '</tbody></table></div>';
+    }
+    return h + '<div class="nut"><button id="nut-luu-bi">Lưu bì khay</button></div><div id="ket-qua-bi"></div></details>';
+  }
+  function ganKhungBiKhay() {
+    const k = $('khung-bi-khay');
+    if (!k) return;
+    k.addEventListener('toggle', () => { moBiKhay = k.open; });
+    $('nut-luu-bi').onclick = async () => {
+      const nut = $('nut-luu-bi');
+      nut.disabled = true;
+      try {
+        const rieng = {};
+        for (const o of k.querySelectorAll('input.bi-rieng')) if (o.value.trim() !== '') rieng[o.dataset.ma] = o.value.trim();
+        await goi('/api/bi-khay/luu', { macDinh: $('bi-mac-dinh').value.trim(), rieng });
+        moBiKhay = true;
+        await xemTruoc();   // dựng lại cả khung (bì mới, cột Bì của bảng); xem trước hỏng thì câu lỗi nằm ở chỗ bảng
+        if ($('ket-qua-bi')) bao($('ket-qua-bi'), 'xong', '<p>Đã lưu ở máy này — <b>chưa gửi gì xuống cân</b>. Xem cột Bì ở bảng dưới rồi bấm <b>Gửi xuống cân</b>.</p>');
+      } catch (err) {
+        bao($('ket-qua-bi'), 'loi', e(err.message));
+      } finally {
+        if ($('nut-luu-bi')) $('nut-luu-bi').disabled = false;
+      }
+    };
+  }
+
   async function xemTruoc() {
     const noi = $('ket-qua-xem');
     $('dang-xem').classList.remove('an'); $('nut-xem').disabled = true;
@@ -809,8 +862,11 @@
       let h = baoHsdCu(x.hsdTrenCan) + baoCanChuaRo(x.canChuaRo) + baoChuaXacNhan(x.chuaXacNhan) + '<div class="dem">' + DEM.filter(([k]) => x.dem[k] > 0)
         .map(([k, chu]) => `<span class="nhan-l ${NHAN[k][1]}">${x.dem[k]} ${chu}</span>`).join('') + '</div>';
       const coHsd = x.dong.some(d => d.hsd !== undefined);
+      const coBi = x.dong.some(d => d.bi !== undefined);
+      h += khungBiKhay(x);
       h += '<div class="khung-bang"><table><thead><tr><th>Thay đổi</th><th class="so">PLU</th><th class="so">Mã cân</th><th>Tên trên tem</th><th class="so">Giá/kg</th>'
-        + (coHsd ? `<th title="Số ngày in trên tem = số ngày còn lại của lô, tính cho ngày ${e(ngayChu(x.ngayHsd))}">HSD</th>` : '') + '</tr></thead><tbody>';
+        + (coHsd ? `<th title="Số ngày in trên tem = số ngày còn lại của lô, tính cho ngày ${e(ngayChu(x.ngayHsd))}">HSD</th>` : '')
+        + (coBi ? '<th class="so" title="Bì khay đặt sẵn: gọi hàng là cân tự trừ — tem chỉ còn khối lượng thịt">Bì</th>' : '') + '</tr></thead><tbody>';
       for (const d of x.dong) {
         const mo = d.loai === 'xoa' || d.loai === 'bo_qua';
         // "Giữ nguyên" là so với file gốc; lần gửi gần nhất chưa được cân xác nhận thì nói rõ.
@@ -823,13 +879,20 @@
           + (coHsd ? `<td>${d.hsd === undefined ? '<span class="phu">kho không đặt</span>' : e(hsdChu(d.hsd))}`
             + (d.hsdCu !== undefined && d.hsdCu !== d.hsd ? `<div class="phu">trước: ${e(hsdChu(d.hsdCu))}</div>` : '')
             + (d.hsdNguon ? `<div class="phu">${e(d.hsdNguon)}</div>` : '') + '</td>' : '')
+          + (coBi ? `<td class="so">${d.bi === undefined ? '' : e(biChu(d.bi))}`
+            + (d.biCu !== undefined && d.biCu !== d.bi ? `<div class="phu">trước: ${e(biChu(d.biCu))}</div>` : '') + '</td>' : '')
           + '</tr>';
       }
-      if (!x.dong.length) h += `<tr><td colspan="${coHsd ? 6 : 5}">Kho chưa có mặt hàng nào mang mã cân. Điền mã cân ở Mặt hàng trước.</td></tr>`;
+      if (!x.dong.length) h += `<tr><td colspan="${5 + (coHsd ? 1 : 0) + (coBi ? 1 : 0)}">Kho chưa có mặt hàng nào mang mã cân. Điền mã cân ở Mặt hàng trước.</td></tr>`;
       h += '</tbody></table></div>';
       if (x.doiHsd) {
         h += `<div class="bao luu-y"><p><b>Bật / tắt in hạn dùng (HSD) trên tem cho ${x.doiHsd} hàng.</b> HSD in ra = ngày in tem + số ngày, theo đồng hồ của cân. `
           + 'In HSD chưa thử trên cân thật: gửi xong in thử một tem món vừa đổi. Tự gửi không bật / tắt HSD — phải bấm Gửi ở đây.</p></div>';
+      }
+      if (x.doiBi) {
+        h += `<div class="bao luu-y"><p><b>Đổi bì khay trên cân cho ${x.doiBi} hàng.</b> Gọi hàng là cân tự trừ khay — khối lượng trên tem, mã vạch, FABi, iPOS chỉ còn thịt. `
+          + 'Bì đặt sẵn <b>chưa thử trên cân thật</b>: gửi xong đặt khay rỗng lên cân, gọi một hàng vừa đổi — cân phải hiện khoảng −0.020 (hay 0.000); rồi cân thịt trong khay, in một tem xem khối lượng. '
+          + 'Tự gửi không đổi bì — phải bấm Gửi ở đây.</p></div>';
       }
       if (x.demNguocHsd) {
         h += `<div class="bao luu-y"><p><b>HSD đếm ngược theo lô: ${x.demNguocHsd} hàng đổi số ngày</b> (số ngày còn lại của lô, tính cho ngày ${e(ngayChu(x.ngayHsd))}). `
@@ -857,6 +920,7 @@
           : x.coThayDoi ? 'Sau khi gửi, cân có ' + x.soHangSauKhiGui + ' hàng từ kho. Gửi xong chương trình đọc lại cân để kiểm.'
           : 'Cân đã khớp với kho — không cần gửi.'}</span></div><div id="ket-qua-gui"></div>`;
       noi.innerHTML = h;
+      ganKhungBiKhay();
       $('nut-gui').onclick = gui;
       if ($('nut-tao-usb')) $('nut-tao-usb').onclick = taoUsb;
       if ($('nut-xoa-wifi')) $('nut-xoa-wifi').onclick = () => xoaQuaWifi($('khung-usb'), x, giu, $('nut-xoa-wifi'));
@@ -899,6 +963,8 @@
 
   /** Hạn dùng để hiện: số ngày, null = không in HSD. */
   const hsdChu = (v) => (v === undefined ? '' : v === null ? 'không in' : `${Number(v).toLocaleString('vi-VN')} ngày`);
+  /** 2.18 — bì (gam) để hiện: 20 → "20 g"; null → cột bì trên cân không đọc được. */
+  const biChu = (v) => (v === undefined ? '' : v === null ? 'không đọc được' : `${Number(v).toLocaleString('vi-VN')} g`);
 
   /**
    * 2.6 — lần gửi gần nhất cân chưa xác nhận (chua-xac-nhan.json). 'khong-doc': chưa đọc lại được cân (khung vàng) — 2.9.3:
@@ -1087,24 +1153,26 @@
 
     const ds = hangDangLoc();
     let h = '<div class="khung-bang" style="max-height:560px"><table><thead><tr><th class="so">PLU</th><th>Phím</th><th class="so">Mã cân</th><th class="so">Mã FABi</th>'
-      + '<th>Tên trên cân</th><th class="so">Giá/kg</th><th>HSD</th><th>Bán</th><th>Tình trạng</th></tr></thead><tbody>';
+      + '<th>Tên trên cân</th><th class="so">Giá/kg</th><th>HSD</th><th class="so" title="Bì khay đặt sẵn trên cân — cân tự trừ khi gọi hàng">Bì</th><th>Bán</th><th>Tình trạng</th></tr></thead><tbody>';
     for (const x of ds) {
       const [nhan, lop] = tinhTrangChu(x.tinhTrang);
       const khac = [];
       if (x.tenKho && x.tenKho !== x.ten) khac.push('tên kho: ' + e(x.tenKho));
       if (x.giaKho !== undefined && x.giaKho !== x.gia && x.tinhTrang === 'lech') khac.push('giá kho: ' + tien(x.giaKho));
       if (x.hsdKho !== undefined && x.hsd !== undefined && x.hsdKho !== x.hsd) khac.push('HSD kho: ' + e(hsdChu(x.hsdKho)));
+      if (x.biKho !== undefined && x.bi !== undefined && x.biKho !== x.bi) khac.push('bì khay cài: ' + e(biChu(x.biKho)));
       h += `<tr class="${x.so === null || x.tinhTrang === 'con_lai' || x.tinhTrang === 'trong' ? 'mo' : ''}"><td class="so">${x.so ?? '—'}</td>`
         + `<td>${x.phim ? `<span class="phim" title="Phím tắt trên bàn phím cân">${e(x.phim)}</span>` : ''}</td>`
         + `<td class="so">${e(x.maCan || '—')}</td><td class="so"><b>${e(x.maFabi || '—')}</b></td><td>${e(x.ten)}</td>`
         + `<td class="so">${tien(x.gia)}</td>`
         + `<td>${x.hsd !== undefined ? e(hsdChu(x.hsd)) : x.hsdKho !== undefined ? `<span class="phu">kho: ${e(hsdChu(x.hsdKho))}</span>` : ''}`
         + (x.hsdNguon ? `<div class="phu">${e(x.hsdNguon)}</div>` : '') + '</td>'
+        + `<td class="so">${x.bi !== undefined ? e(biChu(x.bi)) : x.biKho !== undefined ? `<span class="phu">cài: ${e(biChu(x.biKho))}</span>` : ''}</td>`
         + `<td>${x.theoGoi ? 'Theo gói' : 'Cân ký'}</td>`
         + `<td><span class="nhan-l ${lop}">${nhan}</span>`
         + (khac.length ? `<div class="phu">${khac.join(' · ')}</div>` : '') + (x.ghiChu ? `<div class="phu">${e(x.ghiChu)}</div>` : '') + '</td></tr>';
     }
-    if (!ds.length) h += '<tr><td colspan="9">Không có hàng nào khớp.</td></tr>';
+    if (!ds.length) h += '<tr><td colspan="10">Không có hàng nào khớp.</td></tr>';
     h += '</tbody></table></div>';
     if (d.hang.some(x => x.tinhTrang === 'lech' || x.tinhTrang === 'chua_len' || x.tinhTrang === 'ngoai_kho')) {
       h += '<p class="phu" style="margin-top:8px">Muốn cân khớp kho: <b>Gửi xuống cân</b> ở phần trên của thẻ Cân (quản lý, chủ).</p>';
@@ -1116,10 +1184,11 @@
     if (!dsHang || dsHang.dang) return;
     const o = (v) => { const t = String(v ?? ''); return /[",\n;]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const dong = [['PLU', 'Phím', 'Mã cân', 'Mã FABi', 'Tên trên cân', 'Giá/kg', 'Cách bán', 'Tình trạng', 'Tên trong kho', 'Giá kho', 'Ghi chú',
-      'HSD trên cân', 'HSD kho', 'Nguồn HSD']];
+      'HSD trên cân', 'HSD kho', 'Nguồn HSD', 'Bì trên cân (g)', 'Bì khay cài (g)']];
     for (const x of hangDangLoc()) {
       dong.push([x.so ?? '', x.phim ?? '', x.maCan, x.maFabi ? '="' + x.maFabi + '"' : '', x.ten, x.gia ?? '', x.theoGoi ? 'Theo gói' : 'Cân ký',
-        tinhTrangChu(x.tinhTrang)[0], x.tenKho ?? '', x.giaKho ?? '', x.ghiChu ?? '', hsdChu(x.hsd), hsdChu(x.hsdKho), x.hsdNguon ?? '']);
+        tinhTrangChu(x.tinhTrang)[0], x.tenKho ?? '', x.giaKho ?? '', x.ghiChu ?? '', hsdChu(x.hsd), hsdChu(x.hsdKho), x.hsdNguon ?? '',
+        x.bi ?? '', x.biKho ?? '']);
     }
     const chu = '\ufeff' + dong.map(r => r.map((v, i) => i === 3 ? v : o(v)).join(',')).join('\r\n');
     const a = document.createElement('a');

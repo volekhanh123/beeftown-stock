@@ -113,8 +113,13 @@ export async function thuThongSo(ok: Ok): Promise<void> {
   const ids = THONG_SO.map(m => m.id);
   ok('Danh mục thông số: không trùng số', new Set(ids).size === ids.length, ids.join());
   const suaDuoc = THONG_SO.filter(m => !m.chiXem).map(m => m.id).sort((a, b) => a - b);
-  ok('Sửa được đúng 104, 105, 106, 265, 266, 250, 283, 22 (độ đậm in), 185–187 (in đơn vị sau số, 2.15) và 211 (đơn vị của đơn giá, 2.17)',
-    suaDuoc.join() === '22,104,105,106,185,186,187,211,250,265,266,283', suaDuoc.join());
+  ok('Sửa được đúng 104, 105, 106, 265, 266, 250, 283, 22 (độ đậm in), 185–187 (in đơn vị sau số, 2.15), 211 (đơn vị của đơn giá, 2.17) và 68 (bì đặt sẵn, 2.18)',
+    suaDuoc.join() === '22,68,104,105,106,185,186,187,211,250,265,266,283', suaDuoc.join());
+  const m68 = THONG_SO.find(x => x.id === 68)!;
+  ok('2.18: 68 "Bì đặt sẵn của hàng" — chọn 0–3 (0 = chỉ bì tay, có cảnh báo bì khay không được trừ), nhóm Bì (trừ khay); câu thử -0.020',
+    m68.nhom === 'Bì (trừ khay)' && m68.kieu === 'chon' && m68.luaChon!.map(l => l.gt).join() === '0,1,2,3'
+    && /không được trừ/.test(m68.luaChon![0].canhBao ?? '') && /-0\.020/.test(m68.canhBao ?? '') && /chưa thử trên cân thật/i.test(m68.canhBao ?? ''),
+    JSON.stringify(m68));
   const m211 = THONG_SO.find(x => x.id === 211)!;
   ok('2.17: 211 "Đơn vị của đơn giá" — chọn 0 theo kg / 8 theo 100 g (đúng TS_DON_VI_GIA, DON_VI_100G của can-tma.ts), nhóm Giá và số lẻ; '
     + 'mô tả chỉ bước gửi lại giá và xếp lại tem, giá tới 9.999.990 đ/kg; chưa thử trên cân thật',
