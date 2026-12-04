@@ -162,6 +162,9 @@ export function moMayChu(ud: UngDung, tuy: {
             const b = await docThan(req);
             return json({ ok: true, ...(await ud.taoFileUsb(b.giuHangNgoaiKho === true)) });
           }
+          // 2.18 — bì khay: { macDinh, rieng } — chỉ lưu ở máy quầy, chưa gửi gì xuống cân.
+          case '/api/bi-khay': return json({ ok: true, biKhay: ud.biKhay() });
+          case '/api/bi-khay/luu': return json({ ok: true, biKhay: await ud.luuBiKhay(await docThan(req)) });
           // Thân (tuỳ chọn): { thongSo, phim, chuChung } — thay đổi đang sửa trên trang, chưa gửi WiFi, đưa vào file USB.
           case '/api/tao-usb-goc': return json({ ok: true, ...(await ud.taoFileUsbGoc(await docThan(req))) });
           case '/api/tai-usb': {

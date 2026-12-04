@@ -359,7 +359,7 @@ Thứ tự này giống hệt ở mọi đường của hãng (file, RS-232, m�
 | 4 | UnitID | Đơn vị | nguyên | 1 | 1 = cân theo đơn vị cân mặc định (kg) · 2 = cái · 3 = kg · 4 = g · 5 = tấn · 6 = lb · 7 = 500 g · 8 = 100 g (· 9 = ¼ lb, chỉ phần mềm). Đơn giá tính theo đơn vị này. Quán dùng 1 (cân ký) và 2 (theo cái); 2.17: cân để giá theo 100 g (thông số 211 = 8) thì hàng cân ký từ kho ghi 8. |
 | 5 | Price | Đơn giá | thập phân | `0,0` | Quán: nghìn đồng, 3 số lẻ → tối đa `999.999` trên màn (thông số 188 = 6) = 999.999 đ/kg (`GIA_TOI_DA`). 2.17: đơn vị 8 thì là giá 100 g (giá/kg ÷ 10) → giá/kg tới 9.999.990 đ (`GIA_KG_TOI_DA_100G`); đọc file nhân lại 10 (`DongPlu.gia` luôn là đồng / kg). |
 | 6 | Cost | Giá vốn | thập phân | `0,0` | |
-| 7 | Tare | Bì đặt sẵn (kg); hàng cân có cờ 2 → trọng lượng cố định | thập phân | `0,0` | 0–9.999 |
+| 7 | Tare | Bì đặt sẵn (kg); hàng cân có cờ 2 → trọng lượng cố định | thập phân | `0,0` | 0–9.999, 3 số lẻ (thông số 200). **2.18:** Beeftown Cân ghi bì khay (`COT_BI`, `biVaoFile`: 20 g → `2,2` như `FormatDecimal` của hãng); dòng có cờ 2 / 4 ở cột 65 thì không ghi. Cân trừ bì này khi gọi hàng nếu thông số 68 ≠ 0 [hãng — chưa thử] |
 | 8 | LabelID1 | Mẫu tem hoá đơn 1 | nguyên | 0 | 0 = theo thông số 0 (tem một hàng) / 5 (tem cộng dồn), §5.9 |
 | 9 | BarT1 | Kiểu mã vạch hoá đơn 1 | nguyên | 0 | 0 = theo thông số 1 / 6 |
 | 10 | BarF1 | Số đầu mã vạch hoá đơn 1 | nguyên | 0 | 0 = theo thông số 2 / 7; phần mềm cho 0–9.999 |
@@ -930,6 +930,7 @@ Danh mục của hãng ghi phạm vi không phải lúc nào cũng đúng (ví d
 | 50 | Kiểu mạng | 0 dây · 1 WiFi · … 7 | 1 | **không sửa** (như 43) |
 | 54 | Nguồn mẫu tem / mã vạch | 0, 1, 2, 10, 11, 12, 20, 21, 22 | 0 | §5.9 |
 | 58 | Cân tự báo (+1 nhật ký mới, +2 hỏi PLU) | | 1 | phần mềm hãng ghi mỗi lần nối (§10.2.7) |
+| 68 | Bì khi gọi hàng ("Tare selection") | 0 chỉ bì tay · 1 bì tay trước · 2 bì của hàng trước · 3 chỉ bì của hàng | [chưa biết] (hãng: 1) | Sửa được từ 2.18. 0 thì bì khay ở cột 7 không được trừ |
 | 69 | Phải về 0 giữa hai lần cân | 0–4 | 1 | |
 | 74 | Trả hàng | cộng bit | 0 | tắt → không có loại 1 |
 | 92 | Dải số PLU | | 1 | sách cân: 1 = PLU người dùng từ 1 (0 = 10–5.999); danh mục mới của hãng gọi khác ("Dummy Number") → nghĩa trên V3.14E8 [suy luận] |

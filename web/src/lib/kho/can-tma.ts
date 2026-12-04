@@ -20,7 +20,8 @@
  *     "ECS<tab>VER<tab>100<tab>"; file cân tự lưu thì dòng đầu là "ECS…". Dòng
  *     đầu tiên khác rỗng là dòng đầu file.
  *   - Dòng PLU: cột 1 số PLU · 2 mã hàng (= ma_can) · 4 cách bán (1 cân ký,
- *     2 theo gói) · 5 đơn giá · 15 tên · 64 mã tìm kiếm không dấu · 23–32 các
+ *     2 theo gói) · 5 đơn giá · 7 bì đặt sẵn (kg — COT_BI, Beeftown Cân 2.18) ·
+ *     15 tên · 64 mã tìm kiếm không dấu · 23–32 các
  *     ngày in trên tem (COT_NGAY; hạn dùng = cột 27 bật in + cột 32 số ngày,
  *     theo phần mềm TM-xA v3.10 của hãng). Cột khác giữ nguyên.
  *   - Giá ghi "mantissa,số-lẻ": "845,0" = 845; "1105,1" = 110,5. Cân hiện giá
@@ -89,6 +90,21 @@ export const CO_FILE_TOI_DA = 5_000_000;
 
 /** Hạn dùng tối đa cân nhận: cột 32 của dòng PLU là 0…999 ngày. */
 export const HSD_TOI_DA = 999;
+
+/**
+ * BÌ ĐẶT SẴN (Beeftown Cân 2.18) — chưa thử trên cân thật. Cột 7 của dòng PLU ("Tare", PLU.06 trên cân) là bì tính bằng
+ * kg, 0…9,999, 3 số lẻ (thông số 200 = số lẻ của bì). Gọi hàng có bì đặt sẵn thì cân trừ bì đó (thông số 68 "Tare
+ * selection" khác 0) — khối lượng trên tem và trong mã vạch là thịt, không gồm khay. Ghi như phần mềm hãng
+ * (`FormatDecimal`, dac-ta/plu-hsd.md): "mantissa,số-lẻ" dạng gọn — 20 g = 0,020 kg → "2,2"; 0 → "0,0". Chương trình
+ * giữ bì theo GAM (số nguyên). Hàng cân có cờ 2 ở cột 65 thì cột 7 là TRỌNG LƯỢNG CỐ ĐỊNH, cờ 4 là bì theo %: không ghi bì
+ * vào những dòng đó (lapKeHoach báo).
+ */
+export const COT_BI = 7;
+/** Bì lớn nhất cân nhận: 9,999 kg. */
+export const BI_TOI_DA_G = 9999;
+/** Cột 65 (Flag): 2 = trọng lượng cố định (hàng cân), 4 = bì theo phần trăm — cột 7 khi đó không phải bì khay. */
+const COT_CO = 65;
+const CO_BI_KHAC = 2 | 4;
 
 /** Mã cân của dòng trống — số PLU đã gỡ hàng qua WiFi (ghi đè), hàng mới dùng lại được. Beeftown Cân 2.7. */
 export const MA_CAN_TRONG = '99999';
@@ -185,6 +201,29 @@ export function giaVaoFile(dong: number, soLe: number): string {
   return `${m},${d}`;
 }
 
+/** Bì hợp lệ để ghi lên cân: số nguyên gam 0…BI_TOI_DA_G. */
+export const biHopLe = (g: unknown): g is number => typeof g === 'number' && Number.isInteger(g) && g >= 0 && g <= BI_TOI_DA_G;
+
+/** Bì (gam) → cột 7 của dòng PLU (kg, dạng gọn như phần mềm hãng): 20 → "2,2" (0,020 kg), 0 → "0,0", 1500 → "15,1". */
+export function biVaoFile(g: number): string {
+  return giaVaoFile(Math.max(0, Math.min(BI_TOI_DA_G, Math.round(g))), 3);
+}
+
+/**
+ * Cột 7 của dòng PLU → bì (gam, làm tròn tới gam): "2,2" → 20, "20,3" → 20, "0,0" → 0. Không đọc được (rỗng, sai dạng,
+ * dòng thiếu cột) → null.
+ */
+export function biTuFile(tho: string | undefined): number | null {
+  const kg1000 = giaTuFile(tho, 3);
+  return kg1000 === null ? null : Math.round(kg1000);
+}
+
+/** Dòng PLU (cột đã tách) có cờ trọng lượng cố định / bì theo % — cột 7 không phải bì khay, không ghi đè. */
+export function coBiKhac(cot: string[]): boolean {
+  const t = (cot[COT_CO] ?? '').trim();
+  return /^\d+$/.test(t) && (parseInt(t, 10) & CO_BI_KHAC) !== 0;
+}
+
 /** "Sườn bò Hàn Quốc" → "suonbohanquoc" — cân dùng cột này để tìm hàng bằng phím chữ. */
 export function maTimKiem(ten: string): string {
   return ten.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd')
@@ -270,6 +309,8 @@ export interface DongPlu {
   gia: number | null;
   ten: string;           // đã đổi sang chữ để hiện
   hsd: number | null;    // hạn dùng đang ghi (dongHsd): số ngày, null = không in
+  /** Bì đặt sẵn ở cột 7, gam (biTuFile); null = không đọc được. Dòng có cờ trọng lượng cố định / bì % (coBiKhac) vẫn đọc số đó. */
+  bi: number | null;
 }
 
 export interface FileCan {
@@ -349,6 +390,7 @@ export function docFileCan(u8: Uint8Array): FileCan {
       gia: gia !== null && cachBan === DON_VI_100G ? gia * 10 : gia,
       ten: docChu(cot[COT.TEN]),
       hsd: dongHsd(cot),
+      bi: biTuFile(cot[COT_BI]),
     });
   }
   return { coBom, xuongDong, dong, phan, soLeGia, phienBan: dau[2] ?? '', plu, giaTheo100g };
@@ -399,6 +441,12 @@ export interface HangKho {
   nguon_hsd?: HaiThuTieng;
   /** Cảnh báo về hạn dùng của nơi tính HSD (vd. lô đã hết hạn) — lapKeHoach nối vào canhBao. Bỏ qua khi han_dung_ngay là undefined. */
   canh_bao_hsd?: HaiThuTieng;
+  /**
+   * Bì khay đặt sẵn, gam (Beeftown Cân 2.18 — cài đặt "Bì khay (g)" của máy quầy, không phải cột của kho). Chưa thử trên cân thật.
+   *   undefined (không có khoá) — không quản bì: cột 7 trên cân giữ nguyên; hàng mới bì 0 (như trước) — màn Đồng bộ cân của web;
+   *   n — cột 7 = n gam (biVaoFile). Ngoài 0…9999 → không quản, kèm cảnh báo.
+   */
+  bi_khay_g?: number;
 }
 
 export interface TuyChonDongBo {
@@ -440,6 +488,12 @@ export interface DongKeHoach {
   hsdCu?: number | null;
   /** HSD lấy từ đâu (HangKho.nguon_hsd theo nn) — chỉ khi có hsd và hàng kho có nguon_hsd. */
   hsdNguon?: string;
+  /**
+   * Chỉ khi hàng kho quản bì (bi_khay_g khác undefined) và dòng ghi được bì: bì sau khi nạp (gam) và bì đang ghi trên cân
+   * (biCu, chỉ khi hàng đã có trên cân; null = cột 7 không đọc được).
+   */
+  bi?: number;
+  biCu?: number | null;
   /** Dòng PLU gốc trên cân (khi có). */
   goc?: DongPlu;
 }
@@ -451,7 +505,7 @@ export interface KeHoach {
 }
 
 /** hsd: undefined = không quản HSD; null = không in; số = số ngày. hsdNguon: HSD lấy từ đâu (chỉ để hiện). */
-interface HangHopLe { hang: HangKho; ma: string; ten: string; gia: number; hsd?: number | null; hsdNguon?: string; canhBao?: string }
+interface HangHopLe { hang: HangKho; ma: string; ten: string; gia: number; hsd?: number | null; hsdNguon?: string; canhBao?: string; bi?: number }
 
 /**
  * Hạn dùng của hàng kho → giá trị ghi lên cân, kèm cảnh báo khi cân không nhận được, cảnh báo của nơi tính HSD
@@ -514,7 +568,18 @@ function kiemHang(h: HangKho, soChuSo: number, nn: NgonNguNB, theo100g = false):
                     en: `Price per 100 g rounded: ${(gia / 10).toLocaleString('en-US')} ₫/100 g (${gia.toLocaleString('en-US')} ₫/kg) — the label uses this price.` });
     canhBao = canhBao ? `${canhBao} ${lam}` : lam;
   }
+  // Bì khay (2.18): số sai (không nguyên, âm, quá 9,999 kg) → không quản bì của dòng này — cột 7 trên cân giữ nguyên.
+  let bi: number | undefined;
+  if (h.bi_khay_g !== undefined) {
+    if (biHopLe(h.bi_khay_g)) bi = h.bi_khay_g;
+    else {
+      const sai = c({ vi: `Bì khay "${h.bi_khay_g}" g không hợp lệ (0–${BI_TOI_DA_G.toLocaleString('vi-VN')} g, số nguyên) — giữ nguyên bì đang có trên cân.`,
+                      en: `Tray tare "${h.bi_khay_g}" g is not valid (0–${BI_TOI_DA_G.toLocaleString('en-US')} g, whole number) — the tare on the scale is left as it is.` });
+      canhBao = canhBao ? `${canhBao} ${sai}` : sai;
+    }
+  }
   const v: HangHopLe = { hang: h, ma, ten, gia, canhBao };
+  if (bi !== undefined) v.bi = bi;
   if (hsd.hsd !== undefined) {
     v.hsd = hsd.hsd;
     if (hsd.nguon) v.hsdNguon = hsd.nguon;
@@ -532,6 +597,10 @@ function kiemHang(h: HangKho, soChuSo: number, nn: NgonNguNB, theo100g = false):
  *  - Hạn dùng: chỉ hàng kho có khoá han_dung_ngay mới được so và ghi; đổi HSD
  *    là "sua". Hàng không có khoá đó: cột ngày trên cân giữ nguyên như cũ.
  *    Hàng quản HSD mang theo nguồn HSD (hsdNguon) và cảnh báo của nơi tính HSD.
+ *  - Bì khay (2.18): như HSD — chỉ hàng kho có khoá bi_khay_g mới được so và
+ *    ghi cột 7; đổi bì là "sua". Không có khoá (màn Đồng bộ cân của web): cột 7
+ *    trên cân giữ nguyên, hàng mới bì 0. Dòng có cờ trọng lượng cố định / bì %:
+ *    không ghi, kèm cảnh báo.
  * nn chỉ đổi câu lý do / cảnh báo; số PLU, tên, giá ghi vào file không đổi.
  */
 export function lapKeHoach(file: FileCan, danhMuc: HangKho[], tuy: TuyChonDongBo, nn: NgonNguNB = 'vi'): KeHoach {
@@ -558,13 +627,21 @@ export function lapKeHoach(file: FileCan, danhMuc: HangKho[], tuy: TuyChonDongBo
       soDaDung.add(p.so);
       // Dòng thiếu cột 32 (không gặp ở firmware thật) thì không ghi được HSD — coi như không quản.
       const quanHsd = hang.hsd !== undefined && coCotHsd(p.cot);
-      const doi = p.ten !== hang.ten || p.gia !== hang.gia || p.cachBan !== donViCanKy(file) || (quanHsd && p.hsd !== hang.hsd);
+      // Bì khay (2.18): dòng có cờ trọng lượng cố định / bì % thì cột 7 không phải bì khay — không ghi, báo.
+      const biKhac = hang.bi !== undefined && coBiKhac(p.cot);
+      const quanBi = hang.bi !== undefined && p.cot.length > COT_BI && !biKhac;
+      const doi = p.ten !== hang.ten || p.gia !== hang.gia || p.cachBan !== donViCanKy(file) || (quanHsd && p.hsd !== hang.hsd)
+        || (quanBi && p.bi !== hang.bi);
+      const canhBaoBi = biKhac ? c({
+        vi: 'Hàng này trên cân đang để trọng lượng cố định hay bì theo % (cột cờ của hàng) — không ghi bì khay; sửa trên cân nếu muốn trừ khay.',
+        en: 'On the scale this item uses a fixed weight or a percent tare (item flag column) — tray tare not written; change it on the scale to subtract the tray.' }) : undefined;
       const d: DongKeHoach = { loai: doi ? 'sua' : 'giu', so: p.so, maCan: p.ma, ten: hang.ten, gia: hang.gia, maKho: hang.hang.ma,
-        tenCu: p.ten, giaCu: p.gia, canhBao: hang.canhBao, goc: p };
+        tenCu: p.ten, giaCu: p.gia, canhBao: [hang.canhBao, canhBaoBi].filter(Boolean).join(' ') || undefined, goc: p };
       if (quanHsd) {
         d.hsd = hang.hsd; d.hsdCu = p.hsd;
         if (hang.hsdNguon) d.hsdNguon = hang.hsdNguon;
       }
+      if (quanBi) { d.bi = hang.bi; d.biCu = p.bi; }
       ra.push(d);
     } else if (loi && !daKhop.has(p.ma)) {
       daKhop.add(p.ma);
@@ -597,7 +674,9 @@ export function lapKeHoach(file: FileCan, danhMuc: HangKho[], tuy: TuyChonDongBo
   }
 
   const moi = [...hopLe.values()].filter(h => !daKhop.has(h.ma)).sort((a, b) => Number(a.ma) - Number(b.ma));
-  const khuonCoHsd = coCotHsd(cotMoi(file));
+  const khuon = cotMoi(file);
+  const khuonCoHsd = coCotHsd(khuon);
+  const khuonCoBi = khuon.length > COT_BI;
   let soKe = 1;
   for (const h of moi) {
     while (soDaDung.has(soKe)) soKe++;
@@ -607,6 +686,7 @@ export function lapKeHoach(file: FileCan, danhMuc: HangKho[], tuy: TuyChonDongBo
       d.hsd = h.hsd;
       if (h.hsdNguon) d.hsdNguon = h.hsdNguon;
     }
+    if (h.bi !== undefined && khuonCoBi) d.bi = h.bi;
     ra.push(d);
   }
 
@@ -628,13 +708,15 @@ export function lapKeHoach(file: FileCan, danhMuc: HangKho[], tuy: TuyChonDongBo
 /**
  * Khuôn cho dòng hàng mới. File không phải 69 cột thì chép dòng PLU đầu, nhưng
  * bỏ các ngày in trên tem của món đó (cột 23–32 về 0, như khuôn 69 cột) — không
- * thì hàng mới in HSD / ngày đóng gói của món 1 mà xem trước báo "không in".
+ * thì hàng mới in HSD / ngày đóng gói của món 1 mà xem trước báo "không in". Bì
+ * (cột 7) cũng về 0 như khuôn 69 cột (2.18): hàng mới không thừa hưởng bì của món 1.
  */
 function cotMoi(file: FileCan): string[] {
   const co69 = file.plu.length === 0 || file.plu.some(p => p.cot.length === 69);
   if (co69) return KHUON_PLU.split('\t');
   const c = file.plu[0].cot.slice();
   for (let i = COT_NGAY.IN_NGAY_BAN; i <= COT_NGAY.SO_NGAY_HSD && i < c.length; i++) c[i] = '0';
+  if (c.length > COT_BI) c[COT_BI] = '0,0';
   return c;
 }
 
@@ -682,6 +764,9 @@ function dongPlu(d: DongKeHoach, file: FileCan): string | null {
   // Hạn dùng: chỉ khi hàng kho quản HSD và giá trị khác trên cân. Cột 25/30
   // (ngày đóng gói) không đụng tới.
   if (d.hsd !== undefined && (!goc || goc.hsd !== d.hsd)) datHsd(c, d.hsd);
+  // Bì khay (2.18): chỉ khi hàng quản bì (d.bi — lapKeHoach đã bỏ dòng có cờ trọng lượng cố định / bì %) và khác trên cân;
+  // cùng số thì giữ nguyên byte cũ ("20,3" vẫn là "20,3"). Đổi giá, tên, HSD mà không đổi bì: cột 7 chép từ dòng gốc.
+  if (d.bi !== undefined && c.length > COT_BI && (!goc || goc.bi !== d.bi)) c[COT_BI] = biVaoFile(d.bi);
   return c.join('\t');
 }
 
