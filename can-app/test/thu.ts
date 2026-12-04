@@ -9,6 +9,8 @@
  * quầy (0054) qua tuỳ chọn `kho` (ghi lại mọi lần gọi hàm kho) và `nguoi`.
  * Phần cuối chạy src/main.ts thật và gọi máy chủ của nó.
  */
+// TRƯỚC mọi import: chặn nối ra mạng thật (05/12/2026 test 6b3 đã ghi xuống cân thật của quán — xem file đó).
+import { daChan } from './chan-mang-that.ts';
 import * as dgram from 'node:dgram';
 import * as fs from 'node:fs';
 import * as net from 'node:net';
@@ -106,6 +108,20 @@ function apPluVaoCanGia(can: { du: { phan: Record<string, string[]> } }, du: Uin
     theoSo.set(Number(d.split('\t')[1]), d); n++;
   }
   can.du.phan.PLU = [...theoSo.entries()].sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}
+
+// Cái chặn mạng phải chạy trước mọi phần thử: 192.0.2.1 là địa chỉ chỉ dùng làm ví dụ (TEST-NET-1), không có máy nào.
+// Không bị chặn (lỗi khác ECONNREFUSED, hay quá giờ) thì DỪNG — các phần sau có thể dò WiFi và ghi xuống cân thật.
+{
+  const kq = await new Promise<string>((xong) => {
+    const s = net.createConnection({ host: '192.0.2.1', port: 33581 });
+    s.on('connect', () => { s.destroy(); xong('nối được'); });
+    s.on('error', (e: NodeJS.ErrnoException) => xong(`${e.code} ${e.message}`));
+    setTimeout(() => { s.destroy(); xong('quá giờ'); }, 3000);
+  });
+  const chan = /^ECONNREFUSED .*kiểm thử chặn mạng thật/.test(kq);
+  ok('HỒI QUY: kiểm thử không nối ra mạng thật (test/chan-mang-that.ts từ chối ngay, như không có cân)', chan, kq);
+  if (!chan) { console.log('\nDỪNG: kết nối ra mạng thật không bị chặn — không chạy tiếp để khỏi ghi xuống cân thật.'); process.exit(1); }
 }
 
 const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'beeftown-can-'));
@@ -3119,7 +3135,9 @@ const tam2 = fs.mkdtempSync(path.join(os.tmpdir(), 'beeftown-can-main-'));
 fs.mkdirSync(path.join(tam2, 'appdata', 'BeeftownCan'), { recursive: true });
 fs.writeFileSync(path.join(tam2, 'appdata', 'BeeftownCan', 'cau-hinh.json'),
   JSON.stringify({ ipCan: '192.168.1.22', congCan: 33571, diaChiKho: 'http://127.0.0.1:1' }));
-const p = Bun.spawn([process.execPath, path.join(import.meta.dir, '..', 'src', 'main.ts'), '--khong-mo'], {
+// --preload: tiến trình con cũng chặn mạng thật — địa chỉ cân .22 không trả lời thì nó nghe UDP, có thể theo cân thật.
+const p = Bun.spawn([process.execPath, '--preload', path.join(import.meta.dir, 'chan-mang-that.ts'),
+  path.join(import.meta.dir, '..', 'src', 'main.ts'), '--khong-mo'], {
   env: { ...process.env, APPDATA: path.join(tam2, 'appdata'), HOME: tam2, USERPROFILE: tam2, BEEFTOWN_CAN_DU_LIEU: path.join(tam2, 'tai-lieu') },
   stdout: 'pipe', stderr: 'pipe',
 });
@@ -3202,5 +3220,6 @@ ok('Đóng cửa sổ → chương trình tự tắt', dong.ok && await Promise.
 mayCan.close();
 fs.rmSync(tam, { recursive: true, force: true });
 fs.rmSync(tam2, { recursive: true, force: true });
+if (daChan.length) console.log(`\n(Đã chặn ${daChan.length} lần nối ra mạng thật: ${[...new Set(daChan)].slice(0, 6).join(', ')})`);
 console.log(hong === 0 ? `\nTẤT CẢ ${dat} KIỂM TRA BEEFTOWN CÂN ĐỀU ĐẠT` : `\n${hong} KIỂM TRA HỎNG / ${dat + hong}`);
 process.exit(hong === 0 ? 0 : 1);

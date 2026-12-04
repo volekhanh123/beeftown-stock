@@ -33,7 +33,7 @@ import { taoKhoGia } from './kho-gia.ts';
 type Ok = (ten: string, dieuKien: boolean, chiTiet?: string) => void;
 interface TroGiup { fileCan: (dong: string[]) => Uint8Array; plu: (so: number, ma: string, gia: string, ten: string) => string }
 
-const SRC = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src');
+const SRC = path.join(import.meta.dir, '..', 'src');
 const loiCua = async (f: () => Promise<unknown>) => { try { await f(); return ''; } catch (e) { return (e as Error).message; } };
 const hang = (ma: string, ma_can: string, ten: string, gia_ban_kg: number, bi?: number): HangKho =>
   ({ ma, ma_can, ten, gia_ban_kg, dang_dung: true, ...(bi !== undefined ? { bi_khay_g: bi } : {}) });
