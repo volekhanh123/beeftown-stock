@@ -1,8 +1,9 @@
 /**
  * NỘI DUNG TRANG "CÁC PHẦN THỊT BÒ" — /phan-thit-bo, /en/beef-cuts, /ko/beef-cuts
  * ===============================================================================
- * Trang giải thích bảy phần thịt bò của Beeftown (năm phần nướng tại bàn, ba gói mua về — LA Galbi, ba chỉ bò,
- * ribeye còn nắp) cho người đang tìm tên các phần thịt
+ * Trang giải thích sáu phần bò chọn tại quầy của Beeftown (Khánh chốt 04/12/2026: đầu thăn ngoại, nạc vai bò, diềm thăn
+ * bò, lõi vai bò, lõi vai bò nguyên gân, dẻ sườn bò) và gói LA Galbi của trang Mua thịt về; ribeye còn nắp (cũng là gói
+ * Mua thịt về) nằm trong mục đầu thăn ngoại. Viết cho người đang tìm tên các phần thịt
  * ("đầu thăn ngoại", "dẻ sườn bò là phần nào", "diềm thăn bò"…). Tiếng Việt là bản gốc: viết
  * theo tên tiếng Việt của từng phần (Khánh quyết 23/11/2026); bản Anh và Hàn dịch theo.
  *
@@ -12,26 +13,30 @@
  *   2. Kiến thức pha lóc phổ thông: phần thịt nằm ở đâu trên con bò; tên tiếng Việt, Anh, Hàn
  *      của từng phần (tra 13/11/2026, nguồn từng tên ở ten-tieng-viet-phan-thit.md của thư mục
  *      video đào tạo thịt bò trên OneDrive — không nằm trong repo).
- *   3. Ba phần của gói Mua thịt về (thêm 23/11/2026, không có trong tài liệu đào tạo): mô tả của chính quán
- *      trên /mua-thit-ve (JSON-LD: LA Galbi "sườn bò cắt ngang còn xương, đã ướp sẵn, cấp đông"; Ba chỉ bò "thớ mỡ
- *      xen nạc, cấp đông, hợp nướng nhanh hoặc nhúng lẩu"; Ribeye with Cap "giữ phần nắp bên ngoài, đóng skin-pack
- *      trên khay đen") cùng nguồn công khai: Wikipedia "Galbi" (mục LA galbi: kiểu flanken, cắt ngang xương, ướp xì dầu,
- *      tỏi, đường), "Short ribs" (sườn bò lấy từ vùng ức, vai, bụng dưới hoặc sườn) và "Beef plate" (bụng bò dưới xương
- *      sườn, béo, dai); tên Hàn 우삼겹 = "ba chỉ bò" (trang bán lẻ và báo Hàn: lớp mỡ xen nạc, thái mỏng). Vẫn không có
- *      xuất xứ, cấp hạng, giá, ngày ủ.
+ *   3. Gói của trang Mua thịt về (thêm 23/11/2026, không có trong tài liệu đào tạo): mô tả của chính quán
+ *      trên /mua-thit-ve (JSON-LD: LA Galbi "sườn bò cắt ngang còn xương, đã ướp sẵn, cấp đông"; Ribeye with Cap "giữ
+ *      phần nắp bên ngoài, đóng skin-pack trên khay đen") cùng nguồn công khai: Wikipedia "Galbi" (mục LA galbi: kiểu
+ *      flanken, cắt ngang xương, ướp xì dầu, tỏi, đường) và "Short ribs" (sườn bò lấy từ vùng ức, vai, bụng dưới hoặc
+ *      sườn). Vẫn không có xuất xứ, cấp hạng, giá, ngày ủ.
+ *   4. Bảng giá Khánh chốt 04/12/2026 (sáu phần; Thăn mông bò ngừng bán): Flat Iron là "Lõi vai bò", Oyster Blade là
+ *      "Lõi vai bò nguyên gân". Hai phần cùng một khối cơ ở bả vai: flat iron là khối đó xẻ theo dải gân giữa rồi lọc bỏ
+ *      gân; oyster blade giữ nguyên dải gân (định nghĩa pha lóc phổ thông). Tên Hàn: 부채살 là cả khối có gân giữa,
+ *      bản đã lọc gân gọi theo tên Anh 플랫아이언.
+ *
+ * ĐÃ BỎ ngày 04/12/2026: mục Ba chỉ bò (không nằm trong sáu phần ở quầy, trang Mua thịt về không còn gói ba chỉ).
  *
  * KHÔNG viết, dù tài liệu có nhắc, vì chữ này bị chặn trên trang công khai hoặc chưa ai xác nhận
  * cho đúng sản phẩm bán trong ngày: giống bò, cấp hạng, xuất xứ, số ngày ủ, giá, khối lượng khay
  * (khay nào cũng ghi trên nhãn). Đường gân giữa của lõi vai: tài liệu mục 05 ghi "đã loại bỏ",
- * mục 09 ghi "vẫn ăn được sau khi ủ" — trang chỉ nói điều đúng với cả hai (khối nguyên có dải gân
- * giữa) rồi dặn hỏi nhân viên quầy. Phần Chimasal (thịt bò sống trộn gia vị) CHƯA có trong trang:
- * chưa chốt tên tiếng Việt.
+ * mục 09 ghi "vẫn ăn được sau khi ủ" — từ 04/12/2026 đó là hai phần khác nhau (lõi vai bò đã lọc gân, lõi vai bò
+ * nguyên gân còn gân). Trang chỉ nói gân còn hay đã lọc; không nói gì về ủ, và vẫn dặn hỏi nhân viên quầy khay được
+ * cắt thế nào. Phần Chimasal (thịt bò sống trộn gia vị) CHƯA có trong trang: chưa chốt tên tiếng Việt.
  *
  * Không có chữ nào ở đây nói về than, củi, khói; bàn nướng là vỉ gas.
  */
 import type { BaThuTieng } from './chu';
 
-export type IdPhanBo = 'dau-than-ngoai' | 'de-suon' | 'diem-than' | 'nac-vai' | 'loi-vai' | 'la-galbi' | 'ba-chi';
+export type IdPhanBo = 'dau-than-ngoai' | 'de-suon' | 'diem-than' | 'nac-vai' | 'loi-vai' | 'loi-vai-nguyen-gan' | 'la-galbi';
 
 export interface PhanBo {
   id: IdPhanBo;
@@ -53,7 +58,8 @@ export interface PhanBo {
   coGoiMuaVe?: boolean;
 }
 
-// Thứ tự trang: ba phần hay được tìm bằng tên tiếng Việt nhất trước, rồi hai phần ở vai.
+// Thứ tự trang: ba phần hay được tìm bằng tên tiếng Việt nhất trước, rồi ba phần ở vai (lõi vai bò nguyên gân ngay sau
+// lõi vai bò cho dễ so), cuối cùng gói LA Galbi của trang Mua thịt về.
 export const PHAN_BO: readonly PhanBo[] = [
   {
     id: 'dau-than-ngoai',
@@ -174,18 +180,19 @@ export const PHAN_BO: readonly PhanBo[] = [
     },
   },
   {
+    // Lõi vai bò = Flat Iron (bảng giá 04/12/2026): khối cơ bả vai đã xẻ theo dải gân giữa và lọc bỏ gân.
     id: 'loi-vai',
-    ten: { vi: 'Lõi vai bò', en: 'Top blade (oyster blade)', ko: '부채살' },
-    hanLatin: 'buchaesal',
+    ten: { vi: 'Lõi vai bò', en: 'Flat iron', ko: '플랫아이언' },
+    hanLatin: 'flat iron',
     noi: {
-      vi: 'Là cơ nằm gần xương bả vai ở chân trước. Trên khối thịt nguyên, có một dải mô liên kết dày chạy qua giữa, thường gọi là đường gân trung tâm. Hãy hỏi nhân viên quầy để biết khay bạn chọn đang ở tình trạng sơ chế nào.',
-      en: 'A muscle near the shoulder blade of the front leg. On the whole muscle, a thick band of connective tissue runs through the middle, often called the centre seam. Ask the counter staff how the tray you choose has been prepared.',
-      ko: '앞다리의 어깨뼈 가까이에 있는 근육이에요. 통째로 있을 때는 가운데를 가로지르는 두꺼운 결합조직이 있고, 흔히 가운데 힘줄이라고 불러요. 고르신 트레이가 어떤 상태로 손질되었는지는 정육 코너 직원에게 물어보세요.',
+      vi: 'Lấy từ khối cơ gần xương bả vai ở chân trước. Giữa khối cơ có một dải gân dày chạy dọc. Với lõi vai bò, khối thịt được xẻ theo dải gân đó rồi lọc bỏ gân, nên miếng thịt dẹt và không còn đường gân ở giữa.',
+      en: 'From the muscle near the shoulder blade of the front leg. A thick band of sinew runs through the middle of that muscle. For flat iron, the muscle is split along that band and the sinew is cut away, leaving flat pieces with no line of sinew through the middle.',
+      ko: '앞다리 어깨뼈 가까이에 있는 근육에서 나와요. 이 근육 가운데에는 두꺼운 힘줄이 길게 지나가요. 플랫아이언은 그 힘줄을 따라 고기를 갈라 힘줄을 떼어 낸 부위라서, 납작하고 가운데에 힘줄이 없어요.',
     },
     an: {
-      vi: 'Phần thịt tương đối ít béo. Vị béo không đậm như đầu thăn ngoại, phù hợp với người thích thịt bò ít béo. Nếu bạn muốn hương thịt bò đậm hơn, hãy so sánh với diềm thăn bò.',
-      en: 'A relatively lean cut. It suits people who prefer less fatty beef to the richness of ribeye. If you want a deeper beef flavour, compare it with the outside skirt.',
-      ko: '지방이 비교적 적은 부위예요. 꽃등심의 진한 지방 풍미보다 담백한 맛을 좋아하시는 분께 어울려요. 소고기 향이 더 진한 쪽을 원하시면 안창살과 비교해 보세요.',
+      vi: 'Phần thịt tương đối ít béo. Vị béo không đậm như đầu thăn ngoại, phù hợp với người thích thịt bò ít béo. Không còn đường gân ở giữa nên ăn không bị vướng gân. Nếu bạn muốn hương thịt bò đậm hơn, hãy so sánh với diềm thăn bò.',
+      en: 'A relatively lean cut. It suits people who prefer less fatty beef to the richness of ribeye. With no sinew through the middle, there is nothing tough to chew around. If you want a deeper beef flavour, compare it with the outside skirt.',
+      ko: '지방이 비교적 적은 부위예요. 꽃등심의 진한 지방 풍미보다 담백한 맛을 좋아하시는 분께 어울려요. 가운데 힘줄이 없어서 질긴 부분 없이 먹기 편해요. 소고기 향이 더 진한 쪽을 원하시면 안창살과 비교해 보세요.',
     },
     nuong: {
       vi: 'Nướng quá chín thịt dễ khô, nên hãy nói trước mức chín bạn thích. Thịt đã chín thì chuyển ra rìa vỉ thay vì để ở giữa.',
@@ -193,9 +200,36 @@ export const PHAN_BO: readonly PhanBo[] = [
       ko: '너무 익히면 퍽퍽해지기 쉬우니 굽기 전에 원하시는 굽기를 말씀해 주세요. 다 익은 고기는 가운데가 아니라 그릴 가장자리로 옮겨 주세요.',
     },
     hop: {
-      vi: 'Bạn không thích thịt bò quá béo.',
-      en: 'You don’t like beef that is too fatty.',
-      ko: '너무 기름진 소고기를 좋아하지 않으신다면 잘 맞아요.',
+      vi: 'Bạn không thích thịt bò quá béo và không muốn gặp gân khi ăn.',
+      en: 'You don’t like beef that is too fatty and would rather not chew around sinew.',
+      ko: '너무 기름진 소고기도, 힘줄이 씹히는 식감도 좋아하지 않으신다면 잘 맞아요.',
+    },
+  },
+  {
+    // Lõi vai bò nguyên gân = Oyster Blade (bảng giá 04/12/2026): cùng khối cơ, giữ nguyên dải gân giữa. Gói "Top Blade"
+    // của trang Mua thịt về ghi "có một đường gân chạy giữa miếng" nên dẫn về mục này (ten-phan-thit.ts).
+    id: 'loi-vai-nguyen-gan',
+    ten: { vi: 'Lõi vai bò nguyên gân', en: 'Oyster blade', ko: '부채살' },
+    hanLatin: 'buchaesal',
+    noi: {
+      vi: 'Là nguyên khối cơ gần xương bả vai ở chân trước (tiếng Anh còn gọi là top blade), giữ nguyên dải gân dày chạy dọc ở giữa. Khi khối thịt được thái ngang, lát nào cũng có một đường gân ở giữa. Hãy hỏi nhân viên quầy để biết khay bạn chọn được cắt thế nào.',
+      en: 'The whole muscle near the shoulder blade of the front leg, also called top blade, with the thick band of sinew through the middle left in. When the muscle is sliced across, every slice has a line of sinew in the centre. Ask the counter staff how the tray you choose has been cut.',
+      ko: '앞다리 어깨뼈 가까이에 있는 근육을 통째로 손질한 부위로, 가운데를 길게 지나가는 두꺼운 힘줄을 그대로 두었어요. 가로로 썰면 조각마다 가운데에 힘줄이 한 줄 보여요. 고르신 트레이가 어떻게 썰렸는지는 정육 코너 직원에게 물어보세요.',
+    },
+    an: {
+      vi: 'Phần thịt hai bên đường gân tương đối ít béo, giống lõi vai bò. Đường gân ở giữa dai hơn phần thịt xung quanh, tạo cảm giác nhai rõ. Nếu không thích độ dai đó, bạn hãy chọn lõi vai bò.',
+      en: 'The meat either side of the sinew is relatively lean, like the flat iron. The sinew in the middle is chewier than the meat around it, so you will notice it as you chew. If you would rather avoid that, choose the flat iron.',
+      ko: '힘줄 양쪽의 고기는 플랫아이언처럼 지방이 비교적 적어요. 가운데 힘줄은 주변 고기보다 질겨서 씹을 때 뚜렷하게 느껴져요. 이런 식감이 싫으시면 플랫아이언을 골라 보세요.',
+    },
+    nuong: {
+      vi: 'Thịt hai bên đường gân nướng quá chín dễ khô, nên hãy nói trước mức chín bạn thích. Lần đầu ăn phần này, bạn cứ nhờ nhân viên nướng giúp những miếng đầu tiên.',
+      en: 'The meat either side of the sinew can dry out if overcooked, so tell us how you like it before grilling. If it is your first time with this cut, ask our staff to grill the first pieces for you.',
+      ko: '힘줄 양쪽의 고기는 너무 익히면 퍽퍽해지기 쉬우니 굽기 전에 원하시는 굽기를 말씀해 주세요. 처음 드셔 보는 부위라면 직원에게 처음 몇 점을 구워 달라고 부탁하세요.',
+    },
+    hop: {
+      vi: 'Bạn thích thịt bò ít béo và không ngại một đường gân dai ở giữa miếng.',
+      en: 'You like lean beef and don’t mind a chewy line of sinew through the middle.',
+      ko: '지방이 적은 소고기를 좋아하고 가운데 힘줄의 질긴 식감도 괜찮으시다면 잘 맞아요.',
     },
   },
   {
@@ -232,56 +266,22 @@ export const PHAN_BO: readonly PhanBo[] = [
     },
     coGoiMuaVe: true,
   },
-  {
-    id: 'ba-chi',
-    ten: { vi: 'Ba chỉ bò', en: 'Beef short plate (belly)', ko: '우삼겹' },
-    hanLatin: 'usamgyeop',
-    noi: {
-      vi: 'Là phần thịt ở bụng bò, ngay dưới các xương sườn (short plate trong cách phân loại của Mỹ). Thịt có những lớp mỡ xen nạc, trông giống ba chỉ heo.',
-      en: 'The meat from the belly of the animal, just below the ribs (the short plate in the US system). It has layers of fat and lean, much like pork belly. Its Korean name is usamgyeop.',
-      ko: '우삼겹은 소의 배, 갈비 바로 아래 부위의 고기예요(미국 분류로는 쇼트 플레이트). 지방과 살코기가 켜켜이 겹쳐 있어 돼지 삼겹살을 닮았어요.',
-    },
-    an: {
-      vi: 'Nhiều mỡ xen nạc nên béo thơm; thịt ở vùng bụng khá dai và béo nên thường được thái lát mỏng. Gói ba chỉ bò của Beeftown được cấp đông, hợp nướng nhanh trên vỉ hoặc nhúng lẩu.',
-      en: 'Layers of fat and lean give it a rich, savoury flavour. Belly meat is fairly tough and fatty, so it is usually thinly sliced. Beeftown’s beef short plate pack is frozen and suits quick grilling or cooking in a hot pot.',
-      ko: '지방과 살코기가 번갈아 있어 고소하고, 배 쪽 고기는 질기고 기름진 편이라 보통 얇게 썰어 먹어요. Beeftown의 우삼겹은 냉동 상품으로 빠르게 구워 먹거나 샤브샤브처럼 전골에 넣어 익혀 먹기 좋아요.',
-    },
-    nuong: {
-      vi: 'Thịt thái mỏng chín nhanh nên canh kỹ, đừng để quá lâu trên vỉ. Cũng có thể nhúng lẩu cho chín.',
-      en: 'Thinly sliced meat cooks quickly, so watch it and don’t leave it on the grill too long. You can also cook it in a hot pot.',
-      ko: '얇게 썬 고기는 빨리 익으니 잘 지켜보고 그릴에 너무 오래 두지 마세요. 전골에 넣어 익혀 먹어도 좋아요.',
-    },
-    hop: {
-      vi: 'Bạn thích vị béo của mỡ xen nạc và muốn món nướng nhanh hoặc nhúng lẩu.',
-      en: 'You enjoy the richness of fat and lean together and want beef for quick grilling or hot pot.',
-      ko: '지방과 살코기가 어우러진 고소함을 좋아하고 빠르게 구워 먹거나 전골로 즐기고 싶으시다면 잘 맞아요.',
-    },
-    them: {
-      nhan: { vi: 'Mua về nhà', en: 'To take home', ko: '집에서 즐기기' },
-      chu: {
-        vi: 'Ba chỉ bò được bán trên trang Mua thịt về ở dạng cấp đông.',
-        en: 'Frozen beef short plate is available on the Take home page.',
-        ko: '우삼겹은 포장 구매 페이지에서 냉동 상태로 판매해요.',
-      },
-    },
-    coGoiMuaVe: true,
-  },
 ];
 
-/** Chữ của trang ngoài bảy phần thịt. Đủ vi / en / ko. */
+/** Chữ của trang ngoài các phần thịt. Đủ vi / en / ko. */
 export const CHU_PHAN_BO = {
   // --- Mở đầu ---------------------------------------------------------------
   hieu: { vi: 'Các phần thịt bò', en: 'Beef cuts', ko: '소고기 부위' },
   tieuDe: { vi: 'Các phần thịt bò ở Beeftown', en: 'Beef cuts at Beeftown', ko: 'Beeftown의 소고기 부위' },
   dan: {
-    vi: 'Đầu thăn ngoại, dẻ sườn bò, diềm thăn bò, nạc vai bò, lõi vai bò: mỗi phần nằm ở đâu trên con bò, ăn ra sao và nên nướng thế nào trên vỉ gas tại bàn.',
-    en: 'Ribeye, rib finger, outside skirt, chuck eye roll and top blade: where each cut sits on the animal, how it tastes and feels, and how to grill it on the gas grill at your table.',
-    ko: '꽃등심, 갈비살, 안창살, 윗등심, 부채살. 각 부위가 소의 어디에 있는지, 어떤 맛과 식감인지, 테이블 가스 그릴에서 어떻게 구우면 좋은지 알려 드릴게요.',
+    vi: 'Đầu thăn ngoại, dẻ sườn bò, diềm thăn bò, nạc vai bò, lõi vai bò và lõi vai bò nguyên gân: mỗi phần nằm ở đâu trên con bò, ăn ra sao và nên nướng thế nào trên vỉ gas tại bàn.',
+    en: 'Ribeye, rib finger, outside skirt, chuck eye roll, flat iron and oyster blade: where each cut sits on the animal, how it tastes and feels, and how to grill it on the gas grill at your table.',
+    ko: '꽃등심, 갈비살, 안창살, 윗등심, 플랫아이언, 부채살. 각 부위가 소의 어디에 있는지, 어떤 맛과 식감인지, 테이블 가스 그릴에서 어떻게 구우면 좋은지 알려 드릴게요.',
   },
   quay: {
-    vi: 'Ở Beeftown, bạn chọn khay thịt đóng skin-pack tại quầy, đọc nhãn rồi cả bàn cùng nướng thịt trên vỉ gas. Trang này giúp bạn biết trước mỗi phần thịt khác nhau thế nào. Khối lượng và giá của từng khay được ghi trên nhãn. Trang cũng giới thiệu ba món bán trên trang Mua thịt về: LA Galbi (sườn bò cắt ngang), ba chỉ bò và đầu thăn ngoại còn nắp.',
-    en: 'At Beeftown, you pick a skin-packed tray at the counter, read the label, and grill the meat together on the gas grill at your table. This page helps you see how the cuts differ before you arrive. Each tray’s weight and price are shown on its label. It also covers three items sold through Take home: LA galbi, beef short plate and ribeye with cap.',
-    ko: 'Beeftown에서는 정육 코너에서 스킨팩 트레이를 고르고 라벨을 확인한 뒤, 테이블의 가스 그릴에서 고기를 함께 구워 드실 수 있어요. 이 페이지에서 부위마다 어떻게 다른지 미리 알아보세요. 고기의 중량과 가격은 트레이 라벨에 적혀 있어요. 포장 구매에서 판매하는 LA갈비, 우삼겹, 새우살이 붙은 꽃등심도 함께 소개해요.',
+    vi: 'Ở Beeftown, bạn chọn khay thịt đóng skin-pack tại quầy, đọc nhãn rồi cả bàn cùng nướng thịt trên vỉ gas. Trang này giúp bạn biết trước mỗi phần thịt khác nhau thế nào. Khối lượng và giá của từng khay được ghi trên nhãn. Trang cũng giới thiệu hai món bán trên trang Mua thịt về: LA Galbi (sườn bò cắt ngang) và đầu thăn ngoại còn nắp.',
+    en: 'At Beeftown, you pick a skin-packed tray at the counter, read the label, and grill the meat together on the gas grill at your table. This page helps you see how the cuts differ before you arrive. Each tray’s weight and price are shown on its label. It also covers two items sold through Take home: LA galbi and ribeye with cap.',
+    ko: 'Beeftown에서는 정육 코너에서 스킨팩 트레이를 고르고 라벨을 확인한 뒤, 테이블의 가스 그릴에서 고기를 함께 구워 드실 수 있어요. 이 페이지에서 부위마다 어떻게 다른지 미리 알아보세요. 고기의 중량과 가격은 트레이 라벨에 적혀 있어요. 포장 구매에서 판매하는 LA갈비와 새우살이 붙은 꽃등심도 함께 소개해요.',
   },
 
   // --- Chọn theo khẩu vị -----------------------------------------------------
@@ -319,19 +319,19 @@ export const CHU_PHAN_BO = {
       ko: '소고기 향이 진하고 육즙이 풍부하며 마블링이 있어요',
     },
     'loi-vai': {
-      vi: 'Tương đối ít béo; nướng quá chín dễ khô',
-      en: 'Relatively lean; can dry out if overcooked',
-      ko: '지방이 비교적 적고, 너무 익히면 퍽퍽해져요',
+      vi: 'Tương đối ít béo, không có gân ở giữa; nướng quá chín dễ khô',
+      en: 'Relatively lean with no sinew through the middle; can dry out if overcooked',
+      ko: '지방이 비교적 적고 가운데 힘줄이 없으며, 너무 익히면 퍽퍽해져요',
+    },
+    'loi-vai-nguyen-gan': {
+      vi: 'Tương đối ít béo; đường gân ở giữa dai hơn, nhai rõ',
+      en: 'Relatively lean; the sinew through the middle adds a noticeable chew',
+      ko: '지방이 비교적 적고, 가운데 힘줄이 있어 씹는 맛이 뚜렷해요',
     },
     'la-galbi': {
       vi: 'Lát mỏng cắt ngang xương, chín nhanh; đã ướp sẵn và cấp đông',
       en: 'Thin strips cut across the bones, quick to cook; marinated and frozen',
       ko: '뼈를 가로질러 얇게 썰어 빨리 익고, 미리 양념해 냉동한 상품이에요',
-    },
-    'ba-chi': {
-      vi: 'Mỡ xen nạc, béo thơm; thái mỏng thì chín nhanh',
-      en: 'Layers of fat and lean, rich and savoury; quick to cook when thinly sliced',
-      ko: '지방과 살코기가 켜켜이 있어 고소하고, 얇게 썰면 빨리 익어요',
     },
   } satisfies Record<IdPhanBo, BaThuTieng>,
   bangGhiChu: {
@@ -450,6 +450,18 @@ export const CHU_PHAN_BO = {
     },
     {
       h: {
+        vi: 'Lõi vai bò và lõi vai bò nguyên gân khác nhau thế nào?',
+        en: 'What is the difference between flat iron and oyster blade?',
+        ko: '플랫아이언과 부채살은 어떻게 다른가요?',
+      },
+      d: {
+        vi: 'Cả hai lấy từ cùng một khối cơ gần xương bả vai. Lõi vai bò nguyên gân (oyster blade) giữ nguyên dải gân dày chạy giữa khối thịt, nên thái ngang thì lát nào cũng có một đường gân dai ở giữa. Lõi vai bò (flat iron) là khối cơ đó đã được xẻ theo dải gân và lọc bỏ gân, thành những miếng dẹt không còn gân ở giữa.',
+        en: 'Both come from the same muscle near the shoulder blade. Oyster blade (“lõi vai bò nguyên gân” in Vietnamese) keeps the thick band of sinew that runs through the middle, so every slice cut across it has a chewy line in the centre. Flat iron (“lõi vai bò”) is the same muscle split along that band with the sinew cut away, leaving flat pieces with no line through the middle.',
+        ko: '두 부위 모두 어깨뼈 근처의 같은 근육에서 나와요. 부채살은 가운데를 지나는 두꺼운 힘줄을 그대로 두어서, 가로로 썬 조각마다 가운데에 질긴 힘줄이 한 줄 있어요. 플랫아이언은 같은 근육을 힘줄을 따라 갈라 힘줄을 떼어 낸 것이라, 가운데 힘줄이 없는 납작한 조각이에요.',
+      },
+    },
+    {
+      h: {
         vi: 'Vì sao cùng một khay mà chỗ mềm, chỗ dai?',
         en: 'Why is one tray tender in one spot and chewier in another?',
         ko: '같은 트레이인데 왜 어떤 곳은 부드럽고 어떤 곳은 쫄깃한가요?',
@@ -482,18 +494,6 @@ export const CHU_PHAN_BO = {
         vi: 'LA Galbi (sườn bò cắt ngang) là những lát sườn bò (short rib) mỏng cắt ngang qua các xương, có các đoạn xương ở mép dài, thường được ướp ngọt mặn rồi nướng nhanh. Dẻ sườn bò (galbisal) là thịt lóc xương lấy từ giữa và quanh các xương sườn.',
         en: 'LA galbi is beef short rib cut across the bones into thin strips, with sections of bone along the long edge. It is usually marinated for a sweet-savoury flavour and grilled quickly. Rib finger (galbisal) is boneless meat taken from between and around the ribs.',
         ko: 'LA갈비는 소갈비를 뼈를 가로질러 얇게 썬 것으로, 긴 가장자리를 따라 잘린 뼈가 붙어 있어요. 보통 달콤짭짤하게 양념해 빠르게 구워요. 갈비살은 갈비뼈 사이와 주변에서 얻는 뼈 없는 고기예요.',
-      },
-    },
-    {
-      h: {
-        vi: 'Ba chỉ bò là phần nào?',
-        en: 'What is “ba chỉ bò”?',
-        ko: 'ba chỉ bò(우삼겹)는 어느 부위인가요?',
-      },
-      d: {
-        vi: 'Ba chỉ bò là phần thịt ở bụng bò, ngay dưới các xương sườn, có những lớp mỡ xen nạc giống ba chỉ heo. Tiếng Anh là beef short plate, tiếng Hàn là usamgyeop (우삼겹). Thường thái lát mỏng để nướng nhanh hoặc nhúng lẩu.',
-        en: '“Ba chỉ bò” is the meat from the belly of the animal, just below the ribs, with alternating layers of fat and lean, like pork belly. It is called beef short plate in English and usamgyeop (우삼겹) in Korean. It is usually thinly sliced for quick grilling or hot pot.',
-        ko: 'ba chỉ bò는 소의 배, 갈비 바로 아래 부위로 지방과 살코기가 돼지 삼겹살처럼 겹겹이 있는 고기예요. 영어로는 beef short plate, 한국어로는 우삼겹이라고 해요. 보통 얇게 썰어 빠르게 굽거나 전골에 넣어 먹어요.',
       },
     },
     {

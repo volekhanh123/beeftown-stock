@@ -1,6 +1,12 @@
 # Nguồn và giấy phép — ảnh của trang "Các phần thịt bò" (`/phan-thit-bo`)
 
-Bảy ảnh: năm ảnh đợt 1 (PR #212, 23/11/2026) và hai ảnh đợt 2 (LA Galbi, ba chỉ bò — cùng ngày, bảng dưới).
+Sáu ảnh đang dùng: năm ảnh đợt 1 (PR #212, 23/11/2026) và ảnh LA Galbi của đợt 2 (cùng ngày, bảng dưới).
+
+**Đổi ngày 04/12/2026 (sáu phần bò Khánh chốt):** bỏ ảnh ba chỉ bò cùng mục của nó (quán không còn bán ba chỉ bò; bốn file
+đã dựng, 107.023 byte, xoá khỏi `public/anh/`). Ảnh lõi vai bò là miếng flat iron đã lọc gân giữa, đúng với "Lõi vai bò"
+(Flat Iron) nên giữ. Mục mới "Lõi vai bò nguyên gân" (Oyster Blade, còn gân giữa) **chưa có ảnh**: trang hiện khung chờ khay
+(`KhungAnh`), không dùng lại ảnh flat iron vì ảnh đó không có gân. Có ảnh chụp thật (khay của quầy) thì thêm id mới như mục
+"Ảnh gốc để dựng lại".
 
 Các ảnh dưới đây là **ảnh chụp thật của người khác**, giấy phép cho dùng lại, không phải ảnh quán. Khánh quyết 23/11/2026:
 dùng ảnh thật lấy từ web cho trang này, **không gắn nhãn "Ảnh minh họa"**. Bốn ảnh chỉ được cắt khung 4:3. **Ảnh diềm thăn bò là
@@ -18,10 +24,9 @@ CC BY 2.0, thêm giấy phép, trang gốc và việc đã chỉnh. Tên các tr
 | `phan-bo-de-suon` | Dẻ sườn bò (galbisal) | 홍대앞고깃집 | Pixabay Content License (dùng thương mại, không đòi ghi nguồn) | pixabay.com, ảnh số 7683984 | Cắt 4:3; không chỉnh màu |
 | `phan-bo-diem-than` | Diềm thăn bò (anchangsal) | T.Tseng | **CC BY 2.0** — bắt buộc ghi tên tác giả, giấy phép và việc đã chỉnh | commons.wikimedia.org/wiki/File:Yazawa_cut_harami_(sliced_outside_skirt)_(24034830974).jpg (chụp 22/01/2016, Yazawa, Beverly Hills) | Cắt 4:3 quanh một lát thịt, rồi **chỉnh sửa bằng AI** (sửa màu về đỏ tự nhiên, bỏ vệt hơi nước trên vỉ; ảnh gốc ám hồng cánh sen). Trang ghi "đã cắt khung và chỉnh sửa bằng AI" |
 | `phan-bo-nac-vai` | Nạc vai bò (chuck eye roll) | BlackRiv | Pixabay Content License | pixabay.com/photos/beef-chuck-roll-meat-raw-food-2864657/ | Cắt 4:3. Ảnh là khối chuck roll nguyên miếng |
-| `phan-bo-loi-vai` | Lõi vai bò (top blade) | BlackRiv | Pixabay Content License | pixabay.com/photos/flat-iron-steak-seemed-beef-meat-3072106/ | Cắt 4:3. Ảnh là miếng flat iron đã lọc gân giữa |
+| `phan-bo-loi-vai` | Lõi vai bò (flat iron) | BlackRiv | Pixabay Content License | pixabay.com/photos/flat-iron-steak-seemed-beef-meat-3072106/ | Cắt 4:3. Ảnh là miếng flat iron đã lọc gân giữa |
 | `phan-bo-la-galbi` | LA Galbi (sườn bò cắt ngang) | 홍대앞고깃집 | Pixabay Content License (kiểm lại trang gốc 23/11/2026) | pixabay.com/photos/…-7683982/ (tiêu đề Pixabay "Marinated Korean beef ribs", thẻ "La갈비") | Cắt 4:3 (1137 × 853); không chỉnh màu. **Ảnh không thấy rõ các mặt cắt xương tròn của kiểu flanken** (GPT nhận xét 23/11/2026), nên alt chỉ tả "lát thịt bò đã ướp", không nói tên phần thịt |
-| `phan-bo-ba-chi` | Ba chỉ bò | 홍대앞고깃집 | Pixabay Content License (kiểm lại trang gốc 23/11/2026) | pixabay.com/photos/…-7683988/ (bộ "고기모둠 세트 우삼겹세트") | Cắt 4:3 (630 × 472) lấy phần các lát thịt bò thái mỏng ở bên trái; không chỉnh màu. Alt chỉ tả "lát thịt bò thái mỏng, mỡ xen nạc" (không khẳng định đúng phần short plate: nhìn ảnh không phân biệt được với thịt ức) |
-
+| `phan-bo-ba-chi` | Ba chỉ bò | 홍대앞고깃집 | Pixabay Content License (kiểm lại trang gốc 23/11/2026) | pixabay.com/photos/…-7683988/ (bộ "고기모둠 세트 우삼겹세트") | Cắt 4:3 (630 × 472) lấy phần các lát thịt bò thái mỏng ở bên trái; không chỉnh màu. Alt chỉ tả "lát thịt bò thái mỏng, mỡ xen nạc" (không khẳng định đúng phần short plate: nhìn ảnh không phân biệt được với thịt ức) . **Đã bỏ khỏi trang 04/12/2026** (mục Ba chỉ bò bỏ, bản dựng xoá khỏi `public/anh/`) |
 ## Kiểm tra giấy phép
 
 - **T.Tseng, CC BY 2.0:** kiểm lại bằng API của Wikimedia Commons ngày 23/11/2026 (`LicenseShortName = CC BY 2.0`,

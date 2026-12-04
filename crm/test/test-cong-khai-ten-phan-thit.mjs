@@ -9,7 +9,8 @@
  *   1. tenHienThi: đúng tên, từ BANG_TU của tieng-viet-trang.ts (không chép tên mới); ba tên Hàn Khánh chốt; tên chủ dịch
  *      tay và tên không có trong bảng giữ nguyên; kim chi không đổi; không "thăn vai", không đặt tên cho chimasal.
  *   2. lienKetPhanThit: mỗi gói thịt dẫn tới #pb-<id> của đúng phần ở trang Các phần thịt bò, đủ ba thứ tiếng; chỉ khi trang
- *      đó CÓ mục (LA Galbi, Ba chỉ bò chờ PR của phiên trang Phần thịt); kim chi và tên lạ không link.
+ *      đó CÓ mục (mục ba chỉ bò bỏ 04/12/2026 nên gói "Ba chỉ bò" không link); kim chi và tên lạ không link. Gói Top Blade
+ *      (còn đường gân giữa) dẫn tới mục lõi vai bò nguyên gân (oyster blade, bảng giá Khánh chốt 04/12/2026).
  *   3. Chỗ dùng: thẻ gói, hộp chọn, nhãn đọc màn hình, dòng "Đơn của bạn" (máy chủ và script), thẻ đơn của Trang, JSON-LD
  *      Product. Đơn gửi quán KHÔNG đổi: trang chỉ gửi khóa gói và số lượng, tên trên đơn là tên database chụp lại.
  *   4. Link cho cột Thông tin ở chân trang và dải "Nhìn tận mắt, chọn tận tay" ở trang chủ (ba thứ tiếng).
@@ -27,7 +28,7 @@ const doc = (...p) => readFileSync(join(SRC, ...p), 'utf8').replace(/\r\n/g, '\n
 
 const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — TÊN PHẦN THỊT VÀ LINK SANG TRANG CÁC PHẦN THỊT BÒ');
 
-const { tenHienThi, lienKetPhanThit, PHAN_THIT } = await nap('ten-phan-thit.ts');
+const { tenHienThi, lienKetPhanThit, mucPhanThit, PHAN_THIT } = await nap('ten-phan-thit.ts');
 const { BANG_TU } = await nap('tieng-viet-trang.ts');
 const { PHAN_BO } = await nap('phan-bo.ts');
 const { chu, NGON_NGU, duongDanTuongUng } = await nap('chu.ts');
@@ -59,9 +60,14 @@ await nhom('1 · tenHienThi: TÊN VIỆT / HÀN KÈM TÊN KHAY, LẤY TỪ BẢN
        const dong = BANG_TU.find(d => d[0].toLowerCase() === goc.toLowerCase());
        return !!dong && tenHienThi(sp(goc), 'vi').startsWith(dong[1].charAt(0).toUpperCase() + dong[1].slice(1) + ' (');
      }));
-  ok('Bốn tên chung với trang Các phần thịt bò (PHAN_BO) khớp nhau: đầu thăn ngoại, dẻ sườn bò, diềm thăn bò, lõi vai bò',
-     [['Ribeye', 'dau-than-ngoai'], ['Galbisal', 'de-suon'], ['Outside Skirt', 'diem-than'], ['Top Blade', 'loi-vai']].every(([goc, id]) =>
+  ok('Ba tên chung với trang Các phần thịt bò (PHAN_BO) khớp nhau: đầu thăn ngoại, dẻ sườn bò, diềm thăn bò',
+     [['Ribeye', 'dau-than-ngoai'], ['Galbisal', 'de-suon'], ['Outside Skirt', 'diem-than']].every(([goc, id]) =>
        tenHienThi(sp(goc), 'vi').startsWith(PHAN_BO.find(p => p.id === id).ten.vi + ' (')));
+  // Top Blade (04/12/2026): gói còn đường gân giữa nên dẫn tới mục "Lõi vai bò nguyên gân"; tên trên thẻ vẫn theo BANG_TU
+  // ("lõi vai bò") vì bảng đó dùng chung với Edge Function của Trang — đổi tên là việc riêng (sửa BANG_TU, chép, deploy hàm).
+  ok('Top Blade: tên thẻ lấy từ BANG_TU ("Lõi vai bò (Top Blade)"), mục trên trang Các phần thịt bò là lõi vai bò nguyên gân',
+     tenHienThi(sp('Top Blade'), 'vi') === 'Lõi vai bò (Top Blade)' && mucPhanThit(sp('Top Blade')) === 'loi-vai-nguyen-gan'
+       && PHAN_BO.find(p => p.id === 'loi-vai-nguyen-gan')?.ten.vi === 'Lõi vai bò nguyên gân', `${tenHienThi(sp('Top Blade'), 'vi')} → ${mucPhanThit(sp('Top Blade'))}`);
   ok('Tên khay nằm trong ngoặc là đúng chữ database (ten), để khách đối chiếu với nhãn khay', tenHienThi(sp('Ribeye', 'Ribeye'), 'vi').endsWith('(Ribeye)'));
 
   // Tiếng Hàn: ba tên Khánh chốt; không có tên thì giữ tên gốc.
@@ -98,7 +104,7 @@ await nhom('1 · tenHienThi: TÊN VIỆT / HÀN KÈM TÊN KHAY, LẤY TỪ BẢN
 
 // ===========================================================================
 await nhom('2 · lienKetPhanThit: ĐÚNG MỤC, ĐỦ BA THỨ TIẾNG, CHỈ KHI TRANG CÓ MỤC ĐÓ', async () => {
-  const MUC = [['Ribeye', 'dau-than-ngoai'], ['Ribeye with Cap', 'dau-than-ngoai'], ['Outside Skirt', 'diem-than'], ['Top Blade', 'loi-vai'], ['Galbisal', 'de-suon']];
+  const MUC = [['Ribeye', 'dau-than-ngoai'], ['Ribeye with Cap', 'dau-than-ngoai'], ['Outside Skirt', 'diem-than'], ['Top Blade', 'loi-vai-nguyen-gan'], ['Galbisal', 'de-suon']];
   for (const [goc, id] of MUC) {
     ok(`«${goc}» → #pb-${id}, ba thứ tiếng (/phan-thit-bo, /en/beef-cuts, /ko/beef-cuts)`,
        BA.every(nn => lienKetPhanThit(sp(goc), nn) === `${duongDanTuongUng('/phan-thit-bo', nn)}#pb-${id}`),
@@ -108,10 +114,10 @@ await nhom('2 · lienKetPhanThit: ĐÚNG MỤC, ĐỦ BA THỨ TIẾNG, CHỈ KH
   ok('Ba đường dẫn của trang đúng: /phan-thit-bo, /en/beef-cuts, /ko/beef-cuts',
      duongDanTuongUng('/phan-thit-bo', 'vi') === '/phan-thit-bo' && duongDanTuongUng('/phan-thit-bo', 'en') === '/en/beef-cuts' && duongDanTuongUng('/phan-thit-bo', 'ko') === '/ko/beef-cuts');
 
-  // LA Galbi và Ba chỉ bò: link chỉ khi PHAN_BO đã có mục (#pb-la-galbi, #pb-ba-chi — PR của phiên trang Phần thịt).
+  // LA Galbi và Ba chỉ bò: link chỉ khi PHAN_BO có mục (#pb-la-galbi có; #pb-ba-chi bỏ ngày 04/12/2026 — quán không còn bán).
   for (const [goc, id] of [['LA Galbi', 'la-galbi'], ['Ba chỉ bò', 'ba-chi']]) {
     const co = PHAN_BO.some(p => p.id === id);
-    ok(`«${goc}»: ${co ? `trang đã có #pb-${id} → có link` : `trang chưa có #pb-${id} → chưa link (tự hiện khi PR trang Phần thịt vào)`}`,
+    ok(`«${goc}»: ${co ? `trang có #pb-${id} → có link` : `trang không có #pb-${id} → không link (tự hiện lại nếu trang có lại mục đó)`}`,
        BA.every(nn => lienKetPhanThit(sp(goc), nn) === (co ? `${duongDanTuongUng('/phan-thit-bo', nn)}#pb-${id}` : null)),
        BA.map(nn => lienKetPhanThit(sp(goc), nn)).join(' | '));
   }

@@ -21,7 +21,7 @@
  *  · ẢNH THẬT (minhHoa: false) — ảnh chụp thật. Ảnh chụp tại Beeftown đầu tiên: mat-tien (mặt tiền
  *    63 Hồ Tùng Mậu, chụp 01/12/2026 — không người, không món), ở khối "Địa chỉ và lối lên" của trang Đến
  *    Beeftown, để khách nhận ra đúng chỗ; không nhãn, alt chỉ tả thứ nhìn thấy và KHÔNG ghi số tầng (dòng chữ
- *    pháp lý nhỏ trên biển ghi tầng khác với tầng 3 của mọi chữ công khai). Ngoài ra có bảy ảnh
+ *    pháp lý nhỏ trên biển ghi tầng khác với tầng 3 của mọi chữ công khai). Ngoài ra có sáu ảnh
  *    chụp của người khác, giấy phép cho dùng lại, ở trang Các phần thịt bò (id phan-bo-…, web/cong-cu/anh/NGUON-ANH-PHAN-BO.md):
  *    không nhãn "Ảnh minh họa" (Khánh quyết 23/11/2026), alt không nói đây là ảnh của quán. NGOẠI LỆ CÓ CHỦ ĐÍCH: phan-bo-diem-than
  *    là ảnh thật đã chỉnh bằng AI (GPT), Khánh duyệt dùng không nhãn; dòng nguồn ảnh trên trang nói rõ "chỉnh sửa bằng AI".
@@ -57,7 +57,7 @@ export type IdAnh = 'hero-vi-gas' | 'bo-van-mo-can' | 'bo-cat-lat' | 'sot-cham' 
   | 'mon-com-kim-chi-bo' | 'mon-com-tron-han' | 'mon-com-tron-trung-ca'
   | 'mon-mi-lanh-cay' | 'mon-mi-toowoomba' | 'mon-mi-carbonara' | 'mon-mi-bo-sot-ca'
   | 'uong-milky-cloud-makgeolli' | 'uong-strawberry-crush' | 'uong-berry-rouge-highball' | 'uong-khong-con-ba-ly'
-  | 'phan-bo-dau-than-ngoai' | 'phan-bo-de-suon' | 'phan-bo-diem-than' | 'phan-bo-nac-vai' | 'phan-bo-loi-vai' | 'phan-bo-la-galbi' | 'phan-bo-ba-chi'
+  | 'phan-bo-dau-than-ngoai' | 'phan-bo-de-suon' | 'phan-bo-diem-than' | 'phan-bo-nac-vai' | 'phan-bo-loi-vai' | 'phan-bo-la-galbi'
   | 'quay-chon-bo' | 'mua-thit-mat' | 'mua-thit-dong-lanh' | 'mua-kim-chi'
   | 'mat-tien';
 
@@ -426,12 +426,13 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
       ko: '베이지색 배경 위에 놓인 통 윗등심 한 덩어리로, 붉은 살에 가는 마블링과 가장자리의 흰 지방이 보여요.',
     },
   },
+  // Ảnh flat iron (miếng đã lọc gân giữa) — đúng "Lõi vai bò" từ 04/12/2026; lõi vai bò nguyên gân chưa có ảnh.
   'phan-bo-loi-vai': {
     minhHoa: false,
     alt: {
-      vi: 'Một miếng lõi vai bò nguyên miếng, mặt cắt phẳng, thớ thịt mịn xen vân mỡ mảnh, trên nền màu be.',
-      en: 'A whole piece of top blade with a flat cut face, fine grain and thin marbling, on a beige background.',
-      ko: '베이지색 배경 위에 놓인 통 부채살 한 덩어리로, 단면이 평평하고 결이 고우며 가는 마블링이 있어요.',
+      vi: 'Một miếng lõi vai bò dẹt và dài, mặt thịt phẳng, thớ thịt mịn xen vân mỡ mảnh, trên nền màu be.',
+      en: 'A long, flat piece of flat iron with a smooth surface, fine grain and thin marbling, on a beige background.',
+      ko: '베이지색 배경 위에 놓인 길고 납작한 플랫아이언 한 덩어리로, 겉면이 평평하고 결이 고우며 가는 마블링이 있어요.',
     },
   },
   'phan-bo-la-galbi': {
@@ -440,14 +441,6 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
       vi: 'Những lát thịt bò đã ướp, rắc hành lá, xếp trên khay đen cạnh nấm hương, củ cải thái lát và cà rốt.',
       en: 'Strips of marinated beef scattered with chopped spring onion on a black tray, beside a shiitake mushroom, sliced radish and carrot sticks.',
       ko: '검은 접시 위에 다진 쪽파를 뿌린 양념한 소고기 몇 점이 놓여 있고, 옆에 표고버섯과 무 슬라이스, 당근이 있어요.',
-    },
-  },
-  'phan-bo-ba-chi': {
-    minhHoa: false,
-    alt: {
-      vi: 'Những lát thịt bò thái mỏng, mỡ trắng xen nạc đỏ, xếp chồng lên nhau trên khay đen.',
-      en: 'Thin slices of beef with white fat running between the red lean, laid in overlapping rows on a black tray.',
-      ko: '검은 접시에 겹쳐 놓은 얇게 썬 소고기로, 붉은 살코기 사이에 흰 지방이 층을 이루고 있어요.',
     },
   },
 

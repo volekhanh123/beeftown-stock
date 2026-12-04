@@ -24,9 +24,14 @@
  * vẫn là "Ribeye", "Galbisal"… đúng tên khay. Nên một dòng đơn của quán không bao giờ mất tên gốc.
  *
  * LINK SANG TRANG CÁC PHẦN THỊT BÒ. Mỗi gói thịt dẫn tới mục của phần đó (#pb-<id>, components/TrangPhanBo.astro).
- * Chỉ link khi trang kia CÓ mục đó (id nằm trong PHAN_BO của phan-bo.ts): "LA Galbi" và "Ba chỉ bò" chờ PR của phiên
- * trang Phần thịt thêm mục #pb-la-galbi, #pb-ba-chi — khi PR đó vào, link tự hiện, không cần sửa file này. Không link
+ * Chỉ link khi trang kia CÓ mục đó (id nằm trong PHAN_BO của phan-bo.ts): mục #pb-ba-chi bỏ ngày 04/12/2026 (quán không
+ * còn bán ba chỉ bò), nên gói tên "Ba chỉ bò" nếu có lại cũng không có link — tới khi trang có lại mục đó. Không link
  * cho kim chi, và không link cho tên lạ (chủ thêm gói mới thì thẻ chưa có link, không bao giờ link sai).
+ *
+ * GÓI "TOP BLADE" (04/12/2026). Bảng giá Khánh chốt tách lõi vai thành hai phần: Lõi vai bò = Flat Iron (đã lọc gân giữa),
+ * Lõi vai bò nguyên gân = Oyster Blade (còn gân giữa). Gói Top Blade của trang Mua thịt về ghi "có một đường gân chạy giữa
+ * miếng" nên dẫn về mục #pb-loi-vai-nguyen-gan. Tên Việt trên thẻ vẫn lấy từ BANG_TU ("lõi vai bò") vì bảng đó dùng chung
+ * với Edge Function của Trang: đổi tên thẻ là việc riêng (sửa BANG_TU, chép sang thư mục hàm, deploy hàm).
  *
  * File chỉ chạy ở máy chủ (nạp bảng từ của Trang). Kiểm thử: crm/test/test-cong-khai-ten-phan-thit.mjs.
  */
@@ -63,7 +68,7 @@ export const PHAN_THIT: readonly PhanThit[] = [
   { goc: 'Ribeye',          ko: '꽃등심', muc: 'dau-than-ngoai', viTuBang: true },
   { goc: 'Ribeye with Cap', ko: '꽃등심', muc: 'dau-than-ngoai', viTuBang: true },
   { goc: 'Outside Skirt',   ko: '안창살', muc: 'diem-than',      viTuBang: true },
-  { goc: 'Top Blade',       ko: null,    muc: 'loi-vai',        viTuBang: true },
+  { goc: 'Top Blade',       ko: null,    muc: 'loi-vai-nguyen-gan', viTuBang: true },
   { goc: 'Galbisal',        ko: '갈비살', muc: 'de-suon',        viTuBang: true },
   { goc: 'LA Galbi',        ko: null,    muc: 'la-galbi',       viTuBang: true },
   { goc: 'Ba chỉ bò',       ko: null,    muc: 'ba-chi',         viTuBang: false },
