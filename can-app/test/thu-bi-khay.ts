@@ -62,7 +62,7 @@ export async function thuBiKhay(ok: Ok, h: TroGiup): Promise<void> {
 // 1. GAM ↔ CỘT 7
 // =============================================================================
 function thuDoiDonVi(ok: Ok) {
-  console.log('6m1 · 2.18 — bì khay: gam ↔ cột 7 (kg, 3 số lẻ, dạng "số,mũ" như phần mềm của hãng)');
+  console.log('6p1 · 2.18 — bì khay: gam ↔ cột 7 (kg, 3 số lẻ, dạng "số,mũ" như phần mềm của hãng)');
   ok('20 g → "2,2" (0,020 kg — dạng gọn của hãng); 0 → "0,0"; 1.500 g → "15,1"; 25 g → "25,3"',
     biVaoFile(20) === '2,2' && biVaoFile(0) === '0,0' && biVaoFile(1500) === '15,1' && biVaoFile(25) === '25,3',
     [20, 0, 1500, 25].map(biVaoFile).join(' '));
@@ -77,7 +77,7 @@ function thuDoiDonVi(ok: Ok) {
 // 2. KẾ HOẠCH GỬI (can-tma.ts — dùng chung với trang Đồng bộ cân)
 // =============================================================================
 function thuKeHoach(ok: Ok, h: TroGiup) {
-  console.log('6m2 · 2.18 — kế hoạch gửi: cột 7 theo bì khay của hàng kho');
+  console.log('6p2 · 2.18 — kế hoạch gửi: cột 7 theo bì khay của hàng kho');
   const p1 = h.plu(1, '10001', '845,0', 'Lõi vai bò Mỹ'), p2 = h.plu(2, '10003', '695,0', 'Gầu bò');
   const file = docFileCan(h.fileCan([p1, p2]));
   ok('Dòng PLU đọc ra bì (gam) từ cột 7', file.plu.every(p => p.bi === 0), JSON.stringify(file.plu.map(p => p.bi)));
@@ -139,7 +139,7 @@ function thuKeHoach(ok: Ok, h: TroGiup) {
 // 3. CÀI BÌ (bi-khay.json)
 // =============================================================================
 async function thuCaiBi(ok: Ok, ddMoi: () => { cauHinh: string; duLieu: string }, tam: string) {
-  console.log('6m3 · 2.18 — cài bì khay: mặc định 20 g, bì riêng theo món, số sai không lưu, quyền');
+  console.log('6p3 · 2.18 — cài bì khay: mặc định 20 g, bì riêng theo món, số sai không lưu, quyền');
   ok('Đọc file bì: không có / hỏng → 20 g; số sai bị bỏ; 0 g là tắt bì (hợp lệ)',
     chuanBiKhay(null).macDinh === BI_KHAY_MAC_DINH_G && BI_KHAY_MAC_DINH_G === 20 && chuanBiKhay({ macDinh: -5 }).macDinh === 20
     && chuanBiKhay({ macDinh: '30' }).macDinh === 20 && chuanBiKhay({ macDinh: 0 }).macDinh === 0
@@ -205,7 +205,7 @@ async function thuCaiBi(ok: Ok, ddMoi: () => { cauHinh: string; duLieu: string }
 // 4. VỚI CÂN GIẢ HAI CHIỀU
 // =============================================================================
 async function thuVoiCan(ok: Ok, h: TroGiup, ddMoi: () => { cauHinh: string; duLieu: string }) {
-  console.log('6m4 · 2.18 — bì khay với cân giả: bấm Gửi ghi bì, đọc lại so bì, tự gửi không đổi bì, gỡ bì');
+  console.log('6p4 · 2.18 — bì khay với cân giả: bấm Gửi ghi bì, đọc lại so bì, tự gửi không đổi bì, gỡ bì');
   const NHANH = { choMs: 2000, choHangRaoMs: 2000, nghiBaoCaoMs: 1 };
   const P1 = h.plu(1, '10001', '845,0', 'Lõi vai bò Mỹ'), P2 = h.plu(2, '10003', '695,0', 'Gầu bò');
   let gia = { 'LOI-VAI': 845000, 'GAU-BO': 695000 };
@@ -314,7 +314,7 @@ async function thuVoiCan(ok: Ok, h: TroGiup, ddMoi: () => { cauHinh: string; duL
 // 5. MÁY CHỦ, TRANG, HƯỚNG DẪN
 // =============================================================================
 async function thuMayChuVaTrang(ok: Ok, ddMoi: () => { cauHinh: string; duLieu: string }) {
-  console.log('6m5 · 2.18 — /api/bi-khay, thẻ Cân, hướng dẫn');
+  console.log('6p5 · 2.18 — /api/bi-khay, thẻ Cân, hướng dẫn');
   const u = new UngDung(ddMoi(), { danhMuc: async () => ({ mauMaVach: '2XCCCCCWWWWWK', matHang: [] }) });
   const mc = moMayChu(u, { ma: 'bk', phienBan: 'thu', khiCoNhip: () => {}, khiDong: () => {} });
   try {
