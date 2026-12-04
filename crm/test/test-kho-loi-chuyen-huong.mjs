@@ -59,7 +59,7 @@ const BA_TRANG_MAY = ['may/dang-ky.astro', 'may/gan.astro', 'may/index.astro'];
  */
 const CON_TAI_CHO = ['ban-ipos/ghep.astro', 'cai-dat/can.astro', 'cai-dat/cong-thuc.astro', 'cai-dat/dinh-luong.astro',
   'cai-dat/ipos.astro', 'cai-dat/mat-hang.astro', 'cai-dat/mat-hang/sua-nhanh.astro', 'cai-dat/nha-cung-cap.astro',
-  'cai-dat/nhan-vien.astro', 'cai-dat/o-thong-tin.astro', 'cai-dat/ton-dau.astro', 'cai-dat/vi-tri-ly-do.astro',
+  'cai-dat/nhan-vien.astro', 'cai-dat/o-thong-tin.astro', 'cai-dat/quet-ton-dau.astro', 'cai-dat/ton-dau.astro', 'cai-dat/vi-tri-ly-do.astro',
   'cong-no/[id].astro', 'cong-no/[id]/hoa-don-gop.astro', 'cong-no/[id]/tra-tien.astro', 'cong-no/no-dau.astro',
   'cong-no/tra-hang.astro', 'dat-hang/[id].astro', 'dat-hang/moi.astro', 'dat-hang/theo-mon.astro', 'kiem-ke/[id].astro',
   'nhan-hang/[id].astro', 'nhan-hang/moi.astro', 'nhap/[id].astro', 'pha-loc/[id].astro', 'quay/dem.astro', 'quay/nhan.astro',

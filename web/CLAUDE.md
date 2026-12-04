@@ -52,6 +52,7 @@ Mỗi màn: thư mục trang dưới `src/pages/noi-bo/kho/`, file logic chính 
 | Báo cáo | `bao-cao/` | `bao-cao.ts` | 3n |
 | Bán qua iPOS, ghép món FABi | `ban-ipos/`, `cai-dat/ipos.astro` | `ban-ipos.ts`, `thu-ngan.ts` | 3j |
 | Mặt hàng, công thức, NCC, tồn đầu, sửa hàng loạt | `cai-dat/` | `danh-muc.ts`, `cong-thuc.ts`, `thiet-lap.ts`, `sua-nhanh.ts`, `truong-them.ts` | 3g, 3n |
+| Quét nhãn cân vào tồn (thịt đã có nhãn, không qua pha lóc — ghi như tồn đầu kỳ) | `cai-dat/quet-ton-dau.astro` | `quet-ton-dau.ts` (+ `thiet-lap.ts`) | 3g |
 | Định lượng món, định mức bếp | `cai-dat/dinh-luong.astro`, `bao-cao/dinh-muc.astro` | `dinh-luong.ts` | 3k |
 | Cân TMA, mã vạch, mã giảm giá | `cai-dat/can.astro`, `cai-dat/ma-vach.astro` | `can-tma.ts`, `danh-muc-can.ts`, `ma-vach.ts`, `ma-giam.ts` | 3p, 3q |
 | Máy tính bảng dùng chung, tài khoản nhân viên | `may/`, `cai-dat/nhan-vien.astro` | `may-chung.ts`, `nhan-vien.ts` | 3f |

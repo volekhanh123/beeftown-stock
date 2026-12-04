@@ -351,8 +351,8 @@ await nhom('4c · GIỜ MỞ CỬA HIỆN TRÊN TRANG: CÙNG DỮ LIỆU, CÙNG 
   ok('LenTang3.astro: giờ chỉ ở bản đầy đủ (gon → null), qua cùng hàm, in chỉ khi có câu',
      lt3.includes('const cauGio = gon ? null : cauGioMoCua(await docGioMoCuaTrongLuot(Astro.request, nd), ngonNgu);') && lt3.includes('{cauGio && <p class="lt3-gio">{cauGio}</p>}'));
   const denBeeftown = doc(SRC, 'components', 'TrangDenBeeftown.astro');
-  ok('Trang Đến Beeftown (cả /en/visit, /ko/visit dùng chung component): khối "Địa chỉ và lối lên" là LenTang3 bản đầy đủ (không gon)',
-     /<LenTang3 ngonNgu=\{ngonNgu\} noiDung=\{nd\} khongLinkDuongDen anHieu tieuDe=\{c\.tieuDeDiaChi\} \/>/.test(denBeeftown)
+  ok('Trang Đến Beeftown (cả /en/visit, /ko/visit dùng chung component): khối "Địa chỉ và lối lên" là LenTang3 bản đầy đủ (không gon), có ảnh mặt tiền',
+     /<LenTang3 ngonNgu=\{ngonNgu\} noiDung=\{nd\} khongLinkDuongDen anHieu anhMatTien tieuDe=\{c\.tieuDeDiaChi\} \/>/.test(denBeeftown)
        && ['den-beeftown.astro', 'en/visit.astro', 'ko/visit.astro'].every(f => doc(SRC, 'pages', f).includes('<TrangDenBeeftown ')));
   const GIO_TAY = /\b(?:0?\d|1\d|2[0-3]):[0-5]\d\b/;
   const MA_NGUON = ['ChanTrang.astro', 'LenTang3.astro'].map(f => doc(SRC, 'components', f).replace(/<style[\s\S]*?<\/style>/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, ''));
