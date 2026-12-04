@@ -41,13 +41,14 @@ const coKenh = coKenhHoiBan(nd);
 const muaVeMo = muaThitVeMo(nd);
 
 // Tên khác của một phần thịt = tên ở hai thứ tiếng còn lại, mỗi tên đánh dấu đúng thứ tiếng của nó.
-// Tên Hàn kèm phiên âm Latin để tìm được bằng bàn phím Việt / Anh.
+// Tên Hàn kèm phiên âm Latin để tìm được bằng bàn phím Việt / Anh — trừ khi "phiên âm" chính là tên Anh (플랫아이언 =
+// flat iron), để tên Anh không hiện hai lần.
 const NGON_NGU_KHAC: Record<NgonNgu, readonly NgonNgu[]> = { vi: ['en', 'ko'], en: ['vi', 'ko'], ko: ['en', 'vi'] };
 const NHAN_NGON_NGU = { vi: c.ngonNguVi, en: c.ngonNguEn, ko: c.ngonNguKo } as const;
 function tenKhac(p: PhanBo) {
   return NGON_NGU_KHAC[ngonNgu].map(ng => ({
     ng,
-    chu: ng === 'ko' ? `${p.ten.ko} / ${p.hanLatin}` : p.ten[ng],
+    chu: ng !== 'ko' ? p.ten[ng] : p.hanLatin.toLowerCase() === p.ten.en.toLowerCase() ? p.ten.ko : `${p.ten.ko} / ${p.hanLatin}`,
     nhan: NHAN_NGON_NGU[ng][ngonNgu],
   }));
 }
