@@ -220,7 +220,7 @@ export async function thuBaoKho(ok: Ok, h: { fileCan: (dong: string[]) => Uint8A
   ok('Chưa chọn chi nhánh → không gọi kho, nói rõ', !b5.ok && /^Chưa báo trạng thái cân về kho: Chưa chọn chi nhánh/.test(b5.cau), b5.cau);
 
   // main.ts, giao diện.
-  const goc2 = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src');
+  const goc2 = path.join(import.meta.dir, '..', 'src');
   const mn = fs.readFileSync(path.join(goc2, 'main.ts'), 'utf8');
   const gd = fs.readFileSync(path.join(goc2, 'giao-dien.html'), 'utf8');
   ok('main.ts: hỏi kho mỗi HOI_KHO_MS (khi bật tự gửi, không chồng lượt tự gửi), đổi ô → tự gửi ngay',
