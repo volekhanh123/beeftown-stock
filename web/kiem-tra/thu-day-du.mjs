@@ -2032,8 +2032,8 @@ try {
     }
 
     // ---- SEO 24/11/2026 · từ trang Các phần thịt bò tới đúng gói ---------------------------------------------------------
-    // Menu thử có Ribeye with Cap và LA Galbi (hai phần có mục ở trang kia); "Ba chỉ bò Mỹ" chưa khớp tên "Ba chỉ bò" của
-    // bảng ghép nên không có link; mọi phần khác không có gói. Mỗi link bấm được: tới trang Mua thịt về cùng thứ tiếng, thẻ
+    // Menu thử có Ribeye with Cap và LA Galbi (hai phần có mục ở trang kia); "Ba chỉ bò Mỹ" không có link (trang Các phần
+    // thịt bò bỏ mục ba chỉ ngày 04/12/2026); mọi phần khác không có gói. Mỗi link bấm được: tới trang Mua thịt về cùng thứ tiếng, thẻ
     // gói có thật và hiện. Chưa mở (mua-thit-rong): không nút nào. Nhãn chép tay.
     const NUT_MUA_GOI = ba('Mua gói này về nhà', 'Buy this pack to take home', '이 팩 포장 구매하기');
     const TRANG_PHAN = ba('/phan-thit-bo', '/en/beef-cuts', '/ko/beef-cuts');

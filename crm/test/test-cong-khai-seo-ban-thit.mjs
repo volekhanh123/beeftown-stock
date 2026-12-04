@@ -167,23 +167,28 @@ await nhom('4 · TỪ PHẦN THỊT TỚI GÓI: duongGoiTheoPhan VÀ NÚT "MUA G
   for (const nn of BA) {
     const m = duongGoiTheoPhan(MENU, 'mo', nn);
     const buy = duongDanTuongUng('/mua-thit-ve', nn);
-    ok(`[${nn}] Đúng ba phần có gói: đầu thăn ngoại (Ribeye with Cap), la-galbi, ba-chi — đúng neo, đúng đường dẫn thứ tiếng`,
-       JSON.stringify(m) === JSON.stringify({ 'dau-than-ngoai': `${buy}#goi-ribeye-cap`, 'la-galbi': `${buy}#goi-la-galbi`, 'ba-chi': `${buy}#goi-ba-chi-bo` })
+    ok(`[${nn}] Đúng hai phần có gói: đầu thăn ngoại (Ribeye with Cap), la-galbi — đúng neo, đúng đường dẫn thứ tiếng (gói Ba chỉ bò không link: trang bỏ mục ba chỉ 04/12/2026)`,
+       JSON.stringify(m) === JSON.stringify({ 'dau-than-ngoai': `${buy}#goi-ribeye-cap`, 'la-galbi': `${buy}#goi-la-galbi` })
          || false, JSON.stringify(m));
   }
-  ok('"Thăn ngoại" (không có phần tương ứng trong PHAN_THIT) và kim chi không có link', !Object.values(duongGoiTheoPhan(MENU, 'mo', 'vi')).some(u => /than-ngoai|kim-chi/.test(u)));
-  ok('Phần thịt không có gói trong menu (de-suon, diem-than, nac-vai, loi-vai) → không khóa, không link',
-     ['de-suon', 'diem-than', 'nac-vai', 'loi-vai'].every(id => !(id in duongGoiTheoPhan(MENU, 'mo', 'vi'))));
+  ok('"Thăn ngoại" (không có phần tương ứng trong PHAN_THIT), "Ba chỉ bò" (trang không còn mục ba chỉ từ 04/12/2026) và kim chi không có link',
+     !Object.values(duongGoiTheoPhan(MENU, 'mo', 'vi')).some(u => /than-ngoai|kim-chi|ba-chi/.test(u)));
+  ok('Phần thịt không có gói trong menu (de-suon, diem-than, nac-vai, loi-vai, loi-vai-nguyen-gan) → không khóa, không link',
+     ['de-suon', 'diem-than', 'nac-vai', 'loi-vai', 'loi-vai-nguyen-gan'].every(id => !(id in duongGoiTheoPhan(MENU, 'mo', 'vi'))));
+  ok('Gói Top Blade (còn đường gân giữa) → nút ở mục lõi vai bò nguyên gân, không ở mục lõi vai bò đã lọc gân (bảng giá 04/12/2026)',
+     (() => { const m = duongGoiTheoPhan(menuTu([dong('top-blade', 'Top Blade', 300, 1000)]), 'mo', 'vi');
+       return JSON.stringify(m) === JSON.stringify({ 'loi-vai-nguyen-gan': `${duongDanTuongUng('/mua-thit-ve', 'vi')}#goi-top-blade` }); })());
   ok('Mọi neo của link là neo của thẻ gói có thật trong menu', Object.values(duongGoiTheoPhan(MENU, 'mo', 'vi')).every(u => MENU.sanPham.some(s => u.endsWith(`#${idNeoGoi(s.ma)}`))));
   ok('Khóa của kết quả luôn là id có thật của PHAN_BO (trang Các phần thịt bò không nhận khóa lạ)', Object.keys(duongGoiTheoPhan(MENU, 'mo', 'vi')).every(k => PHAN_BO.some(p => p.id === k)));
   ok('Hai gói cùng một phần (Ribeye và Ribeye with Cap): lấy gói đứng trước trong menu',
      (() => { const m = menuTu([dong('ribeye', 'Ribeye', 200, 1000), dong('ribeye-cap', 'Ribeye with Cap', 200, 2000)]); return duongGoiTheoPhan(m, 'mo', 'vi')['dau-than-ngoai'].endsWith('#goi-ribeye'); })());
   ok('Trang Mua thịt về chưa mở hay lỗi → không link nào (không trỏ vào trang không có gói)',
      ['chua_mo', 'loi'].every(tt => Object.keys(duongGoiTheoPhan(MENU, tt, 'vi')).length === 0));
-  ok('Mọi gói tạm hết (het_quay): trang vẫn liệt kê gói nên vẫn có link', Object.keys(duongGoiTheoPhan(MENU, 'het_quay', 'vi')).length === 3);
+  ok('Mọi gói tạm hết (het_quay): trang vẫn liệt kê gói nên vẫn có link', Object.keys(duongGoiTheoPhan(MENU, 'het_quay', 'vi')).length === 2);
   ok('Menu rỗng hoặc chưa nối database → không link', Object.keys(duongGoiTheoPhan({ tinhTrang: 'chua_noi', sanPham: [], nhom: [] }, 'mo', 'vi')).length === 0);
   ok('mucPhanThit và lienKetPhanThit cùng một bảng ghép (PHAN_THIT): mọi phần thịt có gói đều ra id có thật của PHAN_BO',
-     ['Ribeye', 'Ribeye with Cap', 'Outside Skirt', 'Top Blade', 'Galbisal', 'LA Galbi', 'Ba chỉ bò'].every(t => PHAN_BO.some(p => p.id === mucPhanThit({ loai: 'thit', ten: t, tenVi: t }))));
+     ['Ribeye', 'Ribeye with Cap', 'Outside Skirt', 'Top Blade', 'Galbisal', 'LA Galbi'].every(t => PHAN_BO.some(p => p.id === mucPhanThit({ loai: 'thit', ten: t, tenVi: t }))));
+  ok('Gói "Ba chỉ bò" không thuộc mục nào (mục ba chỉ bỏ 04/12/2026: quán không còn bán)', mucPhanThit({ loai: 'thit', ten: 'Ba chỉ bò', tenVi: 'Ba chỉ bò' }) === null);
   ok('Kim chi tên "Ribeye" không bao giờ có phần thịt', mucPhanThit({ loai: 'kim_chi', ten: 'Ribeye', tenVi: 'Ribeye' }) === null);
 
   // Nút ở trang Các phần thịt bò.

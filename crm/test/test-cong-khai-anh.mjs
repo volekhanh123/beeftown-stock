@@ -92,12 +92,13 @@ const TACH_NEN = ANH_MON.filter(id => !['mon-tartare-bo-hoa-tuyet', 'mon-com-tro
 // (quầy, thịt mát, thịt đông lạnh) sửa lại ngày 11/11/2026 thành skin-pack trên khay đen — file gốc mới thay file cũ cùng tên.
 const ANH_TAM = ['quay-chon-bo', 'mua-thit-mat', 'mua-thit-dong-lanh', 'mua-kim-chi'];
 const ANH_AI = [...ANH_CHATGPT, ...ANH_MON, ...ANH_TAM];
-// Năm ảnh CHỤP THẬT của người khác (giấy phép cho dùng lại) ở trang Các phần thịt bò (Khánh quyết 23/11/2026: lấy ảnh thật
+// Sáu ảnh CHỤP THẬT của người khác (giấy phép cho dùng lại) ở trang Các phần thịt bò (Khánh quyết 23/11/2026: lấy ảnh thật
 // từ web, không nhãn "Ảnh minh họa"; web/cong-cu/anh/NGUON-ANH-PHAN-BO.md) → minhHoa: false. Riêng phan-bo-diem-than đã chỉnh bằng AI (GPT):
 // Khánh quyết 23/11/2026 vẫn không nhãn, nên nguồn và dòng nguồn ảnh trên trang phải nói rõ "chỉnh sửa bằng AI" (DA_CHINH_AI).
 const DA_CHINH_AI = ['phan-bo-diem-than'];
+// 04/12/2026: bỏ phan-bo-ba-chi cùng mục Ba chỉ bò (quán không còn bán); lõi vai bò nguyên gân chưa có ảnh (KhungAnh khay).
 const ANH_THAT = ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai',
-  'phan-bo-la-galbi', 'phan-bo-ba-chi'];
+  'phan-bo-la-galbi'];
 // Ảnh CHỤP THẬT TẠI BEEFTOWN (của chính quán): mặt tiền 63 Hồ Tùng Mậu, 01/12/2026 — khối Địa chỉ và lối lên của trang Đến
 // Beeftown. minhHoa: false; alt được nói đây là Beeftown và có số nhà, nhưng KHÔNG ghi số tầng (dòng chữ nhỏ trên biển ghi
 // tầng khác với "tầng 3" của mọi chữ công khai).
@@ -117,7 +118,7 @@ const ANH_DA_DAT = {
   // Ảnh tạm 10/11/2026: quầy 4:3 (bước 3 Đến Beeftown); ảnh sản phẩm 4:3 từ 600px, 1:1 (128px) trên điện thoại.
   'quay-chon-bo': ['4x3'],
   'mua-thit-mat': ['4x3', '1x1'], 'mua-thit-dong-lanh': ['4x3', '1x1'], 'mua-kim-chi': ['4x3', '1x1'],
-  // Trang Các phần thịt bò (AnhPhanBo.astro): năm ảnh thật 4:3.
+  // Trang Các phần thịt bò (AnhPhanBo.astro): sáu ảnh thật 4:3.
   ...Object.fromEntries(ANH_THAT.map(id => [id, ['4x3']])),
   // Mặt tiền (LenTang3 anhMatTien): dọc 4:5.
   'mat-tien': ['4x5'],
@@ -139,16 +140,16 @@ const CO_GOC = {
   // Bốn PNG của ChatGPT: kim chi ngày 10/11/2026; quầy, thịt mát, thịt đông lạnh bản skin-pack ngày 11/11/2026 (cùng cỡ).
   'quay-chon-bo-4x3.png': [1448, 1086], 'mua-thit-mat-4x3.png': [1448, 1086], 'mua-thit-dong-lanh-4x3.png': [1448, 1086],
   'mua-kim-chi-4x3.png': [1448, 1086],
-  // Năm JPG đã cắt 4:3 từ ảnh chụp thật (NGUON-ANH-PHAN-BO.md): đầu thăn ngoại, dẻ sườn, diềm thăn, nạc vai, lõi vai.
+  // Sáu ảnh gốc đã cắt 4:3 từ ảnh chụp thật (NGUON-ANH-PHAN-BO.md): đầu thăn ngoại, dẻ sườn, diềm thăn, nạc vai, lõi vai, LA Galbi.
   'phan-bo-dau-than-ngoai-4x3.jpg': [780, 585], 'phan-bo-de-suon-4x3.jpg': [900, 675], 'phan-bo-diem-than-4x3.png': [1448, 1086],
   'phan-bo-nac-vai-4x3.jpg': [810, 608], 'phan-bo-loi-vai-4x3.jpg': [810, 608],
-  'phan-bo-la-galbi-4x3.jpg': [1137, 853], 'phan-bo-ba-chi-4x3.jpg': [630, 472],
+  'phan-bo-la-galbi-4x3.jpg': [1137, 853],
   // Ảnh chụp mặt tiền 01/12/2026, nguyên cỡ (dọc 3:4).
   'mat-tien-3x4.jpg': [1500, 2000],
 };
 
 // ===========================================================================
-await nhom('1 · DANH MỤC ẢNH: ĐÚNG 45 ID, CỜ MINH HỌA, ALT BA THỨ TIẾNG TẢ ĐÚNG ẢNH', async () => {
+await nhom('1 · DANH MỤC ẢNH: ĐÚNG 44 ID, CỜ MINH HỌA, ALT BA THỨ TIẾNG TẢ ĐÚNG ẢNH', async () => {
   const idKhai = (doc(SRC, 'lib', 'anh.ts').match(/export\s+type\s+IdAnh\s*=\s*([^;]+);/)?.[1].match(/'([^']+)'/g) ?? []).map(s => s.slice(1, -1));
   const mong = [...ANH_AI, ...ANH_THAT, ...ANH_QUAN].sort();
   ok(`IdAnh khai đúng ${mong.length} id: ${mong.join(', ')}`, JSON.stringify([...idKhai].sort()) === JSON.stringify(mong), idKhai.join(', '));
@@ -501,7 +502,7 @@ await nhom('5 · BỐN QUYẾT ĐỊNH CỦA KHÁNH (11/10/2026): DẢI TỐI, C
     // Màn đầu trang chủ: Khánh cho dùng ảnh quầy tạm ngày 12/11/2026 (đợt 1 của đề xuất giao diện), tới khi có ảnh chụp thật.
     'components/KhoiMoDau.astro': ['quay-chon-bo'],
     'components/MuaThitThe.astro': ['mua-kim-chi', 'mua-thit-dong-lanh', 'mua-thit-mat'],
-    // Năm ảnh CHỤP THẬT (không phải ảnh AI) của trang Các phần thịt bò — Khánh quyết 23/11/2026.
+    // Sáu ảnh CHỤP THẬT (không phải ảnh AI) của trang Các phần thịt bò — Khánh quyết 23/11/2026.
     'components/AnhPhanBo.astro': ANH_THAT,
     // Ảnh chụp thật mặt tiền (không phải ảnh AI) — khối Địa chỉ và lối lên, chỉ trang Đến Beeftown (anhMatTien).
     'components/LenTang3.astro': ANH_QUAN,

@@ -3,9 +3,9 @@
  * TRANG CÁC PHẦN THỊT BÒ — /phan-thit-bo, /en/beef-cuts, /ko/beef-cuts
  *
  * Trang trụ cột cho người đang tìm tên các phần thịt ("đầu thăn ngoại", "dẻ sườn bò là phần
- * nào", "diềm thăn bò"): năm phần thịt bò nướng của Beeftown cùng ba gói của trang Mua thịt về
- * (LA Galbi, ba chỉ bò, ribeye còn nắp), mỗi phần có ảnh, chỗ nằm trên con bò, cảm giác khi ăn,
- * cách nướng. Neo #pb-la-galbi và #pb-ba-chi được trang Mua thịt về trỏ tới — không đổi tên.
+ * nào", "diềm thăn bò"): sáu phần bò chọn tại quầy (Khánh chốt 04/12/2026) cùng gói LA Galbi của trang Mua
+ * thịt về (ribeye còn nắp nằm trong mục đầu thăn ngoại), mỗi phần có ảnh (lõi vai bò nguyên gân: khung chờ khay), chỗ
+ * nằm trên con bò, cảm giác khi ăn, cách nướng. Neo #pb-<id> được trang Mua thịt về trỏ tới — không đổi tên.
  * Chữ và nguồn sự thật: lib/phan-bo.ts (đọc chú thích đầu file đó — đặc biệt danh sách thứ KHÔNG được
  * viết ra).
  *
@@ -15,7 +15,7 @@
  * và không nói đây là ảnh của quán. Dòng nguồn ảnh cuối trang là bắt buộc với ảnh CC BY 2.0
  * (diềm thăn bò) và ghi luôn tác giả các ảnh còn lại.
  *
- * Bề mặt các khối: trắng (mở đầu) → xám nhạt (chọn nhanh) → năm phần thịt xen trắng / xám nhạt
+ * Bề mặt các khối: trắng (mở đầu) → xám nhạt (chọn nhanh) → các phần thịt xen trắng / xám nhạt
  * → đen (nướng chung) → trắng (hỏi đáp) → đỏ (đặt bàn) → trắng (nguồn ảnh). `compressHTML`: thẻ
  * nội dòng (<a>, <span>) nằm giữa dòng, không đứng đầu hay cuối dòng cạnh chữ.
  */
@@ -70,7 +70,7 @@ const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw
   </div>
 </section>
 
-{/* Chọn nhanh: hai câu hỏi, bảng so sánh năm phần, hai thứ nên nhìn trên khay. */}
+{/* Chọn nhanh: hai câu hỏi, bảng so sánh các phần, hai thứ nên nhìn trên khay. */}
 <section class="muc be-kem-dam pb-chon" aria-labelledby="pb-h-chon">
   <div class="khung">
     <p class="hieu">{c.chonHieu[ngonNgu]}</p>
@@ -114,7 +114,7 @@ const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw
   </div>
 </section>
 
-{/* Bảy phần thịt: ảnh một bên, chữ một bên (so le trên màn rộng); nền xen trắng và xám nhạt. */}
+{/* Từng phần thịt: ảnh một bên, chữ một bên (so le trên màn rộng); nền xen trắng và xám nhạt. */}
 {PHAN_BO.map((p, i) => (
   <section class:list={['muc', i % 2 === 0 ? 'be-kem' : 'be-kem-dam', 'pb-phan', { 'pb-chan': i % 2 === 1 }]} id={`pb-${p.id}`} aria-labelledby={`pb-h-${p.id}`}>
     <div class="khung pb-luoi">
