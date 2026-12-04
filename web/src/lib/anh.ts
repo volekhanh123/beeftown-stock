@@ -18,9 +18,9 @@
  *        qua cầu nối Codex cùng ngày), vẫn có nhãn "Ảnh minh họa", cho tới khi có ảnh chụp
  *        thật. Lối vào và thang máy vẫn là KhungAnh: ảnh AI vẽ một cánh cửa, một thang máy
  *        không giống thật thì khách đi tìm dễ lạc.
- *  · ẢNH THẬT (minhHoa: false) — ảnh chụp thật. Ảnh chụp tại Beeftown đầu tiên: mat-tien (mặt tiền tòa nhà
+ *  · ẢNH THẬT (minhHoa: false) — ảnh chụp thật. Ảnh chụp tại Beeftown đầu tiên: mat-tien (mặt tiền
  *    63 Hồ Tùng Mậu, chụp 01/12/2026 — không người, không món), ở khối "Địa chỉ và lối lên" của trang Đến
- *    Beeftown, để khách nhận ra tòa nhà; không nhãn, alt chỉ tả thứ nhìn thấy và KHÔNG ghi số tầng (dòng chữ
+ *    Beeftown, để khách nhận ra đúng chỗ; không nhãn, alt chỉ tả thứ nhìn thấy và KHÔNG ghi số tầng (dòng chữ
  *    pháp lý nhỏ trên biển ghi tầng khác với tầng 3 của mọi chữ công khai). Ngoài ra có bảy ảnh
  *    chụp của người khác, giấy phép cho dùng lại, ở trang Các phần thịt bò (id phan-bo-…, web/cong-cu/anh/NGUON-ANH-PHAN-BO.md):
  *    không nhãn "Ảnh minh họa" (Khánh quyết 23/11/2026), alt không nói đây là ảnh của quán. NGOẠI LỆ CÓ CHỦ ĐÍCH: phan-bo-diem-than
@@ -457,9 +457,9 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
   'mat-tien': {
     minhHoa: false,
     alt: {
-      vi: 'Mặt tiền tòa nhà số 63 Hồ Tùng Mậu nhìn từ dưới đường: biển đỏ Beeftown, Nhà hàng bò nướng ở trên cùng, biển của các quán khác ở những tầng giữa, cửa hàng GS25 ở tầng trệt.',
-      en: 'The front of the building at 63 Hồ Tùng Mậu seen from the street: the red Beeftown Beef BBQ Restaurant sign at the top, signs of other venues on the floors in between, and a GS25 store at street level.',
-      ko: '거리에서 올려다본 63 Hồ Tùng Mậu 건물 정면이에요. 맨 위에 빨간 Beeftown 소고기 구이 레스토랑 간판이, 그 아래에는 다른 가게 간판이, 맨 아래 거리 쪽에는 GS25 매장이 있어요.',
+      vi: 'Mặt tiền số 63 Hồ Tùng Mậu nhìn từ dưới đường: biển đỏ Beeftown, Nhà hàng bò nướng ở trên cùng, biển của các quán khác ở những tầng giữa, cửa hàng GS25 ở tầng trệt.',
+      en: 'The front of 63 Hồ Tùng Mậu seen from the street: the red Beeftown Beef BBQ Restaurant sign at the top, signs of other venues on the floors in between, and a GS25 store at street level.',
+      ko: '거리에서 올려다본 63 Hồ Tùng Mậu 정면이에요. 맨 위에 빨간 Beeftown 소고기 구이 레스토랑 간판이, 그 아래에는 다른 가게 간판이, 맨 아래 거리 쪽에는 GS25 매장이 있어요.',
     },
   },
 };
