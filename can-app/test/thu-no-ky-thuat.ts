@@ -468,7 +468,9 @@ async function thuDaGuiVaLoi(ok: Ok, h: TroGiup, ddMoi: () => { cauHinh: string;
       fs.writeFileSync(path.join(dg2, ten), coWifi(goc));
       fs.utimesSync(path.join(dg2, ten), new Date(bay - tuoi * ngay), new Date(bay - tuoi * ngay));
     }
-    fs.symlinkSync(path.join(dg2, 'khong-co.TMS'), path.join(dg2, 'gay.TMS'));
+    // Windows chưa bật Developer Mode / không chạy quyền quản trị: không tạo được liên kết (EPERM) — phần file hỏng chỉ thử trên CI.
+    try { fs.symlinkSync(path.join(dg2, 'khong-co.TMS'), path.join(dg2, 'gay.TMS')); }
+    catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EPERM' || process.platform !== 'win32') throw e; }
     const u2 = new UngDung(dd2, { mang: [], mac: async () => null });
     const loi2 = await loiCua(() => lamSach(u2));
     const con = fs.readdirSync(dg2).sort();
