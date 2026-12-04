@@ -1,0 +1,302 @@
+---
+/**
+ * KHO — QUÉT NHÃN VÀO TỒN (không qua pha lóc)
+ *
+ * Khánh 04/12/2026: "Có cách nào tôi upload thịt lên system thôi không, hiện giờ đang không làm vụ trimming …
+ * Cho tôi quét hàng loạt lên nhé, mở 1 cổng riêng". Thịt đã cắt, đã dán nhãn cân Beeftown, đang ở quầy: quét từng
+ * gói (máy quét cầm tay hoặc camera) → xem trước số gói, số kg từng món → "Xác nhận" ghi một phiếu tồn đầu kỳ TD- cho
+ * nơi đã chọn, qua đúng kho_luu_ton_dau_ky của trang Tồn đầu kỳ (gửi duyệt luôn, tự duyệt khi được; bấm hai lần / F5
+ * cùng ma_gui → trả phiếu cũ). Không có nhà cung cấp, không có pha lóc.
+ *
+ * Logic đọc nhãn, gom theo món, gắn giá: lib/kho/quet-ton-dau.ts (thuần). Database từ chối → hiện lại bảng vừa gửi
+ * cùng ma_gui; các mã đã quét vẫn nằm trong ô quét (quét thêm rồi bấm "Xem lại" là ra phiếu mới — mã gửi mới).
+ *
+ * Quyền: nhap (như Tồn đầu kỳ). Ô giá vốn chỉ hiện cho người xem giá.
+ */
+import Kho from '../../../../layouts/Kho.astro';
+import BaoKho from '../../../../components/kho/BaoKho.astro';
+import QuetMa from '../../../../components/kho/QuetMa.astro';
+import { moTrangKho, docFormGui, chuyenHuong } from '../../../../lib/kho/trang.ts';
+import { docCaiDat, docViTri, type CaiDat } from '../../../../lib/kho/danh-muc.ts';
+import { docMaTrenNhan } from '../../../../lib/kho/o-ma.ts';
+import { cauLoiKho, congNgay, dinhDangKg, dinhDangNgay, homNayVn, kqHai, laUuid, type KetQua } from '../../../../lib/kho/chung.ts';
+import {
+  docMonTonDau, luuTonDauKy, kiemNgayTonDau, dongGuiTonDau, docDongGuiTonDau, dongTuGui, kqDaLuuTonDau, noiDeDuoc,
+  type NoiTonDau, type DongTonDau,
+} from '../../../../lib/kho/thiet-lap.ts';
+import {
+  xemTruocQuetTonDau, ganGiaQuet, O_GIA_QUET, type MonQuetTonDau, type KetQuaQuetTonDau,
+} from '../../../../lib/kho/quet-ton-dau.ts';
+import { dichNB } from '../../../../lib/ngon-ngu-noi-bo.ts';
+
+const k = await moTrangKho(Astro);
+if (k instanceof Response) return k;
+if (!k.duoc('nhap')) return Astro.redirect('/noi-bo/kho', 302);
+
+const coGia = k.duoc('xem_gia');
+const homNay = homNayVn();
+const DUONG = '/noi-bo/kho/cai-dat/quet-ton-dau';
+const nn = k.nn;
+const s = (n: number, mot: string, nhieu: string) => (n === 1 ? mot : nhieu);
+/** Câu báo lỗi của lượt gửi — hai thứ tiếng (kqHai). */
+const CAU = {
+  hongTrang: { vi: 'Trang đã cũ hoặc bảng bị hỏng — bấm "Xem lại" rồi xác nhận lại.', en: 'The page is out of date or the table is damaged — press "Preview again", then confirm again.' },
+  chuaDocDanhMuc: { vi: 'Chưa đọc được danh mục nên chưa xem trước được — tải lại trang rồi thử lại.',
+                    en: 'Could not read the catalog, so there is no preview — reload the page and try again.' },
+  viecLa: { vi: 'Việc không hợp lệ.', en: 'Invalid action.' },
+};
+const t = dichNB(nn, {
+  tieuDe: { vi: 'Quét nhãn vào tồn', en: 'Scan labels into stock' },
+  veTonDau: { vi: '← Tồn đầu kỳ (nhập tay, dán Excel)', en: '← Opening stock (type in, paste from Excel)' },
+  gt1: { vi: 'Thịt đã cắt sẵn, đã dán ', en: 'Meat already cut and labelled with a ' },
+  nhanCan: { vi: 'nhãn cân Beeftown', en: 'Beeftown scale label' },
+  gt2: { vi: ': quét từng gói là hàng vào tồn — không cần phiếu mua, không qua pha lóc. Mỗi lượt xác nhận thành một phiếu tồn đầu kỳ của nơi đã chọn.',
+         en: ': scan each pack and it goes into stock — no purchase note, no butchery session. Each confirmed go becomes one opening stock sheet for the chosen location.' },
+  khongDoc: { vi: 'Không đọc được danh mục mặt hàng, kho và quầy.', en: 'Could not read the item catalog, stores and counters.' },
+  chuaBatDau: { vi: 'Chi nhánh chưa bắt đầu dùng kho — quản lý mở Thiết lập kho, bấm "Bắt đầu dùng kho" trước.',
+                en: 'This branch has not started using inventory yet — a manager opens Inventory setup and presses "Start using inventory" first.' },
+  chuaCoNoi: { vi: 'Chưa có kho hay quầy nào đang dùng — thêm ở Vị trí và lý do trước.', en: 'No store or counter is in use — add one in Locations and reasons first.' },
+  noiDe: { vi: 'Hàng đang ở đâu', en: 'Where the goods are' },
+  ngay: { vi: 'Ngày ghi tồn', en: 'Stock date' },
+  ngayGoiY: { vi: 'Thường là hôm nay. Hạn dùng = ngày này + hạn mặc định của món.', en: 'Usually today. Use-by = this date + the item\'s default use-by.' },
+  goiY: { vi: 'Quét lần lượt từng gói — mỗi nhãn một dòng. Quét xong bấm "Xem trước". Gói chưa có nhãn thì cân, in nhãn trên cân trước.',
+          en: 'Scan the packs one by one — one label per line. When done, press "Preview". Packs without a label: weigh them and print a label on the scale first.' },
+  xemTruocNut: { vi: 'Xem trước', en: 'Preview' },
+  xemLai: { vi: 'Xem lại', en: 'Preview again' },
+  xemTruoc: { vi: 'Xem trước', en: 'Preview' },
+  tomTat: {
+    vi: (ma: number, goi: number, kg: string, mon: number, noi: string) => `Đọc ${ma} mã → ${goi} khay, ${kg} kg, ${mon} món vào ${noi}.`,
+    en: (ma: number, goi: number, kg: string, mon: number, noi: string) =>
+      `Read ${ma} ${s(ma, 'code', 'codes')} → ${goi} ${s(goi, 'tray', 'trays')}, ${kg} kg, ${mon} ${s(mon, 'item', 'items')} into ${noi}.`,
+  },
+  chuaGhi: { vi: 'Chưa ghi được.', en: 'Not saved yet.' },
+  suaRoiXem: { vi: ' Sửa những chỗ này rồi bấm "Xem lại":', en: ' Fix these, then press "Preview again":' },
+  chuaCoNhan: { vi: 'Ô quét đang trống — quét nhãn của từng gói rồi bấm "Xem trước".', en: 'The scan box is empty — scan the label of each pack, then press "Preview".' },
+  chuaRaMon: { vi: 'Chưa có gói nào ra món — xem các nhãn bên dưới.', en: 'No pack matched an item yet — see the labels below.' },
+  nhanHong: {
+    vi: (n: number) => `${n} nhãn không đọc được — chưa tính. Quét lại gói đó (nhãn hỏng thì in lại trên cân):`,
+    en: (n: number) => `${n} ${s(n, 'label', 'labels')} could not be read — not counted. Scan ${n === 1 ? 'that pack' : 'those packs'} again (reprint a damaged label on the scale):`,
+  },
+  maLa: {
+    vi: (n: number) => `${n} gói mang mã hàng không thuộc món nào đang bán — chưa tính. Để riêng các gói đó, báo quản lý:`,
+    en: (n: number) => `${n} ${s(n, 'pack carries', 'packs carry')} an item code that belongs to no item on sale — not counted. Set ${n === 1 ? 'it' : 'them'} aside and tell the manager:`,
+  },
+  dongMaLa: {
+    vi: (ma: string, goi: number) => `mã hàng ${ma}: ${goi} gói`,
+    en: (ma: string, goi: number) => `item code ${ma}: ${goi} ${s(goi, 'pack', 'packs')}`,
+  },
+  trung: {
+    vi: 'Các nhãn giống hệt nhau dưới đây được tính đủ số lần quét (hai khay cùng món, cùng gram in ra cùng một mã). Đếm lại khay trên quầy — lỡ quét một khay hai lần thì xóa bớt một dòng trong ô quét rồi bấm "Xem lại":',
+    en: 'The identical labels below are counted as many times as they were scanned (two trays of the same item and weight print the same code). Count the trays on the counter — if one tray was scanned twice, delete one line from the scan box and press "Preview again":',
+  },
+  dongTrung: {
+    vi: (ma: string, lan: number, mon: string) => `${ma} (${mon}): quét ${lan} lần`,
+    en: (ma: string, lan: number, mon: string) => `${ma} (${mon}): scanned ${lan} times`,
+  },
+  cotMatHang: { vi: 'Mặt hàng', en: 'Item' },
+  cotGoi: { vi: 'Gói', en: 'Packs' },
+  cotHan: { vi: 'Hạn dùng', en: 'Use-by' },
+  cotGia: { vi: 'Giá vốn/kg', en: 'Cost/kg' },
+  giaTuDuyet: { vi: 'Giá vốn mỗi kg không bắt buộc. Phiếu của bạn tự duyệt ngay — để trống thì giá vốn ghi 0 đ.',
+                en: 'The cost per kg is optional. Your sheet is approved straight away — leave it empty and the cost is recorded as 0 ₫.' },
+  giaChoDuyet: { vi: 'Giá vốn mỗi kg không bắt buộc — để trống thì kế toán, quản lý điền lúc duyệt.',
+                 en: 'The cost per kg is optional — leave it empty and the accountant or a manager fills it in when approving.' },
+  ariaGia: { vi: (ten: string) => `Giá vốn mỗi kg ${ten}`, en: (ten: string) => `Cost per kg, ${ten}` },
+  giaVd: { vi: 'đ/kg', en: '₫/kg' },
+  xacNhan: {
+    vi: (mon: number, kg: string, noi: string) => `Xác nhận — ghi ${mon} món (${kg} kg) vào ${noi}`,
+    en: (mon: number, kg: string, noi: string) => `Confirm — record ${mon} ${s(mon, 'item', 'items')} (${kg} kg) at ${noi}`,
+  },
+  quetThem: { vi: 'Quét thêm gói thì quét tiếp vào ô bên dưới rồi bấm "Xem lại".', en: 'To add more packs, keep scanning into the box below, then press "Preview again".' },
+});
+
+let matHang: MonQuetTonDau[] = [];
+let viTri: NoiTonDau[] = [];
+let caiDat: CaiDat | null = null;
+let loiDoc = k.loiDoc;
+const form = await docFormGui(Astro);
+const viec = form ? String(form.get('viec') ?? '') : '';
+let maNhan: Awaited<ReturnType<typeof docMaTrenNhan>> | null = null;
+if (k.chiNhanh && k.daKhoiTao) {
+  try {
+    const [mh, vt, cd, mn] = await Promise.all([
+      docMonTonDau(k.client), docViTri(k.client, k.chiNhanh.id), docCaiDat(k.client, k.chiNhanh.id),
+      viec === 'xem' ? docMaTrenNhan(k.client) : Promise.resolve(null),
+    ]);
+    matHang = mh.map(m => ({ ...m, ma_can: m.ma_can ?? null }));
+    viTri = vt.map(v => ({ id: v.id, ten: v.ten, loai: v.loai, dang_dung: v.dang_dung }));
+    caiDat = cd;
+    maNhan = mn;
+  } catch (e) { loiDoc = cauLoiKho(e, t.khongDoc); }
+}
+const noiDe = noiDeDuoc(viTri);
+const tuDuyet = !!caiDat?.cho_tu_duyet && k.duoc('duyet_nhap');
+
+const vtUrl = Astro.url.searchParams.get('vt') ?? '';
+let vtChon: NoiTonDau | null = noiDe.find(v => v.id === vtUrl) ?? noiDe.find(v => v.loai === 'quay') ?? noiDe[0] ?? null;
+
+let bao: KetQua | null = k.bao;
+let ngay = homNay;
+let maQuet = '';
+let xem: KetQuaQuetTonDau | null = null;
+/** Bảng hiện lại khi database từ chối lúc xác nhận (dựng từ đúng các dòng vừa gửi). */
+let dongLai: DongTonDau[] | null = null;
+let giaLai: FormData | null = null;
+let maGui = '';
+
+if (form && k.chiNhanh) {
+  ngay = String(form.get('ngay') ?? '').trim() || homNay;
+  maQuet = String(form.get('ma_quet') ?? '');
+  vtChon = noiDe.find(v => v.id === String(form.get('vt') ?? '')) ?? vtChon;
+  if (viec === 'xem') {
+    if (loiDoc) bao = kqHai(false, CAU.chuaDocDanhMuc);
+    else {
+      xem = xemTruocQuetTonDau(maQuet, {
+        matHang, viTri, viTriId: vtChon?.id ?? null, ngay,
+        mau: caiDat?.mau_ma_vach, soLeKg: caiDat?.so_le_kg ?? 3, oMa: maNhan?.oMa, maGiam: maNhan?.maGiam,
+      }, nn);
+      const loiNgay = kiemNgayTonDau(ngay, homNay, nn);
+      if (loiNgay) xem.loi.unshift(loiNgay);
+      if (xem.soMa === 0) xem.loi.push(t.chuaCoNhan);
+      else if (xem.dong.length === 0 && xem.loi.length === 0) xem.loi.push(t.chuaRaMon);
+      maGui = crypto.randomUUID();
+    }
+  } else if (viec === 'luu') {
+    maGui = String(form.get('ma_gui') ?? '');
+    const doc = docDongGuiTonDau(String(form.get('dong') ?? ''), false);
+    if (!doc || !laUuid(maGui)) bao = kqHai(false, CAU.hongTrang);
+    else {
+      // Nơi của lượt xác nhận = nơi ghi trong các dòng (ô ẩn vt chỉ để hiện), để câu báo và nút nói đúng chỗ đã ghi.
+      vtChon = noiDe.find(v => v.id === doc[0].vi_tri_id) ?? vtChon;
+      const tenMon = new Map(matHang.map(m => [m.id, m.ten]));
+      const gia = ganGiaQuet(doc, form, coGia, id => tenMon.get(id) ?? '?', nn);
+      dongLai = dongTuGui(doc, { matHang, viTri, ngay });
+      giaLai = form;
+      // Câu đã theo ngôn ngữ của người xem (nn) — cả hai ô câu báo mang cùng câu đó.
+      if (gia.loi.length) bao = { ok: false, cau: gia.loi.join(' · '), cauEn: gia.loi.join(' · ') };
+      else {
+        const kq = await luuTonDauKy(k.client, k.chiNhanh.id, maGui, ngay, gia.gui);
+        if (kq.ok) {
+          return chuyenHuong(Astro, `${DUONG}?vt=${vtChon?.id ?? ''}`,
+            kqDaLuuTonDau(kq.phieu ?? [], !!kq.daCo, new Map(viTri.map(v => [v.id, v.ten]))));
+        }
+        bao = kq;   // Database từ chối: hiện lại đúng bảng vừa gửi, giữ ma_gui.
+      }
+    }
+  } else bao = kqHai(false, CAU.viecLa);
+}
+
+const bang = dongLai ?? xem?.dong ?? [];
+const tongGoi = xem?.soGoi ?? 0;
+// Cộng theo gam để 0,1 + 0,2 không ra 0,30000000000000004. Món đếm theo cái: kg là số cái — không cộng.
+const tongKg = bang.reduce((c, d) => (d.dem_cai ? c : Math.round(c * 1000 + d.so_kg * 1000) / 1000), 0);
+const choXacNhan = bang.length > 0 && laUuid(maGui) && (dongLai !== null || (!!xem && xem.loi.length === 0)) && !!vtChon;
+const oGia = (i: number) => (giaLai ? String(giaLai.get(`${O_GIA_QUET}${i}`) ?? '') : '');
+const ngayMin = congNgay(homNay, -90);
+---
+<Kho k={k} huongDan="quet-ton-dau" tieuDe={t.tieuDe}>
+  <h1>{t.tieuDe}</h1>
+  <p><a href="/noi-bo/kho/cai-dat/ton-dau">{t.veTonDau}</a></p>
+  <p class="kho-phu" style="margin-top:0">{t.gt1}<strong>{t.nhanCan}</strong>{t.gt2}</p>
+  <BaoKho bao={bao} loiDoc={loiDoc} />
+
+  {k.chiNhanh && !k.daKhoiTao && <p class="nb-rong">{t.chuaBatDau}</p>}
+  {k.daKhoiTao && !loiDoc && noiDe.length === 0 && <p class="nb-rong">{t.chuaCoNoi}</p>}
+
+  {(xem || dongLai) && (
+    <section class="nb-the" aria-labelledby="xem-truoc">
+      <h2 id="xem-truoc" style="margin-top:0">{t.xemTruoc}</h2>
+      {xem && vtChon && xem.dong.length > 0 && (
+        <p><strong>{t.tomTat(xem.soMa, tongGoi, dinhDangKg(tongKg, nn), xem.dong.length, vtChon.ten)}</strong></p>
+      )}
+      {xem && xem.loi.length > 0 && (
+        <div class="nb-bao loi" role="alert">
+          <p><strong>{t.chuaGhi}</strong>{t.suaRoiXem}</p>
+          <ul class="qt-ds">{xem.loi.slice(0, 30).map(l => <li>{l}</li>)}</ul>
+        </div>
+      )}
+      {xem && xem.nhanHong.length > 0 && (
+        <div class="nb-bao luu-y">
+          <p>{t.nhanHong(xem.nhanHong.length)}</p>
+          <ul class="qt-ds">{xem.nhanHong.slice(0, 30).map(h => <li><code>{h.ma}</code> — {h.loi}</li>)}</ul>
+        </div>
+      )}
+      {xem && xem.maLa.length > 0 && (
+        <div class="nb-bao luu-y">
+          <p>{t.maLa(xem.maLa.reduce((c, m) => c + m.soGoi, 0))}</p>
+          <ul class="qt-ds">{xem.maLa.map(m => <li>{t.dongMaLa(m.maCan, m.soGoi)}</li>)}</ul>
+        </div>
+      )}
+      {xem && xem.trung.length > 0 && (
+        <div class="nb-bao luu-y">
+          <p>{t.trung}</p>
+          <ul class="qt-ds">{xem.trung.slice(0, 30).map(x => <li>{t.dongTrung(x.ma, x.lan, x.tenMon)}</li>)}</ul>
+        </div>
+      )}
+      {bang.length > 0 && (
+        <form method="POST">
+          <input type="hidden" name="viec" value="luu" />
+          <input type="hidden" name="ma_gui" value={maGui} />
+          <input type="hidden" name="ngay" value={ngay} />
+          <input type="hidden" name="vt" value={vtChon?.id ?? ''} />
+          <textarea name="dong" hidden aria-hidden="true">{JSON.stringify(dongGuiTonDau(bang))}</textarea>
+          <textarea name="ma_quet" hidden aria-hidden="true">{maQuet}</textarea>
+          {coGia && <p class="kho-phu">{tuDuyet ? t.giaTuDuyet : t.giaChoDuyet}</p>}
+          <div class="kho-bang-khung">
+            <table class="kho-bang">
+              <thead>
+                <tr>
+                  <th>{t.cotMatHang}</th><th class="so">{t.cotGoi}</th><th class="so">Kg</th><th>{t.cotHan}</th>
+                  {coGia && <th>{t.cotGia}</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {bang.map((d, i) => (
+                  <tr>
+                    <td><strong>{d.ten_mat_hang}</strong><br /><span class="kho-phu">{d.ma_mat_hang}</span></td>
+                    <td class="so">{d.so_goi > 0 ? `${d.so_goi} ${d.don_vi_goi}` : '—'}</td>
+                    <td class="so">{d.dem_cai ? '—' : dinhDangKg(d.so_kg, nn)}</td>
+                    <td>{d.han_se_dung ? dinhDangNgay(d.han_se_dung) : '—'}</td>
+                    {coGia && (
+                      <td><input class="qt-o" type="text" inputmode="numeric" name={`${O_GIA_QUET}${i}`} value={oGia(i)}
+                        aria-label={t.ariaGia(d.ten_mat_hang)} placeholder={t.giaVd} /></td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {choXacNhan && vtChon && (
+            <div class="kho-thanh-nut dinh">
+              <button type="submit" class="nb-nut">{t.xacNhan(bang.length, dinhDangKg(tongKg, nn), vtChon.ten)}</button>
+            </div>
+          )}
+        </form>
+      )}
+      <p class="kho-phu" style="margin-bottom:0"><a href="#quet">{t.quetThem}</a></p>
+    </section>
+  )}
+
+  {k.daKhoiTao && noiDe.length > 0 && (
+    <form method="POST" class="nb-the" id="quet">
+      <label class="nb-o">
+        <span>{t.noiDe}</span>
+        <select name="vt">
+          {noiDe.map(v => <option value={v.id} selected={vtChon?.id === v.id}>{v.ten}</option>)}
+        </select>
+      </label>
+      <label class="nb-o">
+        <span>{t.ngay}</span>
+        <small>{t.ngayGoiY}</small>
+        <input type="date" name="ngay" value={ngay} min={ngayMin} max={homNay} required />
+      </label>
+      <QuetMa viec="xem" nhan={xem || dongLai ? t.xemLai : t.xemTruocNut} goiY={t.goiY} tuFocus={!xem && !dongLai} giaTri={maQuet} />
+    </form>
+  )}
+</Kho>
+
+<style>
+  .qt-ds { margin: .5rem 0 0; padding-left: 1.2rem; }
+  /* Ô giá trong bảng: cỡ chữ 16px (iPhone không tự phóng to), cao ≥ 48px. */
+  .qt-o { font-size: 16px; min-height: 48px; width: 9.5rem; padding: .4rem .5rem; border: 1px solid var(--vien-o); border-radius: 8px; background: var(--kem); }
+</style>

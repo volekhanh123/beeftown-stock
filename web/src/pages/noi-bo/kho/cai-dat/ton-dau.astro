@@ -51,6 +51,7 @@ const t = dichNB(nn, {
   tieuDe: { vi: 'Tồn đầu kỳ', en: 'Opening stock' },
   veThietLap: { vi: '← Thiết lập kho', en: '← Inventory setup' },
   veNhanHang: { vi: '← Nhận hàng', en: '← Receive goods' },
+  quetNhan: { vi: 'Thịt đã dán nhãn cân? Quét nhãn vào tồn →', en: 'Meat already has scale labels? Scan labels into stock →' },
   khongDoc: { vi: 'Không đọc được danh mục mặt hàng và kho, quầy.', en: 'Could not read the item catalog and the stores / counters.' },
   oDanTrong: { vi: 'Ô dán đang trống — chọn các ô trong Excel, sao chép rồi dán vào.',
                en: 'The paste box is empty — select the cells in Excel, copy them and paste them in.' },
@@ -233,6 +234,7 @@ const ngayMin = congNgay(homNay, -90);
 <Kho k={k} huongDan="ton-dau" tieuDe={t.tieuDe} rong>
   <h1>{t.tieuDe}</h1>
   <p>{vaoThietLap ? <a href="/noi-bo/kho/cai-dat?mo=xong#buoc-ton_dau">{t.veThietLap}</a> : <a href="/noi-bo/kho/nhan-hang">{t.veNhanHang}</a>}</p>
+  <p><a href="/noi-bo/kho/cai-dat/quet-ton-dau">{t.quetNhan}</a></p>
   <p class="kho-phu" style="margin-top:0">{t.gt1}<strong>{t.dangCoSan}</strong>{t.gt2}
     {coGia ? t.gt3CoGia : t.gt3KhongGia}</p>
   <BaoKho bao={bao} loiDoc={loiDoc} />

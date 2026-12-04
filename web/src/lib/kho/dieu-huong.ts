@@ -89,6 +89,9 @@ export const MUC_KHO: MucKho[] = [
     khop: ['/noi-bo/kho/the-kho'] },
   // 0048: món theo dõi theo tảng — tảng đang ủ / sẵn sàng lóc. Mục con của Tồn kho.
   { ma: 'tang', cha: 'ton', ten: { vi: 'Tảng · ủ', en: 'Primals · aging' }, link: '/noi-bo/kho/tang', bieuTuong: 'ton', quyen: ['xem'] },
+  // 04/12/2026 (Khánh): thịt đã có nhãn cân vào tồn bằng cách quét, không qua pha lóc — đường tồn đầu kỳ (quyền nhap).
+  { ma: 'quet_ton_dau', cha: 'ton', ten: { vi: 'Quét nhãn vào tồn', en: 'Scan labels into stock' }, link: '/noi-bo/kho/cai-dat/quet-ton-dau',
+    bieuTuong: 'quet', quyen: ['nhap'] },
   { ma: 'kiem_ke', nhom: 'ton_kho', ten: { vi: 'Kiểm kê', en: 'Stocktake' }, link: '/noi-bo/kho/kiem-ke', bieuTuong: 'kiem_ke', quyen: ['xem'],
     dem: ['kiem_ke_tra_ve', 'quay_chua_dem'] },
   // GĐ8a (0039): đơn đặt hàng nhà cung cấp — quản lý / chủ lập và gửi, thủ kho lập
