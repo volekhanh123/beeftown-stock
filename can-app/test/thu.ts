@@ -38,6 +38,7 @@ import { thuBenVung } from './thu-ben-vung.ts';
 import { thuNoKyThuat } from './thu-no-ky-thuat.ts';
 import { thuDayChinh } from './thu-day-chinh.ts';
 import { thuGiaoDienGon } from './thu-giao-dien-gon.ts';
+import { thuBiKhay } from './thu-bi-khay.ts';
 
 let dat = 0, hong = 0;
 const ok = (ten: string, dieuKien: boolean, chiTiet = '') => {
@@ -108,7 +109,16 @@ function apPluVaoCanGia(can: { du: { phan: Record<string, string[]> } }, du: Uin
 }
 
 const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'beeftown-can-'));
-const dd = { cauHinh: path.join(tam, 'appdata'), duLieu: path.join(tam, 'tai-lieu') };
+/**
+ * 2.18: bì khay mặc định 20 g. Các phần thử viết trước 2.18 (giá, HSD, đọc lại cân…) so kế hoạch và câu báo từng chữ với cân
+ * giả bì 0 g — tắt bì (0 g) ở thư mục dữ liệu của chúng để kỳ vọng giữ nguyên. Bì khay thử riêng ở test/thu-bi-khay.ts.
+ */
+const tatBiKhay = <T extends { duLieu: string }>(d: T): T => {
+  fs.mkdirSync(d.duLieu, { recursive: true });
+  fs.writeFileSync(path.join(d.duLieu, 'bi-khay.json'), JSON.stringify({ macDinh: 0, rieng: {} }));
+  return d;
+};
+const dd = tatBiKhay({ cauHinh: path.join(tam, 'appdata'), duLieu: path.join(tam, 'tai-lieu') });
 
 const hang = (ma: string, ma_can: string | null, ten: string, gia_ban_kg: number | null, dang_dung = true): HangKho =>
   ({ ma, ma_can, ten, gia_ban_kg, dang_dung });
@@ -611,7 +621,7 @@ console.log('6c · Dây RS232 (thử) — PowerShell giả');
     }
     return [...ra, `OK\t${tong}`, ''].join('\r\n');
   };
-  const dd6 = { cauHinh: path.join(tam, 'appdata6'), duLieu: path.join(tam, 'tai-lieu6') };
+  const dd6 = tatBiKhay({ cauHinh: path.join(tam, 'appdata6'), duLieu: path.join(tam, 'tai-lieu6') });
   const ud6 = new UngDung(dd6, { danhMuc: async () => danhMuc, chayPs });
   ud6.ghiNhanFileTuCan(fileUsb);
   const loiCua = async (f: () => Promise<unknown>) => { try { await f(); return ''; } catch (e) { return cauLoi(e); } };
@@ -726,7 +736,7 @@ console.log('6d · Bản 2.2: cổng hai chiều, nhật ký cân, thông số, 
     baoCao: [...NHAT_KY_22.map(chuoiByte), chuoiByte(rep22(4, 29, 9)), chuoiByte(res22(1, '100,3', '84500,3', '845000,3')), 'REE\t'],
   } });
   const tuyHaiChieu = { choMs: 2000, choHangRaoMs: 2000, nghiBaoCaoMs: 1 };
-  const dd9 = { cauHinh: path.join(tam, 'appdata9'), duLieu: path.join(tam, 'tai-lieu9') };
+  const dd9 = tatBiKhay({ cauHinh: path.join(tam, 'appdata9'), duLieu: path.join(tam, 'tai-lieu9') });
   let danhMuc9: DanhMucKho = { mauMaVach: '2XCCCCCWWWWWK', matHang: [
     hang('LOI-VAI', '10001', 'Lõi vai bò Mỹ', 845000), hang('SUON', '10002', 'Sườn bò Hàn Quốc', 876000), hang('GAU-BO', '10003', 'Gầu bò', 695000)] };
   // Cổng 33571 thật (cân giả mayCan ghi lại byte) và cân hai chiều can2 nhận PLU như cân thật: 2.6 đọc lại can2 sau khi gửi.
@@ -1717,7 +1727,7 @@ console.log('6g · 2.6: gửi xong đọc lại cân để kiểm');
   const loiCua = async (f: () => unknown) => { try { await f(); return ''; } catch (e) { return cauLoi(e); } };
   const tuyHC = { choMs: 2000, choHangRaoMs: 2000, nghiBaoCaoMs: 1 };
   let soDd = 0;
-  const ddMoi = () => { soDd++; return { cauHinh: path.join(tam, `appdata-g${soDd}`), duLieu: path.join(tam, `tai-lieu-g${soDd}`) }; };
+  const ddMoi = () => { soDd++; return tatBiKhay({ cauHinh: path.join(tam, `appdata-g${soDd}`), duLieu: path.join(tam, `tai-lieu-g${soDd}`) }); };
   // Cân thật của quán lúc thấy lỗi: hàng cũ ở PLU 1–3 (mã 1000x), kho có hàng mới mã 110, 112.
   const PLU_CU = [plu(1, '10001', '845,0', 'Lõi vai bò Mỹ'), plu(2, '10002', '876,0', 'Sườn bò Hàn Quốc'), plu(3, '10003', '695,0', 'Gầu bò')];
   const TMS_G = ['TMS\t0\t28\t', 'TMS\t202\t3\t', 'TMS\t203\t3\t'];
@@ -3038,9 +3048,9 @@ console.log('6i · 2.8: giữ kết nối hai chiều mở, nhịp, nghe cân b�
     ok('Máy chủ: /api/can và /api/trang-thai trả trạng thái nền; /api/cau-hinh chỉ nhận true / false cho ba công tắc',
       mc.includes("nen: ud.trangThaiNen()") && /case '\/api\/can': return json\(\{[^\n]*nen: ud\.trangThaiNen\(\)/.test(mc)
       && mc.includes("giuKetNoi: typeof b.giuKetNoi === 'boolean' ? b.giuKetNoi : undefined") && mc.includes("ngheUdp: typeof b.ngheUdp === 'boolean' ? b.ngheUdp : undefined"));
-    ok('main.ts: nhịp mỗi NHIP_CAN_MS (dừng khi đang cập nhật), bật UDP theo cài đặt lúc mở; phiên bản 2.17.0',
+    ok('main.ts: nhịp mỗi NHIP_CAN_MS (dừng khi đang cập nhật), bật UDP theo cài đặt lúc mở; phiên bản 2.18.0',
       /setInterval\(\(\) => \{ if \(!dangCapNhat\(\)\) void ud\.nhipCan\(\); \}, NHIP_CAN_MS\)/.test(mn) && mn.includes('void ud.capNhatUdp();')
-      && mn.includes("const PHIEN_BAN = '2.17.0';"));
+      && mn.includes("const PHIEN_BAN = '2.18.0';"));
     ok('Cập nhật: đổi file xong thì đóng kết nối đang giữ trước khi bản mới mở (cân có thể chỉ nhận một kết nối)',
       /this\.dangKhoiDongLai = true;[\s\S]{0,200}this\.dongNen\(\);/.test(nv));
     ok('Hướng dẫn: giữ kết nối, tự đọc nhật ký khi cân báo, tự chỉnh giờ, nghe UDP và hộp hỏi tường lửa',
@@ -3097,6 +3107,7 @@ await thuBaoKho(ok, { fileCan, plu });
 await thuBenVung(ok, { fileCan, plu });
 await thuNoKyThuat(ok, { fileCan, plu });
 await thuDayChinh(ok, { fileCan, plu });
+await thuBiKhay(ok, { fileCan, plu });
 await thuGiaoDienGon(ok);
 
 // =============================================================================
@@ -3139,7 +3150,7 @@ if (!thuMucTam) {
   process.exit(1);
 }
 ok('Trạng thái: chưa có file gốc, cân mặc định 192.168.1.22', tt.ok && tt.goc === null && tt.cauHinh.ipCan === '192.168.1.22', JSON.stringify(tt));
-ok('Phiên bản 2.17.0', (tt as unknown as { phienBan: string }).phienBan === '2.17.0');
+ok('Phiên bản 2.18.0', (tt as unknown as { phienBan: string }).phienBan === '2.18.0');
 {
   // 2.8: chương trình thật có nhịp giữ kết nối; cân 192.168.1.22 không có ở đây → trạng thái nền có, chưa nối được, không lỗi chết.
   const n = (tt as unknown as { nen?: { giu?: { bat?: boolean; dangMo?: boolean }; udp?: { bat?: boolean } } }).nen;
@@ -3154,7 +3165,7 @@ ok('Phiên bản 2.17.0', (tt as unknown as { phienBan: string }).phienBan === '
   const cnApi = await (await api('/api/cap-nhat')).json() as { ok: boolean; loi?: string };
   const ttCn = (tt as unknown as { capNhat?: { coTheCapNhat: boolean; vuaCapNhatTu: string | null } }).capNhat;
   ok('2.5: dang-chay.json có phiên bản; chạy bằng bun → không cập nhật được, không hỏi mạng; /api/cap-nhat từ chối',
-    dangChay.phienBan === '2.17.0' && bm.ok && !bm.coTheCapNhat && /Chỉ cập nhật được bản BeeftownCan\.exe/.test(bm.cau)
+    dangChay.phienBan === '2.18.0' && bm.ok && !bm.coTheCapNhat && /Chỉ cập nhật được bản BeeftownCan\.exe/.test(bm.cau)
     && !cnApi.ok && /Chỉ cập nhật được/.test(cnApi.loi ?? '') && ttCn?.coTheCapNhat === false && ttCn.vuaCapNhatTu === null,
     JSON.stringify([dangChay, bm, cnApi, ttCn]));
 }

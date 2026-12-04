@@ -200,6 +200,44 @@ Trước khi thử: **đóng TM-xA** trên mọi máy; quầy vắng; có sẵn 
 
 Ghi lại bước nào được / không được (và câu báo nguyên văn) để sửa `CAN-TMA.md` mục "đã thử / chưa thử".
 
+## Bản 2.18 — bì khay đặt sẵn: cân tự trừ khay, tem chỉ còn thịt
+
+Khánh 04/12/2026: muốn cân tự trừ khay 20 g, để khối lượng trên tem (mã vạch `2XCCCCCWWWWWK`) là thịt. FABi tính tiền và
+iPOS trừ kho theo khối lượng trên tem, nên khay phải trừ ở cân — không bao giờ trừ ở kho (màn "Quét nhãn vào tồn" cố ý không có ô bì).
+Trước bản này nhân viên chỉ có phím Tare (giữ 4 giây để khoá bì — theo sách hãng, chưa thử).
+
+- Cột 7 của dòng PLU ("Tare", PLU.06 trên cân) là bì đặt sẵn, kg, 0–9,999. Trước bản này luôn là `0,0`. Giờ mọi hàng gửi
+  từ kho mang bì khay (`web/src/lib/kho/can-tma.ts` `COT_BI`, `biVaoFile`): ghi như phần mềm hãng — 20 g = 0,020 kg → `2,2`.
+- **Thẻ Cân → Xem lại thay đổi từ kho → Bì khay** (quản lý, chủ): mặc định cả quán (**20 g** khi chưa cài) và bì riêng
+  từng món (để trống = theo mặc định; ô mã và mã giảm của món theo bì của món). Lưu ở máy quầy:
+  `Tài liệu › Beeftown Can › bi-khay.json` — bấm Cập nhật chỉ thay file `.exe` nên không mất.
+- Xem trước có cột **Bì** (kèm "trước: …" khi đổi) và khung vàng khi bì đổi. Mục Tất cả hàng có cột Bì (đang ghi trên
+  cân) và ghi "bì khay cài" khi khác.
+- **Đổi giá, tên, HSD giữ bì:** dòng đã có trên cân chép cột 7 từ dòng gốc; chỉ ghi lại khi bì cài khác bì trên cân.
+- **Tự gửi không đổi bì** (như bật / tắt HSD): hàng mà bì trên cân khác cài đặt thì tự gửi giữ nguyên bì, vẫn gửi giá / tên /
+  HSD; ô Cân nhắc "Bì khay của N hàng khác cài đặt…". Bì chỉ xuống cân khi quản lý bấm **Gửi xuống cân**. Hàng mới khi trên
+  cân chưa hàng nào có bì: tự gửi đưa lên bì 0, lần Gửi tay sau mang bì.
+- Gửi xong đọc lại cân **so cả bì** (theo gam: `2,2` và `20,3` cùng 20 g) — cân bỏ qua cột 7 thì báo "cân chưa nhận", không
+  ghi nhận.
+- Dòng có cờ trọng lượng cố định / bì theo % (cột 65, cờ 2 / 4) thì cột 7 không phải bì khay: không ghi, kèm cảnh báo.
+- Màn Đồng bộ cân của web (file USB) không biết bì khay: giữ nguyên cột 7 của hàng đã có, hàng mới bì 0.
+- **Cân & thông số → Bì (trừ khay) → Bì đặt sẵn của hàng** (thông số 68, mới xem / sửa được): 0 = chỉ bì tay — cân bỏ qua
+  bì đặt sẵn. Mặc định của hãng 1 = bì tay trước. Giá trị trên cân của quán: chưa biết.
+
+**Chưa thử trên cân thật:** cân có trừ bì đặt sẵn khi gọi hàng không (thông số 68 của quán), màn hiện `-0.020` hay `0.000` với
+khay rỗng, bì có bị làm tròn theo bước cân không (bì 22 g thành 20 g → đọc lại báo lệch), bấm Tare tay khi đã có bì đặt sẵn
+thì ra sao (thông số 227 "Tare Update" mặc định của hãng là cấm đổi bì — có thể báo `E1.35`).
+
+**Thử ở quán (2.18)** — lúc vắng khách. Sau khi bấm **Cập nhật**, đăng nhập quản lý hoặc chủ:
+1. Thẻ **Cân** → **Xem lại thay đổi từ kho**: mọi hàng hiện "Sửa", cột Bì "20 g (trước: 0 g)". Chưa bấm Gửi.
+2. Mở **Bì khay**, đặt bì riêng cho món thử nếu cần, **Lưu bì khay**. Bấm **Gửi xuống cân**; chờ "Cân đã nhận".
+3. Trên cân gọi một hàng vừa gửi, đặt **khay rỗng** lên cân: ô khối lượng hiện khoảng **-0.020** (hay **0.000**), đèn NET sáng.
+   Hiện **0.020**: cân chưa trừ — xem **Cân & thông số → Bì đặt sẵn của hàng**; "Chỉ bì tay" thì chọn "Bì tay trước", gửi, thử lại.
+4. Cho thịt vào khay (ví dụ thịt 0,500 kg + khay): cân hiện **0.500**, in một tem: khối lượng trên tem và trong mã vạch là
+   **0.500** (chỉ thịt), thành tiền đúng giá × 0,5. Quét tem ở quầy: FABi tính đúng khối lượng đó.
+5. Sai (tem vẫn tính cả khay, hay trừ hai lần): **Bì khay** → mặc định **0** → Lưu → **Gửi xuống cân** (trả cột 7 về 0), chụp
+   màn hình cân và tem gửi Claude.
+
 ## Bản 2.17 — giá trên cân theo 100 g
 
 Khánh 02/11/2026: "tôi cần giá theo 100 gram, chứ nếu giá theo kg thì lỡ trên 1tr/kí thì sao" — ô đơn giá của cân có 6 chữ
