@@ -191,7 +191,8 @@ export const LINK_BUOC_NB: Record<string, LinkBuocNB[]> = {
     { ten: { vi: 'Mở Nhà cung cấp', en: 'Open Suppliers' }, link: '/noi-bo/kho/cai-dat/nha-cung-cap', quyen: ['ncc'] },
     { ten: { vi: 'Ghi nợ đầu kỳ', en: 'Record opening balances' }, link: '/noi-bo/kho/cong-no/no-dau', quyen: ['ke_toan'] },
   ],
-  ton_dau: [{ ten: { vi: 'Nhập tồn đầu kỳ', en: 'Enter opening stock' }, link: '/noi-bo/kho/cai-dat/ton-dau', quyen: ['nhap'] }],
+  ton_dau: [{ ten: { vi: 'Nhập tồn đầu kỳ', en: 'Enter opening stock' }, link: '/noi-bo/kho/cai-dat/ton-dau', quyen: ['nhap'] },
+            { ten: { vi: 'Quét nhãn vào tồn', en: 'Scan labels into stock' }, link: '/noi-bo/kho/cai-dat/quet-ton-dau', quyen: ['nhap'] }],
   gia_von: [{ ten: { vi: 'Xem cách tính giá vốn', en: 'View the costing method' }, link: '#gia-von', quyen: ['danh_muc', 'ncc', 'cai_dat_goc'] }],
   dinh_muc: [{ ten: { vi: 'Mở Mặt hàng (phần cắt)', en: 'Open Items (cuts)' }, link: '/noi-bo/kho/cai-dat/mat-hang?loai=phan_cat', quyen: ['danh_muc'] }],
   vi_tri_ly_do_ma_vach: [
@@ -274,6 +275,8 @@ export interface MonTonDau {
   dem_goi: boolean; don_vi_goi: string;
   han_dung_ngay: number | null;
   dang_dung: boolean;
+  /** Mã hàng trên nhãn cân — trang Quét nhãn vào tồn (quet-ton-dau.ts) tra nhãn bằng nó. */
+  ma_can?: string | null;
 }
 
 export interface NoiTonDau {
@@ -799,11 +802,11 @@ export async function docNguong(client: SupabaseClient, chiNhanhId: string): Pro
   };
 }
 
-/** Mặt hàng cho lưới tồn đầu kỳ — chỉ cột không có tiền (thủ kho cũng mở trang này). */
+/** Mặt hàng cho lưới tồn đầu kỳ và trang Quét nhãn vào tồn — chỉ cột không có tiền (thủ kho cũng mở hai trang này). */
 export async function docMonTonDau(client: SupabaseClient): Promise<MonTonDau[]> {
   const { data, error } = await client
     .from('kho_mat_hang')
-    .select('id, ma, ten, loai, dem_goi, don_vi_goi, han_dung_ngay, dang_dung')
+    .select('id, ma, ten, loai, dem_goi, don_vi_goi, han_dung_ngay, dang_dung, ma_can')
     .order('loai').order('thu_tu').order('ten');
   if (error) throw error;
   return (data ?? []).map(r => ({ ...r, han_dung_ngay: r.han_dung_ngay === null ? null : Number(r.han_dung_ngay) })) as MonTonDau[];
