@@ -109,8 +109,9 @@ export const TRUONG_IPOS = {
     /** raw quá rawToiDa: chỉ giữ chừng này của từng dòng — đơn vị FABi để database đổi quantity ra kg (0130). */
     donVi: ['sale_detail_id', 'unit_id'],
   },
-  /** raw lớn hơn chừng này (ký tự JSON) thì không lưu. */
-  rawToiDa: 30_000,
+  /** raw lớn hơn chừng này (ký tự JSON) thì chỉ giữ rawGiu.donVi. Database bỏ raw trên 32.000 byte jsonb (0108), mà
+   *  jsonb ≈ 1,3 × số ký tự JSON (đo 05/12/2026: 80 dòng, 26.578 ký tự → 34.973 byte) — 20.000 còn dư (0130). */
+  rawToiDa: 20_000,
 } as const;
 
 // =============================================================================

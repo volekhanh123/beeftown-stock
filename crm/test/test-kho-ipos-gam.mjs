@@ -16,9 +16,10 @@
  *     dòng KG đã ghi không đổi khi thử lại;
  *   · món cân kg: 100G, LANG, GR, 100GR đổi đúng; ghép tay "theo kg" cũng đổi;
  *   · hủy hóa đơn GR → trả đúng khay, đúng kg;
- *   · không rõ đơn vị (không raw) mà số lượng ≥ 20 → "Lỗi", câu nói rõ, không trừ; < 20 → kg như cũ; đơn vị KG số lớn
- *     → thiếu hàng như cũ (không vào lưới);
+ *   · không rõ đơn vị (không raw) hay đơn vị lạ ("GRAM") mà số lượng ≥ 20 → "Lỗi", câu nói rõ, không trừ; < 20 → kg
+ *     như cũ; đơn vị KG số lớn → thiếu hàng như cũ (không vào lưới); GR dưới 1 (số kg lọt vào món gam) → "Lỗi";
  *   · web: hóa đơn quá lớn vẫn giữ sale_detail_id + unit_id từng dòng (không thông tin nào khác) → dòng GR vẫn đúng kg;
+ *     hóa đơn lớn nhất mà web còn giữ raw đủ thì database cất được (0108 bỏ raw trên 32.000 byte jsonb);
  *   · món đếm khay ghép tay: GR luôn là khối lượng — chưa chọn "Bán theo" → kg (không thành 120 khay); "theo gói" →
  *     Lỗi, không trừ; cùng mã để KG thì vẫn đọc như trước;
  *   · kho_doi_soat_ton() rỗng.
@@ -286,6 +287,31 @@ await nhom('7 · KHÔNG RÕ ĐƠN VỊ: ≥ 20 → LỖI, KHÔNG TRỪ · < 20 �
   const { dong: [n] } = await ban([{ ma: '01013', sl: 25, donVi: 'KG', ten: 'Thịt vụn', gia: 250000 }]);
   ok('Đơn vị KG rõ ràng, 25 kg → không vào lưới: thiếu hàng như trước 0130', n.trang_thai === 'thieu_hang'
      && Number(n.so_kg) === 25, JSON.stringify(n));
+
+  // Mã đơn vị lạ (không phải KG / GR / 100G / 100GR / LANG) với món ghép tay "theo kg" (ITEM-VUN, nhóm 5).
+  const t1 = (await tonQuay('P-VUN')).kg;
+  const { dong: [la] } = await ban([{ ma: 'ITEM-VUN', sl: 250, donVi: 'GRAM', ten: 'Thịt vụn' }]);
+  ok('Đơn vị lạ "GRAM", ghép tay theo kg, số lượng 250 → Lỗi, câu nói rõ, không trừ (trước: trừ 250 kg)',
+     la.trang_thai === 'loi'
+     && la.ly_do === 'iPOS báo bán 250 "Thịt vụn" theo đơn vị GRAM — kho không đổi được đơn vị này ra kg, và số này quá lớn để là kg. Kho không trừ dòng này'
+     && (await soCai(la.id)).length === 0 && gan((await tonQuay('P-VUN')).kg, t1), JSON.stringify(la));
+  ok('…câu lỗi có bản tiếng Anh',
+     dichCau('en', la.ly_do) === 'iPOS reports 250 of "Thịt vụn" sold in unit GRAM — stock cannot convert this unit to kg, and the number is too large to be kg. Stock was not deducted for this line',
+     dichCau('en', la.ly_do));
+  const { dong: [mon] } = await ban([{ ma: 'ITEM-VUN', sl: 0.3, donVi: 'MON', ten: 'Thịt vụn', gia: 250000 }]);
+  ok('Đơn vị khác (MON), ghép tay theo kg, số lượng 0,3 → kg như trước 0130: trừ 0,3 kg',
+     mon.trang_thai === 'da_ghi' && Number(mon.so_kg) === 0.3 && gan((await tonQuay('P-VUN')).kg, t1 - 0.3), JSON.stringify(mon));
+
+  // Gam mà dưới 1: máy quầy đọc tem cân theo kg cho món để gam (600 g → 0,6 "GR").
+  const t2 = (await tonQuay('P-VUN')).kg;
+  const { dong: [nho] } = await ban([{ ma: '01013', sl: 0.6, donVi: 'GR', ten: 'Thịt vụn', gia: 250 }]);
+  ok('"01013" 0,6 GR (số kg lọt vào món để gam) → Lỗi, câu nói rõ, không trừ (không thành 0,001 kg)',
+     nho.trang_thai === 'loi'
+     && nho.ly_do === 'iPOS báo bán 0,6 gam "Thịt vụn" — dưới 1 gam, giống số kg (máy quầy đọc tem cân theo kg?). Kho không trừ dòng này'
+     && (await soCai(nho.id)).length === 0 && gan((await tonQuay('P-VUN')).kg, t2), JSON.stringify(nho));
+  ok('…câu lỗi có bản tiếng Anh',
+     dichCau('en', nho.ly_do) === 'iPOS reports 0,6 g of "Thịt vụn" sold — under 1 gram, looks like a kg figure (is the till reading scale labels as kg?). Stock was not deducted for this line',
+     dichCau('en', nho.ly_do));
   await doiSoat('Không rõ đơn vị');
 });
 
@@ -303,7 +329,7 @@ await nhom('8 · WEB: HÓA ĐƠN QUÁ LỚN VẪN GIỮ ĐƠN VỊ TỪNG DÒNG 
   const kq = phanTichHoaDon(lon);
   const raw = kq.hoaDon?.raw;
   const khoaRaw = raw ? [...new Set(raw.sale_detail?.flatMap(d => Object.keys(d)) ?? [])].sort().join() : '';
-  ok('Hóa đơn 151 dòng (raw đủ > 30.000 ký tự) → raw chỉ còn sale_detail, mỗi dòng đúng sale_detail_id + unit_id',
+  ok('Hóa đơn 151 dòng (raw đủ quá 20.000 ký tự) → raw chỉ còn sale_detail, mỗi dòng đúng sale_detail_id + unit_id',
      JSON.stringify({ sale_detail: lon.sale_detail }).length > TRUONG_IPOS.rawToiDa
      && kq.loai === 'hoa_don' && raw && Object.keys(raw).join() === 'sale_detail' && raw.sale_detail.length === 151
      && khoaRaw === 'sale_detail_id,unit_id' && raw.sale_detail[150].unit_id === 'GR',
@@ -342,6 +368,35 @@ await nhom('9 · MÓN ĐẾM KHAY GHÉP TAY: GR LUÔN LÀ KHỐI LƯỢNG — CH
   ok('…cùng mã mà FABi để KG, số lượng 1 → vẫn là 1 khay như trước 0130 (KG không đổi cách đọc)',
      z.trang_thai === 'da_ghi' && z.so_goi === 1, JSON.stringify(z));
   await doiSoat('Ghép tay món đếm khay');
+});
+
+// ===========================================================================
+await nhom('10 · WEB ↔ DATABASE: RAW NÀO WEB GỬI CŨNG ĐƯỢC CẤT (0108 BỎ RAW TRÊN 32.000 BYTE JSONB)', async () => {
+  // Dòng đủ mọi khóa rawGiu.dong, nhiều số (jsonb của số tốn hơn chữ) — trường hợp xấu nhất cho cỡ jsonb.
+  const dongDu = (i, moTa) => ({ ma: `ITEM-${String(i).padStart(4, '0')}`, sl: 0.245, donVi: 'MON', gia: 2490000, ten: moTa });
+  const themKhoa = hd => ({ ...hd, sale_detail: hd.sale_detail.map(d => ({ ...d, item_id_mapping: `${d.item_id}-M`,
+    discount_amount: 123456, is_gift: 0, is_eat_with: 0, parent_item_id: '', package_id: '', promotion_id: '' })) });
+  for (const [kieu, moTa] of [['tên ngắn, nhiều số', 'B'],
+                               ['tên dài có dấu', 'Đầu thăn ngoại Úc ủ khô 21 ngày — phần đặc biệt của bếp trưởng']]) {
+    let n = 1;
+    const dung = k => themKhoa(hoaDonFabi([...Array.from({ length: k }, (_, i) => dongDu(i, moTa)),
+      { ma: '01013', sl: 100, donVi: 'GR', ten: 'Thịt vụn' }]));
+    while (phanTichHoaDon(dung(n + 1)).hoaDon.raw.sale !== undefined) n++;
+    const kq = phanTichHoaDon(dung(n));
+    const kyTu = JSON.stringify(kq.hoaDon.raw).length;
+    const truoc = (await tonQuay('P-VUN')).kg;
+    const ds = await gui(kq.hoaDon);
+    const r = (await db.query(`select raw, pg_column_size(raw::text::jsonb) as c from kho_ipos_hoa_don where chi_nhanh_id = $1 and ma_hd = $2`,
+      [cnA.id, kq.hoaDon.ma_hd])).rows[0];
+    const g = ds.find(d => d.ma_ipos === '01013');
+    ok(`Hóa đơn lớn nhất web còn giữ raw đủ (${kieu}: ${n + 1} dòng, ${kyTu} ký tự) → database cất raw (${r?.c} byte jsonb, dưới 32.000), dòng GR trừ 0,1 kg`,
+       r?.raw?.sale !== undefined && r.c <= 32000 && r.raw.sale_detail?.length === n + 1 && g?.trang_thai === 'da_ghi'
+       && Number(g.so_kg) === 0.1 && gan((await tonQuay('P-VUN')).kg, truoc - 0.1), JSON.stringify({ c: r?.c, g }));
+    const lon = phanTichHoaDon(dung(n + 1));
+    ok(`…thêm một dòng nữa → web chỉ giữ sale_detail_id + unit_id (raw gọn, ${JSON.stringify(lon.hoaDon.raw).length} ký tự)`,
+       Object.keys(lon.hoaDon.raw).join() === 'sale_detail' && lon.hoaDon.raw.sale_detail.at(-1).unit_id === 'GR');
+  }
+  await doiSoat('Raw web gửi');
 });
 
 process.exit(ketThuc('iPOS: món cân để đơn vị gam trên FABi'));

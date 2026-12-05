@@ -22,14 +22,17 @@
 --      trước chỉ KG hay không rõ. Đơn vị khác (hộp, chai…) vẫn không tự nhận, như 0103;
 --   2. dòng chỉ có số lượng, bán theo kg: kg = quantity × kg của một đơn vị, làm tròn 3 số lẻ (gam nguyên). Đơn vị
 --      không phải cân nặng (ghép tay "theo kg" với món FABi để đơn vị khác) hay không rõ: quantity là kg như cũ;
---   3. lưới an toàn: KHÔNG RÕ đơn vị mà quantity từ 20 trở lên → dòng "Lỗi", không trừ kho. 20 kg một dòng thì không
---      có ở quầy (khay nặng nhất chỉ vài kg), còn dòng gam nào cũng từ vài chục trở lên — đoán chiều nào sai cũng
---      làm sai sổ, nên báo để người xem. Trước 0130 dòng như vậy thành "Thiếu hàng" (cần 120 kg);
+--   3. lưới an toàn: đơn vị KHÔNG RÕ (không raw) hay LẠ (không phải năm mã trên — mã gam khác, hộp, món…) mà quantity
+--      từ 20 trở lên → dòng "Lỗi", không trừ kho. 20 kg một dòng thì không có ở quầy (khay nặng nhất chỉ vài kg), còn
+--      dòng gam nào cũng từ vài chục trở lên — đoán chiều nào sai cũng làm sai sổ, nên báo để người xem. Trước 0130
+--      dòng như vậy thành "Thiếu hàng" (cần 120 kg). GR mà quantity dưới 1 (số kg lọt vào món để gam — máy quầy đọc
+--      tem theo kg) → "Lỗi", không trừ;
 --   4. đơn vị GR / 100G / 100GR / LANG luôn là khối lượng, không bao giờ là số gói: món đếm khay ghép tay mà chưa chọn
 --      "Bán theo" thì đọc theo kg (trước: số gói — 120 g thành 120 khay); ghép tay "bán theo gói" → "Lỗi", không trừ.
 -- Dòng bán theo gói của món FABi để KG hay đơn vị khác, dòng có nhãn cân (kho tự đọc kg trên mã vạch) không đổi.
--- Bản web đi kèm (web/src/lib/kho/ipos.ts, rawGon): raw quá 30.000 ký tự thì vẫn giữ sale_detail_id + unit_id của
--- từng dòng (trước bỏ cả raw) — hóa đơn lớn cũng biết đơn vị, không rơi vào lưới an toàn.
+-- Bản web đi kèm (web/src/lib/kho/ipos.ts, rawGon): raw quá 20.000 ký tự (trước 30.000 — jsonb ≈ 1,3 × số ký tự, mà
+-- 0108 bỏ raw trên 32.000 byte: hóa đơn ~80 dòng mất raw) thì vẫn giữ sale_detail_id + unit_id của từng dòng (trước
+-- bỏ cả raw) — hóa đơn lớn cũng biết đơn vị, không rơi vào lưới an toàn.
 -- Không bảng, cột mới; một hàm nội bộ mới. create or replace giữ quyền cũ; khối cuối thu lại cho chắc.
 --
 -- Triển khai: chạy migration TRƯỚC, deploy web SAU, đổi món trên FABi SAU CÙNG. Database mới với web cũ, hay web
@@ -248,8 +251,12 @@ begin
       end if;
       if v_dv = 'kg' then
         -- 0130 · quantity theo đơn vị FABi của dòng: KG như cũ; GR (gam), 100G / 100GR / LANG (100 g) đổi ra kg.
-        -- Không rõ đơn vị mà từ 20 trở lên: không đoán kg hay gam — báo lỗi, không trừ.
-        if v_kg_dv is not null then
+        -- Không rõ đơn vị, hay đơn vị lạ, mà từ 20 trở lên: không đoán kg hay gam — báo lỗi, không trừ.
+        if v_kg_dv = 0.001 and v_d.so_luong < 1 then
+          -- Gam mà dưới 1: số kg lọt vào món để gam (máy quầy đọc tem theo kg) — 600 g thành 0,6 "gam". Không trừ.
+          raise exception 'iPOS báo bán % gam "%" — dưới 1 gam, giống số kg (máy quầy đọc tem cân theo kg?). Kho không trừ dòng này',
+            replace(trim_scale(v_d.so_luong)::text, '.', ','), v_mh.ten;
+        elsif v_kg_dv is not null then
           v_kg := round(v_d.so_luong * v_kg_dv, 3);
           if v_kg <= 0 then
             raise exception 'Số lượng bán trên iPOS phải lớn hơn 0';
@@ -257,6 +264,10 @@ begin
         elsif v_dv_fabi is null and v_d.so_luong >= 20 then
           raise exception 'iPOS báo bán % "%" mà hóa đơn không ghi đơn vị — quá lớn để là kg (món trên FABi để theo gam?). Kho không trừ dòng này',
             replace(trim_scale(v_d.so_luong)::text, '.', ','), v_mh.ten;
+        elsif v_d.so_luong >= 20 then
+          -- Đơn vị lạ (không phải KG / GR / 100G / 100GR / LANG — mã gam khác, hộp, món…) mà số lớn: không đoán.
+          raise exception 'iPOS báo bán % "%" theo đơn vị % — kho không đổi được đơn vị này ra kg, và số này quá lớn để là kg. Kho không trừ dòng này',
+            replace(trim_scale(v_d.so_luong)::text, '.', ','), v_mh.ten, v_dv_fabi;
         else
           v_kg := v_d.so_luong;
         end if;
