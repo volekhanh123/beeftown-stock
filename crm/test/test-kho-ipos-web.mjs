@@ -310,7 +310,7 @@ await nhom('4 · HÀM NHỎ: CHUÔNG, TOKEN, KHÓA, CÂU, FORM', async () => {
   ok('TRUONG_IPOS ghi nguồn tài liệu Postman iPOS DW', /iPOS DW - PARTNERS[\s\S]{0,6000}export const TRUONG_IPOS/.test(nguon)
      && /iPOS DW - PARTNERS/.test(TRUONG_IPOS.nguon));
   ok('raw chỉ giữ khóa cho phép — không khóa nào mang thông tin khách / nhân viên / thanh toán',
-     [...TRUONG_IPOS.rawGiu.hoaDon, ...TRUONG_IPOS.rawGiu.sale, ...TRUONG_IPOS.rawGiu.dong]
+     [...TRUONG_IPOS.rawGiu.hoaDon, ...TRUONG_IPOS.rawGiu.sale, ...TRUONG_IPOS.rawGiu.dong, ...TRUONG_IPOS.rawGiu.donVi]
        .every(k => !/membership|customer|phone|email|address|user|payment|card|note|token|name/i.test(k)));
 });
 

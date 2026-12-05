@@ -1113,6 +1113,10 @@ const MAU_THO: ReadonlyArray<HaiThuTieng> = [
     en: 'Not recorded yet: iPOS reports {1} packs of "{2}" sold — the number of packs must be a whole number. If this item is sold by kg, change "Sold by" in Match dish' },
   { vi: 'Chưa ghi được: "%" tính theo kg mà iPOS bán theo gói — điền "mỗi gói = … kg" ở Ghép món',
     en: 'Not recorded yet: "{1}" is counted by kg but iPOS sells it by the pack — fill in "each pack = … kg" in Match dish' },
+  { vi: 'Chưa ghi được: iPOS báo bán % "%" mà hóa đơn không ghi đơn vị — quá lớn để là kg (món trên FABi để theo gam?). Kho không trừ dòng này',
+    en: 'Not recorded yet: iPOS reports {1} of "{2}" sold but the bill has no unit — too large to be kg (is the dish set to grams on FABi?). Stock was not deducted for this line' },
+  { vi: 'Chưa ghi được: FABi bán "%" theo đơn vị % (khối lượng) mà Ghép món để bán theo gói — đổi "Bán theo" ở Ghép món thành kg',
+    en: 'Not recorded yet: FABi sells "{1}" in {2} (a weight) but Match dish has it sold by the pack — change "Sold by" in Match dish to kg' },
   { vi: 'Chưa ghi được: %', en: 'Not recorded yet: {1}' },
   { vi: 'Còn % dòng bán iPOS trước lúc gửi chưa trừ được kho (thiếu hàng / chưa ghép món) — xử lý ở Bán hàng iPOS rồi duyệt',
     en: 'iPOS sale lines from before the count was sent are still not deducted from stock (short on stock / dish not matched): {1} — handle them in iPOS sales, then approve' },
@@ -1297,6 +1301,11 @@ const MAU_THO: ReadonlyArray<HaiThuTieng> = [
     en: 'iPOS reports {1} packs of "{2}" sold — the number of packs must be a whole number. If this item is sold by kg, change "Sold by" in Match dish' },
   { vi: '"%" tính theo kg mà iPOS bán theo gói — điền "mỗi gói = … kg" ở Ghép món',
     en: '"{1}" is counted by kg but iPOS sells it by the pack — fill in "each pack = … kg" in Match dish' },
+  // 0130_kho_ipos_don_vi_gam — món cân để đơn vị gam trên FABi; dòng không rõ đơn vị mà số lượng quá lớn cho kg
+  { vi: 'iPOS báo bán % "%" mà hóa đơn không ghi đơn vị — quá lớn để là kg (món trên FABi để theo gam?). Kho không trừ dòng này',
+    en: 'iPOS reports {1} of "{2}" sold but the bill has no unit — too large to be kg (is the dish set to grams on FABi?). Stock was not deducted for this line' },
+  { vi: 'FABi bán "%" theo đơn vị % (khối lượng) mà Ghép món để bán theo gói — đổi "Bán theo" ở Ghép món thành kg',
+    en: 'FABi sells "{1}" in {2} (a weight) but Match dish has it sold by the pack — change "Sold by" in Match dish to kg' },
   //   · hàm trả về / ghi vào bảng cho người đọc
   { vi: 'Lệch kg bán theo cân · iPOS %', en: 'Sold-by-weight kg difference · iPOS {1}' },
   { vi: 'Đã hơn % giờ trong giờ mở cửa không nhận được hóa đơn nào từ iPOS — kiểm tra máy iPOS và địa chỉ nhận hóa đơn.',
