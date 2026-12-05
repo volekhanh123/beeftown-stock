@@ -535,13 +535,18 @@ await nhom('6 · THẺ "CÁCH ĐỌC NHÃN KHAY": NĂM TRƯỜNG THEO THỨ TỰ
   const nguon = doc(SRC, 'components', 'NhanKhay.astro');
   const mau = mauCua(nguon);
   const kieu = kieuCua(nguon);
-  ok('Năm trường đọc theo thứ tự: tên phần cắt → giá mỗi 100g → trọng lượng → giá cuối → ngày đóng gói',
+  ok('Năm trường đọc theo thứ tự: tên phần cắt → giá mỗi 100g → trọng lượng → thành tiền → ngày đóng gói',
      /const KHOA = \['ten', 'gia100', 'can', 'giaCuoi', 'ngay'\] as const;/.test(nguon));
-  // Tên trường — chép tay ở ba thứ tiếng (câu chữ đã duyệt, không đổi trong PR này).
+  // Tên trường — chép tay ở ba thứ tiếng. Dòng 4 đổi 05/12/2026 từ "Giá cuối" sang "Thành tiền"
+  // (VAT xuôi: giá trên nhãn chưa gồm VAT; chữ khớp tem cân thật).
   const TRUONG = [
     ['ten', 'Tên phần cắt', 'Cut', '부위'], ['gia100', 'Giá / 100g', 'Price / 100g', '100g당 가격'], ['can', 'Trọng lượng', 'Weight', '중량'],
-    ['giaCuoi', 'Giá cuối', 'Final price', '최종 가격'], ['ngay', 'Ngày đóng gói', 'Packed on', '포장일'],
+    ['giaCuoi', 'Thành tiền', 'Tray price', '트레이 가격'], ['ngay', 'Ngày đóng gói', 'Packed on', '포장일'],
   ];
+  // Từ 05/12/2026 nhãn khay không còn nói "đã gồm VAT": giá trên nhãn chưa gồm VAT.
+  ok('Lời giải thích thành tiền nói "chưa gồm VAT", không còn "đã gồm VAT" / "VAT included" / "포함돼 있어요"',
+     /giaCuoi: \{ vi: 'Số tiền của đúng khay này, chưa gồm VAT\.'/.test(nguon)
+     && !/đã gồm VAT|VAT included|부가세가 포함돼 있어요/.test(nguon.replace(/\/\*[\s\S]*?\*\//g, '')));
   for (const [khoa, vi, en, ko] of TRUONG) {
     const dong = nguon.match(new RegExp(`\\n\\s*${khoa}:\\s*\\{ vi: '([^']*)', en: '([^']*)', ko: '([^']*)' \\},`));
     ok(`Trường ${khoa}: "${vi}" · "${en}" · "${ko}"`, !!dong && dong[1] === vi && dong[2] === en && dong[3] === ko, dong?.slice(1).join(' · '));
