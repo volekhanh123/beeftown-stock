@@ -657,9 +657,9 @@ function doKhiDungYen(conChay = []) {
   const LA_THUC_DON = ['/thuc-don', '/en/menu', '/ko/menu'].includes(DUONG);
   // Tên năm trường — chép tay, đúng thứ tự in trên nhãn khay (brief 06/10/2026).
   const TRUONG_NHAN = {
-    vi: ['Tên phần cắt', 'Giá / 100g', 'Trọng lượng', 'Giá cuối', 'Ngày đóng gói'],
-    en: ['Cut', 'Price / 100g', 'Weight', 'Final price', 'Packed on'],
-    ko: ['부위', '100g당 가격', '중량', '최종 가격', '포장일'],
+    vi: ['Tên phần cắt', 'Giá / 100g', 'Trọng lượng', 'Thành tiền', 'Ngày đóng gói'],
+    en: ['Cut', 'Price / 100g', 'Weight', 'Tray price', 'Packed on'],
+    ko: ['부위', '100g당 가격', '중량', '트레이 가격', '포장일'],
   }[NGON_NGU] ?? [];
   const theNhan = moi('.nk-the');
   if ((LA_TRANG_CHU || LA_THUC_DON) && theNhan.length !== 1) kq.nhanKhay.push(`trang này cần đúng một thẻ đọc nhãn khay, thấy ${theNhan.length}`);

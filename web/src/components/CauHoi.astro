@@ -5,7 +5,8 @@
  * <details>/<summary>: mở / đóng không cần JavaScript, đọc được bằng bàn phím và
  * trình đọc màn hình. Cả hàng là vùng bấm, cao tối thiểu 56px; dấu cộng khi đóng, dấu
  * trừ khi mở (hai biểu tượng trong mỗi summary, cong-khai.css chọn một theo [open]). Không câu nào nói giờ mở cửa, chỗ gửi xe, giá cụ thể hay
- * phòng riêng — những thứ chưa chốt. "Đã gồm VAT" chỉ nói về giá trên nhãn khay.
+ * phòng riêng — những thứ chưa chốt. Từ 05/12/2026 (FABi "VAT xuôi") giá trên nhãn khay
+ * CHƯA gồm VAT, VAT cộng khi thanh toán; câu d2 viết qua cầu nối GPT, không ghi mức thuế.
  *
  * Hai câu hỏi về hỏi bàn và nhóm đông chỉ chỉ khách tới kênh CÓ THẬT
  * (lib/trang-cong-khai): chưa có kênh nào thì không in hai câu đó; form đóng thì
@@ -38,9 +39,9 @@ const t = dich(ngonNgu, {
   },
   h2: { vi: 'Giá bò tính thế nào?', en: 'How is the beef priced?', ko: '소고기 가격은 어떻게 정해지나요?' },
   d2: {
-    vi: 'Theo từng khay. Nhãn khay ghi giá mỗi 100g, trọng lượng và giá cuối của đúng khay đó — giá cuối trên nhãn đã gồm VAT. Bạn biết khay mình chọn bao nhiêu tiền ngay tại quầy.',
-    en: 'By the tray. Each label shows the price per 100g, the weight and the final price of that exact tray — the final price on the label includes VAT. You know what your tray costs right at the counter.',
-    ko: '트레이 단위로 정해져요. 라벨에 100g당 가격, 중량, 그리고 그 트레이의 최종 가격이 적혀 있어요. 라벨의 최종 가격에는 부가세가 포함돼 있어서, 고르는 자리에서 바로 가격을 알 수 있어요.',
+    vi: 'Giá bò tính theo từng khay, với giá mỗi 100g, trọng lượng và thành tiền ghi trên nhãn. Bạn biết khay mình chọn bao nhiêu tiền ngay tại quầy, và số tiền này chưa gồm VAT. VAT được cộng vào hóa đơn khi bạn thanh toán.',
+    en: 'Beef is priced by the tray, and each label shows the price per 100g, weight and price of that tray. You can see what your chosen tray costs right at the counter, excluding VAT. VAT is added to your bill when you pay.',
+    ko: '소고기는 트레이별로 가격이 정해지고, 라벨에 100g당 가격, 중량, 그 트레이의 가격이 적혀 있어요. 진열대에서 고른 트레이의 가격을 바로 알 수 있고, 이 금액에는 부가세가 포함되지 않아요. 부가세는 결제할 때 계산서에 추가돼요.',
   },
   h3: { vi: 'Nướng bằng gì?', en: 'What do we grill on?', ko: '무엇으로 굽나요?' },
   d3: {

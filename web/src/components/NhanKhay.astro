@@ -3,12 +3,15 @@
  * ĐỌC NHÃN KHAY — thiết bị chữ ký của trang
  *
  * Bò tại quầy được cắt và đóng sẵn trong khay skin-pack. Nhãn khay ghi năm thứ:
- * tên phần cắt, giá mỗi 100g, trọng lượng, giá cuối (đã gồm VAT) và ngày đóng gói
+ * tên phần cắt, giá mỗi 100g, trọng lượng, thành tiền (chưa gồm VAT) và ngày đóng gói
  * (brief 06/10/2026). Thẻ này dạy cách đọc nhãn mà KHÔNG có con số nào: giá thật của
  * từng khay chỉ có ở quầy — không bịa giá, không dựng nhãn giả, không mã vạch giả.
  *
- * "Đã gồm VAT" chỉ nói về giá cuối trên nhãn khay — không mở rộng thành cam kết
- * thuế / phí cho cả hóa đơn.
+ * VAT: từ 05/12/2026 FABi tính "VAT xuôi" — giá trên nhãn và thực đơn CHƯA gồm VAT,
+ * VAT cộng vào hóa đơn khi thanh toán (Khánh: "Tức cái 8 với 10% phải ở ngoài cộng sau").
+ * Trước đó (brief 06/10) dòng này là "Giá cuối … đã gồm VAT". Tên dòng đổi thành
+ * "Thành tiền" cho khớp chữ in trên tem cân thật. Không ghi mức thuế phần trăm ở đây.
+ * Câu chữ viết qua cầu nối GPT (05/12/2026).
  *
  * Một thẻ duy nhất, là nội dung đọc được (không aria-hidden): đầu thẻ có logo và tiêu
  * đề, dưới là năm dòng theo đúng thứ tự in trên nhãn — số thứ tự, tên trường, lời giải
@@ -26,14 +29,14 @@ const truong = dich(ngonNgu, {
   ten:     { vi: 'Tên phần cắt', en: 'Cut', ko: '부위' },
   gia100:  { vi: 'Giá / 100g', en: 'Price / 100g', ko: '100g당 가격' },
   can:     { vi: 'Trọng lượng', en: 'Weight', ko: '중량' },
-  giaCuoi: { vi: 'Giá cuối', en: 'Final price', ko: '최종 가격' },
+  giaCuoi: { vi: 'Thành tiền', en: 'Tray price', ko: '트레이 가격' },
   ngay:    { vi: 'Ngày đóng gói', en: 'Packed on', ko: '포장일' },
 });
 const giai = dich(ngonNgu, {
   ten:     { vi: 'Phần thịt nằm trong khay.', en: 'Which cut is in the tray.', ko: '트레이에 담긴 부위예요.' },
   gia100:  { vi: 'Để so các phần với nhau cho dễ.', en: 'Makes it easy to compare cuts.', ko: '부위끼리 쉽게 비교할 수 있어요.' },
   can:     { vi: 'Cân riêng cho từng khay.', en: 'Weighed for each tray.', ko: '트레이마다 따로 잰 무게예요.' },
-  giaCuoi: { vi: 'Số tiền của đúng khay này, đã gồm VAT.', en: 'The price of this exact tray, VAT included.', ko: '바로 이 트레이의 가격이에요. 부가세가 포함돼 있어요.' },
+  giaCuoi: { vi: 'Số tiền của đúng khay này, chưa gồm VAT.', en: 'The price of this exact tray, excluding VAT.', ko: '부가세가 포함되지 않은 이 트레이의 가격이에요.' },
   ngay:    { vi: 'Ngày khay được cắt và đóng.', en: 'The day the tray was cut and packed.', ko: '손질해서 포장한 날짜예요.' },
   tieuDe:  { vi: 'Cách đọc nhãn khay', en: 'How to read the tray label', ko: '트레이 라벨 읽는 법' },
 });
