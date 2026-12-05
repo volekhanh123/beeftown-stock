@@ -11,7 +11,7 @@
  * NGUỒN TÊN (không bịa tên nào):
  *   · tiếng Việt: BANG_TU của tieng-viet-trang.ts — bảng từ Khánh duyệt cho Trang (trợ lý ảo) nói đúng tên phần thịt
  *     (Ribeye → đầu thăn ngoại, Ribeye with Cap → đầu thăn ngoại còn nắp, Outside Skirt → diềm thăn bò, Top Blade → lõi
- *     vai bò, Galbisal → dẻ sườn bò, LA Galbi → sườn bò cắt ngang ướp sẵn). Cột đầu của bảng là khóa tra.
+ *     vai bò nguyên gân, Galbisal → dẻ sườn bò, LA Galbi → sườn bò cắt ngang ướp sẵn). Cột đầu của bảng là khóa tra.
  *   · tiếng Hàn: ba tên Khánh chốt 23/11/2026 — 꽃등심 (đầu thăn ngoại), 갈비살 (dẻ sườn bò), 안창살 (diềm thăn bò).
  *     Phần nào chưa có tên Hàn trong bảng nhà (Top Blade, LA Galbi) thì giữ tên gốc. Tên Việt của chimasal CHƯA chốt:
  *     không có trong file này. Không bao giờ viết "thăn vai" (người bán dùng nó cho cả lõi vai, T-bone và ribeye).
@@ -30,8 +30,11 @@
  *
  * GÓI "TOP BLADE" (04/12/2026). Bảng giá Khánh chốt tách lõi vai thành hai phần: Lõi vai bò = Flat Iron (đã lọc gân giữa),
  * Lõi vai bò nguyên gân = Oyster Blade (còn gân giữa). Gói Top Blade của trang Mua thịt về ghi "có một đường gân chạy giữa
- * miếng" nên dẫn về mục #pb-loi-vai-nguyen-gan. Tên Việt trên thẻ vẫn lấy từ BANG_TU ("lõi vai bò") vì bảng đó dùng chung
- * với Edge Function của Trang: đổi tên thẻ là việc riêng (sửa BANG_TU, chép sang thư mục hàm, deploy hàm).
+ * miếng" nên dẫn về mục #pb-loi-vai-nguyen-gan, và tên Việt trên thẻ là "Lõi vai bò nguyên gân (Top Blade)" — trùng tên mục
+ * đó. Tên lấy từ BANG_TU như mọi gói; bảng đó dùng chung với Edge Function của Trang, nên Trang (kiến thức PHAN_THIT của
+ * crm/supabase/functions/tro-ly-trang/trang.ts) cũng gọi gói này là lõi vai bò nguyên gân. Đổi tên này lần nữa thì sửa
+ * cùng lúc BANG_TU, PHAN_THIT của trang.ts và tên mục ở phan-bo.ts, chép bảng từ sang thư mục hàm rồi deploy lại hàm —
+ * kiểm thử đỏ khi ba tên lệch nhau.
  *
  * File chỉ chạy ở máy chủ (nạp bảng từ của Trang). Kiểm thử: crm/test/test-cong-khai-ten-phan-thit.mjs.
  */
