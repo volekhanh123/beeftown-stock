@@ -12,10 +12,10 @@ import * as net from 'node:net';
 import { docFileCan, sangChuoiByte, tuChuoiByte, type FileCan } from '../../web/src/lib/kho/can-tma.ts';
 import {
   CHU_CHUNG, CHU_MANG, DON_VI_SAU_SO, LoiThongSo, NHAN_PHIM, NHOM_CHU_CHUNG, NHOM_THONG_SO, THONG_SO, docChuChung, docPhim, docThongSo,
-  donViDangIn, fileNho, kiemChuChung, kiemThongSo, suaChuChung, suaPhim, suaThongSo,
+  donViDangIn, fileNho, kiemChuChung, kiemThongSo, suaChuChung, suaPhim, suaThongSo, type MucThongSo,
 } from '../src/thong-so.ts';
 import { O_THEM_DUOC, TRUONG_BAN } from '../src/tem.ts';
-import { DON_VI_100G, TS_DON_VI_GIA } from '../../web/src/lib/kho/can-tma.ts';
+import { DON_VI_100G, TS_DON_VI_GIA, TS_DON_VI_KHOI_LUONG } from '../../web/src/lib/kho/can-tma.ts';
 
 type Ok = (ten: string, dk: boolean, ct?: string) => void;
 
@@ -113,8 +113,21 @@ export async function thuThongSo(ok: Ok): Promise<void> {
   const ids = THONG_SO.map(m => m.id);
   ok('Danh mục thông số: không trùng số', new Set(ids).size === ids.length, ids.join());
   const suaDuoc = THONG_SO.filter(m => !m.chiXem).map(m => m.id).sort((a, b) => a - b);
-  ok('Sửa được đúng 104, 105, 106, 265, 266, 250, 283, 22 (độ đậm in), 185–187 (in đơn vị sau số, 2.15), 211 (đơn vị của đơn giá, 2.17) và 68 (bì đặt sẵn, 2.18)',
-    suaDuoc.join() === '22,68,104,105,106,185,186,187,211,250,265,266,283', suaDuoc.join());
+  ok('Sửa được đúng 104, 105, 106, 265, 266, 250, 283, 22 (độ đậm in), 185–187 (in đơn vị sau số, 2.15), 211 (đơn vị của đơn giá, 2.17), '
+    + '68 (bì đặt sẵn, 2.18) và 212, 201, 200, 208 (khối lượng kg hay gam, 2.19)',
+    suaDuoc.join() === '22,68,104,105,106,185,186,187,200,201,208,211,212,250,265,266,283', suaDuoc.join());
+  const m212 = THONG_SO.find(x => x.id === 212)!;
+  const kem = (m: MucThongSo, gt: string) => JSON.stringify(m.luaChon!.find(l => l.gt === gt)?.kem ?? null);
+  ok('2.19: 212 "Đơn vị khối lượng" — chọn 3 kg / 4 gam (đúng TS_DON_VI_KHOI_LUONG của can-tma.ts); chọn gam kéo 201, 200, 208 về 0, '
+    + 'chọn kg kéo về 3; lựa chọn gam có bước thử FABi và khay rỗng; chưa thử trên cân thật',
+    m212.id === TS_DON_VI_KHOI_LUONG && m212.nhom === 'Khối lượng (kg hay gam)' && m212.kieu === 'chon' && m212.luaChon!.map(l => l.gt).join() === '3,4'
+    && kem(m212, '4') === '{"200":"0","201":"0","208":"0"}' && kem(m212, '3') === '{"200":"3","201":"3","208":"3"}'
+    && /FABi/.test(m212.luaChon![1].canhBao ?? '') && /khay rỗng/.test(m212.luaChon![1].canhBao ?? '') && /-20/.test(m212.luaChon![1].canhBao ?? '')
+    && /Khối lượng \(g\)/.test(m212.moTa) && /chưa thử trên cân thật/i.test(m212.canhBao ?? ''), JSON.stringify(m212));
+  ok('2.19: 201 / 200 / 208 chỉ cho 3 (kg) hay 0 (gam), mọi giá trị "kem" của 212 đều là lựa chọn hợp lệ của mục đó (kiemThongSo nhận)',
+    [201, 200, 208].every(id => { const m = THONG_SO.find(x => x.id === id)!; return m.kieu === 'chon' && !m.chiXem && m.luaChon!.map(l => l.gt).join() === '3,0'; })
+    && m212.luaChon!.every(l => Object.entries(l.kem ?? {}).every(([id, v]) => kiemThongSo(id, v) === v))
+    && /00120/.test(THONG_SO.find(x => x.id === 208)!.moTa) && THONG_SO.find(x => x.id === 208)!.nhom === 'Mã vạch');
   const m68 = THONG_SO.find(x => x.id === 68)!;
   ok('2.18: 68 "Bì đặt sẵn của hàng" — chọn 0–3 (0 = chỉ bì tay, có cảnh báo bì khay không được trừ), nhóm Bì (trừ khay); câu thử -0.020',
     m68.nhom === 'Bì (trừ khay)' && m68.kieu === 'chon' && m68.luaChon!.map(l => l.gt).join() === '0,1,2,3'
@@ -131,8 +144,8 @@ export async function thuThongSo(ok: Ok): Promise<void> {
     return m.nhom === 'In tem' && m.kieu === 'chon' && m.luaChon!.map(l => l.gt).join() === '0,1' && /mẫu tem Beeftown/.test(m.luaChon![0].ten);
   }) && /0\.14kg/.test(THONG_SO.find(x => x.id === 185)!.moTa) && /600\.000VND\/kg/.test(THONG_SO.find(x => x.id === 186)!.moTa)
     && /84\.000VND/.test(THONG_SO.find(x => x.id === 187)!.moTa));
-  const phaiChiXem = [0, 1, 2, 5, 21, 42, 43, 166, 188, 202, 203, 208, 209];
-  ok('Chỉ xem: 0, 1, 2, 5, 21, 42, 43, 166, 188, 202, 203, 208, 209', phaiChiXem.every(id => THONG_SO.find(m => m.id === id)?.chiXem === true));
+  const phaiChiXem = [0, 1, 2, 5, 21, 42, 43, 166, 188, 202, 203, 209];
+  ok('Chỉ xem: 0, 1, 2, 5, 21, 42, 43, 166, 188, 202, 203, 209', phaiChiXem.every(id => THONG_SO.find(m => m.id === id)?.chiXem === true));
   ok('Mỗi mục có tên, mô tả tiếng Việt và nhóm hợp lệ', THONG_SO.every(m => m.ten && m.moTa.length > 20 && /[ăâđêôơư]/i.test(m.moTa)
     && (NHOM_THONG_SO as readonly string[]).includes(m.nhom)), THONG_SO.filter(m => !(NHOM_THONG_SO as readonly string[]).includes(m.nhom)).map(m => m.id).join());
   ok('Mục "chọn" có lựa chọn không trùng; mục "số" có khoảng', THONG_SO.every(m => m.kieu === 'chon'

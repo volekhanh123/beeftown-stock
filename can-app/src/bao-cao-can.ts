@@ -102,6 +102,11 @@ export interface TuyChonNhatKy {
    * Ô có mã thì dùng mã đó trước tiên. Chưa thử trên cân thật (cân của quán để 0).
    */
   oMaCan?: number;
+  /**
+   * 2.19 — cân để khối lượng theo gam (thông số 212 = 4): đơn vị 1 ("đơn vị cân của hệ thống") là gam, không phải kg —
+   * số lượng × 0,001, đơn giá × 1000 (kgMotDonVi). Cân của quán ghi đơn vị 3 / 8 nên thường không dùng tới; chưa thử.
+   */
+  khoiLuongTheoGam?: boolean;
 }
 
 export interface KetQuaNhatKy { dong: DongBanCan[]; suKien: SuKienCan[]; loi: string[] }
@@ -194,14 +199,19 @@ export function laTheoCai(donVi: number): boolean {
   return !(donVi in KG_MOT_DON_VI);
 }
 
+/** Số kg của một đơn vị cân ký; 2.19: đơn vị 1 là gam khi cân để khối lượng theo gam (thông số 212 = 4). */
+function kgMotDonVi(donVi: number, theoGam = false): number {
+  return donVi === 1 && theoGam ? KG_MOT_DON_VI[4] : KG_MOT_DON_VI[donVi];
+}
+
 /**
  * 2.17 — đơn giá của một đơn vị cân ký → đồng / kg (đơn vị 8 "100 g": × 10; kg, cân ký: như cũ); hàng đếm cái giữ nguyên.
  * Cân để giá theo 100 g (thông số 211 = 8) thì dòng PLU Beeftown Cân gửi là đơn vị 8, giá 100 g (can-tma.ts). Dòng bán có thể
  * ghi đơn vị 8 hay 3 (kg) — chưa thấy trên cân thật; quy cả hai về đồng / kg để so với dòng PLU và báo về kho cùng một nghĩa.
  */
-export function donGiaKg(donGia: number | null, donVi: number): number | null {
+export function donGiaKg(donGia: number | null, donVi: number, theoGam = false): number | null {
   if (donGia === null || !(donVi in KG_MOT_DON_VI)) return donGia;
-  return khongAmKhong(lamTron(donGia / KG_MOT_DON_VI[donVi], 3));
+  return khongAmKhong(lamTron(donGia / kgMotDonVi(donVi, theoGam), 3));
 }
 
 // -----------------------------------------------------------------------------
@@ -360,9 +370,10 @@ export function docNhatKy(dong: string[], tuy: TuyChonNhatKy): KetQuaNhatKy {
       const theoCai = laTheoCai(donVi ?? 2);
       const sl = soTuFile(c[7]);
       if (sl === null) loi.push(`Dòng ${so}: số lượng "${c[7]}" không đọc được — ghi 0.`);
-      const heSo = theoCai ? 1 : KG_MOT_DON_VI[donVi as number];
+      const heSo = theoCai ? 1 : kgMotDonVi(donVi as number, tuy.khoiLuongTheoGam);
       const soLuong = heSo === 1 ? (sl ?? 0) : lamTron((sl ?? 0) * heSo, 6);
-      const tim = timMaCan(tuy, c, plu, theoCai ? tienTuFile(c[15], tuy.soLeDonGia) : donGiaKg(tienTuFile(c[15], tuy.soLeDonGia), donVi ?? 3), theoCai);
+      const tim = timMaCan(tuy, c, plu, theoCai ? tienTuFile(c[15], tuy.soLeDonGia)
+        : donGiaKg(tienTuFile(c[15], tuy.soLeDonGia), donVi ?? 3, tuy.khoiLuongTheoGam), theoCai);
       ra.push({
         mac, fid: g.fid, luc: g.luc, sid: g.sid, stt, plu,
         ten: docChu(c[17]),
@@ -387,9 +398,9 @@ export function docNhatKy(dong: string[], tuy: TuyChonNhatKy): KetQuaNhatKy {
 // -----------------------------------------------------------------------------
 /**
  * Số lẻ tiền và ô mã hàng từ các dòng TMS (nhiều khối TMS thì dòng sau thắng).
- * Không có thì 3 — như cân của quán (Spec202 = 203 = 3).
+ * Không có thì 3 — như cân của quán (Spec202 = 203 = 3). 2.19: Spec212 = 4 → khoiLuongTheoGam.
  */
-export function tuyChonTuThongSo(dong: string[]): { soLeDonGia: number; soLeTien: number; oMaCan?: number } {
+export function tuyChonTuThongSo(dong: string[]): { soLeDonGia: number; soLeTien: number; oMaCan?: number; khoiLuongTheoGam?: boolean } {
   const spec = new Map<number, string>();
   for (const d of dong) {
     const c = d.replace(/\r$/, '').split('\t');
@@ -398,16 +409,20 @@ export function tuyChonTuThongSo(dong: string[]): { soLeDonGia: number; soLeTien
     if (id !== null) spec.set(id, c[2]);
   }
   const soLe = (id: number) => { const v = spec.get(id); return v !== undefined && /^\d$/.test(v) ? parseInt(v, 10) : null; };
-  const ra: { soLeDonGia: number; soLeTien: number; oMaCan?: number } = {
+  const ra: { soLeDonGia: number; soLeTien: number; oMaCan?: number; khoiLuongTheoGam?: boolean } = {
     soLeDonGia: soLe(202) ?? soLe(203) ?? 3,
     soLeTien: soLe(203) ?? soLe(202) ?? 3,
   };
+  if (/^\s*0*4\s*$/.test(spec.get(212) ?? '')) ra.khoiLuongTheoGam = true;
   for (let id = 290; id <= 293; id++) if (spec.get(id) === '9') { ra.oMaCan = id - 289; break; }
   return ra;
 }
 
-/** Bảng PLU lúc đọc từ các dòng "PLU\t…" (file USB hoặc UPL PLU qua WiFi). Trùng số thì dòng sau thắng. */
-export function pluLucDocTuDong(dong: string[], soLeDonGia: number): Map<number, PluLucDoc> {
+/**
+ * Bảng PLU lúc đọc từ các dòng "PLU\t…" (file USB hoặc UPL PLU qua WiFi). Trùng số thì dòng sau thắng. theoGam (2.19): cân
+ * để khối lượng theo gam — dòng đơn vị 1 có giá cho 1 g.
+ */
+export function pluLucDocTuDong(dong: string[], soLeDonGia: number, theoGam = false): Map<number, PluLucDoc> {
   const m = new Map<number, PluLucDoc>();
   for (const d of dong) {
     const c = d.replace(/\r$/, '').split('\t');
@@ -416,7 +431,7 @@ export function pluLucDocTuDong(dong: string[], soLeDonGia: number): Map<number,
     if (so === null || so <= 0) continue;
     const donVi = nguyen(c[4]) ?? 1;
     const giaFile = tienTuFile(c[5], soLeDonGia);
-    m.set(so, { ma: chuanMa(c[2]), donGia: donGiaKg(giaFile, donVi), theoCai: laTheoCai(donVi), ...(donVi === 8 ? { donGia100g: giaFile } : {}) });
+    m.set(so, { ma: chuanMa(c[2]), donGia: donGiaKg(giaFile, donVi, theoGam), theoCai: laTheoCai(donVi), ...(donVi === 8 ? { donGia100g: giaFile } : {}) });
   }
   return m;
 }
@@ -443,7 +458,7 @@ export function macTuDong(dong: string[]): string {
 export function nhatKyTuFile(f: FileCan, mac?: string): KetQuaNhatKy {
   const ts = tuyChonTuThongSo(f.dong);
   const may = chuanMac(mac ?? macTuDong(f.dong));
-  const kq = docNhatKy(f.dong, { mac: may, ...ts, pluLucDoc: pluLucDocTuDong(f.plu.map(p => p.tho), ts.soLeDonGia) });
+  const kq = docNhatKy(f.dong, { mac: may, ...ts, pluLucDoc: pluLucDocTuDong(f.plu.map(p => p.tho), ts.soLeDonGia, ts.khoiLuongTheoGam) });
   const dau: string[] = [];
   if (!may) dau.push('Không đọc được địa chỉ MAC của cân (dòng INM) — nhật ký của hai cân có thể bị lẫn khi gộp.');
   if (!f.dong.some(d => d.startsWith('REP\t'))) {

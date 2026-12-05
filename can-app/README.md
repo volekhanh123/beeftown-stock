@@ -200,6 +200,61 @@ Trước khi thử: **đóng TM-xA** trên mọi máy; quầy vắng; có sẵn 
 
 Ghi lại bước nào được / không được (và câu báo nguyên văn) để sửa `CAN-TMA.md` mục "đã thử / chưa thử".
 
+## Bản 2.19 — cân hiện và in khối lượng theo gam
+
+Khánh 04/12/2026: "thay vì là 0.12 kí thành 12x gram", cả trên màn cân lẫn trên tem. Cân TM-A có thông số 212 "System
+Weight Unit" (3 kg mặc định, 4 gam — `dac-ta/spec-wizard.md`); trước bản này Beeftown Cân không sửa được, và đổi riêng 212 sẽ
+làm sai mã vạch, giá đơn vị 1 và bì khay.
+
+- **Cân & thông số → Khối lượng (kg hay gam) → Đơn vị khối lượng** (thông số 212, mới sửa được): Kg (mặc định) / **Gam**.
+  Chọn Gam thì trang đổi luôn **Số lẻ khối lượng** (201), **Số lẻ bì** (200) và **Số lẻ trọng lượng trong mã vạch** (208,
+  nhóm Mã vạch — trước chỉ xem) về **0**; chọn Kg thì về 3 (`thong-so.ts` `LuaChon.kem`). Sửa lại được trước khi gửi.
+- **Gửi 212 riêng trước** (`nghiep-vu.ts` `suaThongSo`): đọc lại thấy cân nhận 212 mới gửi 200 / 201 / 208. Gửi chung một khối
+  mà cân chặn 212 (thông số ẩn 241) nhưng nhận số lẻ 0 thì cân vẫn kg mà bỏ số lẻ: 0,120 kg in 0, mã vạch `00000`, FABi
+  0 đ. Cân chặn 212 → báo "cân CHƯA nhận", không gửi số lẻ, không ghi nhận. Không đọc lại được cân (chỉ gửi được qua 33571)
+  → cũng dừng: không biết cân theo đơn vị nào. Vì vậy đổi kg ↔ gam **không đi bằng USB** (`taoFileUsbGoc` từ chối).
+- **Chỉ đổi sang gam khi an toàn** (`kiemDoiSangGam`): cân để giá theo 100 g (211 = 8, như quán) và không còn hàng nào đơn
+  vị 1 có giá — dòng giữ nguyên (hàng kho thiếu giá, hàng ngoài kho) chép từ cân y nguyên, mà dưới gam đơn vị 1 là giá cho
+  1 g (đắt gấp 1000 lần). Dòng trống giá 0 không sao.
+- **Mã vạch:** cân ghi khối lượng theo đơn vị đang hiện × 10^208 (`dac-ta/barcode-keys.md`; sách hãng khuyên 208 = 201).
+  Kg: 0,120 × 1000 = `00120`; gam: 120 × 1 = `00120` — FABi đọc 0,120 kg như cũ. Đây là suy ra từ tài liệu hãng: thử một tem
+  trước khi bán.
+- **Dòng PLU:** đơn vị 1 là "đơn vị cân của hệ thống", nên dưới 212 = 4 nó thành gam (giá cho 1 g). Cân để gam thì Beeftown
+  Cân không bao giờ ghi đơn vị 1: hàng cân ký ghi 8 (giá 100 g — như cân của quán, dòng PLU không đổi gì) hay 3 (kg, giá/kg)
+  nếu giá theo kg; hàng thử của Chẩn đoán WiFi cũng ghi 3 (`can-tma.ts` `donViCanKy`, `DON_VI_KG`). Đọc file: dòng đơn vị 1
+  dưới gam có giá × 1000 (đồng / kg).
+- **Bì khay:** cột 7 theo đơn vị của hệ thống, nên dưới gam ghi `20,0` (20 g) thay `2,2` (`biVaoFileGam`, `biTuFileGam`).
+  Bì ghi theo đơn vị cũ (`biSaiDonVi`: dưới gam cột 7 có số lẻ như `2,2` = 0,02 g; dưới kg bì quá 9.999 g như `20,0` = 20 kg)
+  thì **tự gửi cũng ghi lại** (`ganBiKhay`) — khác 2.18 (tự gửi không đổi bì): không thì cân không trừ khay, hay trừ 20 kg.
+  Bấm **Gửi xuống cân** ngay sau khi đổi vẫn là cách nhanh nhất. Không phân biệt được: bì kg tròn ký (`1,0`), bì gam dưới 10 g.
+- **Mẫu tem Beeftown:** nhãn **"Khối lượng (g)"** (`NHAN_KHOI_LUONG_G`); tem đã theo mẫu mà đổi 212 thì nút Xếp tem theo
+  mẫu Beeftown hiện lại. Tem mẫu trên trang vẽ khối lượng 215 / g. Sửa kèm: tem mẫu khi giá theo 100 g tính thành tiền thiếu
+  10 lần (chỉ trên trang, tem thật không sai) — nhân 10 chỉ khi giá hàng mẫu là giá 100 g (`hangMau.gia100g`).
+- **Nhật ký bán** (`bao-cao-can.ts`): dòng bán đơn vị 1 dưới gam là gam (× 0,001 kg), đơn giá × 1000; đơn vị 3, 4, 8 như cũ.
+  Kho vẫn nhận kg.
+- **Hoá đơn FABi vẫn in kg** (0,12): đó là đơn vị của món trên FABi, cân không đổi được. Muốn hoá đơn in gam phải cho món FABi
+  bán theo gam và kho đọc số lượng FABi theo gam (migration 0104 đang coi là kg) — việc riêng, chưa làm.
+- **Trang Đồng bộ cân trên web:** file không có phần thông số (TMS — ví dụ file xuất từ TM-xA chỉ có PLU) thì coi là kg và
+  ghi đơn vị 1; cân để gam thì dùng file lưu đủ từ cân (có TMS 212).
+
+**Chưa thử trên cân thật:** cân có nhận 212 = 4 không (thông số ẩn 241 "Weight Unit Allowed" của hãng có thể khoá — gửi xong
+đọc lại vẫn là kg thì trang báo cân chưa nhận, không gửi số lẻ); mã vạch dưới gam đúng với 208 = 0 hay phải để 3; cột 7 (bì) cân đọc theo gam
+hay vẫn theo kg; nhật ký bán ghi đơn vị nào; màn hình hiện bì `-20` hay `-20.000`.
+
+**Thử ở quán (2.19)** — lúc vắng khách (nối dây thì cân ở Prog → 4 → 3 khi gửi). Sau khi bấm **Cập nhật**, đăng nhập quản lý
+hoặc chủ:
+1. Thẻ **Thiết lập cân** → **Cân & thông số** → nhóm **Khối lượng (kg hay gam)** → **Đơn vị khối lượng** chọn **Gam**. Ba dòng
+   201, 200, 208 tự đổi về 0. Bấm **Gửi thông số đã đổi xuống cân**, chờ "Cân đã nhận". Báo cân chưa nhận: dừng, để kg.
+2. **Mẫu tem** → **Xếp tem theo mẫu Beeftown** (nhãn "Khối lượng (g)") → **Gửi tem xuống cân**.
+3. Thẻ **Cân** → **Xem lại thay đổi từ kho**: mọi hàng "Sửa", cột Bì "20 g (trước: 0 g)" → **Gửi xuống cân**.
+4. Trên cân gọi một món, đặt **khay rỗng**: màn hiện **-20** (bì trừ đúng). Hiện 0, hay -20000 → bước 7.
+5. Cho thịt vào khay (ví dụ 120 g), in một tem: tem ghi khối lượng **120**, nhãn "Khối lượng (g)", thành tiền như trước khi đổi
+   (giá 100 g × 1,2).
+6. Quét tem ở quầy: FABi ra **đúng món, 0,120 kg, đúng tiền**. FABi ra 120 kg hay 0 kg → **Số lẻ trọng lượng trong mã vạch**
+   (nhóm Mã vạch) chọn 3, gửi, in, quét lại; vẫn sai → bước 7.
+7. Quay lại kg: **Đơn vị khối lượng** → **Kg** (201, 200, 208 tự về 3) → gửi; thẻ Cân → **Gửi xuống cân** (bì về `2,2`);
+   **Xếp tem theo mẫu Beeftown** → gửi tem. Chụp màn hình cân, tem và FABi gửi Claude.
+
 ## Bản 2.18 — bì khay đặt sẵn: cân tự trừ khay, tem chỉ còn thịt
 
 Khánh 04/12/2026: muốn cân tự trừ khay 20 g, để khối lượng trên tem (mã vạch `2XCCCCCWWWWWK`) là thịt. FABi tính tiền và
@@ -1049,6 +1104,9 @@ npx bun scripts/dong-goi.ts      # ra dist/BeeftownCan.exe (~87 MB), đóng gói
 
 ## Chưa làm
 
+- Thử bản 2.19 trên cân thật (mục "Thử ở quán (2.19)" — khối lượng theo gam: mã vạch, bì cột 7, nhật ký bán) và sửa
+  `CAN-TMA.md` theo kết quả.
+- Hoá đơn FABi in gam: cần món FABi bán theo gam và kho đọc số lượng FABi theo gam (migration 0104 coi là kg) — chưa làm.
 - Thử bản 2.7 trên cân thật (mục "Thử ở quán (2.7)") và sửa `CAN-TMA.md` theo file kết quả Chẩn đoán WiFi.
 - Thử bản 2.8 trên cân thật (mục "Thử ở quán (2.8)").
 - Thử bản 2.9 trên cân thật (mục "Thử ở quán (2.9)"), rồi 2.9.1 (mục "Thử ở quán (2.9.1)"), rồi 2.9.2 (mục "Thử ở quán (2.9.2)"), rồi 2.9.3 (mục "Thử ở quán (2.9.3)").

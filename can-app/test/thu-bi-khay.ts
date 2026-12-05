@@ -14,13 +14,16 @@
  * test/thu.ts gọi `thuBiKhay(ok, …)`.
  */
 import * as fs from 'node:fs';
+import * as net from 'node:net';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import {
-  BI_KHAY_MAC_DINH_G, UngDung, biCuaHang, chuanBiKhay, duongDanMacDinh, ganBiKhay, maMonCuaDong, quyenCuaVai,
-  type DanhMucKho, type NguoiDung,
+  BI_KHAY_MAC_DINH_G, UngDung, biCuaHang, biSaiDonVi, chuanBiKhay, docPluDocLai, duongDanMacDinh, ganBiKhay, kiemDoiSangGam,
+  maMonCuaDong, quyenCuaVai, soPluVuaGui, type DanhMucKho, type NguoiDung,
 } from '../src/nghiep-vu.ts';
+import { ghepFileUsb } from '../src/giao-thuc.ts';
 import { moMayChu } from '../src/may-chu.ts';
+import { docThongSo } from '../src/thong-so.ts';
 import {
   COT_BI, biTuFile, biVaoFile, docFileCan, ghiFileCan, lapKeHoach, type HangKho,
 } from '../../web/src/lib/kho/can-tma.ts';
@@ -30,7 +33,7 @@ import { taoKhoGia } from './kho-gia.ts';
 type Ok = (ten: string, dieuKien: boolean, chiTiet?: string) => void;
 interface TroGiup { fileCan: (dong: string[]) => Uint8Array; plu: (so: number, ma: string, gia: string, ten: string) => string }
 
-const SRC = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src');
+const SRC = path.join(import.meta.dir, '..', 'src');
 const loiCua = async (f: () => Promise<unknown>) => { try { await f(); return ''; } catch (e) { return (e as Error).message; } };
 const hang = (ma: string, ma_can: string, ten: string, gia_ban_kg: number, bi?: number): HangKho =>
   ({ ma, ma_can, ten, gia_ban_kg, dang_dung: true, ...(bi !== undefined ? { bi_khay_g: bi } : {}) });
@@ -50,8 +53,11 @@ export async function thuBiKhay(ok: Ok, h: TroGiup): Promise<void> {
   try {
     thuDoiDonVi(ok);
     thuKeHoach(ok, h);
+    thuDocLaiGam(ok, h);
+    thuDoiDonViGam(ok, h);
     await thuCaiBi(ok, ddMoi, tam);
     await thuVoiCan(ok, h, ddMoi);
+    await thuDoiGamQuaCan(ok, h, ddMoi);
     await thuMayChuVaTrang(ok, ddMoi);
   } finally {
     fs.rmSync(tam, { recursive: true, force: true });
@@ -71,6 +77,60 @@ function thuDoiDonVi(ok: Ok) {
   ok('Đọc cột 7: "2,2" và "20,3" đều là 20 g; "0,0" là 0; "15,1" là 1.500 g; chữ lạ / trống → không đọc được (null)',
     biTuFile('2,2') === 20 && biTuFile('20,3') === 20 && biTuFile('0,0') === 0 && biTuFile('15,1') === 1500
     && biTuFile('abc') === null && biTuFile('') === null && biTuFile(undefined) === null);
+}
+
+// =============================================================================
+// 1b. 2.19 — ĐỌC LẠI CÂN KHI CÂN ĐỂ GAM (thông số 212 = 4)
+// =============================================================================
+function thuDocLaiGam(ok: Ok, h: TroGiup) {
+  console.log('6p1b · 2.19 — đọc lại cân khi cân để gam: bì cột 7 "20,0" là 20 g ở cả bản gửi lẫn bản đọc lại');
+  const dong = doiCot(h.plu(1, '10001', '845,1', 'Lõi vai bò Mỹ'), COT_BI, '20,0');
+  const fG = docFileCan(ghepFileUsb('V3.14E8', { PLU: [dong], TMS: ['TMS\t202\t3\t', 'TMS\t203\t3\t', 'TMS\t211\t8\t', 'TMS\t212\t4\t'] }));
+  const docLai = docPluDocLai([dong], fG);
+  ok('docPluDocLai mang thông số 212 của file vừa gửi: bì đọc lại 20 g, khớp bản gửi — không báo nhầm "cân chưa nhận"',
+    fG.khoiLuongTheoGam && fG.plu[0]?.bi === 20 && docLai[0]?.bi === 20 && soPluVuaGui(fG.plu, docLai).length === 0,
+    JSON.stringify([fG.plu[0]?.bi, docLai[0]?.bi]));
+  ok('Không có file (lechCaiDat — hai bên cùng đọc theo kg): vẫn khớp nhau; bỏ 212 khỏi bộ đọc thì lệch (20 g ≠ 20 kg)',
+    soPluVuaGui(docPluDocLai([dong], null), docPluDocLai([dong], null)).length === 0
+    && soPluVuaGui(fG.plu, docPluDocLai([dong], null)).length === 1);
+}
+
+// =============================================================================
+// 1c. 2.19 — VỪA ĐỔI KG ↔ GAM: bì theo đơn vị cũ, chỉ đổi sang gam khi không còn đơn vị 1
+// =============================================================================
+function thuDoiDonViGam(ok: Ok, h: TroGiup) {
+  console.log('6p1c · 2.19 — vừa đổi kg ↔ gam: bì theo đơn vị cũ thì tự gửi cũng ghi lại; chỉ đổi sang gam khi không còn đơn vị 1');
+  const tms = (dv: string, gia100g = true) => ['TMS\t202\t3\t', 'TMS\t203\t3\t', `TMS\t211\t${gia100g ? '8' : '0'}\t`, `TMS\t212\t${dv}\t`];
+  const p8 = (bi: string, so = 1, ma = '10001', ten = 'Lõi vai bò Mỹ') => doiCot(doiCot(h.plu(so, ma, '845,1', ten), 4, '8'), COT_BI, bi);
+  // ghepFileUsb nhận chuỗi byte: tên tiếng Việt qua chuoiByte (UTF-8 → latin1) như dòng đọc từ cân.
+  const file = (dong: string[], dv: string, gia100g = true) =>
+    docFileCan(ghepFileUsb('V3.14E8', { PLU: dong.map(chuoiByte), TMS: tms(dv, gia100g) }));
+  const fGamBiKg = file([p8('2,2')], '4'), fGamBiGam = file([p8('20,0')], '4'), fGamBi0 = file([p8('0,0')], '4');
+  const fKgBiGam = file([p8('20,0')], '3'), fKgBiKg = file([p8('2,2')], '3');
+  ok('biSaiDonVi: cân gam mà bì "2,2" (bì kg 20 g = 0,02 g) → sai; "20,0", "0,0" đúng. Cân kg mà bì "20,0" (= 20 kg) → sai; "2,2" đúng',
+    biSaiDonVi(fGamBiKg.plu[0], fGamBiKg) && !biSaiDonVi(fGamBiGam.plu[0], fGamBiGam) && !biSaiDonVi(fGamBi0.plu[0], fGamBi0)
+    && biSaiDonVi(fKgBiGam.plu[0], fKgBiGam) && !biSaiDonVi(fKgBiKg.plu[0], fKgBiKg),
+    JSON.stringify([fGamBiKg, fGamBiGam, fGamBi0, fKgBiGam, fKgBiKg].map(f => [f.plu[0].cot[COT_BI], f.plu[0].bi])));
+  const bk = chuanBiKhay({});
+  const dm = [hang('LOI-VAI', '10001', 'Lõi vai bò Mỹ', 845000)];
+  const tuGui = (f: ReturnType<typeof file>) => ganBiKhay(dm, bk, f);
+  const gG = tuGui(fGamBiKg), gK = tuGui(fKgBiGam), g0 = tuGui(fGamBi0);
+  ok('Tự gửi (ganBiKhay với file gốc): bì theo đơn vị cũ → gắn bì kho 20 g (ghi lại); bì 0 g đúng đơn vị → vẫn giữ như 2.18 (người bấm Gửi)',
+    gG.giu.size === 0 && gG.hang[0].bi_khay_g === 20 && gK.giu.size === 0 && gK.hang[0].bi_khay_g === 20
+    && g0.giu.has('LOI-VAI') && g0.hang[0].bi_khay_g === undefined, JSON.stringify([gG, gK, g0].map(g => [[...g.giu], g.hang[0].bi_khay_g])));
+  const raG = docFileCan(ghiFileCan(fGamBiKg, lapKeHoach(fGamBiKg, gG.hang, TUY), TUY));
+  const raK = docFileCan(ghiFileCan(fKgBiGam, lapKeHoach(fKgBiGam, gK.hang, TUY), TUY));
+  ok('Kế hoạch ghi lại cột 7 đúng đơn vị: cân gam "2,2" → "20,0"; cân kg "20,0" → "2,2"; đơn vị 8 và giá không đổi',
+    raG.plu[0].cot[COT_BI] === '20,0' && raK.plu[0].cot[COT_BI] === '2,2' && raG.plu[0].cachBan === '8' && raK.plu[0].cachBan === '8'
+    && raG.plu[0].gia === fGamBiKg.plu[0].gia, `${raG.plu[0].cot[COT_BI]} ${raK.plu[0].cot[COT_BI]}`);
+
+  const loi = (f: ReturnType<typeof file>) => { try { kiemDoiSangGam(f); return ''; } catch (e) { return (e as Error).message; } };
+  const trong = doiCot(h.plu(8, '99999', '0,0', 'KHÔNG DÙNG (PLU trống)'), 4, '1');
+  const mot = h.plu(2, '10004', '990,0', 'Thăn lưng bò Úc');
+  const lGiaKg = loi(file([p8('2,2')], '3', false)), lMot = loi(file([p8('2,2'), mot], '3')), lDuoc = loi(file([p8('2,2'), trong], '3'));
+  ok('kiemDoiSangGam: cân để giá theo kg (211 ≠ 8) → không cho; còn hàng đơn vị 1 có giá → không cho, nói PLU nào; '
+    + 'chỉ hàng đơn vị 8 và dòng trống giá 0 (như cân của quán) → cho',
+    /giá theo 100 g/.test(lGiaKg) && /1 hàng trên cân còn đơn vị 1 \(PLU 2 Thăn lưng bò Úc\)/.test(lMot) && lDuoc === '', JSON.stringify([lGiaKg, lMot, lDuoc]));
 }
 
 // =============================================================================
@@ -307,6 +367,80 @@ async function thuVoiCan(ok: Ok, h: TroGiup, ddMoi: () => { cauHinh: string; duL
     ok('ganBiKhay (tự gửi): hàng trên cân bì khác → không gắn bì, đánh dấu chờ; không truyền file gốc (bấm Gửi) → gắn hết',
       hs.every(x => x.bi_khay_g === undefined) && giu.size === 3
       && ganBiKhay(dm().matHang, { macDinh: 20, rieng: {} }).hang.every(x => x.bi_khay_g === 20));
+  }
+}
+
+// =============================================================================
+// 4b. 2.19 — ĐỔI KG ↔ GAM VỚI CÂN GIẢ: 212 gửi riêng trước, bì ghi lại, không đi USB
+// =============================================================================
+async function thuDoiGamQuaCan(ok: Ok, h: TroGiup, ddMoi: () => { cauHinh: string; duLieu: string }) {
+  console.log('6p4b · 2.19 — đổi kg ↔ gam với cân giả: gửi 212 riêng rồi mới số lẻ; cân chặn / không đọc lại được → dừng; bì ghi lại');
+  const NHANH = { choMs: 2000, choHangRaoMs: 2000, nghiBaoCaoMs: 1 };
+  // Như cân của quán: giá theo 100 g (211 = 8), hàng cân ký đơn vị 8, bì khay 20 g ("2,2" theo kg).
+  const P1 = doiCot(doiCot(h.plu(1, '10001', '845,1', 'Lõi vai bò Mỹ'), 4, '8'), COT_BI, '2,2');
+  const TMS = ['TMS\t0\t28\t', 'TMS\t202\t3\t', 'TMS\t211\t8\t', 'TMS\t212\t3\t', 'TMS\t200\t3\t', 'TMS\t201\t3\t', 'TMS\t208\t3\t'];
+  const fileDau = new Uint8Array(Buffer.from(Buffer.from(h.fileCan([P1])).toString('latin1')
+    .replace('TMS\t202\t3\t', TMS.slice(1).join('\r\n')), 'latin1'));
+  const can = await moCanGia({ du: { phan: { PLU: [chuoiByte(P1)], TMS: TMS.slice() } } });
+  const nghe = (s: net.Server) => new Promise<number>(r => s.listen(0, '127.0.0.1', () => r((s.address() as net.AddressInfo).port)));
+  const motChieu = net.createServer(s => { s.on('data', () => {}); s.on('end', () => s.end()); });   // nhận 33571, không trả lời
+  const congMotChieu = await nghe(motChieu);
+  const tamDong = net.createServer(); const congDong = await nghe(tamDong); await new Promise<void>(r => tamDong.close(() => r()));
+  try {
+    const u = new UngDung(ddMoi(), {
+      danhMuc: async () => ({ mauMaVach: '2XCCCCCWWWWWK', matHang: [hang('LOI-VAI', '10001', 'Lõi vai bò Mỹ', 845000)] }),
+      mang: [], mac: async () => null, tuyHaiChieu: NHANH, choXacNhanMs: [0, 20],
+    });
+    u.luuCauHinh({ ipCan: '127.0.0.1', congCan: congMotChieu, congHaiChieu: can.cong, tuDatGio: false });
+    u.ghiNhanFileTuCan(fileDau);
+    const tsGoc = () => docThongSo(docFileCan(new Uint8Array(fs.readFileSync(u.fileGoc))));
+    const tsCan = (id: number) => (can.du.phan.TMS ?? []).find(d => d.split('\t')[1] === String(id))?.split('\t')[2];
+    const khoiTms = () => can.khoi.filter(k => k.lenh === 'DWL' && k.ten === 'TMS').map(k => k.dong);
+    const GAM = { 212: '4', 201: '0', 200: '0', 208: '0' }, KG = { 212: '3', 201: '3', 200: '3', 208: '3' };
+
+    // Cân chặn 212 (thông số ẩn 241 của hãng) mà nhận dòng khác.
+    can.chanGhi = (_ten, dong, ap) => ap(dong.filter(d => !d.startsWith('TMS\t212\t')));
+    const goc0 = fs.readFileSync(u.fileGoc);
+    const l1 = await loiCua(() => u.suaThongSo({ thay: GAM }));
+    can.chanGhi = null;
+    ok('Cân chặn 212 → báo CHƯA nhận; chỉ gửi một khối có dòng 212, KHÔNG gửi số lẻ 201 / 200 / 208 (cân vẫn kg mà bỏ số lẻ thì '
+      + '0,120 kg in 0, FABi 0 đ); file gốc y nguyên',
+      /CHƯA nhận/.test(l1) && JSON.stringify(khoiTms()) === JSON.stringify([['TMS\t212\t4\t']]) && tsCan(201) === '3' && tsCan(208) === '3'
+      && Buffer.compare(fs.readFileSync(u.fileGoc), goc0) === 0, `${l1} ${JSON.stringify(khoiTms())}`);
+
+    const g = await u.suaThongSo({ thay: GAM });
+    ok('Cân nhận: khối 212 trước, đọc lại khớp, rồi khối 200 / 201 / 208; file gốc 212 = 4, số lẻ 0',
+      g.xacNhan && g.doi.join() === '200,201,208,212' && JSON.stringify(khoiTms().slice(1)) === JSON.stringify([['TMS\t212\t4\t'],
+        ['TMS\t200\t0\t', 'TMS\t201\t0\t', 'TMS\t208\t0\t']]) && tsGoc().get(212) === '4' && tsGoc().get(201) === '0' && tsGoc().get(208) === '0',
+      JSON.stringify([g, khoiTms()]));
+
+    u.luuCauHinh({ tuGui: true });
+    const t1 = await u.tuGuiMotLan();
+    ok('Vừa sang gam, tự gửi: bì "2,2" (theo kg — 0,02 g dưới gam) ghi lại "20,0"; đơn vị 8, giá giữ nguyên',
+      t1.daGui && biTrenCan(can, 1) === '20,0' && giaTrenCan(can, 1) === '845,1'
+      && (can.du.phan.PLU ?? []).find(d => d.split('\t')[1] === '1')?.split('\t')[4] === '8', `${t1.cau} ${biTrenCan(can, 1)}`);
+
+    // Về kg mà cổng hai chiều đóng: gửi được qua 33571 nhưng không đọc lại được → dừng, không gửi số lẻ, không ghi nhận.
+    u.luuCauHinh({ congHaiChieu: congDong });
+    const soKhoi = khoiTms().length;
+    const goc1 = fs.readFileSync(u.fileGoc);
+    const l2 = await loiCua(() => u.suaThongSo({ thay: KG }));
+    u.luuCauHinh({ congHaiChieu: can.cong });
+    ok('Đổi 212 mà không đọc lại được cân (cổng hai chiều đóng) → báo, chưa gửi 200, 201, 208, file gốc y nguyên',
+      /chưa đọc lại được cân/.test(l2) && /chưa gửi thông số 200, 201, 208/.test(l2) && khoiTms().length === soKhoi
+      && Buffer.compare(fs.readFileSync(u.fileGoc), goc1) === 0 && tsGoc().get(212) === '4', l2);
+
+    const k = await u.suaThongSo({ thay: KG });
+    const t2 = await u.tuGuiMotLan();
+    ok('Về kg (cổng thông): 212 rồi số lẻ; tự gửi ghi bì "20,0" (= 20 kg dưới kg) lại thành "2,2"',
+      k.xacNhan && tsGoc().get(212) === '3' && tsCan(201) === '3' && t2.daGui && biTrenCan(can, 1) === '2,2', `${t2.cau} ${biTrenCan(can, 1)}`);
+
+    const l3 = await loiCua(() => u.taoFileUsbGoc({ thongSo: { 212: '4' } }));
+    ok('Lưu file USB có đổi 212 → không cho (USB không đọc lại được); file USB các thông số khác vẫn lưu được',
+      /không đi bằng USB/.test(l3) && (await u.taoFileUsbGoc({ thongSo: { 104: '4' } })).thongSo.join() === '104', l3);
+  } finally {
+    await can.dong();
+    motChieu.close();
   }
 }
 

@@ -55,6 +55,11 @@ export interface LuaChon {
   ten: string;
   /** Cảnh báo riêng khi chọn giá trị này (thêm ngoài hợp đồng, có thể bỏ qua). */
   canhBao?: string;
+  /**
+   * 2.19 — chọn giá trị này thì giao diện đổi luôn các thông số kèm theo (số thông số → giá trị), người dùng vẫn sửa lại
+   * được trước khi gửi. Ví dụ đơn vị khối lượng gam (212 = 4) kéo theo số lẻ khối lượng, bì, mã vạch về 0.
+   */
+  kem?: Record<number, string>;
 }
 
 export interface MucThongSo {
@@ -72,7 +77,7 @@ export interface MucThongSo {
 }
 
 /** Thứ tự nhóm để giao diện xếp các thông số. */
-export const NHOM_THONG_SO = ['Ngày giờ', 'Hạn dùng (HSD)', 'In tem', 'Bì (trừ khay)', 'Nhật ký bán', 'Giá và số lẻ', 'Mã vạch', 'Kết nối'] as const;
+export const NHOM_THONG_SO = ['Ngày giờ', 'Hạn dùng (HSD)', 'In tem', 'Bì (trừ khay)', 'Nhật ký bán', 'Giá và số lẻ', 'Khối lượng (kg hay gam)', 'Mã vạch', 'Kết nối'] as const;
 
 const CHUA_THU = 'Chưa thử trên cân thật.';
 const THANG_TRUOC = 'Tháng đứng trước ngày: khách dễ đọc 09/10/26 thành ngày 9 tháng 10 trong khi thật là ngày 10 tháng 9.';
@@ -96,7 +101,7 @@ const soLe = (so: number): LuaChon[] => [0, 1, 2, 3, 4, 5].map(n => ({
 })).slice(0, so + 1);
 
 /**
- * Sửa được (7 mục trong thiết kế + 22 + 185–187 + 211):
+ * Sửa được (7 mục trong thiết kế + 22 + 185–187 + 211 + 68 + 212, 201, 200, 208):
  *   104, 265, 266 — cách viết ngày trên tem / màn hình.
  *   105, 106      — HSD chung (Beeftown Cân quản HSD từng hàng qua cột PLU, nên khuyên 105 = 0).
  *   250           — cách in tem mỗi lần cân.
@@ -107,10 +112,14 @@ const soLe = (so: number): LuaChon[] => [0, 1, 2, 3, 4, 5].map(n => ({
  *                   giá: can-tma.ts ghi dòng hàng đơn vị 8, giá 100 g khi file của cân có 211 = 8.
  *   68            — (2.18) cân dùng bì tay hay bì đặt sẵn của hàng (cột 7 — bì khay Beeftown Cân gửi). 0 = chỉ bì tay thì
  *                   bì khay gửi xuống không được trừ: phải xem được số này khi tem vẫn tính cả khay.
+ *   212, 201, 200, 208 — (2.19) cân hiện, in khối lượng bằng kg hay gam ("120 g" thay "0.120 kg", Khánh 04/12/2026) và
+ *                   số lẻ đi kèm: khối lượng, bì, khối lượng trong mã vạch. Chọn gam ở 212 thì giao diện đổi luôn ba số lẻ về
+ *                   0 (LuaChon.kem) để mã vạch vẫn là 00120 — FABi đọc 0,120 kg như cũ (sách hãng khuyên 208 = 201).
+ *                   can-tma.ts: dưới 212 = 4 không ghi đơn vị 1 (thành giá cho 1 g), bì cột 7 ghi theo gam.
  *   22 (thêm)     — độ đậm khi in trên giấy tem. Lý do cho sửa: chỉ đổi độ đậm của đầu in nhiệt, đổi lại được
  *                   ngay, không đụng giá, dữ liệu hàng hay nhật ký; tem mờ / mã vạch khó quét là việc quán hay
  *                   gặp. Khoảng 0–15 theo Tm.xml của hãng.
- * Chỉ xem (có giải thích vì sao không sửa ở đây): 0, 1, 2, 5, 21, 42, 43, 131, 166, 188, 202, 203, 208, 209.
+ * Chỉ xem (có giải thích vì sao không sửa ở đây): 0, 1, 2, 5, 21, 42, 43, 131, 166, 188, 202, 203, 209.
  * Thông số khác (mạng, cân đo, mật khẩu…) không đưa ra: sửa sai có thể làm cân cân sai, mất WiFi hay khoá máy.
  */
 export const THONG_SO: MucThongSo[] = [
@@ -290,6 +299,47 @@ export const THONG_SO: MucThongSo[] = [
       + 'thành tiền đúng như trước. Sai thì chọn lại Theo kg, gửi, rồi gửi giá.',
   },
 
+  // ---- Khối lượng (2.19 — kg hay gam: can-tma.ts TS_DON_VI_KHOI_LUONG, DON_VI_KG, biVaoFileGam) -------------------
+  {
+    id: 212, ten: 'Đơn vị khối lượng', nhom: 'Khối lượng (kg hay gam)', kieu: 'chon',
+    moTa: 'Cân hiện và in khối lượng bằng kg (0.120) hay bằng gam (120). Mã vạch trên tem vẫn phải ra 00120 để FABi đọc '
+      + '0,120 kg như cũ, nên chọn gam thì số lẻ khối lượng (201), số lẻ bì (200), số lẻ trọng lượng trong mã vạch (208) '
+      + 'tự đổi về 0 (sách hãng khuyên 208 bằng 201). Giá theo 100 g giữ nguyên. Hoá đơn FABi vẫn in kg: đó là đơn vị của '
+      + 'món trên FABi, cân không đổi được. Chương trình gửi 212 trước, đọc lại thấy cân nhận mới gửi số lẻ; chỉ đổi được qua '
+      + 'WiFi hay dây (không qua USB) và khi cân để giá theo 100 g (211 = 8). Đổi xong: Gửi thông số; thẻ Cân → Gửi xuống cân '
+      + '(bì khay ghi lại theo gam); mục Mẫu tem → Xếp tem theo mẫu Beeftown (nhãn "Khối lượng (g)") → Gửi tem.',
+    luaChon: [
+      { gt: '3', ten: 'Kg, 0.120 (mặc định của cân)', kem: { 201: '3', 200: '3', 208: '3' } },
+      { gt: '4', ten: 'Gam, 120',
+        kem: { 201: '0', 200: '0', 208: '0' },
+        canhBao: 'Gửi xong thử đủ trước khi bán: in một tem, quét ở FABi (đúng món, đúng 0,120 kg, đúng tiền); đặt khay rỗng, '
+          + 'gọi một món có bì khay, màn phải hiện -20. Sai bước nào thì chọn lại Kg, gửi, rồi ở thẻ Cân bấm Gửi xuống cân '
+          + '(bì khay ghi lại theo kg — không thì cân trừ 20 kg).' },
+    ],
+    canhBao: `${CHUA_THU} Có thể cân không nhận (đọc lại vẫn là kg): khi đó chương trình dừng, không gửi số lẻ, cân vẫn kg như cũ. `
+      + 'Đổi là đổi mọi tem và màn hình cân.',
+  },
+  {
+    id: 201, ten: 'Số lẻ khối lượng', nhom: 'Khối lượng (kg hay gam)', kieu: 'chon',
+    moTa: 'Khối lượng trên màn hình cân và trên tem có mấy số lẻ. Theo kg để 3 (0.120); theo gam để 0 (120).',
+    luaChon: [
+      { gt: '3', ten: '3 số lẻ, 0.120: dùng với đơn vị kg' },
+      { gt: '0', ten: 'Không số lẻ, 120: dùng với đơn vị gam',
+        canhBao: 'Chỉ dùng khi Đơn vị khối lượng (212) là gam. Đơn vị kg mà không có số lẻ thì 120 g hiện thành 0.' },
+    ],
+    canhBao: CHUA_THU,
+  },
+  {
+    id: 200, ten: 'Số lẻ bì', nhom: 'Khối lượng (kg hay gam)', kieu: 'chon',
+    moTa: 'Bì (khay) hiện trên màn hình cân với mấy số lẻ. Theo kg để 3 (0.020); theo gam để 0 (20).',
+    luaChon: [
+      { gt: '3', ten: '3 số lẻ, 0.020: dùng với đơn vị kg' },
+      { gt: '0', ten: 'Không số lẻ, 20: dùng với đơn vị gam',
+        canhBao: 'Chỉ dùng khi Đơn vị khối lượng (212) là gam.' },
+    ],
+    canhBao: CHUA_THU,
+  },
+
   // ---- Bì (2.18 — bì khay đặt sẵn của từng hàng: cột 7 của dòng PLU, can-tma.ts COT_BI) ----------------------------
   {
     id: 68, ten: 'Bì đặt sẵn của hàng', nhom: 'Bì (trừ khay)', kieu: 'chon',
@@ -318,9 +368,17 @@ export const THONG_SO: MucThongSo[] = [
     canhBao: 'Chỉ xem: đổi thì máy quầy không nhận ra tem cân.',
   },
   {
-    id: 208, ten: 'Số lẻ trọng lượng trong mã vạch', nhom: 'Mã vạch', kieu: 'so', toiThieu: 0, toiDa: 5, chiXem: true,
-    moTa: 'Trọng lượng ghi trong mã vạch với mấy số lẻ: 3 = tính bằng gam (1,250 kg ghi 01250).',
-    canhBao: 'Chỉ xem: đổi thì máy quầy và kho đọc sai trọng lượng từ mã vạch.',
+    // 2.19 — sửa được để đi cùng Đơn vị khối lượng (212): cân nhân khối lượng theo đơn vị đang hiện với 10^208 (dac-ta/barcode-keys.md).
+    id: 208, ten: 'Số lẻ trọng lượng trong mã vạch', nhom: 'Mã vạch', kieu: 'chon',
+    moTa: 'Mã vạch trên tem mang khối lượng nhân với 10 mũ số này, theo đơn vị cân đang hiện. FABi đọc 5 số đó là gam '
+      + '(00120 = 0,120 kg). Cân theo kg: để 3 (0.120 × 1000 = 00120). Cân theo gam: để 0 (120 × 1 = 00120).',
+    luaChon: [
+      { gt: '3', ten: '3: dùng với đơn vị kg (mặc định của cân)' },
+      { gt: '0', ten: '0: dùng với đơn vị gam',
+        canhBao: 'Chỉ dùng khi Đơn vị khối lượng (212) là gam. Đơn vị kg mà để 0 thì 0,120 kg ghi 00000: FABi tính 0 đồng.' },
+    ],
+    canhBao: `${CHUA_THU} Sai số này thì FABi đọc sai khối lượng, tính sai tiền. Gửi xong in một tem, quét ở FABi: phải ra `
+      + 'đúng khối lượng trên tem (0,120 kg cho 120 g), đúng tiền. Sai thì đổi lại rồi gửi trước khi bán.',
   },
   {
     id: 209, ten: 'Số lẻ tiền trong mã vạch', nhom: 'Mã vạch', kieu: 'so', toiThieu: 0, toiDa: 5, chiXem: true,
