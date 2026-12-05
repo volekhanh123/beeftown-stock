@@ -197,14 +197,39 @@ export interface TinChoJsonLd {
   han_nop: string | null;
   /** Ngày công bố tin (cột cong_bo_luc). Tin không có ngày thật thì KHÔNG có JobPosting. */
   cong_bo_luc?: string | null;
+  /** Lương chính thức. tin_tuyen_dung_cong_khai() chỉ trả ba cột này khi mức lương ĐÃ DUYỆT (0012, 0028). */
+  luong_tu?: number | null;
+  luong_den?: number | null;
+  luong_don_vi?: string | null;
+}
+
+/** schema.org unitText của từng đơn vị lương (enum don_vi_luong, 0028). */
+const DON_VI_JSON_LD: Record<string, string> = { gio: 'HOUR', thang: 'MONTH' };
+
+/**
+ * baseSalary (schema.org MonetaryAmount, VND) — đúng mức đang in trên thẻ tin (dinhDangLuong): chỉ khi database trả lương
+ * đã duyệt VÀ có đơn vị. Một đầu thì chỉ khai đầu đó; hai đầu bằng nhau thì là một con số. Không có thì null.
+ */
+export function luongJsonLd(
+  tu: number | null | undefined, den: number | null | undefined, donVi: string | null | undefined,
+): Record<string, unknown> | null {
+  const unitText = donVi ? DON_VI_JSON_LD[donVi] : undefined;
+  const duong = (n: number | null | undefined): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0;
+  if (!unitText || (!duong(tu) && !duong(den))) return null;
+  const muc =
+    duong(tu) && duong(den) && tu === den ? { value: tu } :
+    { ...(duong(tu) ? { minValue: tu } : {}), ...(duong(den) ? { maxValue: den } : {}) };
+  return { '@type': 'MonetaryAmount', currency: 'VND', value: { '@type': 'QuantitativeValue', ...muc, unitText } };
 }
 
 /**
  * JSON-LD JobPosting, MỘT cho mỗi tin đang tuyển (Google for Jobs). Chỉ khai điều có thật và đang hiện trên trang:
  *   · datePosted là bắt buộc của Google và phải là ngày thật → tin không có `cong_bo_luc` thì bị BỎ (không đoán ngày).
- *   · validThrough = hạn nộp (han_nop) của tin, khi có; không bịa hạn.
+ *   · validThrough = cuối ngày hạn nộp (han_nop), giờ Việt Nam — trang vẫn nhận hồ sơ trong ngày đó
+ *     (tin_tuyen_dung_cong_khai giữ tin khi han_nop >= hôm nay). Tin không có hạn thì bỏ trường; không bịa hạn.
  *   · employmentType theo loai_hop_dong; chưa chốt thì bỏ trường.
- *   · KHÔNG baseSalary: trang chỉ hiện lương khi đã duyệt, và chưa có tin nào ghi (khai lương không hiện trên trang là sai chính sách).
+ *   · baseSalary chỉ khi trang đang hiện mức lương đã duyệt (luongJsonLd); chưa duyệt thì bỏ — khai lương không hiện
+ *     trên trang là sai chính sách của Google.
  *   · KHÔNG phường: jobLocation dùng đúng địa chỉ cấu trúc của cả web (diaChiCoCauTruc).
  *   · directApply: form nộp hồ sơ nằm ngay trang này.
  */
@@ -224,14 +249,16 @@ export function tinTuyenDungJsonLd(
     if (!moTa) continue;
     const loai = t.loai_hop_dong ? LOAI_JSON_LD[t.loai_hop_dong] : undefined;
     const hanNop = t.han_nop && /^\d{4}-\d{2}-\d{2}$/.test(t.han_nop) ? t.han_nop : null;
+    const luong = luongJsonLd(t.luong_tu, t.luong_den, t.luong_don_vi);
     ra.push({
       '@context': 'https://schema.org',
       '@type': 'JobPosting',
       title: t.ten.trim(),
       description: moTa,
       datePosted,
-      ...(hanNop ? { validThrough: hanNop } : {}),
+      ...(hanNop ? { validThrough: `${hanNop}T23:59:59+07:00` } : {}),
       ...(loai ? { employmentType: loai } : {}),
+      ...(luong ? { baseSalary: luong } : {}),
       identifier: { '@type': 'PropertyValue', name: boiCanh.tenToChuc, value: t.ma },
       hiringOrganization: { '@type': 'Organization', name: boiCanh.tenToChuc, sameAs: boiCanh.goc },
       jobLocation: { '@type': 'Place', address: boiCanh.diaChi },

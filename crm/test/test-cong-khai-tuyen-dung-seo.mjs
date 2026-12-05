@@ -7,7 +7,10 @@
  * Rà soát SEO 23/11/2026, mục tuyển dụng (mức thấp / trung bình):
  *   · nhiệm vụ gõ bằng dòng gạch trong <p> pre-line → máy đọc thành một câu dài → <ul><li> thật (tachKhoiChu, KhoiChuTin.astro);
  *   · khối "Quyền lợi" (cả câu đóng) in lại nguyên văn dưới từng vị trí, bốn lần → một khối chung (tachQuyenLoiChung);
- *   · chưa có JobPosting → tinTuyenDungJsonLd: một cho mỗi tin CÓ ngày công bố thật, không baseSalary, không bịa hạn;
+ *   · chưa có JobPosting → tinTuyenDungJsonLd: một cho mỗi tin CÓ ngày công bố thật, không bịa hạn;
+ *   · 30/11/2026 (thư Search Console: thiếu addressLocality, postalCode, validThrough, baseSalary): địa chỉ có thành phố và
+ *     mã bưu chính 70000 (vẫn không phường); baseSalary đúng mức lương ĐÃ DUYỆT đang in trên thẻ (luongJsonLd), chưa duyệt
+ *     thì không có; validThrough là cuối ngày hạn nộp, giờ Việt Nam;
  *   · "đội mở cửa / opening team / 오픈 팀" trong tiêu đề, mô tả của ba trang (Khánh 24/11/2026: viết như nhà hàng đã mở).
  * Dữ liệu thử bám đúng hình dạng tin thật (chép cấu trúc của trang beeftown.vn/tuyen-dung ngày 24/11/2026).
  */
@@ -16,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { taoBoDem } from './kho-chung.mjs';
-import { tachKhoiChu, tachQuyenLoiChung, tinTuyenDungJsonLd, ngayDangTuMoc } from '../../web/src/lib/tuyen-dung.ts';
+import { tachKhoiChu, tachQuyenLoiChung, tinTuyenDungJsonLd, ngayDangTuMoc, luongJsonLd, dinhDangLuong } from '../../web/src/lib/tuyen-dung.ts';
 import { diaChiCoCauTruc } from '../../web/src/lib/trang-cong-khai.ts';
 
 const GOC = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -95,11 +98,13 @@ await nhom('3 · tinTuyenDungJsonLd: một JobPosting cho mỗi tin có ngày th
     const ten = d.title;
     ok(`${ten}: @type JobPosting, tên, mô tả không rỗng`, d['@type'] === 'JobPosting' && d.title && d.description.length > 40);
     ok(`${ten}: JSON.stringify → parse lại được`, JSON.parse(JSON.stringify(d)).title === d.title);
-    ok(`${ten}: KHÔNG baseSalary`, !('baseSalary' in d) && !/baseSalary/.test(JSON.stringify(d)));
+    ok(`${ten}: lương chưa duyệt (database không trả) → KHÔNG baseSalary`, !('baseSalary' in d) && !/baseSalary/.test(JSON.stringify(d)));
     ok(`${ten}: hiringOrganization Beeftown`, d.hiringOrganization.name === 'Beeftown' && d.hiringOrganization['@type'] === 'Organization');
     ok(`${ten}: jobLocation là Place có address PostalAddress "Tầng 3, 63 Hồ Tùng Mậu", VN`,
        d.jobLocation['@type'] === 'Place' && d.jobLocation.address.streetAddress === 'Tầng 3, 63 Hồ Tùng Mậu' && d.jobLocation.address.addressCountry === 'VN');
-    ok(`${ten}: KHÔNG tên phường (không addressLocality)`, !('addressLocality' in d.jobLocation.address) && !/phường/i.test(JSON.stringify(d.jobLocation)));
+    ok(`${ten}: addressLocality là thành phố "TP.HCM", postalCode "70000" (hai trường Search Console báo thiếu)`,
+       d.jobLocation.address.addressLocality === 'TP.HCM' && d.jobLocation.address.postalCode === '70000', JSON.stringify(d.jobLocation.address));
+    ok(`${ten}: KHÔNG tên phường`, !/phường|\bward\b|Sài Gòn/iu.test(JSON.stringify(d.jobLocation)));
     ok(`${ten}: directApply true (form nộp ngay trên trang)`, d.directApply === true);
     ok(`${ten}: datePosted là ngày YYYY-MM-DD`, /^\d{4}-\d{2}-\d{2}$/.test(d.datePosted), d.datePosted);
   }
@@ -110,7 +115,9 @@ await nhom('3 · tinTuyenDungJsonLd: một JobPosting cho mỗi tin có ngày th
   const sanh = ds[0], bep = ds[1];
   ok('employmentType: bán thời gian → PART_TIME', sanh.employmentType === 'PART_TIME');
   ok('loại hợp đồng chưa chốt (null) → không có employmentType (không đoán)', !('employmentType' in bep));
-  ok('validThrough chỉ khi tin có hạn nộp thật: bếp 2026-12-31 có, sảnh không', bep.validThrough === '2026-12-31' && !('validThrough' in sanh));
+  ok('validThrough chỉ khi tin có hạn nộp thật: bếp có (cuối ngày 2026-12-31 giờ VN — trang còn nhận hồ sơ trong ngày hạn), sảnh không',
+     bep.validThrough === '2026-12-31T23:59:59+07:00' && !('validThrough' in sanh), String(bep.validThrough));
+  ok('validThrough đọc lại được là đúng 16:59:59 UTC ngày 31/12', new Date(bep.validThrough).toISOString() === '2026-12-31T16:59:59.000Z');
   ok('mô tả là HTML có <ul><li> thật và không còn dấu gạch đầu dòng', sanh.description.includes('<ul><li>Đón và hỗ trợ khách</li><li>Phục vụ và dọn bàn</li></ul>') && !/[–—]\s/.test(sanh.description));
   ok('mô tả thoát HTML (không chèn thẻ từ chữ gõ vào)',
      tinTuyenDungJsonLd([{ ...TIN[0], mo_ta: 'Dòng <script>alert(1)</script> & "x"', yeu_cau: null, quyen_loi: null }], BOI_CANH)[0].description === '<p>Dòng &lt;script&gt;alert(1)&lt;/script&gt; &amp; "x"</p>');
@@ -119,6 +126,33 @@ await nhom('3 · tinTuyenDungJsonLd: một JobPosting cho mỗi tin có ngày th
   ok('không tin → mảng rỗng', tinTuyenDungJsonLd([], BOI_CANH).length === 0);
   ok('tên rỗng hoặc không chữ nào → bỏ', tinTuyenDungJsonLd([{ ...TIN[0], ten: '  ' }], BOI_CANH).length === 0 && tinTuyenDungJsonLd([{ ...TIN[0], mo_ta: null, yeu_cau: null, quyen_loi: null }], BOI_CANH).length === 0);
   ok('hạn nộp sai dạng → bỏ validThrough thay vì in rác', !('validThrough' in tinTuyenDungJsonLd([{ ...TIN[0], han_nop: '31/12/2026' }], BOI_CANH)[0]));
+});
+
+// ===========================================================================
+await nhom('3b · baseSalary: đúng mức lương đã duyệt đang in trên thẻ, không gì hơn', async () => {
+  const thang = luongJsonLd(6000000, 8000000, 'thang');
+  ok('khoảng lương tháng → MonetaryAmount VND, QuantitativeValue minValue/maxValue, unitText MONTH',
+     JSON.stringify(thang) === JSON.stringify({ '@type': 'MonetaryAmount', currency: 'VND', value: { '@type': 'QuantitativeValue', minValue: 6000000, maxValue: 8000000, unitText: 'MONTH' } }),
+     JSON.stringify(thang));
+  const gio = luongJsonLd(25000, 25000, 'gio');
+  ok('hai đầu bằng nhau → một con số (value), unitText HOUR', gio.value.value === 25000 && !('minValue' in gio.value) && gio.value.unitText === 'HOUR', JSON.stringify(gio));
+  ok('chỉ "từ" → chỉ minValue; chỉ "đến" → chỉ maxValue (như chữ "Từ … / Đến …" trên thẻ)',
+     JSON.stringify(luongJsonLd(25000, null, 'gio').value) === JSON.stringify({ '@type': 'QuantitativeValue', minValue: 25000, unitText: 'HOUR' })
+       && JSON.stringify(luongJsonLd(null, 9000000, 'thang').value) === JSON.stringify({ '@type': 'QuantitativeValue', maxValue: 9000000, unitText: 'MONTH' }));
+  ok('chưa duyệt (database trả null cả ba cột) → null', luongJsonLd(null, null, null) === null && luongJsonLd(undefined, undefined, undefined) === null);
+  ok('không đơn vị (đơn vị bị che khi chưa duyệt) → null, không đoán tháng hay giờ', luongJsonLd(6000000, 8000000, null) === null);
+  ok('đơn vị lạ → null', luongJsonLd(6000000, 8000000, 'tuan') === null);
+  ok('số 0 / âm / NaN không thành lương', luongJsonLd(0, 0, 'thang') === null && luongJsonLd(-1, null, 'gio') === null && luongJsonLd(NaN, null, 'gio') === null);
+
+  // Cùng một tin: thẻ in lương thì JSON-LD có baseSalary, thẻ không in thì không — hai bên đi cùng nhau.
+  const CA = [[6000000, 8000000, 'thang'], [25000, null, 'gio'], [null, 9000000, 'thang'], [null, null, null], [6000000, null, null]];
+  ok('thẻ tin in mức lương (dinhDangLuong) ⇔ JSON-LD có baseSalary — trừ khi thiếu đơn vị thì JSON-LD bỏ',
+     CA.every(([tu, den, dv]) => (luongJsonLd(tu, den, dv) !== null) === (dinhDangLuong(tu, den, dv) !== null && dv !== null)));
+
+  const [co] = tinTuyenDungJsonLd([{ ...TIN[0], luong_tu: 6000000, luong_den: 8000000, luong_don_vi: 'thang' }], BOI_CANH);
+  ok('tin có lương đã duyệt → JobPosting có baseSalary đó', co.baseSalary?.value?.minValue === 6000000 && co.baseSalary.value.maxValue === 8000000 && co.baseSalary.currency === 'VND');
+  const [khong] = tinTuyenDungJsonLd([{ ...TIN[0], luong_tu: null, luong_den: null, luong_don_vi: null }], BOI_CANH);
+  ok('tin chưa duyệt lương → không baseSalary', !('baseSalary' in khong));
 });
 
 // ===========================================================================
