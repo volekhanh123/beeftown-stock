@@ -448,6 +448,8 @@ await nhom('8 · HÀM NỘI BỘ KHÔNG LỌT RA NGOÀI', async () => {
     'kho_ipos_mot_khay_quet',
     // 0106: lô còn khay tem đúng kg bán — chỉ kho_ipos_ghi_dong gọi
     'kho_ipos_lo_theo_tem',
+    // 0130: kg của một đơn vị FABi (KG, GR, 100G…) — chỉ kho_ipos_ghi_dong gọi
+    'kho_ipos_kg_mot_don_vi_fabi',
     // 0107: trigger chốt phiên lóc giữ trình tự tảng → trim → tảng ủ → cắt
     'kho_phien_pha_dung_trinh_tu',
     // 0109: trigger nhật ký ủ chỉ thêm, không sửa, không xoá

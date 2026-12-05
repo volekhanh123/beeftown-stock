@@ -803,10 +803,20 @@ ten_ipos: description, so_luong: quantity, thanh_tien: amount }] }`.
   5 số** (`01011` cho mã cân `1011`). Khi đó kho **tự nhận** (0103, `kho_ipos_ghi_dong`): mã món toàn số, bỏ số 0
   đầu, trùng mã cân của món đang dùng → trừ món đó, quantity là kg — không cần Ghép món; như ô mã (0051) và mã
   giảm (0054). Thứ tự: ghép tay > ô mã > mã giảm > nhãn cân > mã món = mã cân. Đơn vị FABi của dòng
-  (`sale_detail[].unit_id` trong raw, `kho_ipos_don_vi_dong`) khác `KG` — món hộp, chai trùng số — thì không tự nhận;
-  không biết đơn vị (raw thiếu) thì vẫn nhận. Món `ITEM-…` và món không cân
+  (`sale_detail[].unit_id` trong raw, `kho_ipos_don_vi_dong`) không phải đơn vị cân nặng — món hộp, chai trùng số —
+  thì không tự nhận; không biết đơn vị (raw thiếu) thì vẫn nhận. Món `ITEM-…` và món không cân
   (hộp, chai) vẫn ghép một lần ở Ghép món; FABi có món KHÁC trùng số thì ghép "Không phải hàng kho" / món khác
   (form đòi tích "Mã này là món khác trên FABi").
+- **Đơn vị gam trên FABi** (0130, Khánh 05/12/2026 — hóa đơn in "120" thay vì "0,12"): kho đổi quantity ra kg theo
+  đơn vị FABi của TỪNG DÒNG (`kho_ipos_kg_mot_don_vi_fabi`): `KG` × 1, `GR` ("Gram") × 0,001, `100G` / `100GR` /
+  `LANG` × 0,1 (mã đơn vị đọc từ danh sách đơn vị của FABi CMS). Hóa đơn cũ (KG) không đổi và không bị đổi hai lần;
+  đổi món trên FABi từng món một vẫn đúng. Bậc "mã món = mã cân" nhận mọi đơn vị cân nặng. Gam / 100 g không bao
+  giờ là số gói: món đếm khay ghép tay chưa chọn "Bán theo" thì đọc theo kg, ghép "theo gói" → "Lỗi". Đơn vị không rõ
+  (không raw) hay lạ (mã khác năm mã trên) mà quantity ≥ 20 → dòng "Lỗi", không trừ (20 kg một dòng không có thật; đoán
+  kg hay gam đều có thể sai sổ). `GR` mà quantity dưới 1 (số kg lọt vào món gam) → "Lỗi". Raw quá `rawToiDa` (20.000
+  ký tự — database bỏ raw trên 32.000 byte jsonb, jsonb ≈ 1,3 × số ký tự) thì web chỉ giữ `sale_detail_id` +
+  `unit_id` của từng dòng (`TRUONG_IPOS.rawGiu.donVi`) — hóa đơn lớn vẫn biết đơn vị. Thứ tự triển khai: migration →
+  web → đổi món trên FABi (test-kho-ipos-gam).
 
 | Chỗ | Việc |
 |---|---|

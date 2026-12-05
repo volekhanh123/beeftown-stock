@@ -106,9 +106,12 @@ export const TRUONG_IPOS = {
       'service_charge', 'shift_charge', 'coupon_amount', 'number_people'],
     dong: ['sale_detail_id', 'item_id', 'item_id_mapping', 'description', 'quantity', 'unit_id', 'price_org', 'price_sale', 'amount',
       'discount', 'discount_amount', 'is_gift', 'is_eat_with', 'parent_item_id', 'package_id', 'promotion_id'],
+    /** raw quá rawToiDa: chỉ giữ chừng này của từng dòng — đơn vị FABi để database đổi quantity ra kg (0130). */
+    donVi: ['sale_detail_id', 'unit_id'],
   },
-  /** raw lớn hơn chừng này (ký tự JSON) thì không lưu. */
-  rawToiDa: 30_000,
+  /** raw lớn hơn chừng này (ký tự JSON) thì chỉ giữ rawGiu.donVi. Database bỏ raw trên 32.000 byte jsonb (0108), mà
+   *  jsonb ≈ 1,3 × số ký tự JSON (đo 05/12/2026: 80 dòng, 26.578 ký tự → 34.973 byte) — 20.000 còn dư (0130). */
+  rawToiDa: 20_000,
 } as const;
 
 // =============================================================================
@@ -249,7 +252,14 @@ function rawGon(x: Obj): unknown {
   const r: Obj = lay(x, G.hoaDon);
   if (laObj(x.sale)) r.sale = lay(x.sale, G.sale);
   if (Array.isArray(x.sale_detail)) r.sale_detail = x.sale_detail.map(d => lay(d, G.dong));
-  try { return JSON.stringify(r).length <= TRUONG_IPOS.rawToiDa ? r : undefined; } catch { return undefined; }
+  try {
+    if (JSON.stringify(r).length <= TRUONG_IPOS.rawToiDa) return r;
+    // 0130 · Hóa đơn quá lớn: vẫn giữ đơn vị FABi của từng dòng (sale_detail_id + unit_id, đúng thứ tự dòng) —
+    // database đổi quantity ra kg theo đơn vị đó (món cân để gam trên FABi: unit_id "GR", quantity là số gam).
+    if (!Array.isArray(x.sale_detail)) return undefined;
+    const gon = { sale_detail: x.sale_detail.map(d => lay(d, G.donVi)) };
+    return JSON.stringify(gon).length <= TRUONG_IPOS.rawToiDa ? gon : undefined;
+  } catch { return undefined; }
 }
 
 // =============================================================================
