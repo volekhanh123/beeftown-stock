@@ -923,6 +923,22 @@ try {
     // Chân trang, khối địa chỉ và JSON-LD cùng một lượt xem → một lần đọc; bộ nhớ 60 giây gánh phần còn lại.
     const goi = (mayGia.dem().chi_nhanh_cong_khai ?? 0) - truoc;
     ok(`Giờ in ở chân trang, khối địa chỉ và JSON-LD cùng một lần đọc mỗi lượt xem: ${soTrang} lượt xem chỉ ${goi} lời gọi chi_nhanh_cong_khai (bộ nhớ 60 giây)`, goi >= 1 && goi <= 2, `${goi} lời gọi`);
+
+    // Không mở ca trưa (0131, quán tạm nghỉ trưa từ 07/12/2026): trang đặt bàn chỉ có khung tối. Lịch đặt bàn đọc mỗi lượt
+    // (không qua bộ nhớ 60 giây). Câu giờ ở chân trang và JSON-LD lúc này còn là bản nhớ của gio-cong-bo — phần chỉ ca tối của
+    // chúng kiểm ở crm/test/test-cong-khai-seo.mjs nhóm 4c và crm/test/test-dat-ban-ca-trua.mjs (database thật).
+    mayGia.datKichBan('gio-khong-trua');
+    for (const nn of NGON_NGU) {
+      const d = duongDanTuongUng('/dat-ban', nn);
+      await page.goto(goc + d, { waitUntil: 'load' });
+      const g = await page.evaluate(() => ({
+        trua: document.querySelectorAll('#hb-buoi-trua').length,
+        toi: document.querySelectorAll('#hb-buoi-toi').length,
+        gio: [...document.querySelectorAll('form[data-hoi-ban] input[name="gio"]')].map(e => e.value.slice(0, 5)),
+      }));
+      ok(`gio-khong-trua ${d}: không nhóm "Buổi trưa", không giờ trưa nào; giờ tối vẫn đủ (17:30…20:00)`,
+         g.trua === 0 && g.toi === 1 && g.gio.length > 0 && g.gio.every(x => x >= '17:00') && g.gio[0] === '17:30', JSON.stringify(g));
+    }
   });
 
   await nhom('8 · THÀNH PHẦN CỦA FORM Ở 390 VÀ 1440 PX: Ô NHẬP, Ô CHỌN GIỜ, THẺ, CÂU LỖI', async () => {

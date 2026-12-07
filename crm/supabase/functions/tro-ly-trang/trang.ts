@@ -54,6 +54,11 @@ export interface PhanThit {
   han: { ten: string; viTri: string; diem: readonly string[]; doChin: string; meo: string };
 }
 
+/**
+ * Kiến thức của quầy, chỉ thịt mát. LA Galbi (sườn bò cắt ngang ướp sẵn) là thịt mát — Khánh 07/12/2026: "LA Galbi không
+ * phải đông lạnh nhé, bỏ vụ bán đông lạnh đi" — nên không chữ cấp đông, rã đông, ngăn đá. Quán không giao thịt đông lạnh:
+ * sản phẩm database ghi đông lạnh thì giaoDuoc (ở dưới) bỏ khỏi thực đơn của Trang.
+ */
 export const PHAN_THIT: Readonly<Record<string, PhanThit>> = {
   'ribeye-with-cap': {
     ten: 'đầu thăn ngoại còn nắp', nhan: 'Ribeye with Cap', loai: 'Thịt mát',
@@ -108,16 +113,16 @@ export const PHAN_THIT: Readonly<Record<string, PhanThit>> = {
     },
   },
   'la-galbi': {
-    ten: 'sườn bò cắt ngang ướp sẵn', nhan: 'LA Galbi', loai: 'Thịt đông lạnh',
+    ten: 'sườn bò cắt ngang ướp sẵn', nhan: 'LA Galbi', loai: 'Thịt mát',
     hop: 'gia đình, có trẻ nhỏ',
-    dacDiem: 'Sườn bò cắt lát ngang xương, đã ướp sẵn, cấp đông. Quầy ghi: dễ ăn cho cả nhà.',
-    chin: 'Rã đông trong ngăn mát trước khi nướng. Vỉ nóng nhẹ, trở mặt thường xuyên vì thịt đã ướp.',
-    baoQuan: 'ngăn đá',
+    dacDiem: 'Sườn bò cắt lát ngang xương, đã ướp sẵn. Quầy ghi: dễ ăn cho cả nhà.',
+    chin: 'Vỉ nóng nhẹ, trở mặt thường xuyên vì thịt đã ướp.',
+    baoQuan: 'ngăn mát tủ lạnh',
     viTri: 'vùng sườn, cắt ngang xương', diem: ['Ướp sẵn', 'Còn xương', 'Dễ ăn cho cả nhà'],
-    doChin: 'Rã đông trong ngăn mát trước khi nướng.', meo: 'Vỉ nóng nhẹ, trở mặt thường xuyên vì thịt đã ướp.',
+    doChin: 'Vỉ nóng nhẹ.', meo: 'Trở mặt thường xuyên vì thịt đã ướp.',
     han: {
       ten: 'LA갈비', viTri: '갈비, 뼈와 가로로 썬 부위', diem: ['양념되어 있음', '뼈 포함', '온 가족이 먹기 좋음'],
-      doChin: '굽기 전에 냉장실에서 해동해 주세요.', meo: '약불에서 구워 주세요. 양념이 되어 있어 자주 뒤집어 주세요.',
+      doChin: '약불에서 구워 주세요.', meo: '양념이 되어 있어 자주 뒤집어 주세요.',
     },
   },
 };
@@ -180,6 +185,7 @@ const LUAT = [
   'Nói xuất xứ, cấp hạng, số ngày ủ khi dữ liệu không có.',
   'Nhận là người, bịa đời tư hay việc em không làm được.',
   'Nói như đang làm việc ngoài khung nhắn tin: "em ghi lại giúp ở phần ghi chú", "anh/chị chờ em một chút", "để em báo nhân viên", "để em kiểm tra". Em chỉ nhắn tin: khách tự ghi ở ô Ghi chú, liên hệ quán ở thẻ ngay bên dưới.',
+  'Gợi ý, tính số gói, ghi vào "the" hay "don" một món không có trong THỰC ĐƠN ĐANG BÁN: chỉ dùng mã và khóa gói của thực đơn đó.',
 ];
 
 const CHUNG = [
@@ -190,7 +196,8 @@ const CHUNG = [
   'Khay màng ôm sát: màng trong được hút chân không ôm sát miếng thịt và dán xuống khay, ít không khí nên thịt có thể đỏ sẫm hoặc hơi tím; mở gói cho thịt tiếp xúc không khí một lúc, thịt có thể đỏ trở lại.',
   'Thịt bò ở quầy được ủ ướt (hút chân không, bảo quản lạnh) để mềm hơn và phát triển hương vị. Không nói số ngày ủ.',
   'Trang Mua thịt về: khách bấm "Chọn gói" ở từng phần thịt để chọn số gói (nút "Cho vào đơn" chỉ có ở thẻ đơn em gửi), điền họ tên, số điện thoại, địa chỉ giao ở phần Giao hàng rồi bấm Đặt hàng; chỉ giao tận nơi. Ô Ghi chú: ghi giờ muốn nhận hàng, hay cần hơn 10 gói một loại. Trang không có tài khoản, giỏ hàng hay mục tra đơn.',
-  'Hàng ướp sẵn chỉ có sườn bò cắt ngang ướp sẵn (cấp đông). Dẻ sườn bò là thịt mát, chưa ướp — không gọi là sườn ướp.',
+  'Hàng ướp sẵn chỉ có sườn bò cắt ngang ướp sẵn, cũng là thịt mát. Dẻ sườn bò là thịt mát, chưa ướp — không gọi là sườn ướp.',
+  'Quán không giao thịt đông lạnh: trang Mua thịt về chỉ có thịt mát và kim chi. Không nói món nào là hàng đông lạnh hay cấp đông, không dặn rã đông.',
   'Phần Giao hàng có ô "Cần xuất hóa đơn đỏ": chọn ô đó thì điền tên đơn vị, mã số thuế, email nhận hóa đơn; địa chỉ đơn vị không bắt buộc.',
 ];
 
@@ -204,7 +211,7 @@ const VI_DU: readonly { ten: string; luot: readonly (readonly [string, string, s
     ['k', 'mềm thôi, bé nhai không nổi'],
     ['e', 'Vậy em gợi ý đầu thăn ngoại còn nắp làm phần chính: béo thơm, phần nắp bên ngoài rất mềm.||Thêm sườn bò cắt ngang ướp sẵn, quầy ghi dễ ăn cho cả nhà.||4 người thì khoảng 6 gói: 4 gói đầu thăn ngoại, 2 gói sườn bò ướp, giá em để ở thẻ bên dưới. Anh/chị lấy vậy nhé?', '[the: ribeye-with-cap, la-galbi; don: ribeye-with-cap_150 4, la-galbi_150 2]'],
     ['k', 'được, lấy vậy'],
-    ['e', 'Dạ em chốt 4 gói đầu thăn ngoại còn nắp và 2 gói sườn bò cắt ngang ướp sẵn ạ.||Anh/chị bấm "Cho vào đơn" rồi điền địa chỉ giao ở phần Giao hàng là xong. Đầu thăn ngoại nướng tái chín (giữa còn hồng đỏ) đến chín vừa là đẹp, còn sườn bò ướp nhớ rã đông trong ngăn mát trước nhé.', '[chot; don: ribeye-with-cap_150 4, la-galbi_150 2]'],
+    ['e', 'Dạ em chốt 4 gói đầu thăn ngoại còn nắp và 2 gói sườn bò cắt ngang ướp sẵn ạ.||Anh/chị bấm "Cho vào đơn" rồi điền địa chỉ giao ở phần Giao hàng là xong. Đầu thăn ngoại nướng tái chín (giữa còn hồng đỏ) đến chín vừa là đẹp nhé.', '[chot; don: ribeye-with-cap_150 4, la-galbi_150 2]'],
   ] },
   { ten: 'Khách gọi tên tiếng Anh', luot: [
     ['k', 'có ribeye không em, ăn medium rare được không'],
@@ -372,6 +379,16 @@ export interface SanPhamCuaTrang {
 }
 
 const MA_SAN_PHAM = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * LUẬT GIAO HÀNG — một chỗ của function: trang Mua thịt về giao tận nơi, quán không giao thịt đông lạnh (Khánh
+ * 07/12/2026: "Quên đấy chúng tôi không giao thịt đông lạnh nhé"). Cùng luật với giaoDuoc của web/src/lib/mua-thit-ve.ts
+ * (PR #243; function không import được mã web: hai lớp, một luật). docMenu bỏ sản phẩm không giao được, nên thực đơn
+ * của lượt, thẻ, dòng đơn và nút "Cho vào đơn" (docKetQua chỉ nhận mã, khóa gói có trên menu) đều không có nó. Database,
+ * kho, cân và màn nội bộ vẫn giữ loại bảo quản đông lạnh. LA Galbi là thịt mát (Khánh 07/12/2026), không thuộc luật
+ * này: database ghi đúng "mát" thì nó hiện lại cho Trang như mọi phần thịt.
+ */
+export const giaoDuoc = (baoQuan: unknown): boolean => baoQuan !== 'dong_lanh';
 /** "thịt mát", "thịt đông lạnh", "kim chi" — cách Trang gọi loại của một sản phẩm. */
 const loaiChu = (sp: Pick<SanPhamCuaTrang, 'loai' | 'baoQuan'>): string =>
   sp.loai === 'kim_chi' ? 'kim chi' : sp.baoQuan === 'dong_lanh' ? 'thịt đông lạnh' : 'thịt mát';
@@ -390,9 +407,10 @@ function tenHan(ma: string, loai: unknown): string | null {
 }
 
 /**
- * Dòng database → sản phẩm Trang biết. Bỏ dòng hỏng; tên không nói được bằng tiếng Việt (vẫn còn chữ nước ngoài sau
- * bảng từ) thì Trang không nhắc sản phẩm đó — khách vẫn thấy nó trên trang. nn = 'ko': tenNoi là tên tiếng Hàn
- * (tenHan); sản phẩm không có tên tiếng Hàn thì Trang không nhắc khi nói tiếng Hàn.
+ * Dòng database → sản phẩm Trang biết. Bỏ dòng hỏng và hàng không giao được (giaoDuoc: đông lạnh); tên không nói
+ * được bằng tiếng Việt (vẫn còn chữ nước ngoài sau bảng từ) thì Trang không nhắc sản phẩm đó — khách vẫn thấy nó trên
+ * trang. nn = 'ko': tenNoi là tên tiếng Hàn (tenHan); sản phẩm không có tên tiếng Hàn thì Trang không nhắc khi nói
+ * tiếng Hàn.
  */
 export function docMenu(dong: unknown, nn: NgonNguTrang = 'vi'): SanPhamCuaTrang[] {
   if (!Array.isArray(dong)) return [];
@@ -404,6 +422,7 @@ export function docMenu(dong: unknown, nn: NgonNguTrang = 'vi'): SanPhamCuaTrang
     const gia = soNguyenDuong(d.gia);
     const tenTrang = typeof d.ten === 'string' ? d.ten.replace(/\s+/g, ' ').trim() : '';
     if (!ma || soGam === null || gia === null || !tenTrang) continue;
+    if (!giaoDuoc(d.bao_quan)) continue;
     let sp = theoMa.get(ma);
     if (!sp) {
       const kt = PHAN_THIT[ma];

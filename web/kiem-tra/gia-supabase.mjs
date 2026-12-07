@@ -152,7 +152,9 @@ export const KICH_BAN = ['rong', 'day-du', 'dat-ban-dong', 'dat-ban-loi', 'dat-b
   'mua-thit-lech', 'mua-thit-loi', 'mua-thit-dut', 'mua-thit-treo', 'mua-thit-dat-loi', 'mua-thit-dat-dut', 'mua-thit-trang',
   // Giờ mở cửa hiện trên trang (23/11/2026): cả hai công tắc bật · chỉ chi nhánh chốt giờ mà cổng nội dung tắt (không in) ·
   // cổng nội dung bật mà chi nhánh chưa chốt (không in, chi_nhanh_cong_khai giấu bốn mốc như hàm thật).
-  'gio-cong-bo', 'gio-tat', 'gio-chua-chot'];
+  // Không mở ca trưa (0131, quán tạm nghỉ trưa từ 07/12/2026): như gio-cong-bo nhưng hai mốc trưa null và lịch đặt bàn
+  // chỉ có khung tối — như khung_gio_trong_ngay thật khi cột trưa null.
+  'gio-cong-bo', 'gio-tat', 'gio-chua-chot', 'gio-khong-trua'];
 
 // Liên hệ "đã công bố" của kịch bản day-du. Đường dẫn thử, không phải trang thật của nhà hàng.
 export const LIEN_HE_THU = {
@@ -278,7 +280,7 @@ export function noiDung(kichBan, nn = 'vi') {
     hien_thuc_don: true,
     hien_do_uong_co_con: kichBan !== 'khong-con-tat',
     ...(kichBan === 'dia-chi-cong-bo' ? { dia_chi_hien_thi: DIA_CHI_CONG_BO_THU } : {}),
-    ...(['gio-cong-bo', 'gio-chua-chot'].includes(kichBan) ? { gio_phuc_vu_da_chot: true } : {}),
+    ...(['gio-cong-bo', 'gio-chua-chot', 'gio-khong-trua'].includes(kichBan) ? { gio_phuc_vu_da_chot: true } : {}),
     ...(kichBan === 'sap-mo' ? { ngay_khai_truong: ngaySapMoThu(), dong_trang_thai: TRANG_THAI_THU['sap-mo'] } : {}),
     ...(kichBan === 'da-mo' ? { ngay_khai_truong: NGAY_DA_MO_THU, dong_trang_thai: TRANG_THAI_THU['da-mo'] } : {}),
     ...(kichBan === 'da-mo-chua-doi-cau' ? { ngay_khai_truong: NGAY_DA_MO_THU } : {}),
@@ -572,7 +574,7 @@ const GIO_TOI = ['17:30:00', '18:00:00', '18:30:00', '19:00:00', '19:30:00', '20
 function lichTrong(kichBan, conChoNgay = null) {
   if (kichBan === 'rong') return [];
   const khung = [
-    ...GIO_TRUA.map(gio => ({ gio, buoi: 'trua', con_cho: true, da_qua: false })),
+    ...(kichBan === 'gio-khong-trua' ? [] : GIO_TRUA).map(gio => ({ gio, buoi: 'trua', con_cho: true, da_qua: false })),
     ...GIO_TOI.map(gio => ({ gio, buoi: 'toi', con_cho: gio !== '20:00:00', da_qua: false })),
   ];
   // Lịch riêng của một ngày (datKichBan(…, { lich })): chỉ các giờ trong danh sách còn chỗ.
@@ -950,8 +952,9 @@ export async function batMayGia({ cong = CONG_MAC_DINH, kichBan = 'day-du', im =
         case 'noi_dung_cong_khai': return tra(200, noiDung(hienTai, nn));
         case 'thuc_don_cong_khai': return tra(200, thucDon(hienTai, nn));
         case 'chi_nhanh_cong_khai': {
-          const chot = ['gio-cong-bo', 'gio-tat'].includes(hienTai);
-          return tra(200, [{ ma: CHI_NHANH_THU.ma, gio_da_chot: chot, trua_bat_dau: chot ? '11:00:00' : null, trua_ket_thuc: chot ? '14:00:00' : null,
+          const chot = ['gio-cong-bo', 'gio-tat', 'gio-khong-trua'].includes(hienTai);
+          const coTrua = chot && hienTai !== 'gio-khong-trua';
+          return tra(200, [{ ma: CHI_NHANH_THU.ma, gio_da_chot: chot, trua_bat_dau: coTrua ? '11:00:00' : null, trua_ket_thuc: coTrua ? '14:00:00' : null,
             toi_bat_dau: chot ? '17:00:00' : null, toi_ket_thuc: chot ? '23:00:00' : null }]);
         }
         case 'tin_tuyen_dung_cong_khai': return tra(200, tinTuyenDung(hienTai, nn));
