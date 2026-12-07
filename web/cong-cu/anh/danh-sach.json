@@ -22,33 +22,21 @@
     "ngày 26/11/2026, ô vuông 800 px nền giấy kem, cũng là ảnh trên menu QR), 1 ảnh trong menu QR (rau cuốn) và 2 ảnh quán chụp 24/10 (F04, F09).",
     "File gốc nằm NGOÀI repo, tên <id>.jpg. Một khung 1x1 cho cả ô lưới (160, 480) lẫn tấm chi tiết món (800, hiện trong khung 4:3).",
     "Ảnh minh họa: trang ghi 'Ảnh minh họa' trên ảnh (DANH_MUC_ANH.minhHoa = true); riêng trang Thực đơn ghi MỘT dòng chung sau nhóm cuối có ảnh",
-    "(Khánh 07/12/2026), không nhãn trên từng ảnh món. Danh sách tài sản: web/THIET-KE.md, mục 7."
+    "(Khánh 07/12/2026), không nhãn trên từng ảnh món. Danh sách tài sản: web/THIET-KE.md, mục 7.",
+    "Màn đầu trang chủ (07/12/2026): ảnh thật dau-trang-cat-bo (T10) thay hero-vi-gas; trang chủ bỏ dải Quầy chọn bò và dải Rủ cả nhà,",
+    "nên hero-vi-gas, bo-van-mo-can, bua-an-cung-ban chuyển sang 'du_phong' (file gốc vẫn ở ngoài repo, file đã dựng đã xóa)."
   ],
   "anh": {
-    "hero-vi-gas": {
-      "mo_ta": "Bàn tay cầm kẹp đặt lát bò sống lên vỉ gas tròn viền thép giữa bàn gỗ sáng; đĩa bò sống, chén sốt, rau xà lách — màn đầu trang chủ (KhoiMoDau). Bản ngang và bản dọc cùng một cảnh: vỉ lưới thép, bàn tay từ bên trái; bản dọc tạo lại từ bản ngang làm ảnh mẫu.",
+    "dau-trang-cat-bo": {
+      "mo_ta": "Bàn tay đeo găng giữ khối thịt bò tươi có vân mỡ trên thớt đỏ, con dao cắt lát từ bên trái — màn đầu trang chủ (KhoiMoDau): dải thấp 5:2 trên điện thoại, khung 4:5 từ 900px. Ảnh thật của quán, không thấy mặt người.",
       "nguon": {
-        "cong_cu": "ChatGPT · gọi qua Codex CLI · 11/10/2026",
-        "da_chon": {
-          "4x3": "bản ngang tạo lần hai (bản đầu có một đốm sáng cam dưới vỉ, đã bỏ)",
-          "4x5": "bản dọc tạo lần ba, dùng bản ngang làm ảnh mẫu: cùng vỉ lưới thép, vân mỡ vừa như bản ngang (bản đầu là vỉ rãnh, có thêm hai chén món phụ; bản hai vân mỡ dày hơn hẳn bản ngang; cả hai đã bỏ)"
-        }
+        "cong_cu": "Ảnh chụp thật trong bếp Beeftown, bếp gửi qua Zalo (tháng 11/2026); bản 1500 × 2000 trong bộ ảnh thật đã chọn (T10)",
+        "da_chon": "T10 — đang cắt lát, thấy vân mỡ và lưỡi dao; tên phần thịt chưa được bếp xác nhận nên mô tả và alt không gọi tên phần"
       },
+      "goc": "dau-trang-cat-bo.jpg",
       "khung": {
-        "4x3": { "goc": "hero-vi-gas-16x9.png", "fx": 0.4, "fy": 0.5, "rong": [640, 960, 1254] },
-        "4x5": { "goc": "hero-vi-gas-4x5.png", "fx": 0.5, "fy": 0.5, "rong": [480, 720, 1121] }
-      }
-    },
-    "bo-van-mo-can": {
-      "mo_ta": "Cận cảnh một miếng bò sống dày có vân mỡ, đặt trên giấy lót màu kem, mặt bàn gỗ sáng — dải tối Quầy chọn bò của trang chủ (QuayChonBo)",
-      "nguon": {
-        "cong_cu": "ChatGPT · gọi qua Codex CLI · 11/10/2026",
-        "da_chon": "lần tạo duy nhất"
-      },
-      "goc": "bo-van-mo-can-4x5.png",
-      "khung": {
-        "4x5": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1121] },
-        "1x1": { "fx": 0.5, "fy": 0.535, "rong": [480, 800, 1122] }
+        "5x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] },
+        "4x5": { "fx": 0.5, "fy": 0.5, "rong": [480, 720, 1000] }
       }
     },
     "mon-an-chia-se": {
@@ -58,18 +46,6 @@
         "da_chon": "lần tạo duy nhất"
       },
       "goc": "mon-an-chia-se-3x2.png",
-      "khung": {
-        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] },
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
-      }
-    },
-    "bua-an-cung-ban": {
-      "mo_ta": "Nhiều bàn tay cùng gắp bò nướng trên vỉ gas tròn giữa bàn gỗ sáng, không thấy mặt ai; quanh là cơm, rau cuốn, kim chi, các chén món phụ và ba ly nước màu vàng nhạt — dải đỏ Rủ cả nhà, cả nhóm của trang chủ (DiCungNhom). Các món phụ là hình minh họa, trang không hứa món nào.",
-      "nguon": {
-        "cong_cu": "ChatGPT · gọi qua Codex CLI · 11/10/2026",
-        "da_chon": "lần tạo duy nhất"
-      },
-      "goc": "bua-an-cung-ban-3x2.png",
       "khung": {
         "3x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] },
         "4x3": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
@@ -492,6 +468,44 @@
     }
   },
   "du_phong": {
+    "hero-vi-gas": {
+      "mo_ta": "Bàn tay cầm kẹp đặt lát bò sống lên vỉ gas tròn viền thép giữa bàn gỗ sáng; đĩa bò sống, chén sốt, rau xà lách — màn đầu trang chủ (KhoiMoDau). Bản ngang và bản dọc cùng một cảnh: vỉ lưới thép, bàn tay từ bên trái; bản dọc tạo lại từ bản ngang làm ảnh mẫu.",
+      "nguon": {
+        "cong_cu": "ChatGPT · gọi qua Codex CLI · 11/10/2026",
+        "da_chon": {
+          "4x3": "bản ngang tạo lần hai (bản đầu có một đốm sáng cam dưới vỉ, đã bỏ)",
+          "4x5": "bản dọc tạo lần ba, dùng bản ngang làm ảnh mẫu: cùng vỉ lưới thép, vân mỡ vừa như bản ngang (bản đầu là vỉ rãnh, có thêm hai chén món phụ; bản hai vân mỡ dày hơn hẳn bản ngang; cả hai đã bỏ)"
+        }
+      },
+      "khung": {
+        "4x3": { "goc": "hero-vi-gas-16x9.png", "fx": 0.4, "fy": 0.5, "rong": [640, 960, 1254] },
+        "4x5": { "goc": "hero-vi-gas-4x5.png", "fx": 0.5, "fy": 0.5, "rong": [480, 720, 1121] }
+      }
+    },
+    "bo-van-mo-can": {
+      "mo_ta": "Cận cảnh một miếng bò sống dày có vân mỡ, đặt trên giấy lót màu kem, mặt bàn gỗ sáng — dải tối Quầy chọn bò của trang chủ (QuayChonBo)",
+      "nguon": {
+        "cong_cu": "ChatGPT · gọi qua Codex CLI · 11/10/2026",
+        "da_chon": "lần tạo duy nhất"
+      },
+      "goc": "bo-van-mo-can-4x5.png",
+      "khung": {
+        "4x5": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1121] },
+        "1x1": { "fx": 0.5, "fy": 0.535, "rong": [480, 800, 1122] }
+      }
+    },
+    "bua-an-cung-ban": {
+      "mo_ta": "Nhiều bàn tay cùng gắp bò nướng trên vỉ gas tròn giữa bàn gỗ sáng, không thấy mặt ai; quanh là cơm, rau cuốn, kim chi, các chén món phụ và ba ly nước màu vàng nhạt — dải đỏ Rủ cả nhà, cả nhóm của trang chủ (DiCungNhom). Các món phụ là hình minh họa, trang không hứa món nào.",
+      "nguon": {
+        "cong_cu": "ChatGPT · gọi qua Codex CLI · 11/10/2026",
+        "da_chon": "lần tạo duy nhất"
+      },
+      "goc": "bua-an-cung-ban-3x2.png",
+      "khung": {
+        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] },
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
+      }
+    },
     "bo-xeo-vi": {
       "mo_ta": "Những lát bò đang chín trên vỉ gas tròn viền thép, có một làn hơi nóng — ảnh dự phòng, chưa đặt ở trang nào",
       "nguon": {

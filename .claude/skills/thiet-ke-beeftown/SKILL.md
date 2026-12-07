@@ -50,8 +50,8 @@ Trang như lúc bước tới quầy Beeftown — một tiệm thịt tử tế,
   bề mặt**, ô nhập trắng (Khánh quyết 07/12/2026: "Giữ nhận diện, làm ấm hơn (Khuyến nghị)" — thay nền
   trắng của 25/10/2026). `/noi-bo` và kho không đổi: nền trang xám nhạt, thẻ và ô nhập trắng.
 - **Đỏ Beeftown** cho nút, nhãn, giá — dẫn hành động.
-- **Đen làm điểm nhấn**: chân trang và vài dải ("Quầy chọn bò", "Bò tại quầy") — thịt sáng lên trên nền
-  đen. **Đầu trang công khai trắng** từ 07/12/2026 (bản mẫu A), logo phụ đỏ.
+- **Đen làm điểm nhấn**: chân trang (dải đen "Quầy chọn bò" rời trang chủ ngày 07/12/2026) — thịt sáng
+  lên trên nền đen. **Đầu trang công khai trắng** từ 07/12/2026 (bản mẫu A), logo phụ đỏ.
 - **Khung trang theo bản mẫu A** (07/12/2026): đầu trang trắng, chân trang đen, dưới 1080px thanh điều
   hướng đáy năm ô (Trang chủ · Thực đơn · Mua về · Đặt bàn · Đến quán) thay menu gọn. Nút giữ kiểu của
   trang ("các nút hạn chế AI một xíu nhé"): không nút viên thuốc, không bo góc từ 16px. Không dùng vàng,
@@ -158,9 +158,9 @@ than.
 
 **Phần của mỗi màu** (Khánh quyết 25/10/2026; nền kem và đầu trang trắng 07/12/2026): nền kem ấm; trắng ở đầu trang,
 thanh điều hướng đáy và thẻ; đen ở chân trang và dải tối
-giữ từ 11/10/2026 ("Quầy chọn bò" ở trang chủ; "Bò tại quầy" ở Thực đơn là thẻ trắng trên nền kem từ
-07/12/2026); đỏ cho nút, nhãn, giá. Hai dải đỏ đang chạy ("Đi cùng nhóm", trang Đến Beeftown) giữ như
-trước — Khánh xem ảnh chụp. Đừng đổi bề mặt của một khối để "cho đúng guideline".
+giữ từ 11/10/2026 (trang chủ hướng A 07/12/2026 không còn dải tối hay dải đỏ nào; "Bò tại quầy" ở Thực
+đơn là thẻ trắng trên nền kem từ 07/12/2026); đỏ cho nút, nhãn, giá. Dải đỏ đang chạy ở trang Đến
+Beeftown giữ như trước — Khánh xem ảnh chụp. Đừng đổi bề mặt của một khối để "cho đúng guideline".
 
 ### Màu theo bề mặt (trang công khai)
 
@@ -242,10 +242,8 @@ Thang chữ trang công khai (khai trên `.ck`; theo plan redesign 11/10/2026):
 - Mốc màn hình: **400** (dưới mốc này đầu trang dùng brandmark đỏ thay logo phụ) · **600** (điện thoại → máy tính bảng) ·
   **900** (hai cột) · **1024** · **1080** (đầu trang đủ điều hướng và nút Đặt bàn; dưới mốc này: nút Gọi
   trên thanh và thanh điều hướng đáy) · màn cao ≤ **500** (xoay ngang) thanh điều hướng đáy vẫn có, từ 540px rộng gọn lại (biểu tượng cạnh chữ, 49px). Kiểm ở 360 / 390 / 430 / 768 / 1024 / 1440px; không tràn ngang từ 320px (dưới
-  360px màn đầu trang chủ đưa ảnh lên ngay sau câu
-  chính: phần chữ ở cỡ đó dài hơn một màn hình, ảnh tải ngay không được nằm hẳn dưới màn hình đầu. Từ
-  360px ảnh đứng sau hai nút, đỉnh ảnh ở 551–606px — điện thoại thật chỉ thấy mép trên của ảnh ở màn
-  hình đầu).
+  360px: trước 07/12/2026 màn đầu trang chủ đưa ảnh lên ngay sau câu chính; trang chủ hướng A luôn để
+  dải ảnh 5:2 trên cùng, nên ảnh tải ngay luôn ở màn hình đầu).
 - Không dùng `100vw` (tính cả thanh cuộn → tràn ngang).
 - **Vùng chạm ≥ 48px ở mọi khu** (`--cham` trên trang công khai): nút, link điều hướng, link chân
   trang, liên kết có mũi tên, ô nhập, ô chọn giờ; hàng câu hỏi 56px.
@@ -321,8 +319,8 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
   thang máy, mặt người: chỉ ảnh chụp thật** (cho tới khi có: `<KhungAnh>`). **Ngoại lệ tạm, Khánh quyết
   10/11/2026**: quầy (bước 3 trang Đến Beeftown, `quay-chon-bo`) và ảnh sản phẩm trang Mua thịt về
   (`mua-thit-mat`, `mua-thit-dong-lanh`, `mua-kim-chi`, chọn theo loại) là ảnh AI tạm có nhãn, tới khi có
-  ảnh chụp thật; **12/11/2026** Khánh cho thêm `quay-chon-bo` ở màn đầu trang chủ (ảnh "1 · Chọn khay tại
-  quầy" cạnh vỉ gas) — không thêm ảnh AI cho quầy, khay ở chỗ nào khác. Không ảnh kho (Unsplash…). Không
+  ảnh chụp thật; từ 07/12/2026 màn đầu trang chủ dùng **ảnh bếp thật** `dau-trang-cat-bo` (ảnh AI `hero-vi-gas`,
+  `quay-chon-bo` rời màn đầu) — không thêm ảnh AI cho quầy, khay ở chỗ nào khác. Không ảnh kho (Unsplash…). Không
   than, củi, khói giả trong ảnh.
 - **Trên ảnh không đặt gì khác**: không logo, không chữ chồng lên; khung
   ảnh bo 6px, không bóng đổ, không viền. Ảnh nào đã dựng cỡ thì phải có chỗ dùng — không để file ảnh
