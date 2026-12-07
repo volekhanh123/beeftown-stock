@@ -287,9 +287,11 @@ export function noiDung(kichBan, nn = 'vi') {
 // ---------------------------------------------------------------------------
 // Menu mua thịt về thử — hình dạng của mua_thit_ve_cong_khai() (0101), giá THỬ (không phải giá của quán; số nguyên
 // chia hết cho 1.000 như ràng buộc giá của 0099). Thứ tự như database: thịt trước kim chi, gói theo số gam tăng
-// dần. Đủ các ca trang phải chịu: thịt mát / đông lạnh / giữ lạnh, gói 1000 g, một gói "Tạm hết ở quầy", sản phẩm
-// một gói, tên en / ko giống tên tiếng Việt (LA Galbi — thẻ phải gắn lang="vi"), hộp kim chi, và một sản phẩm tên
-// dài đúng 120 ký tự, mô tả dài đúng 500 ký tự (giới hạn của ban_le_san_pham, 0099) cho phép đo 320px.
+// dần. Đủ các ca trang phải chịu: thịt mát / giữ lạnh, gói 1000 g, một gói "Tạm hết ở quầy", sản phẩm một gói, tên
+// en / ko giống tên tiếng Việt (Top Blade — thẻ phải gắn lang="vi"), hộp kim chi, một sản phẩm tên dài đúng 120 ký tự,
+// mô tả dài đúng 500 ký tự (giới hạn của ban_le_san_pham, 0099) cho phép đo 320px; và một gói ĐÔNG LẠNH đang bán (LA
+// Galbi) mà trang giao tận nơi không được liệt kê, không được nhận đơn — quán không giao thịt đông lạnh (Khánh
+// 07/12/2026). Database giả, như database thật, vẫn trả và vẫn nhận gói đó: luật nằm ở web (giaoDuoc của mua-thit-ve.ts).
 // thu-day-du.mjs nhóm 12 tính đơn và tin đơn mong đợi từ chính dữ liệu này (qua lib của trang).
 // ---------------------------------------------------------------------------
 export const MENU_THU = [
@@ -314,6 +316,12 @@ export const MENU_THU = [
     cachDung: ba('Lát mỏng nên chín nhanh, nướng từng lát.', 'Thin slices cook fast: grill one slice at a time.',
                  '얇아서 빨리 익으니 한 장씩 구워 주세요.'),
     goi: [{ soGam: 200, gia: 180000 }, { soGam: 400, gia: 360000, tamHet: true }] },
+  { ma: 'top-blade', loai: 'thit', donVi: 'goi', baoQuan: 'mat',
+    ten: ba('Top Blade', 'Top Blade', 'Top Blade'),
+    moTa: ba('Lõi vai, có một đường gân chạy giữa.', 'Shoulder cut with a line of sinew through the middle.', '가운데에 힘줄이 한 줄 있는 어깨 부위예요.'),
+    cachDung: ba('Thái lát vừa, nướng trên vỉ nóng vừa.', 'Slice medium thick and grill on a medium-hot grill.',
+                 '적당한 두께로 썰어 중간 정도로 달군 그릴에서 구워 주세요.'),
+    goi: [{ soGam: 400, gia: 360000 }] },
   { ma: 'la-galbi', loai: 'thit', donVi: 'goi', baoQuan: 'dong_lanh',
     ten: ba('LA Galbi', 'LA Galbi', 'LA Galbi'),
     moTa: ba('Sườn cắt ngang, có xương, đã ướp sẵn.', 'Cross-cut short ribs on the bone, already marinated.', '뼈째 가로로 썰어 미리 양념한 갈비예요.'),
