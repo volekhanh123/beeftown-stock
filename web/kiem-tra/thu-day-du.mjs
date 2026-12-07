@@ -1540,6 +1540,10 @@ try {
       await p.waitForLoadState('networkidle').catch(() => {});
     };
     const goiDat = () => mayGia.nhatKy().filter(x => x.ham === 'tao_don_mua_thit');
+    /** Dòng "Đơn của bạn": chữ của dòng rồi tiền — không đọc cụm −, số, + của dòng (hướng A), đọc số đó riêng ở docSoDong. */
+    const docDong = p => p.locator('[data-mtv-dong-don] li').evaluateAll(ls => ls.map(li =>
+      [li.querySelector('.mtv-dong-chu'), li.querySelector(':scope > [data-tien]')].map(e => e?.textContent ?? '').join('').replace(/\s+/g, ' ').trim()));
+    const docSoDong = p => p.locator('[data-mtv-dong-don] li .mtv-so-dong').allInnerTexts();
     /** Chạy trong trang (napMotDongLink đặt vào window): chữ của link trên một dòng, mũi tên (svg) cùng dòng với chữ. Link có
      *  thể cao 48px (vùng chạm) nên không đo chiều cao link mà đo từng dòng của chữ. */
     function motDongLink(a) {
@@ -1760,7 +1764,7 @@ try {
         try {
           const anh = await p.evaluate(() => ({
             the: [...document.querySelectorAll('#chon-goi article')].map(a => {
-              const img = a.querySelector('.mtv-anh img');
+              const img = a.querySelector('.mtv-anh figure.anh img');
               return { ma: a.dataset.mtvThe, anh: img ? (img.getAttribute('src').match(/\/([a-z0-9-]+)-4x3-\d+\.\w+$/)?.[1] ?? img.getAttribute('src')) : null,
                        trong: !!a.querySelector('.mtv-anh [data-mtv-anh-trong]'), tai: img?.getAttribute('loading') ?? null };
             }),
@@ -1789,7 +1793,8 @@ try {
             daChon: await theMot.locator('.mtv-the-chan [data-mtv-da-chon]').isVisible() ? motDong(await theMot.locator('.mtv-the-chan [data-mtv-da-chon]').innerText()) : null,
             hop: await theMot.locator('[data-mtv-hop]').isVisible(),
             o: await p.locator('select.mtv-so[name="top-blade_400"]').inputValue(),
-            dong: (await p.locator('[data-mtv-dong-don] li').allInnerTexts()).map(motDong),
+            dong: await docDong(p),
+            soDong: await docSoDong(p),
             conTro: await p.evaluate(() => document.activeElement?.dataset?.mtvBuoc ?? document.activeElement?.tagName ?? null),
           });
           await nutMot.click();
@@ -1798,7 +1803,7 @@ try {
           const donMot = tinhDon(docGio([['top-blade_400', '1']], menu).gio, menu);
           tot.push(ok(`${nhan}: một chạm (gói một cỡ) — 1 gói, nút thành −, 1, + (con trỏ sang +), thẻ viền đậm cùng "${CHU_DON.daChon[nn](1, 0)}", dòng đơn đúng, hộp không mở`,
             !sauMot.nut && sauMot.buoc && sauMot.so === '1' && sauMot.chon && sauMot.daChon === CHU_DON.daChon[nn](1, 0) && !sauMot.hop && sauMot.o === '1'
-              && sauMot.conTro === '1' && JSON.stringify(sauMot.dong) === JSON.stringify(dongMong(donMot, nn)), JSON.stringify(sauMot)));
+              && sauMot.conTro === '1' && JSON.stringify(sauMot.dong) === JSON.stringify(dongMong(donMot, nn)) && JSON.stringify(sauMot.soDong) === '["1"]', JSON.stringify(sauMot)));
           await p.evaluate(() => window.scrollTo(0, 0));
           await cho(250);
           const thanh = await p.evaluate(() => {
@@ -1872,7 +1877,7 @@ try {
           await theNhieu.locator('[data-mtv-mo-anh]').click();
           await theNhieu.locator('[data-mtv-hop]:popover-open').waitFor({ timeout: 5000 }).catch(() => {});
           const moAnh = await theNhieu.locator('[data-mtv-hop]').isVisible();
-          await theNhieu.locator('[data-mtv-hop] [data-mtv-dong-hop]').click();
+          await theNhieu.locator('[data-mtv-hop] .nut-chinh[data-mtv-dong-hop]').click();
           await cho(200);
           const veTen = await theNhieu.locator('[data-mtv-mo-chi-tiet]').evaluate(n => n === document.activeElement);
           tot.push(ok(`${nhan}: gói nhiều cỡ — "Chọn gói" mở hộp chi tiết, không đặt số; Esc đóng, con trỏ về nút; bấm ảnh mở hộp, Xong đóng, con trỏ về tên`,
@@ -1992,7 +1997,7 @@ try {
         await chonSo(p, 'kim-chi-cai-thao_500', '1');
         const { gio } = docGio([['ribeye-cap_200', '2'], ['kim-chi-cai-thao_500', '1']], menu);
         const don = tinhDon(gio, menu);
-        const dongTrang = (await p.locator('[data-mtv-dong-don] li').allInnerTexts()).map(motDong);
+        const dongTrang = await docDong(p);
         const tamTinh = motDong(await p.locator('[data-mtv-tam-tinh]').innerText());
         await p.evaluate(() => window.scrollTo(0, 0));
         await cho(200);

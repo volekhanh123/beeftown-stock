@@ -508,8 +508,9 @@ await nhom('11 · ĐỢT 3: KHUÔN THẺ, GU, BA ĐIỀU, LỌC NHÓM, CỘT Đ�
   const chan = /<div class="mtv-the-chan">[\s\S]*?\n {2}<\/div>/.exec(k)?.[0] ?? '';
   // Hướng A (07/12/2026): cỡ gói và giá đứng ngay trên chân thẻ; chân thẻ dồn xuống đáy (margin-top: auto) để nút của
   // hai thẻ cạnh nhau thẳng hàng; trong chân: "Đã chọn", nút "Chọn gói" hay chữ tạm hết, rồi cụm −, số, + (gói một cỡ).
-  ok('Chân thẻ một khuôn: cỡ gói và giá ngay trước chân; chân dồn đáy, có "Đã chọn", rồi nút "Chọn gói" hay chữ tạm hết, rồi cụm −/+ của gói một cỡ — mọi sản phẩm cùng một nhánh dựng',
-     /<p class="mtv-co-goi">\{coGoi\}<\/p>\s*<p class="mtv-gia-tu">[\s\S]*?<\/p>\s*<div class="mtv-the-chan">/.test(k)
+  // Giữa giá và chân chỉ có gu và link sang phần thịt khi KHÔNG có hộp chi tiết (tạm hết): có hộp thì hai dòng đó ở trong hộp.
+  ok('Chân thẻ một khuôn: cỡ gói và giá ngay trước chân (tạm hết thì gu và link phần thịt chen giữa, chỉ khi !coHop); chân dồn đáy, có "Đã chọn", rồi nút "Chọn gói" hay chữ tạm hết, rồi cụm −/+ của gói một cỡ — mọi sản phẩm cùng một nhánh dựng',
+     /<p class="mtv-co-goi">\{coGoi\}<\/p>\s*<p class="mtv-gia-tu">.*<\/p>\n(?:\s*\{\/\*[^\n]*\*\/\}\n)?\s*\{!coHop && guThe\.length > 0 && \(<p class="mtv-gu">[^\n]*\n\s*\{!coHop && lienKetPhan && \(\n\s*<p class="mtv-ve-phan">[^\n]*\n\s*\)\}\n\s*<div class="mtv-the-chan">/.test(k)
        && /^<div class="mtv-the-chan">\s*\{coHop && \(<p class="mtv-da-chon"[^]*?\{coHop \? \([\s\S]*?\) : \([\s\S]*?\)\}\s*\{motCham && \(/.test(chan)
        && /\.mtv-the-chan\s*\{[^}]*margin-top:\s*auto/.test(boChuThichCss(THE.style)), chan.slice(0, 300));
   ok('Thẻ không có giá theo 100 g (quán bán theo gói — quyết định 3 của Khánh 26/10/2026)',

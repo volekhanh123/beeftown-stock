@@ -138,6 +138,11 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
   </h3>
   <p class="mtv-co-goi">{coGoi}</p>
   <p class="mtv-gia-tu">{!motGoi && <><span>{c.tu}</span>{' '}</>}<span class="mtv-gia" data-tien>{dinhDangTien(goiGia.gia)}</span></p>
+  {/* Không gói nào đặt được (tạm hết, het_quay): không có hộp chi tiết, nên gu và link sang phần thịt nằm ngay trên thẻ. */}
+  {!coHop && guThe.length > 0 && (<p class="mtv-gu">{`${c.guLa} ${guThe.map(g => TEN_GU[g][ngonNgu]).join(' · ')}`}</p>)}
+  {!coHop && lienKetPhan && (
+    <p class="mtv-ve-phan"><a class="lien-ket" href={lienKetPhan}>{c.vePhan}<span class="an-chu">: {ten}</span><BieuTuong ten="mui-ten" /></a></p>
+  )}
 
   <div class="mtv-the-chan">
     {coHop && (<p class="mtv-da-chon" data-mtv-da-chon hidden={daChonSo === 0}>{daChon}</p>)}
