@@ -15,7 +15,7 @@
  * nào trên trang. Ảnh chụp thật lối vào và thang máy vẫn cần.
  * Ngoại lệ tạm, Khánh quyết ngày 10/11/2026 (ba ngày trước khai trương): quầy (nay chỉ ở màn đầu trang chủ) và ảnh
  * sản phẩm trang Mua thịt về dùng ảnh AI tạm ChatGPT tạo cùng ngày qua cầu nối Codex — bốn id ANH_TAM —, có nhãn
- * "Ảnh minh họa", tới khi có ảnh chụp thật. Lối vào, thang máy vẫn là KhungAnh (ảnh AI làm khách đi tìm dễ lạc).
+ * "Ảnh minh họa", tới khi có ảnh chụp thật. Lối vào, thang máy không bao giờ là ảnh AI (ảnh AI làm khách đi tìm dễ lạc).
  *
  * File này đọc MÃ NGUỒN (không cần trình duyệt). Số đo trên trang đã dựng nằm ở
  * web/kiem-tra/do-giao-dien.mjs (phép đo anh, nhanKhay, trangChu, thucDon). Bất biến:
@@ -33,7 +33,7 @@
  *      <img> trỏ vào /anh/.
  *   5. Bốn quyết định của Khánh: hai dải tối còn nguyên; câu chính đúng từng chữ ở ba thứ tiếng;
  *      trang chủ đủ bảy khối theo thứ tự (khối thứ tám là chân trang của layout); hai ảnh bữa ăn ở
- *      đúng khối; lối vào, thang máy vẫn là KhungAnh; quầy và thẻ Mua thịt về chỉ dùng ảnh tạm của ANH_TAM
+ *      đúng khối; Đến Beeftown chỉ có ảnh chụp thật; quầy và thẻ Mua thịt về chỉ dùng ảnh tạm của ANH_TAM
  *      (thẻ chọn ảnh theo loại sản phẩm).
  *   6. Thẻ "Cách đọc nhãn khay": năm trường theo thứ tự, chỉ tên trường — không giá trị mẫu, không
  *      mã vạch giả; không nghiêng, không bóng đổ, không mã màu viết thẳng (nền lấy từ bảng màu).

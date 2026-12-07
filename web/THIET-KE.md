@@ -404,7 +404,7 @@ Bảng mã món → ảnh là `ANH_CUA_MON` (`src/lib/anh.ts`); ảnh chỉ hi�
 
 Mọi file AVIF + WebP ≤ 300 KB, cả thư mục ≤ 8 MB (8.388.608 byte — trần của `tao-co-anh.py`, không nâng).
 
-**Ngân sách ảnh** (đo 07/12/2026, sau khi đổi ảnh món): `public/anh/` **7.864.704 byte, 250 file** (trước: 8.111.299 byte, 310 file) — còn trống 523.904 byte. Đo trước đó: 13/10/2026 6.722.661 byte (252 file); 11/11/2026 sau bốn ảnh tạm 7.278.268 byte (280 file). Bốn ảnh tạm (≈ 0,6 MB) là chỗ của ảnh quầy và ảnh khay chụp thật — có ảnh thật thì xóa ảnh tạm, trả lại phần đó. Ảnh nào đã dựng thì phải có chỗ dùng, chỗ nào dùng thì phải đã dựng (`crm/test/test-cong-khai-anh.mjs` nhóm 3) — không để file ảnh chết trong repo.
+**Ngân sách ảnh** (đo 08/12/2026, sau hai ảnh chụp thật của trang Đến Beeftown): `public/anh/` **8.246.308 byte, 262 file** — còn trống 142.300 byte. Đo trước đó: 07/12/2026 sau khi đổi ảnh món 7.864.704 byte (250 file; trước đó 8.111.299 byte, 310 file); 13/10/2026 6.722.661 byte (252 file); 11/11/2026 sau bốn ảnh tạm 7.278.268 byte (280 file). Bốn ảnh tạm (≈ 0,6 MB) là chỗ của ảnh quầy và ảnh khay chụp thật — có ảnh thật thì xóa ảnh tạm, trả lại phần đó. Ảnh nào đã dựng thì phải có chỗ dùng, chỗ nào dùng thì phải đã dựng (`crm/test/test-cong-khai-anh.mjs` nhóm 3) — không để file ảnh chết trong repo.
 
 Ảnh AI **không bao giờ** dùng cho không gian quán, lối vào, thang máy hay mặt người — những chỗ đó là khung đồ họa cho tới khi có ảnh chụp thật. Quầy và khay: chỉ bốn ảnh tạm ở trên (Khánh quyết 10/11/2026), đúng chỗ của chúng — không thêm chỗ nào khác. Không dùng ảnh AI cho quảng cáo và thực đơn in (`../THUONG-HIEU.md` mục 2).
 
