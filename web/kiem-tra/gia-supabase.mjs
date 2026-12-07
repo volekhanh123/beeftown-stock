@@ -82,6 +82,8 @@
  *   mua-thit-treo       true; mua_thit_ve_cong_khai không trả lời trong 10 giây
  *   mua-thit-dat-loi    như mua-thit-mo; tao_don_mua_thit trả 400 P0001 "Giá vừa đổi…" (database từ chối — CHƯA ghi)
  *   mua-thit-dat-dut    như mua-thit-mo; tao_don_mua_thit cắt kết nối không trả lời (KHÔNG CHẮC đã ghi)
+ *   mua-thit-nam-goi    như mua-thit-mo nhưng menu MENU_NAM_GOI: đúng năm gói bò, gói nào cũng 150 g, và một hộp kim chi
+ *                       500 g (kim chi không phải gói bò) — ô Mua thịt về của màn đầu trang chủ ghi dòng phụ bản A
  *
  * GET /__dem → { tên hàm: số lần gọi } — để kiểm "bấm đúp → tao_dat_ban đúng một lần". Lượt đọc / ghi bảng đếm theo
  * "<cách> <bảng>" ("GET nhan_su", "PATCH video_dao_tao"); mọi lượt gọi /auth/v1/token (đăng nhập, cả đổi refresh
@@ -148,6 +150,8 @@ export const KICH_BAN = ['rong', 'day-du', 'dat-ban-dong', 'dat-ban-loi', 'dat-b
   'tuyen-dung-mo', 'tuyen-dung-dut', 'tuyen-dung-loi', 'sap-mo', 'da-mo', 'da-mo-chua-doi-cau', 'khong-con-tat', 'thuc-don-thu-suc',
   'mua-thit-mo', 'mua-thit-giao', 'mua-thit-het-quay', 'mua-thit-rong', 'mua-thit-khong-zalo',
   'mua-thit-lech', 'mua-thit-loi', 'mua-thit-dut', 'mua-thit-treo', 'mua-thit-dat-loi', 'mua-thit-dat-dut', 'mua-thit-trang',
+  // Trang chủ hướng A (07/12/2026): ô Mua thịt về của màn đầu ghi «5 gói bò, mỗi gói 150 g» chỉ với đúng năm gói bò 150 g.
+  'mua-thit-nam-goi',
   // Giờ mở cửa hiện trên trang (23/11/2026): cả hai công tắc bật · chỉ chi nhánh chốt giờ mà cổng nội dung tắt (không in) ·
   // cổng nội dung bật mà chi nhánh chưa chốt (không in, chi_nhanh_cong_khai giấu bốn mốc như hàm thật).
   // Không mở ca trưa (0131, quán tạm nghỉ trưa từ 07/12/2026): như gio-cong-bo nhưng hai mốc trưa null và lịch đặt bàn
@@ -220,7 +224,7 @@ export const GIAO_HANG_THU = ba(
 );
 /** Kịch bản có menu (mua_thit_ve_cong_khai trả MENU_THU). */
 const KICH_BAN_CO_MENU = new Set(['mua-thit-mo', 'mua-thit-giao', 'mua-thit-het-quay', 'mua-thit-khong-zalo',
-  'mua-thit-dat-loi', 'mua-thit-dat-dut', 'mua-thit-trang']);
+  'mua-thit-dat-loi', 'mua-thit-dat-dut', 'mua-thit-trang', 'mua-thit-nam-goi']);
 
 /** Khóa nhóm "Mua thịt về" của một kịch bản (rỗng với kịch bản cũ: mọi khóa null). */
 function noiDungMuaThit(kichBan, n) {
@@ -231,7 +235,7 @@ function noiDungMuaThit(kichBan, n) {
     hien_mua_thit_ve: kichBan !== 'mua-thit-rong',
     zalo_oa_url: kichBan === 'mua-thit-khong-zalo' ? null : ZALO_OA_THU,
   };
-  if (['mua-thit-mo', 'mua-thit-giao', 'mua-thit-het-quay', 'mua-thit-trang'].includes(kichBan)) nd.mua_thit_gio_nhan = GIO_NHAN_THU[n];
+  if (['mua-thit-mo', 'mua-thit-giao', 'mua-thit-het-quay', 'mua-thit-trang', 'mua-thit-nam-goi'].includes(kichBan)) nd.mua_thit_gio_nhan = GIO_NHAN_THU[n];
   if (kichBan === 'mua-thit-giao') Object.assign(nd, { mua_thit_giao_hang: GIAO_HANG_THU[n], hotline: null });
   // 0126 · khung nhắn tin Trang bật (công tắc hien_tro_ly_trang) — Edge Function giả ở traLoiTroLy bên dưới.
   if (kichBan === 'mua-thit-trang') nd.hien_tro_ly_trang = true;
@@ -367,6 +371,17 @@ export const MENU_THU = [
 ];
 
 /**
+ * Menu của kịch bản mua-thit-nam-goi: năm phần thịt của MENU_THU, mỗi phần MỘT gói 150 g (như quầy bán từ 04/12/2026),
+ * thêm hộp kim chi 500 g của MENU_THU. Giá thử.
+ */
+export const MENU_NAM_GOI = [
+  ...['ribeye-cap', 'than-ngoai', 'ba-chi-bo-my', 'top-blade', 'la-galbi'].map((ma, i) => ({
+    ...MENU_THU.find(sp => sp.ma === ma), goi: [{ soGam: 150, gia: 210000 + i * 30000 }],
+  })),
+  MENU_THU.find(sp => sp.ma === 'kim-chi-cai-thao'),
+];
+
+/**
  * Gu thử của các phần thịt trong MENU_THU (0116) — đủ ca khối "Chọn theo gu" phải chịu: một gu, hai gu, cả bốn gu có
  * mặt (thành bốn nút lọc), tên en / ko giống tên tiếng Việt (LA Galbi), tên dài 120 ký tự và mô tả 500 ký tự ở 320px.
  * Kim chi không có gu (database chặn).
@@ -403,7 +418,7 @@ export function menuMuaThitVe(kichBan, nn = 'vi') {
   if (!KICH_BAN_CO_MENU.has(kichBan)) return [];
   const n = NN.includes(nn) ? nn : 'vi';
   const hetQuay = kichBan === 'mua-thit-het-quay';
-  return MENU_THU.flatMap(sp => sp.goi.map(g => ({
+  return (kichBan === 'mua-thit-nam-goi' ? MENU_NAM_GOI : MENU_THU).flatMap(sp => sp.goi.map(g => ({
     san_pham_ma: sp.ma,
     loai: sp.loai,
     don_vi: sp.donVi,

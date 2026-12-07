@@ -99,17 +99,18 @@ là điện thoại rộng nhất, nơi lề `--le` đã lớn hơn 20px):
     dòng đúng tên trường của thứ tiếng theo thứ tự, chữ số trong thẻ chỉ gồm số thứ tự và "100g", không
     nghiêng, không bóng, nền trắng hoặc `#F4F4F4`, viền 1–2px, rộng ≥ 640px trên máy tính, tên trường
     ≥ 16px đậm, logo chính đỏ `logo-ngang-do.svg` ≥ 160px đúng tỷ lệ.
-  - `trangChu`: tám khối đúng thứ tự, bề mặt giữ nguyên (quầy đen, cả bữa xám nhạt `.be-kem-dam`, đi nhóm đỏ), khối sáng trắng / F4; câu
-    chính đúng từng chữ; ảnh màn đầu tải ngay và nằm trong màn hình đầu; dưới 900px câu chính → mô tả →
-    hai nút → ảnh → dòng địa điểm (dưới 360px ảnh ngay sau câu chính); từ 900px ảnh ở cột phải rộng
-    ≥ 45 % khung, khối hình cao 60–140 % cột chữ, hai tâm lệch ≤ 8px, dòng địa điểm trải dưới cả hai
-    cột; hàng thông tin: câu chỉ đường dính ngay dưới dòng địa chỉ (cách đáy địa chỉ −10 đến 8px) và thẳng
-    mép trái với chữ địa chỉ ở mọi trạng thái, ngày mở nằm trên một dòng (từ 900px cả dòng "… từ <ngày>"
-    một dòng, đứng trên dòng trạng thái), các ô không đè nhau, không ra ngoài khung; tagline "Pick it,
-    grill it, love it!" là dải đỏ ≤ 72px, chữ trắng, không đè lên ảnh, có `aria-hidden="true"` — chữ trình đọc màn hình đọc được
-    ở màn đầu và khối ba bước chứa tagline đúng **một** lần; ba bước xếp dọc cách 16–32px trên
-    điện thoại, ba cột trên máy tính, số không quá 3,6 lần tiêu đề; "Cả bữa": nút sát đoạn giới thiệu,
-    trước danh sách; "Đi nhóm": ảnh thay hình vẽ, nút ngay sau đoạn giải thích, không hoa văn chồng ảnh.
+  - `trangChu` (hướng A, 07/12/2026): sáu khối đúng thứ tự (màn đầu → cả bữa → ba bước → tầng 3 → cách đọc
+    nhãn khay → câu hỏi), nền kem ấm, cả bữa `.be-kem-dam`; không còn `.qcb`, `.dcn`; câu chính đúng từng
+    chữ; màn đầu đúng một ảnh (`dau-trang-cat-bo`, tải ngay, trong màn hình đầu), không chữ, không logo,
+    không gì đè lên ảnh; dưới 900px ảnh là dải 5:2 trên cùng rồi địa điểm → câu chính → dòng dẫn → ô lối
+    tắt → nút / dải đặt bàn; từ 900px ảnh 4:5 cột trái, chữ cột phải cùng thứ tự; ô lối tắt 1 hay 2 ô, mỗi
+    ô một link cao ≥ 56px (hai ô ngang hàng, một ô chiếm cả hàng); dải đặt bàn nhanh mở bằng
+    `.kmd-hoi-dau`, đúng một nút gửi; câu chỉ đường dính ngay dưới dòng địa chỉ (−10 đến 8px), thẳng mép
+    trái với chữ địa chỉ; ngày mở nằm trên một dòng; các ô không đè nhau, không ra ngoài cột chữ;
+    tagline đọc đúng **một** lần (dòng hiệu ba bước); ba bước xếp dọc cách 16–32px trên điện thoại, ba
+    cột trên máy tính, số không quá 3,6 lần tiêu đề, kết thúc bằng link «Xem các phần thịt bò»; "Cả bữa":
+    nút sát đoạn giới thiệu, trước danh sách; thẻ nhãn khay gấp đóng sẵn (dòng tiêu đề ≥ 56px), câu hỏi
+    đóng sẵn.
   - `thucDon`: thứ tự khối (nhóm món ăn → Bộ sốt → Đồ uống → Bò tại quầy); "Bò tại quầy" là thẻ trắng
     `.the.td-quay` (không nền đen), có thẻ nhãn khay, không giá, không ảnh; hàng nút nhóm có tên ba thứ
     tiếng, dính (mép trên khi màn cao ≤ 500px, không thì dưới đầu trang), link đúng id của từng khối theo thứ

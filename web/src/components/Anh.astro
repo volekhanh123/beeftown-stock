@@ -41,6 +41,11 @@ interface Props {
   khung: string;
   /** Khung cho màn < 600px; mặc định như khung. */
   khungNho?: string;
+  /**
+   * Mốc (px) đổi từ khungNho sang khung; mặc định 600. Chỉ màn đầu trang chủ đặt 900 (dải 5:2 tới hết máy tính bảng,
+   * 07/12/2026): file ảnh tải về luôn đúng tỷ lệ khung đang hiện. Tỷ lệ của <figure> dưới mốc khác 600 do nơi dùng giữ.
+   */
+  mocNho?: number;
   /** Thuộc tính sizes của <img>, vd. '(min-width: 900px) 50vw, 100vw'. */
   sizes?: string;
   uuTien?: boolean;
@@ -54,7 +59,7 @@ interface Props {
   class?: string;
 }
 const {
-  id, ngonNgu, khung, khungNho = khung, sizes = '100vw', uuTien = false,
+  id, ngonNgu, khung, khungNho = khung, mocNho = 600, sizes = '100vw', uuTien = false,
   thayBang = 'ban-nuong', nenKhung = 'kem', alt, nhanChung = false, class: lop,
 } = Astro.props;
 
@@ -74,8 +79,8 @@ const giua = lon ? lon.cac[Math.floor((lon.cac.length - 1) / 2)] : 0;
     <picture>
       {doiKhung && nho && (
         <>
-          <source media="(max-width: 599px)" type="image/avif" srcset={srcsetAnh(id, khungNho, 'avif')} sizes={sizes} width={nho.rong} height={nho.cao} />
-          <source media="(max-width: 599px)" type="image/webp" srcset={srcsetAnh(id, khungNho, 'webp')} sizes={sizes} width={nho.rong} height={nho.cao} />
+          <source media={`(max-width: ${mocNho - 1}px)`} type="image/avif" srcset={srcsetAnh(id, khungNho, 'avif')} sizes={sizes} width={nho.rong} height={nho.cao} />
+          <source media={`(max-width: ${mocNho - 1}px)`} type="image/webp" srcset={srcsetAnh(id, khungNho, 'webp')} sizes={sizes} width={nho.rong} height={nho.cao} />
         </>
       )}
       <source type="image/avif" srcset={srcsetAnh(id, khung, 'avif')} sizes={sizes} />
