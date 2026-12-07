@@ -147,7 +147,7 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
   <div class="mtv-the-chan">
     {coHop && (<p class="mtv-da-chon" data-mtv-da-chon hidden={daChonSo === 0}>{daChon}</p>)}
     {coHop ? (
-      <button type="button" class="nut nut-vien mtv-mo-hop" popovertarget={idHop} data-mtv-mo-hop data-mtv-mot-cham={motCham?.khoa}>
+      <button type="button" class="nut nut-vien nut-nho mtv-mo-hop" popovertarget={idHop} data-mtv-mo-hop data-mtv-mot-cham={motCham?.khoa}>
         {sanPham.donVi === 'hop' ? c.chonHop : c.chonGoi}<span class="an-chu">: {ten}</span>
       </button>
     ) : (
@@ -251,7 +251,8 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
 
   /* Chân thẻ: "Đã chọn" trên, rồi nút "Chọn gói" hay cụm −, số, + rộng hết thẻ. */
   .mtv-the-chan { margin-top: auto; display: grid; gap: var(--k-2); }
-  .mtv-mo-hop { width: 100%; }
+  /* Nút gọn của site, đệm ngang 8px: thẻ hai cột ở 390px chỉ còn ~110px, "Choose packs" vẫn một dòng (hàng gói đầu không lấn thanh đáy). */
+  .mtv-the .mtv-mo-hop { width: 100%; padding-inline: var(--k-2); }
   .mtv-da-chon { margin: 0; font-size: var(--co-nho); font-weight: 700; }
   .mtv-tam-het { margin: 0; font-size: var(--co-nho); font-weight: 700; color: var(--chu-chinh); }
   .mtv-buoc-the { display: flex; align-items: center; justify-content: space-between; }

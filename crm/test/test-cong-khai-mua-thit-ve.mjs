@@ -454,8 +454,9 @@ await nhom('10 · THẺ GỌN KIỂU EL GAUCHO, HỘP CHỌN GÓI (popover)', as
      ['<select ', 'name={`gia_'].every(t => chiTrongKhoi(k, '{coHop && (', t) && hop.includes(t)) && hop.includes('data-mtv-buoc')
        && buocNgoaiHop.length === 2 && dem(cumThe, /data-mtv-buoc=/) === 2 && !/<select|name=/.test(cumThe), cumThe.slice(0, 200));
   const moHop = k.match(/<button[^>]*data-mtv-mo-hop[^>]*>/g) ?? [];
-  ok('Thẻ có đúng một nút mở hộp: popovertarget={idHop}, nút viền (không thêm nút chính vào trang), chữ "Chọn gói" / "Chọn hộp"',
-     moHop.length === 1 && /popovertarget=\{idHop\}/.test(moHop[0]) && /class="nut nut-vien mtv-mo-hop"/.test(moHop[0])
+  ok('Thẻ có đúng một nút mở hộp: popovertarget={idHop}, nút viền gọn của site (không thêm nút chính vào trang), đệm ngang 8px trong thẻ cho "Choose packs" một dòng ở 390px, chữ "Chọn gói" / "Chọn hộp"',
+     moHop.length === 1 && /popovertarget=\{idHop\}/.test(moHop[0]) && /class="nut nut-vien nut-nho mtv-mo-hop"/.test(moHop[0])
+       && /\.mtv-the \.mtv-mo-hop \{ width: 100%; padding-inline: var\(--k-2\); \}/.test(boChuThichCss(THE.style))
        && !/popovertargetaction/.test(moHop[0]) && /\{sanPham\.donVi === 'hop' \? c\.chonHop : c\.chonGoi\}/.test(k), moHop.join(' | '));
   const dongHop = k.match(/<button[^>]*data-mtv-dong-hop[^>]*>/g) ?? [];
   ok('Hai nút đóng hộp (Đóng ở đầu, Xong ở chân) chạy không cần JavaScript: popovertarget + popovertargetaction="hide"',

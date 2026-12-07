@@ -108,6 +108,8 @@ const jsonSanPham = sanPhamJsonLd(menu, trangThai, THUONG_HIEU.ten, nn, thongTin
 const { gio, boTamHet } = docGio(thamSo, menu.sanPham);
 const don = tinhDon(gio, menu.sanPham, boTamHet);
 const gioRong = don.dong.length === 0;
+/** Câu dòng đơn bỏ " = " cuối (số tiền nằm ở hàng dưới); dấu bằng vẫn có trong span .an-chu cho trình đọc màn hình. */
+const boBang = (cau: string): string => cau.replace(/\s*=\s*$/, '');
 // Mã chống gửi hai lần: một mã mỗi lần dựng form. Bấm đúp, F5 sau khi gửi, mạng chập rồi trình duyệt gửi lại — cùng
 // mã, database trả lại đơn cũ (0113).
 const maGui = crypto.randomUUID();
@@ -493,7 +495,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
             <aside class="the mtv-don" aria-labelledby="mtv-don-cua-ban" data-mtv-don>
               <h2 id="mtv-don-cua-ban" tabindex="-1">{c.donCuaBan}</h2>
               <ul class="mtv-dong-don" data-mtv-dong-don>
-                {don.dong.map(d => <li><span class="mtv-dong-chu">{CHU_DON.dongDau[nn](tenHienThi(d.sanPham, nn), nhanGoi(d.sanPham.donVi, d.goi.soGam, nn), d.soLuong)}</span><span data-tien>{dinhDangTien(d.thanhTien)}</span></li>)}
+                {don.dong.map(d => <li><span class="mtv-dong-chu">{boBang(CHU_DON.dongDau[nn](tenHienThi(d.sanPham, nn), nhanGoi(d.sanPham.donVi, d.goi.soGam, nn), d.soLuong))}<span class="an-chu"> = </span></span><span data-tien>{dinhDangTien(d.thanhTien)}</span></li>)}
               </ul>
               <p class="mtv-trong" data-mtv-trong hidden={!gioRong}>{CHU_DON.donTrong[nn]}. <a href="#chon-goi">{c.chonGoi}</a></p>
               {boTamHet > 0 && (<p class="mtv-ghi">{c.boTamHet}</p>)}
@@ -674,12 +676,19 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
    * chép từ hàng gói trong hộp chi tiết (cùng tên đọc, cùng biểu tượng), mang data-mtv-khoa của gói: bấm ở đây hay trên
    * thẻ là đổi cùng một ô chọn, thẻ và dòng đơn luôn khớp nhau.
    */
+  /** Như boBang của phần đầu trang: câu dòng đơn bỏ " = " cuối, dấu bằng nằm trong span .an-chu. */
+  const boBang = (cau: string): string => cau.replace(/\s*=\s*$/, '');
+
   function dongCua(don: Don, nn: ThuTieng, nutCua: (khoa: string, buoc: string) => HTMLButtonElement | null): HTMLLIElement[] {
     return don.dong.map(d => {
       const li = document.createElement('li');
       const chu = document.createElement('span');
       chu.className = 'mtv-dong-chu';
-      chu.textContent = CHU_DON.dongDau[nn](d.sanPham.ten, nhanGoi(d.sanPham.donVi, d.goi.soGam, nn), d.soLuong);
+      // Số tiền nằm ở hàng dưới (cạnh cụm −, +): dấu " = " cuối câu chỉ còn cho trình đọc màn hình, mắt không thấy dấu bằng treo.
+      const bang = document.createElement('span');
+      bang.className = 'an-chu';
+      bang.textContent = ' = ';
+      chu.append(boBang(CHU_DON.dongDau[nn](d.sanPham.ten, nhanGoi(d.sanPham.donVi, d.goi.soGam, nn), d.soLuong)), bang);
       li.append(chu);
       const bot = nutCua(d.goi.khoa, '-1');
       const them = nutCua(d.goi.khoa, '1');
