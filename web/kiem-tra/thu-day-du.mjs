@@ -1982,8 +1982,8 @@ try {
       const cauKhongBan = await guiThang('khong-con-ban_400');
       const cau = cauLoiDatabase('Có gói trong đơn không còn bán, vui lòng tải lại trang và chọn lại', nn, '');
       const tot = [
-        ok(`khong-giao-dong-lanh ${duong}: gói đông lạnh đang bán trong database không có thẻ, ô chọn, JSON-LD Product; nút lọc chỉ Thịt mát, Kim chi; không chữ đông lạnh`,
-           !tren.the && !tren.jsonLd && JSON.stringify(tren.loc) === '["mat","kim_chi"]' && !/LA Galbi/.test(chuChinh) && !CHU_DONG[nn].test(chuChinh),
+        ok(`khong-giao-dong-lanh ${duong}: gói đông lạnh đang bán trong database không có thẻ, ô chọn, JSON-LD Product; nút lọc chỉ Tất cả, Thịt mát, Kim chi; không chữ đông lạnh`,
+           !tren.the && !tren.jsonLd && JSON.stringify(tren.loc) === '["","mat","kim_chi"]' && !/LA Galbi/.test(chuChinh) && !CHU_DONG[nn].test(chuChinh),
            JSON.stringify(tren)),
         ok(`khong-giao-dong-lanh ${duong}: đơn POST có gói đông lạnh bị từ chối đúng câu của gói không còn bán; database không được gọi ghi đơn`,
            cau !== '' && cauDong === cau && cauKhongBan === cau && sauDong === truoc && goiDat().length === truoc + 1,
