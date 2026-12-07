@@ -418,7 +418,7 @@ Mọi file AVIF + WebP ≤ 300 KB, cả thư mục ≤ 8 MB (8.388.608 byte — 
 | `phan-bo-nac-vai` | Nạc vai bò | BlackRiv · giấy phép cho dùng lại | 4:3 (400 / 640) |
 | `phan-bo-loi-vai` | Lõi vai bò (flat iron, đã lọc gân giữa) | BlackRiv · giấy phép cho dùng lại | 4:3 (400 / 640) |
 | — | Lõi vai bò nguyên gân (oyster blade, thêm 04/12/2026) | **chưa có ảnh**: khung chờ `KhungAnh loai="khay"` | 4:3 |
-| `phan-bo-la-galbi` | LA Galbi (từ 07/12/2026 không còn link sang Mua thịt về) | 홍대앞고깃집 · giấy phép cho dùng lại | 4:3 (400 / 640) |
+| `phan-bo-la-galbi` | LA Galbi (gói Mua thịt về) | 홍대앞고깃집 · giấy phép cho dùng lại | 4:3 (400 / 640) |
 
 Nguồn từng ảnh, kiểm giấy phép, cách dựng lại: `cong-cu/anh/NGUON-ANH-PHAN-BO.md`. Hình con bò nhỏ ở dòng "Nằm ở đâu" (SVG CC0 của krypt, openclipart 169325) đã bỏ ngày 07/12/2026 theo bản mẫu A4 — vị trí của từng phần giờ chỉ nằm trong chữ. Năm ảnh đợt đầu dùng khoảng 468 KB của `public/anh/` (7.746.918 byte), hai ảnh gói mua về (LA Galbi, ba chỉ bò) thêm khoảng 177 KB: đo lại 23/11/2026 là **7.923.813 byte, 308 file — còn trống 464.795 byte (≈ 0,44 MB)**, phần dành cho ảnh chụp thật tại quán nay nhỏ đi tương ứng. Chi tiết ảnh diềm thăn chỉnh bằng AI: NGUON-ANH-PHAN-BO.md.
 

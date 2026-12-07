@@ -41,11 +41,14 @@ const dong = (ma, ten, soGam, gia, them = {}) => ({
   san_pham_ma: ma, loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten, ten_vi: ten, mo_ta: null, cach_dung: null, so_gam: soGam, gia, tam_het: false, ...them,
 });
 const menuTu = dongs => { const sanPham = nhomMuaThitVe(dongs); return { tinhTrang: 'co', sanPham, nhom: chiaNhom(sanPham) }; };
-// LA Galbi đông lạnh vẫn Đang bán trong database, nhưng trang giao tận nơi bỏ nó: quán không giao thịt đông lạnh
-// (Khánh 07/12/2026, giaoDuoc của mua-thit-ve.ts) — nên không Product, không Offer, không link từ trang Các phần thịt bò.
+// LA Galbi là thịt mát (Khánh 07/12/2026: "LA Galbi không phải đông lạnh nhé, bỏ vụ bán đông lạnh đi"): có Product, có
+// link từ trang Các phần thịt bò. "Thịt thử đông lạnh" (bịa, không phải hàng của quán) vẫn Đang bán trong database,
+// nhưng trang giao tận nơi bỏ nó: quán không giao thịt đông lạnh (giaoDuoc của mua-thit-ve.ts) — nên không Product,
+// không Offer, không link.
 const MENU = menuTu([
   dong('ribeye-cap', 'Ribeye with Cap', 200, 400000), dong('ribeye-cap', 'Ribeye with Cap', 400, 800000),
-  dong('la-galbi', 'LA Galbi', 400, 360000, { bao_quan: 'dong_lanh' }),
+  dong('la-galbi', 'LA Galbi', 400, 360000),
+  dong('thit-thu-dong-lanh', 'Thịt thử đông lạnh', 400, 360000, { bao_quan: 'dong_lanh' }),
   dong('ba-chi-bo', 'Ba chỉ bò', 300, 180000, { bao_quan: 'giu_lanh', so_gam: 300 }),
   dong('than-ngoai', 'Thăn ngoại', 200, 300000, { bao_quan: 'mat' }),
   dong('kim-chi', 'Kim chi cải thảo', 500, 59000, { loai: 'kim_chi', don_vi: 'hop' }),
@@ -56,20 +59,21 @@ const TRANG_BA = Object.fromEntries(['vi', 'en', 'ko'].map(nn => [nn, TRANG(duon
 
 // ===========================================================================
 await nhom('1 · JSON-LD: url (neo), sku, giá không đổi, không ảnh', async () => {
-  ok('Menu thử dựng đủ bốn sản phẩm giao được; gói LA Galbi đông lạnh bị bỏ', MENU.sanPham.length === 4
-     && MENU.sanPham.map(s => s.ma).join() === 'ribeye-cap,ba-chi-bo,than-ngoai,kim-chi', MENU.sanPham.map(s => s.ma).join());
+  ok('Menu thử dựng đủ năm sản phẩm giao được (có LA Galbi, thịt mát); gói Thịt thử đông lạnh bị bỏ', MENU.sanPham.length === 5
+     && MENU.sanPham.map(s => s.ma).join() === 'ribeye-cap,la-galbi,ba-chi-bo,than-ngoai,kim-chi', MENU.sanPham.map(s => s.ma).join());
   for (const nn of BA) {
     const json = sanPhamJsonLd(MENU, 'mo', 'Beeftown', nn, TRANG_BA[nn]);
     const lai = JSON.parse(jsonTrongScript(json));   // đúng đường in ra trang: jsonTrongScript rồi trình duyệt parse
     const sp = lai['@graph'];
     const tiento = `${GOC_WEB}${TRANG_BA[nn].duongTrang}#`;
-    ok(`[${nn}] JSON parse được; đủ bốn Product, không Product nào cho gói đông lạnh`, lai['@context'] === 'https://schema.org' && sp.length === 4
-       && sp.every(p => p['@type'] === 'Product') && !sp.some(p => p.sku === 'la-galbi' || /LA Galbi/.test(p.name)));
+    ok(`[${nn}] JSON parse được; đủ năm Product (có LA Galbi), không Product nào cho gói đông lạnh`, lai['@context'] === 'https://schema.org' && sp.length === 5
+       && sp.every(p => p['@type'] === 'Product') && sp.some(p => p.sku === 'la-galbi')
+       && !sp.some(p => p.sku === 'thit-thu-dong-lanh' || /Thịt thử/.test(p.name)));
     ok(`[${nn}] Mọi Product có url = trang + #goi-<mã> và sku = mã sản phẩm`,
        sp.every((p, i) => p.sku === MENU.sanPham[i].ma && p.url === `${tiento}goi-${MENU.sanPham[i].ma}`), JSON.stringify(sp.map(p => [p.sku, p.url])));
     const offers = sp.flatMap((p, i) => p.offers.map((o, j) => ({ o, goi: MENU.sanPham[i].goi[j], ma: MENU.sanPham[i].ma, url: p.url })));
-    ok(`[${nn}] Mọi Offer (5) có url cùng neo với Product của nó và sku = khóa gói`,
-       offers.length === 5 && offers.every(x => x.o.url === x.url && x.o.sku === x.goi.khoa), JSON.stringify(offers.map(x => [x.o.sku, x.o.url])));
+    ok(`[${nn}] Mọi Offer (6) có url cùng neo với Product của nó và sku = khóa gói`,
+       offers.length === 6 && offers.every(x => x.o.url === x.url && x.o.sku === x.goi.khoa), JSON.stringify(offers.map(x => [x.o.sku, x.o.url])));
     ok(`[${nn}] Giá, đơn vị tiền, tên cỡ gói và tình trạng không đổi`,
        offers.every(x => x.o.price === String(x.goi.gia) && x.o.priceCurrency === 'VND' && x.o.name === `${x.goi.soGam} g`
          && x.o.availability === 'https://schema.org/InStock'));
@@ -171,8 +175,8 @@ await nhom('4 · TỪ PHẦN THỊT TỚI GÓI: duongGoiTheoPhan VÀ NÚT "MUA G
   for (const nn of BA) {
     const m = duongGoiTheoPhan(MENU, 'mo', nn);
     const buy = duongDanTuongUng('/mua-thit-ve', nn);
-    ok(`[${nn}] Đúng một phần có gói: đầu thăn ngoại (Ribeye with Cap) — đúng neo, đúng đường dẫn thứ tiếng (gói Ba chỉ bò không link: trang bỏ mục ba chỉ 04/12/2026; LA Galbi đông lạnh không link: quán không giao thịt đông lạnh 07/12/2026)`,
-       JSON.stringify(m) === JSON.stringify({ 'dau-than-ngoai': `${buy}#goi-ribeye-cap` })
+    ok(`[${nn}] Đúng hai phần có gói: đầu thăn ngoại (Ribeye with Cap), la-galbi (thịt mát) — đúng neo, đúng đường dẫn thứ tiếng (gói Ba chỉ bò không link: trang bỏ mục ba chỉ 04/12/2026; Thịt thử đông lạnh không link: quán không giao thịt đông lạnh 07/12/2026)`,
+       JSON.stringify(m) === JSON.stringify({ 'dau-than-ngoai': `${buy}#goi-ribeye-cap`, 'la-galbi': `${buy}#goi-la-galbi` })
          || false, JSON.stringify(m));
   }
   ok('"Thăn ngoại" (không có phần tương ứng trong PHAN_THIT), "Ba chỉ bò" (trang không còn mục ba chỉ từ 04/12/2026) và kim chi không có link',
@@ -188,7 +192,7 @@ await nhom('4 · TỪ PHẦN THỊT TỚI GÓI: duongGoiTheoPhan VÀ NÚT "MUA G
      (() => { const m = menuTu([dong('ribeye', 'Ribeye', 200, 1000), dong('ribeye-cap', 'Ribeye with Cap', 200, 2000)]); return duongGoiTheoPhan(m, 'mo', 'vi')['dau-than-ngoai'].endsWith('#goi-ribeye'); })());
   ok('Trang Mua thịt về chưa mở hay lỗi → không link nào (không trỏ vào trang không có gói)',
      ['chua_mo', 'loi'].every(tt => Object.keys(duongGoiTheoPhan(MENU, tt, 'vi')).length === 0));
-  ok('Mọi gói tạm hết (het_quay): trang vẫn liệt kê gói nên vẫn có link', Object.keys(duongGoiTheoPhan(MENU, 'het_quay', 'vi')).length === 1);
+  ok('Mọi gói tạm hết (het_quay): trang vẫn liệt kê gói nên vẫn có link', Object.keys(duongGoiTheoPhan(MENU, 'het_quay', 'vi')).length === 2);
   ok('Menu rỗng hoặc chưa nối database → không link', Object.keys(duongGoiTheoPhan({ tinhTrang: 'chua_noi', sanPham: [], nhom: [] }, 'mo', 'vi')).length === 0);
   ok('mucPhanThit và lienKetPhanThit cùng một bảng ghép (PHAN_THIT): mọi phần thịt có gói đều ra id có thật của PHAN_BO',
      ['Ribeye', 'Ribeye with Cap', 'Outside Skirt', 'Top Blade', 'Galbisal', 'LA Galbi'].every(t => PHAN_BO.some(p => p.id === mucPhanThit({ loai: 'thit', ten: t, tenVi: t }))));
