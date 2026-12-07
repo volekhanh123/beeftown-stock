@@ -157,10 +157,10 @@ hình); chữ `#555555` trên nền đen (2,82 : 1); xám E2 / F4 làm chữ, vi
 than.
 
 **Phần của mỗi màu** (Khánh quyết 25/10/2026; nền kem và đầu trang trắng 07/12/2026): nền kem ấm; trắng ở đầu trang,
-thanh điều hướng đáy và thẻ; đen ở chân trang và hai dải tối
-giữ từ 11/10/2026 ("Quầy chọn bò" ở trang chủ, "Bò tại quầy" ở Thực đơn); đỏ cho nút, nhãn, giá. Ba dải
-đỏ đang chạy ("Đi cùng nhóm", khối kêu gọi cuối trang Thực đơn và Đến Beeftown) giữ như trước — Khánh xem
-ảnh chụp. Đừng đổi bề mặt của một khối để "cho đúng guideline".
+thanh điều hướng đáy và thẻ; đen ở chân trang và dải tối
+giữ từ 11/10/2026 ("Quầy chọn bò" ở trang chủ; "Bò tại quầy" ở Thực đơn là thẻ trắng trên nền kem từ
+07/12/2026); đỏ cho nút, nhãn, giá. Hai dải đỏ đang chạy ("Đi cùng nhóm", trang Đến Beeftown) giữ như
+trước — Khánh xem ảnh chụp. Đừng đổi bề mặt của một khối để "cho đúng guideline".
 
 ### Màu theo bề mặt (trang công khai)
 
@@ -195,7 +195,7 @@ các ngưỡng này ở trang công khai; `test-noi-bo-bang-mau.mjs` tính các 
 
 - **Một họ phông: Montserrat** (OFL; website tự phát từ 23/11/2026, bản biến thiên ở web/public/phong/ — chỉ /ko còn tải Noto Sans KR từ Google Fonts). Website đang chạy dùng bốn độ đậm: **400** chữ
   chạy · **600** điều hướng, nhãn ô, chú thích · **700** tiêu đề, nút, tên món · **800** tên thương
-  hiệu, số lớn và tên nhóm món của trang Thực đơn (chữ hoa). Guideline 21/10/2026 chỉ ghi **phông của
+  hiệu, số lớn và nút nhóm đang xem của trang Thực đơn. Guideline 21/10/2026 chỉ ghi **phông của
   logo**: Figtree ExtraBold / SemiBold — chỉ nằm trong logo, vì Figtree thiếu chữ có dấu tiếng Việt.
   Khánh quyết 26/10/2026: chữ web giữ Montserrat, không đổi độ đậm. Ấn phẩm in cũng theo web
   (400 / 600 / 700 / 800) cho tới khi Khánh nói khác (`THUONG-HIEU.md` mục 0, câu còn mở).
@@ -218,7 +218,7 @@ Thang chữ trang công khai (khai trên `.ck`; theo plan redesign 11/10/2026):
 | `--co-h1` | 32 → 48px, dòng 1,17 (32/38 → 48/56px); tiếng Hàn cùng cỡ, dòng 1,28 | Câu chính màn đầu và tiêu đề đầu trang con |
 | `--co-h2` | 26 → 36px | Tiêu đề khối — luôn nhỏ hơn h1 |
 | `--co-h3` | 18 → 20px | Tiêu đề nhỏ; tên món (đậm 700, chữ thường — món dẫn đầu 1,25 lần) |
-| `--co-nhom` | 28 → 40px, đậm 800, chữ hoa | Tên nhóm món của trang Thực đơn, kiểu tiêu đề trang của cuốn menu bản sáng — to hơn h2, **không bao giờ to hơn h1**; câu dưới tên nhóm dùng `--co-dan` đậm 700 |
+| `--co-nhom` | 28 → 40px, đậm 800, chữ hoa | Từ 07/12/2026 không còn chỗ dùng (tên nhóm của trang Thực đơn là h2 thường); nếu dùng lại: to hơn h2, **không bao giờ to hơn h1** |
 | `--co-dan` | 18 → 20px | Đoạn dẫn `.dan`, tối đa 58 ký tự một dòng |
 | `--co-than` | 16px, dòng 24px | Chữ chạy, ở mọi bề rộng |
 | `--co-nho` | 14px | Chữ phụ `.nho`, gợi ý dưới ô |
@@ -276,15 +276,19 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
   Thiếu thì vẽ thêm vào đúng bộ, cùng lưới 24 và cùng nét — **không emoji, không thư viện biểu tượng**.
 - **Ảnh** chỉ qua `<Anh id="…">`; chỗ chưa có ảnh thật là `<KhungAnh loai="…">` — không bao giờ
   `<img>` trỏ tới file không có, không hộp xám, không chữ "ảnh đang cập nhật". Ảnh của một món: chỉ qua
-  `ANH_CUA_MON` (`web/src/lib/anh.ts`, khóa theo mã món) trong `ThucDonNhomAnh.astro`.
-- **Thực đơn kiểu cuốn menu bản sáng** (`ThucDonNhomAnh.astro` + `ThucDonMon.astro`): tên nhóm chữ hoa
-  800 (`--co-nhom`) màu `--nhan`, câu của nhóm (`CAU_NHOM`, khóa theo mã nhóm), món dẫn đầu chữ trái –
-  ảnh phải từ 768px, các món còn lại lưới thẻ ảnh trên chữ dưới từ 600px; **dưới 600px món đứng sau món
-  dẫn đầu là hàng gọn** — ảnh nhỏ 128px (`--k-10`, khung `gon` của `ANH_CUA_MON`) bên trái, chữ bên phải;
-  nhóm không có món dẫn đầu (hai tartare) giữ thẻ to; Đồ uống chưa có món không cồn thì vẫn in tên các nhóm
-  không cồn cạnh ảnh ba ly không cồn. Giá đã duyệt (từ migration 0129) dạng "239.000 đ" (`dinhDangGia`)
-  chỉ trong `<span data-tien>`; không giá khi `gia` null, bò tại quầy không bao giờ có giá; không độ cay,
-  không sao "Nên thử". Bố cục và lý do: `web/THIET-KE.md` mục 1, "Trang Thực đơn".
+  `ANH_CUA_MON` (`web/src/lib/anh.ts`, khóa theo mã món) trong `ThucDonO.astro` và hàng Bộ sốt của
+  `TrangThucDon.astro`; alt là tên món của trang.
+- **Trang Thực đơn** (07/12/2026, bản mẫu A): một trang dài, không tab — đầu trang → hàng nút nhóm
+  (`ThucDonChip.astro`: link neo, cao 48px, dính dưới đầu trang, màn thấp dính mép trên; có JavaScript thì
+  nút của nhóm đang xem đen đậm 800, `aria-current="true"`) → sáu nhóm món ăn thành **lưới ô vuông**
+  (`ThucDonO.astro`: 2 / 3 / 4 cột ở 320 / 768 / 1080px, ảnh `aspect-ratio: 1 / 1`, tên, giá đỏ, nhãn
+  Món sống; ô không ảnh chỉ có chữ) → **Bộ sốt** hàng gọn ảnh ≥ 56px → **một** dòng «Ảnh món là ảnh minh
+  họa.» → Đồ uống bằng chữ, không ảnh → **Bò tại quầy** thẻ trắng trên nền kem, không giá → dòng ngày cập
+  nhật. Chạm / Enter trên ô mở **tấm chi tiết** (`ThucDonChiTiet.astro`, `<dialog>` modal: ảnh 4:3, nhóm,
+  tên, giá, mô tả, cảnh báo, nút "Đóng" 48px; Escape, chạm nền, nút lùi đóng; tiêu điểm về ô; ảnh chỉ tải
+  khi mở); không JavaScript thì ô in sẵn mô tả, không nút chết. Giá đã duyệt dạng "239.000 đ"
+  (`dinhDangGia`) chỉ trong `<span data-tien>`; không độ cay, không sao "Nên thử". Bố cục và lý do:
+  `web/THIET-KE.md` mục 1, "Trang Thực đơn".
 - **Form**: nhãn trên ô (không placeholder thay nhãn), ô một dòng cao đúng 48px (kể cả ô ngày) nền
   trắng viền `--vien-o`, ô tự điền (`:autofill`) vẫn nền trắng, lỗi sát ô
   bằng câu chữ màu đỏ đậm (`.loi-o` + `aria-invalid` + `aria-describedby`), không tick sẵn ô đồng ý
@@ -302,14 +306,13 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
   Ảnh chỉnh bằng AI thì thành ảnh AI và phải có nhãn; ngoại lệ DUY NHẤT: ảnh diềm thăn bò (`phan-bo-diem-than`) — Khánh duyệt 23/11/2026
   dùng bản GPT không nhãn, dòng nguồn ảnh nói rõ "chỉnh sửa bằng AI".
 - **Ảnh minh họa** (AI) chỉ cho ảnh không khí món, ảnh món và bữa ăn, luôn có nhãn **"Ảnh minh họa"** ngay
-  trong khung ảnh (`<Anh>` tự gắn). Ảnh món của trang Thực đơn lấy từ cuốn menu bản sáng (11/10/2026) —
-  kể cả ảnh "đã duyệt" của menu chuẩn 29/09 chưa rõ chụp thật hay dựng: vẫn gắn nhãn. **Ảnh tách nền**
-  (`tachNen` trong `DANH_MUC_ANH`): khung `.tach-nen` trong suốt, không bo góc, món đặt thẳng lên nền;
-  `web/cong-cu/anh/tao-co-anh.py` (mục `tach_nen` của `danh-sach.json`) chừa dải trống 12–14 % ở đáy khung
-  và nhãn nằm giữa đáy — ngay dưới món, không đè lên món; ảnh nhỏ 128px của hàng món gọn có khung riêng
-  (dải đáy 20 %, nhãn đệm hẹp, một dòng). Phép đo `anh` đếm điểm ảnh đặc dưới nhãn của ảnh tách nền
-  (canvas) — phải là 0. Ảnh tách nền nén AVIF 40 / WebP 60; `public/anh` giữ dưới 7 MB (bốn ảnh tạm
-  10/11/2026 thêm 0,6 MB — có ảnh chụp thật thì thay chúng), chừa chỗ cho ảnh chụp thật (ngân sách:
+  trong khung ảnh (`<Anh>` tự gắn). **Ngoại lệ duy nhất (Khánh 07/12/2026: "đừng note hình minh họa hay
+  gì"):** ảnh món của trang Thực đơn — 24 ảnh của menu quán (`mon-menu-…`: 21 cắt từ menu in, 1 menu QR,
+  F04 và F09 ảnh quán chụp) — không nhãn trên ảnh (`nhanChung`), trang in đúng một dòng «Ảnh món là ảnh
+  minh họa.» sau nhóm cuối có ảnh; mọi trang khác giữ nhãn trên ảnh. **Ảnh tách nền** (`tachNen` trong
+  `DANH_MUC_ANH`, khung `.tach-nen` trong suốt, nhãn giữa đáy dưới món) — từ 07/12/2026 không ảnh nào đang
+  hiện dùng; phép đo `anh` vẫn đếm điểm ảnh đặc dưới nhãn nếu có. `public/anh` ≤ 8 MB, chừa chỗ cho ảnh
+  chụp thật (ngân sách:
   `web/THIET-KE.md` mục 7). Khánh quyết ngày 11/10/2026: ảnh AI được lên trang; **bàn tay người
   thì được, mặt người thì không**; hai ảnh bữa ăn có món phụ (`mon-an-chia-se`, `bua-an-cung-ban`) là
   hình minh họa — câu chữ và alt không kể tên, không hứa món phụ nào. **Không gian quán, lối vào,
@@ -418,7 +421,7 @@ Danh sách tự rà:
       chính.
 - [ ] Montserrat, đúng độ đậm; không chữ < 13px (trừ dòng hoa nhỏ 12px); ô nhập 16px.
 - [ ] Nút, link, biểu tượng, ảnh dùng component có sẵn; không emoji; không `<img>` trỏ file chưa có.
-- [ ] Ảnh AI có nhãn "Ảnh minh họa", không cho thấy không gian, lối vào, thang máy, mặt người (quầy,
+- [ ] Ảnh AI có nhãn "Ảnh minh họa" (trang Thực đơn: đúng một dòng chung cho ảnh món), không cho thấy không gian, lối vào, thang máy, mặt người (quầy,
       khay: chỉ bốn ảnh tạm 10/11/2026 ở đúng chỗ của chúng); không logo hay chữ đặt lên ảnh; alt tả
       đúng thứ nhìn thấy, đủ vi / en / ko.
 - [ ] Không tràn ngang ở 360px; vùng chạm ≥ 48px; focus thấy rõ trên mọi bề mặt.

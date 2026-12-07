@@ -76,17 +76,17 @@
  *      đúng thứ tiếng theo tiền tố, có link về /, /en, /ko, chân trang công khai, không
  *      tràn ngang, noindex và không canonical / hreflang / JSON-LD, cùng các phép đo
  *      thành phần của nhóm 1 (do-giao-dien.mjs). Chạy cả với --url.
- *  10. Ảnh (PR 3 của đợt redesign đưa ảnh lên trang chủ và trang Thực đơn): ảnh về chậm
+ *  10. Ảnh (trang chủ, Đến Beeftown; ảnh món của Thực đơn đo ở thu-day-du.mjs): ảnh về chậm
  *      thì khung vẫn giữ sẵn đúng chỗ, đúng cỡ — ảnh về trang không xô lệch; mọi ảnh
  *      tải về được và dùng đúng khung của cỡ màn hình (điện thoại / màn rộng). Nhãn
  *      "Ảnh minh họa", thẻ đọc nhãn khay, bố cục màn đầu và các khối của trang chủ,
  *      trang Thực đơn: bốn phép đo anh, nhanKhay, trangChu, thucDon của do-giao-dien.mjs,
  *      chạy ở mục 1 trên mọi trang × chín cỡ màn hình.
- *  11. Trang Thực đơn chia ba phần thành tab: lúc tải trang chỉ phần đầu hiện, nên mục 1
- *      không bao giờ thấy ảnh và thành phần của hai phần còn lại. Bấm từng tab như khách
- *      (390 và 1440 px, ba thứ tiếng) rồi đo lại: phần vừa mở có đúng các ảnh của nó, ảnh
- *      tải về được, đủ nhãn "Ảnh minh họa", không gì đè lên ảnh, đúng khung — và giấu nhãn
- *      của ảnh trong phần vừa mở đi thì phép đo phải đỏ (phép đo thật sự nhìn thấy ảnh đó).
+ *  11. Trang Thực đơn (bản mẫu A, 07/12/2026): một trang dài, hàng chip "Các phần của thực đơn" dính dưới
+ *      đầu trang (sát mép trên khi màn thấp). Bấm từng chip như khách (390, 844 × 390 và 1440 px, ba thứ tiếng):
+ *      khối dừng ngay dưới hàng chip, chip đó thành chip đang xem, đo lại cả trang ở trạng thái đã cuộn — và bỏ
+ *      dính hàng chip đi thì phép đo phải đỏ. Bản build không database không có ảnh món nào (ảnh món, tấm chi
+ *      tiết, dòng chung "ảnh minh họa": thu-day-du.mjs nhóm 11).
  *  12. Meta Pixel (src/lib/meta-pixel.ts). Mọi nhóm chạy với Meta bị chặn (chan-meta.mjs: CI không gửi lượt nào lên
  *      Pixel thật, và trang phải chạy đủ khi khách chặn quảng cáo). Mọi trang công khai có đúng một khối mã gốc, đúng
  *      từng chữ, cuối <head>; <body> mang tên trang; lời gọi fbq đúng init + PageView (trang Thực đơn thêm
@@ -2176,14 +2176,16 @@ try {
     });
     // Khung của từng ảnh theo bề rộng màn hình: dưới 600px dùng khung điện thoại (khungNho), từ 600px khung chính.
     const KHUNG_MONG = {
-      'hero-vi-gas': ['4x5', '4x3'], 'bo-van-mo-can': ['1x1', '4x5'], 'bo-cat-lat': ['3x2', '3x2'], 'sot-cham': ['4x3', '4x3'],
-      'mon-an-chia-se': ['4x3', '3x2'], 'bua-an-cung-ban': ['4x3', '3x2'], 'uong-khong-con-ba-ly': ['3x2', '3x2'],
+      'hero-vi-gas': ['4x5', '4x3'], 'bo-van-mo-can': ['1x1', '4x5'],
+      'mon-an-chia-se': ['4x3', '3x2'], 'bua-an-cung-ban': ['4x3', '3x2'],
       'quay-chon-bo': ['4x3', '4x3'],
       // Ảnh chụp thật mặt tiền (Đến Beeftown, khối Địa chỉ và lối lên): dọc 4:5 ở mọi cỡ màn.
       'mat-tien': ['4x5', '4x5'],
     };
     for (const [rong, cao] of [[390, 844], [768, 1024], [1440, 900]]) {
-      for (const duong of ['/', '/ko', '/thuc-don', '/den-beeftown']) {
+      // Trang Thực đơn (bản mẫu A, 07/12/2026) chỉ có ảnh món, và ảnh món chỉ hiện khi đã công bố món: đo ở
+      // thu-day-du.mjs nhóm 11 (Supabase giả). Bản build không database ở đây không có ảnh nào trên trang đó.
+      for (const duong of ['/', '/ko', '/den-beeftown']) {
         const ctx = await trinhDuyet.newContext({ viewport: { width: rong, height: cao } });
         const page = await ctx.newPage();
         const nhan = `${duong} · ${rong}px`;
@@ -2230,68 +2232,61 @@ try {
   });
 
   // =========================================================================
-  // Trang Thực đơn: ba phần (Bò tại quầy / Món ăn / Đồ uống) là ba tab. Lúc tải trang chỉ tab đầu hiện, và
-  // do-giao-dien.mjs bỏ qua ảnh đang ẩn — nên ở mục 1 ảnh sot-cham của tab "Món ăn" chưa bao giờ được đo: giấu
-  // nhãn "Ảnh minh họa" của nó, chèn chữ đè lên, bóp méo khung… phép đo vẫn đạt. Ở đây bấm từng tab như khách
-  // rồi đo lại trên phần vừa mở.
-  await nhom('11 · TRANG THỰC ĐƠN: BẤM TỪNG TAB RỒI ĐO LẠI ẢNH VÀ THÀNH PHẦN CỦA PHẦN VỪA MỞ Ở 390 VÀ 1440 PX', async () => {
-    // Ảnh của từng phần lúc CHƯA công bố món (CI không có database) — chép tay theo TrangThucDon.astro; phần không
-    // có ảnh thì để []. Ảnh món (đã công bố) đo ở thu-day-du.mjs nhóm 11.
-    const ANH_CUA_PHAN = { 'bo-tai-quay': ['bo-cat-lat'], 'mon-an': ['sot-cham'], 'do-uong': ['uong-khong-con-ba-ly'] };
-    for (const [rong, cao] of [[390, 844], [1440, 900]]) {
+  // Trang Thực đơn (bản mẫu A, 07/12/2026): một trang dài, không tab; hàng chip "Các phần của thực đơn" dính dưới đầu
+  // trang. Bản build không database: ba khối Món ăn (giới thiệu) → Đồ uống → Bò tại quầy, không ảnh nào. Bấm từng chip
+  // như khách: khối dừng ngay dưới hàng chip (không bị đầu trang hay hàng chip che), chip đó thành chip đang xem, hàng chip
+  // vẫn dính; đo lại cả trang ở trạng thái đã cuộn. Màn thấp (844 × 390): hàng chip dính sát mép trên.
+  await nhom('11 · TRANG THỰC ĐƠN: BẤM TỪNG CHIP, KHỐI DỪNG DƯỚI HÀNG CHIP, CHIP ĐANG XEM; ĐO LẠI Ở 390, 844 × 390 VÀ 1440 PX', async () => {
+    const KHOI_KHONG_DB = ['mon-an', 'do-uong', 'bo-tai-quay'];
+    for (const [rong, cao] of [[390, 844], [844, 390], [1440, 900]]) {
       const ctx = await trinhDuyet.newContext({ viewport: { width: rong, height: cao } });
       const page = await ctx.newPage();
+      const loiJs = [];
+      page.on('pageerror', e => loiJs.push(e.message));
       for (const duong of ['/thuc-don', '/en/menu', '/ko/menu']) {
         await page.goto(goc + duong, { waitUntil: 'load', timeout: 30000 });
-        // Bấm theo thứ tự khách hay bấm: sang "Món ăn", sang "Đồ uống", rồi quay về "Bò tại quầy".
-        for (const phan of ['mon-an', 'do-uong', 'bo-tai-quay']) {
-          const anhMong = ANH_CUA_PHAN[phan];
-          const nhan = `${duong} · ${rong}px · tab #${phan}`;
-          await page.locator(`#td-tab-${phan}`).click();
-          // Ảnh của phần vừa mở là ảnh lazy: cuộn tới từng ảnh cho nó tải, chờ tải xong, rồi về đầu trang.
-          const thay = await page.evaluate(async phan => {
+        const dau = await page.evaluate(() => ({
+          chip: [...document.querySelectorAll('nav.td-chip a')].map(a => (a.getAttribute('href') ?? '').replace(/^#/, '')),
+          anh: document.querySelectorAll('.td figure.anh').length, ghiAnh: document.querySelectorAll('[data-td-ghi-anh]').length,
+        }));
+        ok(`${duong} · ${rong} × ${cao}px: chưa công bố món — chip đúng ba khối ${KHOI_KHONG_DB.join(', ')}; không ảnh món, không dòng "ảnh minh họa"`,
+           JSON.stringify(dau.chip) === JSON.stringify(KHOI_KHONG_DB) && dau.anh === 0 && dau.ghiAnh === 0, JSON.stringify(dau));
+        for (const id of KHOI_KHONG_DB) {
+          const nhan = `${duong} · ${rong} × ${cao}px · chip #${id}`;
+          await page.locator(`nav.td-chip a[href="#${id}"]`).click();
+          await page.mouse.move(0, 0);
+          const d = await page.evaluate(async id => {
+            // Chờ trang đứng yên (cuộn tới neo, chip đang xem cập nhật trong khung hình kế tiếp).
+            let truoc = -1;
+            for (let i = 0; i < 40 && truoc !== scrollY; i++) { truoc = scrollY; await new Promise(r => setTimeout(r, 50)); }
             await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-            const khoi = document.getElementById(phan);
-            const anh = [...khoi.querySelectorAll('figure.anh')].filter(f => f.checkVisibility());
-            for (const f of anh) {
-              f.scrollIntoView({ block: 'center', behavior: 'instant' });
-              const a = f.querySelector('img');
-              for (let i = 0; i < 100 && !(a.complete && a.naturalWidth > 0); i++) await new Promise(r => setTimeout(r, 100));
-            }
-            scrollTo({ top: 0, behavior: 'instant' });
-            return {
-              tabDangChon: [...document.querySelectorAll('.td-tab a[aria-selected="true"]')].map(a => a.id),
-              phanHien: [...document.querySelectorAll('.td-phan')].filter(p => p.checkVisibility()).map(p => p.id),
-              anhHien: anh.map(f => (f.querySelector('img')?.getAttribute('src') ?? '').replace(/^.*\/anh\//, '').replace(/-\d+x\d+-\d+\.\w+$/, '')),
-              anhVe: anh.every(f => { const a = f.querySelector('img'); return a.complete && a.naturalWidth > 0; }),
-              nhanAnh: anh.map(f => f.querySelector('figcaption')?.checkVisibility() ? f.querySelector('figcaption').textContent.trim() : ''),
-              hash: location.hash,
-            };
-          }, phan);
-          const gd = await page.evaluate(doGiaoDien);
-          const saiKhac = Object.keys(PHEP_DO).filter(k => k !== 'anh').flatMap(k => (gd[k] ?? ['không đo được']).map(c => `[${k}] ${c}`));
+            const nav = document.querySelector('nav.td-chip'), k = document.getElementById(id).getBoundingClientRect();
+            const kn = nav.getBoundingClientRect(), dauDuoi = document.querySelector('header.dau-trang')?.getBoundingClientRect().bottom ?? 0;
+            return { hash: location.hash, tren: k.top, chipTren: kn.top, chipDuoi: kn.bottom, dauDuoi,
+              cuoiTrang: scrollY + innerHeight >= document.documentElement.scrollHeight - 2,
+              dangXem: [...nav.querySelectorAll('a[aria-current]')].map(a => `${a.getAttribute('href')}=${a.getAttribute('aria-current')}`) };
+          }, id);
+          const chipDinh = cao <= 500 ? Math.abs(d.chipTren) <= 1 : Math.abs(d.chipTren - d.dauDuoi) <= 1;
           const tot = [
-            ok(`${nhan}: bấm tab → đúng phần này hiện (hai phần kia ẩn), tab được đánh dấu đang chọn, địa chỉ trang thành #${phan}`,
-               thay.phanHien.join() === phan && thay.tabDangChon.join() === `td-tab-${phan}` && thay.hash === `#${phan}`,
-               `hiện: ${thay.phanHien.join(', ') || 'không phần nào'} · tab: ${thay.tabDangChon.join(', ')} · ${thay.hash}`),
-            ok(`${nhan}: phần vừa mở ${anhMong.length ? `có đúng ảnh ${anhMong.join(', ')}, ảnh tải về được, nhãn "Ảnh minh họa" đang hiện` : 'không có ảnh nào'}`,
-               thay.anhHien.join() === anhMong.join() && thay.anhVe && thay.nhanAnh.every(n => n.length > 0),
-               `ảnh: ${thay.anhHien.join(', ') || 'không'} · tải xong: ${thay.anhVe} · nhãn: ${JSON.stringify(thay.nhanAnh)}`),
-            ok(`${nhan}: ${PHEP_DO.anh}`, gd.anh?.length === 0, (gd.anh ?? ['không đo được']).slice(0, 4).join(' | ')),
-            ok(`${nhan}: ${Object.keys(PHEP_DO).length - 1} phép đo còn lại của do-giao-dien.mjs vẫn đạt trên phần vừa mở`, saiKhac.length === 0, saiKhac.slice(0, 5).join(' | ')),
+            ok(`${nhan}: địa chỉ thành #${id}; khối dừng ngay dưới hàng chip (không bị che)${cao <= 500 ? ', hàng chip dính sát mép trên (màn thấp)' : ', hàng chip dính dưới đầu trang'}`,
+               d.hash === `#${id}` && d.tren >= d.chipDuoi - 1 && (d.tren <= d.chipDuoi + 24 || d.cuoiTrang) && chipDinh,
+               `khối ở ${d.tren.toFixed(1)}px, hàng chip ${d.chipTren.toFixed(1)}–${d.chipDuoi.toFixed(1)}px, đầu trang tới ${d.dauDuoi.toFixed(1)}px${d.cuoiTrang ? ', cuối trang' : ''}`),
+            ok(`${nhan}: đúng một chip đang xem (aria-current="true") — chip vừa bấm${d.cuoiTrang ? ' (hoặc khối cuối, khi đã tới cuối trang)' : ''}`,
+               d.dangXem.length === 1 && (d.dangXem[0] === `#${id}=true` || (d.cuoiTrang && d.dangXem[0] === '#bo-tai-quay=true')), d.dangXem.join(', ') || 'không chip nào'),
           ];
-          // Phép đo phải thật sự NHÌN THẤY ảnh của phần vừa mở: giấu nhãn của ảnh đó đi thì phải đỏ. Không có bước
-          // này thì một lần sửa làm phép đo lại bỏ qua tab (hay bỏ qua cả ảnh) vẫn xanh.
-          if (anhMong.length) {
-            const kieuGiau = await page.addStyleTag({ content: `#${phan} figure.anh figcaption { display: none !important; }` });
-            const gdGiau = await page.evaluate(doGiaoDien);
-            await kieuGiau.evaluate(e => e.remove());
-            tot.push(ok(`${nhan}: giấu nhãn "Ảnh minh họa" của ${anhMong.join(', ')} thì phép đo ảnh đỏ — phép đo có nhìn thấy ảnh của tab này`,
-              (gdGiau.anh?.length ?? 0) > 0 && gdGiau.anh.some(c => anhMong.some(id => c.includes(id))), (gdGiau.anh ?? []).slice(0, 3).join(' | ') || 'phép đo vẫn đạt'));
-          }
-          if (tot.includes(false)) await chupLoi(page, `tab${duong}-${phan}-${rong}`);
+          const gd = await page.evaluate(doGiaoDien);
+          const sai = Object.keys(PHEP_DO).flatMap(k => (gd[k] ?? ['không đo được']).map(c => `[${k}] ${c}`));
+          tot.push(ok(`${nhan}: đủ ${Object.keys(PHEP_DO).length} phép đo của do-giao-dien.mjs ở trạng thái đã cuộn`, sai.length === 0, sai.slice(0, 5).join(' | ')));
+          if (tot.includes(false)) await chupLoi(page, `chip${duong}-${id}-${rong}x${cao}`);
         }
+        // Phép đo phải thật sự nhìn hàng chip: bỏ dính (position static) thì phép đo thucDon đỏ.
+        const kieu = await page.addStyleTag({ content: 'nav.td-chip { position: static !important; }' });
+        const gdBo = await page.evaluate(doGiaoDien);
+        await kieu.evaluate(e => e.remove());
+        ok(`${duong} · ${rong} × ${cao}px: bỏ dính hàng chip thì phép đo thucDon đỏ — phép đo có nhìn thấy hàng chip`,
+           (gdBo.thucDon ?? []).some(c => /hàng chip/.test(c)), (gdBo.thucDon ?? []).slice(0, 3).join(' | ') || 'phép đo vẫn đạt');
       }
+      ok(`Thực đơn · ${rong} × ${cao}px: không lỗi JavaScript`, loiJs.length === 0, loiJs.slice(0, 3).join(' | '));
       await ctx.close();
     }
   });

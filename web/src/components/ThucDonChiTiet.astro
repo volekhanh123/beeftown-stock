@@ -1,0 +1,156 @@
+---
+/**
+ * TẤM CHI TIẾT MÓN (trang Thực đơn) — chạm hay Enter trên một ô món (ThucDonO.astro) thì mở
+ *
+ * Một <dialog> dùng chung cho mọi ô, nằm trong <template> (không JavaScript thì không có trên trang: không
+ * nút chết, không ô trống). Script:
+ *  · thay tên món trong mỗi ô bằng một <button> phủ cả ô (tên nút = tên món);
+ *  · mở: chép vào tấm ảnh của ô (khung 4:3, cắt giữa ảnh vuông; sizes của tấm), tên nhóm, tên món, giá, nhãn
+ *    và phần chi tiết của ô (mô tả, khẩu phần, câu cảnh báo món sống); showModal() — trang phía sau trơ
+ *    (inert), tiêu điểm vào tấm; trang không cuộn (html:has(dialog[open])). Ảnh của tấm chỉ có khi tấm mở,
+ *    mỗi lần một ảnh: đóng tấm thì bỏ ảnh đi;
+ *  · đóng: nút "Đóng", Escape (sự kiện cancel của dialog), chạm ra ngoài tấm, hay nút lùi của trình duyệt
+ *    (mở tấm thì thêm một mục lịch sử cùng địa chỉ; lùi là đóng tấm, không rời trang). Đóng xong tiêu điểm
+ *    về lại nút của ô.
+ * Không JavaScript: ô hiện sẵn phần chi tiết (ThucDonO.astro) — cùng thông tin, không cần tấm.
+ */
+import type { NgonNgu } from '../lib/noi-dung';
+import { dich } from '../lib/chu';
+
+interface Props { ngonNgu: NgonNgu; }
+const { ngonNgu } = Astro.props;
+const c = dich(ngonNgu, {
+  // Cùng chữ với nút đóng hộp gói của trang Mua thịt về (MuaThitThe.astro).
+  dong: { vi: 'Đóng', en: 'Close', ko: '닫기' },
+});
+---
+<template data-td-tam-mau>
+  <dialog class="td-tam" aria-labelledby="td-tam-ten" data-td-tam>
+    <div class="td-tam-ruot">
+      <div class="td-tam-anh" data-td-tam-anh></div>
+      <div class="td-tam-chu">
+        <p class="hieu" data-td-tam-nhom></p>
+        <h2 id="td-tam-ten" class="td-tam-ten" data-td-tam-ten></h2>
+        <div data-td-tam-than></div>
+        <form method="dialog" class="td-tam-dong">
+          <button type="submit" class="nut nut-vien">{c.dong}</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+</template>
+
+<script>
+  const mau = document.querySelector<HTMLTemplateElement>('[data-td-tam-mau]');
+  const cacO = Array.from(document.querySelectorAll<HTMLElement>('[data-td-o]'));
+  if (mau && cacO.length > 0 && 'showModal' in HTMLDialogElement.prototype) {
+    const tam = (mau.content.firstElementChild as HTMLDialogElement).cloneNode(true) as HTMLDialogElement;
+    document.body.append(tam);
+    const oAnh = tam.querySelector<HTMLElement>('[data-td-tam-anh]')!;
+    const oNhom = tam.querySelector<HTMLElement>('[data-td-tam-nhom]')!;
+    const oTen = tam.querySelector<HTMLElement>('[data-td-tam-ten]')!;
+    const oThan = tam.querySelector<HTMLElement>('[data-td-tam-than]')!;
+    // Ảnh trong tấm: hết bề ngang tấm (điện thoại) hay 560px (từ 600px).
+    const SIZES_TAM = '(min-width: 600px) 560px, 100vw';
+    let nutDangMo: HTMLButtonElement | null = null;
+    let coMucLichSu = false;
+
+    const mo = (o: HTMLElement, nut: HTMLButtonElement) => {
+      nutDangMo = nut;
+      oNhom.textContent = o.closest<HTMLElement>('[data-td-nhom]')?.dataset.tdNhom ?? '';
+      oTen.textContent = o.querySelector('[data-td-o-ten]')?.textContent ?? '';
+      oThan.replaceChildren();
+      for (const chon of ['[data-td-o-gia]', '[data-td-o-nhan]', '[data-td-o-them]']) {
+        const phan = o.querySelector(chon);
+        if (phan) oThan.append(phan.cloneNode(true));
+      }
+      const anh = o.querySelector('[data-td-o-anh] picture');
+      oAnh.replaceChildren();
+      oAnh.hidden = !anh;
+      if (anh) {
+        const ban = anh.cloneNode(true) as HTMLElement;
+        ban.querySelectorAll('source, img').forEach(el => el.setAttribute('sizes', SIZES_TAM));
+        const img = ban.querySelector('img');
+        if (img) { img.loading = 'eager'; img.removeAttribute('fetchpriority'); }
+        oAnh.append(ban);
+      }
+      tam.showModal();
+      if (!coMucLichSu) { history.pushState({ tdTam: true }, ''); coMucLichSu = true; }
+    };
+
+    tam.addEventListener('close', () => {
+      // Tấm đóng thì bỏ hết phần đã chép vào (ảnh, giá, mô tả): không để một giá thứ hai nằm ẩn trên trang.
+      oAnh.replaceChildren();
+      oThan.replaceChildren();
+      if (coMucLichSu) { coMucLichSu = false; history.back(); }
+      nutDangMo?.focus();
+    });
+    // Giữ Tab trong tấm: hết thứ bấm được thì quay về thứ đầu (Shift+Tab ngược lại) — không để tiêu điểm ra
+    // thanh địa chỉ của trình duyệt khi trang phía sau đang trơ.
+    tam.addEventListener('keydown', e => {
+      if (e.key !== 'Tab') return;
+      const cac = Array.from(tam.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
+      if (cac.length === 0) return;
+      const dau = cac[0], cuoi = cac[cac.length - 1];
+      if (e.shiftKey && document.activeElement === dau) { e.preventDefault(); cuoi.focus(); }
+      else if (!e.shiftKey && document.activeElement === cuoi) { e.preventDefault(); dau.focus(); }
+    });
+    // Chạm ra ngoài tấm: tấm không có đệm (ruột phủ hết), nên chỉ phần nền mờ có target là chính <dialog>.
+    tam.addEventListener('click', e => { if (e.target === tam) tam.close(); });
+    // Nút lùi: đóng tấm (mục lịch sử của tấm đã bị lùi qua — không lùi thêm lần nữa).
+    addEventListener('popstate', () => {
+      if (!tam.open) return;
+      coMucLichSu = false;
+      tam.close();
+    });
+
+    for (const o of cacO) {
+      const ten = o.querySelector<HTMLElement>('[data-td-o-ten]');
+      if (!ten) continue;
+      const nut = document.createElement('button');
+      nut.type = 'button';
+      nut.className = 'tdo-mo';
+      nut.setAttribute('aria-haspopup', 'dialog');
+      nut.append(...Array.from(ten.childNodes));
+      ten.append(nut);
+      nut.addEventListener('click', () => mo(o, nut));
+    }
+  }
+</script>
+
+<style is:global>
+  /* Trang phía sau không cuộn khi tấm mở. */
+  html:has(dialog.td-tam[open]) { overflow: hidden; }
+  .ck .td-tam {
+    --nen: var(--kem); --chu-chinh: var(--than); --chu-phu: var(--muc-nhat);
+    --nhan: var(--do); --nhan-nho: var(--do-sau); --vien: var(--vach); --vong-focus: var(--than);
+    --nut-phu-nen: var(--kem); --nut-phu-chu: var(--do);
+    --nut-phu-nen-di: var(--kem-dam); --nut-phu-chu-di: var(--do-dam);
+    padding: 0; border: 0; color: var(--chu-chinh); background: var(--nen);
+    width: min(560px, 100% - 2 * var(--le)); max-width: none; max-height: min(92dvh, 880px);
+    border-radius: var(--bo); overflow: auto; overscroll-behavior: contain;
+  }
+  .ck .td-tam::backdrop { background: var(--than); opacity: .55; }
+  /* Điện thoại: tấm nằm sát đáy màn hình, hết bề ngang. */
+  @media (max-width: 599px) {
+    .ck .td-tam { width: 100%; margin: auto 0 0; max-height: 92dvh; border-radius: var(--bo) var(--bo) 0 0; }
+  }
+  .ck .td-tam[open] { animation: td-tam-vao 200ms ease-out; }
+  .ck .td-tam[open]::backdrop { animation: td-tam-mo 200ms ease-out; }
+  @keyframes td-tam-vao { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes td-tam-mo { from { opacity: 0; } }
+  .ck .td-tam-anh { aspect-ratio: 4 / 3; overflow: clip; background: var(--kem-dam); }
+  .ck .td-tam-anh[hidden] { display: none; }
+  .ck .td-tam-anh picture { display: block; width: 100%; height: 100%; }
+  .ck .td-tam-anh img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ck .td-tam-chu { padding: var(--dem-the); padding-bottom: calc(var(--dem-the) + env(safe-area-inset-bottom, 0px)); }
+  .ck .td-tam .hieu { margin-bottom: var(--k-2); }
+  .ck .td-tam-ten { margin: 0 0 var(--k-2); font-size: var(--co-h3); font-weight: 700; line-height: 1.3; }
+  .ck .td-tam [data-td-o-gia] { margin: 0; font-size: 18px; font-weight: 700; color: var(--nhan); }
+  .ck .td-tam .mon-nhan { margin: var(--k-3) 0 0; }
+  .ck .td-tam [data-td-o-them] { display: block; margin-top: var(--k-3); }
+  .ck .td-tam [data-td-o-them] p { margin: var(--k-2) 0 0; font-size: 16px; line-height: 1.55; }
+  .ck .td-tam [data-td-o-them] .canh-bao-mon { font-size: 15px; }
+  .ck .td-tam-dong { margin: var(--k-5) 0 0; }
+  .ck .td-tam-dong .nut { width: 100%; }
+</style>
