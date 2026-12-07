@@ -231,16 +231,17 @@ Thang chữ trang công khai (khai trên `.ck`; theo plan redesign 11/10/2026):
   số lẻ ngoài thang.
 - Lề `--le` = `clamp(20px, 5vw, 40px)` (20px tới màn 400px, 21,5px ở 430px, 40px từ 800px); khung `.khung` 1200px, `.khung-hep` 760px.
   Đệm trên dưới một khối `--muc-dem`: 56px (điện thoại) → 96px (máy tính).
-- Đầu trang `--cao-dau`: 64px; từ 1080px là 80px. Thanh điều hướng đáy `--cao-dhd`: 64px cộng
-  `safe-area-inset-bottom` dưới 1080px khi màn cao hơn 500px, còn lại 0 — `scroll-padding-bottom` và thanh
-  giỏ của Mua thịt về đọc biến này để không gì bị thanh che.
+- Đầu trang `--cao-dau`: 64px; từ 1080px là 80px. Thanh điều hướng đáy `--cao-dhd`: đúng chiều cao
+  thật của thanh — 64px dưới 1080px, 49px ở màn thấp (cao ≤ 500px) từ 540px rộng, 0 từ 1080px; `scroll-padding-bottom`
+  và thanh giỏ của Mua thịt về đọc biến này để không gì bị thanh che. `env(safe-area-inset-bottom)` hiện bằng 0
+  (chưa khai `viewport-fit=cover` — việc để sau).
 - Bo góc `--bo` 4px (nút, ô) và `--bo-anh` 6px (ảnh, thẻ). **Không bo tròn kiểu viên thuốc.**
 - Thẻ: đệm `--dem-the` 20px (từ 600px: 24px), viền mảnh, **không bóng đổ**; thẻ trắng trên mọi bề mặt (07/12/2026).
 - Chuyển màu `--nhanh` 180ms. Di chuột: đổi màu, **không phóng to, không bóng đổ**. Không hiệu ứng
   khi cuộn. `prefers-reduced-motion` tắt mọi chuyển động (đã có trong `chung.css`).
 - Mốc màn hình: **400** (dưới mốc này đầu trang dùng brandmark đỏ thay logo phụ) · **600** (điện thoại → máy tính bảng) ·
   **900** (hai cột) · **1024** · **1080** (đầu trang đủ điều hướng và nút Đặt bàn; dưới mốc này: nút Gọi
-  trên thanh và thanh điều hướng đáy) · màn cao ≤ **500** thì thanh điều hướng đáy ẩn. Kiểm ở 360 / 390 / 430 / 768 / 1024 / 1440px; không tràn ngang từ 320px (dưới
+  trên thanh và thanh điều hướng đáy) · màn cao ≤ **500** (xoay ngang) thanh điều hướng đáy vẫn có, từ 540px rộng gọn lại (biểu tượng cạnh chữ, 49px). Kiểm ở 360 / 390 / 430 / 768 / 1024 / 1440px; không tràn ngang từ 320px (dưới
   360px màn đầu trang chủ đưa ảnh lên ngay sau câu
   chính: phần chữ ở cỡ đó dài hơn một màn hình, ảnh tải ngay không được nằm hẳn dưới màn hình đầu. Từ
   360px ảnh đứng sau hai nút, đỉnh ảnh ở 551–606px — điện thoại thật chỉ thấy mép trên của ảnh ở màn

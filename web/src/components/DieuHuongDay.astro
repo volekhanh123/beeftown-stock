@@ -8,16 +8,22 @@
  *
  * Mỗi ô là link thường — chạy không cần JavaScript: biểu tượng nét 24px TRÊN nhãn chữ 13px (sàn cỡ chữ của trang), luôn
  * có chữ. Ô đang xem khác ô khác bằng ba thứ, không chỉ màu: chữ đậm 800, vạch đỏ 3px ở mép trên, màu đỏ;
- * aria-current="page" (trang Các phần thịt bò: ô Thực đơn, aria-current="true"). Ô cao 63px + nét kẻ 1px = 64px — đủ chỗ
- * cho nhãn hai dòng ("Book a table" ở 360px) và trên mức vùng chạm 48px.
+ * aria-current="page" ở đúng trang của ô; "true" khi đang ở TRONG mục của ô (trang Các phần thịt bò: ô Thực đơn; trang con
+ * của Mua thịt về: ô Mua về). Ô cao 63px + nét kẻ 1px = 64px — đủ chỗ cho nhãn hai dòng ("Book a table" ở 360px) và trên
+ * mức vùng chạm 48px.
+ *
+ * Màn thấp (cao ≤ 500px: điện thoại xoay ngang, phóng to) VẪN có thanh — đầu trang ở đó không còn link nào (hàng link chỉ
+ * từ 1080px). Từ 540px rộng thanh gọn lại: biểu tượng CẠNH chữ, ô cao 48px, cả thanh 49px. Hẹp hơn 540px (màn vừa thấp
+ * vừa hẹp) thì giữ kiểu biểu tượng trên chữ, 64px — năm ô cạnh nhau không đủ chỗ cho biểu tượng cạnh chữ.
  *
  * position: sticky; bottom: 0 ở cuối <body> (sau chân trang): lúc cuộn, thanh dính đáy màn hình; tới cuối trang, nó đứng
  * ngay sau dòng pháp nhân — không bao giờ che chữ của chân trang, không cần chừa đệm cho <body>. Phần thanh che lúc cuộn
  * khai ở --cao-dhd (cong-khai.css): scroll-padding-bottom để neo và Tab không dừng dưới thanh, thanh giỏ của Mua thịt về
- * đứng ngay trên nó. Có vùng an toàn của iPhone (env(safe-area-inset-bottom)) thì thanh cao thêm đúng chừng đó.
+ * đứng ngay trên nó; biến đó bằng ĐÚNG chiều cao thanh ở từng mốc (64px / 49px). Đệm env(safe-area-inset-bottom) hiện bằng 0:
+ * trang chưa khai viewport-fit=cover nên trình duyệt tự chừa vùng an toàn của iPhone — khai nó là việc để sau, khi đó thanh
+ * và --cao-dhd cùng cao thêm đúng chừng đó.
  *
- * Bề mặt trắng (.be-trang) như đầu trang. Chỉ có dưới 1080px (máy tính có hàng điều hướng trên đầu trang) và khi màn
- * cao hơn 500px — điện thoại xoay ngang không có thanh, như đầu trang thôi dính ở mốc đó. Không in.
+ * Bề mặt trắng (.be-trang) như đầu trang. Chỉ có dưới 1080px (máy tính có hàng điều hướng trên đầu trang). Không in.
  */
 import { chu } from '../lib/chu';
 import type { NgonNgu } from '../lib/noi-dung';
@@ -73,7 +79,11 @@ const muc = dieuHuongDay(ngonNgu, duongDan);
     .dieu-huong-day { border-top-color: CanvasText; }
     a[aria-current]::before { background: Highlight; }
   }
-  @media (min-width: 1080px), (max-height: 500px) {
+  /* Màn thấp từ 540px rộng: biểu tượng cạnh chữ, ô 48px (+ nét kẻ = 49px, --cao-dhd của cong-khai.css cùng mốc). */
+  @media (min-width: 540px) and (max-height: 500px) {
+    a { flex-direction: row; gap: var(--k-2); min-height: 48px; padding-block: 0; }
+  }
+  @media (min-width: 1080px) {
     .dieu-huong-day { display: none; }
   }
 </style>

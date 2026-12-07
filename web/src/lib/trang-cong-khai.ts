@@ -378,9 +378,10 @@ export function soKhachTuUrl(v: string | null | undefined): number {
  * database (trang Mua thịt về khi chưa mở thì nói chưa mở). "Gọi" nằm ở đầu trang, "Chỉ đường" ở trang Đến Beeftown
  * và chân trang.
  *
- * Ô đang xem (`hienTai`): 'page' khi đang ở đúng trang của ô; trang Các phần thịt bò không có ô riêng nên ô Thực
- * đơn mang 'true' (mục hiện hành của nhóm, không phải "trang này" — trình đọc màn hình không nói sai tên trang, như bản
- * mẫu tô ô Thực đơn ở trang đó). Trang khác (chính sách, tuyển dụng, 404) không ô nào được đánh dấu. `duongDan` là
+ * Ô đang xem (`hienTai`): 'page' khi đang ở ĐÚNG trang của ô; 'true' khi đang ở một trang nằm TRONG mục của ô (mục hiện
+ * hành, không phải "trang này" — trình đọc màn hình không nói sai tên trang): trang Các phần thịt bò → ô Thực đơn (như
+ * bản mẫu tô ô Thực đơn ở trang đó), trang con của Mua thịt về (kết quả thanh toán…) → ô Mua về. Trang khác (chính
+ * sách, tuyển dụng, 404) không ô nào được đánh dấu. `duongDan` là
  * đường dẫn của trang như Trang.astro nhận ("/", "/en/menu", "/mua-thit-ve/ket-qua"…).
  */
 export type BieuTuongDieuHuong = 'nha' | 'thuc-don' | 'tui' | 'lich' | 'ghim';
@@ -408,11 +409,13 @@ export function dieuHuongDay(ngonNgu: NgonNgu, duongDan: string): MucDieuHuongDa
   const duongViet = duongDanTuongUng(sach, 'vi');
   const biet = duongDanTuongUng(duongViet, ngonNgu) === sach;
   const goiMua = duongDanTuongUng('/mua-thit-ve', ngonNgu);
-  const viTri = biet ? duongViet : sach.startsWith(`${goiMua}/`) ? '/mua-thit-ve' : null;
+  // Đúng trang của một ô → 'page'; mục chứa trang (không phải chính trang đó) → 'true'.
+  const trang = biet ? duongViet : null;
+  const muc = sach.startsWith(`${goiMua}/`) ? '/mua-thit-ve' : trang === '/phan-thit-bo' ? '/thuc-don' : null;
   return O_DIEU_HUONG_DAY.map(o => ({
     url: duongDanTuongUng(o.duong, ngonNgu),
     chu: t[o.khoa],
     bieuTuong: o.bieuTuong,
-    hienTai: viTri === o.duong ? 'page' : viTri === '/phan-thit-bo' && o.duong === '/thuc-don' ? 'true' : undefined,
+    hienTai: trang === o.duong ? 'page' : muc === o.duong ? 'true' : undefined,
   }));
 }

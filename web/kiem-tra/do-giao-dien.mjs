@@ -19,7 +19,7 @@
 export const PHEP_DO = {
   vungCham: 'nút, link điều hướng, link chân trang, summary, ô nhập, ô chọn giờ cao ≥ 48px',
   dauTrang: 'đầu trang nền trắng, cao 64px (dưới 1080px) / 80px (từ 1080px), rộng hết cửa sổ; không menu danh mục; điều hướng 15–16px và nút Đặt bàn từ 1080px; logo phụ đỏ chu-beeftown-do ≥ 148px (≥ 176px từ 1080px; dưới 400px: brandmark đỏ dau-bo-do ≥ 48px), đúng tỷ lệ',
-  dieuHuongDay: 'thanh điều hướng đáy: dưới 1080px (màn cao hơn 500px) nền trắng, dính đáy, đứng sau chân trang; đúng 5 link, mỗi link biểu tượng 24px + nhãn ≥ 13px, cao ≥ 48px; nhiều nhất một ô đang xem (link tới chính trang này thì là nó, aria-current="page"), đậm ≥ 700 và có vạch; scroll-padding-bottom chừa đủ chiều cao thanh; từ 1080px và màn thấp thì ẩn',
+  dieuHuongDay: 'thanh điều hướng đáy: dưới 1080px (cả màn thấp) nền trắng, dính đáy, đứng sau chân trang; đúng 5 link, mỗi link biểu tượng 24px + nhãn ≥ 13px nằm trong ô, cao ≥ 48px, không tràn ngang; nhiều nhất một ô đang xem (link tới chính trang này thì là nó, aria-current="page"; ô của mục chứa trang thì "true"), đậm ≥ 700 và có vạch; --cao-dhd đúng chiều cao thanh, scroll-padding-bottom chừa đủ; từ 1080px thì ẩn',
   ngonNgu: 'bộ chọn ngôn ngữ: ở mọi bề rộng một nút quả địa cầu ghi mã VI / EN / KO trên thanh; danh sách đủ 3 thứ tiếng, thứ tiếng đang xem đánh dấu bằng chữ đậm và nét gạch (không chỉ bằng màu)',
   nenTrongBang: 'mọi màu nền (kể cả dải màu background-image và phần tử giả ::before / ::after) thuộc bảng 22/10/2026 và hai nền kem ấm 07/12/2026 của trang công khai; body nền kem ấm FAF4EA, html kem ấm hoặc trong suốt; ô đánh dấu tự vẽ',
   nut: 'nút: bo 4px, đệm ngang 20px, đúng màu theo bề mặt; mỗi nhóm nút một nút chính',
@@ -237,10 +237,11 @@ function doKhiDungYen(conChay = []) {
   // scroll-padding-bottom của <html> chừa đủ chỗ để neo và Tab không dừng dưới nó.
   kq.dieuHuongDay = [];
   const dhd = document.querySelector('nav.dieu-huong-day');
-  const coThanh = RONG < 1080 && innerHeight > 500;
+  // Mọi màn dưới 1080px có thanh, kể cả màn thấp (điện thoại xoay ngang — đầu trang ở đó không còn link nào).
+  const coThanh = RONG < 1080;
   if (!dhd) kq.dieuHuongDay.push('không có <nav class="dieu-huong-day">');
   else if (!coThanh) {
-    if (hien(dhd)) kq.dieuHuongDay.push(`thanh điều hướng đáy hiện ở màn ${RONG} × ${innerHeight}px — chỉ dưới 1080px, màn cao hơn 500px`);
+    if (hien(dhd)) kq.dieuHuongDay.push(`thanh điều hướng đáy hiện ở màn ${RONG} × ${innerHeight}px — chỉ dưới 1080px`);
   } else if (!hien(dhd)) kq.dieuHuongDay.push(`thanh điều hướng đáy không hiện ở màn ${RONG} × ${innerHeight}px`);
   else {
     const sai = c => kq.dieuHuongDay.push(c);
@@ -256,13 +257,27 @@ function doKhiDungYen(conChay = []) {
     const kd = dhd.getBoundingClientRect();
     const dem = so(getComputedStyle(document.documentElement).scrollPaddingBottom);
     if (dem < kd.height + 11.5) sai(`scroll-padding-bottom của <html> ${dem}px — cần ≥ chiều cao thanh ${kd.height.toFixed(1)}px + 12px`);
+    // --cao-dhd (thanh giỏ Mua thịt về đứng trên nó, scroll-padding-bottom theo nó) phải bằng ĐÚNG chiều cao thật của
+    // thanh ở mốc này: đo giá trị đã tính bằng một hộp tạm cao var(--cao-dhd).
+    const hopDo = document.createElement('div');
+    hopDo.style.cssText = 'position:absolute;visibility:hidden;width:1px;height:var(--cao-dhd)';
+    document.body.append(hopDo);
+    const caoDhd = hopDo.getBoundingClientRect().height;
+    hopDo.remove();
+    if (Math.abs(caoDhd - kd.height) > 0.5) sai(`--cao-dhd ${caoDhd}px khác chiều cao thật của thanh ${kd.height.toFixed(1)}px`);
+    const hang = dhd.querySelector('ul');
+    if (hang && hang.scrollWidth > hang.clientWidth + 0.5) sai(`năm ô tràn ngang (${hang.scrollWidth} > ${hang.clientWidth}px)`);
     for (const a of link) {
       const k = a.getBoundingClientRect();
       const nhan = a.querySelector('span');
       const hinh = a.querySelector('svg');
       if (k.height < 47.5) sai(`${moTa(a)} cao ${k.height.toFixed(1)}px, cần ≥ 48px`);
       if (!nhan || !nhan.textContent.trim() || !hien(nhan)) sai(`${moTa(a)} không có nhãn chữ`);
-      else if (so(getComputedStyle(nhan).fontSize) < 13) sai(`${moTa(a)} nhãn cỡ ${getComputedStyle(nhan).fontSize}, cần ≥ 13px`);
+      else {
+        if (so(getComputedStyle(nhan).fontSize) < 13) sai(`${moTa(a)} nhãn cỡ ${getComputedStyle(nhan).fontSize}, cần ≥ 13px`);
+        const kn = nhan.getBoundingClientRect();
+        if (kn.left < k.left - 0.5 || kn.right > k.right + 0.5 || kn.top < k.top - 0.5 || kn.bottom > k.bottom + 0.5) sai(`${moTa(a)} nhãn tràn ra ngoài ô`);
+      }
       if (!hinh) sai(`${moTa(a)} không có biểu tượng`);
       else {
         const kh = hinh.getBoundingClientRect();
@@ -275,6 +290,10 @@ function doKhiDungYen(conChay = []) {
     if (dang.length > 1) sai(`${dang.length} ô mang aria-current — nhiều nhất một`);
     if (linkNay && (dang.length !== 1 || dang[0] !== linkNay || linkNay.getAttribute('aria-current') !== 'page')) {
       sai(`trang ${duongNay}: ô ${moTa(linkNay)} phải mang aria-current="page" (và là ô duy nhất)`);
+    }
+    // Không ô nào là chính trang này: ô được đánh dấu (nếu có) là MỤC chứa trang — aria-current="true", không "page".
+    if (!linkNay && dang.length === 1 && dang[0].getAttribute('aria-current') !== 'true') {
+      sai(`trang ${duongNay}: ô ${moTa(dang[0])} không phải trang này — aria-current phải là "true", thấy "${dang[0].getAttribute('aria-current')}"`);
     }
     for (const a of dang) {
       const vach = getComputedStyle(a, '::before');

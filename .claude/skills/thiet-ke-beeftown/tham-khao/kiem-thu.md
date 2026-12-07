@@ -59,11 +59,12 @@ là điện thoại rộng nhất, nơi lề `--le` đã lớn hơn 20px):
     nền trắng (07/12/2026); không menu danh mục; điều hướng 15–16px và nút Đặt bàn từ 1080px; dưới 1080px
     nút Gọi là link `tel:` có chữ; logo phụ đỏ `chu-beeftown-do.svg` ≥ 148px (≥ 176px từ 1080px; dưới 400px:
     brandmark đỏ `dau-bo-do.svg` ≥ 48px), không kéo giãn.
-  - `dieuHuongDay`: dưới 1080px khi màn cao > 500px — `nav.dieu-huong-day` dính đáy, nền trắng, con trực tiếp
-    của `body` đứng sau chân trang, có `aria-label`; năm link, mỗi link cao ≥ 48px, nhãn ≥ 13px, biểu tượng
-    24px; `scroll-padding-bottom` của `html` ≥ chiều cao thanh; nhiều nhất một `aria-current`, link tới chính
-    trang đang xem là ô đó với giá trị `page`; ô đang xem đậm ≥ 700 và có vạch `::before`. Từ 1080px hay màn
-    thấp: thanh ẩn.
+  - `dieuHuongDay`: dưới 1080px (cả màn thấp) — `nav.dieu-huong-day` dính đáy, nền trắng, con trực tiếp
+    của `body` đứng sau chân trang, có `aria-label`; năm link, mỗi link cao ≥ 48px, nhãn ≥ 13px nằm trong ô,
+    biểu tượng 24px, hàng ô không tràn ngang; `--cao-dhd` đúng chiều cao thật của thanh, `scroll-padding-bottom`
+    của `html` ≥ chiều cao thanh; nhiều nhất một `aria-current`, link tới chính trang đang xem là ô đó với giá trị
+    `page`, ô của mục chứa trang (không phải chính trang) mang `true`; ô đang xem đậm ≥ 700 và có vạch `::before`.
+    Từ 1080px: thanh ẩn.
   - `ngonNgu`: ở mọi bề rộng trên thanh có đúng **một nút ngôn ngữ** (`details.dt-ngon-ngu`): quả địa cầu và mã thứ
     tiếng đang xem (VI / EN / KO); không còn `ul.dt-ngon-ngu` ba chữ liền nhau. Danh sách của nút đó (đo cả khi
     đang đóng): đủ vi, en, ko theo thứ tự; đúng một mục `aria-current="true"`

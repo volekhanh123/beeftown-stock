@@ -62,8 +62,10 @@
  *      ô, đúng thứ tự, nhãn và đường dẫn chép tay, đúng một ô đang xem (Các phần thịt bò → ô Thực
  *      đơn, aria-current="true"). Không che nội dung: cuối trang thanh đứng ngay sau chân trang;
  *      Tab qua mọi thứ bấm được thì thứ đang nhận tiêu điểm không nằm dưới thanh; Tab tới thanh có
- *      vòng focus. TẮT JavaScript các ô vẫn là link thường. Ẩn từ 1080px, ở màn cao đến 500px và
- *      khi in.
+ *      vòng focus; trang con của Mua thịt về → ô Mua về, aria-current="true". TẮT JavaScript các ô
+ *      vẫn là link thường. Màn thấp (điện thoại xoay ngang, phóng to) VẪN có thanh: đủ năm nhãn,
+ *      không tràn, --cao-dhd đúng chiều cao thật, Tab qua form Đặt bàn không bị che. Ẩn từ 1080px
+ *      và khi in.
  *   6. Câu hỏi thường gặp: Enter và phím cách mở / đóng từng câu, vòng focus nhìn thấy.
  *   7. Màn cảm ứng ((hover: none)): con trỏ ở trên nút, link, hàng câu hỏi mà kiểu không
  *      đổi — chạm xong không còn màu di chuột; máy có chuột vẫn đổi kiểu khi di chuột;
@@ -1770,18 +1772,29 @@ try {
           ];
           if (tot.includes(false)) await chupLoi(page, `dieu-huong-day${duong.replace(/\//g, '-') || '-'}-390`);
         }
+        // Trang con của Mua thịt về (kết quả thanh toán): ô Mua về là MỤC chứa trang, không phải chính trang đó →
+        // aria-current="true", không "page".
+        const ketQua = { vi: '/mua-thit-ve/ket-qua', en: '/en/buy-meat/result', ko: '/ko/buy-meat/result' }[nn];
+        await page.goto(goc + ketQua);
+        const oCon = await oThanh(page);
+        const dangCon = oCon.filter(m => m.hienTai !== null);
+        if (!ok(`${ketQua} · 390px: đúng một ô mang aria-current — «${NHAN_DHD[nn][2]}» (aria-current="true": trang con của mục)`,
+                oCon.length === 5 && dangCon.length === 1 && dangCon[0].chu === NHAN_DHD[nn][2] && dangCon[0].hienTai === 'true',
+                JSON.stringify(dangCon))) await chupLoi(page, `dieu-huong-day${ketQua.replace(/\//g, '-')}-390`);
       }
       await ctx.close();
     }
 
-    // 5b. Không che nội dung (390 × 844, có JavaScript): cuối trang, thanh đứng ngay sau chân trang; Tab qua mọi thứ
-    // bấm được của nội dung chính và chân trang — thứ đang nhận tiêu điểm không bao giờ nằm dưới thanh (scroll-padding).
-    {
-      const ctx = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 } });
+    // 5b. Không che nội dung (có JavaScript): cuối trang, thanh đứng ngay sau chân trang; Tab qua mọi thứ bấm được của
+    // nội dung chính và chân trang — thứ đang nhận tiêu điểm không bao giờ nằm dưới thanh (scroll-padding). Điện thoại
+    // đứng 390 × 844 và màn thấp (844 × 390, 568 × 320): ở đó Tab qua cả form Đặt bàn — nút gửi cuối form không bị che
+    // (chỉ Tab, không gửi).
+    for (const [rong, cao, dsDuong] of [[390, 844, ['/', '/en/menu', '/ko/visit']], [844, 390, ['/', '/dat-ban']], [568, 320, ['/dat-ban']]]) {
+      const ctx = await trinhDuyet.newContext({ viewport: { width: rong, height: cao } });
       const page = await ctx.newPage();
-      for (const duong of ['/', '/en/menu', '/ko/visit']) {
+      for (const duong of dsDuong) {
         await page.goto(goc + duong);
-        const nhan = `${duong} · 390px`;
+        const nhan = `${duong} · ${rong} × ${cao}px`;
         const cuoi = await page.evaluate(() => {
           scrollTo(0, document.documentElement.scrollHeight);
           const thanh = document.querySelector('nav.dieu-huong-day').getBoundingClientRect();
@@ -1803,7 +1816,8 @@ try {
             if (a.closest('header')) return { boQua: true };
             const k = a.getBoundingClientRect();
             const thanh = document.querySelector('nav.dieu-huong-day').getBoundingClientRect();
-            const dau = document.querySelector('header.dau-trang')?.getBoundingClientRect().bottom ?? 0;
+            // Màn thấp: đầu trang không dính, cuộn đi thì đáy nó âm — khoảng trống bắt đầu từ mép trên màn hình.
+            const dau = Math.max(0, document.querySelector('header.dau-trang')?.getBoundingClientRect().bottom ?? 0);
             // Thứ cao hơn khoảng giữa đầu trang và thanh (một <section> nhận tiêu điểm) không bao giờ vừa màn hình:
             // với nó, điều kiện là phần đầu của nó hiện ra trên thanh, không nằm hẳn dưới thanh.
             return { duoi: k.bottom, tren: k.top, vua: k.height <= thanh.top - dau, thanh: thanh.top, moTa: `<${a.tagName.toLowerCase()}> ${(a.textContent || a.getAttribute('aria-label') || '').trim().slice(0, 30)}` };
@@ -1824,7 +1838,7 @@ try {
         }
         tot.push(ok(`${nhan}: Tab tới thanh — đi qua đủ 5 ô, ô nào cũng có vòng focus (≥ 2px)`,
           qua.every(t => t.trongThanh && t.vong), JSON.stringify(qua.map(t => [t.moTa, t.vong]))));
-        if (tot.includes(false)) await chupLoi(page, `dieu-huong-day-che${duong.replace(/\//g, '-')}`);
+        if (tot.includes(false)) await chupLoi(page, `dieu-huong-day-che${duong.replace(/\//g, '-')}-${rong}x${cao}`);
       }
       await ctx.close();
     }
@@ -1843,15 +1857,45 @@ try {
       await ctx.close();
     }
 
-    // 5d. Chỗ không có thanh: máy tính (từ 1080px — hàng điều hướng trên đầu trang), điện thoại xoay ngang (màn thấp
-    // đến 500px), bản in. Có thanh: 1079px (mốc ngay dưới).
+    // 5d. Mọi màn dưới 1080px có thanh — kể cả màn thấp (cao ≤ 500px: điện thoại xoay ngang, máy tính phóng to), nơi đầu
+    // trang không còn link nào. Ở mỗi cỡ: thanh dính đáy, đủ năm nhãn nằm trong ô, ô ≥ 48px, trang không tràn ngang,
+    // --cao-dhd (thanh giỏ Mua thịt về và scroll-padding-bottom đọc nó) đúng chiều cao thật của thanh. Không có thanh: từ
+    // 1080px (hàng điều hướng trên đầu trang), bản in. /en/menu: nhãn dài nhất ("Book a table").
     for (const [rong, cao, coThanh, ten] of [[1079, 900, true, 'ngay dưới mốc 1080px'], [1080, 900, false, 'mốc máy tính'], [1440, 900, false, 'màn rộng'],
-      [844, 390, false, 'điện thoại xoay ngang'], [390, 500, false, 'màn cao 500px'], [390, 501, true, 'màn cao 501px']]) {
+      [667, 375, true, 'điện thoại nhỏ xoay ngang'], [844, 390, true, 'điện thoại xoay ngang'], [932, 430, true, 'điện thoại lớn xoay ngang'],
+      [568, 320, true, 'điện thoại rất nhỏ xoay ngang'], [640, 360, true, 'máy tính 1280 × 720 phóng 200%'],
+      [390, 500, true, 'màn cao 500px'], [390, 501, true, 'màn cao 501px']]) {
       const ctx = await trinhDuyet.newContext({ viewport: { width: rong, height: cao } });
       const page = await ctx.newPage();
-      await page.goto(goc + '/thuc-don');
-      const hien = await page.locator('nav.dieu-huong-day').isVisible();
-      ok(`/thuc-don · ${rong} × ${cao}px (${ten}): thanh điều hướng đáy ${coThanh ? 'hiện' : 'ẩn'}`, hien === coThanh, `hiện: ${hien}`);
+      for (const duong of ['/thuc-don', '/en/menu']) {
+        await page.goto(goc + duong);
+        const d = await page.evaluate(() => {
+          const nav = document.querySelector('nav.dieu-huong-day');
+          const hien = !!nav && nav.checkVisibility();
+          if (!hien) return { hien };
+          const hop = document.createElement('div');
+          hop.style.cssText = 'position:absolute;visibility:hidden;width:1px;height:var(--cao-dhd)';
+          document.body.append(hop);
+          const caoDhd = hop.getBoundingClientRect().height;
+          hop.remove();
+          const kn = nav.getBoundingClientRect();
+          const o = [...nav.querySelectorAll('a')].map(a => {
+            const k = a.getBoundingClientRect(), n = a.querySelector('span')?.getBoundingClientRect();
+            return { chu: a.textContent.trim(), cao: Math.round(k.height * 10) / 10,
+              trong: !!n && n.width > 0 && n.left >= k.left - 0.5 && n.right <= k.right + 0.5 && n.top >= k.top - 0.5 && n.bottom <= k.bottom + 0.5 };
+          });
+          return { hien, caoThanh: kn.height, caoDhd, day: kn.bottom, cuaSo: innerHeight, tranNgang: document.documentElement.scrollWidth > innerWidth, o };
+        });
+        const nhan = `${duong} · ${rong} × ${cao}px (${ten})`;
+        if (!coThanh) { ok(`${nhan}: thanh điều hướng đáy ẩn`, !d.hien, JSON.stringify(d)); continue; }
+        const tot = [
+          ok(`${nhan}: thanh hiện, dính đáy màn hình, đủ năm ô, nhãn nằm trong ô, ô ≥ 48px`,
+             d.hien && Math.abs(d.day - d.cuaSo) <= 1 && d.o.length === 5 && d.o.every(x => x.trong && x.cao >= 47.5), JSON.stringify(d)),
+          ok(`${nhan}: trang không tràn ngang; --cao-dhd đúng chiều cao thật của thanh`,
+             d.hien && !d.tranNgang && Math.abs(d.caoDhd - d.caoThanh) <= 0.5, `--cao-dhd ${d.caoDhd}px, thanh ${d.caoThanh}px, tràn ${d.tranNgang}`),
+        ];
+        if (tot.includes(false)) await chupLoi(page, `dieu-huong-day-${rong}x${cao}${duong.replace(/\//g, '-')}`);
+      }
       await ctx.close();
     }
     {

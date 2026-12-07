@@ -117,8 +117,19 @@ await nhom('3 · THANH ĐIỀU HƯỚNG ĐÁY ĐIỆN THOẠI: NĂM Ô, Ô ĐANG
       ok(`[${nn}] ${duong(v)}/ (dấu "/" cuối) vẫn đánh dấu như ${duong(v)}`,
          v === '/' || JSON.stringify(dieuHuongDay(nn, `${duong(v)}/`)) === JSON.stringify(ds));
     }
-    ok(`[${nn}] Trang con của Mua thịt về (${duong('/mua-thit-ve')}/ket-qua) → ô Mua về`,
-       dieuHuongDay(nn, `${duong('/mua-thit-ve')}/ket-qua`).filter(m => m.hienTai).map(m => m.url).join() === duong('/mua-thit-ve'));
+    // Trang con của Mua thịt về (kết quả thanh toán VNPay — đường dẫn thật của từng thứ tiếng, chép tay): ô Mua về là MỤC
+    // chứa trang, không phải chính trang đó → aria-current="true", không "page".
+    const ketQua = { vi: '/mua-thit-ve/ket-qua', en: '/en/buy-meat/result', ko: '/ko/buy-meat/result' }[nn];
+    for (const con of [ketQua, `${ketQua}/`, `${duong('/mua-thit-ve')}/trang-con-khac`]) {
+      const dangCon = dieuHuongDay(nn, con).filter(m => m.hienTai);
+      ok(`[${nn}] Trang con của Mua thịt về ${con} → đúng một ô: Mua về, aria-current="true" (không "page")`,
+         dangCon.length === 1 && dangCon[0].url === duong('/mua-thit-ve') && dangCon[0].hienTai === 'true', JSON.stringify(dangCon));
+    }
+    // "page" CHỈ ở đúng năm trang của năm ô: duyệt mọi đường dẫn đã thử ở trên và dưới.
+    const moiDuong = [...SAU_TRANG.map(duong), ketQua, ...['/tuyen-dung', '/quyen-rieng-tu', '/xoa-du-lieu'].map(duong), '/404'];
+    const coPage = moiDuong.filter(v => dieuHuongDay(nn, v).some(m => m.hienTai === 'page'));
+    ok(`[${nn}] aria-current="page" chỉ ở đúng năm trang của năm ô`,
+       JSON.stringify(coPage.sort()) === JSON.stringify(THU_TU.map(duong).sort()), JSON.stringify(coPage));
     for (const v of ['/tuyen-dung', '/quyen-rieng-tu', '/xoa-du-lieu']) {
       ok(`[${nn}] ${duong(v)}: thanh vẫn đủ năm ô, không ô nào đang xem`, dieuHuongDay(nn, duong(v)).filter(m => m.hienTai).length === 0);
     }
@@ -130,7 +141,15 @@ await nhom('3 · THANH ĐIỀU HƯỚNG ĐÁY ĐIỆN THOẠI: NĂM Ô, Ô ĐANG
   }
   ok('[vi] Nhãn đúng chữ Khánh duyệt: Trang chủ, Thực đơn, Mua về, Đặt bàn, Đến quán; tên thanh "Điều hướng chính"; nút "Gọi"',
      dieuHuongDay('vi', '/').map(m => m.chu).join('|') === NHAN_VI.join('|') && chu('vi').dieuHuongChinh === 'Điều hướng chính' && chu('vi').goi === 'Gọi');
-  ok('Thanh không phụ thuộc nội dung (form, hotline): cùng năm ô ở mọi trạng thái', dieuHuongDay.length === 2);
+  // Thanh không đọc nội dung (form, hotline, công tắc Mua thịt về): ở MỌI trang — chính, con, chính sách, lạ — vẫn đúng năm
+  // ô, cùng đường dẫn và nhãn; chỉ ô đang xem đổi.
+  for (const nn of NGON_NGU) {
+    const goc = dieuHuongDay(nn, duongDanTuongUng('/', nn)).map(m => `${m.url} ${m.chu} ${m.bieuTuong}`).join('|');
+    const thu = ['/', '/thuc-don', '/phan-thit-bo', '/mua-thit-ve', '/tuyen-dung', '/quyen-rieng-tu'].map(v => duongDanTuongUng(v, nn))
+      .concat(['/404', '/khong-co-trang-nay', `${duongDanTuongUng('/mua-thit-ve', nn)}/ket-qua`]);
+    const lech = thu.filter(v => dieuHuongDay(nn, v).map(m => `${m.url} ${m.chu} ${m.bieuTuong}`).join('|') !== goc);
+    ok(`[${nn}] Thanh luôn đủ năm ô, cùng đường dẫn và nhãn ở ${thu.length} trang (chính, con, chính sách, lạ)`, lech.length === 0, lech.join(', '));
+  }
 });
 
 // ===========================================================================
@@ -172,17 +191,20 @@ await nhom('4 · MÃ NGUỒN: FORM MÀN ĐẦU, TRANG HỎI BÀN, LAYOUT, THANH 
      dhd.includes('<nav class="dieu-huong-day be-trang" aria-label={t.dieuHuongChinh}>') && dhd.includes('const muc = dieuHuongDay(ngonNgu, duongDan);'));
   ok('DieuHuongDay.astro: mỗi ô là link thường, aria-current, biểu tượng + chữ; không <script>',
      dhd.includes('<a href={m.url} aria-current={m.hienTai}><BieuTuong ten={m.bieuTuong} /><span>{m.chu}</span></a>') && !dhd.includes('<script'));
-  ok('DieuHuongDay.astro: dính đáy (sticky), vùng an toàn iPhone, ẩn từ 1080px và trên màn thấp đến 500px',
+  ok('DieuHuongDay.astro: dính đáy (sticky), đệm env(safe-area-inset-bottom), chỉ ẩn từ 1080px — màn thấp (cao ≤ 500px) VẪN có thanh',
      /\.dieu-huong-day \{\s*position: sticky; bottom: 0;/.test(dhd) && dhd.includes('padding-bottom: env(safe-area-inset-bottom, 0px);')
-       && dhd.includes('@media (min-width: 1080px), (max-height: 500px) {'));
+       && /@media \(min-width: 1080px\) \{\s*\.dieu-huong-day \{ display: none; \}/.test(dhd) && !/max-height: 500px\)[^{]*\{\s*\.dieu-huong-day \{ display: none/.test(dhd));
+  ok('DieuHuongDay.astro: màn thấp từ 540px rộng — biểu tượng cạnh chữ, ô 48px (thanh 49px)',
+     /@media \(min-width: 540px\) and \(max-height: 500px\) \{\s*a \{ flex-direction: row;[^}]*min-height: 48px;/.test(dhd));
   ok('DieuHuongDay.astro: biểu tượng 24px, chữ 13px (--co-ti), ô cao 63px + nét kẻ 1px (vùng chạm ≥ 48px)',
      dhd.includes('a :global(svg) { width: 24px; height: 24px;') && dhd.includes('font-size: var(--co-ti)') && dhd.includes('min-height: 63px'));
   ok('DieuHuongDay.astro: ô đang xem khác bằng chữ đậm và vạch đỏ, không chỉ bằng màu',
      dhd.includes('a[aria-current] { color: var(--nhan); font-weight: 800; }') && /a\[aria-current\]::before \{[^}]*height: 3px;/.test(dhd));
   const css = readFileSync(join(WEB, 'styles', 'cong-khai.css'), 'utf8');
-  ok('cong-khai.css: --cao-dhd = 64px + vùng an toàn dưới 1080px khi màn cao hơn 500px (500,02px: không hở với mốc ẩn thanh), 0 ở chỗ khác; scroll-padding-bottom theo nó',
-     css.includes('html:has(body.ck) { --cao-dhd: 0px; }') && css.includes('@media (max-width: 1079.98px) and (min-height: 500.02px) {')
-       && /--cao-dhd: calc\(64px \+ env\(safe-area-inset-bottom, 0px\)\);\s*scroll-padding-bottom: calc\(var\(--cao-dhd\) \+ 12px\);/.test(css));
+  ok('cong-khai.css: --cao-dhd = chiều cao thanh ở từng mốc — 64px dưới 1080px, 49px ở màn thấp từ 540px rộng, 0 từ 1080px; scroll-padding-bottom theo nó',
+     css.includes('html:has(body.ck) { --cao-dhd: 0px; }') && css.includes('@media (max-width: 1079.98px) {')
+       && /--cao-dhd: calc\(64px \+ env\(safe-area-inset-bottom, 0px\)\);\s*scroll-padding-bottom: calc\(var\(--cao-dhd\) \+ 12px\);/.test(css)
+       && /@media \(max-width: 1079\.98px\) and \(min-width: 540px\) and \(max-height: 500px\) \{\s*html:has\(body\.ck\) \{ --cao-dhd: calc\(49px \+ env\(safe-area-inset-bottom, 0px\)\); \}/.test(css));
   ok('Thanh giỏ của Mua thịt về đứng ngay trên thanh điều hướng (bottom: var(--cao-dhd))',
      doc('components', 'TrangMuaThitVe.astro').includes('position: sticky; bottom: var(--cao-dhd, 0px);'));
   ok('In: thanh điều hướng đáy không in', /@media print \{[\s\S]*?\.dieu-huong-day[\s\S]*?display: none/.test(css));
