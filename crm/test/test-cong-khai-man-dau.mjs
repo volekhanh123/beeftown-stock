@@ -181,7 +181,10 @@ await nhom('4 · MÃ NGUỒN: FORM MÀN ĐẦU, TRANG HỎI BÀN, LAYOUT, THANH 
   ok('Trang Hỏi bàn: số người HỢP LỆ khách vừa chọn ở màn đầu thắng bản nháp đã lưu; số lạ thì bản nháp vẫn được điền lại',
      datBan.includes('const soKhachTuDiaChi = soKhachXin !== null && soKhachChon === Number(soKhachXin.trim());')
        && datBan.includes("data-chon-tu-dia-chi={soKhachTuDiaChi ? '' : undefined}")
-       && datBan.includes(`if (form.querySelector('[data-o="so_khach"]')?.hasAttribute('data-chon-tu-dia-chi')) continue;`));
+       // Một hàm điền bản nháp cho cả form có sẵn lúc mở trang và form dựng tại chỗ (trang mở ở ngày hết chỗ): cùng luật.
+       && datBan.includes(`if (f.querySelector('[data-o="so_khach"]')?.hasAttribute('data-chon-tu-dia-chi')) continue;`)
+       && datBan.includes('if (form && daLuu) dienLaiBanNhap(form, daLuu, ngayDangHien);')
+       && datBan.includes('if (banNhap) dienLaiBanNhap(moi, banNhap, ngay);'));
   ok('Trang Hỏi bàn: đổi ngày (form GET) mang số người theo — ô ẩn so_khach, script ghi số đang chọn trước khi gửi',
      datBan.includes('{soKhachTuDiaChi && <input type="hidden" name="so_khach" value={soKhachChon} data-so-khach-giu />}')
        && datBan.includes("if (giuSoKhach && o?.so_khach) giuSoKhach.value = o.so_khach;"));

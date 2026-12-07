@@ -4189,6 +4189,50 @@ try {
         mayGia.datKichBan('day-du');
       }
     });
+
+    // (i) Lỗi có từ #247: lượt gửi trước bị lỗi máy chủ, trang về đường dẫn trơn (hôm nay) đúng lúc hôm nay hết chỗ — trang
+    // chưa có form gửi. Bản nháp mang một ngày khác còn giờ: script tự tải ngày đó và dựng form tại chỗ. Form đó phải được
+    // điền lại bản nháp như lúc mở trang: họ tên, số điện thoại, số người, dịp, ghi chú, nguồn, giờ (đúng ngày), phần gập mở.
+    await phan('(i) bản nháp vào form dựng tại chỗ', async () => { for (const nn of NGON_NGU) {
+      const hoiBan = duongDanTuongUng('/dat-ban', nn);
+      mayGia.datKichBan('day-du', { lich: { ...LICH, [homNay]: [] } });
+      const { c, p, hb, loiJs } = await moi();
+      try {
+        await p.goto(goc + hoiBan, { waitUntil: 'load' });
+        const hetChoLucMo = await p.locator('form[data-hoi-ban]').count() === 0;
+        await nhapGia(p, {
+          ngay: ngayBa, gio: '17:30:00', so_khach: '6', ho_ten: KHACH.ho_ten, sdt: KHACH.sdt, dip: 'Sinh nhật thử', ghi_chu: 'Ngồi gần cửa sổ',
+          utm_source: 'thu-nhap', utm_medium: 'thu-kenh', utm_campaign: 'thu-dot',
+        });
+        await p.goto(goc + hoiBan, { waitUntil: 'load' });
+        const daTai = await hb.choNgay(ngayBa);
+        await cho(300);
+        const o = await p.evaluate(() => {
+          const f = document.querySelector('form[data-hoi-ban]');
+          const gt = ten => f?.elements.namedItem(ten)?.value ?? null;
+          return {
+            ho_ten: gt('ho_ten'), sdt: gt('sdt'), so_khach: f?.querySelector('input[name="so_khach"]:checked')?.value ?? null,
+            dip: gt('dip'), ghi_chu: gt('ghi_chu'), gio: f?.querySelector('input[name="gio"]:checked')?.value ?? null,
+            utm: [gt('utm_source'), gt('utm_medium'), gt('utm_campaign')], mo: f?.querySelector('details.hb-them')?.open ?? null,
+          };
+        });
+        ok(`${hoiBan}: hôm nay hết chỗ, bản nháp ngày ${ngayBa} → khung giờ tự tải; form dựng tại chỗ có lại họ tên, số điện thoại, 6 người, dịp, ghi chú, nguồn, giờ 17:30; phần gập mở`,
+           hetChoLucMo && daTai && o.ho_ten === KHACH.ho_ten && o.sdt === KHACH.sdt && o.so_khach === '6' && o.dip === 'Sinh nhật thử'
+           && o.ghi_chu === 'Ngồi gần cửa sổ' && o.gio === '17:30:00' && o.utm.join('|') === 'thu-nhap|thu-kenh|thu-dot' && o.mo === true,
+           JSON.stringify({ hetChoLucMo, daTai, o }));
+        const demTruoc = mayGia.dem().tao_dat_ban ?? 0;
+        if (o.ho_ten) await hb.gui();
+        const ts = goiDatBanCuoi();
+        ok(`${hoiBan}: bấm gửi → yêu cầu tới database giả mang đúng ngày ${ngayBa}, 17:30, 6 người, họ tên, số điện thoại, dịp, ghi chú, nguồn`,
+           (mayGia.dem().tao_dat_ban ?? 0) === demTruoc + 1 && ts?.p_ngay === ngayBa && ts?.p_gio === '17:30:00' && ts?.p_so_khach === 6
+           && ts?.p_ho_ten === KHACH.ho_ten && ts?.p_sdt === KHACH.sdt && ts?.p_dip === 'Sinh nhật thử' && ts?.p_ghi_chu === 'Ngồi gần cửa sổ'
+           && ts?.p_utm_source === 'thu-nhap' && ts?.p_utm_medium === 'thu-kenh' && ts?.p_utm_campaign === 'thu-dot', JSON.stringify(ts));
+        ok(`${hoiBan}: không lỗi JavaScript (bản nháp vào form dựng tại chỗ)`, loiJs.length === 0, loiJs.join(' | '));
+      } finally {
+        await c.close();
+        mayGia.datKichBan('day-du');
+      }
+    } });
   });
 
   // =========================================================================
