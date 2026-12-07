@@ -3335,6 +3335,37 @@ try {
         await c.close();
       }
     }
+
+    // (g) Bản nháp 15 phút giữ một giờ trưa (11:30), rồi quán tắt ca trưa (kịch bản gio-khong-trua, PR #249): trang mở
+    // lại không có giờ trưa nào, không giờ nào chọn sẵn; bấm gửi không gọi database — yêu cầu không thể mang 11:30.
+    {
+      const c = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 } });
+      const p = await c.newPage();
+      const hb = hoiBanTrong(p);
+      try {
+        mayGia.datKichBan('day-du');
+        await p.goto(goc + '/dat-ban', { waitUntil: 'load' });
+        await hb.chonGio('11:30:00');
+        await p.fill('form[data-hoi-ban] [name="ho_ten"]', KHACH.ho_ten);
+        await p.fill('form[data-hoi-ban] [name="sdt"]', KHACH.sdt);
+        mayGia.datKichBan('dat-ban-500');
+        await hb.gui();
+        const nhap = await p.evaluate(() => JSON.parse(sessionStorage.getItem('bt-hoi-ban') ?? 'null'));
+        mayGia.datKichBan('gio-khong-trua');
+        await p.goto(goc + '/dat-ban', { waitUntil: 'load' });
+        await cho(1000);
+        const g = await hb.o();
+        await p.locator('form[data-hoi-ban] [type="submit"]').click();
+        await cho(400);
+        const loiGio = await p.locator('#loi-gio').isVisible();
+        ok(`/dat-ban: bản nháp giữ giờ trưa 11:30, quán tắt ca trưa → không giờ trưa nào trên trang, không giờ nào chọn sẵn, họ tên điền lại; bấm gửi không gọi database, câu "chọn giờ" hiện`,
+           nhap?.gio === '11:30:00' && !g.gio.includes('11:30:00') && g.gio.length > 0 && g.gioChon === null && g.ho_ten === KHACH.ho_ten
+             && (mayGia.dem().tao_dat_ban ?? 0) === 0 && loiGio,
+           `${JSON.stringify(nhap && { ngay: nhap.ngay, gio: nhap.gio })} ${JSON.stringify(g)} · tao_dat_ban ${mayGia.dem().tao_dat_ban ?? 0}`);
+      } finally {
+        await c.close();
+      }
+    }
     mayGia.datKichBan('day-du');
   });
 
