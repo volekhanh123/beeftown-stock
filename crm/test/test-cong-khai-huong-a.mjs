@@ -102,6 +102,9 @@ await nhom('2 · CHỮ MỚI ĐÚNG NGUYÊN VĂN LỜI VĂN ĐÃ DUYỆT; BẢN 
     const sai = Object.keys(DUYET).filter(k => typeof t[k] !== 'string' || !t[k].trim() || DAU_GACH.test(t[k]) || t[k] === vi[k]);
     ok(`chu.ts [${nn}]: ${Object.keys(DUYET).length} chuỗi mới có bản ${nn} riêng, không dấu gạch`, sai.length === 0, sai.join(', '));
   }
+  // Rà soát 08/12/2026: bản en cũ "freshly cut beef" là lời khẳng định độ tươi chưa ai xác nhận; bản vi chỉ nói «cắt sẵn».
+  ok('chu.ts [en] gioiThieu: «cắt sẵn» là "precut", không nói "fresh" (chưa xác nhận)',
+     chu('en').gioiThieu.includes('precut beef') && !/fresh/i.test(chu('en').gioiThieu), chu('en').gioiThieu);
   ok('chu.ts: chú thích hai ảnh của màn đầu cũ (anhQuay, anhNuong) đã bỏ ở cả ba thứ tiếng',
      NGON_NGU.every(nn => !('anhQuay' in chu(nn)) && !('anhNuong' in chu(nn))));
 

@@ -321,7 +321,7 @@ const EN: Bo = {
   diaChiNgan: '63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City',
   moTaNgan: 'Pick beef at the counter, then cook it on a gas grill at your table. Beeftown is on Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City.',
   cauChinh: 'No need to be a beef expert. Pick what you like, see the price first.',
-  gioiThieu: 'Pick a tray of freshly cut beef at the counter, check the price on its label, ask our staff for a suggestion, then grill it together at your table.',
+  gioiThieu: 'Pick a tray of precut beef at the counter, check the price on its label, ask our staff for a suggestion, then grill it together at your table.',
   gioiThieuNhaHang:
     'Beeftown is a beef restaurant with tabletop grilling on Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City. ' +
     'Choose trays of pre-cut beef at the counter, check each tray\u2019s price label, then grill together on the gas grill ' +
