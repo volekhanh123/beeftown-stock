@@ -374,11 +374,16 @@ export const MENU_THU = [
  * Menu của kịch bản mua-thit-nam-goi: năm phần thịt của MENU_THU, mỗi phần MỘT gói 150 g (như quầy bán từ 04/12/2026),
  * thêm hộp kim chi 500 g của MENU_THU. Giá thử.
  */
+const spThu = ma => {
+  const sp = MENU_THU.find(s => s.ma === ma);
+  if (!sp) throw new Error(`MENU_NAM_GOI: MENU_THU không còn sản phẩm "${ma}" — sửa danh sách của kịch bản mua-thit-nam-goi`);
+  return sp;
+};
 export const MENU_NAM_GOI = [
   ...['ribeye-cap', 'than-ngoai', 'ba-chi-bo-my', 'top-blade', 'la-galbi'].map((ma, i) => ({
-    ...MENU_THU.find(sp => sp.ma === ma), goi: [{ soGam: 150, gia: 210000 + i * 30000 }],
+    ...spThu(ma), goi: [{ soGam: 150, gia: 210000 + i * 30000 }],
   })),
-  MENU_THU.find(sp => sp.ma === 'kim-chi-cai-thao'),
+  spThu('kim-chi-cai-thao'),
 ];
 
 /**

@@ -1923,7 +1923,9 @@ try {
       for (const duong of ['/', '/en', '/ko']) {
         await page.goto(goc + duong);
         const nhan = `${duong} · ${rong}px`;
-        const cau = page.locator('.cau-hoi details');
+        // Chỉ khối Câu hỏi thường gặp (section.ch): từ 07/12/2026 thẻ gập «Cách đọc nhãn khay» đứng ngay trên, mượn kiểu
+        // hàng .cau-hoi nhưng không có .tra-loi — nó có kiểm tra bàn phím riêng (thu-day-du.mjs nhóm 18).
+        const cau = page.locator('section.ch .cau-hoi details');
         const soCau = await cau.count();
         const dangMo = () => cau.first().evaluate(d => d.open);
         if (!ok(`${nhan}: có câu hỏi thường gặp, lúc đầu đều đóng`,
@@ -1973,7 +1975,8 @@ try {
       ['nút chính', 'main .nut-chinh', 390],
       ['nút phụ', 'main .nut-vien', 390],
       ['liên kết có mũi tên', 'main .lien-ket', 390],
-      ['hàng câu hỏi thường gặp', '.cau-hoi summary', 390],
+      ['hàng câu hỏi thường gặp', 'section.ch .cau-hoi summary', 390],
+      ['hàng gập «Cách đọc nhãn khay»', '.nk-gap summary', 390],
       ['link chân trang', 'footer .ct-cot a', 390],
       ['dòng địa chỉ ở khối mở đầu', '.kmd-dia-chi', 390],
       ['ô lối tắt ở khối mở đầu', 'a.kmd-o', 390],
@@ -2187,6 +2190,8 @@ try {
     const KHUNG_MONG = {
       'dau-trang-cat-bo': ['5x2', '5x2', '4x5'],
       'mon-an-chia-se': ['4x3', '3x2', '3x2'],
+      // Ảnh minh họa bước 3 (quầy) của trang Đến Beeftown: 4:3 ở mọi cỡ màn.
+      'quay-chon-bo': ['4x3', '4x3', '4x3'],
       // Ảnh chụp thật mặt tiền (Đến Beeftown, khối Địa chỉ và lối lên): dọc 4:5 ở mọi cỡ màn.
       'mat-tien': ['4x5', '4x5', '4x5'],
     };

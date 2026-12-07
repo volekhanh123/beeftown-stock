@@ -126,8 +126,8 @@ await nhom('3 · MÀN ĐẦU: MỘT ẢNH TẢI NGAY, HAI Ô LỐI TẮT, DẢI 
   const kmd = doc('components', 'KhoiMoDau.astro');
   const tp = template(kmd);
   const anh = [...tp.matchAll(/<Anh\s[^>]*>/g)].map(m => m[0]);   // \s: không bắt chữ "<Anh>" trong chú thích CSS
-  ok('Màn đầu có đúng một ảnh: dau-trang-cat-bo, khung 4:5 từ 600px, dải 5:2 dưới 600px, uuTien, không chữ trên ảnh',
-     anh.length === 1 && /id="dau-trang-cat-bo"/.test(anh[0]) && /khung="4x5"/.test(anh[0]) && /khungNho="5x2"/.test(anh[0]) && /\buuTien\b/.test(anh[0])
+  ok('Màn đầu có đúng một ảnh: dau-trang-cat-bo, khung 4:5 từ 900px, dải 5:2 dưới 900px (mocNho={900}), uuTien, không chữ trên ảnh',
+     anh.length === 1 && /id="dau-trang-cat-bo"/.test(anh[0]) && /khung="4x5"/.test(anh[0]) && /khungNho="5x2"/.test(anh[0]) && /mocNho=\{900\}/.test(anh[0]) && /\buuTien\b/.test(anh[0])
        && !/chuThich|nhan=/.test(anh[0]), anh.join(' | '));
   const HOME = ['KhoiMoDau', 'BuaAnCungNhau', 'BaBuoc', 'LenTang3', 'NhanKhay', 'CauHoi', 'TrangRaMat'];
   const uu = HOME.flatMap(f => [...template(doc('components', `${f}.astro`)).matchAll(/\buuTien\b/g)].map(() => f));
@@ -147,7 +147,20 @@ await nhom('3 · MÀN ĐẦU: MỘT ẢNH TẢI NGAY, HAI Ô LỐI TẮT, DẢI 
   ok('Ô Mua thịt về chỉ khi oMuaThit khác null; dòng phụ theo nam_goi_150 / chung',
      /\.\.\.\(oMuaThit \? \[\{\s*url: duongDanTuongUng\('\/mua-thit-ve', ngonNgu\), ten: t\.muaThitVe,\s*phu: oMuaThit === 'nam_goi_150' \? t\.phuMuaThitNamGoi : t\.phuMuaThitChung,\s*\}\] : \[\]\),/.test(kmd));
   ok('Mỗi ô là MỘT link bao cả ô (tên + dòng phụ bên trong thẻ a)',
-     tp.includes('<li><a class="kmd-o" href={o.url}><span class="kmd-o-ten">{o.ten}</span><span class="kmd-o-phu">{o.phu}</span></a></li>'));
+     tp.includes('<li><a class="kmd-o" href={o.url}><span class="kmd-o-ten">{o.ten}</span><span class="kmd-o-phu">{giuSoDonVi(o.phu).map((m, i) => i % 2 ? <span class="kmd-lien">{m}</span> : m)}</span></a></li>'));
+  // Ảnh chụp 390px ngày 08/12/2026: «mỗi gói 150 / g» gãy giữa số và đơn vị. Chạy đúng biểu thức của component trên ba bản.
+  const reSo = kmd.match(/const giuSoDonVi = \(s: string\) => s\.split\((\/.+\/u)\);/);
+  const tach = reSo ? s => s.split(new Function(`return ${reSo[1]}`)()) : () => [];
+  ok('Dòng phụ ô Mua thịt về: «150 g» bọc chung một span không ngắt dòng (.kmd-lien), «5 gói» không bị bắt nhầm, chữ giữ nguyên',
+     !!reSo && /\.kmd-lien \{ white-space: nowrap; \}/.test(kmd)
+       && JSON.stringify(tach(chu('vi').phuMuaThitNamGoi)) === JSON.stringify(['5 gói bò, mỗi gói ', '150 g', ''])
+       && JSON.stringify(tach(chu('en').phuMuaThitNamGoi)) === JSON.stringify(['5 beef packs, ', '150 g', ' each'])
+       && JSON.stringify(tach(chu('ko').phuMuaThitNamGoi)) === JSON.stringify([chu('ko').phuMuaThitNamGoi])
+       && JSON.stringify(tach(chu('vi').phuThucDon)) === JSON.stringify([chu('vi').phuThucDon]),
+     reSo ? JSON.stringify(['vi', 'en', 'ko'].map(n => tach(chu(n).phuMuaThitNamGoi))) : 'không thấy giuSoDonVi');
+  // Ảnh chụp 844 × 390 ngày 08/12/2026: dải 5:2 rộng hết màn cao ~320px, che cả màn đầu của điện thoại xoay ngang.
+  ok('Màn thấp dưới 900px (cao ≤ 500px): dải ảnh hẹp lại tối đa 350px (cao ~140px như điện thoại dọc), không đổi tỷ lệ',
+     /@media \(max-width: 899\.98px\) and \(max-height: 500px\) \{\s*\.kmd-hinh \{ max-width: 350px; \}\s*\}/.test(kmd));
   ok('Ô lối tắt cao ít nhất 56px (vùng chạm)', /\.kmd-o \{[^}]*min-height: 56px;/.test(kmd));
 
   const form = /<form class="kmd-nut kmd-hoi"[\s\S]*?<\/form>/.exec(tp)?.[0] ?? '';

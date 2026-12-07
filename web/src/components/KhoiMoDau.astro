@@ -70,6 +70,8 @@ const cumDc = cumDiaChi(diaChiManDau(nd));
 // Đoạn giới thiệu nhà hàng (gioiThieuNhaHang): bản tiếng Việt mang "{diaChi}" — thay bằng địa chỉ đang in trên trang (bản công bố
 // trong /noi-bo nếu có, không thì địa chỉ cố định), để cả trang chỉ có MỘT địa chỉ. Bản en, ko không có chỗ thay.
 const gioiThieuNhaHang = t.gioiThieuNhaHang.replace('{diaChi}', () => diaChi(nd));
+// Dòng phụ của ô: số và đơn vị («150 g») không bị ngắt dòng giữa hai phần. Chữ giữ nguyên (chỉ bọc một span).
+const giuSoDonVi = (s: string) => s.split(/(\d+\s(?:g|kg)(?!\p{L}))/u);   // không \b: «5 gói» — với \b, «ó» không phải chữ
 const loiTat = [
   { url: duongDanTuongUng('/thuc-don', ngonNgu), ten: t.xemMenu, phu: t.phuThucDon },
   ...(oMuaThit ? [{
@@ -82,7 +84,7 @@ const loiTat = [
   <div class="khung kmd-luoi">
     <div class="kmd-hinh">
       <Anh id="dau-trang-cat-bo" ngonNgu={ngonNgu} khung="4x5" khungNho="5x2" mocNho={900} uuTien thayBang="khay"
-           sizes="(min-width: 1280px) 448px, (min-width: 900px) 36vw, calc(100vw - 40px)" />
+           sizes="(min-width: 1280px) 448px, (min-width: 900px) 36vw, (max-height: 500px) 350px, calc(100vw - 40px)" />
     </div>
 
     <div class="kmd-chu">
@@ -100,7 +102,7 @@ const loiTat = [
 
       <ul class="kmd-loi-tat" role="list" data-tc-loi-tat>
         {loiTat.map(o => (
-          <li><a class="kmd-o" href={o.url}><span class="kmd-o-ten">{o.ten}</span><span class="kmd-o-phu">{o.phu}</span></a></li>
+          <li><a class="kmd-o" href={o.url}><span class="kmd-o-ten">{o.ten}</span><span class="kmd-o-phu">{giuSoDonVi(o.phu).map((m, i) => i % 2 ? <span class="kmd-lien">{m}</span> : m)}</span></a></li>
         ))}
       </ul>
 
@@ -159,6 +161,11 @@ const loiTat = [
      áp dưới 600px, nên ở đây tỷ lệ đặt trên chính khung — khung không rỗng, không xô lệch lúc chờ ảnh. */
   @media (min-width: 600px) and (max-width: 899.98px) {
     .kmd-hinh :global(.anh) { aspect-ratio: 5 / 2; }
+  }
+  /* Màn thấp dưới 900px (điện thoại xoay ngang, cao ≤ 500px): dải 5:2 rộng hết màn sẽ cao ~320px, che cả màn đầu.
+     Giữ dải thấp như trên điện thoại dọc (~140px): hẹp bề ngang lại, tỷ lệ khung vẫn 5:2 đúng file. */
+  @media (max-width: 899.98px) and (max-height: 500px) {
+    .kmd-hinh { max-width: 350px; }
   }
 
   .kmd-dia-diem { margin-bottom: var(--k-2); }
