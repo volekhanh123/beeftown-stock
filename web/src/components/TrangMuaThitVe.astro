@@ -39,8 +39,8 @@
  * tầm mắt"):
  *   · Dưới tiêu đề: dải ba điều — giá và phí giao, cách trả tiền, quán gọi hẹn giờ — chữ theo traVnpay, dòng phụ là chữ
  *     chủ đã công bố (khu vực giao mua_thit_giao_hang, giờ giao mua_thit_gio_nhan) khi có. Đoạn dẫn chỉ còn cách đặt.
- *   · Nút lọc nhóm (Tất cả · Thịt mát · Thịt đông lạnh · Kim chi) khi có từ hai nhóm: nút aria-pressed ngoài form, chỉ
- *     chạy nhờ script nên ra trang với hidden (trang này không dùng radio — test-cong-khai-mua-thit-ve). Nhóm bị lọc chỉ
+ *   · Nút lọc nhóm (Tất cả · Thịt mát · Kim chi; không nhóm đông lạnh vì quán không giao thịt đông lạnh — luật
+ *     giaoDuoc của lib/mua-thit-ve.ts) khi có từ hai nhóm: nút aria-pressed ngoài form, chỉ chạy nhờ script nên ra trang với hidden (trang này không dùng radio — test-cong-khai-mua-thit-ve). Nhóm bị lọc chỉ
  *     ẩn, ô chọn của nó vẫn được gửi. Tắt JavaScript: không nút lọc, mọi nhóm cùng hiện.
  *   · Từ 1024px: cột "Đơn của bạn" dính bên phải, cạnh lưới gói và ô giao hàng (lưới tự 3 cột khi cột trái đủ rộng —
  *     container query). Dưới 1024px: gói → giao hàng → đơn, một cột; thanh giỏ đen như trước.
@@ -111,7 +111,6 @@ const gioGiao = coChu(nd.mua_thit_gio_nhan);
 const thue = coChu(nd.mua_thit_thue);
 const hoiDap = [
   [{ vi: 'Bảo quản thịt mát thế nào?', en: 'How do I store chilled beef?', ko: '냉장 소고기는 어떻게 보관하나요?' }, coChu(nd.mua_thit_bao_quan_mat)],
-  [{ vi: 'Bảo quản thịt đông lạnh thế nào?', en: 'How do I store frozen beef?', ko: '냉동 소고기는 어떻게 보관하나요?' }, coChu(nd.mua_thit_bao_quan_dong_lanh)],
   [{ vi: 'Gói cân thật lệch vài gam thì tính sao?', en: 'What if a pack weighs a few grams off?', ko: '팩 무게가 몇 그램 다르면 어떻게 하나요?' }, coChu(nd.mua_thit_can_lech)],
   [{ vi: 'Hàng có vấn đề thì báo ở đâu?', en: 'Something is wrong with my order. Who do I tell?', ko: '주문에 문제가 있으면 어디로 알려야 하나요?' }, coChu(nd.mua_thit_hang_loi)],
   [{ vi: 'Muốn đổi hoặc hủy đơn?', en: 'Want to change or cancel your order?', ko: '주문을 바꾸거나 취소하고 싶으신가요?' }, coChu(nd.mua_thit_doi_huy)],
@@ -167,7 +166,6 @@ const c = dichCau(nn, {
   tatCa: { vi: 'Tất cả', en: 'All', ko: '전체' },
   coKimChi: { vi: 'Có cả kim chi theo hộp.', en: 'Kimchi by the box, too.', ko: '김치도 통으로 판매해요.' },
   nhomMat: { vi: 'Thịt mát', en: 'Chilled beef', ko: '냉장 소고기' },
-  nhomDong: { vi: 'Thịt đông lạnh', en: 'Frozen beef', ko: '냉동 소고기' },
   nhomKimChi: { vi: 'Kim chi', en: 'Kimchi', ko: '김치' },
   // SEO 24/11/2026: nhảy tới gói đầu tiên ngay trong màn hình đầu trên điện thoại, và một dòng giao hàng nói đúng chữ của
   // trang Giao hàng (lib/chinh-sach.ts, giaoHang: khu vực, giờ giao, quán gọi hẹn giờ — cùng CHO_TRONG) kèm link sang trang đó.
@@ -331,7 +329,7 @@ const c = dichCau(nn, {
   hoiDap: { vi: 'Hỏi đáp', en: 'Questions', ko: '자주 묻는 질문' },
 });
 
-const TEN_NHOM: Record<LoaiNhom, string> = { mat: c.nhomMat, dong_lanh: c.nhomDong, kim_chi: c.nhomKimChi };
+const TEN_NHOM: Record<LoaiNhom, string> = { mat: c.nhomMat, kim_chi: c.nhomKimChi };
 // Dải ba điều: chữ cố định theo cách trả tiền; dòng phụ là chữ chủ đã công bố khi có (khu vực / phí giao, giờ giao).
 const baDieu: { bt: TenBieuTuong; chu: string; phu: string | null; them?: string }[] = traVnpay
   ? [

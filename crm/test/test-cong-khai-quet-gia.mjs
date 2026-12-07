@@ -232,9 +232,13 @@ await nhom('6 · SUPABASE GIẢ: MENU THỬ ĐÚNG HỢP ĐỒNG 11 CỘT, MỖI
   const MOI = ['mua-thit-mo', 'mua-thit-giao', 'mua-thit-het-quay', 'mua-thit-rong', 'mua-thit-khong-zalo',
     'mua-thit-lech', 'mua-thit-loi', 'mua-thit-dut', 'mua-thit-treo', 'mua-thit-dat-loi', 'mua-thit-dat-dut'];
   ok('KICH_BAN có đủ mười một kịch bản mua-thit-*', MOI.every(k => gia.KICH_BAN.includes(k)), MOI.filter(k => !gia.KICH_BAN.includes(k)).join(', '));
-  ok('MENU_THU export cho thu-day-du.mjs, có Ribeye with Cap, Thăn ngoại, Ba chỉ bò Mỹ, LA Galbi, Kim chi cải thảo và một sản phẩm tên dài',
-     Array.isArray(gia.MENU_THU) && ['ribeye-cap', 'than-ngoai', 'ba-chi-bo-my', 'la-galbi', 'kim-chi-cai-thao'].every(ma => gia.MENU_THU.some(s => s.ma === ma))
-       && gia.MENU_THU.length === 6);
+  // 07/12/2026: thêm Top Blade (thịt mát, thay LA Galbi trong các đơn thử) — LA Galbi vẫn đông lạnh, vẫn đang bán trong
+  // database giả, để thử trang không liệt kê và không nhận đơn hàng đông lạnh (luật giaoDuoc của lib/mua-thit-ve.ts).
+  const MA_CO_TEN = ['ribeye-cap', 'than-ngoai', 'ba-chi-bo-my', 'top-blade', 'la-galbi', 'kim-chi-cai-thao'];
+  ok('MENU_THU export cho thu-day-du.mjs, có Ribeye with Cap, Thăn ngoại, Ba chỉ bò Mỹ, Top Blade, LA Galbi (đông lạnh), Kim chi cải thảo và một sản phẩm tên dài',
+     Array.isArray(gia.MENU_THU) && MA_CO_TEN.every(ma => gia.MENU_THU.some(s => s.ma === ma))
+       && gia.MENU_THU.length === 7 && gia.MENU_THU.find(s => s.ma === 'la-galbi')?.baoQuan === 'dong_lanh');
+  const GIAO_DUOC = gia.MENU_THU.filter(s => s.baoQuan !== 'dong_lanh');
   ok('ZALO_OA_THU là link Zalo OA hợp lệ (laLinkZaloOa của trang)', laLinkZaloOa(gia.ZALO_OA_THU) === gia.ZALO_OA_THU);
 
   for (const nn of ['vi', 'en', 'ko']) {
@@ -242,9 +246,10 @@ await nhom('6 · SUPABASE GIẢ: MENU THỬ ĐÚNG HỢP ĐỒNG 11 CỘT, MỖI
     ok(`[${nn}] mỗi dòng đúng 11 cột, đúng thứ tự của mua_thit_ve_cong_khai (0101)`,
        dong.length > 0 && dong.every(d => JSON.stringify(Object.keys(d)) === JSON.stringify(COT)));
     const sp = nhomMuaThitVe(dong);
-    const soGoi = gia.MENU_THU.reduce((n, s) => n + s.goi.length, 0);
-    ok(`[${nn}] menu thử qua lớp chặn thứ hai của trang (nhomMuaThitVe) nguyên vẹn: đủ ${gia.MENU_THU.length} sản phẩm, ${soGoi} gói, mô tả còn nguyên`,
-       sp.length === gia.MENU_THU.length && sp.reduce((n, s) => n + s.goi.length, 0) === soGoi && sp.every(s => s.moTa),
+    const soGoi = GIAO_DUOC.reduce((n, s) => n + s.goi.length, 0);
+    ok(`[${nn}] menu thử qua lớp chặn thứ hai của trang (nhomMuaThitVe) nguyên vẹn trừ hàng đông lạnh: đủ ${GIAO_DUOC.length} sản phẩm giao được, ${soGoi} gói, mô tả còn nguyên; không LA Galbi`,
+       sp.length === GIAO_DUOC.length && sp.reduce((n, s) => n + s.goi.length, 0) === soGoi && sp.every(s => s.moTa)
+         && GIAO_DUOC.every(g => sp.some(s => s.ma === g.ma)) && !sp.some(s => s.ma === 'la-galbi'),
        `${sp.length} sản phẩm, ${sp.reduce((n, s) => n + s.goi.length, 0)} gói`);
     ok(`[${nn}] tên theo thứ tiếng; ten_vi luôn tiếng Việt; LA Galbi tên en / ko giống ten_vi (để thử lang="vi")`,
        dong.every(d => d.ten_vi === gia.MENU_THU.find(s => s.ma === d.san_pham_ma).ten.vi)
@@ -257,7 +262,7 @@ await nhom('6 · SUPABASE GIẢ: MENU THỬ ĐÚNG HỢP ĐỒNG 11 CỘT, MỖI
      dongVi.every(d => Number.isSafeInteger(d.gia) && d.gia > 0 && d.gia % 1000 === 0)
        && dongVi.findIndex(d => d.loai === 'kim_chi') === dongVi.length - 1
        && gia.MENU_THU.every(s => s.goi.every((g, i, a) => i === 0 || a[i - 1].soGam < g.soGam)));
-  const dai = gia.MENU_THU.find(s => !['ribeye-cap', 'than-ngoai', 'ba-chi-bo-my', 'la-galbi', 'kim-chi-cai-thao'].includes(s.ma));
+  const dai = gia.MENU_THU.find(s => !MA_CO_TEN.includes(s.ma));
   ok('Sản phẩm tên dài: tên tiếng Việt đúng 120 ký tự, mô tả tiếng Việt đúng 500 ký tự (giới hạn của 0099), mã ≤ 40 ký tự',
      dai?.ten.vi.length === 120 && dai?.moTa.vi.length === 500 && dai.ma.length <= 40 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(dai.ma),
      `tên ${dai?.ten.vi.length}, mô tả ${dai?.moTa.vi.length}, mã ${dai?.ma}`);
