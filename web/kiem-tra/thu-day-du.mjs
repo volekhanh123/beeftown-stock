@@ -768,7 +768,7 @@ try {
     const motDong = s => (s ?? '').replace(/\s+/g, ' ').trim();
     const chuCua = async chon => motDong(await page.locator(chon).first().innerText().catch(() => ''));
     const CONG_BO = DIA_CHI_CONG_BO_THU;
-    const SAU_TANG = CONG_BO.replace(/^Tầng 3, /, '');                // menu gọn in sau chữ "Tầng 3" đậm
+    const SAU_TANG = CONG_BO.replace(/^Tầng 3, /, '');                // phần sau "Tầng 3" (diaChiSauTang)
     const MAN_DAU = SAU_TANG.replace(', phường Thử', '');             // màn đầu: bản ngắn, bỏ vế phường
     ok(`Địa chỉ thử "${CONG_BO}" khác địa chỉ cố định trong mã "${DIA_CHI_NHA_HANG}", và có một vế phường để thử`,
        CONG_BO !== DIA_CHI_NHA_HANG && !CONG_BO.includes(DIA_CHI_NHA_HANG) && SAU_TANG !== CONG_BO && MAN_DAU !== SAU_TANG
@@ -807,12 +807,9 @@ try {
       const cauHoi = page.locator('main details').filter({ hasText: CONG_BO }).first();
       tot.push(ok(`dia-chi-cong-bo ${trangChu}: câu hỏi thường gặp in bản công bố kèm câu chỉ đường`,
         await cauHoi.count() === 1 && motDong(await cauHoi.evaluate(el => { el.open = true; return el.innerText; })).includes(`${CONG_BO}. ${t.loiLen}`)));
-      // Menu gọn (màn hẹp): sau chữ "Tầng 3" đậm là bản công bố, còn nguyên vế phường.
-      const menu = page.locator('details.menu-gon').first();
-      tot.push(ok(`dia-chi-cong-bo ${trangChu}: menu gọn in "${t.tang3} · ${SAU_TANG}"`,
-        await menu.count() === 1
-          && motDong(await menu.evaluate(el => { el.open = true; return el.querySelector('.mg-dia-chi')?.innerText ?? ''; })) === `${t.tang3} · ${SAU_TANG}`,
-        await menu.count() ? motDong(await menu.evaluate(el => el.querySelector('.mg-dia-chi')?.innerText ?? '')) : 'không thấy menu gọn'));
+      // Menu gọn của đầu trang (từng in "Tầng 3 · …") bỏ ngày 07/12/2026: đầu trang không còn in địa chỉ nào.
+      tot.push(ok(`dia-chi-cong-bo ${trangChu}: đầu trang không in địa chỉ (menu gọn đã bỏ; địa chỉ ở khối "Đến Beeftown" của chân trang)`,
+        !motDong(await chuTrang('header')).includes(SAU_TANG)));
       if (tot.includes(false)) await chupLoi(`dia-chi-cong-bo${trangChu}`);
 
       const denBeeftown = duongDanTuongUng('/den-beeftown', nn);
@@ -1451,7 +1448,9 @@ try {
     const BA_DIEU = ba(['Giao tận nơi', 'Trả khi nhận hàng', 'Quán gọi xác nhận đơn'],
                        ['Delivered to your door', 'Pay on delivery', 'We call to confirm your order'],
                        ['원하시는 주소로 배달해요', '받으실 때 결제해요', '매장에서 전화로 주문을 확인해요']);
-    const LOC = ba(['Tất cả', 'Thịt mát', 'Thịt đông lạnh', 'Kim chi'], ['All', 'Chilled beef', 'Frozen beef', 'Kimchi'], ['전체', '냉장 소고기', '냉동 소고기', '김치']);
+    // Không nhóm Thịt đông lạnh: quán không giao thịt đông lạnh (Khánh 07/12/2026) — gói LA Galbi đông lạnh của menu thử
+    // vẫn Đang bán trong database giả nhưng trang không liệt kê (giaoDuoc của mua-thit-ve.ts).
+    const LOC = ba(['Tất cả', 'Thịt mát', 'Kim chi'], ['All', 'Chilled beef', 'Kimchi'], ['전체', '냉장 소고기', '김치']);
     const LOI_H1 = ba('Chưa tải được danh sách gói', 'We could not load the packs right now', '지금은 팩 목록을 불러오지 못했어요');
     const HET_QUAY = ba('Các gói đang tạm hết ở quầy.', 'Every pack is sold out at the counter for now.', '지금은 모든 팩이 매장에 재고가 없어요.');
     const DAT_HANG = ba('Đặt hàng', 'Place order', '주문하기');
@@ -1480,7 +1479,9 @@ try {
       await p.screenshot({ path: join(ANH_LOI, `mua-thit-${ten.replace(/[^a-z0-9-]+/gi, '_')}.png`), fullPage: true }).catch(() => {});
     };
     const dieuHuong = async (p, nn) => ({
-      so: await p.locator('header .mg-muc > li').count(),
+      // Hàng điều hướng của đầu trang (hiện từ 1080px, luôn có trong HTML) cùng nút Đặt bàn — thay năm mục của menu gọn
+      // cũ (bỏ 07/12/2026). Thanh điều hướng đáy luôn đủ năm ô, kể cả khi Mua thịt về chưa mở (trang vẫn có).
+      so: await p.locator('header .dt-nav li').count() + await p.locator('header a.dt-hoi-ban').count(),
       coMua: await p.locator(`header nav a[href="${duongMua(nn)}"]`).count() > 0,
     });
     // Thẻ gọn kiểu El Gaucho (Khánh 03/11/2026): trên thẻ chỉ tên, giá "Từ …" (một gói: nhãn gói và giá), nút "Chọn gói"
@@ -1654,16 +1655,16 @@ try {
           const nutLoc = p.locator('[data-mtv-loc] button');
           const chuLoc = (await nutLoc.allInnerTexts()).map(motDong);
           const theHien = () => p.evaluate(() => [...document.querySelectorAll('#chon-goi article')].filter(a => a.checkVisibility()).map(a => a.querySelector('h3')?.textContent.trim() ?? ''));
-          await nutLoc.nth(3).click();
+          await nutLoc.nth(2).click();
           const sauLoc = await theHien();
           const nhanLoc = await nutLoc.evaluateAll(ns => ns.map(n => n.getAttribute('aria-pressed')));
           const tranLoc = await tranNgang(p);
           await nutLoc.nth(0).click();
           const sauTatCa = await theHien();
-          tot.push(ok(`${nhan}: nút lọc nhóm ${LOC[nn].join(' · ')} — "${LOC[nn][3]}" chỉ còn thẻ kim chi (aria-pressed đúng, không tràn ngang), "${LOC[nn][0]}" hiện lại đủ ${menu.length} thẻ`,
+          tot.push(ok(`${nhan}: nút lọc nhóm ${LOC[nn].join(' · ')} — "${LOC[nn][2]}" chỉ còn thẻ kim chi (aria-pressed đúng, không tràn ngang), "${LOC[nn][0]}" hiện lại đủ ${menu.length} thẻ`,
                       JSON.stringify(chuLoc) === JSON.stringify(LOC[nn])
                         && JSON.stringify(sauLoc) === JSON.stringify(menu.filter(sp => sp.loai === 'kim_chi').map(sp => sp.ten))
-                        && JSON.stringify(nhanLoc) === '["false","false","false","true"]' && tranLoc <= 0 && sauTatCa.length === menu.length,
+                        && JSON.stringify(nhanLoc) === '["false","false","true"]' && tranLoc <= 0 && sauTatCa.length === menu.length,
                       JSON.stringify({ chuLoc, sauLoc, nhanLoc, tranLoc, sauTatCa: sauTatCa.length })));
           if (rong === 1440) {
             // Đợt 3 · từ 1024px: cột "Đơn của bạn" bên phải lưới gói, dính dưới đầu trang khi cuộn qua lưới gói, nút Đặt
@@ -1864,13 +1865,13 @@ try {
       const locKhongJs = await p.locator('[data-mtv-loc]').isVisible();
       const theKhongJs = await p.evaluate(() => [...document.querySelectorAll('#chon-goi article')].every(a => a.checkVisibility()));
       ok('Tắt JavaScript: không nút lọc nhóm, mọi thẻ cùng hiện', !locKhongJs && theKhongJs, JSON.stringify({ locKhongJs, theKhongJs }));
-      await chonSo(p, 'la-galbi_400', '2').catch(() => {});
-      await trongHop(p, 'la-galbi_400', async hop => { buocHien = await hop.locator('[data-mtv-buoc]').first().isVisible(); }).catch(() => {});
+      await chonSo(p, 'top-blade_400', '2').catch(() => {});
+      await trongHop(p, 'top-blade_400', async hop => { buocHien = await hop.locator('[data-mtv-buoc]').first().isVisible(); }).catch(() => {});
       await dien(p);
       await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), nutDat(p).click()]);
       const ts = goiDat()[0]?.thamSo ?? {};
       ok('Tắt JavaScript: hộp chọn vẫn mở / đóng (popover), nút −/+ không hiện; chọn bằng ô chọn, đặt hàng được (form POST), trang "đã nhận"',
-         !buocHien && JSON.stringify(ts.p_gio) === JSON.stringify({ 'la-galbi_400': 2 }) && ts.p_gia_da_xem?.['la-galbi_400'] === 360000
+         !buocHien && JSON.stringify(ts.p_gio) === JSON.stringify({ 'top-blade_400': 2 }) && ts.p_gia_da_xem?.['top-blade_400'] === 360000
            && await p.locator('[data-ket-qua="da-nhan"]').count() === 1, JSON.stringify(ts));
       await c.close();
     }
@@ -1938,7 +1939,7 @@ try {
       mayGia.datKichBan('mua-thit-mo');
       const { c, p } = await mo(duongMua('vi'), { js: false });
       const an = await p.locator('#mtv-hoa-don-o').isHidden();
-      await chonSo(p, 'la-galbi_400', '1').catch(() => {});
+      await chonSo(p, 'top-blade_400', '1').catch(() => {});
       await dien(p);
       await p.locator('#mtv-xuat-hoa-don').check();
       const hien = await p.locator('#mtv-hoa-don-o').isVisible();
@@ -1967,6 +1968,48 @@ try {
       ok('Hóa đơn đỏ: database từ chối → ô "Cần xuất hóa đơn đỏ" chọn lại, bốn ô hiện, chữ đã gõ điền lại; địa chỉ trang không mang tên đơn vị, mã số thuế, email',
          chon && hien && JSON.stringify(giaTri) === JSON.stringify(Object.values(HOA_DON_THU)) && !/Thử|0123|ketoan|example/.test(diaChiTrang),
          JSON.stringify({ chon, hien, giaTri, diaChiTrang }));
+      await c.close();
+    }
+
+    // ---- 07/12/2026 · Không giao thịt đông lạnh ----------------------------------------------------------------------
+    // Database giả vẫn bán gói LA Galbi đông lạnh (như database thật). Trang dựng thật: không thẻ, không ô chọn, không
+    // JSON-LD Product, không nút lọc hay chữ đông lạnh. Đơn POST thẳng (trang cũ còn mở, hay gửi tay) có gói đó: bị từ
+    // chối đúng câu của gói không còn bán (so với gói database từ chối thật) và database KHÔNG được gọi ghi đơn.
+    const CHU_DONG = ba(/đông lạnh/i, /frozen/i, /냉동/);
+    for (const nn of NGON_NGU) {
+      mayGia.datKichBan('mua-thit-mo');
+      const duong = duongMua(nn);
+      const { c, p, loiJs } = await mo(duong);
+      const tren = await p.evaluate(() => ({
+        the: !!document.getElementById('goi-la-galbi') || !!document.querySelector('[name^="la-galbi_"]'),
+        jsonLd: [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent))
+          .some(j => (j['@graph'] ?? []).some(x => x.sku === 'la-galbi')),
+        loc: [...document.querySelectorAll('[data-mtv-loc-nhom]')].map(b => b.dataset.mtvLocNhom),
+      }));
+      const chuChinh = await p.locator('main').innerText();
+      const guiThang = async khoa => {
+        const r = await c.request.post(goc + duong, {
+          maxRedirects: 0, headers: { origin: goc },
+          form: { ma_gui: crypto.randomUUID(), [khoa]: '1', [`gia_${khoa}`]: '360000', ...KHACH_MUA },
+        });
+        await p.goto(new URL(r.headers().location ?? duong, goc).href, { waitUntil: 'load' });
+        return motDong(await p.locator('[data-ket-qua="loi"]').innerText().catch(() => ''));
+      };
+      const truoc = goiDat().length;
+      const cauDong = await guiThang('la-galbi_400');
+      const sauDong = goiDat().length;
+      const cauKhongBan = await guiThang('khong-con-ban_400');
+      const cau = cauLoiDatabase('Có gói trong đơn không còn bán, vui lòng tải lại trang và chọn lại', nn, '');
+      const tot = [
+        ok(`khong-giao-dong-lanh ${duong}: gói đông lạnh đang bán trong database không có thẻ, ô chọn, JSON-LD Product; nút lọc chỉ Tất cả, Thịt mát, Kim chi; không chữ đông lạnh`,
+           !tren.the && !tren.jsonLd && JSON.stringify(tren.loc) === '["","mat","kim_chi"]' && !/LA Galbi/.test(chuChinh) && !CHU_DONG[nn].test(chuChinh),
+           JSON.stringify(tren)),
+        ok(`khong-giao-dong-lanh ${duong}: đơn POST có gói đông lạnh bị từ chối đúng câu của gói không còn bán; database không được gọi ghi đơn`,
+           cau !== '' && cauDong === cau && cauKhongBan === cau && sauDong === truoc && goiDat().length === truoc + 1,
+           JSON.stringify({ cauDong, cauKhongBan, truoc, sauDong, sau: goiDat().length })),
+        ok(`khong-giao-dong-lanh ${duong}: không lỗi JavaScript`, !loiJs.length, loiJs.join(' | ')),
+      ];
+      if (tot.includes(false)) await chupP(p, `dong-lanh-${nn}`);
       await c.close();
     }
 
@@ -2052,12 +2095,13 @@ try {
     }
 
     // ---- SEO 24/11/2026 · từ trang Các phần thịt bò tới đúng gói ---------------------------------------------------------
-    // Menu thử có Ribeye with Cap và LA Galbi (hai phần có mục ở trang kia); "Ba chỉ bò Mỹ" không có link (trang Các phần
+    // Menu thử có Ribeye with Cap và Top Blade (hai phần có mục ở trang kia); LA Galbi đông lạnh không lên trang Mua thịt
+    // về nên không có nút (quán không giao thịt đông lạnh, 07/12/2026); "Ba chỉ bò Mỹ" không có link (trang Các phần
     // thịt bò bỏ mục ba chỉ ngày 04/12/2026); mọi phần khác không có gói. Mỗi link bấm được: tới trang Mua thịt về cùng thứ tiếng, thẻ
     // gói có thật và hiện. Chưa mở (mua-thit-rong): không nút nào. Nhãn chép tay.
     const NUT_MUA_GOI = ba('Mua gói này về nhà', 'Buy this pack to take home', '이 팩 포장 구매하기');
     const TRANG_PHAN = ba('/phan-thit-bo', '/en/beef-cuts', '/ko/beef-cuts');
-    for (const [kichBan, mong] of [['mua-thit-mo', [['dau-than-ngoai', 'ribeye-cap'], ['la-galbi', 'la-galbi']]], ['mua-thit-rong', []]]) {
+    for (const [kichBan, mong] of [['mua-thit-mo', [['dau-than-ngoai', 'ribeye-cap'], ['loi-vai-nguyen-gan', 'top-blade']]], ['mua-thit-rong', []]]) {
       mayGia.datKichBan(kichBan);
       for (const nn of ['vi', 'en', 'ko']) {
         const { c, p, r } = await mo(TRANG_PHAN[nn], { rong: 390 });

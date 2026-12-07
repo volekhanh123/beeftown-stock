@@ -348,8 +348,10 @@ await nhom('8 · CSS: TIỀN TỐ mtv-, DI CHUỘT, THANH GIỎ', async () => {
      [...new Set(lopLa)].slice(0, 6).join(', ') + (diChuotTran.length ? ` · :hover trần ở ${diChuotTran.join(', ')}` : ''));
   const css = boChuThichCss(TRANG.style);
   const thanh = /\.mtv-thanh\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
-  ok('Thanh giỏ: sticky đáy, z-index dưới 40, ẩn ở @media (max-height: 500px)',
-     /position:\s*sticky/.test(thanh) && /bottom:\s*0/.test(thanh) && Number(/z-index:\s*(\d+)/.exec(thanh)?.[1] ?? NaN) < 40
+  // Từ 07/12/2026 thanh giỏ đứng ngay TRÊN thanh điều hướng đáy (DieuHuongDay.astro): bottom là --cao-dhd — chiều cao
+  // thanh đó dưới 1080px, 0 ở máy tính và màn thấp (cong-khai.css).
+  ok('Thanh giỏ: sticky ngay trên thanh điều hướng đáy (bottom: var(--cao-dhd, 0px)), z-index dưới 40, ẩn ở @media (max-height: 500px)',
+     /position:\s*sticky/.test(thanh) && /bottom:\s*var\(--cao-dhd,\s*0px\)/.test(thanh) && Number(/z-index:\s*(\d+)/.exec(thanh)?.[1] ?? NaN) < 40
        && /@media\s*\(max-height:\s*500px\)\s*\{[^{}]*\.mtv-thanh\s*\{[^}]*display:\s*none/.test(css), thanh);
   // Đợt 3: từ 1024px lưới gói chỉ còn cột trái (cột "Đơn của bạn" dính bên phải) — số cột đo theo phần gói.
   const danhSach = /\.mtv-danh-sach\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
@@ -365,8 +367,8 @@ await nhom('8 · CSS: TIỀN TỐ mtv-, DI CHUỘT, THANH GIỎ', async () => {
        && /position:\s*sticky/.test(cotDon) && /top:\s*calc\(var\(--cao-dau\)/.test(cotDon)
        && /max-height:\s*calc\(100dvh - var\(--cao-dau\)/.test(cotDon) && /overflow-y:\s*auto/.test(cotDon)
        && /\{ 'mtv-co-don': trangThai === 'mo' \}/.test(TRANG.khuon), cotDon);
-  ok('Ô chọn và nút −/+ không bị thanh giỏ che khi Tab tới (scroll-margin-bottom)',
-     /scroll-margin-bottom:\s*calc\(64px \+ var\(--k-3\)\)/.test(boChuThichCss(THE.style)));
+  ok('Ô chọn và nút −/+ không bị thanh giỏ lẫn thanh điều hướng đáy che khi Tab tới (scroll-margin-bottom)',
+     /scroll-margin-bottom:\s*calc\(64px \+ var\(--cao-dhd,\s*0px\) \+ var\(--k-3\)\)/.test(boChuThichCss(THE.style)));
   ok('Hai component có @media (forced-colors: active)', HAI.every(([, f]) => /@media\s*\(forced-colors:\s*active\)/.test(f.style)));
   ok('Không box-shadow, không mã màu viết thẳng (chỉ token)', HAI.every(([, f]) => !/box-shadow/.test(boChuThichCss(f.style)) && !/#[0-9a-f]{3,8}\b|rgba?\(/i.test(boChuThichCss(f.style))));
 });

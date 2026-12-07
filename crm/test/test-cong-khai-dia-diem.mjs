@@ -361,7 +361,7 @@ await nhom('7 · BẢN CÔNG BỐ TRONG /noi-bo TỚI ĐƯỢC MỌI CHỖ IN Đ
   const CONG_BO = 'Tầng 3, 63 Hồ Tùng Mậu, phường Thử, TP. Hồ Chí Minh';   // "phường Thử": tên giả, chỉ để thử
   const nd = { ...NEN, dia_chi_hien_thi: `  ${CONG_BO}  ` };
   ok('Hàm: có bản công bố → khối địa chỉ, chân trang, câu hỏi thường gặp in nguyên bản công bố', diaChi(nd) === CONG_BO, diaChi(nd));
-  ok('Hàm: có bản công bố → menu gọn in bản công bố sau chữ "Tầng 3"', diaChiSauTang(nd) === '63 Hồ Tùng Mậu, phường Thử, TP. Hồ Chí Minh', diaChiSauTang(nd));
+  ok('Hàm: có bản công bố → phần sau chữ "Tầng 3" (diaChiSauTang, gốc của dòng màn đầu) là bản công bố', diaChiSauTang(nd) === '63 Hồ Tùng Mậu, phường Thử, TP. Hồ Chí Minh', diaChiSauTang(nd));
   ok('Hàm: có bản công bố → màn đầu in bản công bố, bỏ vế phường', diaChiManDau(nd) === '63 Hồ Tùng Mậu, TP. Hồ Chí Minh', diaChiManDau(nd));
   ok('Hàm: có bản công bố → JSON-LD để cả dòng ở streetAddress',
      JSON.stringify(diaChiCoCauTruc(nd)) === JSON.stringify({ '@type': 'PostalAddress', streetAddress: CONG_BO, addressCountry: 'VN' }), JSON.stringify(diaChiCoCauTruc(nd)));
@@ -375,11 +375,12 @@ await nhom('7 · BẢN CÔNG BỐ TRONG /noi-bo TỚI ĐƯỢC MỌI CHỖ IN Đ
   ok('KhoiMoDau.astro (màn đầu): dòng địa chỉ in diaChiManDau(nd)',
      kmd.includes('const cumDc = cumDiaChi(diaChiManDau(nd));')
        && /<a class="kmd-dia-chi"[^\n]*<strong>\{t\.tang3\}<\/strong> · <span lang="vi">\{cumDc\.map\(/.test(kmd));
-  ok('DauTrang.astro (menu gọn): in diaChiSauTang(nd)', comp('DauTrang.astro').includes('<span lang="vi">{diaChiSauTang(nd)}</span>'));
+  // Menu gọn của đầu trang (từng in diaChiSauTang) bỏ ngày 07/12/2026: địa chỉ ở khối "Đến Beeftown" của chân trang.
+  ok('DauTrang.astro: không còn in địa chỉ (menu gọn đã bỏ), không đọc hằng địa chỉ', !/diaChi|DIA_CHI/.test(comp('DauTrang.astro')));
   const lt3 = comp('LenTang3.astro');
   ok('LenTang3.astro (khối địa chỉ, bản đầy đủ và bản gọn; nút sao chép): in diaChi(nd)',
      lt3.includes('const dc = diaChi(nd);') && (lt3.match(/<span lang="vi">\{cumDiaChi\(dc\)\.map\(/g) ?? []).length === 2 && lt3.includes('data-sao-chep={dc}'));
-  ok('ChanTrang.astro (chân trang): in diaChi(nd)', comp('ChanTrang.astro').includes('<p lang="vi">{cumDiaChi(diaChi(nd)).map('));
+  ok('ChanTrang.astro (chân trang, khối "Đến Beeftown"): in diaChi(nd)', comp('ChanTrang.astro').includes('<p class="ct-dc" lang="vi">{cumDiaChi(diaChi(nd)).map('));
   ok('CauHoi.astro (câu hỏi thường gặp): in diaChi(nd)', comp('CauHoi.astro').includes('const cumDc = cumDiaChi(diaChi(nd));'));
   const tdb = comp('TrangDenBeeftown.astro');
   ok('TrangDenBeeftown.astro (bước 1, "Địa chỉ đầy đủ"): in diaChi(nd)',

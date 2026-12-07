@@ -18,9 +18,10 @@
 
 export const PHEP_DO = {
   vungCham: 'nút, link điều hướng, link chân trang, summary, ô nhập, ô chọn giờ cao ≥ 48px',
-  dauTrang: 'đầu trang nền đen, cao 64px (dưới 1080px) / 80px (từ 1080px), rộng hết cửa sổ; điều hướng 15–16px; logo phụ trắng chu-beeftown-trang ≥ 148px (≥ 176px từ 1080px; dưới 360px: brandmark trắng dau-bo-trang ≥ 48px), đúng tỷ lệ',
-  ngonNgu: 'bộ chọn ngôn ngữ: từ 768px một nút quả địa cầu ghi mã VI / EN / KO trên thanh; danh sách đủ 3 thứ tiếng, thứ tiếng đang xem đánh dấu bằng chữ đậm và nét gạch (không chỉ bằng màu)',
-  nenTrongBang: 'mọi màu nền (kể cả dải màu background-image và phần tử giả ::before / ::after) thuộc bảng 22/10/2026 của trang công khai; html và body nền trắng; ô đánh dấu tự vẽ',
+  dauTrang: 'đầu trang nền trắng, cao 64px (dưới 1080px) / 80px (từ 1080px), rộng hết cửa sổ; không menu danh mục; điều hướng 15–16px và nút Đặt bàn từ 1080px; logo phụ đỏ chu-beeftown-do ≥ 148px (≥ 176px từ 1080px; dưới 400px: brandmark đỏ dau-bo-do ≥ 48px), đúng tỷ lệ',
+  dieuHuongDay: 'thanh điều hướng đáy: dưới 1080px (cả màn thấp) nền trắng, dính đáy, đứng sau chân trang; đúng 5 link, mỗi link biểu tượng 24px + nhãn ≥ 13px nằm trong ô, cao ≥ 48px, không tràn ngang; nhiều nhất một ô đang xem (link tới chính trang này thì là nó, aria-current="page"; ô của mục chứa trang thì "true"), đậm ≥ 700 và có vạch; --cao-dhd đúng chiều cao thanh, scroll-padding-bottom chừa đủ; từ 1080px thì ẩn',
+  ngonNgu: 'bộ chọn ngôn ngữ: ở mọi bề rộng một nút quả địa cầu ghi mã VI / EN / KO trên thanh; danh sách đủ 3 thứ tiếng, thứ tiếng đang xem đánh dấu bằng chữ đậm và nét gạch (không chỉ bằng màu)',
+  nenTrongBang: 'mọi màu nền (kể cả dải màu background-image và phần tử giả ::before / ::after) thuộc bảng 22/10/2026 và hai nền kem ấm 07/12/2026 của trang công khai; body nền kem ấm FAF4EA, html kem ấm hoặc trong suốt; ô đánh dấu tự vẽ',
   nut: 'nút: bo 4px, đệm ngang 20px, đúng màu theo bề mặt; mỗi nhóm nút một nút chính',
   the: 'thẻ: nền trắng hoặc xám nhạt F4, đệm 20px (điện thoại) / 24px, viền mảnh, không bóng đổ; thẻ khác màu nền phía sau hoặc viền tương phản ≥ 1,35 : 1',
   cauHoi: 'câu hỏi thường gặp: mỗi hàng cao ≥ 56px, bấm được trên toàn chiều rộng, có biểu tượng mở/đóng',
@@ -29,7 +30,7 @@ export const PHEP_DO = {
   chanTrang: 'chân trang: hai dải đen (dải chính và dải pháp nhân), logo chính trắng logo-ngang-trang ≥ 160px đúng tỷ lệ, không hoa văn chữ, không tem, chữ ≥ 14px, điện thoại chia link 2 cột; nhóm Chính sách đủ 9 link, từ 360px ít nhất 2 cột',
   anh: 'ảnh: ảnh AI nào cũng có nhãn "Ảnh minh họa" nhìn thấy, đọc được; nhãn của ảnh tách nền không che món (0 điểm ảnh đặc dưới nhãn); không bóng đổ; đúng tỷ lệ khung; không chữ, logo hay phần tử nào đè lên ảnh; chỉ ảnh màn đầu tải ngay',
   nhanKhay: 'thẻ "Cách đọc nhãn khay": đặt thẳng, không bóng đổ, nền trắng hoặc F4, đủ 5 trường theo thứ tự, chỉ tên trường (không giá trị mẫu), đủ lớn để đọc; logo chính đỏ ≥ 160px đúng tỷ lệ',
-  trangChu: 'trang chủ: đủ 8 khối theo thứ tự, dải đen và dải đỏ giữ nguyên, khối sáng trắng / F4; màn đầu có ảnh, không logo trong khối hình, câu chính đứng trước ảnh trên điện thoại, hai cột cân nhau trên máy tính, tagline "Pick it, grill it, love it!" là một dải đỏ gọn không đè lên ảnh; ba bước, cả bữa, đi nhóm đúng bố cục',
+  trangChu: 'trang chủ: đủ 8 khối theo thứ tự, dải đen và dải đỏ giữ nguyên, khối sáng kem ấm FAF4EA / EFE5D3; màn đầu có ảnh, không logo trong khối hình, câu chính đứng trước ảnh trên điện thoại, hai cột cân nhau trên máy tính, tagline "Pick it, grill it, love it!" là một dải đỏ gọn không đè lên ảnh; ba bước, cả bữa, đi nhóm đúng bố cục',
   thucDon: 'thực đơn: "Bò tại quầy" vẫn dải đen, có ảnh lát bò và thẻ đọc nhãn khay; "Món ăn" chưa có món thì có ảnh sốt chấm, đã có món thì từng nhóm kiểu cuốn menu (tên nhóm 28px tới cỡ h1, chữ hoa); thẻ món không tràn chữ, thẻ dẫn đầu từ 768px có ảnh bên phải chữ, dưới 600px món đứng sau món dẫn đầu là hàng gọn (ảnh 112–128px bên trái chữ, nhãn ảnh một dòng ở 20 % đáy khung), nhóm không có món dẫn đầu giữ thẻ to; "Đồ uống" có ảnh ba ly không cồn, chưa công bố đồ uống không cồn nào thì vẫn có tên các nhóm không cồn; giá chỉ trong <span data-tien> dạng "239.000 đ", nhóm Bò tại quầy không giá',
   oForm: 'form: nhãn, ô nhập, ô chọn, nút không đè lên nhau',
   logoDungNen: 'logo bộ 21/10/2026 đúng bản cho nền (bản trắng trên đen / đỏ, bản đỏ / đen trên nền sáng), không đặt trên ảnh, không kéo giãn; lockup ≥ 160px, brandmark ≥ 48px; không còn hình của bộ cũ (lớp nen-van-mo, net, trang-tri, net-goc; nền hay mặt nạ trỏ /thuong-hieu/)',
@@ -113,10 +114,12 @@ function doKhiDungYen(conChay = []) {
   // chép tay, KHÔNG đọc CSS của trang. VIEN_O, CHU_PHU là màu viền / chữ, không phải màu nền: BANG (màu nền được
   // phép) không có hai màu đó — danh sách cho phép chỉ được bớt.
   const TRANG = '255,255,255', NEN_NHAT = '244,244,244', VACH = '226,226,226';
+  // Hai nền kem ấm, CHỈ trang công khai (Khánh duyệt 07/12/2026, "Giữ nhận diện, làm ấm hơn"): nền trang và khối phụ.
+  const KEM_AM = '250,244,234', KEM_AM_SAU = '239,229,211';
   const DO = '189,0,0', DO_DAM = '143,0,0', DEN = '0,0,0';
   const VIEN_O = '118,118,118', CHU_PHU = '85,85,85';
-  const BANG = new Set([TRANG, NEN_NHAT, VACH, DO, DO_DAM, DEN]);
-  const NEN_SANG = new Set([TRANG, NEN_NHAT, VACH]);
+  const BANG = new Set([TRANG, NEN_NHAT, VACH, KEM_AM, KEM_AM_SAU, DO, DO_DAM, DEN]);
+  const NEN_SANG = new Set([TRANG, NEN_NHAT, VACH, KEM_AM, KEM_AM_SAU]);
   const NEN_DO = new Set([DO, DO_DAM]);
   const NEN_TOI = new Set([DEN]);
   // Tỷ lệ viewBox của bộ logo 21/10/2026 — chép tay (hàm chạy trong trang, không đọc được file);
@@ -154,7 +157,7 @@ function doKhiDungYen(conChay = []) {
   // ngưỡng: thẻ trắng không được đặt trên nền trắng; .the trên nền trắng là F4 (khác nền phía sau).
   const VIEN_THE_TOI_THIEU = 1.35;
   const beMat = el => {
-    const b = el.closest('.be-do, .be-toi, .be-kem, .be-kem-sau, .be-kem-dam');
+    const b = el.closest('.be-do, .be-toi, .be-kem, .be-kem-sau, .be-kem-dam, .be-trang');
     return !b ? 'sang' : b.classList.contains('be-do') ? 'do' : b.classList.contains('be-toi') ? 'toi' : 'sang';
   };
   const moi = chon => [...document.querySelectorAll(chon)];
@@ -179,7 +182,8 @@ function doKhiDungYen(conChay = []) {
     const cao = dau.getBoundingClientRect().height;
     const mong = RONG >= 1080 ? 80 : 64;
     if (Math.abs(cao - mong) > 0.6) kq.dauTrang.push(`cao ${cao.toFixed(1)}px, cần ${mong}px`);
-    if (bo(mau(getComputedStyle(dau).backgroundColor)) !== DEN) kq.dauTrang.push(`nền ${getComputedStyle(dau).backgroundColor}, cần đen`);
+    // Đầu trang trắng từ 07/12/2026 (bản mẫu A Khánh duyệt; trước đó đen).
+    if (bo(mau(getComputedStyle(dau).backgroundColor)) !== TRANG) kq.dauTrang.push(`nền ${getComputedStyle(dau).backgroundColor}, cần trắng`);
     // Thanh rộng hết bề ngang cửa sổ (trừ thanh cuộn thật nếu có). Hẹp hơn nghĩa là trang đang chừa một dải
     // trống bên phải: scrollbar-gutter: stable làm Chromium chừa 15px cả khi không có thanh cuộn nào chiếm
     // chỗ (trình duyệt của kiểm thử và của máy chụp ảnh) — mọi ảnh chụp có một dải trắng thừa, mọi phép đo lệch 15px.
@@ -187,9 +191,9 @@ function doKhiDungYen(conChay = []) {
     if (Math.abs(rongDau - document.documentElement.clientWidth) > 0.5) {
       kq.dauTrang.push(`thanh rộng ${rongDau.toFixed(1)}px trong cửa sổ ${document.documentElement.clientWidth}px — trang đang chừa một dải trống bên phải`);
     }
-    // Thanh đen cao 64 / 80px: logo phụ trắng (chữ BEEFTOWN, không tagline — tagline của lockup quá nhỏ ở cỡ này),
-    // rộng ≥ 148px (≥ 176px từ 1080px) để chừa đủ khoảng trống guideline. Thanh chỉ được đổi sang brandmark trắng
-    // (đầu bò, ≥ 48px — luật giữ từ bộ 09/10/2026) khi màn dưới 360px — không đủ chỗ cạnh nút danh mục.
+    // Thanh trắng cao 64 / 80px: logo phụ ĐỎ (chữ BEEFTOWN, không tagline — tagline của lockup quá nhỏ ở cỡ này),
+    // rộng ≥ 148px (≥ 176px từ 1080px) để chừa đủ khoảng trống guideline. Thanh chỉ được đổi sang brandmark đỏ
+    // (đầu bò, ≥ 48px — luật giữ từ bộ 09/10/2026) khi màn dưới 400px — không đủ chỗ cạnh nút ngôn ngữ và nút Gọi.
     const logo = [...dau.querySelectorAll('.dt-logo img')].filter(hien);
     if (logo.length !== 1) kq.dauTrang.push(`cần đúng một logo hiện trên thanh, thấy ${logo.length}`);
     else {
@@ -199,30 +203,102 @@ function doKhiDungYen(conChay = []) {
       const tiLe = logoCua(src) ? TI_LE_LOGO[logoCua(src).goc]
         : logo[0].naturalWidth && logo[0].naturalHeight ? logo[0].naturalWidth / logo[0].naturalHeight
         : Number(logo[0].getAttribute('width')) / Number(logo[0].getAttribute('height'));
-      const laLogoPhu = /\/chu-beeftown-trang\.svg$/.test(src);
-      if (laLogoPhu && (RONG < 360 || k.width < LOGO_PHU_TOI_THIEU - 0.5)) {
-        kq.dauTrang.push(`logo phụ rộng ${k.width.toFixed(1)}px ở màn ${RONG}px — cần ≥ ${LOGO_PHU_TOI_THIEU}px từ 360px (dưới 360px dùng brandmark)`);
+      const laLogoPhu = /\/chu-beeftown-do\.svg$/.test(src);
+      if (laLogoPhu && (RONG < 400 || k.width < LOGO_PHU_TOI_THIEU - 0.5)) {
+        kq.dauTrang.push(`logo phụ rộng ${k.width.toFixed(1)}px ở màn ${RONG}px — cần ≥ ${LOGO_PHU_TOI_THIEU}px từ 400px (dưới 400px dùng brandmark)`);
       }
-      if (!laLogoPhu && (RONG >= 360 || k.width < BRANDMARK_TOI_THIEU - 0.5 || !/\/dau-bo-trang\.svg$/.test(src))) {
-        kq.dauTrang.push(`từ 360px thanh dùng logo phụ trắng chu-beeftown-trang.svg; dưới 360px là brandmark trắng dau-bo-trang.svg ≥ 48px — thấy ${src} rộng ${k.width.toFixed(1)}px`);
+      if (!laLogoPhu && (RONG >= 400 || k.width < BRANDMARK_TOI_THIEU - 0.5 || !/\/dau-bo-do\.svg$/.test(src))) {
+        kq.dauTrang.push(`từ 400px thanh dùng logo phụ đỏ chu-beeftown-do.svg; dưới 400px là brandmark đỏ dau-bo-do.svg ≥ 48px — thấy ${src} rộng ${k.width.toFixed(1)}px`);
       }
       if (Math.abs(k.width / k.height - tiLe) > 0.03) kq.dauTrang.push(`logo bị kéo giãn: ${k.width.toFixed(1)} × ${k.height.toFixed(1)}`);
     }
+    // Menu "Danh mục" bỏ ngày 07/12/2026: dưới 1080px thanh điều hướng đáy thay nó (phép đo dieuHuongDay).
+    if (dau.querySelector('.menu-gon, [class^="mg-"], [class*=" mg-"]')) kq.dauTrang.push('đầu trang còn menu danh mục (menu-gon / mg-…)');
     const dieuHuong = [...dau.querySelectorAll('.dt-nav a')].filter(hien);
-    const menu = dau.querySelector('.menu-gon summary');
+    const hoiBan = dau.querySelector('.dt-hoi-ban');
     if (RONG >= 1080) {
       if (dieuHuong.length < 3) kq.dauTrang.push(`chỉ ${dieuHuong.length} mục điều hướng hiện trên thanh`);
       for (const a of dieuHuong) {
         const co = so(getComputedStyle(a).fontSize);
         if (co < 15 || co > 16) kq.dauTrang.push(`${moTa(a)} cỡ ${co}px, cần 15–16px`);
       }
-      if (menu && hien(menu)) kq.dauTrang.push('màn rộng mà nút danh mục gọn vẫn hiện');
-    } else if (!menu || !hien(menu) || !menu.textContent.trim()) {
-      kq.dauTrang.push('màn hẹp không có nút danh mục có nhãn chữ');
+      if (!hoiBan || !hien(hoiBan)) kq.dauTrang.push('từ 1080px nút Đặt bàn phải hiện ngay trên thanh');
+    } else {
+      if (dieuHuong.length) kq.dauTrang.push(`dưới 1080px hàng điều hướng vẫn hiện (${dieuHuong.length} link) — thanh điều hướng đáy thay nó`);
+      // Nút "Gọi" (chỉ khi hotline đã công bố): có chữ cạnh biểu tượng, link tel:.
+      const goi = dau.querySelector('.dt-goi');
+      if (goi && hien(goi) && (!/^tel:/.test(goi.getAttribute('href') ?? '') || !goi.textContent.trim())) kq.dauTrang.push(`${moTa(goi)}: nút Gọi phải là link tel: có chữ`);
     }
-    if (RONG >= 768) {
-      const hoiBan = dau.querySelector('.dt-hoi-ban');
-      if (!hoiBan || !hien(hoiBan)) kq.dauTrang.push('từ 768px nút Hỏi bàn phải hiện ngay trên thanh');
+  }
+
+  // --- 2b. Thanh điều hướng đáy (DieuHuongDay.astro) ------------------------------------------------
+  // Năm ô cố định (Trang chủ · Thực đơn · Mua về · Đặt bàn · Đến quán), bản mẫu A Khánh duyệt 07/12/2026. Thanh là
+  // khung của trang như đầu trang: dính đáy khi cuộn, đứng ngay sau chân trang ở cuối trang (không che chữ nào), và
+  // scroll-padding-bottom của <html> chừa đủ chỗ để neo và Tab không dừng dưới nó.
+  kq.dieuHuongDay = [];
+  const dhd = document.querySelector('nav.dieu-huong-day');
+  // Mọi màn dưới 1080px có thanh, kể cả màn thấp (điện thoại xoay ngang — đầu trang ở đó không còn link nào).
+  const coThanh = RONG < 1080;
+  if (!dhd) kq.dieuHuongDay.push('không có <nav class="dieu-huong-day">');
+  else if (!coThanh) {
+    if (hien(dhd)) kq.dieuHuongDay.push(`thanh điều hướng đáy hiện ở màn ${RONG} × ${innerHeight}px — chỉ dưới 1080px`);
+  } else if (!hien(dhd)) kq.dieuHuongDay.push(`thanh điều hướng đáy không hiện ở màn ${RONG} × ${innerHeight}px`);
+  else {
+    const sai = c => kq.dieuHuongDay.push(c);
+    const cs = getComputedStyle(dhd);
+    if (cs.position !== 'sticky' || so(cs.bottom) !== 0) sai(`thanh phải dính đáy (sticky, bottom 0) — thấy ${cs.position}, bottom ${cs.bottom}`);
+    if (bo(mau(cs.backgroundColor)) !== TRANG) sai(`nền ${cs.backgroundColor}, cần trắng`);
+    if (dhd.parentElement !== document.body) sai('thanh phải là con trực tiếp của <body> (dính theo cả trang)');
+    const chanTrang = document.querySelector('footer');
+    if (!chanTrang || !(chanTrang.compareDocumentPosition(dhd) & Node.DOCUMENT_POSITION_FOLLOWING)) sai('thanh phải đứng sau chân trang — cuối trang nó không được che chữ của chân trang');
+    if (!dhd.getAttribute('aria-label')?.trim()) sai('thanh không có tên (aria-label)');
+    const link = [...dhd.querySelectorAll('a')];
+    if (link.length !== 5) sai(`cần đúng 5 link, thấy ${link.length}`);
+    const kd = dhd.getBoundingClientRect();
+    const dem = so(getComputedStyle(document.documentElement).scrollPaddingBottom);
+    if (dem < kd.height + 11.5) sai(`scroll-padding-bottom của <html> ${dem}px — cần ≥ chiều cao thanh ${kd.height.toFixed(1)}px + 12px`);
+    // --cao-dhd (thanh giỏ Mua thịt về đứng trên nó, scroll-padding-bottom theo nó) phải bằng ĐÚNG chiều cao thật của
+    // thanh ở mốc này: đo giá trị đã tính bằng một hộp tạm cao var(--cao-dhd).
+    const hopDo = document.createElement('div');
+    hopDo.style.cssText = 'position:absolute;visibility:hidden;width:1px;height:var(--cao-dhd)';
+    document.body.append(hopDo);
+    const caoDhd = hopDo.getBoundingClientRect().height;
+    hopDo.remove();
+    if (Math.abs(caoDhd - kd.height) > 0.5) sai(`--cao-dhd ${caoDhd}px khác chiều cao thật của thanh ${kd.height.toFixed(1)}px`);
+    const hang = dhd.querySelector('ul');
+    if (hang && hang.scrollWidth > hang.clientWidth + 0.5) sai(`năm ô tràn ngang (${hang.scrollWidth} > ${hang.clientWidth}px)`);
+    for (const a of link) {
+      const k = a.getBoundingClientRect();
+      const nhan = a.querySelector('span');
+      const hinh = a.querySelector('svg');
+      if (k.height < 47.5) sai(`${moTa(a)} cao ${k.height.toFixed(1)}px, cần ≥ 48px`);
+      if (!nhan || !nhan.textContent.trim() || !hien(nhan)) sai(`${moTa(a)} không có nhãn chữ`);
+      else {
+        if (so(getComputedStyle(nhan).fontSize) < 13) sai(`${moTa(a)} nhãn cỡ ${getComputedStyle(nhan).fontSize}, cần ≥ 13px`);
+        const kn = nhan.getBoundingClientRect();
+        if (kn.left < k.left - 0.5 || kn.right > k.right + 0.5 || kn.top < k.top - 0.5 || kn.bottom > k.bottom + 0.5) sai(`${moTa(a)} nhãn tràn ra ngoài ô`);
+      }
+      if (!hinh) sai(`${moTa(a)} không có biểu tượng`);
+      else {
+        const kh = hinh.getBoundingClientRect();
+        if (Math.abs(kh.width - 24) > 0.5 || Math.abs(kh.height - 24) > 0.5) sai(`${moTa(a)} biểu tượng ${kh.width.toFixed(1)} × ${kh.height.toFixed(1)}px, cần 24px`);
+      }
+    }
+    const dang = link.filter(a => a.hasAttribute('aria-current'));
+    const duongNay = location.pathname.length > 1 ? location.pathname.replace(/\/$/, '') : location.pathname;
+    const linkNay = link.find(a => new URL(a.href).pathname === duongNay);
+    if (dang.length > 1) sai(`${dang.length} ô mang aria-current — nhiều nhất một`);
+    if (linkNay && (dang.length !== 1 || dang[0] !== linkNay || linkNay.getAttribute('aria-current') !== 'page')) {
+      sai(`trang ${duongNay}: ô ${moTa(linkNay)} phải mang aria-current="page" (và là ô duy nhất)`);
+    }
+    // Không ô nào là chính trang này: ô được đánh dấu (nếu có) là MỤC chứa trang — aria-current="true", không "page".
+    if (!linkNay && dang.length === 1 && dang[0].getAttribute('aria-current') !== 'true') {
+      sai(`trang ${duongNay}: ô ${moTa(dang[0])} không phải trang này — aria-current phải là "true", thấy "${dang[0].getAttribute('aria-current')}"`);
+    }
+    for (const a of dang) {
+      const vach = getComputedStyle(a, '::before');
+      if (Number(getComputedStyle(a).fontWeight) < 700) sai(`ô đang xem ${moTa(a)} phải đậm ≥ 700`);
+      if (vach.content === 'none' || so(vach.height) < 2) sai(`ô đang xem ${moTa(a)} thiếu vạch đánh dấu (không chỉ khác bằng màu)`);
     }
   }
 
@@ -232,10 +308,11 @@ function doKhiDungYen(conChay = []) {
   // của <details> đóng vẫn có kiểu tính được; trong bảng danh mục điện thoại là hàng ba thứ tiếng như trước.
   kq.ngonNgu = [];
   const nutNgonNgu = moi('details.dt-ngon-ngu').filter(hien);
-  if (RONG >= 768) {
-    const tren = nutNgonNgu.filter(d => d.closest('.dt-phai') && !d.closest('.mg-bang'));
+  {
+    // Từ 07/12/2026 (menu danh mục điện thoại bỏ) nút ngôn ngữ ở trên thanh ở MỌI bề rộng.
+    const tren = nutNgonNgu.filter(d => d.closest('.dt-phai'));
     const nutNN = tren[0]?.querySelector(':scope > summary');
-    if (tren.length !== 1 || !nutNN || !hien(nutNN)) kq.ngonNgu.push('từ 768px nút ngôn ngữ phải hiện ngay trên thanh đầu trang');
+    if (tren.length !== 1 || !nutNN || !hien(nutNN)) kq.ngonNgu.push('nút ngôn ngữ phải hiện ngay trên thanh đầu trang');
     else {
       const ma = nutNN.querySelector('.dt-ma-nn');
       if (!ma || !hien(ma) || ma.textContent.trim() !== NGON_NGU.toUpperCase()) {
@@ -245,7 +322,7 @@ function doKhiDungYen(conChay = []) {
     }
   }
   if (moi('ul.dt-ngon-ngu').length) kq.ngonNgu.push('thanh đầu trang còn in ba thứ tiếng liền nhau (ul.dt-ngon-ngu) — từ 23/11/2026 là một nút thả xuống');
-  const boChon = [...moi('.mg-ngon-ngu').filter(hien), ...nutNgonNgu.map(d => d.querySelector('.dt-nn-bang')).filter(Boolean)];
+  const boChon = nutNgonNgu.map(d => d.querySelector('.dt-nn-bang')).filter(Boolean);
   for (const u of boChon) {
     const muc = [...u.querySelectorAll('.doi-ngon-ngu')];
     const ten = `${moTa(u)}:`;
@@ -314,11 +391,11 @@ function doKhiDungYen(conChay = []) {
     if (el.matches('input[type="file"]')) xetNen(getComputedStyle(el, '::file-selector-button'), `${moTa(el)}::file-selector-button`);
   }
   kq.nenTrongBang = [...nenLa].map(([m, el]) => `${m} ở ${el}`);
-  // Nền trang công khai là trắng (QĐ4, 25/10/2026): body nền trắng; html trắng hoặc trong suốt (nền của body phủ cả
-  // khung nhìn).
+  // Nền trang công khai là kem ấm từ 07/12/2026 (trước đó trắng, QĐ4 25/10/2026): body nền FAF4EA; html kem ấm hoặc
+  // trong suốt (nền của body phủ cả khung nhìn).
   const [nenHtml, nenBody] = [mau(getComputedStyle(document.documentElement).backgroundColor), mau(getComputedStyle(document.body).backgroundColor)];
-  if (!nenBody || nenBody.a < 1 || bo(nenBody) !== TRANG) kq.nenTrongBang.push(`body nền ${getComputedStyle(document.body).backgroundColor}, cần trắng`);
-  if (nenHtml && nenHtml.a > 0 && bo(nenHtml) !== TRANG) kq.nenTrongBang.push(`html nền ${getComputedStyle(document.documentElement).backgroundColor}, cần trắng hoặc trong suốt`);
+  if (!nenBody || nenBody.a < 1 || bo(nenBody) !== KEM_AM) kq.nenTrongBang.push(`body nền ${getComputedStyle(document.body).backgroundColor}, cần kem ấm FAF4EA`);
+  if (nenHtml && nenHtml.a > 0 && bo(nenHtml) !== KEM_AM) kq.nenTrongBang.push(`html nền ${getComputedStyle(document.documentElement).backgroundColor}, cần kem ấm hoặc trong suốt`);
   // Ô đánh dấu, ô chọn một vẽ kiểu hệ thống thì màu do trình duyệt tự chọn mà getComputedStyle không thấy: ô nào
   // còn hiện ra thì phải là ô tự vẽ (appearance: none) bằng token của bảng.
   for (const o of moi('input[type="checkbox"], input[type="radio"]').filter(hien)) {
@@ -386,8 +463,6 @@ function doKhiDungYen(conChay = []) {
       }
     }
   }
-  const bang = document.querySelector('.mg-bang');
-  if (bang && getComputedStyle(bang).boxShadow !== 'none') kq.the.push('bảng danh mục gọn (.mg-bang) còn bóng đổ');
 
   // --- 7. Câu hỏi thường gặp --------------------------------------------------------------------
   kq.cauHoi = [];
@@ -562,7 +637,7 @@ function doKhiDungYen(conChay = []) {
       veCho(scrollY + kf.top + kf.height / 2 - innerHeight / 2);
       const k3 = f.getBoundingClientRect();
       const cheT = (document.querySelector('header.dau-trang')?.getBoundingClientRect().bottom ?? 0) + 2;
-      const t3 = document.querySelector('.thd');
+      const t3 = document.querySelector('.dieu-huong-day');
       const kt3 = t3 && hien(t3) ? t3.getBoundingClientRect() : null;
       const cheD = kt3 && kt3.top < innerHeight ? kt3.top - 2 : innerHeight - 1;
       const tr3 = Math.max(k3.top, cheT), du3 = Math.min(k3.bottom, cheD);
@@ -625,9 +700,9 @@ function doKhiDungYen(conChay = []) {
     veCho(scrollY + kf.top + kf.height / 2 - innerHeight / 2);
     const k2 = f.getBoundingClientRect();
     const cheTren = (document.querySelector('header.dau-trang')?.getBoundingClientRect().bottom ?? 0) + (document.querySelector('.td-thanh')?.getBoundingClientRect().height ?? 0) + 2;
-    // Thanh hành động dính đáy màn hình điện thoại (ThanhHanhDong.astro) cũng là khung của trang như đầu trang dính:
-    // lấy điểm phía trên nó. Thanh đứng ở cuối trang (sau chân trang) thì không che gì — chỉ tính khi nó đang trong màn.
-    const thd = document.querySelector('.thd');
+    // Thanh điều hướng đáy điện thoại (DieuHuongDay.astro) cũng là khung của trang như đầu trang dính: lấy điểm phía
+    // trên nó. Thanh đứng ở cuối trang (sau chân trang) thì không che gì — chỉ tính khi nó đang trong màn.
+    const thd = document.querySelector('.dieu-huong-day');
     const kthd = thd && hien(thd) ? thd.getBoundingClientRect() : null;
     const cheDuoi = kthd && kthd.top < innerHeight ? kthd.top - 2 : innerHeight - 1;
     const tren2 = Math.max(k2.top, cheTren), duoi2 = Math.min(k2.bottom, cheDuoi);
@@ -709,9 +784,10 @@ function doKhiDungYen(conChay = []) {
   if (LA_TRANG_CHU) {
     const sai = c => kq.trangChu.push(c);
     // Tám khối theo thứ tự (brief 06/10/2026); bề mặt giữ như đang chạy (Khánh quyết 11/10/2026), màu theo bảng
-    // 22/10/2026: khối sáng trắng, "Cả bữa" (.be-kem-dam) xám nhạt F4, dải đen, dải đỏ.
-    const KHOI = [['màn đầu', '.kmd', TRANG], ['ba bước', '#trai-nghiem', TRANG], ['quầy chọn bò', '.qcb', DEN], ['cả bữa', '.bacn', NEN_NHAT],
-      ['đi nhóm', '.dcn', DO], ['tầng 3', '#tang-3', TRANG], ['câu hỏi', '.ch', TRANG], ['chân trang', 'footer', null]];
+    // 22/10/2026 và hai nền kem ấm 07/12/2026: khối sáng kem ấm FAF4EA, "Cả bữa" (.be-kem-dam) kem sâu EFE5D3, dải
+    // đen, dải đỏ.
+    const KHOI = [['màn đầu', '.kmd', KEM_AM], ['ba bước', '#trai-nghiem', KEM_AM], ['quầy chọn bò', '.qcb', DEN], ['cả bữa', '.bacn', KEM_AM_SAU],
+      ['đi nhóm', '.dcn', DO], ['tầng 3', '#tang-3', KEM_AM], ['câu hỏi', '.ch', KEM_AM], ['chân trang', 'footer', null]];
     let truoc = -Infinity;
     for (const [ten, chon, nen] of KHOI) {
       const el = document.querySelector(ten === 'chân trang' ? 'footer' : `main ${chon}`);
