@@ -54,6 +54,9 @@ const c = dich(ngonNgu, {
     const SIZES_TAM = '(min-width: 600px) 560px, 100vw';
     let nutDangMo: HTMLButtonElement | null = null;
     let coMucLichSu = false;
+    // Đóng bằng nút, Escape hay nền thì tự lùi qua mục lịch sử của tấm; popstate của lần lùi đó đến sau (bất đồng bộ).
+    // Mở lại một ô ngay trong lúc đó thì popstate ấy không được đóng tấm vừa mở.
+    let dangTuLui = false;
 
     const mo = (o: HTMLElement, nut: HTMLButtonElement) => {
       nutDangMo = nut;
@@ -82,7 +85,7 @@ const c = dich(ngonNgu, {
       // Tấm đóng thì bỏ hết phần đã chép vào (ảnh, giá, mô tả): không để một giá thứ hai nằm ẩn trên trang.
       oAnh.replaceChildren();
       oThan.replaceChildren();
-      if (coMucLichSu) { coMucLichSu = false; history.back(); }
+      if (coMucLichSu) { coMucLichSu = false; dangTuLui = true; history.back(); }
       nutDangMo?.focus();
     });
     // Giữ Tab trong tấm: hết thứ bấm được thì quay về thứ đầu (Shift+Tab ngược lại) — không để tiêu điểm ra
@@ -99,6 +102,7 @@ const c = dich(ngonNgu, {
     tam.addEventListener('click', e => { if (e.target === tam) tam.close(); });
     // Nút lùi: đóng tấm (mục lịch sử của tấm đã bị lùi qua — không lùi thêm lần nữa).
     addEventListener('popstate', () => {
+      if (dangTuLui) { dangTuLui = false; return; }
       if (!tam.open) return;
       coMucLichSu = false;
       tam.close();
