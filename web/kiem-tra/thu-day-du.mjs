@@ -3694,6 +3694,11 @@ try {
          `${diaChiLoi} · ${JSON.stringify(goiDatBanCuoi())}`);
     } finally {
       await c.close();
+      mayGia.datKichBan('day-du');
+    }
+  });
+
+  // =========================================================================
   // Trang chủ hướng A (Khánh chọn 07/12/2026), phần 1: màn đầu đủ đường tới ba việc khách hay làm. Ô «Mua thịt về»
   // theo đúng công tắc và trạng thái trang Mua thịt về (lib/trang-chu.ts); dòng phụ «5 gói bò, mỗi gói 150 g» chỉ khi
   // dữ liệu có đúng năm gói bò 150 g (kịch bản mua-thit-nam-goi). Ảnh đầu là ảnh thật duy nhất tải ngay; bốn ảnh minh
