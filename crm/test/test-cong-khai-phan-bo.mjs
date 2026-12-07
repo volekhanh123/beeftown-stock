@@ -247,19 +247,25 @@ await nhom('8 · GÓI MUA VỀ: LA GALBI, RIBEYE CÒN NẮP (23/11/2026); MỤC 
   ok('Không còn mục ba chỉ bò (04/12/2026: quầy không bán, trang Mua thịt về không có gói ba chỉ bò)', !id('ba-chi'));
   ok('Ribeye còn nắp: ghi chú nằm TRONG phần đầu thăn ngoại (them), ba thứ tiếng, nhắc tên "Ribeye with Cap" và phần nắp',
      NGON_NGU.every(nn => /Ribeye with Cap/i.test(id('dau-than-ngoai').them?.chu[nn] ?? '')) && id('dau-than-ngoai').coGoiMuaVe === true);
-  ok('LA Galbi: sườn bò cắt ngang xương (flanken), có xương, đã ướp sẵn, cấp đông — đúng mô tả của quán',
-     /cắt ngang/.test(id('la-galbi').noi.vi) && /flanken/i.test(id('la-galbi').noi.vi) && /đã ướp sẵn và cấp đông/.test(id('la-galbi').an.vi));
-  // 07/12/2026 · Khánh: "Quên đấy chúng tôi không giao thịt đông lạnh nhé" — gói LA Galbi đông lạnh không lên trang Mua
-  // thịt về (luật giaoDuoc của lib/mua-thit-ve.ts), nên thẻ LA Galbi không còn dòng "Mua về nhà" và không trỏ sang trang đó.
-  ok('HỒI QUY đông lạnh: thẻ LA Galbi không còn dòng "Mua về nhà" (them) và không link sang trang Mua thịt về (coGoiMuaVe), ba thứ tiếng',
-     !id('la-galbi').them && !id('la-galbi').coGoiMuaVe);
-  ok('HỒI QUY đông lạnh: câu mở đầu không còn nói LA Galbi bán trên trang Mua thịt về (vi / en / ko)',
-     CHU_PHAN_BO.quay.vi.endsWith('Trang cũng giới thiệu LA Galbi (sườn bò cắt ngang) và đầu thăn ngoại còn nắp.')
-       && !/Mua thịt về/.test(CHU_PHAN_BO.quay.vi) && !/Take home/.test(CHU_PHAN_BO.quay.en) && !/포장 구매/.test(CHU_PHAN_BO.quay.ko),
+  // 07/12/2026 · Khánh: "LA Galbi không phải đông lạnh nhé, bỏ vụ bán đông lạnh đi" (chọn: bán như thịt mát). LA Galbi
+  // là thịt mát, vẫn bán trên trang Mua thịt về: thẻ có lại dòng "Mua về nhà", link và câu mở đầu như trước PR #243
+  // (9a9220a), chỉ bỏ chữ cấp đông / frozen / 냉동.
+  ok('LA Galbi: sườn bò cắt ngang xương (flanken), có xương, đã ướp sẵn — đúng mô tả của quán trên trang Mua thịt về',
+     /cắt ngang/.test(id('la-galbi').noi.vi) && /flanken/i.test(id('la-galbi').noi.vi) && /đã ướp sẵn, dễ ăn cho cả nhà/.test(id('la-galbi').an.vi)
+       && /còn xương, đã ướp sẵn\./.test(id('la-galbi').them?.chu.vi ?? ''));
+  const laGalbiChu = JSON.stringify([id('la-galbi'), CHU_PHAN_BO.bang['la-galbi']]);
+  ok('HỒI QUY LA Galbi mát: thẻ và hàng bảng LA Galbi (vi / en / ko) không chữ cấp đông, rã đông, ngăn đá, frozen, 냉동',
+     !/cấp đông|rã đông|ngăn đá|đông lạnh|frozen|thaw|냉동|해동/i.test(laGalbiChu), laGalbiChu);
+  ok('HỒI QUY LA Galbi mát: thẻ LA Galbi có lại dòng "Mua về nhà" (them, ba thứ tiếng) và link sang trang Mua thịt về (coGoiMuaVe)',
+     id('la-galbi').coGoiMuaVe === true && id('la-galbi').them?.nhan.vi === 'Mua về nhà'
+       && NGON_NGU.every(nn => (id('la-galbi').them?.chu[nn] ?? '').length > 20));
+  ok('HỒI QUY LA Galbi mát: câu mở đầu lại nói LA Galbi và đầu thăn ngoại bán trên trang Mua thịt về (vi / en / ko)',
+     CHU_PHAN_BO.quay.vi.endsWith('Trang cũng giới thiệu hai món bán trên trang Mua thịt về: LA Galbi (sườn bò cắt ngang) và đầu thăn ngoại còn nắp.')
+       && /sold through Take home: LA galbi and ribeye with cap\.$/.test(CHU_PHAN_BO.quay.en) && /포장 구매에서 판매하는 LA갈비/.test(CHU_PHAN_BO.quay.ko),
      JSON.stringify(CHU_PHAN_BO.quay));
   ok('Link sang trang Mua thịt về chỉ khi trang đó đang mở (muaThitVeMo, cùng công tắc với mục menu) và chỉ ở phần có gói',
      /import \{ muaThitVeMo \} from '\.\.\/lib\/dich-dat-hang'/.test(trang) && /p\.coGoiMuaVe && muaVeMo &&/.test(trang) && /duongDanTuongUng\('\/mua-thit-ve', ngonNgu\)/.test(trang)
-       && PHAN_BO.filter(p => p.coGoiMuaVe).map(p => p.id).join() === 'dau-than-ngoai', PHAN_BO.filter(p => p.coGoiMuaVe).map(p => p.id).join());
+       && PHAN_BO.filter(p => p.coGoiMuaVe).map(p => p.id).join() === 'dau-than-ngoai,la-galbi', PHAN_BO.filter(p => p.coGoiMuaVe).map(p => p.id).join());
   ok('Bảng so sánh và hỏi đáp có LA galbi và ribeye còn nắp (hàng bảng ba thứ tiếng; câu hỏi LA galbi, ribeye còn nắp); không còn câu hỏi ba chỉ bò',
      NGON_NGU.every(nn => (CHU_PHAN_BO.bang['la-galbi']?.[nn] ?? '').length > 20)
        && ['LA Galbi (sườn bò cắt ngang) là gì?', 'Đầu thăn ngoại còn nắp (Ribeye with Cap) là gì?'].every(h => CHU_PHAN_BO.hoi.some(q => q.h.vi.startsWith(h)))
