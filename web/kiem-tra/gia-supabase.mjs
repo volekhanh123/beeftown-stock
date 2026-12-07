@@ -32,7 +32,9 @@
  *
  * KỊCH BẢN (đổi lúc đang chạy: POST /__kich-ban {"ten": "…", "cham": ms} — đồng thời xóa bộ đếm;
  * "cham": tao_dat_ban và nop_ho_so_ung_tuyen chờ chừng ấy mili giây rồi mới trả lời, như database
- * ở xa / mạng 4G chậm — để kịp bấm lần hai trong lúc lần một còn đang chạy):
+ * ở xa / mạng 4G chậm — để kịp bấm lần hai trong lúc lần một còn đang chạy. Dùng như module còn có
+ * datKichBan(ten, { lich: { 'YYYY-MM-DD': ['18:00:00', …] } }): ngày có trong bảng chỉ còn chỗ ở đúng các giờ đó, mảng
+ * rỗng = cả ngày hết chỗ — để thấy khung giờ trên trang là của ngày nào (thu-day-du.mjs nhóm 18, 19)):
  *   rong          database nối rồi nhưng CHƯA công bố gì: mọi khóa null, thực đơn rỗng
  *   day-du        Facebook, Maps, hotline, email đã công bố; form hỏi bàn mở; thực đơn
  *                 và đồ uống có cồn bật; thực đơn = thực đơn chốt 01/12/2026 của migration 0129
@@ -569,12 +571,14 @@ export function thucDon(kichBan, nn) {
 // hai trạng thái. Không bao giờ có số bàn — lich_trong_theo_ma() chỉ trả có / không.
 const GIO_TRUA = ['11:00:00', '11:30:00', '12:00:00', '12:30:00', '13:00:00'];
 const GIO_TOI = ['17:30:00', '18:00:00', '18:30:00', '19:00:00', '19:30:00', '20:00:00'];
-function lichTrong(kichBan) {
+function lichTrong(kichBan, conChoNgay = null) {
   if (kichBan === 'rong') return [];
-  return [
+  const khung = [
     ...(kichBan === 'gio-khong-trua' ? [] : GIO_TRUA).map(gio => ({ gio, buoi: 'trua', con_cho: true, da_qua: false })),
     ...GIO_TOI.map(gio => ({ gio, buoi: 'toi', con_cho: gio !== '20:00:00', da_qua: false })),
   ];
+  // Lịch riêng của một ngày (datKichBan(…, { lich })): chỉ các giờ trong danh sách còn chỗ.
+  return Array.isArray(conChoNgay) ? khung.map(k => ({ ...k, con_cho: conChoNgay.includes(k.gio) })) : khung;
 }
 
 // Hai tin tuyển dụng "đã công bố" của kịch bản tuyen-dung-mo — hình dạng của tin_tuyen_dung_cong_khai()
@@ -743,6 +747,7 @@ export async function batMayGia({ cong = CONG_MAC_DINH, kichBan = 'day-du', im =
   if (!KICH_BAN.includes(kichBan)) throw new Error(`Kịch bản lạ: ${kichBan} — chọn một trong ${KICH_BAN.join(', ')}`);
   let hienTai = kichBan;
   let cham = 0;
+  let lichTheoNgay = null;
   let dem = {};
   let nhatKy = [];
   let soDatBan = 0;
@@ -772,9 +777,9 @@ export async function batMayGia({ cong = CONG_MAC_DINH, kichBan = 'day-du', im =
     return { cuoc: id, ...cc, tin: [...cc.tin] };
   }
 
-  const datKichBan = (ten, { cham: ms = 0 } = {}) => {
+  const datKichBan = (ten, { cham: ms = 0, lich = null } = {}) => {
     if (!KICH_BAN.includes(ten)) throw new Error(`Kịch bản lạ: ${ten}`);
-    hienTai = ten; cham = Math.max(0, Number(ms) || 0); dem = {}; nhatKy = [];
+    hienTai = ten; cham = Math.max(0, Number(ms) || 0); lichTheoNgay = lich; dem = {}; nhatKy = [];
   };
 
   // --- Supabase Auth giả và bảng (/noi-bo) — đầu file, mục "/noi-bo — ĐĂNG NHẬP THẬT" -------------------------
@@ -955,7 +960,7 @@ export async function batMayGia({ cong = CONG_MAC_DINH, kichBan = 'day-du', im =
         case 'tin_tuyen_dung_cong_khai': return tra(200, tinTuyenDung(hienTai, nn));
         case 'lich_trong_theo_ma':
           if (hienTai === 'dat-ban-sap') return tra(500, loiPostgrest('XX000', 'upstream request timeout'));
-          return tra(200, lichTrong(hienTai));
+          return tra(200, lichTrong(hienTai, lichTheoNgay?.[thamSo.p_ngay]));
         case 'tao_dat_ban': {
           if (cham > 0) return void setTimeout(() => taoDatBan(thamSo), cham);
           return taoDatBan(thamSo);
