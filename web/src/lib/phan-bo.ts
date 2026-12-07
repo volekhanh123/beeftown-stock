@@ -368,13 +368,10 @@ export const CHU_PHAN_BO = {
   // SEO 24/11/2026: link tới ĐÚNG gói của phần thịt (neo #goi-<mã> trên trang Mua thịt về cùng thứ tiếng), chỉ hiện khi gói có trong menu.
   muaGoiNay: { vi: 'Mua gói này về nhà', en: 'Buy this pack to take home', ko: '이 팩 포장 구매하기' },
   nhanHop: { vi: 'Hợp với ai', en: 'Who it suits', ko: '추천 대상' },
-  // Hình con bò nhỏ ở dòng "Nằm ở đâu" (lib/so-do-con-bo.ts). {ten} = tên phần thịt theo thứ tiếng của trang.
-  hinhConBo: {
-    vi: 'Con bò nhìn nghiêng, đầu bên phải. Vùng tô đỏ là vị trí tương đối của {ten}.',
-    en: 'Side view of the animal, head on the right. The red area is the approximate position of the {ten}.',
-    ko: '소의 옆모습으로 머리는 오른쪽이에요. 빨간 부분이 {ten}의 대략적인 위치예요.',
-  },
-  viTri: { vi: 'Vị trí tương đối trên con bò', en: 'Approximate position on the animal', ko: '소에서의 대략적인 위치' },
+  // Nút gập chi tiết (<summary>, 07/12/2026 theo bản mẫu A4): «Xem thêm» khi đóng, «Thu gọn» khi mở — chữ Việt đã duyệt ở
+  // bộ lời văn giao diện 07/12/2026 (bản A); bản Anh, Hàn là tương đương ngắn. Hình con bò ở dòng "Nằm ở đâu" bỏ cùng ngày.
+  xemThem: { vi: 'Xem thêm', en: 'Show more', ko: '더 보기' },
+  thuGon: { vi: 'Thu gọn', en: 'Show less', ko: '접기' },
   // Chú thích thứ tiếng của tên khác: "ribeye (tiếng Anh)".
   ngonNguVi: { vi: 'tiếng Việt', en: 'Vietnamese', ko: '베트남어' },
   ngonNguEn: { vi: 'tiếng Anh', en: 'English', ko: '영어' },
@@ -546,11 +543,6 @@ export const CHU_PHAN_BO = {
     vi: ' (Wikimedia Commons), đã cắt khung và chỉnh sửa bằng AI (sửa màu, bỏ hơi nước trên vỉ).',
     en: ' (Wikimedia Commons), cropped and retouched with AI (colour corrected, steam haze removed).',
     ko: ' (Wikimedia Commons), 사진을 자르고 AI로 색 보정과 수증기 제거를 했어요.',
-  },
-  nguonConBo: {
-    vi: 'Hình con bò: krypt (CC0, openclipart.org), đã đổi màu và bỏ chú thích.',
-    en: 'Cow diagram: krypt (CC0, openclipart.org), recoloured, labels removed.',
-    ko: '소 그림: krypt (CC0, openclipart.org), 색을 바꾸고 설명 글을 뺐어요.',
   },
 } as const;
 

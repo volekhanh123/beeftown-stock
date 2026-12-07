@@ -9,14 +9,23 @@
  * Chữ và nguồn sự thật: lib/phan-bo.ts (đọc chú thích đầu file đó — đặc biệt danh sách thứ KHÔNG được
  * viết ra).
  *
+ * GỌN MỘT NỬA (07/12/2026, bản mẫu A4 Khánh duyệt): trang dài khoảng 20 màn điện thoại còn chừng một nửa mà KHÔNG
+ * bỏ câu nào — chi tiết gập trong <details> (chạy khi tắt JavaScript; chữ gập vẫn nằm trong trang cho máy tìm kiếm và
+ * cho tìm trong trang). Thứ tự: mở đầu (đoạn đầu hiện, đoạn sau gập) → hàng chip các phần thịt, dính ngay dưới đầu
+ * trang (màn thấp: dính mép trên) → "Chọn phần thịt theo khẩu vị" gập → mỗi phần một thẻ: ảnh, tên, tên gọi khác,
+ * "Cảm giác khi ăn", "Hợp với ai", link gói Mua thịt về hiện sẵn; "Nằm ở đâu", "Ăn ra sao", "Cách nướng" và dòng
+ * riêng của phần gập dưới «Xem thêm» → nướng chung → hỏi đáp → đặt bàn → nguồn ảnh. Hình con bò (krypt, CC0) đã bỏ
+ * như bản mẫu; dòng "Nằm ở đâu" giữ nguyên chữ. Chữ nút gập: «Xem thêm» khi đóng, «Thu gọn» khi mở (CSS theo [open]).
+ * Kiểm: crm/test/test-cong-khai-phan-bo.mjs (mã) và web/kiem-tra/trinh-duyet.mjs nhóm 14 (trang đã dựng).
+ *
  * Ảnh là ảnh chụp thật của người khác, giấy phép cho dùng lại (web/cong-cu/anh/NGUON-ANH-PHAN-BO.md),
  * không phải ảnh quán: không nhãn "Ảnh minh họa" (Khánh quyết 23/11/2026; riêng ảnh diềm thăn bò đã chỉnh bằng AI, dòng nguồn
  * ảnh nói rõ), alt tả đúng thứ nhìn thấy
  * và không nói đây là ảnh của quán. Dòng nguồn ảnh cuối trang là bắt buộc với ảnh CC BY 2.0
- * (diềm thăn bò) và ghi luôn tác giả các ảnh còn lại.
+ * (diềm thăn bò) và ghi luôn tác giả các ảnh còn lại — chỉ bỏ được khi ảnh của quán thay hết các ảnh này.
  *
- * Bề mặt các khối: trắng (mở đầu) → xám nhạt (chọn nhanh) → các phần thịt xen trắng / xám nhạt
- * → đen (nướng chung) → trắng (hỏi đáp) → đỏ (đặt bàn) → trắng (nguồn ảnh). `compressHTML`: thẻ
+ * Bề mặt: kem (mở đầu, hàng chip) → kem đậm (chọn nhanh, rồi các thẻ phần thịt trắng nối liền trên cùng nền)
+ * → đen (nướng chung) → kem (hỏi đáp) → đỏ (đặt bàn) → kem (nguồn ảnh). `compressHTML`: thẻ
  * nội dòng (<a>, <span>) nằm giữa dòng, không đứng đầu hay cuối dòng cạnh chữ.
  */
 import { chu, duongDanTuongUng } from '../lib/chu';
@@ -24,7 +33,6 @@ import { coKenhHoiBan } from '../lib/trang-cong-khai';
 import { muaThitVeMo } from '../lib/dich-dat-hang';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
 import { CHU_PHAN_BO as c, NGUON_ANH_DIEM_THAN, PHAN_BO, type PhanBo } from '../lib/phan-bo';
-import { CON_BO_THAN, VIEWBOX_CON_BO, VUNG_CON_BO } from '../lib/so-do-con-bo';
 import AnhPhanBo from './AnhPhanBo.astro';
 import BieuTuong from './BieuTuong.astro';
 
@@ -52,123 +60,141 @@ function tenKhac(p: PhanBo) {
     nhan: NHAN_NGON_NGU[ng][ngonNgu],
   }));
 }
+// Nhãn chip = tên phần thịt như trang đã in; tên có phần giải thích trong ngoặc ("LA Galbi (sườn bò cắt ngang)") thì chip
+// lấy tên riêng đứng trước ngoặc ("LA Galbi") — không chữ mới.
+const tenChip = (p: PhanBo) => p.ten[ngonNgu].replace(/\s*\(.*\)\s*$/, '');
 const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw - 40px)';
 ---
-{/* Hình con bò định nghĩa MỘT lần ở đây; mỗi phần thịt vẽ lại bằng <use> (lib/so-do-con-bo.ts). */}
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <g id="pb-con" set:html={CON_BO_THAN} />
-    {PHAN_BO.map(p => <g id={`pb-vung-${p.id}`} set:html={VUNG_CON_BO[p.id]} />)}
-  </defs>
-</svg>
-
-<section class="mo-dau-trang be-kem" aria-labelledby="pb-tieu-de">
+<section class="mo-dau-trang be-kem pb-mo-dau" aria-labelledby="pb-tieu-de">
   <div class="khung">
     <p class="hieu">{c.hieu[ngonNgu]}</p>
     <h1 id="pb-tieu-de">{c.tieuDe[ngonNgu]}</h1>
     <p class="dan">{c.dan[ngonNgu]}</p>
-    <p class="pb-quay">{c.quay[ngonNgu]}</p>
+    <details class="pb-gap">
+      <summary><span class="pb-mo">{c.xemThem[ngonNgu]}</span><span class="pb-thu">{c.thuGon[ngonNgu]}</span></summary>
+      <p class="pb-quay">{c.quay[ngonNgu]}</p>
+    </details>
   </div>
 </section>
 
-{/* Chọn nhanh: hai câu hỏi, bảng so sánh các phần, hai thứ nên nhìn trên khay. */}
+{/* Hàng chip: một link thường tới neo #pb-<id> của mỗi phần, theo thứ tự trang. Dính ngay dưới đầu trang (màn thấp:
+    mép trên); điện thoại hẹp thì cuộn ngang bên trong hàng, trang không tràn. Script dưới đánh dấu chip của phần
+    đang xem (aria-current="true", nền đặc và chữ đậm — không chỉ màu); tắt JavaScript thì link vẫn nhảy đúng. */}
+<nav class="pb-chip be-kem" aria-label={c.hieu[ngonNgu]}>
+  <ul class="chon-loc" role="list">
+    {PHAN_BO.map(p => <li><a href={`#pb-${p.id}`} data-pb-chip={p.id}>{tenChip(p)}</a></li>)}
+  </ul>
+</nav>
+
+{/* Chọn nhanh: hai câu hỏi, bảng so sánh các phần, hai thứ nên nhìn trên khay — gập chung dưới một «Xem thêm». */}
 <section class="muc be-kem-dam pb-chon" aria-labelledby="pb-h-chon">
   <div class="khung">
     <p class="hieu">{c.chonHieu[ngonNgu]}</p>
     <h2 id="pb-h-chon">{c.chonTieuDe[ngonNgu]}</h2>
-    <p class="dan">{c.chonDan[ngonNgu]}</p>
+    <details class="pb-gap">
+      <summary><span class="pb-mo">{c.xemThem[ngonNgu]}</span><span class="pb-thu">{c.thuGon[ngonNgu]}</span></summary>
+      <p class="dan">{c.chonDan[ngonNgu]}</p>
 
-    <table class="pb-bang">
-      <caption class="pb-an">{c.bangTen[ngonNgu]}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{c.cotPhan[ngonNgu]}</th>
-          <th scope="col">{c.cotAn[ngonNgu]}</th>
-          <th scope="col">{c.cotHop[ngonNgu]}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {PHAN_BO.map(p => (
+      <table class="pb-bang">
+        <caption class="pb-an">{c.bangTen[ngonNgu]}</caption>
+        <thead>
           <tr>
-            <th scope="row"><a href={`#pb-${p.id}`}>{p.ten[ngonNgu]}</a></th>
-            <td data-nhan={c.cotAn[ngonNgu]}>{c.bang[p.id][ngonNgu]}</td>
-            <td data-nhan={c.cotHop[ngonNgu]}>{p.hop[ngonNgu]}</td>
+            <th scope="col">{c.cotPhan[ngonNgu]}</th>
+            <th scope="col">{c.cotAn[ngonNgu]}</th>
+            <th scope="col">{c.cotHop[ngonNgu]}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
-    <p class="nho pb-ghi-chu">{c.bangGhiChu[ngonNgu]}</p>
+        </thead>
+        <tbody>
+          {PHAN_BO.map(p => (
+            <tr>
+              <th scope="row"><a href={`#pb-${p.id}`}>{p.ten[ngonNgu]}</a></th>
+              <td data-nhan={c.cotAn[ngonNgu]}>{c.bang[p.id][ngonNgu]}</td>
+              <td data-nhan={c.cotHop[ngonNgu]}>{p.hop[ngonNgu]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="nho pb-ghi-chu">{c.bangGhiChu[ngonNgu]}</p>
 
-    <div class="pb-doc">
-      <h3>{c.docTieuDe[ngonNgu]}</h3>
-      <dl class="pb-doc-ds">
-        <div>
-          <dt>{c.vanMoTen[ngonNgu]}</dt>
-          <dd>{c.vanMo[ngonNgu]}</dd>
-        </div>
-        <div>
-          <dt>{c.thoTen[ngonNgu]}</dt>
-          <dd>{c.tho[ngonNgu]}</dd>
-        </div>
-      </dl>
-    </div>
+      <div class="pb-doc">
+        <h3>{c.docTieuDe[ngonNgu]}</h3>
+        <dl class="pb-doc-ds">
+          <div>
+            <dt>{c.vanMoTen[ngonNgu]}</dt>
+            <dd>{c.vanMo[ngonNgu]}</dd>
+          </div>
+          <div>
+            <dt>{c.thoTen[ngonNgu]}</dt>
+            <dd>{c.tho[ngonNgu]}</dd>
+          </div>
+        </dl>
+      </div>
+    </details>
   </div>
 </section>
 
-{/* Từng phần thịt: ảnh một bên, chữ một bên (so le trên màn rộng); nền xen trắng và xám nhạt. */}
-{PHAN_BO.map((p, i) => (
-  <section class:list={['muc', i % 2 === 0 ? 'be-kem' : 'be-kem-dam', 'pb-phan', { 'pb-chan': i % 2 === 1 }]} id={`pb-${p.id}`} aria-labelledby={`pb-h-${p.id}`}>
-    <div class="khung pb-luoi">
-      <div class="pb-anh">
-        <AnhPhanBo phan={p.id} ngonNgu={ngonNgu} sizes={SIZES_ANH} />
-      </div>
-      <div class="pb-chu">
-        <h2 id={`pb-h-${p.id}`}>{p.ten[ngonNgu]}</h2>
-        <p class="pb-ten-khac">{c.nhanTenKhac[ngonNgu]}: {tenKhac(p).map((k, j) => <>{j > 0 && ' · '}<span lang={k.ng}>{k.chu}</span> ({k.nhan})</>)}</p>
-        <dl class="pb-ds">
-          <div>
-            <dt>{c.nhanNoi[ngonNgu]}</dt>
-            <dd class="pb-noi">
-              <p>{p.noi[ngonNgu]}</p>
-              <figure class="pb-con-bo">
-                <svg viewBox={VIEWBOX_CON_BO} role="img" aria-label={c.hinhConBo[ngonNgu].replace('{ten}', p.ten[ngonNgu])}>
-                  <use href="#pb-con" />
-                  <use href={`#pb-vung-${p.id}`} />
-                </svg>
-                <figcaption>{c.viTri[ngonNgu]}</figcaption>
-              </figure>
-            </dd>
+{/* Từng phần thịt: một thẻ trắng — ảnh, tên, tên gọi khác, cảm giác khi ăn, hợp với ai, link gói hiện sẵn; phần còn lại
+    gập. Màn rộng: ảnh một bên, chữ một bên (so le). Neo #pb-<id> nằm trên thẻ. Khối thẻ nối liền khối chọn nhanh (cùng
+    nền kem đậm, đệm trên 0) để trang không thêm một khoảng trống khối. */}
+<div class="muc be-kem-dam pb-cac-phan">
+  <div class="khung pb-ds-phan">
+    {PHAN_BO.map((p, i) => (
+      <section class:list={['the', 'pb-phan', { 'pb-chan': i % 2 === 1 }]} id={`pb-${p.id}`} aria-labelledby={`pb-h-${p.id}`}>
+        <div class="pb-luoi">
+          <div class="pb-anh">
+            <AnhPhanBo phan={p.id} ngonNgu={ngonNgu} sizes={SIZES_ANH} />
           </div>
-          <div>
-            <dt>{c.nhanAn[ngonNgu]}</dt>
-            <dd>{p.an[ngonNgu]}</dd>
+          <div class="pb-chu">
+            <h2 id={`pb-h-${p.id}`}>{p.ten[ngonNgu]}</h2>
+            <p class="pb-ten-khac">{c.nhanTenKhac[ngonNgu]}: {tenKhac(p).map((k, j) => <>{j > 0 && ' · '}<span lang={k.ng}>{k.chu}</span> ({k.nhan})</>)}</p>
+            <dl class="pb-ds pb-ds-gon">
+              <div>
+                <dt>{c.cotAn[ngonNgu]}</dt>
+                <dd>{c.bang[p.id][ngonNgu]}</dd>
+              </div>
+              <div>
+                <dt>{c.nhanHop[ngonNgu]}</dt>
+                <dd>{p.hop[ngonNgu]}</dd>
+              </div>
+            </dl>
+            {/* Link chung tới trang Mua thịt về: đúng điều kiện cũ (phần có dòng riêng, có gói, trang đang mở, chưa có link tới đúng gói). */}
+            {p.them && (
+              <>{p.coGoiMuaVe && muaVeMo && !goiTheoPhan[p.id] && <p class="pb-them"><a class="lien-ket" href={duongDanTuongUng('/mua-thit-ve', ngonNgu)}>{c.xemGoi[ngonNgu]}<BieuTuong ten="mui-ten" /></a></p>}</>
+            )}
+            {/* SEO 24/11/2026: phần nào có gói trong menu Mua thịt về thì dẫn thẳng tới thẻ gói đó (neo #goi-<mã>); không có gói thì không có nút. */}
+            {goiTheoPhan[p.id] && (
+              <div class="hang-nut pb-mua"><a class="nut nut-vien" href={goiTheoPhan[p.id]} data-pb-mua-goi={p.id}>{c.muaGoiNay[ngonNgu]}</a></div>
+            )}
+            <details class="pb-gap pb-chi-tiet">
+              {/* aria-describedby: trình đọc màn hình nghe «Xem thêm» kèm tên phần thịt, không phải bảy nút giống hệt nhau. */}
+              <summary aria-describedby={`pb-h-${p.id}`}><span class="pb-mo">{c.xemThem[ngonNgu]}</span><span class="pb-thu">{c.thuGon[ngonNgu]}</span></summary>
+              <dl class="pb-ds">
+                <div>
+                  <dt>{c.nhanNoi[ngonNgu]}</dt>
+                  <dd>{p.noi[ngonNgu]}</dd>
+                </div>
+                <div>
+                  <dt>{c.nhanAn[ngonNgu]}</dt>
+                  <dd>{p.an[ngonNgu]}</dd>
+                </div>
+                <div>
+                  <dt>{c.nhanNuong[ngonNgu]}</dt>
+                  <dd>{p.nuong[ngonNgu]}</dd>
+                </div>
+                {p.them && (
+                  <div>
+                    <dt>{p.them.nhan[ngonNgu]}</dt>
+                    <dd><p class="pb-them">{p.them.chu[ngonNgu]}</p></dd>
+                  </div>
+                )}
+              </dl>
+            </details>
           </div>
-          <div>
-            <dt>{c.nhanNuong[ngonNgu]}</dt>
-            <dd>{p.nuong[ngonNgu]}</dd>
-          </div>
-          {p.them && (
-            <div>
-              <dt>{p.them.nhan[ngonNgu]}</dt>
-              <dd>
-                <p class="pb-them">{p.them.chu[ngonNgu]}</p>
-                {p.coGoiMuaVe && muaVeMo && !goiTheoPhan[p.id] && <p class="pb-them"><a class="lien-ket" href={duongDanTuongUng('/mua-thit-ve', ngonNgu)}>{c.xemGoi[ngonNgu]}<BieuTuong ten="mui-ten" /></a></p>}
-              </dd>
-            </div>
-          )}
-          <div>
-            <dt>{c.nhanHop[ngonNgu]}</dt>
-            <dd>{p.hop[ngonNgu]}</dd>
-          </div>
-        </dl>
-        {/* SEO 24/11/2026: phần nào có gói trong menu Mua thịt về thì dẫn thẳng tới thẻ gói đó (neo #goi-<mã>); không có gói thì không có nút. */}
-        {goiTheoPhan[p.id] && (
-          <div class="hang-nut pb-mua"><a class="nut nut-vien" href={goiTheoPhan[p.id]} data-pb-mua-goi={p.id}>{c.muaGoiNay[ngonNgu]}</a></div>
-        )}
-      </div>
-    </div>
-  </section>
-))}
+        </div>
+      </section>
+    ))}
+  </div>
+</div>
 
 {/* Nướng chung trên vỉ gas: dải đen, năm lời dặn đánh số. Số trắng (đỏ trên đen chỉ 3,16 : 1). */}
 <section class="muc be-toi pb-nuong" aria-labelledby="pb-h-nuong">
@@ -215,22 +241,113 @@ const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw
   </div>
 </section>
 
-{/* Nguồn ảnh: tác giả mọi ảnh; ảnh CC BY 2.0 kèm giấy phép, trang gốc và việc đã chỉnh. */}
+{/* Nguồn ảnh: tác giả mọi ảnh; ảnh CC BY 2.0 kèm giấy phép, trang gốc và việc đã chỉnh. Giấy phép của các ảnh đòi ghi tên
+    tác giả: khối này ở lại tới khi ảnh của quán thay hết các ảnh này. */}
 <section class="muc be-kem pb-nguon" aria-labelledby="pb-h-nguon">
   <div class="khung-hep">
     <h2 id="pb-h-nguon" class="pb-nguon-h">{c.nguonTieuDe[ngonNgu]}</h2>
     <p class="nho">{c.nguonDan[ngonNgu]}</p>
-    <p class="nho">{c.nguonConBo[ngonNgu]}</p>
     <p class="nho">{c.nguonDiemThanTruoc[ngonNgu]}<a href={NGUON_ANH_DIEM_THAN.trang} rel="noopener" lang="en">Yazawa cut harami</a>{c.nguonDiemThanGiua[ngonNgu]}<a href={NGUON_ANH_DIEM_THAN.giayPhep} rel="noopener" lang="en">CC BY 2.0</a>{c.nguonDiemThanSau[ngonNgu]}</p>
   </div>
 </section>
 
+<script>
+  // Đánh dấu chip của phần đang xem (aria-current="true") và kéo chip đó vào tầm nhìn trong hàng chip. Chỉ là phần
+  // thêm: không script thì chip vẫn là link thường nhảy tới đúng phần. Phần đang xem = phần cuối cùng có mép trên đã
+  // qua vạch dò (dưới đáy hàng chip một đoạn: neo dừng phần ngay dưới hàng chip, cách 12px); trên phần đầu tiên hay
+  // khi phần cuối đã cuộn hết lên trên hàng chip thì không chip nào.
+  const hang = document.querySelector<HTMLElement>('.pb-chip');
+  const ds = hang?.querySelector<HTMLElement>('ul');
+  const chip = [...document.querySelectorAll<HTMLAnchorElement>('.pb-chip a[data-pb-chip]')];
+  const phan = chip.map(a => document.getElementById(`pb-${a.dataset.pbChip}`));
+  if (hang && ds && chip.length && phan.every(Boolean)) {
+    const giamChuyenDong = matchMedia('(prefers-reduced-motion: reduce)');
+    let cho = false;
+    let dang = -1;
+    const capNhat = () => {
+      cho = false;
+      const day = hang.getBoundingClientRect().bottom;
+      const vach = day + Math.min(120, (innerHeight - day) / 3);
+      let moi = -1;
+      phan.forEach((s, i) => { if (s!.getBoundingClientRect().top <= vach) moi = i; });
+      if (moi >= 0 && phan[moi]!.getBoundingClientRect().bottom <= day) moi = -1;
+      if (moi === dang) return;
+      if (dang >= 0) chip[dang].removeAttribute('aria-current');
+      dang = moi;
+      if (moi < 0) return;
+      const a = chip[moi];
+      a.setAttribute('aria-current', 'true');
+      // Kéo chip vào giữa hàng khi nó khuất một phần — chỉ cuộn ngang trong hàng, không cuộn trang.
+      const r = a.getBoundingClientRect(), h = ds.getBoundingClientRect();
+      if (r.left < h.left || r.right > h.right) {
+        ds.scrollTo({ left: ds.scrollLeft + r.left - h.left - (h.width - r.width) / 2, behavior: giamChuyenDong.matches ? 'auto' : 'smooth' });
+      }
+    };
+    const hen = () => { if (!cho) { cho = true; requestAnimationFrame(capNhat); } };
+    addEventListener('scroll', hen, { passive: true });
+    addEventListener('resize', hen, { passive: true });
+    // Mở / đóng «Xem thêm» đẩy các thẻ bên dưới mà không cuộn: tính lại chip đang xem.
+    document.addEventListener('toggle', hen, true);
+    // Chữ to (phóng chữ của máy, trình duyệt) làm hàng chip cao hơn 65px: chỗ chừa khi nhảy tới neo theo chiều cao thật.
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => document.documentElement.style.setProperty('--pb-cao-chip', `${Math.ceil(hang.getBoundingClientRect().height)}px`)).observe(hang);
+    }
+    capNhat();
+  }
+</script>
+
 <style>
+  /* --- Nút gập «Xem thêm» / «Thu gọn» --------------------------------------- */
+  /* Chữ gạch chân đậm như .lien-ket, cao 48px; chữ đổi theo [open] bằng CSS (tắt JavaScript vẫn đúng). Vòng focus: luật
+     chung .ck :focus-visible. */
+  .pb-gap > summary {
+    display: inline-flex; align-items: center; min-height: var(--cham);
+    font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .3em;
+    color: var(--chu-chinh); cursor: pointer; list-style: none;
+  }
+  .pb-gap > summary::-webkit-details-marker { display: none; }
+  .pb-gap > summary:active { color: var(--nhan); }
+  @media (hover: hover) { .pb-gap > summary:hover { color: var(--nhan); } }
+  .pb-gap > summary .pb-thu, .pb-gap[open] > summary .pb-mo { display: none; }
+  .pb-gap[open] > summary .pb-thu { display: inline; }
+
   /* --- Mở đầu ---------------------------------------------------------------- */
-  .pb-quay { margin: var(--k-5) 0 0; max-width: 62ch; color: var(--chu-phu); }
+  .pb-mo-dau { padding-block: var(--k-7) var(--k-5); }
+  @media (min-width: 900px) { .pb-mo-dau { padding-block: var(--k-8) var(--k-6); } }
+  .pb-mo-dau .dan { margin-bottom: 0; }
+  .pb-quay { margin: var(--k-3) 0 0; max-width: 62ch; color: var(--chu-phu); }
+
+  /* --- Hàng chip (dính) ------------------------------------------------------ */
+  /* Dính ngay dưới đầu trang (--cao-dau); màn thấp (≤ 500px) đầu trang thôi dính nên hàng chip dính mép trên. Cao cố
+     định --pb-cao-chip (8 + 48 + 8 + nét kẻ 1px; script đo lại khi chữ to): neo và Tab chừa đúng chừng đó dưới đầu trang. */
+  :global(html:has(body.ck):has(.pb-chip)) { --pb-cao-chip: 65px; scroll-padding-top: calc(var(--cao-dau) + var(--pb-cao-chip) + 12px); }
+  @media (max-height: 500px) { :global(html:has(body.ck):has(.pb-chip)) { scroll-padding-top: calc(var(--pb-cao-chip) + 12px); } }
+  .pb-chip { position: sticky; top: var(--cao-dau); z-index: 30; border-bottom: 1px solid var(--vien); }
+  @media (max-height: 500px) { .pb-chip { top: 0; } }
+  /* Hàng chip một dòng, cuộn ngang bên trong (không tràn trang); nút như .chon-loc của trang (nút viền 48px, góc 4px). */
+  .pb-chip ul {
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    list-style: none; padding-block: var(--k-2); gap: var(--k-2);
+    /* Cuộn tới sát mép màn hình; chip đầu, chip cuối thẳng lề của khung (.khung: rộng tối đa --rong-ck, giữa trang). */
+    padding-inline: max(var(--le), (100% - var(--rong-ck)) / 2);
+  }
+  .pb-chip ul::-webkit-scrollbar { display: none; }
+  .pb-chip li { flex: none; display: flex; }
+  .pb-chip a {
+    display: inline-flex; align-items: center; min-height: var(--cham); padding: 0 var(--k-4);
+    font-weight: 600; font-size: 15px; line-height: 1.3; white-space: nowrap; text-decoration: none;
+    border: 1.5px solid var(--chu-chinh); border-radius: var(--bo); color: var(--chu-chinh); background: transparent;
+    transition: background-color var(--nhanh), color var(--nhanh);
+  }
+  /* Vòng focus nằm trong chip: hàng cuộn ngang cắt mọi thứ tràn ra ngoài. */
+  .pb-chip a:focus-visible { outline: 3px solid var(--vong-focus); outline-offset: -5px; }
+  .pb-chip a[aria-current='true'] { background: var(--chu-chinh); color: var(--nen); font-weight: 800; }
+  .pb-chip a:not([aria-current='true']):active { background: var(--vien); }
+  @media (hover: hover) { .pb-chip a:not([aria-current='true']):hover { background: var(--vien); } }
+  @media (forced-colors: active) { .pb-chip a[aria-current='true'] { border-width: 3px; } }
 
   /* --- Chọn nhanh: bảng so sánh ---------------------------------------------- */
-  .pb-chon h2 { max-width: 22ch; }
+  .pb-chon h2 { max-width: 22ch; margin-bottom: 0; }
   .pb-chon .dan { margin-top: var(--k-4); }
   /* Tên bảng cho trình đọc màn hình; mắt thường đã có h2 ngay trên. */
   .pb-an { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -271,35 +388,42 @@ const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw
   .pb-doc-ds dt { font-size: var(--co-h3); font-weight: 700; margin-bottom: var(--k-2); }
   .pb-doc-ds dd { margin: 0; max-width: 56ch; }
 
-  /* --- Từng phần thịt -------------------------------------------------------- */
-  /* Neo từ bảng so sánh: đầu trang dính cao 64 / 80px không che tiêu đề của phần. */
-  .pb-phan { scroll-margin-top: var(--cao-dau); }
-  .pb-luoi { display: grid; gap: var(--k-6); grid-template-columns: 1fr; align-items: start; }
+  /* --- Từng phần thịt: thẻ trắng ----------------------------------------------- */
+  /* Nối liền khối chọn nhanh ngay trên (cùng nền): không đệm trên; đệm dưới là đệm khối thường của .muc. */
+  .pb-cac-phan { padding-top: 0; }
+  .pb-ds-phan { display: grid; gap: var(--k-4); }
+  @media (min-width: 900px) { .pb-ds-phan { gap: var(--k-6); } }
+  /* Thẻ giữ đệm chuẩn của .the (--dem-the); ảnh nằm trong đệm. */
+  .pb-luoi { display: grid; grid-template-columns: 1fr; gap: var(--k-2); align-items: start; }
   .pb-anh { max-width: 560px; }
-  @media (min-width: 900px) {
-    .pb-luoi { grid-template-columns: 5fr 6fr; gap: var(--k-8); }
+  /* Từ 600px, và ở màn thấp (điện thoại xoay ngang): ảnh một bên, chữ một bên — bấm chip thì tên phần thịt nằm ngay
+     dưới hàng chip, không bị ảnh đẩy xuống dưới màn hình. */
+  @media (min-width: 600px), (max-height: 500px) and (min-width: 480px) {
+    .pb-luoi { grid-template-columns: 5fr 6fr; gap: var(--k-5); }
     .pb-anh { max-width: none; }
     /* So le: phần thứ hai, thứ tư đặt ảnh bên phải. */
     .pb-chan .pb-anh { order: 2; }
     .pb-chan .pb-luoi { grid-template-columns: 6fr 5fr; }
   }
-  .pb-chu h2 { margin: 0; max-width: 22ch; }
-  .pb-ten-khac { margin: var(--k-3) 0 0; font-size: var(--co-nho); color: var(--chu-phu); }
-  .pb-ds { margin: var(--k-5) 0 0; display: grid; gap: 0; }
-  .pb-ds > div { border-top: 1px solid var(--vien); padding: var(--k-4) 0; }
-  .pb-ds > div:last-child { border-bottom: 1px solid var(--vien); }
-  .pb-ds dt { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--nhan-nho); margin-bottom: var(--k-2); }
+  @media (min-width: 900px) { .pb-luoi { gap: var(--k-7); } .pb-chu { padding-block: var(--k-4); } }
+  .pb-chu h2 { margin: 0; max-width: 22ch; font-size: 24px; line-height: 1.2; }
+  @media (min-width: 900px) { .pb-chu h2 { font-size: var(--co-h2); } }
+  .pb-ten-khac { margin: var(--k-1) 0 0; font-size: var(--co-nho); color: var(--chu-phu); }
+  .pb-ds { margin: var(--k-3) 0 0; display: grid; gap: 0; }
+  .pb-ds > div { border-top: 1px solid var(--vien); padding: var(--k-3) 0; }
+  .pb-ds dt { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--nhan-nho); margin-bottom: var(--k-1); }
   .pb-ds dd { margin: 0; max-width: 62ch; }
+  /* Hai dòng hiện sẵn: nhãn nhỏ đứng đầu dòng chữ (không chiếm một dòng riêng), không vạch ngăn. */
+  .pb-ds-gon > div { border-top: 0; padding: var(--k-1) 0; }
+  .pb-ds-gon { margin-top: var(--k-1); }
+  .pb-ds-gon > div:first-child { border-top: 1px solid var(--vien); padding-top: var(--k-2); }
+  .pb-ds-gon dt { display: inline; margin: 0 var(--k-2) 0 0; }
+  .pb-ds-gon dd { display: inline; }
   .pb-them { margin: 0; }
-  .pb-them + .pb-them { margin-top: var(--k-2); }
-  .pb-mua { margin-top: var(--k-5); }
-  /* Dòng "Nằm ở đâu": chữ và hình con bò nhỏ cạnh nhau từ 600px; điện thoại thì hình xuống dưới chữ. */
-  .pb-ds dd.pb-noi { max-width: none; display: grid; gap: var(--k-4); grid-template-columns: 1fr; align-items: start; }
-  .pb-noi p { margin: 0; max-width: 56ch; }
-  .pb-con-bo { margin: 0; max-width: 200px; }
-  .pb-con-bo svg { display: block; width: 100%; height: auto; }
-  .pb-con-bo figcaption { margin-top: var(--k-1); font-size: var(--co-ti); color: var(--chu-phu); }
-  @media (min-width: 600px) { .pb-ds dd.pb-noi { grid-template-columns: minmax(0, 1fr) 170px; gap: var(--k-5); } }
+  .pb-chu > .pb-them { margin-top: var(--k-1); }
+  .pb-mua { margin-top: var(--k-3); }
+  .pb-chi-tiet .pb-ds { margin-top: var(--k-2); }
+  .pb-chi-tiet .pb-ds > div:last-child { padding-bottom: 0; }
 
   /* --- Nướng chung (dải đen) ------------------------------------------------- */
   .pb-nuong h2 { max-width: 24ch; }
