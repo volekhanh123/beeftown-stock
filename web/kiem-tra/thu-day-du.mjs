@@ -106,6 +106,15 @@
  *       lượt trả từ bộ nhớ đệm, hay chỉ tra bộ nhớ đệm, không tính) — với Chromium (nghe Clear-Site-Data của trả lời kết
  *       thúc phiên: trang "xác nhận gửi lại form" của trình duyệt), với trình duyệt không nghe lệnh đó (giả bằng cookie:
  *       trang được xin lại bằng GET), và khi đã đăng nhập lại trước khi Quay lại (form cũ không chạy dưới phiên mới).
+ *  18. Đổi ngày ở trang Đặt bàn (vi/en/ko; lịch riêng từng ngày của gia-supabase.mjs): gõ ngày bằng bàn phím, không bấm
+ *       "Xem ngày này" → khung giờ của ngày đó hiện, không tải lại trang lần nào, con trỏ ở yên ô ngày; số người, họ tên,
+ *       số điện thoại, dịp, ghi chú, ô nhận tin còn nguyên, giờ của ngày cũ bị bỏ; địa chỉ trang mang ngày mới, không
+ *       mang chữ khách gõ. Ngày hết chỗ: câu hết chỗ trong form, gửi không đi. Mất mạng lúc tải khung giờ: ô ngày lệch
+ *       khung giờ → gửi không đi, con trỏ về ô ngày; có mạng lại → yêu cầu mang đúng ngày đang thấy. Trang mở ở ngày hết
+ *       chỗ → đổi ngày thì form hiện, gửi được. Thẻ "đã nhận" có nút nhắn tin (cùng link, cùng chữ với khung lỗi).
+ *  19. Nguồn khách (utm_source / utm_medium / utm_campaign) tới tao_dat_ban: có nguồn + đổi ngày, không nguồn (trống),
+ *       hỏi bàn nhanh của trang chủ đã mang nguồn, tắt JavaScript + "Xem ngày này"; nguồn dài có thẻ HTML thành chữ trơn
+ *       100 ký tự; database 500 rồi gửi lại vẫn mang nguồn, khung lỗi không đổi.
  *
  * Hỏng thì ảnh chụp nằm ở kiem-tra/anh-loi/day-du/ (CI tải lên cùng artifact của
  * trinh-duyet.mjs).
@@ -345,6 +354,9 @@ try {
     await page.fill('form[data-hoi-ban] [name="sdt"]', KHACH.sdt);
   }
   const nutGui = () => page.locator('form[data-hoi-ban] [type="submit"]').first();
+  /** Bỏ bản nháp 15 phút của form hỏi bàn (sessionStorage chung mọi thứ tiếng của thẻ này). Bản nháp mang ngày của
+   *  lượt trước: trang mở ra sẽ tự tải khung giờ của ngày đó — kiểm thử nào cần trang mở ở hôm nay thì gọi trước. */
+  const boBanNhap = () => page.evaluate(() => sessionStorage.removeItem('bt-hoi-ban')).catch(() => {});
 
   /** Gửi form (bấm một lần hoặc bấm đúp) và chờ trang sau khi gửi tải xong. */
   async function gui({ dup = false } = {}) {
@@ -574,9 +586,14 @@ try {
     mayGia.datKichBan('day-du');
     for (const nn of NGON_NGU) {
       const hoiBan = duongDanTuongUng('/dat-ban', nn);
+      // Bản nháp của thứ tiếng trước mang ngày mai: không bỏ thì trang mở thẳng ở ngày mai, "đổi" sang ngày mai
+      // không đổi gì, và giờ vừa chọn (cho chính ngày mai) bị tính nhầm là giờ của ngày cũ.
+      await boBanNhap();
       await page.goto(goc + hoiBan, { waitUntil: 'load' });
       await dienForm();
       const homNay = await page.locator('form[data-doi-ngay] input[name="ngay"]').getAttribute('min');
+      ok(`đổi ngày ${hoiBan}: trang mở ở hôm nay (điều kiện của phép thử)`,
+         await page.locator('form[data-hoi-ban] input[type="hidden"][name="ngay"]').inputValue() === homNay);
       const ngayMoi = congNgay(homNay, 1);
       await page.fill('form[data-doi-ngay] input[name="ngay"]', ngayMoi);
       const sau = page.waitForNavigation({ waitUntil: 'load', timeout: 30000 });
@@ -651,6 +668,9 @@ try {
     for (const nn of NGON_NGU) {
       const hoiBan = duongDanTuongUng('/dat-ban', nn);
       mayGia.datKichBan('day-du');
+      // Không bỏ bản nháp (ngày mai, từ nhóm 3) thì trang tự tải khung giờ ngày mai — lượt tải đó có thể tới sau khi
+      // form đã đóng, và trang đổi sang thẻ "chưa mở" trước cả lượt gửi đang thử.
+      await boBanNhap();
       await page.goto(goc + hoiBan, { waitUntil: 'load' });
       await dienForm();
       mayGia.datKichBan('dat-ban-dong');
@@ -2975,6 +2995,296 @@ try {
       const hetKhoa = await p.waitForFunction(() => !document.documentElement.classList.contains('tlt-khoa'), null, { timeout: 2000 }).then(() => true, () => false);
       ok('Đóng khung: hết khóa cuộn trang', hetKhoa);
       ok('Cả nhóm không lỗi JavaScript', loiJs.length === 0, loiJs.join(' | '));
+    } finally {
+      await c.close();
+      mayGia.datKichBan('day-du');
+    }
+  });
+
+  // =========================================================================
+  // Form hỏi bàn trong một context riêng (sessionStorage sạch): đọc ô, điền, gửi — dùng cho nhóm 18 và 19.
+  const hoiBanTrong = p => {
+    const ngayGui = () => p.locator('form[data-hoi-ban] input[type="hidden"][name="ngay"]').getAttribute('value').catch(() => null);
+    return {
+      /** Chờ khung giờ của form gửi thuộc về ngày `n` (ô ẩn ngay của form POST). */
+      choNgay: n => p.waitForFunction(x => document.querySelector('form[data-hoi-ban] input[type="hidden"][name="ngay"]')?.value === x,
+        n, { timeout: 10000 }).then(() => true, () => false),
+      ngayGui,
+      o: () => p.evaluate(() => {
+        const f = document.querySelector('form[data-hoi-ban]');
+        const gt = ten => f?.elements.namedItem(ten)?.value ?? null;
+        return {
+          oNgay: document.querySelector('#hb-ngay')?.value ?? null,
+          ngay: f?.querySelector('input[type="hidden"][name="ngay"]')?.value ?? null,
+          gio: [...(f?.querySelectorAll('input[name="gio"]') ?? [])].map(r => r.value),
+          gioChon: f?.querySelector('input[name="gio"]:checked')?.value ?? null,
+          hetCho: !!f?.querySelector('.hb-het-cho'),
+          so_khach: gt('so_khach'), ho_ten: gt('ho_ten'), sdt: gt('sdt'), dip: gt('dip'), ghi_chu: gt('ghi_chu'),
+          dong_y: f?.querySelector('#hb-dong-y')?.checked ?? null,
+          tieuDiem: document.activeElement?.id ?? '',
+        };
+      }),
+      chonGio: async gio => {
+        const nhan = p.locator(`form[data-hoi-ban] label:has(input[name="gio"][value="${gio}"])`);
+        if (await nhan.count()) await nhan.click();
+        else await p.locator(`form[data-hoi-ban] input[name="gio"][value="${gio}"]`).check({ force: true });
+      },
+      /** Bấm "Gửi yêu cầu" và chờ trang sau tải xong (có chuyển trang). */
+      gui: async () => {
+        const sau = p.waitForNavigation({ waitUntil: 'load', timeout: 30000 });
+        await p.locator('form[data-hoi-ban] [type="submit"]').click();
+        await sau;
+        await p.waitForLoadState('networkidle').catch(() => {});
+      },
+    };
+  };
+  /** Tham số của lượt tao_dat_ban gần nhất mà Supabase giả nhận. */
+  const goiDatBanCuoi = () => mayGia.nhatKy().filter(x => x.ham === 'tao_dat_ban').at(-1)?.thamSo ?? null;
+
+  // =========================================================================
+  await nhom('18 · ĐỔI NGÀY: KHUNG GIỜ ĐỔI NGAY KHÔNG CẦN BẤM, CHỮ ĐÃ ĐIỀN Ở LẠI, KHÔNG GỬI ĐƯỢC YÊU CẦU NGÀY CŨ', async () => {
+    // Lỗi đo trên beeftown.vn ngày 07/12/2026: khách đổi ô ngày mà không bấm "Xem ngày này" thì yêu cầu vẫn gửi đi với
+    // ngày cũ (mặc định hôm nay) — form gửi mang ngày của khung giờ đang hiện, không phải ngày khách thấy trong ô.
+    // Lịch riêng từng ngày (gia-supabase.mjs, lich): ngày mai chỉ còn 18:00 và 19:00, ngày kia hết chỗ — khung giờ trên
+    // trang cho biết nó thuộc về ngày nào.
+    const homNay = homNayVn();
+    const ngayMai = congNgay(homNay, 1), ngayKia = congNgay(homNay, 2), ngayBa = congNgay(homNay, 3);
+    const LICH = { [ngayMai]: ['18:00:00', '19:00:00'], [ngayKia]: [] };
+    const CHU = { ...KHACH, dip: 'Sinh nhật thử', ghi_chu: 'Ghi chú thử: ngồi gần cửa sổ' };
+    const coChuKhach = s => [CHU.ho_ten, CHU.sdt, CHU.sdt.slice(1), CHU.dip, CHU.ghi_chu].some(x => s.includes(x));
+    const GIO_MAI = JSON.stringify(LICH[ngayMai]);
+
+    for (const nn of NGON_NGU) {
+      const hoiBan = duongDanTuongUng('/dat-ban', nn);
+      mayGia.datKichBan('day-du', { lich: LICH });
+      const c = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 } });
+      // Thứ tự ô ngày / tháng / năm của ô ngày theo ngôn ngữ của trình duyệt trên máy chạy thử: gõ thử vào một ô trống.
+      const thu = await c.newPage();
+      await thu.setContent('<input type="date" id="d">');
+      await thu.focus('#d');
+      await thu.keyboard.type('01022030');
+      const mau = await thu.inputValue('#d');
+      await thu.close();
+      const go = n => { const [y, m, d] = n.split('-'); return mau === '2030-02-01' ? d + m + y : mau === '2030-01-02' ? m + d + y : y + m + d; };
+      const p = await c.newPage();
+      const loiJs = [];
+      p.on('pageerror', e => loiJs.push(e.message));
+      const taiTrang = [];   // mọi lượt tải trang (điều hướng) kể từ lúc khách bắt đầu điền
+      const hb = hoiBanTrong(p);
+      try {
+        await p.goto(goc + hoiBan, { waitUntil: 'load' });
+        await hb.chonGio('11:00:00');
+        await p.selectOption('form[data-hoi-ban] select[name="so_khach"]', '4');
+        for (const ten of ['ho_ten', 'sdt', 'dip', 'ghi_chu']) await p.fill(`form[data-hoi-ban] [name="${ten}"]`, CHU[ten]);
+        await p.check('form[data-hoi-ban] #hb-dong-y');
+        p.on('request', r => { if (r.isNavigationRequest() && r.frame() === p.mainFrame()) taiTrang.push(r.url()); });
+
+        // (a) Gõ ngày mai bằng bàn phím vào ô ngày, như khách — không bấm "Xem ngày này".
+        await p.locator('#hb-ngay').focus();
+        await p.keyboard.type(go(ngayMai), { delay: 120 });
+        const daDoi = await hb.choNgay(ngayMai);
+        const a = await hb.o();
+        const tot = [
+          ok(`${hoiBan}: gõ ngày ${ngayMai} bằng bàn phím → khung giờ trên trang là của ngày đó (${LICH[ngayMai].join(', ')}), form gửi mang đúng ngày đang thấy`,
+             daDoi && a.oNgay === ngayMai && a.ngay === ngayMai && JSON.stringify(a.gio) === GIO_MAI, JSON.stringify(a)),
+          ok(`${hoiBan}: gõ từng phím không tải lại trang lần nào`, taiTrang.length === 0, taiTrang.join(' | ')),
+          ok(`${hoiBan}: số người, họ tên, số điện thoại, dịp, ghi chú, ô nhận tin vẫn nguyên sau khi đổi ngày`,
+             a.so_khach === '4' && a.ho_ten === CHU.ho_ten && a.sdt === CHU.sdt && a.dip === CHU.dip && a.ghi_chu === CHU.ghi_chu
+               && a.dong_y === true, JSON.stringify(a)),
+          ok(`${hoiBan}: giờ đã chọn của ngày cũ bị bỏ — khách chọn lại giờ cho ngày mới`, a.gioChon === null, JSON.stringify(a)),
+          ok(`${hoiBan}: con trỏ vẫn ở ô ngày (gõ tiếp được bằng bàn phím)`, a.tieuDiem === 'hb-ngay', a.tieuDiem),
+          ok(`${hoiBan}: địa chỉ trang mang ngày mới và không mang họ tên, số điện thoại, dịp, ghi chú`,
+             new URL(p.url()).searchParams.get('ngay') === ngayMai && !coChuKhach(decodeURIComponent(p.url())), p.url()),
+        ];
+
+        // (b) Ngày hết chỗ: khung giờ nói hết chỗ, các ô vẫn còn, bấm gửi không đi đâu.
+        await p.fill('#hb-ngay', ngayKia);
+        const daDoiKia = await hb.choNgay(ngayKia);
+        const demTruoc = mayGia.dem().tao_dat_ban ?? 0;
+        await p.locator('form[data-hoi-ban] [type="submit"]').click();
+        await cho(400);
+        const b = await hb.o();
+        tot.push(
+          ok(`${hoiBan}: đổi sang ngày hết chỗ ${ngayKia} → không còn khung giờ nào, câu "hết chỗ" hiện trong form, các ô vẫn nguyên`,
+             daDoiKia && b.gio.length === 0 && b.hetCho && b.ho_ten === CHU.ho_ten && b.ghi_chu === CHU.ghi_chu && b.dong_y === true, JSON.stringify(b)),
+          ok(`${hoiBan}: ngày hết chỗ → bấm gửi không gọi database, con trỏ về ô ngày`,
+             (mayGia.dem().tao_dat_ban ?? 0) === demTruoc && b.tieuDiem === 'hb-ngay', JSON.stringify(b)),
+        );
+
+        // (c) Mất mạng đúng lúc tải khung giờ của ngày mới: ô ngày đã là ngày khác, khung giờ còn của ngày cũ.
+        await p.fill('#hb-ngay', ngayMai);
+        await hb.choNgay(ngayMai);
+        await hb.chonGio('18:00:00');
+        const chanTai = u => u.pathname === hoiBan && u.searchParams.get('ngay') === ngayBa;
+        await p.route(chanTai, r => r.abort('internetdisconnected'));
+        await p.fill('#hb-ngay', ngayBa);
+        await cho(1500);
+        await p.locator('form[data-hoi-ban] [type="submit"]').click();
+        await cho(600);
+        const c_ = await hb.o();
+        tot.push(ok(`${hoiBan}: ô ngày ${ngayBa} mà khung giờ còn của ${ngayMai} (tải không được) → yêu cầu KHÔNG gửi, con trỏ về ô ngày`,
+          (mayGia.dem().tao_dat_ban ?? 0) === demTruoc && c_.ngay === ngayMai && c_.tieuDiem === 'hb-ngay' && taiTrang.length === 0,
+          `${JSON.stringify(c_)} · tao_dat_ban ${mayGia.dem().tao_dat_ban ?? 0} · ${taiTrang.join(' | ')}`));
+        await p.unroute(chanTai);
+
+        // Có mạng lại: bấm gửi lần nữa vẫn bị chặn nhưng tải lại khung giờ; chọn giờ rồi gửi → đúng ngày đang thấy.
+        await p.locator('form[data-hoi-ban] [type="submit"]').click();
+        const daDoiBa = await hb.choNgay(ngayBa);
+        await hb.chonGio('19:00:00');
+        await hb.gui();
+        const ts = goiDatBanCuoi();
+        tot.push(
+          ok(`${hoiBan}: có mạng lại → khung giờ của ${ngayBa}; yêu cầu gửi đi mang đúng ngày ${ngayBa}, giờ 19:00, 4 người, đủ chữ đã điền, ô nhận tin`,
+             daDoiBa && (mayGia.dem().tao_dat_ban ?? 0) === demTruoc + 1 && ts?.p_ngay === ngayBa && ts?.p_gio === '19:00:00'
+               && ts?.p_so_khach === 4 && ts?.p_ho_ten === CHU.ho_ten && ts?.p_sdt === CHU.sdt && ts?.p_dip === CHU.dip
+               && ts?.p_ghi_chu === CHU.ghi_chu && ts?.p_dong_y === true, JSON.stringify(ts)),
+          ok(`${hoiBan}: trang sau khi gửi có thẻ "đã nhận"; mọi địa chỉ trang đã đi qua không mang họ tên, số điện thoại, dịp, ghi chú`,
+             await p.locator('[data-ket-qua="da-nhan"]').count() === 1 && !coChuKhach(decodeURIComponent([...taiTrang, p.url()].join(' '))),
+             [...taiTrang, p.url()].join(' | ')),
+          // Nút nhắn tin của thẻ "đã nhận": cùng link, cùng chữ với khung lỗi (nutNhanTin — Facebook đã công bố, t.nhanTin).
+          ok(`${hoiBan}: thẻ "đã nhận" có nút "${chu(nn).nhanTin}" dẫn tới Facebook đã công bố`,
+             await p.locator(`[data-ket-qua="da-nhan"] a.nut[href="${LIEN_HE_THU.facebook_url}"]`).filter({ hasText: chu(nn).nhanTin }).count() === 1),
+        );
+
+        // (d) Trang mở ở ngày hết chỗ (không có form gửi): chọn ngày khác → form hiện, gửi được, đúng ngày.
+        await p.goto(`${goc}${hoiBan}?ngay=${ngayKia}`, { waitUntil: 'load' });
+        const khongForm = await p.locator('form[data-hoi-ban]').count() === 0 && await p.locator('.hb-het-cho').count() === 1;
+        await p.fill('#hb-ngay', ngayMai);
+        const coForm = await hb.choNgay(ngayMai);
+        const d = await hb.o();
+        await hb.chonGio('19:00:00');
+        await p.fill('form[data-hoi-ban] [name="ho_ten"]', CHU.ho_ten);
+        await p.fill('form[data-hoi-ban] [name="sdt"]', CHU.sdt);
+        await hb.gui();
+        const ts2 = goiDatBanCuoi();
+        tot.push(ok(`${hoiBan}?ngay=${ngayKia} (hết chỗ, không có form) → chọn ${ngayMai}: form và khung giờ của ngày đó hiện, gửi đi đúng ngày`,
+          khongForm && coForm && JSON.stringify(d.gio) === GIO_MAI && ts2?.p_ngay === ngayMai && ts2?.p_gio === '19:00:00'
+            && await p.locator('[data-ket-qua="da-nhan"]').count() === 1, `${khongForm} ${JSON.stringify(d)} ${JSON.stringify(ts2)}`));
+        tot.push(ok(`${hoiBan}: không lỗi JavaScript`, !loiJs.length, loiJs.slice(0, 3).join(' | ')));
+        if (tot.includes(false)) await p.screenshot({ path: join(ANH_LOI, `doi-ngay-${nn}.png`), fullPage: true }).catch(() => {});
+      } finally {
+        await c.close();
+      }
+    }
+    mayGia.datKichBan('day-du');
+  });
+
+  // =========================================================================
+  await nhom('19 · NGUỒN KHÁCH (utm_source, utm_medium, utm_campaign) ĐI THEO YÊU CẦU: ĐỔI NGÀY, HỎI BÀN NHANH, TẮT JAVASCRIPT', async () => {
+    // Link "Tìm bàn" của Google Business sẽ mang ?utm_source=google&utm_medium=maps&utm_campaign=gbp. Trước đây form không
+    // có ô nào mang ba khóa này nên mọi yêu cầu được ghi không có nguồn. Database cắt mỗi khóa còn 100 ký tự (0121).
+    const NGUON = { utm_source: 'google', utm_medium: 'maps', utm_campaign: 'gbp' };
+    const QS = new URLSearchParams(NGUON).toString();
+    const RONG = { utm_source: null, utm_medium: null, utm_campaign: null };
+    const nguonGui = ts => ts && { utm_source: ts.p_utm_source ?? null, utm_medium: ts.p_utm_medium ?? null, utm_campaign: ts.p_utm_campaign ?? null };
+    const nguonTrenDiaChi = u => Object.fromEntries(Object.keys(NGUON).map(k => [k, new URL(u).searchParams.get(k)]));
+    const homNay = homNayVn();
+    const ngayMai = congNgay(homNay, 1);
+    const moi = async (tuyChon = {}) => {
+      const c = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 }, ...tuyChon });
+      const p = await c.newPage();
+      return { c, p, hb: hoiBanTrong(p) };
+    };
+    const dien = async (p, hb) => {
+      await hb.chonGio('18:00:00');
+      await p.fill('form[data-hoi-ban] [name="ho_ten"]', KHACH.ho_ten);
+      await p.fill('form[data-hoi-ban] [name="sdt"]', KHACH.sdt);
+    };
+
+    for (const nn of NGON_NGU) {
+      const hoiBan = duongDanTuongUng('/dat-ban', nn);
+      const trangChu = duongDanTuongUng('/', nn);
+      mayGia.datKichBan('day-du');
+
+      // (a) Có nguồn, có JavaScript, đổi ngày giữa chừng.
+      let { c, p, hb } = await moi();
+      try {
+        await p.goto(`${goc}${hoiBan}?${QS}`, { waitUntil: 'load' });
+        await p.fill('#hb-ngay', ngayMai);
+        const daDoi = await hb.choNgay(ngayMai);
+        const diaChiSauDoi = p.url();
+        await dien(p, hb);
+        await hb.gui();
+        const ts = goiDatBanCuoi();
+        ok(`${hoiBan}?${QS} → đổi ngày (không tải lại trang) → yêu cầu ghi nguồn google / maps / gbp, đúng ngày ${ngayMai}`,
+           daDoi && JSON.stringify(nguonGui(ts)) === JSON.stringify(NGUON) && ts?.p_ngay === ngayMai, JSON.stringify(ts));
+        ok(`${hoiBan}: địa chỉ trang sau khi đổi ngày vẫn mang nguồn`, JSON.stringify(nguonTrenDiaChi(diaChiSauDoi)) === JSON.stringify(NGUON), diaChiSauDoi);
+
+        // (b) Không nguồn: ba cột để trống như trước.
+        await p.goto(goc + hoiBan, { waitUntil: 'load' });
+        await dien(p, hb);
+        await hb.gui();
+        ok(`${hoiBan} (không có nguồn) → ba cột nguồn để trống`, JSON.stringify(nguonGui(goiDatBanCuoi())) === JSON.stringify(RONG),
+           JSON.stringify(goiDatBanCuoi()));
+
+        // (c) Vào từ hỏi bàn nhanh của trang chủ đã mang nguồn: ngày, số người và nguồn cùng sang trang Đặt bàn.
+        await p.goto(`${goc}${trangChu}?${QS}`, { waitUntil: 'load' });
+        const ngayChon = await p.locator('main .kmd select[name="ngay"] option').nth(2).getAttribute('value');
+        await p.selectOption('main .kmd select[name="ngay"]', ngayChon);
+        await p.selectOption('main .kmd select[name="so_khach"]', '4');
+        await Promise.all([p.waitForURL(u => new URL(u).pathname === hoiBan), p.click('main .kmd form.kmd-hoi button[type="submit"]')]);
+        const diaChiNhanh = p.url();
+        await dien(p, hb);
+        await hb.gui();
+        const ts3 = goiDatBanCuoi();
+        ok(`${trangChu}?${QS} → hỏi bàn nhanh → ${hoiBan}?ngay=…&so_khach=4&utm_… → yêu cầu ghi nguồn, đúng ngày và 4 người`,
+           JSON.stringify(nguonTrenDiaChi(diaChiNhanh)) === JSON.stringify(NGUON) && JSON.stringify(nguonGui(ts3)) === JSON.stringify(NGUON)
+             && ts3?.p_ngay === ngayChon && ts3?.p_so_khach === 4, `${diaChiNhanh} · ${JSON.stringify(ts3)}`);
+      } finally {
+        await c.close();
+      }
+
+      // (d) Tắt JavaScript: đổi ngày bằng nút "Xem ngày này" (form GET) mang nguồn theo; gửi ghi nguồn và đúng ngày.
+      ({ c, p, hb } = await moi({ javaScriptEnabled: false }));
+      try {
+        await p.goto(`${goc}${hoiBan}?${QS}`, { waitUntil: 'load' });
+        await p.fill('#hb-ngay', ngayMai);
+        await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), p.locator('form[data-doi-ngay] [type="submit"]').click()]);
+        const diaChi = p.url();
+        await dien(p, hb);
+        await hb.gui();
+        const ts = goiDatBanCuoi();
+        ok(`${hoiBan} tắt JavaScript: "Xem ngày này" giữ nguồn trên địa chỉ trang; yêu cầu ghi nguồn và đúng ngày ${ngayMai}`,
+           JSON.stringify(nguonTrenDiaChi(diaChi)) === JSON.stringify(NGUON) && new URL(diaChi).searchParams.get('ngay') === ngayMai
+             && JSON.stringify(nguonGui(ts)) === JSON.stringify(NGUON) && ts?.p_ngay === ngayMai, `${diaChi} · ${JSON.stringify(ts)}`);
+      } finally {
+        await c.close();
+      }
+    }
+
+    // (e) Nguồn quá dài hay có thẻ HTML, ký tự điều khiển: chữ trơn, tối đa 100 ký tự, không thành HTML trên trang.
+    const hoiBan = '/dat-ban';
+    let { c, p, hb } = await moi();
+    try {
+      const dai = '<b>x</b>\u0007' + 'g'.repeat(300);
+      await p.goto(`${goc}${hoiBan}?${new URLSearchParams({ utm_source: dai, utm_medium: '  maps  ' })}`, { waitUntil: 'load' });
+      const o = await p.evaluate(() => ({
+        an: [...document.querySelectorAll('form[data-hoi-ban] input[name^="utm_"]')].map(i => [i.name, i.type, i.value]),
+        the: document.querySelectorAll('form b, .hb b').length,
+      }));
+      await dien(p, hb);
+      await hb.gui();
+      const ts = goiDatBanCuoi();
+      ok(`${hoiBan}: nguồn 300+ ký tự có thẻ HTML và ký tự điều khiển → ô ẩn chữ trơn tối đa 100 ký tự, không thẻ HTML nào trên trang; database nhận đúng chữ đó`,
+         o.an.length === 3 && o.an.every(([, type]) => type === 'hidden') && [...(o.an[0][2])].length === 100
+           && o.an[0][2].startsWith('<b>x</b>g') && !/[\u0000-\u001f]/.test(o.an[0][2]) && o.an[1][2] === 'maps' && o.an[2][2] === ''
+           && o.the === 0 && ts?.p_utm_source === o.an[0][2] && ts?.p_utm_medium === 'maps' && ts?.p_utm_campaign == null,
+         `${JSON.stringify(o)} · ${JSON.stringify(ts && nguonGui(ts))}`);
+
+      // (f) Database báo lỗi (500): trang quay về đường dẫn trơn, nhưng gửi lại vẫn mang nguồn (giữ cùng chữ đã gõ).
+      mayGia.datKichBan('dat-ban-500');
+      await p.goto(`${goc}${hoiBan}?${QS}`, { waitUntil: 'load' });
+      await dien(p, hb);
+      await hb.gui();
+      const diaChiLoi = p.url();
+      ok(`${hoiBan}: khung lỗi vẫn như cũ — câu "liên hệ thẳng" kèm link "${chu('vi').nhanTin}" tới Facebook đã công bố`,
+         await p.locator(`[data-ket-qua="loi"] p.nho a[href="${LIEN_HE_THU.facebook_url}"]`).filter({ hasText: chu('vi').nhanTin }).count() === 1);
+      mayGia.datKichBan('day-du');
+      await hb.chonGio('18:00:00');
+      await hb.gui();
+      ok(`${hoiBan}: database 500 → trang lỗi không mang nguồn trên địa chỉ, nhưng gửi lại vẫn ghi nguồn google / maps / gbp`,
+         new URL(diaChiLoi).search === '' && JSON.stringify(nguonGui(goiDatBanCuoi())) === JSON.stringify(NGUON),
+         `${diaChiLoi} · ${JSON.stringify(goiDatBanCuoi())}`);
     } finally {
       await c.close();
       mayGia.datKichBan('day-du');

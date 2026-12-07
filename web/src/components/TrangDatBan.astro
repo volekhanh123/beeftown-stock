@@ -17,9 +17,14 @@
  * boolean) nên nó không tới được đây kể cả khi ai đó muốn hiện.
  *
  * Đổi ngày bằng form GET, gửi yêu cầu bằng form POST — cả hai không cần
- * JavaScript. Script cuối file chỉ BỔ TRỢ (lỗi sát ô, chặn bấm đúp, giữ chữ đã
- * gõ khi máy chủ báo lỗi); tắt JavaScript thì required của trình duyệt và máy
- * chủ vẫn làm đủ việc.
+ * JavaScript. Script cuối file chỉ BỔ TRỢ (đổi ô ngày là khung giờ của ngày đó
+ * hiện ngay, không gửi được khi ô ngày lệch khung giờ, lỗi sát ô, chặn bấm đúp,
+ * giữ chữ đã gõ khi máy chủ báo lỗi); tắt JavaScript thì nút "Xem ngày này",
+ * required của trình duyệt và máy chủ vẫn làm đủ việc.
+ *
+ * NGUỒN KHÁCH. utm_source / utm_medium / utm_campaign của địa chỉ trang đi vào ô
+ * ẩn của cả hai form (nguonTuDiaChi, lib/dat-ban.ts) — đổi ngày giữ nguồn, yêu
+ * cầu gửi đi ghi nguồn, cả khi tắt JavaScript.
  *
  * ĐƯỜNG LÊN TRƯỚC KHI GỬI. Nhà hàng ở tầng 3, 63 Hồ Tùng Mậu; khách vào bằng lối
  * vào riêng ngay cạnh GS25 (Khánh quyết 09/10/2026) rồi đi thang máy lên (Khánh xác
@@ -41,7 +46,7 @@
  */
 import { chu, dich, duongDanTuongUng } from '../lib/chu';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
-import { CAU_DAT_BAN, type TinhTrangDatBan, type KetQuaDatBan } from '../lib/dat-ban';
+import { CAU_DAT_BAN, KHOA_NGUON, nguonTuDiaChi, type TinhTrangDatBan, type KetQuaDatBan } from '../lib/dat-ban';
 import { homNayVn } from '../lib/noi-dung';
 import { congNgay } from '../lib/gio-vn';
 import { SO_KHACH_HOI_NHANH, lienHe, soKhachTuUrl } from '../lib/trang-cong-khai';
@@ -68,6 +73,9 @@ const toiDa = congNgay(homNay, 60);
 const soKhachXin = Astro.url.searchParams.get('so_khach');
 const soKhachChon = soKhachTuUrl(soKhachXin);
 const soKhachTuDiaChi = soKhachXin !== null && soKhachChon === Number(soKhachXin.trim());
+
+// Nguồn khách trên địa chỉ trang (?utm_source=google&utm_medium=maps&utm_campaign=gbp): chữ trơn, tối đa 100 ký tự.
+const nguon = nguonTuDiaChi(Astro.url);
 
 const chonDuoc = tinhTrang.khung.filter(k => k.con_cho && !k.da_qua);
 const trua = chonDuoc.filter(k => k.buoi === 'trua');
@@ -228,6 +236,12 @@ const t = dich(ngonNgu, {
         )}
         <p class="hb-chua-giu"><strong>{t.chuaGiuBan}</strong></p>
         <p class="hb-giu-ma">{t.giuMa}</p>
+        {/* Cùng link, cùng chữ với khung lỗi bên dưới (nutNhanTin): khách muốn hỏi thêm thì nhắn thẳng. */}
+        {nutNhanTin && (
+          <div class="hang-nut hb-nhan-tin">
+            <a class="nut nut-vien" href={nutNhanTin.url} rel="noopener"><BieuTuong ten="tin-nhan" />{nutNhanTin.chu}</a>
+          </div>
+        )}
         <a class="lien-ket" href={duongDanTuongUng('/thuc-don', ngonNgu)}>{tChung.xemMenu}<BieuTuong ten="mui-ten" /></a>
       </div>
     )}
@@ -304,6 +318,7 @@ const t = dich(ngonNgu, {
             <div class="hb-hang-ngay">
               <input type="date" id="hb-ngay" name="ngay" value={tinhTrang.ngay} min={homNay} max={toiDa} />
               {soKhachTuDiaChi && <input type="hidden" name="so_khach" value={soKhachChon} data-so-khach-giu />}
+              {KHOA_NGUON.map(k => nguon[k] && <input type="hidden" name={k} value={nguon[k]} />)}
               <button type="submit" class="nut nut-vien">{t.doiNgay}</button>
             </div>
             <p class="hb-ngay-truoc nho" id="hb-ngay-truoc" data-ngay-truoc hidden>{t.ngayTruoc}</p>
@@ -317,9 +332,13 @@ const t = dich(ngonNgu, {
                 data-dang-gui-chu={t.dangGui} data-loi-gio={loi.thieuGio}
                 data-loi-ho-ten={loi.thieuHoTen} data-loi-sdt={loi.thieuSdt}>
             <input type="hidden" name="ngay" value={tinhTrang.ngay} />
+            {/* Luôn đủ ba ô (trống khi địa chỉ không mang nguồn): script điền lại được sau khi máy chủ báo lỗi. */}
+            {KHOA_NGUON.map(k => <input type="hidden" name={k} value={nguon[k] ?? ''} />)}
 
             <fieldset class="o hb-gio" id="hb-gio" data-o="gio" aria-describedby="loi-gio">
               <legend>{t.gio} <em>({t.batBuoc})</em></legend>
+              {/* data-cac-khung: phần script thay khi khách đổi ngày (khung giờ của ngày mới, hay câu hết chỗ). */}
+              <div data-cac-khung>
               {trua.length > 0 && (
                 <>
                   <p class="hb-buoi" id="hb-buoi-trua">{t.trua}</p>
@@ -346,6 +365,7 @@ const t = dich(ngonNgu, {
                   </div>
                 </>
               )}
+              </div>
               <p class="loi-o" data-loi="gio" id="loi-gio" hidden></p>
             </fieldset>
 
@@ -406,9 +426,12 @@ const t = dich(ngonNgu, {
    *
    * · Lỗi sát ô: câu lấy từ data-loi-* trên form (cùng câu máy chủ nói).
    * · Chặn bấm đúp: lần gửi thứ hai bị bỏ, nút khóa và ghi "Đang gửi…".
+   * · Đổi ngày tại chỗ: đổi ô ngày là khung giờ của ngày đó hiện ngay, không
+   *   tải lại trang (taiNgay bên dưới); ô ngày lệch khung giờ thì không gửi được.
    * · Giữ chữ đã gõ: máy chủ KHÔNG trả lại các ô đã điền khi báo lỗi (POST →
    *   chuyển hướng → GET, kết quả qua cookie — lib/xu-ly-form.ts), nên trước khi
-   *   gửi, các ô được giữ trong sessionStorage của thẻ trình duyệt này 15 phút.
+   *   gửi, các ô được giữ trong sessionStorage của thẻ trình duyệt này 15 phút —
+   *   cả nguồn khách (utm_*), vì trang báo lỗi là đường dẫn trơn.
    *   Ô "nhận tin mới" KHÔNG được giữ: sự đồng ý phải là một cú bấm mới.
    * · Ngày so bằng chuỗi ISO 'YYYY-MM-DD' (so chuỗi đúng thứ tự ngày) — không
    *   dựng Date, không đụng múi giờ của máy khách.
@@ -420,7 +443,7 @@ const t = dich(ngonNgu, {
 
   const KHOA = 'bt-hoi-ban';
   const SONG_MS = 15 * 60 * 1000;
-  const O_GIU = ['so_khach', 'ho_ten', 'sdt', 'dip', 'ghi_chu'] as const;
+  const O_GIU = ['so_khach', 'ho_ten', 'sdt', 'dip', 'ghi_chu', 'utm_source', 'utm_medium', 'utm_campaign'] as const;
   type TenO = (typeof O_GIU)[number];
   type DaLuu = { luc: number; ngay: string; gio: string } & Record<TenO, string>;
   const LA_NGAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -456,14 +479,17 @@ const t = dich(ngonNgu, {
   if (khungKetQua?.dataset.ketQua === 'da-nhan' && khungKetQua.dataset.ma) guiSuKienMotLan('Lead', khungKetQua.dataset.ma);
   khungKetQua?.focus();
 
-  const form = document.querySelector<HTMLFormElement>('form[data-hoi-ban]');
+  // let: trang mở ở ngày hết chỗ thì chưa có form gửi — đổi sang ngày còn giờ, script dựng form của ngày đó (taiNgay).
+  let form = document.querySelector<HTMLFormElement>('form[data-hoi-ban]');
   const formNgay = document.querySelector<HTMLFormElement>('form[data-doi-ngay]');
   const oNgayXem = formNgay?.querySelector<HTMLInputElement>('input[name="ngay"]') ?? null;
-  // Ngày trang đang hiện: giá trị máy chủ dựng (thuộc tính value), không phải
-  // giá trị trình duyệt có thể tự điền lại khi bấm quay lại.
-  const ngayDangHien =
-    form?.querySelector<HTMLInputElement>('input[type="hidden"][name="ngay"]')?.value
-    ?? oNgayXem?.getAttribute('value') ?? '';
+  // Ngày của khung giờ một trang: ô ẩn ngay của form gửi, không có form thì giá trị máy chủ dựng cho ô ngày (thuộc
+  // tính value) — không phải giá trị trình duyệt có thể tự điền lại khi bấm quay lại.
+  const ngayCuaTrang = (goc: ParentNode) =>
+    goc.querySelector<HTMLInputElement>('form[data-hoi-ban] input[type="hidden"][name="ngay"]')?.value
+    ?? goc.querySelector<HTMLInputElement>('form[data-doi-ngay] input[name="ngay"]')?.getAttribute('value') ?? '';
+  // Ngày của khung giờ đang hiện — đổi theo mỗi lần taiNgay thay khung giờ.
+  let ngayDangHien = ngayCuaTrang(document);
 
   function oCua(f: HTMLFormElement, ten: string) {
     const o = f.elements.namedItem(ten);
@@ -498,7 +524,8 @@ const t = dich(ngonNgu, {
     }
   }
   // Ngày đã chọn khác ngày đang hiện (máy chủ báo lỗi thì quay về hôm nay): đặt
-  // lại vào ô ngày của form GET và nói cho khách biết — không tự chuyển trang.
+  // lại vào ô ngày của form GET và nói cho khách biết — không tự chuyển trang; khung giờ
+  // của ngày đó tự tải ở cuối phần "Đổi ngày tại chỗ" (ô ngày lệch khung giờ).
   if (oNgayXem && formNgay && daLuu && typeof daLuu.ngay === 'string' && LA_NGAY.test(daLuu.ngay)
       && daLuu.ngay !== ngayDangHien
       && (!oNgayXem.min || daLuu.ngay >= oNgayXem.min)
@@ -515,6 +542,9 @@ const t = dich(ngonNgu, {
   // không: giờ đã chọn thuộc về ngày cũ — mang sang thì ngày mới hiện sẵn một giờ khách
   // chưa từng chọn cho ngày đó.
   formNgay?.addEventListener('submit', () => {
+    // Trang sắp tải lại ở ngày mới: bỏ lượt tải khung giờ đang chờ (taiNgay), kẻo nó chen vào giữa chừng.
+    clearTimeout(henTai);
+    dangTai?.abort();
     const ngayMoi = oNgayXem?.value ?? '';
     const cu = docDaLuu();
     const o = form ? layCacO(form) : null;
@@ -526,7 +556,109 @@ const t = dich(ngonNgu, {
     ghiDaLuu({ ...(cu ?? {}), ...(o ?? {}), gio: '', ngay: ngayMoi, luc: Date.now() } as DaLuu);
   });
 
-  if (form) {
+  // --- Đổi ngày tại chỗ ----------------------------------------------------------------
+  // Lỗi đo trên beeftown.vn 07/12/2026: khách đổi ô ngày mà không bấm "Xem ngày này" thì yêu cầu vẫn mang ngày cũ.
+  // Nay khách đổi ô ngày (chọn trên lịch, gõ, hay phím mũi tên) là khung giờ của ngày đó hiện ngay, không tải lại
+  // trang: script xin trang của ngày đó — đúng địa chỉ form GET dựng: ngày, số người từ màn đầu, nguồn khách, KHÔNG
+  // BAO GIỜ họ tên hay số điện thoại — rồi chỉ thay khung giờ và ô ẩn ngày của form gửi. Mọi ô khách đã điền, cả ô
+  // nhận tin, đứng yên; giờ đã chọn thuộc ngày cũ nên mất cùng khung cũ. Chờ CHO_GO_MS sau phím cuối: gõ "08122026"
+  // đi qua vài ngày dở dang, không xin trang cho từng phím, và con trỏ ở yên trong ô ngày.
+  // Tải không được (mất mạng): ô ngày lệch khung giờ — nút gửi chặn (ganForm); nút "Xem ngày này" vẫn còn đó.
+  // Trang của ngày mới không phải form hay câu hết chỗ (form vừa đóng, database hỏng): tải cả trang như nút
+  // "Xem ngày này" để khách thấy đúng tình trạng.
+  const CHO_GO_MS = 500;
+  let henTai: number | undefined;
+  let dangTai: AbortController | null = null;
+
+  const ngayHopLe = (n: string) => !!oNgayXem && LA_NGAY.test(n)
+    && (!oNgayXem.min || n >= oNgayXem.min) && (!oNgayXem.max || n <= oNgayXem.max);
+  const banSao = (goc: Node) => [...goc.childNodes].map(n => document.importNode(n, true));
+
+  /** Thay khung giờ bằng khung của trang `doc` (ngày `ngay`). false = trang đó không có gì để thay. */
+  function thayKhungGio(doc: Document, ngay: string): boolean {
+    const formMoi = doc.querySelector<HTMLFormElement>('form[data-hoi-ban]');
+    const hetChoMoi = doc.querySelector<HTMLElement>('.hb-het-cho');
+    if (ngayCuaTrang(doc) !== ngay || (!formMoi && !hetChoMoi)) return false;
+    if (form) {
+      const khung = form.querySelector<HTMLElement>('[data-cac-khung]');
+      const khungMoi = formMoi?.querySelector<HTMLElement>('[data-cac-khung]');
+      const oAn = form.querySelector<HTMLInputElement>('input[type="hidden"][name="ngay"]');
+      if (!khung || !oAn || (formMoi && !khungMoi)) return false;
+      if (khungMoi) khung.replaceChildren(...banSao(khungMoi));
+      else if (hetChoMoi) {
+        // Ngày hết chỗ: câu hết chỗ đứng chỗ khung giờ, các ô khách đã điền vẫn ở dưới.
+        const cau = document.importNode(hetChoMoi, true);
+        cau.removeAttribute('id');
+        khung.replaceChildren(cau);
+      }
+      oAn.value = ngay;
+      return true;
+    }
+    const hetCho = document.querySelector<HTMLElement>('.hb-het-cho');
+    if (!hetCho) return false;
+    if (formMoi) {
+      // Trang mở ở ngày hết chỗ (chưa có form gửi), ngày mới còn giờ: dựng form của ngày đó.
+      const moi = document.importNode(formMoi, true);
+      hetCho.replaceWith(moi);
+      form = moi;
+      ganForm(moi);
+    } else if (hetChoMoi) {
+      hetCho.replaceChildren(...banSao(hetChoMoi));
+    }
+    return true;
+  }
+
+  async function taiNgay() {
+    clearTimeout(henTai);
+    dangTai?.abort();
+    dangTai = null;
+    const ngay = oNgayXem?.value ?? '';
+    if (!formNgay || !oNgayXem || ngay === ngayDangHien || !ngayHopLe(ngay)) return;
+    // Số người mang theo trên địa chỉ (đến từ màn đầu): số đang chọn, như lúc bấm "Xem ngày này".
+    const giuSoKhach = formNgay.querySelector<HTMLInputElement>('[data-so-khach-giu]');
+    const soKhachDangChon = form ? oCua(form, 'so_khach')?.value : '';
+    if (giuSoKhach && soKhachDangChon) giuSoKhach.value = soKhachDangChon;
+    const diaChi = new URL(formNgay.action, location.href);
+    diaChi.hash = '';
+    diaChi.search = '';
+    for (const [k, v] of new FormData(formNgay)) if (typeof v === 'string') diaChi.searchParams.append(k, v);
+    const huy = new AbortController();
+    dangTai = huy;
+    let doc: Document;
+    try {
+      const tra = await fetch(diaChi, { signal: huy.signal, credentials: 'same-origin', headers: { accept: 'text/html' } });
+      if (!tra.ok) return;
+      doc = new DOMParser().parseFromString(await tra.text(), 'text/html');
+    } catch {
+      return;   // mất mạng, hay khách đổi tiếp sang ngày khác (lượt này bị hủy)
+    } finally {
+      if (dangTai === huy) dangTai = null;
+    }
+    // Khách đã đổi ô ngày lần nữa trong lúc chờ: trang này cũ rồi, lượt sau lo.
+    if (huy.signal.aborted || oNgayXem.value !== ngay) return;
+    if (!thayKhungGio(doc, ngay)) { formNgay.requestSubmit(); return; }
+    ngayDangHien = ngay;
+    const bao = formNgay.querySelector<HTMLElement>('[data-ngay-truoc]');
+    if (bao && !bao.hidden) {
+      bao.hidden = true;   // câu "bấm Xem ngày này" hết đúng
+      oNgayXem.removeAttribute('aria-describedby');
+    }
+    // Tải lại trang hay bấm Back về đây thì máy chủ dựng đúng ngày đang thấy (địa chỉ chỉ có ngày, số người, nguồn).
+    history.replaceState(history.state, '', diaChi.pathname + diaChi.search + location.hash);
+  }
+
+  if (oNgayXem) {
+    const hen = () => { clearTimeout(henTai); henTai = window.setTimeout(() => void taiNgay(), CHO_GO_MS); };
+    oNgayXem.addEventListener('input', hen);
+    oNgayXem.addEventListener('change', hen);
+    // Ô ngày đã lệch khung giờ ngay từ lúc mở (ngày của lượt gửi trước được điền lại ở trên, trình duyệt tự điền lại khi
+    // quay lại trang): tải khung giờ của ngày đang thấy.
+    if (oNgayXem.value !== ngayDangHien) void taiNgay();
+  }
+
+  if (form) ganForm(form);
+
+  function ganForm(form: HTMLFormElement) {
     form.noValidate = true;   // có JavaScript: lỗi hiện sát ô thay cho bong bóng của trình duyệt
     const nut = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     const chuNut = nut?.textContent ?? '';
@@ -535,7 +667,8 @@ const t = dich(ngonNgu, {
     const KIEM: { ten: string; o: HTMLElement | null; dau: () => HTMLElement | null; dung: () => boolean; cau?: string }[] = [
       {
         ten: 'gio', o: oGio,
-        dau: () => form.querySelector<HTMLInputElement>('input[name="gio"]'),
+        // Ngày hết chỗ thì không có giờ nào để chọn: con trỏ về ô ngày.
+        dau: () => form.querySelector<HTMLInputElement>('input[name="gio"]') ?? oNgayXem,
         dung: () => !!form.querySelector('input[name="gio"]:checked'),
         cau: form.dataset.loiGio,
       },
@@ -575,6 +708,15 @@ const t = dich(ngonNgu, {
     form.addEventListener('submit', (e) => {
       // Bấm đúp, hoặc Enter lần hai trong lúc trang đang đi: bỏ.
       if (form.dataset.dangGui) { e.preventDefault(); return; }
+
+      // Ô ngày khách đang thấy khác ngày của khung giờ (vừa đổi mà khung giờ chưa kịp tải, hay tải không được): gửi
+      // lúc này là gửi yêu cầu cho ngày cũ. Không gửi — con trỏ về ô ngày và tải khung giờ của ngày đó ngay.
+      if (oNgayXem && oNgayXem.value !== ngayDangHien) {
+        e.preventDefault();
+        oNgayXem.focus();
+        void taiNgay();
+        return;
+      }
 
       const sai = KIEM.filter(k => !k.dung());
       for (const k of KIEM) datLoi(k, sai.includes(k));
@@ -785,4 +927,5 @@ const t = dich(ngonNgu, {
     line-height: 1.5;
   }
   .hb-giu-ma { margin: 0 0 var(--k-4); color: var(--chu-chinh); }
+  .hb-nhan-tin { margin: 0 0 var(--k-4); }
 </style>
