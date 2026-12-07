@@ -39,7 +39,8 @@ const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — TRỢ LÝ TRANG: EDGE FUNCT
 const MENU = [
   { san_pham_ma: 'ribeye-with-cap', loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten: 'Ribeye with Cap', ten_vi: 'Ribeye with Cap', mo_ta: 'x', cach_dung: 'y', so_gam: 150, gia: 300000, tam_het: false },
   { san_pham_ma: 'top-blade', loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten: 'Top Blade', ten_vi: 'Top Blade', mo_ta: 'x', cach_dung: 'y', so_gam: 150, gia: '165000', tam_het: false },
-  { san_pham_ma: 'la-galbi', loai: 'thit', don_vi: 'goi', bao_quan: 'dong_lanh', ten: 'LA Galbi', ten_vi: 'LA Galbi', mo_ta: 'x', cach_dung: 'y', so_gam: 150, gia: 150000, tam_het: true },
+  // LA Galbi là thịt mát (Khánh 07/12/2026); docMenu bỏ hàng đông lạnh (test-tro-ly-trang-khong-dong-lanh.mjs).
+  { san_pham_ma: 'la-galbi', loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten: 'LA Galbi', ten_vi: 'LA Galbi', mo_ta: 'x', cach_dung: 'y', so_gam: 150, gia: 150000, tam_het: true },
   { san_pham_ma: 'thu-kim-chi', loai: 'kim_chi', don_vi: 'hop', bao_quan: 'giu_lanh', ten: 'Kim chi cải thảo', ten_vi: 'Kim chi cải thảo', mo_ta: 'Kim chi cải thảo kiểu Hàn.', cach_dung: null, so_gam: 500, gia: 75000, tam_het: false },
   { san_pham_ma: 'mystery-cut', loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten: 'Mystery Cut', ten_vi: 'Mystery Cut', mo_ta: null, cach_dung: null, so_gam: 200, gia: 99000, tam_het: false },
 ];

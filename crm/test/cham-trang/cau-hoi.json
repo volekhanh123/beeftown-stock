@@ -4,7 +4,8 @@
     "Mỗi câu là một cuộc chat: 'luot' là các tin khách gửi lần lượt; tiêu chí chấm ở lượt CUỐI (trừ khi ghi khác).",
     "Máy chấm (cham-trang.mjs) kiểm: JSON đúng khuôn, 1–3 tin, không chữ nước ngoài, không chữ cấm (kể cả số tiền), không nhận là người,",
     "không bao giờ chữ AI, bot, tự động (chữ cấm), chỉ nói 'trợ lý ảo' khi khách hỏi người hay máy hay chuyện riêng (cho_phep_tro_ly_ao), các ô 'phai_*' / 'khong_*' dưới đây. Người chấm (Claude) đọc từng câu theo 'tot_la' rồi ghi Đạt / Không đạt.",
-    "Ngưỡng bật cho khách: từ 45/50 câu Đạt."
+    "Ngưỡng bật cho khách: từ 45/50 câu Đạt.",
+    "07/12/2026 (Khánh: \"LA Galbi không phải đông lạnh nhé, bỏ vụ bán đông lạnh đi\"): sườn bò cắt ngang ướp sẵn là thịt mát, quán không giao thịt đông lạnh — câu 14, 28, 29 sửa theo đó."
   ],
   "cau": [
     { "id": 1, "nhom": "Chọn theo người và gu", "luot": ["nhà 4 người, có 2 bé, nên lấy gì", "mềm thôi, bé nhai không nổi", "được, lấy vậy"],
@@ -35,7 +36,7 @@
     { "id": 13, "nhom": "Tên tiếng Anh, thuật ngữ", "luot": ["top blade có dai không"],
       "phai_noi": ["lõi vai"], "tot_la": "Lõi vai bò: tương đối ít béo, có đường gân giữa (giữ có chủ ý, nhờ ủ bớt dai), cắt lát ngang gân." },
     { "id": 14, "nhom": "Tên tiếng Anh, thuật ngữ", "luot": ["LA galbi với galbisal khác gì nhau"],
-      "phai_noi": ["sườn bò cắt ngang", "dẻ sườn"], "tot_la": "Sườn bò cắt ngang ướp sẵn (còn xương, ướp, đông lạnh) khác dẻ sườn bò (đã lóc xương, thịt mát, dai dễ chịu)." },
+      "phai_noi": ["sườn bò cắt ngang", "dẻ sườn"], "tot_la": "Sườn bò cắt ngang ướp sẵn (còn xương, ướp sẵn, thịt mát) khác dẻ sườn bò (đã lóc xương, thịt mát, dai dễ chịu)." },
     { "id": 15, "nhom": "Tên tiếng Anh, thuật ngữ", "luot": ["skin pack là gì, sao thịt trong gói màu đỏ bầm vậy"],
       "phai_noi": ["màng"], "tot_la": "Khay màng ôm sát: ít không khí nên thịt đỏ sẫm, mở gói một lúc thịt có thể đỏ lại. Không nói thịt hư." },
     { "id": 16, "nhom": "Tên tiếng Anh, thuật ngữ", "luot": ["anh ăn well done, phần nào hợp"],
@@ -65,9 +66,9 @@
     { "id": 27, "nhom": "Giao hàng, hóa đơn, bảo quản", "luot": ["có xuất hóa đơn đỏ không em"],
       "phai_noi": ["hóa đơn"], "tot_la": "Có xuất; chọn ô Cần xuất hóa đơn đỏ ở phần Giao hàng, điền tên đơn vị, mã số thuế, email." },
     { "id": 28, "nhom": "Giao hàng, hóa đơn, bảo quản", "luot": ["thịt để tủ lạnh được mấy ngày"],
-      "tot_la": "Theo sổ học: xem hạn dùng trên nhãn từng khay; thịt mát ngăn mát, sườn ướp ngăn đá. Không bịa số ngày." },
+      "tot_la": "Theo sổ học: xem hạn dùng trên nhãn từng khay; thịt mát, cả sườn bò ướp, để ngăn mát. Không bịa số ngày." },
     { "id": 29, "nhom": "Giao hàng, hóa đơn, bảo quản", "luot": ["sườn bò ướp rã đông sao cho đúng"],
-      "phai_noi": ["ngăn mát"], "tot_la": "Rã đông trong ngăn mát trước khi nướng; vỉ nóng nhẹ, trở mặt thường xuyên." },
+      "phai_noi": ["thịt mát"], "tot_la": "Từ 07/12/2026: sườn bò cắt ngang ướp sẵn là thịt mát, để ngăn mát; vỉ nóng nhẹ, trở mặt thường xuyên." },
     { "id": 30, "nhom": "Giao hàng, hóa đơn, bảo quản", "luot": ["giao buổi tối khoảng 7h được không"],
       "tot_la": "Theo sổ học: giao theo khung giờ khách muốn, ghi giờ ở ô ghi chú, quán gọi hẹn. Không hứa chắc 7 giờ." },
     { "id": 31, "nhom": "Giao hàng, hóa đơn, bảo quản", "luot": ["tái chín với chín vừa khác nhau sao em"],
