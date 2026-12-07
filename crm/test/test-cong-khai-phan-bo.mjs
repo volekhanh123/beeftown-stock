@@ -23,6 +23,11 @@
  *      dòng nguồn ảnh ghi tác giả, và ảnh CC BY 2.0 ghi giấy phép, trang gốc, việc đã chỉnh. Ảnh diềm thăn bò đã chỉnh bằng AI (Khánh quyết 23/11/2026: không nhãn "Ảnh minh họa"), nên dòng nguồn nói rõ "chỉnh sửa bằng AI".
  *      Lõi vai bò nguyên gân chưa có ảnh: khung chờ khay (KhungAnh), không mượn ảnh flat iron đã lọc gân.
  *   7. Trang: một h1, mỗi phần có neo (#pb-la-galbi được trang Mua thịt về trỏ tới), hỏi đáp có câu "Dẻ sườn bò là phần nào?", tên ngoại ngữ có thuộc tính lang.
+ *   9. Trang gọn một nửa (07/12/2026, bản mẫu A4 Khánh duyệt): hàng chip một link #pb-<id> mỗi phần, tên hàng «Các phần thịt
+ *      bò»; mỗi thẻ hiện sẵn ảnh, tên, tên gọi khác, "Cảm giác khi ăn", "Hợp với ai", link gói, gập "Nằm ở đâu", "Ăn ra
+ *      sao", "Cách nướng" và dòng riêng dưới «Xem thêm» / «Thu gọn» (<details>, chạy khi tắt JavaScript); "Chọn phần thịt
+ *      theo khẩu vị" gập chung một lần; hình con bò bỏ hẳn (file, <defs>, hình trong thẻ, dòng nguồn). Trang đã dựng:
+ *      web/kiem-tra/trinh-duyet.mjs nhóm 14 (không mất câu nào, chip dính, nhảy đúng chỗ, bàn phím, tắt JavaScript, chiều cao).
  */
 
 import { readFileSync, existsSync } from 'node:fs';
@@ -39,7 +44,6 @@ const { PHAN_BO, CHU_PHAN_BO, NGUON_ANH_DIEM_THAN } = await nap('phan-bo.ts');
 const { CAP_DUONG_DAN, NGON_NGU } = await nap('chu.ts');
 const { DANH_MUC_ANH } = await nap('anh.ts');
 const { timChuoiCam } = await nap('chuoi-cam.js');
-const { VUNG_CON_BO } = await nap('so-do-con-bo.ts');
 
 const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — TRANG CÁC PHẦN THỊT BÒ');
 
@@ -85,8 +89,8 @@ await nhom('1 · TÊN TIẾNG VIỆT, HÀN, ANH CỦA CÁC PHẦN THỊT', async
   }
   ok('Bảng so sánh có đúng một hàng cho mỗi mục, cùng thứ tự trang', JSON.stringify(Object.keys(CHU_PHAN_BO.bang)) === JSON.stringify(PHAN_BO.map(p => p.id)),
      Object.keys(CHU_PHAN_BO.bang).join(', '));
-  ok('Hình con bò có đúng một vùng tô cho mỗi mục (không vùng thừa, không thiếu)',
-     JSON.stringify(Object.keys(VUNG_CON_BO).sort()) === JSON.stringify(PHAN_BO.map(p => p.id).sort()), Object.keys(VUNG_CON_BO).join(', '));
+  ok('Mỗi mục có chữ "Nằm ở đâu" đủ ba thứ tiếng (hình con bò bỏ ngày 07/12/2026: chữ là chỗ duy nhất nói vị trí)',
+     PHAN_BO.every(p => NGON_NGU.every(nn => (p.noi[nn] ?? '').length > 30)), PHAN_BO.filter(p => !NGON_NGU.every(nn => (p.noi[nn] ?? '').length > 30)).map(p => p.id).join(', '));
   const moiChu = TAT_CA.map(([, c]) => c).join('\n');
   ok('Không nhắc Thăn mông bò (ngừng bán 04/12/2026) hay ba chỉ bò (mục bỏ 04/12/2026: quầy không bán, trang Mua thịt về không còn gói)',
      !/thăn mông|upper sirloin|top sirloin|ba chỉ|short plate|우삼겹|usamgyeop/i.test(moiChu), moiChu.match(/thăn mông|upper sirloin|top sirloin|ba chỉ|short plate|우삼겹|usamgyeop/i)?.[0]);
@@ -137,7 +141,10 @@ await nhom('3 · LÕI VAI BÒ (FLAT IRON) VÀ LÕI VAI BÒ NGUYÊN GÂN (OYSTER 
   ok('Hỏi đáp có câu "Lõi vai bò và lõi vai bò nguyên gân khác nhau thế nào?" (bản Anh, Hàn gọi flat iron / oyster blade, 플랫아이언 / 부채살)',
      CHU_PHAN_BO.hoi.some(q => q.h.vi === 'Lõi vai bò và lõi vai bò nguyên gân khác nhau thế nào?' && /flat iron/i.test(q.h.en) && /oyster blade/i.test(q.h.en)
        && /플랫아이언/.test(q.h.ko) && /부채살/.test(q.h.ko)));
-  ok('Hai phần cùng một vùng tô trên hình con bò (cùng một khối cơ ở bả vai)', !!VUNG_CON_BO['loi-vai'] && VUNG_CON_BO['loi-vai'] === VUNG_CON_BO['loi-vai-nguyen-gan']);
+  // Trước 07/12/2026 hình con bò tô hai phần cùng một vùng; hình đã bỏ, chữ "Nằm ở đâu" của cả hai nói cùng một khối cơ.
+  const BA_VAI = { vi: /khối cơ gần xương bả vai ở chân trước/, en: /muscle near the shoulder blade of the front leg/, ko: /앞다리 어깨뼈 가까이에 있는 근육/ };
+  ok('Hai phần cùng một khối cơ ở bả vai: dòng "Nằm ở đâu" của cả hai nói khối cơ gần xương bả vai ở chân trước, ba thứ tiếng',
+     NGON_NGU.every(nn => BA_VAI[nn].test(loi.noi[nn]) && BA_VAI[nn].test(gan.noi[nn])));
 });
 
 await nhom('4 · BA THỨ TIẾNG ĐỦ', async () => {
@@ -231,9 +238,11 @@ await nhom('7 · TRANG: MỘT H1, MỖI PHẦN CÓ NEO, HỎI ĐÁP, LANG CỦA 
      /<details>/.test(trang) && /<summary>/.test(trang) && CHU_PHAN_BO.hoi.some(q => q.h.vi === 'Dẻ sườn bò là phần nào?'));
   ok('Nút Đặt bàn chỉ khi có kênh thật (coKenhHoiBan); Xem thực đơn luôn có — cùng cách trang Đến Beeftown',
      /coKenh && <a class="nut nut-chinh" href=\{duongDanTuongUng\('\/dat-ban', ngonNgu\)\}>\{t\.datBan\}<\/a>/.test(trang) && /duongDanTuongUng\('\/thuc-don', ngonNgu\)/.test(trang));
-  ok('Hình con bò: một <defs> cho cả trang, mỗi phần vẽ lại bằng <use>; mọi màu trong hình thuộc bảng màu',
-     /<g id="pb-con" set:html=\{CON_BO_THAN\}/.test(trang) && /<use href=\{`#pb-vung-\$\{p\.id\}`\}/.test(trang)
-       && [...doc(SRC, 'lib', 'so-do-con-bo.ts').matchAll(/#[0-9A-Fa-f]{6}\b/g)].every(m => ['#000000', '#555555', '#BD0000', '#E2E2E2', '#FFFFFF'].includes(m[0].toUpperCase())));
+  // Hình con bò (krypt, CC0) bỏ ngày 07/12/2026 theo bản mẫu A4: không file, không <defs>, không hình trong thẻ, không chữ của hình.
+  ok('Hình con bò đã bỏ: không còn lib/so-do-con-bo.ts, trang không nạp nó, không <svg>/<use> hay #pb-con / #pb-vung-<id>, không chú thích, nhãn hay dòng nguồn của hình',
+     !existsSync(join(SRC, 'lib', 'so-do-con-bo.ts')) && !/so-do-con-bo|<svg|<use |pb-con-bo|pb-vung-|#pb-con\b/.test(trang)
+       && !('hinhConBo' in CHU_PHAN_BO) && !('viTri' in CHU_PHAN_BO) && !('nguonConBo' in CHU_PHAN_BO)
+       && !/krypt|openclipart|con bò nhìn nghiêng|cow diagram|소 그림/i.test(TAT_CA.map(([, c]) => c).join('\n')));
   const nuong = CHU_PHAN_BO.nuong.map(m => m.vi).join(' ');
   ok('Phần "nướng chung" chỉ có điều tài liệu đào tạo nêu: nói trước mức chín, nếm thử, chuyển ra rìa vỉ, lật thịt, nhờ nhân viên nướng giúp',
      CHU_PHAN_BO.nuong.length === 5 && /(mức|độ) chín/.test(nuong) && /nếm/.test(nuong) && /rìa vỉ/.test(nuong) && /nhân viên nướng giúp/.test(nuong));
@@ -242,8 +251,9 @@ await nhom('7 · TRANG: MỘT H1, MỖI PHẦN CÓ NEO, HỎI ĐÁP, LANG CỦA 
 await nhom('8 · GÓI MUA VỀ: LA GALBI, RIBEYE CÒN NẮP (23/11/2026); MỤC BA CHỈ BÒ BỎ 04/12/2026', async () => {
   const trang = doc(SRC, 'components', 'TrangPhanBo.astro');
   const id = ten => PHAN_BO.find(p => p.id === ten);
-  ok('Neo cố định cho trang Mua thịt về: #pb-la-galbi (section id = pb-<id>; tiêu đề pb-h-<id>; hình pb-vung-<id>) — KHÔNG đổi tên',
-     !!id('la-galbi') && /id=\{`pb-\$\{p\.id\}`\}/.test(trang) && /id=\{`pb-h-\$\{p\.id\}`\}/.test(trang) && /id=\{`pb-vung-\$\{p\.id\}`\}/.test(trang));
+  // Từ 07/12/2026 không còn hình pb-vung-<id> (hình con bò bỏ); không link nào trỏ tới nó.
+  ok('Neo cố định cho trang Mua thịt về: #pb-la-galbi (section id = pb-<id>; tiêu đề pb-h-<id>) — KHÔNG đổi tên',
+     !!id('la-galbi') && /id=\{`pb-\$\{p\.id\}`\}/.test(trang) && /id=\{`pb-h-\$\{p\.id\}`\}/.test(trang));
   ok('Không còn mục ba chỉ bò (04/12/2026: quầy không bán, trang Mua thịt về không có gói ba chỉ bò)', !id('ba-chi'));
   ok('Ribeye còn nắp: ghi chú nằm TRONG phần đầu thăn ngoại (them), ba thứ tiếng, nhắc tên "Ribeye with Cap" và phần nắp',
      NGON_NGU.every(nn => /Ribeye with Cap/i.test(id('dau-than-ngoai').them?.chu[nn] ?? '')) && id('dau-than-ngoai').coGoiMuaVe === true);
@@ -256,6 +266,53 @@ await nhom('8 · GÓI MUA VỀ: LA GALBI, RIBEYE CÒN NẮP (23/11/2026); MỤC 
      NGON_NGU.every(nn => (CHU_PHAN_BO.bang['la-galbi']?.[nn] ?? '').length > 20)
        && ['LA Galbi (sườn bò cắt ngang) là gì?', 'Đầu thăn ngoại còn nắp (Ribeye with Cap) là gì?'].every(h => CHU_PHAN_BO.hoi.some(q => q.h.vi.startsWith(h)))
        && !CHU_PHAN_BO.hoi.some(q => /ba chỉ/i.test(q.h.vi)));
+});
+
+await nhom('9 · TRANG GỌN MỘT NỬA (07/12/2026, BẢN MẪU A4): CHIP, THẺ HIỆN ĐIỀU CHÍNH, CHI TIẾT GẬP', async () => {
+  const trang = doc(SRC, 'components', 'TrangPhanBo.astro');
+  const mau = trang.replace(/^---[\s\S]*?\n---/, '').replace(/<style[^>]*>[\s\S]*?<\/style>/g, '').replace(/<script>[\s\S]*?<\/script>/g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+  // Nhãn nút gập: chữ Việt đã duyệt (bộ lời văn giao diện 07/12/2026, bản A); bản Anh, Hàn chép tay.
+  ok('Nút gập: «Xem thêm» / «Thu gọn»; en «Show more» / «Show less»; ko «더 보기» / «접기» — không dấu gạch, không chữ cấm',
+     JSON.stringify(CHU_PHAN_BO.xemThem) === JSON.stringify({ vi: 'Xem thêm', en: 'Show more', ko: '더 보기' })
+       && JSON.stringify(CHU_PHAN_BO.thuGon) === JSON.stringify({ vi: 'Thu gọn', en: 'Show less', ko: '접기' })
+       && NGON_NGU.every(nn => ![CHU_PHAN_BO.xemThem[nn], CHU_PHAN_BO.thuGon[nn]].some(c => /[-–—]/.test(c) || timChuoiCam(c).length)));
+  const tom = '><span class="pb-mo">{c.xemThem[ngonNgu]}</span><span class="pb-thu">{c.thuGon[ngonNgu]}</span></summary>';
+  ok('Ba nút gập (đoạn mở đầu thứ hai, khối chọn nhanh, chi tiết mỗi thẻ) cùng một <summary> hai chữ; nút trong thẻ kèm tên phần thịt cho trình đọc màn hình (aria-describedby); CSS đổi chữ theo [open] — chạy cả khi tắt JavaScript',
+     mau.split('<summary' + tom).length - 1 === 2 && mau.split('<summary aria-describedby={`pb-h-${p.id}`}' + tom).length - 1 === 1
+       &&/\.pb-gap > summary \.pb-thu, \.pb-gap\[open\] > summary \.pb-mo \{ display: none; \}/.test(trang)
+       && /\.pb-gap\[open\] > summary \.pb-thu \{ display: inline; \}/.test(trang) && /min-height: var\(--cham\)/.test(trang));
+  ok('Mở đầu: h1 và đoạn dẫn hiện; đoạn "Ở Beeftown, bạn chọn khay…" gập',
+     /<p class="dan">\{c\.dan\[ngonNgu\]\}<\/p>\s*<details class="pb-gap">\s*<summary>[\s\S]*?<\/summary>\s*<p class="pb-quay">\{c\.quay\[ngonNgu\]\}<\/p>\s*<\/details>/.test(mau));
+  ok('Hàng chip ngay sau mở đầu: <nav> tên «Các phần thịt bò» (c.hieu), mỗi phần một link thường #pb-<id> theo PHAN_BO; nhãn = tên của trang, bỏ phần trong ngoặc ("LA Galbi")',
+     CHU_PHAN_BO.hieu.vi === 'Các phần thịt bò' && /<\/section>\s*<nav class="pb-chip be-kem" aria-label=\{c\.hieu\[ngonNgu\]\}>/.test(mau)
+       && /\{PHAN_BO\.map\(p => <li><a href=\{`#pb-\$\{p\.id\}`\} data-pb-chip=\{p\.id\}>\{tenChip\(p\)\}<\/a><\/li>\)\}/.test(mau)
+       && /const tenChip = \(p: PhanBo\) => p\.ten\[ngonNgu\]\.replace\(\/\\s\*\\\(\.\*\\\)\\s\*\$\/, ''\);/.test(trang)
+       && PHAN_BO.find(p => p.id === 'la-galbi').ten.vi.replace(/\s*\(.*\)\s*$/, '') === 'LA Galbi');
+  ok('Hàng chip dính: dưới đầu trang (top: var(--cao-dau)), màn thấp ≤ 500px ở mép trên; neo và Tab chừa thêm chiều cao hàng chip (scroll-padding-top)',
+     /\.pb-chip \{ position: sticky; top: var\(--cao-dau\);/.test(trang) && /@media \(max-height: 500px\) \{ \.pb-chip \{ top: 0; \} \}/.test(trang)
+       && /scroll-padding-top: calc\(var\(--cao-dau\) \+ var\(--pb-cao-chip\) \+ 12px\)/.test(trang) && /overflow-x: auto/.test(trang));
+  ok('Chip đang xem tính lại cả khi mở / đóng «Xem thêm» (sự kiện toggle), và chỗ chừa theo chiều cao thật của hàng chip khi chữ to (ResizeObserver đặt --pb-cao-chip)',
+     /document\.addEventListener\('toggle', hen, true\)/.test(trang)
+       && /new ResizeObserver\(\(\) => document\.documentElement\.style\.setProperty\('--pb-cao-chip'/.test(trang));
+  // Thẻ: phần hiện sẵn đứng TRƯỚC <details>; phần gập nằm TRONG nó.
+  const the = mau.slice(mau.indexOf('{PHAN_BO.map((p, i) => ('));
+  const truoc = the.slice(0, the.indexOf('<details class="pb-gap pb-chi-tiet">'));
+  const trong = the.slice(the.indexOf('<details class="pb-gap pb-chi-tiet">'), the.indexOf('</details>'));
+  ok('Thẻ hiện sẵn: ảnh (AnhPhanBo), tên h2, tên gọi khác, "Cảm giác khi ăn" (hàng của bảng so sánh), "Hợp với ai", link gói Mua thịt về',
+     ['<AnhPhanBo phan={p.id}', '<h2 id={`pb-h-${p.id}`}>', 'class="pb-ten-khac"', '<dt>{c.cotAn[ngonNgu]}</dt>', '<dd>{c.bang[p.id][ngonNgu]}</dd>',
+       '<dt>{c.nhanHop[ngonNgu]}</dt>', '{c.xemGoi[ngonNgu]}', 'data-pb-mua-goi={p.id}'].every(x => truoc.includes(x)) && CHU_PHAN_BO.cotAn.vi === 'Cảm giác khi ăn');
+  ok('Thẻ gập dưới «Xem thêm»: "Nằm ở đâu", "Ăn ra sao", "Cách nướng" và dòng riêng của phần (them) — không dòng nào trong số đó hiện sẵn',
+     ['{c.nhanNoi[ngonNgu]}', '{p.noi[ngonNgu]}', '{c.nhanAn[ngonNgu]}', '{p.an[ngonNgu]}', '{c.nhanNuong[ngonNgu]}', '{p.nuong[ngonNgu]}', '{p.them.nhan[ngonNgu]}', '{p.them.chu[ngonNgu]}']
+       .every(x => trong.includes(x) && !truoc.includes(x)));
+  ok('Link chung "Xem gói trên trang Mua thịt về" giữ đúng điều kiện cũ: chỉ ở phần có dòng riêng (them), có gói, trang Mua thịt về mở, chưa có link tới đúng gói',
+     /\{p\.them && \(\s*<>\{p\.coGoiMuaVe && muaVeMo && !goiTheoPhan\[p\.id\] && <p class="pb-them">/.test(truoc));
+  const chon = mau.slice(mau.indexOf('<section class="muc be-kem-dam pb-chon"'), mau.indexOf('</section>', mau.indexOf('pb-chon')));
+  const chonGap = chon.slice(chon.indexOf('<details'));
+  ok('"Chọn phần thịt theo khẩu vị": tiêu đề hiện; đoạn dẫn, bảng so sánh, ghi chú dưới bảng, "Hai thứ nên nhìn trên khay" gập chung trong MỘT <details>',
+     chon.indexOf('<h2 id="pb-h-chon">') < chon.indexOf('<details') && (chon.match(/<details/g) ?? []).length === 1
+       && ['{c.chonDan[ngonNgu]}', '<table class="pb-bang">', '{c.bangGhiChu[ngonNgu]}', '{c.docTieuDe[ngonNgu]}'].every(x => chonGap.includes(x)));
+  ok('Nguồn ảnh cuối trang giữ nguyên trừ dòng của hình con bò: tác giả các ảnh, ảnh diềm thăn bò (trang gốc, CC BY 2.0, việc đã chỉnh)',
+     /<p class="nho">\{c\.nguonDan\[ngonNgu\]\}<\/p>\s*<p class="nho">\{c\.nguonDiemThanTruoc\[ngonNgu\]\}/.test(mau) && !/nguonConBo/.test(trang));
 });
 
 process.exit(ketThuc('TRANG CÁC PHẦN THỊT BÒ'));
