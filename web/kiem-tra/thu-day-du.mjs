@@ -748,7 +748,7 @@ try {
     const motDong = s => (s ?? '').replace(/\s+/g, ' ').trim();
     const chuCua = async chon => motDong(await page.locator(chon).first().innerText().catch(() => ''));
     const CONG_BO = DIA_CHI_CONG_BO_THU;
-    const SAU_TANG = CONG_BO.replace(/^Tầng 3, /, '');                // menu gọn in sau chữ "Tầng 3" đậm
+    const SAU_TANG = CONG_BO.replace(/^Tầng 3, /, '');                // phần sau "Tầng 3" (diaChiSauTang)
     const MAN_DAU = SAU_TANG.replace(', phường Thử', '');             // màn đầu: bản ngắn, bỏ vế phường
     ok(`Địa chỉ thử "${CONG_BO}" khác địa chỉ cố định trong mã "${DIA_CHI_NHA_HANG}", và có một vế phường để thử`,
        CONG_BO !== DIA_CHI_NHA_HANG && !CONG_BO.includes(DIA_CHI_NHA_HANG) && SAU_TANG !== CONG_BO && MAN_DAU !== SAU_TANG
@@ -787,12 +787,9 @@ try {
       const cauHoi = page.locator('main details').filter({ hasText: CONG_BO }).first();
       tot.push(ok(`dia-chi-cong-bo ${trangChu}: câu hỏi thường gặp in bản công bố kèm câu chỉ đường`,
         await cauHoi.count() === 1 && motDong(await cauHoi.evaluate(el => { el.open = true; return el.innerText; })).includes(`${CONG_BO}. ${t.loiLen}`)));
-      // Menu gọn (màn hẹp): sau chữ "Tầng 3" đậm là bản công bố, còn nguyên vế phường.
-      const menu = page.locator('details.menu-gon').first();
-      tot.push(ok(`dia-chi-cong-bo ${trangChu}: menu gọn in "${t.tang3} · ${SAU_TANG}"`,
-        await menu.count() === 1
-          && motDong(await menu.evaluate(el => { el.open = true; return el.querySelector('.mg-dia-chi')?.innerText ?? ''; })) === `${t.tang3} · ${SAU_TANG}`,
-        await menu.count() ? motDong(await menu.evaluate(el => el.querySelector('.mg-dia-chi')?.innerText ?? '')) : 'không thấy menu gọn'));
+      // Menu gọn của đầu trang (từng in "Tầng 3 · …") bỏ ngày 07/12/2026: đầu trang không còn in địa chỉ nào.
+      tot.push(ok(`dia-chi-cong-bo ${trangChu}: đầu trang không in địa chỉ (menu gọn đã bỏ; địa chỉ ở khối "Đến Beeftown" của chân trang)`,
+        !motDong(await chuTrang('header')).includes(SAU_TANG)));
       if (tot.includes(false)) await chupLoi(`dia-chi-cong-bo${trangChu}`);
 
       const denBeeftown = duongDanTuongUng('/den-beeftown', nn);
@@ -1460,7 +1457,9 @@ try {
       await p.screenshot({ path: join(ANH_LOI, `mua-thit-${ten.replace(/[^a-z0-9-]+/gi, '_')}.png`), fullPage: true }).catch(() => {});
     };
     const dieuHuong = async (p, nn) => ({
-      so: await p.locator('header .mg-muc > li').count(),
+      // Hàng điều hướng của đầu trang (hiện từ 1080px, luôn có trong HTML) cùng nút Đặt bàn — thay năm mục của menu gọn
+      // cũ (bỏ 07/12/2026). Thanh điều hướng đáy luôn đủ năm ô, kể cả khi Mua thịt về chưa mở (trang vẫn có).
+      so: await p.locator('header .dt-nav li').count() + await p.locator('header a.dt-hoi-ban').count(),
       coMua: await p.locator(`header nav a[href="${duongMua(nn)}"]`).count() > 0,
     });
     // Thẻ gọn kiểu El Gaucho (Khánh 03/11/2026): trên thẻ chỉ tên, giá "Từ …" (một gói: nhãn gói và giá), nút "Chọn gói"

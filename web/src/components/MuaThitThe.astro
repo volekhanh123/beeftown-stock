@@ -336,8 +336,9 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
   .mtv-buoc:active, .mtv-dong:active { background: var(--kem-dam); }
   @media (hover: hover) { .mtv-buoc:hover, .mtv-dong:hover { background: var(--kem-dam); } }
 
-  /* Thanh giỏ (64px) dính đáy màn hình: Tab tới nút hay ô chọn thì chúng dừng trên thanh, không nằm dưới nó. */
-  .mtv-so, .mtv-buoc, .mtv-mo-hop { scroll-margin-bottom: calc(64px + var(--k-3)); }
+  /* Thanh giỏ (64px) dính đáy màn hình, dưới 1080px đứng trên thanh điều hướng đáy (--cao-dhd): Tab tới nút hay ô chọn
+     thì chúng dừng trên cả hai thanh, không nằm dưới chúng. */
+  .mtv-so, .mtv-buoc, .mtv-mo-hop { scroll-margin-bottom: calc(64px + var(--cao-dhd, 0px) + var(--k-3)); }
 
   /* Tương phản cao (Windows): giữ viền nút −/+ và viền hộp thấy được bằng màu hệ thống. */
   @media (forced-colors: active) {

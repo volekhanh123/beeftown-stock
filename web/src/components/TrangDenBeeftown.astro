@@ -157,6 +157,14 @@ const c = dich(ngonNgu, {
     <p class="hieu">{t.denBeeftown}</p>
     <h1 id="db-tieu-de">{c.tieuDe}</h1>
     <p class="dan">{c.dan}</p>
+    {/* Chỉ đường và Gọi ngay màn đầu (07/12/2026): thanh hành động nhanh cũ (ThanhHanhDong) lo hai nút này trên
+        điện thoại; thanh điều hướng đáy thay nó, nên trang tự giữ chúng ở trên cùng. Mỗi nút chỉ khi đã công bố. */}
+    {(lh.maps || (lh.goi && lh.hotline)) && (
+      <div class="hang-nut db-nut-dau">
+        {lh.maps && <a class="nut nut-chinh" href={lh.maps} rel="noopener"><span>{t.chiDuong}</span><BieuTuong ten="mui-ten" /></a>}
+        {lh.goi && lh.hotline && <a class:list={['nut', lh.maps ? 'nut-vien' : 'nut-chinh']} href={lh.goi}><BieuTuong ten="dien-thoai" /><span>{t.goi}</span></a>}
+      </div>
+    )}
   </div>
 </section>
 
@@ -309,6 +317,7 @@ const c = dich(ngonNgu, {
 </section>
 
 <style>
+  .db-nut-dau { margin-top: var(--k-5); }
   /* --- Ba bước --------------------------------------------------------------- */
   .db-buoc h2 { max-width: 18ch; }
   .db-ds {

@@ -1,5 +1,5 @@
 /**
- * BEEFTOWN — MÀN ĐẦU MỚI (ĐỢT 1 CỦA ĐỀ XUẤT GIAO DIỆN 12/11/2026): HỎI BÀN NHANH, THANH HÀNH ĐỘNG ĐIỆN THOẠI
+ * BEEFTOWN — MÀN ĐẦU MỚI (ĐỢT 1 CỦA ĐỀ XUẤT GIAO DIỆN 12/11/2026): HỎI BÀN NHANH, THANH ĐIỀU HƯỚNG ĐÁY ĐIỆN THOẠI
  * =========================================================================================================
  *
  *     node test/test-cong-khai-man-dau.mjs
@@ -7,20 +7,20 @@
  * Khánh duyệt ngày 12/11/2026:
  *   · Màn đầu: khi form hỏi bàn mở, hai ô chọn — ngày đến (14 ngày tới, giờ Việt Nam) và số người (1–8) — rồi
  *     "Hỏi bàn" gửi GET sang /dat-ban?ngay=…&so_khach=…#hb-gio. Trang Hỏi bàn chọn sẵn số người đó.
- *   · Thanh hành động dính đáy màn hình điện thoại ở trang chủ, Thực đơn, Đến Beeftown: Hỏi bàn (hoặc Khám phá
- *     thực đơn khi form chưa mở), Gọi và Chỉ đường chỉ khi đã công bố.
+ *   · (Thay ngày 07/12/2026) Thanh hành động cũ nhường chỗ cho thanh điều hướng đáy năm ô — bản mẫu A Khánh duyệt
+ *     07/12/2026: Trang chủ · Thực đơn · Mua về · Đặt bàn · Đến quán, ở mọi trang công khai dưới 1080px.
  *
  * Bất biến:
  *   1. ngayHoiNhanh: 14 ngày liền nhau kể từ hôm nay THEO GIỜ VIỆT NAM — 23:50 và 00:10 giờ VN là hai ngày khác
  *      nhau; qua tháng, qua năm đúng; nhãn ba thứ tiếng đúng thứ trong tuần, ngày-tháng không trùng nhau.
  *   2. soKhachTuUrl: chỉ nhận số nguyên 1–8; mọi thứ khác về 2 như ô số người trước đây.
- *   3. thanhHanhDong: đúng ba trang; nút chính theo công tắc form; Gọi / Chỉ đường chỉ khi hotline, Maps đã công
- *      bố và là đường dẫn an toàn; không có gì để hiện thì không có thanh; đường dẫn lạ không có thanh.
+ *   3. dieuHuongDay: đúng năm ô, đúng thứ tự, link và nhãn đúng thứ tiếng; đúng một ô đang xem ở sáu trang chính
+ *      (Các phần thịt bò → ô Thực đơn, aria-current="true"); trang khác và đường dẫn lạ không ô nào đang xem.
  *   4. Mã nguồn: form của màn đầu là GET tới nút chính + #hb-gio với đúng tên ô của trang Hỏi bàn; trang Hỏi bàn
- *      chọn sẵn số người từ địa chỉ và lựa chọn đó thắng bản nháp đã lưu; layout gắn thanh sau chân trang;
- *      thanh có bề mặt đen, ẩn từ 768px và trên màn thấp.
+ *      chọn sẵn số người từ địa chỉ và lựa chọn đó thắng bản nháp đã lưu; layout gắn thanh điều hướng sau chân
+ *      trang; thanh trắng, link thường, ẩn từ 1080px và trên màn thấp; thanh giỏ Mua thịt về đứng ngay trên nó.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { taoBoDem } from './kho-chung.mjs';
@@ -30,12 +30,12 @@ const WEB = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'web', 'sr
 const nap = f => import(pathToFileURL(join(WEB, 'lib', f)).href);
 const doc = (...p) => readFileSync(join(WEB, ...p), 'utf8');
 const {
-  ngayHoiNhanh, nhanSoKhach, soKhachTuUrl, thanhHanhDong, nutMoDau, SO_NGAY_HOI_NHANH, SO_KHACH_HOI_NHANH, SO_KHACH_MAC_DINH,
+  ngayHoiNhanh, nhanSoKhach, soKhachTuUrl, dieuHuongDay, nutMoDau, SO_NGAY_HOI_NHANH, SO_KHACH_HOI_NHANH, SO_KHACH_MAC_DINH,
 } = await nap('trang-cong-khai.ts');
 const { chu, duongDanTuongUng, NGON_NGU } = await nap('chu.ts');
 const { docNoiDung } = await nap('noi-dung.ts');
 
-const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — MÀN ĐẦU MỚI: HỎI BÀN NHANH, THANH HÀNH ĐỘNG ĐIỆN THOẠI');
+const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — MÀN ĐẦU MỚI: HỎI BÀN NHANH, THANH ĐIỀU HƯỚNG ĐÁY ĐIỆN THOẠI');
 const NEN = await docNoiDung('vi', null);
 const nd = (them = {}) => ({ ...NEN, ...structuredClone(them) });
 
@@ -94,45 +94,66 @@ await nhom('2 · SỐ NGƯỜI: NHÃN BA THỨ TIẾNG, ĐỌC TỪ ĐỊA CHỈ
 });
 
 // ===========================================================================
-await nhom('3 · THANH HÀNH ĐỘNG ĐIỆN THOẠI: TRANG NÀO, NÚT NÀO', async () => {
-  const HOTLINE = '0909 123 456';
-  const MAPS = 'https://maps.app.goo.gl/beeftown-thu';
+await nhom('3 · THANH ĐIỀU HƯỚNG ĐÁY ĐIỆN THOẠI: NĂM Ô, Ô ĐANG XEM', async () => {
+  const THU_TU = ['/', '/thuc-don', '/mua-thit-ve', '/dat-ban', '/den-beeftown'];
+  const NHAN_VI = ['Trang chủ', 'Thực đơn', 'Mua về', 'Đặt bàn', 'Đến quán'];
+  const SAU_TRANG = ['/', '/thuc-don', '/mua-thit-ve', '/dat-ban', '/den-beeftown', '/phan-thit-bo'];
   for (const nn of NGON_NGU) {
     const t = chu(nn);
     const duong = v => duongDanTuongUng(v, nn);
-    const mo = nd({ form_dat_ban_dang_mo: true });
-    for (const v of ['/', '/thuc-don', '/den-beeftown']) {
-      const th = thanhHanhDong(mo, nn, duong(v));
-      ok(`[${nn}] ${duong(v)}, form mở, chưa công bố liên hệ → chỉ nút chính "${t.datBan}" tới ${duong('/dat-ban')}`,
-         th?.chinh?.url === duong('/dat-ban') && th.chinh.chu === t.datBan && th.chinh.kieu === 'chinh' && th.goi === null && th.chiDuong === null,
-         JSON.stringify(th));
+    const nen = dieuHuongDay(nn, duong('/'));
+    ok(`[${nn}] Đúng năm ô, đúng thứ tự Trang chủ · Thực đơn · Mua về · Đặt bàn · Đến quán, link đúng thứ tiếng`,
+       nen.length === 5 && nen.every((m, i) => m.url === duong(THU_TU[i])), nen.map(m => m.url).join(' '));
+    ok(`[${nn}] Nhãn lấy từ chu.ts (trangChu, thucDon, muaVe, datBan, denQuan), không rỗng`,
+       nen.map(m => m.chu).join('|') === [t.trangChu, t.thucDon, t.muaVe, t.datBan, t.denQuan].join('|') && nen.every(m => m.chu.trim()),
+       nen.map(m => m.chu).join(' | '));
+    ok(`[${nn}] Biểu tượng: nha, thuc-don, tui, lich, ghim`, nen.map(m => m.bieuTuong).join(',') === 'nha,thuc-don,tui,lich,ghim');
+    for (const v of SAU_TRANG) {
+      const ds = dieuHuongDay(nn, duong(v));
+      const dang = ds.filter(m => m.hienTai);
+      const ky = v === '/phan-thit-bo' ? { url: duong('/thuc-don'), hienTai: 'true' } : { url: duong(v), hienTai: 'page' };
+      ok(`[${nn}] ${duong(v)}: đúng một ô có aria-current — ${ky.url} (${ky.hienTai})`,
+         dang.length === 1 && dang[0].url === ky.url && dang[0].hienTai === ky.hienTai, JSON.stringify(dang));
+      ok(`[${nn}] ${duong(v)}/ (dấu "/" cuối) vẫn đánh dấu như ${duong(v)}`,
+         v === '/' || JSON.stringify(dieuHuongDay(nn, `${duong(v)}/`)) === JSON.stringify(ds));
     }
-    // Đường dẫn có dấu "/" cuối (trình duyệt gõ tay) vẫn là trang đó.
-    ok(`[${nn}] ${duong('/thuc-don')}/ (dấu "/" cuối) vẫn có thanh`, thanhHanhDong(mo, nn, `${duong('/thuc-don')}/`) !== null);
-    for (const v of ['/dat-ban', '/mua-thit-ve', '/tuyen-dung', '/quyen-rieng-tu', '/xoa-du-lieu']) {
-      ok(`[${nn}] ${duong(v)}: không có thanh`, thanhHanhDong(nd({ form_dat_ban_dang_mo: true, hotline: HOTLINE, google_maps_url: MAPS }), nn, duong(v)) === null);
+    // Trang con của Mua thịt về (kết quả thanh toán VNPay — đường dẫn thật của từng thứ tiếng, chép tay): ô Mua về là MỤC
+    // chứa trang, không phải chính trang đó → aria-current="true", không "page".
+    const ketQua = { vi: '/mua-thit-ve/ket-qua', en: '/en/buy-meat/result', ko: '/ko/buy-meat/result' }[nn];
+    for (const con of [ketQua, `${ketQua}/`, `${duong('/mua-thit-ve')}/trang-con-khac`]) {
+      const dangCon = dieuHuongDay(nn, con).filter(m => m.hienTai);
+      ok(`[${nn}] Trang con của Mua thịt về ${con} → đúng một ô: Mua về, aria-current="true" (không "page")`,
+         dangCon.length === 1 && dangCon[0].url === duong('/mua-thit-ve') && dangCon[0].hienTai === 'true', JSON.stringify(dangCon));
     }
-    // duongDanTuongUng đưa đường dẫn lạ về trang chủ — thanh không được hiện ở trang 404 hay trang kết quả.
-    for (const la of [`${duong('/')}/khong-co`.replace('//', '/'), '/mua-thit-ve/ket-qua', '/en/khong-co', '/ko/khong-co'].filter(x => x !== duong('/'))) {
-      ok(`[${nn}] Đường dẫn lạ ${la}: không có thanh`, thanhHanhDong(mo, nn, la) === null);
+    // "page" CHỈ ở đúng năm trang của năm ô: duyệt mọi đường dẫn đã thử ở trên và dưới.
+    const moiDuong = [...SAU_TRANG.map(duong), ketQua, ...['/tuyen-dung', '/quyen-rieng-tu', '/xoa-du-lieu'].map(duong), '/404'];
+    const coPage = moiDuong.filter(v => dieuHuongDay(nn, v).some(m => m.hienTai === 'page'));
+    ok(`[${nn}] aria-current="page" chỉ ở đúng năm trang của năm ô`,
+       JSON.stringify(coPage.sort()) === JSON.stringify(THU_TU.map(duong).sort()), JSON.stringify(coPage));
+    for (const v of ['/tuyen-dung', '/quyen-rieng-tu', '/xoa-du-lieu']) {
+      ok(`[${nn}] ${duong(v)}: thanh vẫn đủ năm ô, không ô nào đang xem`, dieuHuongDay(nn, duong(v)).filter(m => m.hienTai).length === 0);
     }
-    const dong = nd({ form_dat_ban_dang_mo: false });
-    const thChu = thanhHanhDong(dong, nn, duong('/'));
-    ok(`[${nn}] Form chưa mở, trang chủ → nút chính "${t.khamPhaThucDon}"`,
-       thChu?.chinh?.url === duong('/thuc-don') && thChu.chinh.chu === t.khamPhaThucDon, JSON.stringify(thChu));
-    ok(`[${nn}] Form chưa mở, trang Thực đơn, chưa công bố liên hệ → không có thanh (không nút tới chính trang đang xem)`,
-       thanhHanhDong(dong, nn, duong('/thuc-don')) === null);
-    const day = thanhHanhDong(nd({ form_dat_ban_dang_mo: false, hotline: HOTLINE, google_maps_url: MAPS }), nn, duong('/thuc-don'));
-    ok(`[${nn}] Form chưa mở, Thực đơn, có hotline và Maps → không nút chính; Gọi (tel:0909123456) và Chỉ đường`,
-       day?.chinh === null && day.goi === 'tel:0909123456' && day.chiDuong === MAPS, JSON.stringify(day));
-    const xau = thanhHanhDong(nd({ form_dat_ban_dang_mo: true, hotline: 'gọi 0909;rm', google_maps_url: 'javascript:alert(1)' }), nn, duong('/'));
-    ok(`[${nn}] Hotline không bắt đầu bằng số, Maps không phải http(s) → không Gọi, không Chỉ đường`, xau?.goi === null && xau.chiDuong === null, JSON.stringify(xau));
-    ok(`[${nn}] Chuỗi "Gọi" và tên thanh có ở ba thứ tiếng`, !!t.goi.trim() && !!t.hanhDongNhanh.trim() && !!t.chiDuong.trim());
+    // duongDanTuongUng đưa đường dẫn lạ về trang chủ — trang 404 không được đánh dấu ô Trang chủ.
+    for (const la of [`${duong('/')}/khong-co`.replace('//', '/'), `${duong('/thuc-don')}-cu`]) {
+      ok(`[${nn}] Đường dẫn lạ ${la}: không ô nào đang xem`, dieuHuongDay(nn, la).filter(m => m.hienTai).length === 0);
+    }
+    ok(`[${nn}] Tên thanh (dieuHuongChinh) và "Gọi" có ở ba thứ tiếng`, !!t.dieuHuongChinh.trim() && !!t.goi.trim());
+  }
+  ok('[vi] Nhãn đúng chữ Khánh duyệt: Trang chủ, Thực đơn, Mua về, Đặt bàn, Đến quán; tên thanh "Điều hướng chính"; nút "Gọi"',
+     dieuHuongDay('vi', '/').map(m => m.chu).join('|') === NHAN_VI.join('|') && chu('vi').dieuHuongChinh === 'Điều hướng chính' && chu('vi').goi === 'Gọi');
+  // Thanh không đọc nội dung (form, hotline, công tắc Mua thịt về): ở MỌI trang — chính, con, chính sách, lạ — vẫn đúng năm
+  // ô, cùng đường dẫn và nhãn; chỉ ô đang xem đổi.
+  for (const nn of NGON_NGU) {
+    const goc = dieuHuongDay(nn, duongDanTuongUng('/', nn)).map(m => `${m.url} ${m.chu} ${m.bieuTuong}`).join('|');
+    const thu = ['/', '/thuc-don', '/phan-thit-bo', '/mua-thit-ve', '/tuyen-dung', '/quyen-rieng-tu'].map(v => duongDanTuongUng(v, nn))
+      .concat(['/404', '/khong-co-trang-nay', `${duongDanTuongUng('/mua-thit-ve', nn)}/ket-qua`]);
+    const lech = thu.filter(v => dieuHuongDay(nn, v).map(m => `${m.url} ${m.chu} ${m.bieuTuong}`).join('|') !== goc);
+    ok(`[${nn}] Thanh luôn đủ năm ô, cùng đường dẫn và nhãn ở ${thu.length} trang (chính, con, chính sách, lạ)`, lech.length === 0, lech.join(', '));
   }
 });
 
 // ===========================================================================
-await nhom('4 · MÃ NGUỒN: FORM MÀN ĐẦU, TRANG HỎI BÀN, LAYOUT, THANH', async () => {
+await nhom('4 · MÃ NGUỒN: FORM MÀN ĐẦU, TRANG HỎI BÀN, LAYOUT, THANH ĐIỀU HƯỚNG', async () => {
   const kmd = doc('components', 'KhoiMoDau.astro');
   ok('Màn đầu: thanh hỏi bàn nhanh chỉ khi form mở (formHoiBanMo), không thì hai nút của nutMoDau như trước',
      kmd.includes('const hoiNhanh = formHoiBanMo(nd);') && /\{hoiNhanh \? \(/.test(kmd) && kmd.includes("<div class=\"hang-nut kmd-nut\">"));
@@ -162,14 +183,38 @@ await nhom('4 · MÃ NGUỒN: FORM MÀN ĐẦU, TRANG HỎI BÀN, LAYOUT, THANH'
        && datBan.includes("if (giuSoKhach && o?.so_khach) giuSoKhach.value = o.so_khach;"));
 
   const trang = doc('layouts', 'Trang.astro');
-  ok('Trang.astro: thanh hành động đứng ngay sau chân trang', /<ChanTrang [^>]*\/>\s*\{\/\*[^*]*\*\/\}\s*<ThanhHanhDong ngonNgu=\{ngonNgu\} noiDung=\{nd\} duongDan=\{duongDan\} \/>/.test(trang));
-  const thd = doc('components', 'ThanhHanhDong.astro');
-  ok('ThanhHanhDong.astro: bề mặt đen be-toi, có tên (aria-label), quyết định nằm ở thanhHanhDong()',
-     thd.includes('<nav class="thd be-toi" aria-label={t.hanhDongNhanh} data-thanh-hanh-dong>') && thd.includes('const thanh = thanhHanhDong(noiDung, ngonNgu, duongDan);'));
-  ok('ThanhHanhDong.astro: dính đáy (sticky), ẩn từ 768px và trên màn thấp dưới 500px',
-     /\.thd \{\s*position: sticky; bottom: 0;/.test(thd) && thd.includes('@media (min-width: 768px), (max-height: 499.98px) {'));
-  ok('ThanhHanhDong.astro: nút phụ luôn có chữ cạnh biểu tượng (Gọi, Chỉ đường)',
-     thd.includes('<BieuTuong ten="dien-thoai" /><span>{t.goi}</span>') && thd.includes('<BieuTuong ten="ghim" /><span>{t.chiDuong}</span>'));
+  ok('Trang.astro: thanh điều hướng đáy đứng ngay sau chân trang; ThanhHanhDong không còn',
+     /<ChanTrang [^>]*\/>\s*\{\/\*[^*]*\*\/\}\s*<DieuHuongDay ngonNgu=\{ngonNgu\} duongDan=\{duongDan\} \/>/.test(trang) && !trang.includes('ThanhHanhDong'));
+  ok('ThanhHanhDong.astro đã xoá (thanh điều hướng đáy thay nó)', !existsSync(join(WEB, 'components', 'ThanhHanhDong.astro')));
+  const dhd = doc('components', 'DieuHuongDay.astro');
+  ok('DieuHuongDay.astro: <nav> bề mặt trắng be-trang, tên t.dieuHuongChinh, danh sách từ dieuHuongDay()',
+     dhd.includes('<nav class="dieu-huong-day be-trang" aria-label={t.dieuHuongChinh}>') && dhd.includes('const muc = dieuHuongDay(ngonNgu, duongDan);'));
+  ok('DieuHuongDay.astro: mỗi ô là link thường, aria-current, biểu tượng + chữ; không <script>',
+     dhd.includes('<a href={m.url} aria-current={m.hienTai}><BieuTuong ten={m.bieuTuong} /><span>{m.chu}</span></a>') && !dhd.includes('<script'));
+  ok('DieuHuongDay.astro: dính đáy (sticky), đệm env(safe-area-inset-bottom), chỉ ẩn từ 1080px — màn thấp (cao ≤ 500px) VẪN có thanh',
+     /\.dieu-huong-day \{\s*position: sticky; bottom: 0;/.test(dhd) && dhd.includes('padding-bottom: env(safe-area-inset-bottom, 0px);')
+       && /@media \(min-width: 1080px\) \{\s*\.dieu-huong-day \{ display: none; \}/.test(dhd) && !/max-height: 500px\)[^{]*\{\s*\.dieu-huong-day \{ display: none/.test(dhd));
+  ok('DieuHuongDay.astro: màn thấp từ 540px rộng — biểu tượng cạnh chữ, ô 48px (thanh 49px)',
+     /@media \(min-width: 540px\) and \(max-height: 500px\) \{\s*a \{ flex-direction: row;[^}]*min-height: 48px;/.test(dhd));
+  ok('DieuHuongDay.astro: biểu tượng 24px, chữ 13px (--co-ti), ô cao 63px + nét kẻ 1px (vùng chạm ≥ 48px)',
+     dhd.includes('a :global(svg) { width: 24px; height: 24px;') && dhd.includes('font-size: var(--co-ti)') && dhd.includes('min-height: 63px'));
+  ok('DieuHuongDay.astro: ô đang xem khác bằng chữ đậm và vạch đỏ, không chỉ bằng màu',
+     dhd.includes('a[aria-current] { color: var(--nhan); font-weight: 800; }') && /a\[aria-current\]::before \{[^}]*height: 3px;/.test(dhd));
+  const css = readFileSync(join(WEB, 'styles', 'cong-khai.css'), 'utf8');
+  ok('cong-khai.css: --cao-dhd = chiều cao thanh ở từng mốc — 64px dưới 1080px, 49px ở màn thấp từ 540px rộng, 0 từ 1080px; scroll-padding-bottom theo nó',
+     css.includes('html:has(body.ck) { --cao-dhd: 0px; }') && css.includes('@media (max-width: 1079.98px) {')
+       && /--cao-dhd: calc\(64px \+ env\(safe-area-inset-bottom, 0px\)\);\s*scroll-padding-bottom: calc\(var\(--cao-dhd\) \+ 12px\);/.test(css)
+       && /@media \(max-width: 1079\.98px\) and \(min-width: 540px\) and \(max-height: 500px\) \{\s*html:has\(body\.ck\) \{ --cao-dhd: calc\(49px \+ env\(safe-area-inset-bottom, 0px\)\); \}/.test(css));
+  ok('Thanh giỏ của Mua thịt về đứng ngay trên thanh điều hướng (bottom: var(--cao-dhd))',
+     doc('components', 'TrangMuaThitVe.astro').includes('position: sticky; bottom: var(--cao-dhd, 0px);'));
+  ok('In: thanh điều hướng đáy không in', /@media print \{[\s\S]*?\.dieu-huong-day[\s\S]*?display: none/.test(css));
+  // Trang Đến Beeftown: "Chỉ đường" và Gọi ngay phần mở đầu (thanh hành động cũ từng lo hai nút này trên điện thoại).
+  const den = doc('components', 'TrangDenBeeftown.astro');
+  const moDauDen = den.slice(den.indexOf('<section class="mo-dau-trang'), den.indexOf('</section>', den.indexOf('<section class="mo-dau-trang')));
+  ok('Đến Beeftown: phần mở đầu có nút "Chỉ đường" (link Maps đã công bố) và nút Gọi (hotline đã công bố), mỗi nút chỉ khi đã công bố',
+     /\{lh\.maps && <a class="nut nut-chinh" href=\{lh\.maps\} rel="noopener"><span>\{t\.chiDuong\}<\/span><BieuTuong ten="mui-ten" \/><\/a>\}/.test(moDauDen)
+       && /\{lh\.goi && lh\.hotline && <a [^>]*href=\{lh\.goi\}><BieuTuong ten="dien-thoai" \/><span>\{t\.goi\}<\/span><\/a>\}/.test(moDauDen)
+       && moDauDen.indexOf('db-nut-dau') > moDauDen.indexOf('<h1'));
 });
 
-process.exit(ketThuc('MÀN ĐẦU MỚI: HỎI BÀN NHANH, THANH HÀNH ĐỘNG ĐIỆN THOẠI'));
+process.exit(ketThuc('MÀN ĐẦU MỚI: HỎI BÀN NHANH, THANH ĐIỀU HƯỚNG ĐÁY ĐIỆN THOẠI'));

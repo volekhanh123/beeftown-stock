@@ -427,13 +427,16 @@ await nhom('5 · BỐN QUYẾT ĐỊNH CỦA KHÁNH (11/10/2026): DẢI TỐI, C
   ok('"Cả bữa" vẫn bề mặt be-kem-dam (nền xám nhạt F4), "Rủ cả nhà" vẫn dải đỏ — tỷ lệ màu của trang giữ như đang chạy',
      /\bbe-kem-dam\b/.test(lopCua('BuaAnCungNhau.astro', /<section class="([^"]*)"[^>]*aria-labelledby="bacn-tieu-de"/))
        && /\bbe-do\b/.test(lopCua('DiCungNhom.astro', /<section class="([^"]*)"[^>]*aria-labelledby="dcn-tieu-de"/)));
-  // Bảng 22/10/2026, nền trang trắng, đen làm điểm nhấn (QĐ4 ngày 25/10/2026): đầu trang và cả hai dải chân trang là
-  // bề mặt đen — chữ, nút, vòng focus đổi theo biến của bề mặt, không viết màu riêng.
+  // Bảng 22/10/2026, đen làm điểm nhấn (QĐ4 ngày 25/10/2026): cả hai dải chân trang là bề mặt đen. Đầu trang trắng
+  // từ 07/12/2026 (bản mẫu A Khánh duyệt) — bề mặt be-trang, như thanh điều hướng đáy. Chữ, nút, vòng focus đổi theo
+  // biến của bề mặt, không viết màu riêng.
   const dauTrang = mauCua(doc(SRC, 'components', 'DauTrang.astro')).match(/<header class="([^"]*)"/)?.[1] ?? '';
   const chanTrang = mauCua(doc(SRC, 'components', 'ChanTrang.astro'));
   const [ctChinh, ctDay] = [/<div class="(ct-chinh[^"]*)"/, /<div class="(ct-day[^"]*)"/].map(m => chanTrang.match(m)?.[1] ?? '');
-  ok('Đầu trang (DauTrang.astro) và hai dải chân trang (ChanTrang.astro: ct-chinh, ct-day) là bề mặt đen be-toi',
-     [dauTrang, ctChinh, ctDay].every(l => /\bbe-toi\b/.test(l) && !/\bbe-(?:do|kem)/.test(l)), `${dauTrang} · ${ctChinh} · ${ctDay}`);
+  ok('Hai dải chân trang (ChanTrang.astro: ct-chinh, ct-day) là bề mặt đen be-toi',
+     [ctChinh, ctDay].every(l => /\bbe-toi\b/.test(l) && !/\bbe-(?:do|kem|trang)/.test(l)), `${ctChinh} · ${ctDay}`);
+  ok('Đầu trang (DauTrang.astro) là bề mặt trắng be-trang (bản mẫu A, 07/12/2026)',
+     /\bbe-trang\b/.test(dauTrang) && !/\bbe-(?:do|kem|toi)/.test(dauTrang), dauTrang);
 
   // Câu chính — câu chính cho khách của THUONG-HIEU.md, Khánh đưa lên màn đầu ngày 12/11/2026 (thay câu "Chọn phần
   // bò bạn thích…" của brief 06/10/2026). Chép tay, kể cả dấu cách không ngắt ( ) đang giữ "rành bò",

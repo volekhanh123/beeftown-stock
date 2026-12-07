@@ -12,7 +12,8 @@
  *
  *   1. MỘT BẢNG MÀU. Hai khối :root của web/src/styles/chung.css khai đúng 12 mã của bảng 22/10/2026, mỗi
  *      biến một lần, không thêm biến màu nào khác; khối .ck đầu tiên của cong-khai.css (trang công khai) cùng
- *      giá trị — hai nơi chưa gộp, nên đổi một mã mà quên nơi kia là đỏ.
+ *      giá trị — hai nơi chưa gộp, nên đổi một mã mà quên nơi kia là đỏ. Từ 07/12/2026 khối .ck có thêm đúng hai
+ *      nền kem ấm (--kem-am #FAF4EA, --kem-am-sau #EFE5D3) chỉ của trang công khai; /noi-bo và kho không có chúng.
  *   2. HAI BỀ MẶT, KHÔNG MÀU TRẠNG THÁI. .nb-than của noi-bo.css khai hai bề mặt: nền trang --nb-nen (xám
  *      nhạt F4), thẻ và mọi thứ nổi lên --nb-the (trắng); .nb-than không khai mã màu nào. Tám biến trạng thái
  *      cũ (--xanh*, --vang*, --do-nen, --do-vien) và hai biến vàng không còn khai, không còn được dùng. Token
@@ -227,6 +228,16 @@ await nhom('1 · MỘT BẢNG MÀU: :root CỦA chung.css ĐÚNG BẢNG 22/10/20
   const lech = Object.keys(BANG_MAU).filter(b => !khoiCk.has(b) || chuanHoa(khoiCk.get(b)) !== chuanHoa(root.get(b) ?? ''));
   ok(`Khối .ck đầu tiên của cong-khai.css và :root của chung.css cùng giá trị cho cả ${Object.keys(BANG_MAU).length} biến — một bảng màu cho trang công khai, /noi-bo và kho`,
      khoiCk.size > 0 && lech.length === 0, lech.map(b => `${b}: :root ${root.get(b)} · .ck ${khoiCk.get(b)}`).join(' | '));
+  // 07/12/2026 Khánh duyệt hai nền kem ấm CHỈ cho trang công khai ("Giữ nhận diện, làm ấm hơn"). Chúng là biến mới của
+  // khối .ck; /noi-bo và kho không đổi — :root không khai chúng (phép "không biến màu nào ngoài bảng" ở trên cũng gác).
+  const CHI_CONG_KHAI = { '--kem-am': '#FAF4EA', '--kem-am-sau': '#EFE5D3' };
+  const thuaCk = [...khoiCk].filter(([b, v]) => laMau(v) && !(b in BANG_MAU) && !(b in CHI_CONG_KHAI)).map(([b, v]) => `${b}: ${v}`);
+  ok('Khối .ck chỉ thêm đúng hai biến màu ngoài bảng: --kem-am #FAF4EA, --kem-am-sau #EFE5D3 (nền kem ấm của trang công khai)',
+     thuaCk.length === 0 && Object.entries(CHI_CONG_KHAI).every(([b, v]) => chuanHoa(khoiCk.get(b) ?? '') === chuanHoa(v)),
+     thuaCk.join(' · ') || Object.keys(CHI_CONG_KHAI).map(b => `${b}: ${khoiCk.get(b) ?? 'không khai'}`).join(' · '));
+  ok('/noi-bo và kho không có nền kem ấm: --kem-am, --kem-am-sau không khai, không dùng trong file giao diện nội bộ',
+     !Object.keys(CHI_CONG_KHAI).some(b => root.has(b)) && GIAO_DIEN_NOI_BO.every(f => !/--kem-am/.test(doc(f))),
+     GIAO_DIEN_NOI_BO.filter(f => /--kem-am/.test(doc(f))).join(', '));
 });
 
 // ===========================================================================
