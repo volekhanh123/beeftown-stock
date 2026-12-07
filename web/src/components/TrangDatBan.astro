@@ -24,7 +24,12 @@
  *
  * NGUỒN KHÁCH. utm_source / utm_medium / utm_campaign của địa chỉ trang đi vào ô
  * ẩn của cả hai form (nguonTuDiaChi, lib/dat-ban.ts) — đổi ngày giữ nguồn, yêu
- * cầu gửi đi ghi nguồn, cả khi tắt JavaScript.
+ * cầu gửi đi ghi nguồn, cả khi tắt JavaScript. Ba khóa đi thành một bộ: địa chỉ
+ * mang dù một khóa thì bản nháp không điền thêm khóa nào (không trộn hai lượt vào).
+ *
+ * NGÀY TRÊN ĐỊA CHỈ THẮNG BẢN NHÁP. Bản nháp 15 phút chỉ đặt lại ngày của nó khi
+ * địa chỉ trang không có ?ngay= (trang lỗi máy chủ trả về); có ?ngay= là ngày khách
+ * vừa chọn (hỏi bàn nhanh, "Xem ngày này", đổi tại chỗ rồi tải lại) và giữ nguyên.
  *
  * ĐƯỜNG LÊN TRƯỚC KHI GỬI. Nhà hàng ở tầng 3, 63 Hồ Tùng Mậu; khách vào bằng lối
  * vào riêng ngay cạnh GS25 (Khánh quyết 09/10/2026) rồi đi thang máy lên (Khánh xác
@@ -312,7 +317,7 @@ const t = dich(ngonNgu, {
             gì tới dữ liệu khách đã điền ở form bên dưới. */}
         {/* action có #hb-gio: trang mới cuộn tới khung giờ và lần Tab kế tiếp vào ngay
             giờ đầu tiên, thay vì quay về đầu trang (form GET giữ nguyên phần #). */}
-        <form method="GET" action={`${duongDan}#hb-gio`} class="form-dat hb-doi-ngay" data-doi-ngay>
+        <form method="GET" action={`${duongDan}#hb-gio`} class="form-dat hb-doi-ngay" data-doi-ngay data-loi-ngay={loi.thieuNgay}>
           <div class="o">
             <label for="hb-ngay">{t.ngay}</label>
             <div class="hb-hang-ngay">
@@ -322,6 +327,8 @@ const t = dich(ngonNgu, {
               <button type="submit" class="nut nut-vien">{t.doiNgay}</button>
             </div>
             <p class="hb-ngay-truoc nho" id="hb-ngay-truoc" data-ngay-truoc hidden>{t.ngayTruoc}</p>
+            {/* Câu lỗi của ô ngày (chỉ khi có JavaScript): bấm gửi lúc ô ngày trống hay ngoài khoảng cho phép. */}
+            <p class="loi-o" data-loi="ngay" id="loi-ngay" hidden></p>
           </div>
         </form>
 
@@ -503,11 +510,16 @@ const t = dich(ngonNgu, {
 
   // --- Điền lại chữ đã gõ ---------------------------------------------------------
   const daLuu = docDaLuu();
+  const thamSoTrang = new URLSearchParams(location.search);
+  // Nguồn khách đi thành một bộ ba: địa chỉ trang mang dù chỉ một khóa utm_* là nguồn của lượt vào này — ba ô ẩn giữ
+  // đúng những gì địa chỉ cho (máy chủ đã dựng), không lấy khóa còn thiếu từ bản nháp của lượt vào trước.
+  const nguonTuDiaChiTrang = O_GIU.some(ten => ten.startsWith('utm_') && thamSoTrang.has(ten));
   if (form && daLuu) {
     for (const ten of O_GIU) {
       const o = oCua(form, ten);
       const v = daLuu[ten];
       if (!o || typeof v !== 'string' || !v) continue;
+      if (nguonTuDiaChiTrang && ten.startsWith('utm_')) continue;
       if (o instanceof HTMLSelectElement) {
         if (o.hasAttribute('data-chon-tu-dia-chi')) continue;
         if ([...o.options].some(op => op.value === v)) o.value = v;
@@ -523,10 +535,22 @@ const t = dich(ngonNgu, {
       }
     }
   }
+  // aria-describedby của ô ngày có thể trỏ tới hai câu (câu "ngày đã chọn trước", câu lỗi "chọn ngày"): thêm / bớt từng id.
+  function moTaNgay(id: string, co: boolean) {
+    if (!oNgayXem) return;
+    const ds = (oNgayXem.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(x => x && x !== id);
+    if (co) ds.push(id);
+    if (ds.length) oNgayXem.setAttribute('aria-describedby', ds.join(' '));
+    else oNgayXem.removeAttribute('aria-describedby');
+  }
+
   // Ngày đã chọn khác ngày đang hiện (máy chủ báo lỗi thì quay về hôm nay): đặt
   // lại vào ô ngày của form GET và nói cho khách biết — không tự chuyển trang; khung giờ
   // của ngày đó tự tải ở cuối phần "Đổi ngày tại chỗ" (ô ngày lệch khung giờ).
+  // CHỈ khi địa chỉ trang không mang ngày (đường dẫn trơn máy chủ trả về sau lỗi): ngày trên địa chỉ là ngày khách vừa
+  // chọn (hỏi bàn nhanh ở trang chủ, "Xem ngày này", đổi tại chỗ rồi tải lại, link) — bản nháp cũ không được đè.
   if (oNgayXem && formNgay && daLuu && typeof daLuu.ngay === 'string' && LA_NGAY.test(daLuu.ngay)
+      && !thamSoTrang.has('ngay')
       && daLuu.ngay !== ngayDangHien
       && (!oNgayXem.min || daLuu.ngay >= oNgayXem.min)
       && (!oNgayXem.max || daLuu.ngay <= oNgayXem.max)) {
@@ -534,7 +558,7 @@ const t = dich(ngonNgu, {
     const bao = formNgay.querySelector<HTMLElement>('[data-ngay-truoc]');
     if (bao) {
       bao.hidden = false;
-      oNgayXem.setAttribute('aria-describedby', bao.id);
+      moTaNgay(bao.id, true);
     }
   }
 
@@ -641,14 +665,34 @@ const t = dich(ngonNgu, {
     const bao = formNgay.querySelector<HTMLElement>('[data-ngay-truoc]');
     if (bao && !bao.hidden) {
       bao.hidden = true;   // câu "bấm Xem ngày này" hết đúng
-      oNgayXem.removeAttribute('aria-describedby');
+      moTaNgay(bao.id, false);
     }
     // Tải lại trang hay bấm Back về đây thì máy chủ dựng đúng ngày đang thấy (địa chỉ chỉ có ngày, số người, nguồn).
     history.replaceState(history.state, '', diaChi.pathname + diaChi.search + location.hash);
   }
 
+  /** Câu lỗi "chọn ngày" (CAU_DAT_BAN.thieuNgay) sát ô ngày: bật khi bấm gửi lúc ô ngày trống / ngoài khoảng, tắt khi hợp lệ lại. */
+  function loiNgay(co: boolean) {
+    const p = formNgay?.querySelector<HTMLElement>('[data-loi="ngay"]');
+    if (!oNgayXem || !p) return;
+    if (co) {
+      oNgayXem.setAttribute('aria-invalid', 'true');
+      p.textContent = formNgay?.dataset.loiNgay ?? '';
+      p.hidden = false;
+    } else {
+      oNgayXem.removeAttribute('aria-invalid');
+      p.hidden = true;
+      p.textContent = '';
+    }
+    moTaNgay(p.id, co);
+  }
+
   if (oNgayXem) {
-    const hen = () => { clearTimeout(henTai); henTai = window.setTimeout(() => void taiNgay(), CHO_GO_MS); };
+    const hen = () => {
+      if (oNgayXem.getAttribute('aria-invalid') === 'true' && ngayHopLe(oNgayXem.value)) loiNgay(false);
+      clearTimeout(henTai);
+      henTai = window.setTimeout(() => void taiNgay(), CHO_GO_MS);
+    };
     oNgayXem.addEventListener('input', hen);
     oNgayXem.addEventListener('change', hen);
     // Ô ngày đã lệch khung giờ ngay từ lúc mở (ngày của lượt gửi trước được điền lại ở trên, trình duyệt tự điền lại khi
@@ -713,6 +757,8 @@ const t = dich(ngonNgu, {
       // lúc này là gửi yêu cầu cho ngày cũ. Không gửi — con trỏ về ô ngày và tải khung giờ của ngày đó ngay.
       if (oNgayXem && oNgayXem.value !== ngayDangHien) {
         e.preventDefault();
+        // Ô ngày trống (nút "Clear" của lịch iPhone) hay ngoài khoảng cho phép: không có khung giờ nào để tải — nói vì sao.
+        if (!ngayHopLe(oNgayXem.value)) loiNgay(true);
         oNgayXem.focus();
         void taiNgay();
         return;
