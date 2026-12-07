@@ -221,9 +221,14 @@ await nhom('5 · WEB NỘI BỘ: CÂU BÁO ĐÚNG SỰ THẬT, ĐỦ VI / EN', a
 // ===========================================================================
 await nhom('6 · MÃ NGUỒN VÀ CÂU CHỮ', async () => {
   const td = doc('components', 'TrangThucDon.astro');
-  ok('TrangThucDon: khối Chọn theo gu đứng trong tab Bò tại quầy, trước thẻ nhãn khay',
-     td.indexOf('<ChonTheoGu ngonNgu={ngonNgu} phanCat={theoGu} />') > td.indexOf('id="bo-tai-quay"')
-       && td.indexOf('<ChonTheoGu ') < td.indexOf('<NhanKhay ngonNgu={ngonNgu} />') && td.indexOf('<ChonTheoGu ') < td.indexOf('id="mon-an"'));
+  // Bản mẫu A (07/12/2026): trang không còn tab — "Bò tại quầy" là khối cuối (sau Đồ uống), Chọn theo gu nằm trong
+  // thẻ của khối đó, trước thẻ nhãn khay.
+  const viTri = s => td.indexOf(s);
+  ok('TrangThucDon: khối Chọn theo gu đứng trong khối Bò tại quầy (khối cuối, sau Đồ uống), trước thẻ nhãn khay',
+     viTri('id="do-uong"') > 0 && viTri('id="bo-tai-quay"') > viTri('id="do-uong"')
+       && viTri('<ChonTheoGu ngonNgu={ngonNgu} phanCat={theoGu} />') > viTri('<div class="the td-quay">')
+       && viTri('<div class="the td-quay">') > viTri('id="bo-tai-quay"')
+       && viTri('<ChonTheoGu ') < viTri('<NhanKhay ngonNgu={ngonNgu} />') && td.split('<ChonTheoGu ').length === 2);
   for (const [tep, nn] of [['thuc-don.astro', 'vi'], ['en/menu.astro', 'en'], ['ko/menu.astro', 'ko']]) {
     const s = doc('pages', ...tep.split('/'));
     ok(`pages/${tep}: đọc gu đúng thứ tiếng (docBoTheoGu('${nn}')) song song, truyền theoGu`,
