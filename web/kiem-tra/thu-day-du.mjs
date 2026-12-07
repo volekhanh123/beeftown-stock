@@ -3118,7 +3118,8 @@ try {
       const bong = () => p.locator('.tlt-cua-trang .tlt-bong').allInnerTexts();
       ok('Hai tin chào hiện ngay, đúng chữ, không nhắc AI', JSON.stringify((await bong()).map(motDong)) === JSON.stringify(LOI_CHAO));
       const kieuBong = await p.evaluate(() => { const s = getComputedStyle(document.querySelector('.tlt-cua-trang .tlt-bong')); return `${s.backgroundColor} ${s.borderTopWidth} ${s.borderTopLeftRadius}`; });
-      ok('Bong bóng do script dựng vẫn nhận CSS của khung: nền xám nhạt F4, viền 1px, góc 4px', kieuBong === 'rgb(244, 244, 244) 1px 4px', kieuBong);
+      // Hướng A (07/12/2026): bong bóng Trang dùng token kem --kem-am (#FAF4EA) trên khung trắng, không còn xám F4.
+      ok('Bong bóng do script dựng vẫn nhận CSS của khung: nền kem FAF4EA, viền 1px, góc 4px', kieuBong === 'rgb(250, 244, 234) 1px 4px', kieuBong);
       const caoDau = await p.locator('[data-tlt-ai-dong]').evaluate(e => Math.round(e.getBoundingClientRect().height));
       const caoNut = await p.locator('[data-tlt-ai]').evaluate(e => Math.round(e.getBoundingClientRect().height));
       ok('Dòng trợ lý ảo vừa hai dòng ở 390px, chỗ bấm cao ít nhất 24px (nút Đóng là biểu tượng vuông 48px, có nhãn ẩn)', caoDau <= 40 && caoNut >= 24
