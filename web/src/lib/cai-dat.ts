@@ -20,6 +20,10 @@
  * chỉ lùi về dia_chi, dien_thoai của dòng chi_nhanh khi hai khóa đó chưa công bố
  * (lib/messenger-anon.ts) — muốn đổi thì công bố hai khóa đó, không sửa ở đây.
  *
+ * CA TRƯA KHÔNG BẮT BUỘC (07/12/2026, migration 0131): quán tạm nghỉ trưa, chỉ mở tối. Ô "Không mở ca trưa" ghi null
+ * vào cả hai cột trưa — form đặt bàn, bot Messenger, chân trang và giờ khai cho Google chỉ còn ca tối. Bỏ chọn ô đó
+ * và lưu lại là ca trưa quay về. Ca tối luôn bắt buộc.
+ *
  * QUYỀN Ở ĐÂY DO DATABASE QUYẾT ĐỊNH, KHÔNG PHẢI DO FILE NÀY
  *
  * chi_nhanh_sua và hai công tắc đòi la_chu_so_huu(); ban_an_sua đòi quản lý trở
@@ -41,6 +45,8 @@ const CAU = {
   chuaTenCN:    { vi: 'Chưa điền tên chi nhánh.', en: 'The branch has no name.' },
   gioSai:       { vi: 'Giờ phải ở dạng HH:MM.', en: 'Times must be in HH:MM format.' },
   truaSai:      { vi: 'Giờ đóng trưa phải sau giờ mở trưa.', en: 'Lunch closing time must be after lunch opening time.' },
+  truaThieu:    { vi: 'Điền đủ giờ mở và giờ đóng ca trưa, hoặc chọn "Không mở ca trưa".',
+                  en: 'Fill in both lunch times, or tick "No lunch shift".' },
   toiSai:       { vi: 'Giờ đóng tối phải sau giờ mở tối.', en: 'Dinner closing time must be after dinner opening time.' },
   khongLuuCN:   { vi: 'Không lưu được giờ mở cửa.', en: 'Could not save the opening hours.' },
   daLuuGio:     { vi: 'Đã lưu giờ mở cửa. Trang công khai và khung giờ đặt bàn đổi ngay.',
@@ -83,8 +89,9 @@ export interface ChiNhanh {
   id: string;
   ma: string;
   ten: string;
-  trua_bat_dau: string;
-  trua_ket_thuc: string;
+  /** null cùng trua_ket_thuc = không mở ca trưa (0131). */
+  trua_bat_dau: string | null;
+  trua_ket_thuc: string | null;
   toi_bat_dau: string;
   toi_ket_thuc: string;
   dang_hoat_dong: boolean;
@@ -176,11 +183,18 @@ export async function luuChiNhanh(
   client: SupabaseClient, form: FormData, hienCo: ChiNhanh | null, nn: NgonNguNB = 'vi',
 ): Promise<KetQua> {
   const t = dichNB(nn, CAU);
-  const tb = gio(form.get('trua_bat_dau')), tk = gio(form.get('trua_ket_thuc'));
+  // "Không mở ca trưa" (0131): hai cột trưa thành null, chữ còn trong hai ô trưa bị bỏ qua — bỏ chọn là ca trưa về lại.
+  const khongTrua = form.get('khong_trua') === 'co';
   const ob = gio(form.get('toi_bat_dau')),  ok2 = gio(form.get('toi_ket_thuc'));
-  if (!tb || !tk || !ob || !ok2) return { ok: false, cau: t.gioSai };
+  let tb: string | null = null, tk: string | null = null;
+  if (!khongTrua) {
+    const chuTb = String(form.get('trua_bat_dau') ?? '').trim(), chuTk = String(form.get('trua_ket_thuc') ?? '').trim();
+    if (!chuTb || !chuTk) return { ok: false, cau: t.truaThieu };
+    tb = gio(chuTb); tk = gio(chuTk);
+  }
+  if ((!khongTrua && (!tb || !tk)) || !ob || !ok2) return { ok: false, cau: t.gioSai };
   // Database có ràng buộc y hệt; kiểm ở đây chỉ để câu lỗi dễ đọc hơn.
-  if (tk <= tb) return { ok: false, cau: t.truaSai };
+  if (tb && tk && tk <= tb) return { ok: false, cau: t.truaSai };
   if (ok2 <= ob) return { ok: false, cau: t.toiSai };
   const gioMoi = { trua_bat_dau: tb, trua_ket_thuc: tk, toi_bat_dau: ob, toi_ket_thuc: ok2 };
 

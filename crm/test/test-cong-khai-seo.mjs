@@ -299,6 +299,14 @@ await nhom('4c · GIỜ MỞ CỬA HIỆN TRÊN TRANG: CÙNG DỮ LIỆU, CÙNG 
   ok('Câu dựng từ DỮ LIỆU, không từ chữ viết sẵn: khung khác → giờ khác ("09:30–12:00"; một khung không có "và")',
      cauGioMoCua([{ mo: '09:30', dong: '12:00' }], 'vi') === 'Mở cửa mỗi ngày: 09:30–12:00' && cauGioMoCua([{ mo: '09:30', dong: '12:00' }], 'en') === 'Open every day: 09:30–12:00');
   ok('Không khung → null (không in gì, không giờ mặc định)', NGON_NGU.every(nn => cauGioMoCua([], nn) === null));
+  // Không mở ca trưa (0131, quán tạm nghỉ trưa từ 07/12/2026): chi_nhanh_cong_khai trả null cho hai mốc trưa.
+  const CHI_TOI = { vi: 'Mở cửa mỗi ngày: 17:00–23:00', en: 'Open every day: 17:00–23:00', ko: '매일 영업: 17:00–23:00' };
+  const khungToi = khungGioCongBo(BAT, { ...DONG, trua_bat_dau: null, trua_ket_thuc: null });
+  for (const nn of NGON_NGU) ok(`[${nn}] Không mở ca trưa → chỉ in giờ tối «${CHI_TOI[nn]}», không giờ trưa, không chữ nối`,
+    cauGioMoCua(khungToi, nn) === CHI_TOI[nn], cauGioMoCua(khungToi, nn));
+  ok('Không mở ca trưa → JSON-LD đúng một khung 17:00–23:00 cho cả bảy ngày',
+     JSON.stringify(gioMoCuaJsonLd(khungToi).map(x => [x.opens, x.closes, x.dayOfWeek.length])) === JSON.stringify([['17:00', '23:00', 7]]),
+     JSON.stringify(gioMoCuaJsonLd(khungToi)));
   ok('Câu giờ không chữ cấm, không tên phường, không luật địa điểm nào bị phạm',
      NGON_NGU.every(nn => timChuoiCam(MONG[nn]).length === 0 && LUAT_CHU_KHACH_DOC.every(l => !l.tim(MONG[nn]))));
 
