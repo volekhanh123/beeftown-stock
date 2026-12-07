@@ -832,6 +832,8 @@ const NGAY_NHANH = [
     oNgayXem.addEventListener('change', hen);
     for (const a of nutNgay) {
       a.addEventListener('click', (e) => {
+        // Ctrl / Cmd / Shift + bấm: mở thẻ hay cửa sổ mới theo link như thường.
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         if (a.dataset.ngayNhanh === 'khac') {
           // "Ngày khác": mở ô lịch và đưa con trỏ vào đó; ngày chỉ đổi khi khách chọn trên lịch.
