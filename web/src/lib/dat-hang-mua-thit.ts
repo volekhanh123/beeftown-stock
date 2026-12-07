@@ -12,7 +12,9 @@
  *
  * Database quyết định đơn: tự tính từ giá đã chốt, từ chối gói ngừng bán / tạm hết, từ chối khi giá khách đã thấy
  * khác giá hiện tại, cùng ma_gui thì trả lại đơn cũ. File này chỉ đọc form, chặn sớm những ô thiếu (câu ba thứ
- * tiếng, không tốn lượt giới hạn tần suất của database) và nói đúng kết quả:
+ * tiếng, không tốn lượt giới hạn tần suất của database), chặn gói quán không giao (luật giao hàng của mua-thit-ve.ts:
+ * không giao thịt đông lạnh, Khánh 07/12/2026 — đọc lại menu trang ngay trước khi ghi, đơn có gói đó bị từ chối
+ * đúng câu của gói không còn bán, không gọi tao_don_mua_thit nên không dòng đơn, không VNPay) và nói đúng kết quả:
  *   · CHƯA được ghi nhận — chặn ở đây, hoặc database từ chối (exception = cả giao dịch hủy);
  *   · KHÔNG CHẮC — gọi rồi mà không nghe trả lời (ném lỗi: xu-ly-form.ts nói "không chắc", trang không mời đặt lại);
  *   · Đã nhận — database trả mã đơn. Câu "đã nhận" khác "đã xác nhận": quán gọi khách rồi mới giao.
@@ -23,6 +25,13 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { maChiNhanh, type NgonNgu } from './noi-dung.ts';
 import { cauLoiDatabase, laLoiDatabase, dich, type BaThuTieng } from './chu.ts';
 import { SO_GOI_TOI_DA, CAU_HOA_DON, chuanHoaMaSoThue, loiOHoaDon } from './don-mua-thit.ts';
+import { docMuaThitVe } from './mua-thit-ve.ts';
+
+/**
+ * Câu database nói khi đơn có gói không còn bán (raise exception của tao_don_mua_thit, 0113 / 0125 — giữ đúng từng
+ * chữ). Gói quán không giao bị từ chối bằng đúng câu này, qua cauLoiDatabase nên trang en / ko nhận cùng bản dịch.
+ */
+const CAU_DB_KHONG_CON_BAN = 'Có gói trong đơn không còn bán, vui lòng tải lại trang và chọn lại';
 
 /** Câu trả lời sau khi đặt, ba thứ tiếng. "Đã nhận" — không bao giờ "thành công" hay "đã xác nhận". */
 export const CAU_DAT_HANG = {
@@ -214,6 +223,15 @@ export async function guiDonMuaThit(
   const cau = dich(ngonNgu, CAU_DAT_HANG);
   const loiSom = kiemDonGui(d, ngonNgu);
   if (loiSom) return { ok: false, cau: loiSom };
+
+  // Luật giao hàng (mua-thit-ve.ts, giaoDuoc): đọc lại menu như trang đọc. Không đọc được (mất mạng, hết giờ, lỗi —
+  // docMuaThitVe đã ghi một dòng log) thì CHƯA gửi gì: đơn chưa được ghi nhận, nói đúng như vậy.
+  const menu = await docMuaThitVe(ngonNgu, client);
+  if (menu.tinhTrang !== 'co') return { ok: false, cau: cau.chuaGhi };
+  const khongGiao = new Set(menu.khongGiao ?? []);
+  if ([...d.gio.keys()].some(khoa => khongGiao.has(khoa.slice(0, khoa.lastIndexOf('_'))))) {
+    return { ok: false, cau: cauLoiDatabase(CAU_DB_KHONG_CON_BAN, ngonNgu, cau.chuaGhi) };
+  }
 
   const { data, error } = await client.rpc('tao_don_mua_thit', {
     p_ma_gui: d.maGui,
