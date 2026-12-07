@@ -161,6 +161,12 @@ await nhom('3 · LỜI DẶN CỐ ĐỊNH (vi / ko): LA GALBI LÀ THỊT MÁT, K
   const dan = DONG.filter(d => DAN.test(d));
   ok('Có đúng một dòng dặn: quán không giao thịt đông lạnh, trang Mua thịt về chỉ có thịt mát và kim chi, không dặn rã đông',
      dan.length === 1 && /chỉ có thịt mát và kim chi/.test(dan[0]) && /không dặn rã đông/.test(dan[0]), dan.join(' | '));
+  // Lời dặn gửi Claude không mang tên người hay ngày quyết định (Trang có thể nhắc lại với khách): ghi công để ở chú
+  // thích mã. Dựng đúng ba khối system của xu-ly.ts (lời dặn cố định, dữ liệu của lượt, khối ngôn ngữ) cho vi và ko.
+  const coTen = NGON_NGU.map(nn => [L, trang.duLieuLuot(trang.docMenu(MENU, nn), [], true), trang.khoiNgonNgu(nn)].join('\n'))
+    .flatMap(s => s.split('\n')).filter(d => /Khánh/.test(d));
+  ok('Lời dặn dựng cho Claude (vi, ko: lời dặn cố định, dữ liệu của lượt, khối ngôn ngữ) không có tên "Khánh"',
+     coTen.length === 0, coTen.join(' | '));
   // Mọi dòng còn chữ đông lạnh, rã đông phải là: dòng dặn ở trên, các dòng chung của tiếng Hàn (bảng từ của quầy 냉동육,
   // dịch đúng dữ liệu) hay luật cấm đổi chữ mẹo nướng — không dòng nào nói một món là hàng đông lạnh.
   const conLai = DONG.filter(d => CHU_DONG.test(d)).filter(d =>

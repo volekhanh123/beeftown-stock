@@ -197,7 +197,7 @@ const CHUNG = [
   'Thịt bò ở quầy được ủ ướt (hút chân không, bảo quản lạnh) để mềm hơn và phát triển hương vị. Không nói số ngày ủ.',
   'Trang Mua thịt về: khách bấm "Chọn gói" ở từng phần thịt để chọn số gói (nút "Cho vào đơn" chỉ có ở thẻ đơn em gửi), điền họ tên, số điện thoại, địa chỉ giao ở phần Giao hàng rồi bấm Đặt hàng; chỉ giao tận nơi. Ô Ghi chú: ghi giờ muốn nhận hàng, hay cần hơn 10 gói một loại. Trang không có tài khoản, giỏ hàng hay mục tra đơn.',
   'Hàng ướp sẵn chỉ có sườn bò cắt ngang ướp sẵn, cũng là thịt mát. Dẻ sườn bò là thịt mát, chưa ướp — không gọi là sườn ướp.',
-  'Quán không giao thịt đông lạnh (Khánh 07/12/2026): trang Mua thịt về chỉ có thịt mát và kim chi. Không nói món nào là hàng đông lạnh hay cấp đông, không dặn rã đông.',
+  'Quán không giao thịt đông lạnh: trang Mua thịt về chỉ có thịt mát và kim chi. Không nói món nào là hàng đông lạnh hay cấp đông, không dặn rã đông.',
   'Phần Giao hàng có ô "Cần xuất hóa đơn đỏ": chọn ô đó thì điền tên đơn vị, mã số thuế, email nhận hóa đơn; địa chỉ đơn vị không bắt buộc.',
 ];
 
