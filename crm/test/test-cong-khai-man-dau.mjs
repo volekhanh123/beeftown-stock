@@ -170,14 +170,18 @@ await nhom('4 · MÃ NGUỒN: FORM MÀN ĐẦU, TRANG HỎI BÀN, LAYOUT, THANH 
      mo[0].url === '/dat-ban' && mo[0].kieu === 'chinh' && mo[1].url === '/thuc-don', JSON.stringify(mo));
 
   const datBan = doc('components', 'TrangDatBan.astro');
-  ok('Trang Hỏi bàn: ô số người dùng tên so_khach (đúng tên màn đầu gửi), chọn sẵn soKhachTuUrl(?so_khach=)',
+  // Bố cục 07/12/2026: số người là chip radio (cùng lưới với khung giờ) thay ô chọn — cùng tên so_khach, cùng giá trị 1 đến 8.
+  ok('Trang Hỏi bàn: chip số người dùng tên so_khach (đúng tên màn đầu gửi), giá trị SO_KHACH_HOI_NHANH, chọn sẵn soKhachTuUrl(?so_khach=); không còn ô chọn',
      datBan.includes("const soKhachXin = Astro.url.searchParams.get('so_khach');") && datBan.includes('const soKhachChon = soKhachTuUrl(soKhachXin);')
-       && datBan.includes('<select id="hb-so-khach" name="so_khach"') && datBan.includes('<option value={n} selected={n === soKhachChon}>{n}</option>'));
+       && datBan.includes('{SO_KHACH_HOI_NHANH.map(n => (')
+       && datBan.includes('<input type="radio" name="so_khach" value={n} checked={n === soKhachChon} required />')
+       && !datBan.includes('<select id="hb-so-khach"'));
   ok('Trang Hỏi bàn: ngày đọc từ ?ngay= (pages/dat-ban.astro → tinhTrangDatBan), khung giờ có id hb-gio',
      doc('pages', 'dat-ban.astro').includes("Astro.url.searchParams.get('ngay')") && datBan.includes('id="hb-gio"'));
   ok('Trang Hỏi bàn: số người HỢP LỆ khách vừa chọn ở màn đầu thắng bản nháp đã lưu; số lạ thì bản nháp vẫn được điền lại',
      datBan.includes('const soKhachTuDiaChi = soKhachXin !== null && soKhachChon === Number(soKhachXin.trim());')
-       && datBan.includes("data-chon-tu-dia-chi={soKhachTuDiaChi ? '' : undefined}") && datBan.includes("if (o.hasAttribute('data-chon-tu-dia-chi')) continue;"));
+       && datBan.includes("data-chon-tu-dia-chi={soKhachTuDiaChi ? '' : undefined}")
+       && datBan.includes(`if (form.querySelector('[data-o="so_khach"]')?.hasAttribute('data-chon-tu-dia-chi')) continue;`));
   ok('Trang Hỏi bàn: đổi ngày (form GET) mang số người theo — ô ẩn so_khach, script ghi số đang chọn trước khi gửi',
      datBan.includes('{soKhachTuDiaChi && <input type="hidden" name="so_khach" value={soKhachChon} data-so-khach-giu />}')
        && datBan.includes("if (giuSoKhach && o?.so_khach) giuSoKhach.value = o.so_khach;"));

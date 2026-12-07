@@ -167,7 +167,7 @@ function doKhiDungYen(conChay = []) {
   const CHAM = [
     '.nut', 'nav a', 'footer a', '.doi-ngon-ngu', 'summary', '.lien-ket', '.dt-logo', '.kmd-dia-chi', '[role="tab"]',
     'button', 'select', 'textarea', 'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"])',
-    '.hb-chip-o', '.o-chon', '.hb-dong-y',
+    '.hb-chip-o', '.hb-chon-ngay', '.o-chon', '.hb-dong-y',
   ].join(', ');
   kq.vungCham = moi(CHAM)
     .filter(el => hien(el) && !el.closest('[aria-hidden="true"], .bo-qua'))

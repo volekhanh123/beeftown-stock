@@ -178,9 +178,15 @@ giờ "thành công"; mọi trang × ba kịch bản ở 360 và 1440px không t
 của `do-giao-dien.mjs` (kịch bản `day-du` có món mang nhãn Món sống / Có cồn — biểu tượng nhãn món 24px
 được đo ở đó). **Nhóm 8 — thành phần của form** (390 và 1440px): form hỏi bàn và form nộp hồ sơ
 (kịch bản `tuyen-dung-mo` của `gia-supabase.mjs` trả hai tin mẫu) — ô một dòng (kể cả ô ngày) cao
-đúng 48px, ô nhiều dòng ≥ 48px, chữ 16px, nền trắng, viền 1px `#767676`; nhãn 14–16px nằm trên ô, không `placeholder`; thẻ form nền
-`#F4F4F4`; ô giờ chưa chọn nền trắng, đang chọn nền đỏ chữ trắng; gửi thiếu thì hai câu lỗi màu
-`#8F0000`, tiêu điểm vào ô sai đầu tiên. Kịch bản
+đúng 48px, ô nhiều dòng ≥ 48px, chữ 16px, nền trắng, viền 1px `#767676`; nhãn 14–16px nằm trên ô, không `placeholder` (form hỏi bàn: mở "Ngày khác" và phần "Thông tin thêm" trước khi đo); thẻ form nền
+trắng (`.the`, 07/12/2026; trước đó `#F4F4F4`); ô giờ chưa chọn nền trắng, đang chọn nền đỏ chữ trắng; gửi thiếu thì hai câu lỗi màu
+`#8F0000`, tiêu điểm vào ô sai đầu tiên. **Nhóm 20 — bố cục Đặt bàn** (07/12/2026): thẻ form đứng trước ba bước và khối tầng 3 trong mã
+và trên màn hình (390 và 1440px, không CSS `order`); ba nút ngày (chữ đúng, khung giờ và ngày gửi tới database của từng nút,
+chữ đã gõ ở lại, đúng một nút `aria-current="date"` có dấu ✓, ô lịch chỉ hiện khi "Ngày khác"; `?ngay=`, bản nháp, câu nhắc chỉ
+hiện cùng ô lịch); tắt JavaScript (link giữ `so_khach`, utm, `#hb-gio`); chip số người (mặc định, `?so_khach=4`, luật bản nháp,
+số gửi đi; lưới 4 cột từ 360px, 3 cột dưới, chip ≥ 48px cách ≥ 8px); phần gập (một `<details>`, đóng sẵn, mở khi bản nháp có dịp
+hay ghi chú, không gửi ô nhận tin từ phần đang đóng); hai câu trạng thái đúng lúc; màn đầu 390 × 844 (tới hết hàng chip giờ đầu
+trên thanh đáy, ba thứ tiếng, chỉ ca tối và đủ hai ca; nút gửi trong 1.688px) và số đo ở 360 × 740; không nền `#F4F4F4` ở mọi trạng thái. Kịch bản
 `tuyen-dung-mo` / `tuyen-dung-dut` / `tuyen-dung-loi` (nhóm 9): form nộp hồ sơ bấm đúp chỉ gửi một
 hồ sơ; mạng đứt thì khung "không chắc", không dựng form, không nút mời nộp; database từ chối thì quay về
 `?vi_tri=` và điền lại chữ đã gõ, ô đồng ý không tích sẵn; file CV quá 5MB báo sát ô, không gửi. Kịch bản
