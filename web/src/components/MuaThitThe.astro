@@ -16,8 +16,10 @@
  *    Thẻ đã chọn có viền đỏ VÀ dòng chữ "Đã chọn: …" (không chỉ bằng màu).
  *  · Hộp chi tiết là <div popover> mở bằng popovertarget (chạy không cần JavaScript): tên, nhãn bảo quản, gu, mô tả,
  *    "Cách dùng", link sang phần thịt ở trang Các phần thịt bò (một dòng, kèm mũi tên), các hàng gói, "Đã chọn", Xong.
- *    Mở bằng bấm tên (nút trong h3) hay bấm ảnh (script; khi tắt JavaScript bấm tên). Trình duyệt chưa biết popover thì
- *    hộp đứng thẳng trong thẻ — script của trang ẩn nút mở / đóng vô dụng.
+ *    Mở bằng bấm tên (nút trong h3) hay bấm ảnh (script; khi tắt JavaScript bấm tên). Trình duyệt chưa biết popover
+ *    (Safari / iOS tới 16.x, Chrome dưới 114, Firefox dưới 125): hộp đứng gọn trong thẻ, lưới một cột, tên thành chữ
+ *    thường, không nút mở / đóng / Xong, không cụm −/+ của thẻ — @supports not selector(:popover-open) khi tắt JavaScript,
+ *    lớp .mtv-khong-popover (script gắn) khi có. Xem web/THIET-KE.md.
  *  · Ô số gói là <select> 0–10 thật, tên ô là khoaGoi (mã sản phẩm + số gam, chỉ ASCII). Thẻ nằm NGOÀI thẻ <form>
  *    (form của trang chỉ bọc phần đơn — xem TrangMuaThitVe.astro): ô chọn và ô ẩn gia_<khoa> gắn vào form bằng thuộc
  *    tính form="…" (idForm) nên form POST gửi chúng cả khi tắt JavaScript, cả khi hộp đang đóng.
@@ -126,7 +128,9 @@ const lienKetPhan = lienKetPhanThit(sanPham, ngonNgu);
 const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
 ---
 <article class:list={['the', 'mtv-the', { 'mtv-the-kim-chi': laKimChi, 'mtv-the-chon': daChonSo > 0 }]} id={idNeoGoi(sanPham.ma)} data-mtv-the={sanPham.ma}>
-  <div class:list={['mtv-anh', { 'mtv-anh-bam': coHop }]} data-mtv-mo-anh={coHop ? idHop : undefined}>
+  {/* Bấm ảnh mở hộp chỉ nhờ script: lớp mtv-anh-bam (con trỏ bàn tay) do script gắn khi trình duyệt biết popover —
+      tắt JavaScript hay trình duyệt cũ thì ảnh không giả làm chỗ bấm. */}
+  <div class="mtv-anh" data-mtv-mo-anh={coHop ? idHop : undefined}>
     {idAnh ? (
       <Anh id={idAnh} ngonNgu={ngonNgu} khung="4x3" sizes={SIZES_ANH} uuTien={uuTien} />
     ) : (
@@ -135,7 +139,7 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
   </div>
   <p class="nhan-mon mtv-bao-quan">{nhanBaoQuan}</p>
   <h3 lang={langTenHienThi}>
-    {coHop ? (<button type="button" class="mtv-ten" popovertarget={idHop} data-mtv-mo-chi-tiet>{ten}</button>) : ten}
+    {coHop ? (<button type="button" class="mtv-ten" popovertarget={idHop} data-mtv-mo-chi-tiet data-mtv-ten={ten}>{ten}</button>) : ten}
   </h3>
   <p class="mtv-co-goi">{coGoi}</p>
   <p class="mtv-gia-tu">{!motGoi && <><span>{c.tu}</span>{' '}</>}<span class="mtv-gia" data-tien>{dinhDangTien(goiGia.gia)}</span></p>
@@ -280,7 +284,36 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
   /* Chưa biết popover, kể cả khi tắt JavaScript: nút mở / đóng (và nút chính Xong của mỗi hộp) vô dụng — ẩn bằng CSS. */
   @supports not selector(:popover-open) {
     [data-mtv-mo-hop], [data-mtv-dong-hop] { display: none !important; }
+    /* Hộp đứng gọn trong thẻ (lưới một cột: TrangMuaThitVe.astro). Cùng quy tắc với khối .mtv-khong-popover ngay dưới —
+       sửa một chỗ thì sửa cả hai. */
+    .mtv-hop {
+      display: block; position: static; inline-size: auto; block-size: auto; margin: 0; padding: 0;
+      border: 0; overflow: visible; background: none;
+    }
+    .mtv-hop-dau, .mtv-hop-chan .hang-nut, .mtv-co-goi, .mtv-gia-tu,
+    .mtv-the-chan [data-mtv-da-chon], [data-mtv-buoc-the] { display: none !important; }
+    .mtv-ten { visibility: hidden; pointer-events: none; cursor: auto; font-size: 0; min-height: 0; }
+    .mtv-ten::after { content: attr(data-mtv-ten); visibility: visible; font-size: 16px; }
   }
+  /* Gương của khối trên cho trình duyệt có JavaScript mà chưa có API popover: script gắn .mtv-khong-popover lên khối gốc
+     của trang khi coPopover = false (cũng là cách kiểm thử giả lập trình duyệt cũ: thu-day-du nhóm 12). Trong giả lập,
+     Chromium vẫn áp kiểu [popover] của nó (ẩn, fixed, viền, đệm), nên khối này đặt lại hết các thứ đó; trên trình duyệt cũ
+     thật thì vô hại. Hộp không mang width (không bao giờ thu hẹp hộp): inline-size: auto trả hộp về rộng hết thẻ.
+     Thứ thẻ hiện: ảnh, nhãn bảo quản, tên (chữ thường, không còn là nút — nút đó không mở được gì), rồi hộp: gu, mô tả,
+     cách dùng, link phần thịt, mỗi cỡ gói một hàng (nhãn, giá, −, ô số, +), "Đã chọn". Bỏ: tên và nhãn lặp ở đầu hộp,
+     dòng cỡ gói và giá "Từ" của thẻ (hàng gói đã có), cụm −, số, + của thẻ (mỗi cỡ gói chỉ một cụm chọn), nút Xong. */
+  :global(.mtv-khong-popover) .mtv-hop {
+    display: block; position: static; inline-size: auto; block-size: auto; margin: 0; padding: 0;
+    border: 0; overflow: visible; background: none;
+  }
+  /* Viết từng bộ chọn, không :is() — Safari 13 (đối tượng của lớp này) chưa biết :is(). Nút mở / đóng cũng ẩn ở đây:
+     script đặt hidden cho chúng, nhưng capNhat() bật lại nút "Chọn gói" của gói một cỡ khi số về 0. */
+  :global(.mtv-khong-popover) [data-mtv-mo-hop], :global(.mtv-khong-popover) [data-mtv-dong-hop],
+  :global(.mtv-khong-popover) .mtv-hop-dau, :global(.mtv-khong-popover) .mtv-hop-chan .hang-nut,
+  :global(.mtv-khong-popover) .mtv-co-goi, :global(.mtv-khong-popover) .mtv-gia-tu,
+  :global(.mtv-khong-popover) .mtv-the-chan [data-mtv-da-chon], :global(.mtv-khong-popover) [data-mtv-buoc-the] { display: none !important; }
+  :global(.mtv-khong-popover) .mtv-ten { visibility: hidden; pointer-events: none; cursor: auto; font-size: 0; min-height: 0; }
+  :global(.mtv-khong-popover) .mtv-ten::after { content: attr(data-mtv-ten); visibility: visible; font-size: 16px; }
   .mtv-hop:popover-open {
     position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; max-height: 85dvh;
     overflow-y: auto; overscroll-behavior: contain;

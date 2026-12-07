@@ -1964,6 +1964,138 @@ try {
           await c.close();
         }
       }
+
+      // Trình duyệt chưa biết popover (Safari / iOS tới 16.x, Chrome dưới 114, Firefox dưới 125): giả lập bằng cách xóa API
+      // popover khỏi HTMLElement.prototype trước khi trang chạy. Chromium vẫn áp kiểu [popover] của nó (ẩn, fixed, viền,
+      // đệm) — trang phải tự đặt lại bằng lớp script gắn khi coPopover = false (gương của @supports not selector(:popover-open)
+      // khi tắt JavaScript). Mong đợi: lưới một cột, hộp đứng gọn trong thẻ, không tên / nhãn bảo quản lặp, không nút chết, không
+      // con trỏ bàn tay trên ảnh, mỗi cỡ gói đúng một cụm chọn trong thẻ, không tràn ngang; chọn 1 thì gói có đúng một cụm −/+,
+      // dòng đơn và thanh "Xem đơn" khớp; đơn gửi được. Ba bề rộng 390, 360, 320.
+      const BO_POPOVER = () => { for (const k of ['popover', 'showPopover', 'hidePopover', 'togglePopover']) delete HTMLElement.prototype[k]; };
+      const moKhongPopover = async (rong, cao = 844) => {
+        const c = await trinhDuyet.newContext({ viewport: { width: rong, height: cao } });
+        await c.addInitScript(BO_POPOVER);
+        const p = await c.newPage();
+        const loiJs = [];
+        p.on('pageerror', e => loiJs.push(e.message));
+        await p.goto(goc + duongMua('vi'), { waitUntil: 'load', timeout: 60000 });
+        return { c, p, loiJs };
+      };
+      /** Chạy trong trang: đo thẻ khi chưa biết popover. */
+      const doKhongPopover = () => {
+        const thay = e => !!e && e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+        const tuongTac = 'a[href], button, select, input, textarea, label, summary';
+        const cacThe = [...document.querySelectorAll('#chon-goi article')];
+        const saiThe = [];
+        for (const a of cacThe) {
+          const k = a.getBoundingClientRect();
+          const ma = a.dataset.mtvThe;
+          // Không gì rộng hơn thẻ.
+          const tran = [...a.querySelectorAll('*')].filter(thay).filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < k.left - 0.5 || r.right > k.right + 0.5); });
+          if (tran.length) saiThe.push(`${ma}: ${tran.length} phần tử tràn thẻ (${tran[0].tagName}.${tran[0].className})`);
+          // Tên và nhãn bảo quản đúng một lần.
+          const ten = [...a.querySelectorAll('h3, .mtv-hop-ten')].filter(thay).length;
+          const bq = [...a.querySelectorAll('.mtv-bao-quan')].filter(thay).length;
+          if (ten !== 1 || bq !== 1) saiThe.push(`${ma}: tên ${ten} lần, nhãn bảo quản ${bq} lần`);
+          // Không nút chết: mọi thứ thấy được mang popovertarget, mọi nút không phải −/+ hay lọc nhóm, mọi chỗ có con trỏ bàn
+          // tay mà không nằm trong một phần tử tương tác.
+          const chet = [...a.querySelectorAll('*')].filter(thay).filter(e =>
+            e.hasAttribute('popovertarget') || (e.tagName === 'BUTTON' && !e.hasAttribute('data-mtv-buoc'))
+              || (getComputedStyle(e).cursor === 'pointer' && !e.closest(tuongTac)));
+          if (chet.length) saiThe.push(`${ma}: ${chet.length} chỗ bấm không làm gì (${chet[0].tagName}.${chet[0].className})`);
+          // Mỗi cỡ gói đặt được: ô chọn thấy được, nằm trong hộp của thẻ, hộp nằm trong thẻ; đúng một cụm chọn (một ô, một +).
+          for (const o of a.querySelectorAll('select.mtv-so')) {
+            const hop = o.closest('[data-mtv-hop]');
+            const r = o.getBoundingClientRect();
+            const h = hop?.getBoundingClientRect();
+            const cong = [...a.querySelectorAll('[data-mtv-buoc="1"]')].filter(thay).filter(b => (b.dataset.mtvKhoa ?? b.parentElement?.querySelector('select')?.name) === o.name).length;
+            if (!thay(o) || !h || r.left < h.left - 0.5 || r.right > h.right + 0.5 || h.left < k.left - 0.5 || h.right > k.right + 0.5 || cong !== 1)
+              saiThe.push(`${o.name}: ô ${thay(o) ? 'thấy' : 'ẩn'}, ${cong} nút +, ô ${Math.round(r.left)}–${Math.round(r.right)}, hộp ${h ? `${Math.round(h.left)}–${Math.round(h.right)}` : 'không'}, thẻ ${Math.round(k.left)}–${Math.round(k.right)}`);
+          }
+        }
+        return { soThe: cacThe.length, cot: getComputedStyle(document.querySelector('.mtv-luoi-the')).gridTemplateColumns.split(' ').length,
+                 tran: document.documentElement.scrollWidth - document.documentElement.clientWidth, saiThe };
+      };
+      for (const rong of [390, 360, 320]) {
+        mayGia.datKichBan('mua-thit-mo');
+        const menu = menuCua('mua-thit-mo', 'vi');
+        const { c, p, loiJs } = await moKhongPopover(rong);
+        const nhan = `chưa biết popover ${duongMua('vi')} · ${rong} × 844`;
+        try {
+          const dau = await p.evaluate(doKhongPopover);
+          ok(`${nhan}: lưới một cột, không tràn ngang, mỗi thẻ: tên và nhãn bảo quản một lần, không chỗ bấm chết, không gì rộng hơn thẻ, mỗi cỡ gói một cụm chọn trong hộp của thẻ`,
+             dau.soThe > 0 && dau.cot === 1 && dau.tran <= 0 && dau.saiThe.length === 0, JSON.stringify({ ...dau, saiThe: dau.saiThe.slice(0, 6) }));
+          const theMot = p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="top-blade_400"]') });
+          // Ô chọn không thấy được thì chọn không được: ghi lại là hỏng, không làm đổ cả nhóm.
+          const chonDuoc = await p.locator('select.mtv-so[name="top-blade_400"]').selectOption('1', { timeout: 5000 }).then(() => true).catch(() => false);
+          await cho(250);
+          const sau = await p.evaluate(doKhongPopover);
+          const motCum = await theMot.evaluate(a => [...a.querySelectorAll('[data-mtv-buoc="1"], select.mtv-so')]
+            .filter(e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).length);
+          const { gio } = docGio([['top-blade_400', '1']], menu);
+          const don = tinhDon(gio, menu);
+          const dongTrang = await docDong(p);
+          await p.evaluate(() => window.scrollTo(0, 0));
+          await cho(300);
+          const thanh = { hien: await p.locator('[data-mtv-thanh]').isVisible(), chu: motDong(await p.locator('[data-mtv-thanh-chu]').innerText().catch(() => '')) };
+          ok(`${nhan}: chọn 1 gói một cỡ — đúng một cụm (một ô, một +) trên thẻ, vẫn không tràn, dòng đơn đúng lib, thanh "Xem đơn" hiện đúng tạm tính`,
+             chonDuoc && motCum === 2 && sau.tran <= 0 && sau.saiThe.length === 0 && JSON.stringify(dongTrang) === JSON.stringify(dongMong(don, 'vi'))
+               && thanh.hien && thanh.chu.includes(CHU_DON.dem.vi(don.soGoi, don.soHop)) && thanh.chu.includes(dinhDangTien(don.tamTinh)),
+             JSON.stringify({ chonDuoc, motCum, tran: sau.tran, saiThe: sau.saiThe.slice(0, 4), dongTrang, thanh }));
+          if (chonDuoc) {
+            await dien(p);
+            await datVaCho(p);
+          }
+          const goi = goiDat();
+          ok(`${nhan}: đơn gửi được — tao_don_mua_thit đúng một lần, đúng giỏ, trang "đã nhận"; không lỗi JavaScript`,
+             goi.length === 1 && JSON.stringify(goi[0].thamSo.p_gio) === JSON.stringify({ 'top-blade_400': 1 })
+               && await p.locator('[data-ket-qua="da-nhan"]').count() === 1 && !loiJs.length,
+             `${JSON.stringify(goi)} · ${loiJs.slice(0, 2).join(' | ')}`);
+          if (dau.saiThe.length || sau.saiThe.length) await chupP(p, `khong-popover-${rong}`);
+        } finally {
+          await c.close();
+        }
+      }
+
+      // Con trỏ không nằm dưới dải nút Đặt hàng dính đáy: 390 × 844, một gói đã chọn, ô hóa đơn đỏ mở; Tab từ ô giao hàng
+      // đầu tiên tới link chính sách cuối — mỗi chỗ dừng không giao với dải nút Đặt hàng, không giao với thanh điều hướng đáy.
+      {
+        mayGia.datKichBan('mua-thit-mo');
+        const { c, p } = await mo(duongMua('vi'));
+        try {
+          await p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="top-blade_400"]') }).locator('[data-mtv-mot-cham]').click();
+          await cho(200);
+          await p.locator('#mtv-xuat-hoa-don').check();
+          const cuoi = await p.locator('.mtv-dien [data-chinh-sach] a').last().evaluate(a => a.getAttribute('href'));
+          // Bắt đầu từ nút + của dòng đơn (chỗ dừng ngay trước ô họ tên), Tab sang ô họ tên.
+          await p.locator('[data-mtv-dong-don] [data-mtv-buoc="1"]').first().focus();
+          const dung = [];
+          for (let i = 0; i < 30; i++) {
+            await p.keyboard.press('Tab');
+            await cho(120);
+            const x = await p.evaluate(() => {
+              const e = document.activeElement;
+              const r = e.getBoundingClientRect();
+              const dai = document.querySelector('.mtv-nut-dat').getBoundingClientRect();
+              const day = document.querySelector('.dieu-huong-day');
+              const d = day && day.checkVisibility() ? day.getBoundingClientRect() : null;
+              const giao = b => !!b && r.top < b.bottom && r.bottom > b.top && r.left < b.right && r.right > b.left;
+              return { ten: e.id || e.getAttribute('name') || e.getAttribute('href') || e.tagName, trongDien: !!e.closest('[data-mtv-dien]'),
+                       href: e.getAttribute('href'), o: [Math.round(r.top), Math.round(r.bottom)], dai: [Math.round(dai.top), Math.round(dai.bottom)],
+                       sai: r.top < 0 || giao(dai) || giao(d) };
+            });
+            if (!x.trongDien) break;
+            dung.push(x);
+            if (x.href === cuoi) break;
+          }
+          const sai = dung.filter(x => x.sai);
+          ok(`hướng A ${duongMua('vi')} · 390 × 844: Tab từ ô họ tên tới link chính sách cuối (ô hóa đơn đỏ mở) — mỗi chỗ dừng nằm trọn trên dải nút Đặt hàng và thanh điều hướng đáy`,
+             dung.length >= 10 && dung[0].ten === 'mtv-ho-ten' && dung[dung.length - 1].href === cuoi && sai.length === 0,
+             `${dung.length} chỗ dừng · sai: ${JSON.stringify(sai.slice(0, 4))}`);
+        } finally {
+          await c.close();
+        }
+      }
     }
 
     // ---- mua-thit-giao (đợt 3): khu vực / phí giao chủ đã công bố là dòng phụ của điều thứ nhất -----------------------

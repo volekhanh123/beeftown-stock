@@ -759,6 +759,22 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     const bao = form.querySelector<HTMLElement>('[data-mtv-bao]');
     const nutDat = form.querySelector<HTMLButtonElement>('[data-mtv-nut-dat]');
 
+    // Tab (hay nút "tiếp" của bàn phím điện thoại) tới một ô trong khối điền: ô cao (địa chỉ, ghi chú, địa chỉ hóa
+    // đơn) chỉ được trình duyệt cuộn tới dòng con trỏ, scroll-margin-bottom của CSS không đủ — đẩy cả ô lên trên dải
+    // nút Đặt hàng dính đáy (dải đã đứng trên thanh điều hướng đáy), không đẩy quá đầu trang dính.
+    const daiDat = nutDat?.closest<HTMLElement>('.mtv-nut-dat') ?? null;
+    form.addEventListener('focusin', e => {
+      const o = e.target;
+      if (!(o instanceof HTMLElement) || !daiDat || !o.closest('[data-mtv-dien]') || daiDat.contains(o)) return;
+      requestAnimationFrame(() => {
+        const r = o.getBoundingClientRect();
+        const day = daiDat.getBoundingClientRect().top - 12;
+        const dinh = (document.querySelector<HTMLElement>('header')?.getBoundingClientRect().bottom ?? 0) + 12;
+        const can = Math.min(r.bottom - day, r.top - dinh);
+        if (r.bottom > day && can > 0) window.scrollBy(0, can);
+      });
+    });
+
     // Điền lại ô liên hệ đã giữ (database vừa từ chối đơn) — chỉ ô đang trống, không đè chữ trình duyệt tự điền.
     // Chỉ khi database vừa từ chối đơn (khung lỗi của lượt đặt) — không điền chữ của lượt trước vào một lần ghé mới.
     const daLuu = khungKetQua?.dataset.ketQua === 'loi' ? docDaLuu() : null;
@@ -820,7 +836,13 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     const coPopover = Object.prototype.hasOwnProperty.call(HTMLElement.prototype, 'popover');
     if (!coPopover) {
       goc.querySelectorAll<HTMLElement>('[data-mtv-mo-hop], [data-mtv-dong-hop]').forEach(nut => { nut.hidden = true; });
+      // Gương của @supports not selector(:popover-open) (CSS của MuaThitThe và lưới gói bên dưới): lưới một cột, hộp
+      // đứng gọn trong thẻ. Hộp không còn là hộp thoại: bỏ role và tên của hộp thoại.
+      goc.classList.add('mtv-khong-popover');
+      goc.querySelectorAll<HTMLElement>('[data-mtv-hop]').forEach(hop => { hop.removeAttribute('role'); hop.removeAttribute('aria-labelledby'); });
     } else {
+      // Ảnh mở hộp chỉ khi có script và trình duyệt biết popover: con trỏ bàn tay chỉ có lúc đó.
+      goc.querySelectorAll<HTMLElement>('[data-mtv-mo-anh]').forEach(anh => anh.classList.add('mtv-anh-bam'));
       goc.addEventListener('click', e => {
         const nut = e.target instanceof Element ? e.target.closest<HTMLElement>('[popovertarget]') : null;
         const id = nut?.getAttribute('popovertarget');
@@ -1112,6 +1134,16 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
   .mtv-nhom h2 { margin-bottom: var(--k-2); font-size: var(--co-h3); }
   .mtv-luoi-the { display: grid; gap: var(--k-2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (min-width: 600px) { .mtv-luoi-the { gap: var(--k-4); grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* Trình duyệt chưa biết popover (Safari / iOS tới 16.x, Chrome dưới 114, Firefox dưới 125): hộp chi tiết đứng trong
+     thẻ, hàng gói cần ~184px (−, ô số 72px, +) — một cột trên điện thoại, hai cột từ 600px. Tắt JavaScript: @supports;
+     có JavaScript: lớp .mtv-khong-popover script gắn lên khối gốc (cùng quy tắc; Safari cũ hơn 14.1 chưa hiểu
+     @supports selector(), lớp này lo cho nó). */
+  @supports not selector(:popover-open) { .mtv-luoi-the { grid-template-columns: minmax(0, 1fr); } }
+  .mtv-khong-popover .mtv-luoi-the { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 600px) {
+    @supports not selector(:popover-open) { .mtv-luoi-the { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .mtv-khong-popover .mtv-luoi-the { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 
   /* --- Khối điền: giao hàng, hóa đơn đỏ, điều kiện, câu đồng ý, nút Đặt hàng — ô không dài quá 40rem ---------- */
   .mtv-dien { max-width: 40rem; min-width: 0; }
@@ -1151,6 +1183,12 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     margin: var(--k-4) 0 0; padding: var(--k-3) 0; background: var(--nen); border-top: 1px solid var(--vien);
   }
   .mtv-nut-dat .nut { width: 100%; }
+  /* Tab (hay nút "tiếp" của bàn phím điện thoại) tới một ô, ô đánh dấu hay link trong khối điền: trình duyệt cuộn nó lên
+     trên dải nút Đặt hàng (nút 48px, đệm 12px hai đầu, vạch 1px) và thanh điều hướng đáy, chừa 12px. <html> chỉ chừa
+     thanh điều hướng đáy (cong-khai.css). */
+  .mtv-dien input, .mtv-dien textarea, .mtv-dien select, .mtv-dien a, .mtv-dien button {
+    scroll-margin-bottom: calc(48px + 2 * var(--k-3) + 1px + var(--cao-dhd, 0px) + var(--k-3));
+  }
   @media (max-width: 1023px) { .mtv-nut-dat { margin-inline: calc(-1 * var(--le)); padding-inline: var(--le); } }
   .mtv-bao { font-weight: 700; margin: var(--k-3) 0 0; }
   .mtv-bao:empty { margin: 0; }

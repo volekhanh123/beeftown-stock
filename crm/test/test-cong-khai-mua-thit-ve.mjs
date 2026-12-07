@@ -497,6 +497,31 @@ await nhom('10 · THẺ GỌN KIỂU EL GAUCHO, HỘP CHỌN GÓI (popover)', as
      /@supports not selector\(:popover-open\)\s*\{\s*\[data-mtv-mo-hop\], \[data-mtv-dong-hop\] \{ display: none !important; \}/.test(css)
        && quyTac.some(q => q.chon === '.mtv-the' && /display:\s*flex/.test(q.than) && /flex-direction:\s*column/.test(q.than))
        && !quyTac.some(q => /\.mtv-hop\b(?!-)/.test(q.chon) && !/:popover-open/.test(q.chon) && /\bwidth:|align-self|max-width/.test(q.than)));
+  // Trình duyệt chưa biết popover (lead rà PR #250, 07/12/2026): cùng bố cục ở hai chỗ — @supports (tắt JavaScript) và
+  // lớp .mtv-khong-popover script gắn (có JavaScript; cũng là cách thu-day-du giả lập). Hai khối phải giống nhau.
+  const KHAI_KP = ['display: block; position: static; inline-size: auto; block-size: auto; margin: 0; padding: 0;', 'border: 0; overflow: visible; background: none;'];
+  const khoiSup = (css.match(/@supports not selector\(:popover-open\)\s*\{([\s\S]*?)\n  \}/) ?? [])[1] ?? '';
+  const motDongCss = x => x.replace(/\s+/g, ' ');
+  ok('Chưa biết popover: hộp đứng gọn trong thẻ (đặt lại kiểu [popover] của trình duyệt), ẩn tên / nhãn lặp, cỡ gói và giá "Từ" của thẻ, cụm −/+ của thẻ, Xong; tên thành chữ (::after từ data-mtv-ten) — giống hệt ở @supports và ở .mtv-khong-popover',
+     KHAI_KP.every(k => motDongCss(khoiSup).includes(k)) && /\.mtv-hop-dau, \.mtv-hop-chan \.hang-nut, \.mtv-co-goi, \.mtv-gia-tu,\s*\.mtv-the-chan \[data-mtv-da-chon\], \[data-mtv-buoc-the\] \{ display: none !important; \}/.test(khoiSup)
+       && /\.mtv-ten \{ visibility: hidden; pointer-events: none; cursor: auto; font-size: 0; min-height: 0; \}/.test(khoiSup)
+       && /\.mtv-ten::after \{ content: attr\(data-mtv-ten\); visibility: visible; font-size: 16px; \}/.test(khoiSup)
+       && KHAI_KP.every(k => motDongCss((css.match(/:global\(\.mtv-khong-popover\) \.mtv-hop \{([^}]*)\}/) ?? [])[1] ?? '').includes(k))
+       && ['[data-mtv-mo-hop]', '[data-mtv-dong-hop]', '.mtv-hop-dau', '.mtv-hop-chan .hang-nut', '.mtv-co-goi', '.mtv-gia-tu', '.mtv-the-chan [data-mtv-da-chon]', '[data-mtv-buoc-the]']
+            .every(x => css.includes(`:global(.mtv-khong-popover) ${x}`))
+       && /:global\(\.mtv-khong-popover\) \.mtv-ten \{ visibility: hidden; pointer-events: none; cursor: auto; font-size: 0; min-height: 0; \}/.test(css)
+       && /:global\(\.mtv-khong-popover\) \.mtv-ten::after \{ content: attr\(data-mtv-ten\); visibility: visible; font-size: 16px; \}/.test(css)
+       && !/:is\(/.test(css.slice(css.indexOf(':global(.mtv-khong-popover)'))));
+  const cssTrang = boChuThichCss(TRANG.style);
+  ok('Chưa biết popover: lưới gói một cột, hai cột từ 600px (@supports và .mtv-khong-popover); script gắn lớp, bỏ role hộp thoại; con trỏ bàn tay của ảnh chỉ do script gắn khi biết popover',
+     /@supports not selector\(:popover-open\) \{ \.mtv-luoi-the \{ grid-template-columns: minmax\(0, 1fr\); \} \}\s*\.mtv-khong-popover \.mtv-luoi-the \{ grid-template-columns: minmax\(0, 1fr\); \}/.test(cssTrang)
+       && /@media \(min-width: 600px\) \{\s*@supports not selector\(:popover-open\) \{ \.mtv-luoi-the \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \} \}\s*\.mtv-khong-popover \.mtv-luoi-the \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}\s*\}/.test(cssTrang)
+       && /goc\.classList\.add\('mtv-khong-popover'\);\s*goc\.querySelectorAll<HTMLElement>\('\[data-mtv-hop\]'\)\.forEach\(hop => \{ hop\.removeAttribute\('role'\); hop\.removeAttribute\('aria-labelledby'\); \}\);/.test(s)
+       && /\} else \{\s*\/\/[^\n]*\n\s*goc\.querySelectorAll<HTMLElement>\('\[data-mtv-mo-anh\]'\)\.forEach\(anh => anh\.classList\.add\('mtv-anh-bam'\)\);/.test(s)
+       && !/mtv-anh-bam/.test(THE.khuon.replace(/\{\/\*[\s\S]*?\*\/\}/g, '')) && /<div class="mtv-anh" data-mtv-mo-anh=\{coHop \? idHop : undefined\}>/.test(THE.khuon));
+  ok('Khối điền: mọi ô, link, nút có scroll-margin-bottom bằng dải nút Đặt hàng (48px + 2 × 12px + 1px) cộng thanh điều hướng đáy và 12px; script đẩy cả ô cao (con trỏ vào ô) lên trên dải',
+     /form\.addEventListener\('focusin', e => \{[\s\S]*?const day = daiDat\.getBoundingClientRect\(\)\.top - 12;[\s\S]*?if \(r\.bottom > day && can > 0\) window\.scrollBy\(0, can\);/.test(s)
+       && /\.mtv-dien input, \.mtv-dien textarea, \.mtv-dien select, \.mtv-dien a, \.mtv-dien button \{\s*scroll-margin-bottom: calc\(48px \+ 2 \* var\(--k-3\) \+ 1px \+ var\(--cao-dhd, 0px\) \+ var\(--k-3\)\);\s*\}/.test(cssTrang));
   ok('Script: "Đã chọn" của từng sản phẩm tính từ chính đơn (tinhDon), cùng CHU_DON.daChon với máy chủ',
      /const so = don\.dong\.filter\(d => d\.sanPham\.ma === sp\.ma\)\.reduce\(\(tong, d\) => tong \+ d\.soLuong, 0\);/.test(s)
        && /CHU_DON\.daChon\[nn\]/.test(s) && /CSS\.escape\(sp\.ma\)/.test(s));
