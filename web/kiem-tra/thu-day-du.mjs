@@ -121,6 +121,12 @@
  *       hỏi bàn nhanh của trang chủ đã mang nguồn, tắt JavaScript + "Xem ngày này"; nguồn dài có thẻ HTML thành chữ trơn
  *       100 ký tự; database 500 rồi gửi lại vẫn mang nguồn, khung lỗi không đổi. Ba khóa đi thành bộ: địa chỉ mang một
  *       khóa thì không lấy hai khóa kia từ bản nháp của lượt vào trước.
+ *  20. Trang chủ hướng A (Khánh chọn 07/12/2026) ở 390 × 844 — rong, day-du, dat-ban-dong, mua-thit-mo, -nam-goi,
+ *       -het-quay, -loi × vi/en/ko: ô lối tắt Thực đơn luôn có, ô Mua thịt về chỉ khi trang đó nhận đơn, dòng phụ «5 gói
+ *       bò, mỗi gói 150 g» chỉ với năm gói bò 150 g; dải đặt bàn nhanh (form mở) mở bằng «Gửi ngày, giờ, số người», GET
+ *       như trước, đúng một nút gửi; đúng một ảnh tải ngay (dau-trang-cat-bo), không ảnh nào của bốn ảnh minh họa đã bỏ;
+ *       một h1, JSON-LD đọc được, không lỗi JavaScript. Bấm ô Mua thịt về → /mua-thit-ve. Thẻ nhãn khay và câu hỏi đóng
+ *       sẵn, Enter mở / đóng. Màn đầu 390 × 844: hai ô lối tắt trên thanh điều hướng đáy (vi: cả nút gửi).
  *
  * Hỏng thì ảnh chụp nằm ở kiem-tra/anh-loi/day-du/ (CI tải lên cùng artifact của
  * trinh-duyet.mjs).
@@ -3688,6 +3694,126 @@ try {
          `${diaChiLoi} · ${JSON.stringify(goiDatBanCuoi())}`);
     } finally {
       await c.close();
+      mayGia.datKichBan('day-du');
+    }
+  });
+
+  // =========================================================================
+  // Trang chủ hướng A (Khánh chọn 07/12/2026), phần 1: màn đầu đủ đường tới ba việc khách hay làm. Ô «Mua thịt về»
+  // theo đúng công tắc và trạng thái trang Mua thịt về (lib/trang-chu.ts); dòng phụ «5 gói bò, mỗi gói 150 g» chỉ khi
+  // dữ liệu có đúng năm gói bò 150 g (kịch bản mua-thit-nam-goi). Ảnh đầu là ảnh thật duy nhất tải ngay; bốn ảnh minh
+  // họa cũ không còn trên trang chủ; thẻ đọc nhãn khay và câu hỏi gấp sẵn, mở được bằng bàn phím.
+  await nhom('20 · TRANG CHỦ HƯỚNG A: Ô LỐI TẮT THEO DỮ LIỆU MUA THỊT VỀ, DẢI ĐẶT BÀN MỘT NÚT, MỘT ẢNH TẢI NGAY, THẺ GẤP, MÀN ĐẦU 390 PX', async () => {
+    // Ô Mua thịt về mong đợi theo kịch bản (chép tay từ gia-supabase.mjs: công tắc hien_mua_thit_ve và menu của kịch bản).
+    const O_MUA = { rong: null, 'day-du': null, 'dat-ban-dong': null, 'mua-thit-mo': 'chung', 'mua-thit-nam-goi': 'nam_goi_150',
+      'mua-thit-het-quay': null, 'mua-thit-loi': null };
+    const ANH_DA_BO = ['hero-vi-gas', 'quay-chon-bo', 'bo-van-mo-can', 'bua-an-cung-ban'];
+    await page.setViewportSize({ width: 390, height: 844 });
+    try {
+      for (const [kichBan, oMong] of Object.entries(O_MUA)) {
+        mayGia.datKichBan(kichBan);
+        for (const nn of NGON_NGU) {
+          const t = chu(nn);
+          const duong = duongDanTuongUng('/', nn);
+          const nhan = `${kichBan} ${duong}`;
+          const loiJs = [];
+          const ngheLoi = e => loiJs.push(e.message);
+          page.on('pageerror', ngheLoi);
+          const r = await page.goto(goc + duong, { waitUntil: 'load' });
+          await page.evaluate(() => document.fonts.ready);
+          const kq = await page.evaluate(() => {
+            const kmd = document.querySelector('main .kmd');
+            const chu = e => (e?.textContent ?? '').replace(/\s+/g, ' ').trim();
+            const form = kmd?.querySelector('form.kmd-hoi');
+            return {
+              o: [...(kmd?.querySelectorAll('.kmd-loi-tat > li > a.kmd-o') ?? [])].map(a => ({
+                href: a.getAttribute('href'), ten: chu(a.querySelector('.kmd-o-ten')), phu: chu(a.querySelector('.kmd-o-phu')),
+              })),
+              form: form ? {
+                dau: chu(form.querySelector(':scope > .kmd-hoi-dau')), action: form.getAttribute('action'), method: form.getAttribute('method'),
+                ten: [...form.querySelectorAll('[name]')].map(e => e.getAttribute('name')),
+                nut: [...form.querySelectorAll('button, a')].map(e => `${e.tagName.toLowerCase()}.${e.className}`),
+              } : null,
+              // Ảnh nội dung (/anh/) tải ngay; currentSrc: file trình duyệt thật sự chọn (dải 5:2 dưới 900px). Logo SVG của
+              // đầu trang không tính.
+              taiNgay: [...document.querySelectorAll('img[src*="/anh/"]')].filter(a => a.getAttribute('loading') !== 'lazy').map(a => a.currentSrc || a.getAttribute('src')),
+              moiAnh: [...document.querySelectorAll('img, source')].map(e => `${e.getAttribute('src') ?? ''} ${e.getAttribute('srcset') ?? ''}`).join(' '),
+              soH1: document.querySelectorAll('h1').length,
+              moTa: document.querySelector('meta[name="description"]')?.getAttribute('content') ?? '',
+              jsonLd: [...document.querySelectorAll('script[type="application/ld+json"]')].every(s => { try { JSON.parse(s.textContent); return true; } catch { return false; } }),
+              coQcbDcn: !!document.querySelector('.qcb, .dcn'),
+              rongTrang: document.documentElement.scrollWidth, khung: innerWidth,
+            };
+          });
+          const oMongDoi = [{ href: duongDanTuongUng('/thuc-don', nn), ten: t.xemMenu, phu: t.phuThucDon },
+            ...(oMong ? [{ href: duongDanTuongUng('/mua-thit-ve', nn), ten: t.muaThitVe, phu: oMong === 'nam_goi_150' ? t.phuMuaThitNamGoi : t.phuMuaThitChung }] : [])];
+          const tot = [
+            ok(`${nhan}: HTTP 200, một h1, JSON-LD đọc được, không cuộn ngang, không lỗi JavaScript`,
+               r?.status() === 200 && kq.soH1 === 1 && kq.jsonLd && kq.rongTrang <= kq.khung + 1 && loiJs.length === 0,
+               `HTTP ${r?.status()}, h1 ${kq.soH1}, rộng ${kq.rongTrang}/${kq.khung}, lỗi: ${loiJs.join(' | ')}`),
+            ok(`${nhan}: ô lối tắt ${oMong ? `Thực đơn + Mua thịt về (dòng phụ ${oMong})` : 'chỉ Thực đơn (trang Mua thịt về không nhận đơn)'}`,
+               JSON.stringify(kq.o) === JSON.stringify(oMongDoi), JSON.stringify(kq.o)),
+            ok(`${nhan}: ${kq.form ? 'dải đặt bàn nhanh mở bằng «' + t.phuDatBan + '», GET tới trang Đặt bàn #hb-gio với ngay và so_khach, đúng một nút gửi' : 'form hỏi bàn đóng: không dải đặt bàn nhanh'}`,
+               !kq.form || (kq.form.dau === t.phuDatBan && kq.form.method === 'get' && kq.form.action === `${duongDanTuongUng('/dat-ban', nn)}#hb-gio`
+                 && JSON.stringify(kq.form.ten) === '["ngay","so_khach"]' && JSON.stringify(kq.form.nut) === '["button.nut nut-chinh"]'),
+               JSON.stringify(kq.form)),
+            ok(`${nhan}: đúng một ảnh tải ngay, là ảnh đầu trang dau-trang-cat-bo (dải 5:2 ở 390px)`,
+               kq.taiNgay.length === 1 && /\/anh\/dau-trang-cat-bo-5x2-/.test(kq.taiNgay[0]), kq.taiNgay.join(' | ')),
+            ok(`${nhan}: không ảnh nào của ${ANH_DA_BO.join(', ')}; không khối Quầy chọn bò, Đi cùng nhóm`,
+               !ANH_DA_BO.some(id => kq.moiAnh.includes(`/anh/${id}-`)) && !kq.coQcbDcn),
+            ok(`${nhan}: thẻ mô tả có chữ`, kq.moTa.trim().length > 50, kq.moTa),
+          ];
+          page.off('pageerror', ngheLoi);
+          if (tot.includes(false)) await chupLoi(`huong-a-${kichBan}-${tenTep(duong)}`);
+        }
+      }
+
+      // Bấm ô Mua thịt về như khách: tới đúng trang Mua thịt về.
+      mayGia.datKichBan('mua-thit-nam-goi');
+      await page.goto(goc + '/', { waitUntil: 'load' });
+      await Promise.all([page.waitForURL(u => new URL(u).pathname === '/mua-thit-ve'), page.click('main .kmd a.kmd-o[href="/mua-thit-ve"]')]);
+      ok('Bấm ô «Mua thịt về» ở màn đầu → trang /mua-thit-ve', new URL(page.url()).pathname === '/mua-thit-ve', page.url());
+
+      // Thẻ gấp: đóng sẵn, mở và đóng lại bằng bàn phím (Tab tới dòng tiêu đề, Enter), như mọi <details>.
+      mayGia.datKichBan('day-du');
+      for (const nn of NGON_NGU) {
+        const duong = duongDanTuongUng('/', nn);
+        await page.goto(goc + duong, { waitUntil: 'load' });
+        const dong = await page.evaluate(() => ({
+          nk: document.querySelector('main .tc-nhan-khay .nk-gap details')?.open ?? null,
+          ch: [...document.querySelectorAll('main .ch details')].map(d => d.open),
+        }));
+        ok(`${duong}: thẻ «Cách đọc nhãn khay» và ${dong.ch.length} câu hỏi đều đóng sẵn`,
+           dong.nk === false && dong.ch.length >= 7 && dong.ch.every(o => o === false), JSON.stringify(dong));
+        for (const [ten, chon] of [['Cách đọc nhãn khay', 'main .tc-nhan-khay .nk-gap details > summary'], ['câu hỏi đầu', 'main .ch details > summary']]) {
+          const tom = page.locator(chon).first();
+          await tom.focus();
+          const coTieuDiem = await tom.evaluate(e => document.activeElement === e);
+          await page.keyboard.press('Enter');
+          const mo = await tom.evaluate(e => e.parentElement.open);
+          await page.keyboard.press('Enter');
+          const dongLai = await tom.evaluate(e => !e.parentElement.open);
+          ok(`${duong}: ${ten} — nhận tiêu điểm bàn phím, Enter mở, Enter đóng`, coTieuDiem && mo && dongLai, `tiêu điểm ${coTieuDiem}, mở ${mo}, đóng ${dongLai}`);
+        }
+      }
+
+      // Màn đầu ở 390 × 844 (form mở, day-du): hai ô lối tắt nằm trên thanh điều hướng đáy ở cả ba thứ tiếng; bản tiếng
+      // Việt cả nút gửi của dải đặt bàn cũng nằm trên thanh. (Bản en, ko chữ dài hơn: nút gửi có thể nằm dưới — báo số đo.)
+      for (const nn of NGON_NGU) {
+        mayGia.datKichBan(nn === 'vi' ? 'mua-thit-nam-goi' : 'mua-thit-mo');
+        const duong = duongDanTuongUng('/', nn);
+        await page.goto(goc + duong, { waitUntil: 'load' });
+        await page.evaluate(() => document.fonts.ready);
+        const d = await page.evaluate(() => {
+          const day = n => Math.round(document.querySelector(n)?.getBoundingClientRect().bottom ?? NaN);
+          return { thanh: Math.round(document.querySelector('nav.dieu-huong-day')?.getBoundingClientRect().top ?? NaN),
+            oTat: day('main .kmd .kmd-loi-tat'), nutGui: day('main .kmd form.kmd-hoi button[type="submit"]') };
+        });
+        ok(`${duong} · 390 × 844: hai ô lối tắt nằm trọn trên thanh điều hướng đáy${nn === 'vi' ? ', cả nút gửi của dải đặt bàn' : ''} (đáy ô ${d.oTat}px, nút gửi ${d.nutGui}px, thanh ${d.thanh}px)`,
+           d.oTat <= d.thanh && (nn !== 'vi' || d.nutGui <= d.thanh), JSON.stringify(d));
+      }
+    } finally {
+      await page.setViewportSize({ width: 390, height: 844 });
       mayGia.datKichBan('day-du');
     }
   });

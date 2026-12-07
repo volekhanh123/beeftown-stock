@@ -3,8 +3,9 @@
  * =======================
  * Hai loại ảnh, hai quy tắc:
  *
- *  · ẢNH MINH HỌA (minhHoa: true) — ảnh tạo bằng công cụ AI. Sáu ảnh (hai dự phòng) do ChatGPT
- *    tạo ngày 11/10/2026 (gọi qua Codex), Khánh cho đưa lên trang cùng ngày. CHỈ dùng
+ *  · ẢNH MINH HỌA (minhHoa: true) — ảnh tạo bằng công cụ AI. Sáu ảnh do ChatGPT tạo ngày 11/10/2026
+ *    (gọi qua Codex), Khánh cho đưa lên trang cùng ngày; từ 07/12/2026 chỉ còn mon-an-chia-se trên trang,
+ *    năm ảnh kia là dự phòng (trang chủ đổi màn đầu sang ảnh thật, bỏ hai dải Quầy chọn bò, Rủ cả nhà). CHỈ dùng
  *    cho không khí món và bữa ăn: bò trên vỉ gas, vân thịt, lát bò, sốt chấm, bàn ăn
  *    chung. Trên trang LUÔN có dòng "Ảnh minh họa" (component <Anh> tự gắn).
  *      - Bàn tay người trong ảnh thì được; MẶT NGƯỜI thì không.
@@ -26,6 +27,8 @@
  *    không nhãn "Ảnh minh họa" (Khánh quyết 23/11/2026), alt không nói đây là ảnh của quán. NGOẠI LỆ CÓ CHỦ ĐÍCH: phan-bo-diem-than
  *    là ảnh thật đã chỉnh bằng AI (GPT), Khánh duyệt dùng không nhãn; dòng nguồn ảnh trên trang nói rõ "chỉnh sửa bằng AI".
  *    Ảnh AI chỉnh từ ảnh thật nói chung vẫn là ảnh AI: phải có nhãn.
+ *    Màn đầu trang chủ (07/12/2026): dau-trang-cat-bo, ảnh thật bếp chụp (T10: tay đeo găng, dao cắt lát bò trên
+ *    thớt đỏ, không mặt người), không nhãn.
  *
  * ẢNH MÓN CỦA TRANG THỰC ĐƠN (24 id mon-menu-…, từ 07/12/2026) — Khánh: "Lấy các ảnh trong menu đi",
  * "Có thể ưu tiên ảnh thật nếu có angle tốt". 21 ảnh trong menu in (ảnh món cắt từ menu in ngày
@@ -40,14 +43,14 @@
  * Cỡ ảnh do web/cong-cu/anh/tao-co-anh.py dựng sẵn vào public/anh/ (avif + webp,
  * nhiều bề rộng) và ghi danh sách vào anh-tao-san.ts. Id có trong DANH_MUC_ANH mà
  * chưa có trong anh-tao-san.ts thì component <Anh> hiện KhungAnh thay vào — trang
- * vẫn đủ, không có ảnh hỏng. (bo-xeo-vi và bo-cat-lat đang ở trạng thái đó: ảnh dự phòng, chưa
- * đặt ở trang nào nên chưa dựng cỡ — web/cong-cu/anh/danh-sach.json, mục "du_phong".)
+ * vẫn đủ, không có ảnh hỏng. (hero-vi-gas, bo-van-mo-can, bua-an-cung-ban, bo-xeo-vi và bo-cat-lat đang ở
+ * trạng thái đó: ảnh dự phòng, chưa đặt ở trang nào nên chưa dựng cỡ — web/cong-cu/anh/danh-sach.json, mục "du_phong".)
  */
 import type { BaThuTieng } from './chu';
 import type { NgonNgu } from './noi-dung';
 import { ANH_TAO_SAN, type CoAnh } from './anh-tao-san.ts';
 
-export type IdAnh = 'hero-vi-gas' | 'bo-van-mo-can' | 'bo-cat-lat' | 'mon-an-chia-se' | 'bua-an-cung-ban' | 'bo-xeo-vi'
+export type IdAnh = 'dau-trang-cat-bo' | 'hero-vi-gas' | 'bo-van-mo-can' | 'bo-cat-lat' | 'mon-an-chia-se' | 'bua-an-cung-ban' | 'bo-xeo-vi'
   | 'mon-menu-tartare' | 'mon-menu-caesar' | 'mon-menu-salad-bo' | 'mon-menu-com-trung-ca'
   | 'mon-menu-com-tron-bo-song' | 'mon-menu-com-tron-han' | 'mon-menu-com-chien' | 'mon-menu-mi-y-bulgogi'
   | 'mon-menu-mi-y-bo-bam' | 'mon-menu-mi-y-tom' | 'mon-menu-mien-xao' | 'mon-menu-mi-lanh'
@@ -75,6 +78,16 @@ export interface MoTaAnh {
 }
 
 export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
+  // Màn đầu trang chủ từ 07/12/2026: ảnh thật T10 của bếp. Alt vi đã duyệt (lời văn giao diện, vòng 2), không gọi
+  // tên phần thịt (bếp chưa xác nhận tên phần).
+  'dau-trang-cat-bo': {
+    minhHoa: false,
+    alt: {
+      vi: 'Cận cảnh dao cắt lát khối thịt bò tươi có vân mỡ trên thớt đỏ.',
+      en: 'A close view of a knife slicing a block of fresh marbled beef on a red cutting board.',
+      ko: '빨간 도마 위에서 마블링이 있는 신선한 소고기 덩어리를 칼로 썰고 있어요.',
+    },
+  },
   // Một alt cho cả hai khung. Bản ngang (màn rộng) và bản dọc (điện thoại) là hai file tạo riêng nhưng
   // cùng một cảnh: vỉ lưới thép, bàn tay cầm kẹp từ bên trái, đĩa bò sống, chén sốt, rau xà lách.
   'hero-vi-gas': {
