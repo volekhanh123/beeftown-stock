@@ -11,9 +11,10 @@
  * Alt là tên món theo ngôn ngữ của trang.
  *
  * Chạm / Enter mở tấm chi tiết (ThucDonChiTiet.astro): script của tấm đó thay tên món trong <h3> bằng một
- * <button> phủ cả ô. KHÔNG có JavaScript: không có nút nào (không nút chết), và phần chi tiết (.tdo-them:
- * mô tả, khẩu phần, câu cảnh báo món sống) hiện ngay trong ô. Có JavaScript: phần đó ẩn bằng
- * @media (scripting: enabled) và hiện trong tấm chi tiết.
+ * <button> phủ cả ô. Phần chi tiết (.tdo-them: mô tả, khẩu phần, câu cảnh báo món sống) luôn in trong ô và
+ * chỉ ẩn khi <html> mang lớp td-co-tam: script nhỏ của TrangThucDon đặt lớp đó khi trình duyệt mở được tấm
+ * (HTMLDialogElement, showModal), và gỡ ở DOMContentLoaded nếu script của tấm chưa tạo nút. Vậy không
+ * JavaScript, không showModal hay script của tấm lỗi: không nút nào (không nút chết), chi tiết hiện ngay trong ô.
  */
 import { ANH_CUA_MON } from '../lib/anh';
 import { NHAN_MON, dinhDangGia, type Mon } from '../lib/thuc-don';
@@ -79,8 +80,9 @@ const SIZES = '(min-width: 1280px) 288px, (min-width: 1080px) calc(25vw - 32px),
   .tdo-them { margin-top: var(--k-2); }
   .tdo-them p { margin: var(--k-1) 0 0; font-size: var(--co-nho); line-height: 1.5; }
   .tdo-mo-ta, .tdo-khau-phan { color: var(--chu-phu); }
-  /* Có JavaScript: chi tiết nằm trong tấm chi tiết, ô chỉ còn ảnh, tên, giá, nhãn. */
-  @media (scripting: enabled) { .tdo-them { display: none; } }
+  /* Tấm chi tiết chạy (lớp td-co-tam trên <html>): chi tiết nằm trong tấm, ô chỉ còn ảnh, tên, giá, nhãn. Chỉ ẩn
+     trong ô (.tdo): bản chép vào tấm giữ lớp tdo-them và phải hiện. */
+  :global(html.td-co-tam) .tdo .tdo-them { display: none; }
 
   /* Nút mở tấm chi tiết (script thêm vào): phủ cả ô; vòng focus vẽ quanh cả ô. */
   .tdo :global(.tdo-mo) {

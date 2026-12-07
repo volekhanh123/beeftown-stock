@@ -43,7 +43,7 @@ const c = dich(ngonNgu, {
 <script>
   const mau = document.querySelector<HTMLTemplateElement>('[data-td-tam-mau]');
   const cacO = Array.from(document.querySelectorAll<HTMLElement>('[data-td-o]'));
-  if (mau && cacO.length > 0 && 'showModal' in HTMLDialogElement.prototype) {
+  if (mau && cacO.length > 0 && typeof HTMLDialogElement === 'function' && 'showModal' in HTMLDialogElement.prototype) {
     const tam = (mau.content.firstElementChild as HTMLDialogElement).cloneNode(true) as HTMLDialogElement;
     document.body.append(tam);
     const oAnh = tam.querySelector<HTMLElement>('[data-td-tam-anh]')!;
@@ -143,6 +143,10 @@ const c = dich(ngonNgu, {
   .ck .td-tam[open]::backdrop { animation: td-tam-mo 200ms ease-out; }
   @keyframes td-tam-vao { from { opacity: 0; transform: translateY(16px); } }
   @keyframes td-tam-mo { from { opacity: 0; } }
+  /* Giảm chuyển động: tấm và nền mờ hiện ngay, không animation (luật chung của chung.css không với tới ::backdrop). */
+  @media (prefers-reduced-motion: reduce) {
+    .ck .td-tam[open], .ck .td-tam[open]::backdrop { animation: none; }
+  }
   .ck .td-tam-anh { aspect-ratio: 4 / 3; overflow: clip; background: var(--kem-dam); }
   .ck .td-tam-anh[hidden] { display: none; }
   .ck .td-tam-anh picture { display: block; width: 100%; height: 100%; }

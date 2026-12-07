@@ -1342,14 +1342,28 @@ try {
       } catch { return null; }
     };
 
-    const thu = async ({ kichBan, nn, rong, monMong, kiemThem = () => [], khongJs = false }) => {
+    // hong: tấm chi tiết không khởi động được dù có JavaScript — 'khong-dialog' (trình duyệt không có showModal) hay
+    // 'script-tam-loi' (script của tấm ném lỗi trước khi gắn nút). Khi đó ô phải hiện sẵn chi tiết như khi tắt JavaScript.
+    const LOI_THU_TAM = 'thử: script tấm chi tiết hỏng';
+    const thu = async ({ kichBan, nn, rong, monMong, kiemThem = () => [], khongJs = false, hong = null }) => {
       mayGia.datKichBan(kichBan);
       const c = await trinhDuyet.newContext({ viewport: { width: rong, height: rong < 600 ? 800 : 900 }, javaScriptEnabled: !khongJs });
+      if (hong === 'khong-dialog') await c.addInitScript(() => { delete HTMLDialogElement.prototype.showModal; });
+      if (hong === 'script-tam-loi') {
+        await c.addInitScript(loi => {
+          const goc = Object.getOwnPropertyDescriptor(HTMLTemplateElement.prototype, 'content').get;
+          Object.defineProperty(HTMLTemplateElement.prototype, 'content', {
+            configurable: true,
+            get() { if (this.hasAttribute('data-td-tam-mau')) throw new Error(loi); return goc.call(this); },
+          });
+        }, LOI_THU_TAM);
+      }
+      const chiTietTrongO = khongJs || !!hong;
       const p = await c.newPage();
       const loiJs = [];
       p.on('pageerror', e => loiJs.push(e.message));
       const duong = duongDanTuongUng('/thuc-don', nn);
-      const nhan = `${kichBan} ${duong} · ${rong}px${khongJs ? ' · TẮT JAVASCRIPT' : ''}`;
+      const nhan = `${kichBan} ${duong} · ${rong}px${khongJs ? ' · TẮT JAVASCRIPT' : ''}${hong ? ` · ${hong === 'khong-dialog' ? 'KHÔNG showModal' : 'SCRIPT TẤM LỖI'}` : ''}`;
       try {
         await p.goto(goc + duong, { waitUntil: 'load', timeout: 60000 });
         await p.mouse.move(0, 0);
@@ -1388,11 +1402,13 @@ try {
               the.anh && !the.anh.vuong ? 'ảnh không vuông' : '', the.anh && !the.anh.daVe ? 'ảnh chưa tải về' : '']
               : [the.anh ? 'món không có trong ANH_CUA_MON mà có ảnh' : '']),
             m.moTa && !the.chu.includes(m.moTa[nn]) ? 'thiếu mô tả' : '',
-            khongJs && m.moTa && !the.chuHien.includes(m.moTa[nn]) ? 'tắt JavaScript mà mô tả không hiện trong ô' : '',
+            chiTietTrongO && m.moTa && !the.chuHien.includes(m.moTa[nn]) ? 'tấm chi tiết không chạy mà mô tả không hiện trong ô' : '',
+            the.loai === 'o' && !chiTietTrongO && m.moTa && the.chuHien.includes(m.moTa[nn]) ? 'tấm chi tiết chạy mà mô tả vẫn hiện trong ô' : '',
             m.nhom === 'bo-tai-quay' ? (/\d{1,3}(?:\.\d{3})+ đ/.test(the.chu) ? 'bò tại quầy có giá' : '')
               : m.gia != null && !the.chu.includes(dinhDangGia(m.gia)) ? `thiếu giá ${dinhDangGia(m.gia)}` : '',
             m.laMonSong && !(thuong(the.chuHien).includes(thuong(NHAN_MON.monSong[nn])) && the.chu.includes(m.canhBao[nn])) ? 'món sống thiếu nhãn hoặc câu cảnh báo' : '',
-            khongJs && m.laMonSong && !the.chuHien.includes(m.canhBao[nn]) ? 'tắt JavaScript mà câu cảnh báo không hiện trong ô' : '',
+            chiTietTrongO && m.laMonSong && !the.chuHien.includes(m.canhBao[nn]) ? 'tấm chi tiết không chạy mà câu cảnh báo không hiện trong ô' : '',
+            the.loai === 'o' && !chiTietTrongO && m.laMonSong && the.chuHien.includes(m.canhBao[nn]) ? 'tấm chi tiết chạy mà câu cảnh báo vẫn hiện trong ô' : '',
           ].filter(Boolean);
           tot.push(ok(`${nhan} · ${m.ma} «${m.ten[nn]}»: đúng khối ${khoiCua(m)}${a ? ', ảnh vuông, alt là tên món, không nhãn trên ảnh' : ', không ảnh'}${m.laMonSong ? ', nhãn Món sống và câu cảnh báo' : ''}`,
             sai.length === 0, sai.join(' · ')));
@@ -1420,8 +1436,8 @@ try {
           kq.oDauCoAnh ? kq.taiNgay.length === 1 && kq.taiNgay[0] === kq.oDauCoAnh : kq.taiNgay.length === 0, kq.taiNgay.join(', ')));
         // Nút mở tấm chi tiết: có JavaScript thì mỗi ô một nút; tắt JavaScript thì không nút nào (không nút chết),
         // chữ của tấm nằm sẵn trong ô.
-        tot.push(ok(khongJs ? `${nhan}: không nút mở tấm chi tiết nào (không nút chết)` : `${nhan}: mỗi ô món một nút mở tấm chi tiết`,
-          khongJs ? kq.nutMo === 0 : kq.nutMo === kq.soO, `${kq.nutMo} nút / ${kq.soO} ô`));
+        tot.push(ok(chiTietTrongO ? `${nhan}: không nút mở tấm chi tiết nào (không nút chết)` : `${nhan}: mỗi ô món một nút mở tấm chi tiết`,
+          chiTietTrongO ? kq.nutMo === 0 : kq.nutMo === kq.soO, `${kq.nutMo} nút / ${kq.soO} ô`));
         const kieu = kieuJsonLd(kq.jsonLd);
         tot.push(ok(`${nhan}: JSON-LD đọc được; ${monMong.length ? 'có' : 'không có'} Menu`, kieu !== null && kieu.includes('Menu') === monMong.length > 0, JSON.stringify(kieu)));
 
@@ -1429,12 +1445,14 @@ try {
         const cam = timChuoiCam(boGiaDaDuyet(chuCaTrang));
         tot.push(
           ok(`${nhan}: ngoài giá đã duyệt, KHÔNG một số tiền nào, không chữ cấm`, cam.length === 0, cam.map(x => x.tim_thay).join(' · ')),
-          ok(`${nhan}: không lỗi JavaScript`, loiJs.length === 0, loiJs.slice(0, 3).join(' | ')),
+          hong === 'script-tam-loi'
+            ? ok(`${nhan}: lỗi JavaScript duy nhất là lỗi giả của phép thử`, loiJs.length > 0 && loiJs.every(x => x.includes(LOI_THU_TAM)), loiJs.slice(0, 3).join(' | '))
+            : ok(`${nhan}: không lỗi JavaScript`, loiJs.length === 0, loiJs.slice(0, 3).join(' | ')),
           ...kiemThem(chuCaTrang),
         );
         if (tot.includes(false)) {
           mkdirSync(ANH_LOI, { recursive: true });
-          await p.screenshot({ path: join(ANH_LOI, `thuc-don-${kichBan}-${nn}-${rong}${khongJs ? '-khong-js' : ''}.png`), fullPage: true }).catch(() => {});
+          await p.screenshot({ path: join(ANH_LOI, `thuc-don-${kichBan}-${nn}-${rong}${khongJs ? '-khong-js' : ''}${hong ? `-${hong}` : ''}.png`), fullPage: true }).catch(() => {});
         }
       } finally {
         await c.close();
@@ -1444,14 +1462,14 @@ try {
     // Tấm chi tiết món: mở bằng nút của ô (món sống F03: có ảnh, mô tả, cảnh báo), giữ focus trong tấm, trang phía sau
     // không cuộn, đúng một ảnh (chỉ tải lúc mở); đóng bằng Escape, bấm nền, nút Đóng và nút quay lại của trình duyệt —
     // lần nào focus cũng về đúng nút đã mở, địa chỉ trang không đổi.
-    const thuTam = async ({ nn, rong }) => {
+    const thuTam = async ({ nn, rong, giamChuyenDong = false }) => {
       mayGia.datKichBan('day-du');
-      const c = await trinhDuyet.newContext({ viewport: { width: rong, height: rong < 600 ? 800 : 900 } });
+      const c = await trinhDuyet.newContext({ viewport: { width: rong, height: rong < 600 ? 800 : 900 }, reducedMotion: giamChuyenDong ? 'reduce' : 'no-preference' });
       const p = await c.newPage();
       const loiJs = [];
       p.on('pageerror', e => loiJs.push(e.message));
       const duong = duongDanTuongUng('/thuc-don', nn);
-      const nhan = `tấm chi tiết ${duong} · ${rong}px`;
+      const nhan = `tấm chi tiết ${duong} · ${rong}px${giamChuyenDong ? ' · GIẢM CHUYỂN ĐỘNG' : ''}`;
       const m = MON_MAU.find(x => x.laMonSong && ANH_CUA_MON[x.ma] && x.moTa);
       const idAnh = ANH_CUA_MON[m.ma];
       try {
@@ -1475,6 +1493,15 @@ try {
         const anhTruoc = await p.evaluate(() => performance.getEntriesByType('resource').map(e => e.name).filter(n => /\/anh\//.test(n)));
         const mo = async () => { await nut.scrollIntoViewIfNeeded(); await nut.click(); await p.waitForSelector('dialog.td-tam[open]'); await p.waitForTimeout(350); };
         await mo();
+        // Chuyển động lúc mở: tấm và nền mờ (::backdrop — quy tắc chung *, *::before, *::after của chung.css không chạm
+        // tới) có animation; người dùng chọn giảm chuyển động thì cả hai không có.
+        const hoatCanh = await p.evaluate(() => {
+          const d = document.querySelector('dialog.td-tam[open]');
+          return { tam: getComputedStyle(d).animationName, nen: getComputedStyle(d, '::backdrop').animationName };
+        });
+        ok(giamChuyenDong ? `${nhan}: giảm chuyển động → tấm và nền mờ không animation` : `${nhan}: tấm và nền mờ có animation lúc mở`,
+          giamChuyenDong ? hoatCanh.tam === 'none' && hoatCanh.nen === 'none' : hoatCanh.tam !== 'none' && hoatCanh.nen !== 'none',
+          JSON.stringify(hoatCanh));
         const tam = await p.evaluate(async () => {
           const d = document.querySelector('dialog.td-tam[open]');
           const anh = [...d.querySelectorAll('img')];
@@ -1540,8 +1567,14 @@ try {
       await thu({ kichBan: 'day-du', nn, rong, monMong: MON_MAU });
     }
     for (const [rong, nn] of [[390, 'vi'], [1440, 'vi'], [390, 'en'], [390, 'ko']]) await thuTam({ nn, rong });
+    await thuTam({ nn: 'vi', rong: 390, giamChuyenDong: true });
     // Tắt JavaScript: chữ của tấm chi tiết (mô tả, cảnh báo) nằm sẵn trong ô, không nút nào chết, chip vẫn là link.
     for (const [rong, nn] of [[390, 'vi'], [1440, 'en'], [390, 'ko']]) await thu({ kichBan: 'day-du', nn, rong, monMong: MON_MAU, khongJs: true });
+    // Có JavaScript mà tấm không khởi động được (trình duyệt cũ không có showModal; script của tấm lỗi): ô hiện sẵn chi
+    // tiết như khi tắt JavaScript, không nút chết.
+    for (const [rong, nn, hong] of [[390, 'vi', 'khong-dialog'], [1440, 'en', 'khong-dialog'], [390, 'vi', 'script-tam-loi'], [390, 'ko', 'script-tam-loi']]) {
+      await thu({ kichBan: 'day-du', nn, rong, monMong: MON_MAU, hong });
+    }
     // Chưa công bố món nào: không ảnh món nào nên không dòng chung, không Menu JSON-LD, khối Bò tại quầy vẫn có.
     for (const [rong, nn] of [[390, 'vi'], [390, 'en'], [1440, 'ko']]) await thu({ kichBan: 'rong', nn, rong, monMong: [] });
     for (const [rong, nn] of [[390, 'vi'], [1440, 'vi'], [390, 'en'], [1440, 'ko']]) {

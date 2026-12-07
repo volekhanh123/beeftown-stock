@@ -363,7 +363,7 @@ await nhom('3 · ẢNH ĐÃ DỰNG KHỚP VỚI CHỖ DÙNG; KHÔNG ẢNH CHẾT
      goiAnhMon.length === 2 && JSON.stringify(goiAnhMon.map(g => g.file).sort()) === JSON.stringify(FILE_ANH_MON)
        && goiAnhMon.every(g => g.idDong === 'idAnh' && g.khung === '1x1' && !g.khungDong && !g.khungNho && !g.khungNhoDong
          && g.altDong === 'm.ten' && g.nhanChung)
-       && FILE_ANH_MON.every(f => /const idAnh = ANH_CUA_MON\[m\.ma\];/.test(doc(SRC, f)) && /import \{ ANH_CUA_MON \} from '\.\.\/lib\/anh'/.test(doc(SRC, f))),
+       && FILE_ANH_MON.every(f => /const idAnh = ANH_CUA_MON\[m\.ma\];/.test(doc(SRC, f)) && /import \{ ANH_CUA_MON(?:, nhomGhiAnhMinhHoa)? \} from '\.\.\/lib\/anh'/.test(doc(SRC, f))),
      goiAnhMon.map(g => `${g.file}: id={${g.idDong}} khung=${g.khung} alt={${g.altDong}} ${g.nhanChung ? 'nhanChung' : ''}`).join(' | '));
   const nhanChungNgoai = goiAnh.filter(g => g.nhanChung && !FILE_ANH_MON.includes(g.file));
   ok('Chỉ ảnh món của trang Thực đơn bỏ nhãn trên ảnh (nhanChung) — mọi trang khác vẫn tự gắn "Ảnh minh họa"', nhanChungNgoai.length === 0,
@@ -654,11 +654,24 @@ await nhom('7 · ẢNH MÓN CỦA TRANG THỰC ĐƠN (ẢNH TRONG MENU CỦA QU�
   const khaiGhi = td.match(/ghiAnh: \{\s*vi: '([^']*)',\s*en: '([^']*)',\s*ko: '([^']*)',?\s*\}/);
   ok(`Dòng chung đúng chữ: "${GHI_ANH.vi}" · "${GHI_ANH.en}" · "${GHI_ANH.ko}"`,
      !!khaiGhi && khaiGhi[1] === GHI_ANH.vi && khaiGhi[2] === GHI_ANH.en && khaiGhi[3] === GHI_ANH.ko, khaiGhi?.slice(1).join(' · '));
-  ok('Dòng chung chỉ đứng sau nhóm cuối có ảnh (nhomCuoiCoAnh — một mã nhóm, hoặc null khi không nhóm nào có ảnh)',
-     td.includes('const nhomCoAnh = [...td.monAn, ...nhomSot].filter(coAnh);')
-       && td.includes('const nhomCuoiCoAnh = nhomCoAnh.length > 0 ? nhomCoAnh[nhomCoAnh.length - 1].ma : null;')
-       && (td.match(/\{n\.ma === nhomCuoiCoAnh && <p class="nho td-ghi-anh" data-td-ghi-anh>\{c\.ghiAnh\}<\/p>\}/g) ?? []).length === 2
-       && (td.match(/c\.ghiAnh/g) ?? []).length === 2);
+  // Nhóm nào mang dòng chung: nhomGhiAnhMinhHoa (lib/anh.ts) — dòng chỉ có khi ít nhất một ảnh món hiện ra là ảnh
+  // minh họa (minhHoa: true), và đứng sau nhóm CUỐI có ảnh; chỉ ảnh quán chụp (F04, F09) thì không dòng nào.
+  const { nhomGhiAnhMinhHoa } = await nap('anh.ts');
+  const nhomThu = (ma, ...cacMa) => ({ ma, mon: cacMa.map(x => ({ ma: x })) });
+  const thuGhi = cacNhom => typeof nhomGhiAnhMinhHoa === 'function' ? nhomGhiAnhMinhHoa(cacNhom) : 'không có hàm';
+  ok('nhomGhiAnhMinhHoa: không ảnh món nào (món không có trong ANH_CUA_MON, đồ uống) → null',
+     thuGhi([nhomThu('salad', 'X99'), nhomThu('do-uong', 'D01')]) === null, String(thuGhi([nhomThu('salad', 'X99')])));
+  ok('nhomGhiAnhMinhHoa: chỉ ảnh quán chụp (F04, F09) → null, không dòng chung',
+     thuGhi([nhomThu('com', 'F04'), nhomThu('mi-y', 'F09'), nhomThu('canh', 'X99')]) === null,
+     String(thuGhi([nhomThu('com', 'F04'), nhomThu('mi-y', 'F09')])));
+  ok('nhomGhiAnhMinhHoa: có một ảnh minh họa → mã nhóm cuối có ảnh (kể cả khi nhóm đó chỉ có ảnh quán chụp)',
+     thuGhi([nhomThu('salad', 'F03'), nhomThu('com', 'F04'), nhomThu('canh', 'X99')]) === 'com'
+       && thuGhi([nhomThu('com', 'F04'), nhomThu('goi-them', 'S03')]) === 'goi-them',
+     `${thuGhi([nhomThu('salad', 'F03'), nhomThu('com', 'F04'), nhomThu('canh', 'X99')])} · ${thuGhi([nhomThu('com', 'F04'), nhomThu('goi-them', 'S03')])}`);
+  ok('TrangThucDon.astro: dòng chung đặt theo nhomGhiAnhMinhHoa (món ăn rồi Bộ sốt), đúng hai chỗ in, không tự tính lại',
+     /const nhomGhiAnh = nhomGhiAnhMinhHoa\(\[\.\.\.td\.monAn, \.\.\.nhomSot\]\);/.test(td)
+       && (td.match(/\{n\.ma === nhomGhiAnh && <p class="nho td-ghi-anh" data-td-ghi-anh>\{c\.ghiAnh\}<\/p>\}/g) ?? []).length === 2
+       && (td.match(/c\.ghiAnh/g) ?? []).length === 2 && !/nhomCuoiCoAnh/.test(td));
   // Đường tách nền vẫn giữ trong <Anh> và cong-khai.css (tao-co-anh.py còn đường này) dù không ảnh nào đang dùng.
   const ck = boChuThichCss(doc(SRC, 'styles', 'cong-khai.css'));
   const khungTach = ck.match(/\.ck \.anh\.tach-nen\s*\{([^}]*)\}/)?.[1] ?? '';

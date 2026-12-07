@@ -370,6 +370,23 @@ export const ANH_CUA_MON: Readonly<Record<string, IdAnh>> = {
   S07: 'mon-menu-kimchi',
 };
 
+/**
+ * Nhóm mang dòng chung "Ảnh món là ảnh minh họa." của trang Thực đơn (THIET-KE.md mục 7): mã của nhóm CUỐI có
+ * ảnh món (theo đúng thứ tự trang in: món ăn rồi Bộ sốt), chỉ khi ít nhất một ảnh món hiện ra là ảnh minh họa
+ * (DANH_MUC_ANH[id].minhHoa). Không ảnh món nào, hay chỉ có ảnh quán chụp (F04, F09: minhHoa false) → null,
+ * không dòng nào. Hàm thuần: trang chỉ gọi hàm này, không tự tính lại.
+ */
+export function nhomGhiAnhMinhHoa(cacNhom: readonly { ma: string; mon: readonly { ma: string }[] }[]): string | null {
+  let nhomCuoiCoAnh: string | null = null;
+  let coMinhHoa = false;
+  for (const n of cacNhom) {
+    const cacAnh = n.mon.map(m => ANH_CUA_MON[m.ma]).filter((id): id is IdAnh => !!id);
+    if (cacAnh.length > 0) nhomCuoiCoAnh = n.ma;
+    if (cacAnh.some(id => DANH_MUC_ANH[id].minhHoa)) coMinhHoa = true;
+  }
+  return coMinhHoa ? nhomCuoiCoAnh : null;
+}
+
 /** Cỡ đã dựng của một ảnh ở một khung (vd. '16x9'), hoặc null nếu chưa dựng. */
 export function coAnh(id: IdAnh, khung: string): CoAnh | null {
   return (ANH_TAO_SAN as Readonly<Record<string, Readonly<Record<string, CoAnh>>>>)[id]?.[khung] ?? null;

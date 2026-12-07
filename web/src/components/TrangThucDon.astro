@@ -9,7 +9,8 @@
  *  · MÓN ĂN: mỗi nhóm một lưới ô vuông (ThucDonO): 2 cột từ 320px, 3 cột từ 768px, 4 cột từ 1080px. Chạm /
  *    Enter trên ô mở tấm chi tiết (ThucDonChiTiet). Ảnh: ảnh trong menu của quán (ANH_CUA_MON, lib/anh.ts);
  *    MỘT ảnh ưu tiên của trang: ô đầu tiên có ảnh. Không nhãn trên từng ảnh: MỘT dòng "Ảnh món là ảnh minh
- *    họa." ngay sau nhóm cuối có ảnh hiện ra (Khánh 07/12/2026, THIET-KE.md mục 7); không ảnh nào hiện thì
+ *    họa." ngay sau nhóm cuối có ảnh hiện ra (Khánh 07/12/2026, THIET-KE.md mục 7), chỉ khi ít nhất một ảnh
+ *    đang hiện là ảnh minh họa (nhomGhiAnhMinhHoa, lib/anh.ts); chỉ ảnh quán chụp hay không ảnh nào thì
  *    không có dòng đó.
  *  · BỘ SỐT (nhóm goi_them của boTaiQuay): hàng gọn, ảnh nhỏ 64px, tên, mô tả (nếu có), giá.
  *  · ĐỒ UỐNG: danh sách chữ theo nhóm (ThucDonNhom), nhãn "Có cồn"; không ảnh. Đồ uống có cồn chỉ được nhắc
@@ -30,7 +31,7 @@
 import { chu, dich, duongDanTuongUng } from '../lib/chu';
 import { jsonTrongScript } from '../lib/trang-cong-khai';
 import { CAU_NHOM, NHAN_MON, dinhDangGia, thucDonJsonLd, type NhomMon, type ThucDon } from '../lib/thuc-don';
-import { ANH_CUA_MON } from '../lib/anh';
+import { ANH_CUA_MON, nhomGhiAnhMinhHoa } from '../lib/anh';
 import { dinhDangNgay, type NgonNgu, type NoiDung } from '../lib/noi-dung';
 import Anh from './Anh.astro';
 import BieuTuong from './BieuTuong.astro';
@@ -152,12 +153,18 @@ const nhomBo = td.boTaiQuay.filter(n => n.loai === 'thit_bo');
 const nhomSot = td.boTaiQuay.filter(n => n.loai !== 'thit_bo');
 
 const idNhom = (n: NhomMon) => `nhom-${n.ma.replace(/[^a-z0-9-]/gi, '-')}`;
-const coAnh = (n: NhomMon) => n.mon.some(m => !!ANH_CUA_MON[m.ma]);
 // Ảnh ưu tiên của trang: ảnh của ô món đầu tiên có ảnh (một ảnh duy nhất tải ngay).
 const monUuTien = td.monAn.flatMap(n => n.mon).find(m => !!ANH_CUA_MON[m.ma])?.ma ?? null;
-// Dòng "ảnh minh họa" đứng ngay sau nhóm cuối có ảnh (món ăn rồi Bộ sốt); không nhóm nào có ảnh thì không có.
-const nhomCoAnh = [...td.monAn, ...nhomSot].filter(coAnh);
-const nhomCuoiCoAnh = nhomCoAnh.length > 0 ? nhomCoAnh[nhomCoAnh.length - 1].ma : null;
+// Dòng "ảnh minh họa" đứng ngay sau nhóm cuối có ảnh (món ăn rồi Bộ sốt), chỉ khi có ít nhất một ảnh minh họa;
+// chỉ ảnh quán chụp hay không ảnh nào thì không có dòng (nhomGhiAnhMinhHoa, lib/anh.ts).
+const nhomGhiAnh = nhomGhiAnhMinhHoa([...td.monAn, ...nhomSot]);
+// Script nhỏ chạy trước các ô món: tấm chi tiết chạy được thì <html> mang lớp td-co-tam (ThucDonO ẩn chi tiết của ô);
+// tới DOMContentLoaded mà script của tấm chưa tạo nút mở nào thì gỡ lớp, chi tiết hiện lại trong ô.
+const MA_CO_TAM = "(function(){var h=document.documentElement;"
+  + "if(typeof HTMLDialogElement!=='function'||!('showModal' in HTMLDialogElement.prototype))return;"
+  + "h.classList.add('td-co-tam');"
+  + "document.addEventListener('DOMContentLoaded',function(){if(!document.querySelector('[data-td-o] .tdo-mo'))h.classList.remove('td-co-tam');});"
+  + "})();";
 
 const cacNut = [
   ...(coMonAn ? td.monAn.map(n => ({ id: idNhom(n), ten: n.ten })) : [{ id: 'mon-an', ten: c.tabMon }]),
@@ -180,6 +187,10 @@ const jsonThucDon = thucDonJsonLd(td, ngonNgu, gocTrang ? gocTrang + duongDanTuo
   </div>
 </section>
 
+{/* Tấm chi tiết chạy được (có HTMLDialogElement và showModal) thì <html> mang lớp td-co-tam: ô món ẩn phần chi
+    tiết (ThucDonO). Tới DOMContentLoaded mà script của tấm chưa tạo nút mở nào (script lỗi, không tải được) thì
+    gỡ lớp: chi tiết hiện lại trong ô. Không JavaScript: không lớp, chi tiết luôn ở ô. Đặt trước các ô món. */}
+{coMonAn && <script is:inline set:html={MA_CO_TAM}></script>}
 <ThucDonChip nhan={c.cacPhan} cacNhom={cacNut} />
 
 <div class="td be-kem">
@@ -194,7 +205,7 @@ const jsonThucDon = thucDonJsonLd(td, ngonNgu, gocTrang ? gocTrang + duongDanTuo
           <ul class="td-luoi" role="list" data-td-nhom={n.ten}>
             {n.mon.map(m => <ThucDonO mon={m} ngonNgu={ngonNgu} uuTien={m.ma === monUuTien} />)}
           </ul>
-          {n.ma === nhomCuoiCoAnh && <p class="nho td-ghi-anh" data-td-ghi-anh>{c.ghiAnh}</p>}
+          {n.ma === nhomGhiAnh && <p class="nho td-ghi-anh" data-td-ghi-anh>{c.ghiAnh}</p>}
         </div>
       </section>
     );
@@ -244,7 +255,7 @@ const jsonThucDon = thucDonJsonLd(td, ngonNgu, gocTrang ? gocTrang + duongDanTuo
             );
           })}
         </ul>
-        {n.ma === nhomCuoiCoAnh && <p class="nho td-ghi-anh" data-td-ghi-anh>{c.ghiAnh}</p>}
+        {n.ma === nhomGhiAnh && <p class="nho td-ghi-anh" data-td-ghi-anh>{c.ghiAnh}</p>}
       </div>
     </section>
   ))}

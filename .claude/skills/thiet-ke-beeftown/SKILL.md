@@ -286,7 +286,8 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
   họa.» → Đồ uống bằng chữ, không ảnh → **Bò tại quầy** thẻ trắng trên nền kem, không giá → dòng ngày cập
   nhật. Chạm / Enter trên ô mở **tấm chi tiết** (`ThucDonChiTiet.astro`, `<dialog>` modal: ảnh 4:3, nhóm,
   tên, giá, mô tả, cảnh báo, nút "Đóng" 48px; Escape, chạm nền, nút lùi đóng; tiêu điểm về ô; ảnh chỉ tải
-  khi mở); không JavaScript thì ô in sẵn mô tả, không nút chết. Giá đã duyệt dạng "239.000 đ"
+  khi mở; giảm chuyển động thì không animation); tấm không chạy được (không JavaScript, không `showModal`,
+  script lỗi: lớp `td-co-tam` trên `<html>` không có) thì ô in sẵn mô tả, không nút chết. Giá đã duyệt dạng "239.000 đ"
   (`dinhDangGia`) chỉ trong `<span data-tien>`; không độ cay, không sao "Nên thử". Bố cục và lý do:
   `web/THIET-KE.md` mục 1, "Trang Thực đơn".
 - **Form**: nhãn trên ô (không placeholder thay nhãn), ô một dòng cao đúng 48px (kể cả ô ngày) nền
@@ -309,7 +310,8 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
   trong khung ảnh (`<Anh>` tự gắn). **Ngoại lệ duy nhất (Khánh 07/12/2026: "đừng note hình minh họa hay
   gì"):** ảnh món của trang Thực đơn — 24 ảnh của menu quán (`mon-menu-…`: 21 cắt từ menu in, 1 menu QR,
   F04 và F09 ảnh quán chụp) — không nhãn trên ảnh (`nhanChung`), trang in đúng một dòng «Ảnh món là ảnh
-  minh họa.» sau nhóm cuối có ảnh; mọi trang khác giữ nhãn trên ảnh. **Ảnh tách nền** (`tachNen` trong
+  minh họa.» sau nhóm cuối có ảnh, chỉ khi có ít nhất một ảnh minh họa (`nhomGhiAnhMinhHoa`; chỉ F04 + F09
+  thì không dòng); mọi trang khác giữ nhãn trên ảnh. **Ảnh tách nền** (`tachNen` trong
   `DANH_MUC_ANH`, khung `.tach-nen` trong suốt, nhãn giữa đáy dưới món) — từ 07/12/2026 không ảnh nào đang
   hiện dùng; phép đo `anh` vẫn đếm điểm ảnh đặc dưới nhãn nếu có. `public/anh` ≤ 8 MB, chừa chỗ cho ảnh
   chụp thật (ngân sách:
