@@ -1,0 +1,96 @@
+---
+/**
+ * MỘT Ô MÓN CỦA LƯỚI MÓN (trang Thực đơn) — ảnh vuông, tên, giá đỏ, nhãn "Món sống"
+ *
+ * Một kiểu ô cho cả sáu nhóm món ăn. Chỉ trình bày đúng những gì thuc_don_cong_khai() trả
+ * (lib/thuc-don.ts): giá CHỈ khi mon.gia !== null, trong <span data-tien>; hai nhãn có căn cứ trong
+ * database (Món sống, Có cồn); món sống luôn có câu cảnh báo của chính món đó.
+ *
+ * Ảnh: ANH_CUA_MON (lib/anh.ts) theo mã món, khung 1x1 (object-fit: cover, giữa ô). Món không có ảnh
+ * thì ô chỉ có chữ. Không nhãn trên ảnh (nhanChung): trang ghi một dòng chung sau nhóm cuối có ảnh.
+ * Alt là tên món theo ngôn ngữ của trang.
+ *
+ * Chạm / Enter mở tấm chi tiết (ThucDonChiTiet.astro): script của tấm đó thay tên món trong <h3> bằng một
+ * <button> phủ cả ô. Phần chi tiết (.tdo-them: mô tả, khẩu phần, câu cảnh báo món sống) luôn in trong ô và
+ * chỉ ẩn khi <html> mang lớp td-co-tam: script nhỏ của TrangThucDon đặt lớp đó khi trình duyệt mở được tấm
+ * (HTMLDialogElement, showModal), và gỡ ở DOMContentLoaded nếu script của tấm chưa tạo nút. Vậy không
+ * JavaScript, không showModal hay script của tấm lỗi: không nút nào (không nút chết), chi tiết hiện ngay trong ô.
+ */
+import { ANH_CUA_MON } from '../lib/anh';
+import { NHAN_MON, dinhDangGia, type Mon } from '../lib/thuc-don';
+import type { NgonNgu } from '../lib/noi-dung';
+import Anh from './Anh.astro';
+import BieuTuong from './BieuTuong.astro';
+
+interface Props {
+  mon: Mon;
+  ngonNgu: NgonNgu;
+  /** Ảnh ưu tiên của trang (ảnh của ô món đầu tiên có ảnh): tải ngay, không lazy. */
+  uuTien?: boolean;
+}
+const { mon: m, ngonNgu, uuTien = false } = Astro.props;
+const idAnh = ANH_CUA_MON[m.ma];
+const coThem = !!(m.moTa || m.khauPhan || (m.laMonSong && m.canhBao));
+
+// Bề rộng ô thật sự hiện ra (khung 1200px, lề clamp(20px, 5vw, 40px), khe 16px): 2 cột dưới 768px,
+// 3 cột tới 1079px, 4 cột từ 1080px (cột tối đa 288px).
+const SIZES = '(min-width: 1280px) 288px, (min-width: 1080px) calc(25vw - 32px), (min-width: 768px) calc(30vw - 11px), calc(45vw - 8px)';
+---
+<li class:list={['the', 'tdo', { 'tdo-co-anh': !!idAnh }]} data-td-o>
+  {idAnh && (
+    <div class="tdo-anh" data-td-o-anh>
+      <Anh id={idAnh} ngonNgu={ngonNgu} khung="1x1" sizes={SIZES} uuTien={uuTien} alt={m.ten} nhanChung />
+    </div>
+  )}
+  <div class="tdo-chu">
+    <h3 class="tdo-ten" data-td-o-ten>{m.ten}</h3>
+    {m.gia !== null && <p class="tdo-gia" data-td-o-gia><span data-tien>{dinhDangGia(m.gia)}</span></p>}
+    {(m.laMonSong || m.coCon) && (
+      <ul class="mon-nhan tdo-nhan" role="list" data-td-o-nhan>
+        {m.laMonSong && <li class="nhan-mon"><BieuTuong ten="mon-song" /><span>{NHAN_MON.monSong[ngonNgu]}</span></li>}
+        {m.coCon && <li class="nhan-mon"><BieuTuong ten="co-con" /><span>{NHAN_MON.coCon[ngonNgu]}</span></li>}
+      </ul>
+    )}
+    {coThem && (
+      <div class="tdo-them" data-td-o-them>
+        {m.moTa && <p class="tdo-mo-ta">{m.moTa}</p>}
+        {m.khauPhan && <p class="tdo-khau-phan">{m.khauPhan}</p>}
+        {m.laMonSong && m.canhBao && <p class="canh-bao-mon">{m.canhBao}</p>}
+      </div>
+    )}
+  </div>
+</li>
+
+<style>
+  /* Ô: thẻ trắng (.the), ảnh sát mép trên, chữ bên dưới. Các ô cùng hàng cao bằng nhau (lưới kéo giãn). */
+  .tdo {
+    position: relative; display: flex; flex-direction: column; min-width: 0;
+    padding: 0; overflow: clip;
+  }
+  .tdo-anh :global(.anh) { border-radius: 0; }
+  .tdo-chu { display: flex; flex-direction: column; gap: var(--k-1); padding: var(--k-3); flex: 1; }
+  @media (min-width: 600px) { .tdo-chu { padding: var(--k-4); } }
+  .tdo-ten {
+    margin: 0; font-size: 16px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere;
+  }
+  @media (min-width: 600px) { .tdo-ten { font-size: 18px; } }
+  /* Giá đỏ: đỏ trên thẻ trắng 6,64 : 1. */
+  .tdo-gia { margin: 0; font-weight: 700; color: var(--nhan); white-space: nowrap; }
+  .tdo-nhan { margin: var(--k-1) 0 0; }
+  .tdo-them { margin-top: var(--k-2); }
+  .tdo-them p { margin: var(--k-1) 0 0; font-size: var(--co-nho); line-height: 1.5; }
+  .tdo-mo-ta, .tdo-khau-phan { color: var(--chu-phu); }
+  /* Tấm chi tiết chạy (lớp td-co-tam trên <html>): chi tiết nằm trong tấm, ô chỉ còn ảnh, tên, giá, nhãn. Chỉ ẩn
+     trong ô (.tdo): bản chép vào tấm giữ lớp tdo-them và phải hiện. */
+  :global(html.td-co-tam) .tdo .tdo-them { display: none; }
+
+  /* Nút mở tấm chi tiết (script thêm vào): phủ cả ô; vòng focus vẽ quanh cả ô. */
+  .tdo :global(.tdo-mo) {
+    all: unset; cursor: pointer;
+  }
+  .tdo :global(.tdo-mo)::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  .tdo:has(:global(.tdo-mo:focus-visible)) { outline: 3px solid var(--vong-focus); outline-offset: 3px; }
+  @media (hover: hover) { .tdo:has(:global(.tdo-mo)):hover { border-color: var(--chu-chinh); } }
+  .tdo:has(:global(.tdo-mo)):active { border-color: var(--chu-chinh); }
+  @media (forced-colors: active) { .tdo:has(:global(.tdo-mo:focus-visible)) { outline-color: Highlight; } }
+</style>
