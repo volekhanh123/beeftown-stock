@@ -1,0 +1,79 @@
+---
+/**
+ * THANH ĐIỀU HƯỚNG ĐÁY ĐIỆN THOẠI — bản mẫu A, Khánh duyệt 07/12/2026
+ *
+ * Năm ô, cùng thứ tự ở mọi trang dùng layouts/Trang.astro: Trang chủ · Thực đơn · Mua về · Đặt bàn · Đến quán. Thay hai
+ * thứ cũ: menu "Danh mục" của đầu trang điện thoại và thanh hành động "Đặt bàn / Gọi / Chỉ đường" (lúc có lúc không,
+ * vấn đề 8 của khảo sát giao diện 07/12/2026). Danh sách ô và ô đang xem: dieuHuongDay() ở lib/trang-cong-khai.ts.
+ *
+ * Mỗi ô là link thường — chạy không cần JavaScript: biểu tượng nét 24px TRÊN nhãn chữ 13px (sàn cỡ chữ của trang), luôn
+ * có chữ. Ô đang xem khác ô khác bằng ba thứ, không chỉ màu: chữ đậm 800, vạch đỏ 3px ở mép trên, màu đỏ;
+ * aria-current="page" (trang Các phần thịt bò: ô Thực đơn, aria-current="true"). Ô cao 63px + nét kẻ 1px = 64px — đủ chỗ
+ * cho nhãn hai dòng ("Book a table" ở 360px) và trên mức vùng chạm 48px.
+ *
+ * position: sticky; bottom: 0 ở cuối <body> (sau chân trang): lúc cuộn, thanh dính đáy màn hình; tới cuối trang, nó đứng
+ * ngay sau dòng pháp nhân — không bao giờ che chữ của chân trang, không cần chừa đệm cho <body>. Phần thanh che lúc cuộn
+ * khai ở --cao-dhd (cong-khai.css): scroll-padding-bottom để neo và Tab không dừng dưới thanh, thanh giỏ của Mua thịt về
+ * đứng ngay trên nó. Có vùng an toàn của iPhone (env(safe-area-inset-bottom)) thì thanh cao thêm đúng chừng đó.
+ *
+ * Bề mặt trắng (.be-trang) như đầu trang. Chỉ có dưới 1080px (máy tính có hàng điều hướng trên đầu trang) và khi màn
+ * cao hơn 500px — điện thoại xoay ngang không có thanh, như đầu trang thôi dính ở mốc đó. Không in.
+ */
+import { chu } from '../lib/chu';
+import type { NgonNgu } from '../lib/noi-dung';
+import { dieuHuongDay } from '../lib/trang-cong-khai';
+import BieuTuong from './BieuTuong.astro';
+
+interface Props { ngonNgu: NgonNgu; duongDan: string; }
+const { ngonNgu, duongDan } = Astro.props;
+const t = chu(ngonNgu);
+const muc = dieuHuongDay(ngonNgu, duongDan);
+---
+<nav class="dieu-huong-day be-trang" aria-label={t.dieuHuongChinh}>
+  <ul>
+    {muc.map(m => (
+      <li><a href={m.url} aria-current={m.hienTai}><BieuTuong ten={m.bieuTuong} /><span>{m.chu}</span></a></li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .dieu-huong-day {
+    position: sticky; bottom: 0; z-index: 35;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--vach);
+  }
+  ul {
+    list-style: none; margin: 0 auto; padding: 0 var(--k-1);
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    max-width: 640px;
+  }
+  a {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 63px; padding: 3px 2px;
+    font-size: var(--co-ti); font-weight: 600; line-height: 15px; text-align: center;
+    color: var(--chu-phu); text-decoration: none;
+    transition: background-color var(--nhanh), color var(--nhanh);
+  }
+  /* Biểu tượng đỏ trên nền sáng như mọi biểu tượng (THIET-KE mục 5); chữ của ô thì xám, ô đang xem đỏ. */
+  a :global(svg) { width: 24px; height: 24px; flex: none; color: var(--nhan); }
+  a span { text-wrap: balance; }
+  /* Ô đang xem: đỏ, đậm 800, vạch đỏ 3px ở mép trên (đè lên nét kẻ của thanh). */
+  a[aria-current] { color: var(--nhan); font-weight: 800; }
+  a[aria-current]::before {
+    content: ''; position: absolute; top: -1px; left: 20%; right: 20%; height: 3px;
+    background: var(--nhan);
+  }
+  a:active { background: var(--nut-phu-nen-di); color: var(--chu-chinh); }
+  @media (hover: hover) { a:not([aria-current]):hover { color: var(--chu-chinh); background: var(--nut-phu-nen-di); } }
+  /* Vòng focus nằm trong ô: thanh dính sát đáy màn hình, vòng ra ngoài thì bị cắt ở mép dưới. */
+  a:focus-visible { outline-offset: -3px; }
+  @media (forced-colors: active) {
+    .dieu-huong-day { border-top-color: CanvasText; }
+    a[aria-current]::before { background: Highlight; }
+  }
+  @media (min-width: 1080px), (max-height: 500px) {
+    .dieu-huong-day { display: none; }
+  }
+</style>

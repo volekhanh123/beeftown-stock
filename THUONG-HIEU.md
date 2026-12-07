@@ -85,6 +85,42 @@ Những điểm dưới đây guideline không nói, PR 1 chọn một cách đ�
 | F | Khung chờ ảnh thật (`web/src/components/KhungAnh.astro`: quầy, khay, thang máy, lối vào, bàn nướng) | Giữ hình vẽ nét làm khung chờ, màu theo token; mất đi khi có ảnh chụp thật |
 | G | Viền thẻ ở `/noi-bo` và kho: `#E2E2E2` trên nền `#F4F4F4` chỉ 1,18 : 1 | Giữ (thẻ trắng khác nền xám nhạt, viền chỉ để trang trí) |
 
+### Quyết định 07/12/2026 — trang công khai ấm hơn, khung trang theo bản mẫu A
+
+Khảo sát giao diện 07/12/2026 đưa ba hướng cho trang công khai. Khánh chọn, ngày 07/12/2026:
+
+- "Giữ nhận diện, làm ấm hơn (Khuyến nghị)" — giữ đỏ, đen, trắng của guideline; thêm hai nền kem ấm cho
+  trang công khai.
+- "Hướng A nhưng các nút hạn chế AI một xíu nhé, với đừng note hình minh họa hay gì" — khung trang theo bản
+  mẫu A (đầu trang trắng, thanh điều hướng đáy năm ô trên điện thoại, chân trang đen kiểu bản mẫu); nút giữ
+  kiểu của site (`.nut`, bo 4px), không nút viên thuốc.
+- "Rồi nguồn ảnh không cần note đâu" — không thêm ghi chú nguồn ảnh.
+
+Hai nền kem ấm là **biến mới chỉ của trang công khai** (khối `.ck` của `web/src/styles/cong-khai.css`). Không
+đổi giá trị nào của bảng 22/10/2026; `/noi-bo` và kho (`:root` của `chung.css`) giữ nguyên. Chỉ trên màn hình,
+ấn phẩm vẫn theo mục 1.
+
+| Token | HEX | RGB | Dùng ở |
+|---|---|---|---|
+| `--kem-am` | `#FAF4EA` | 250, 244, 234 | Nền trang công khai (bề mặt mặc định, `.be-kem`) |
+| `--kem-am-sau` | `#EFE5D3` | 239, 229, 211 | Nền khối phụ (`.be-kem-sau`, `.be-kem-dam`, `.muc-sang`) |
+
+Thẻ (`.the`) thành trắng trên mọi nền; đầu trang và thanh điều hướng đáy là bề mặt trắng mới `.be-trang`;
+dải đen (`.be-toi`), dải đỏ (`.be-do`), chân trang đen giữ nguyên. Tương phản (WCAG 2.2) trên hai nền mới:
+
+| Chữ / nét | Trên `#FAF4EA` | Trên `#EFE5D3` | Dùng ở |
+|---|---|---|---|
+| Đen `#000000` | 19,19 | 16,82 | Chữ chính |
+| `#555555` | 6,81 | 5,97 | Chữ phụ |
+| Đỏ `#BD0000` | 6,07 | 5,32 | Chữ nhấn, giá, biểu tượng |
+| Đỏ đậm `#8F0000` | 8,85 | 7,76 | Chữ nhấn nhỏ, câu lỗi |
+| `#767676` | 4,15 | 3,64 | Viền ô nhập (cần 3 : 1) — không làm chữ thường |
+| **Chỉ trang trí:** `#E2E2E2`; trắng trên kem | 1,18 / 1,04; 1,09 / 1,25 | Vạch; thẻ trắng tách khỏi nền bằng viền `#E2E2E2` |
+
+Không dùng vàng, các xám ấm và đen ấm của bản mẫu — chưa được duyệt. `theme-color` của trang công khai thành `#FFFFFF` (màu đầu trang); `/noi-bo` và kho giữ
+`#000000`. Gác: `crm/test/test-cong-khai-giao-dien.mjs` nhóm 6, `crm/test/test-noi-bo-bang-mau.mjs` nhóm 1,
+`crm/test/test-ky-nang-thiet-ke.mjs`, `web/kiem-tra/do-giao-dien.mjs`. Bố cục, số đo: `web/THIET-KE.md`.
+
 ### Câu còn mở
 
 1. **Ba màu của Mini App chưa duyệt:** hai đỏ nhạt `#FFF1F1`, `#D9A3A3` và chữ `#111111`. Website không dùng;
@@ -125,6 +161,7 @@ Việc 3, 5, 6 làm chung trong PR 1 "Đổi nhận diện website". Trang "Mua 
 - Bỏ hẳn: Cream, Marigold, Warm Stone, đỏ đậm cũ, bốn nền kem.
 - **Màu pha chỉ cho màn hình** (câu 1, 25/10/2026; ấn phẩm không dùng): đỏ đậm `#8F0000`; xám viền ô
   `#767676`; xám chữ phụ `#555555`; xám nhạt `#F4F4F4`; xám vạch `#E2E2E2`.
+- **Hai nền kem ấm, chỉ trang công khai** (07/12/2026, mục 0): `#FAF4EA` (nền trang), `#EFE5D3` (khối phụ).
 - Tương phản (WCAG 2.2):
 
 | Cặp | Tỷ lệ | Dùng ở |
@@ -237,6 +274,11 @@ Kiểm thử chép tay từng mã, không đọc từ file CSS:
 | `--vien-o` | `#7A7366` | `#767676` | Viền ô nhập, ô đánh dấu, nút phụ nội bộ; nét đứt "tắt"; viền nút trên đầu trang đen |
 | `--da` | `#B8A98C` | `#E2E2E2` | **Chỉ** chữ phụ trên nền đen (16,21 : 1) |
 | `--cuc-vang`, `--mu-tat` | `#F5AA14` | **bỏ** | Vòng focus thành trắng / đen theo nền; nhãn "nháp" thành đen; vạch "lưu ý" thành `#555555` |
+| `--kem-am` | — | `#FAF4EA` (07/12/2026, **chỉ khối `.ck`**) | Nền trang công khai, `.be-kem` |
+| `--kem-am-sau` | — | `#EFE5D3` (07/12/2026, **chỉ khối `.ck`**) | Nền khối phụ công khai, `.be-kem-sau`, `.be-kem-dam`, `.muc-sang` |
+
+Từ 07/12/2026 trang công khai thêm hai biến trên (mục 0). Mười hai biến của bảng vẫn cùng giá trị ở hai nơi;
+`:root` không khai hai biến kem ấm.
 
 **Bề mặt của trang công khai** (`cong-khai.css`; tên lớp giữ): `.be-kem` nền trắng; `.be-kem-sau` và
 `.be-kem-dam` nền `#F4F4F4` (một nền nhạt duy nhất được duyệt); `.be-toi` nền đen — chữ trắng, chữ phụ

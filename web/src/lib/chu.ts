@@ -154,8 +154,7 @@ const VI = {
   soNguoi: 'Số người',
   anhQuay: 'Chọn khay tại quầy',
   anhNuong: 'Nướng tại bàn',
-  // Thanh hành động dính đáy màn hình điện thoại (ThanhHanhDong.astro).
-  hanhDongNhanh: 'Hành động nhanh',
+  // Nút gọi trên đầu trang điện thoại (DauTrang.astro) — chỉ khi hotline đã công bố.
   goi: 'Gọi',
 
   // Đứng TRƯỚC ngày khai trương, khi ngày đó đã công bố.
@@ -200,10 +199,11 @@ const VI = {
   // Trang Mua thịt về (PR 2): mục điều hướng chỉ có khi trang mở — muaThitVeMo (lib/dich-dat-hang.ts).
   muaThitVe: 'Mua thịt về',
   denBeeftown: 'Đến Beeftown',
-  moMenu: 'Danh mục',
-  dongMenu: 'Đóng danh mục',
-  // Nhãn của nút danh mục khi bảng đang mở (màn hẹp): ngắn, để nút không dài hơn lúc đóng.
-  dong: 'Đóng',
+  // Nhãn NGẮN của thanh điều hướng đáy điện thoại (DieuHuongDay.astro; bản mẫu A, Khánh duyệt 07/12/2026): năm ô
+  // chia đều bề ngang. Thực đơn và Đặt bàn dùng lại thucDon, datBan; tên đọc được của thanh là dieuHuongChinh.
+  trangChu: 'Trang chủ',
+  muaVe: 'Mua về',
+  denQuan: 'Đến quán',
   veTrangChu: 'Beeftown — về trang chủ',
   thongTin: 'Thông tin',
   // Link chân trang tới trang Các phần thịt bò (cột Thông tin).
@@ -329,7 +329,6 @@ const EN: Bo = {
   soNguoi: 'Guests',
   anhQuay: 'Pick a tray at the counter',
   anhNuong: 'Grill it at your table',
-  hanhDongNhanh: 'Quick actions',
   goi: 'Call',
 
   moCuaTu: 'Open since',
@@ -363,9 +362,9 @@ const EN: Bo = {
   thucDon: 'Menu',
   muaThitVe: 'Take home',
   denBeeftown: 'Visit',
-  moMenu: 'Pages',
-  dongMenu: 'Close pages',
-  dong: 'Close',
+  trangChu: 'Home',
+  muaVe: 'Take home',
+  denQuan: 'Visit',
   veTrangChu: 'Beeftown — home',
   thongTin: 'Information',
   phanThitBo: 'Beef cuts',
@@ -451,7 +450,6 @@ const KO: Bo = {
   soNguoi: '인원',
   anhQuay: '카운터에서 트레이 고르기',
   anhNuong: '테이블에서 굽기',
-  hanhDongNhanh: '바로가기',
   goi: '전화',
 
   moCuaTu: '오픈일',
@@ -485,9 +483,9 @@ const KO: Bo = {
   thucDon: '메뉴',
   muaThitVe: '포장 구매',
   denBeeftown: '오시는 길',
-  moMenu: '바로가기',
-  dongMenu: '바로가기 닫기',
-  dong: '닫기',
+  trangChu: '홈',
+  muaVe: '포장 구매',
+  denQuan: '오시는 길',
   veTrangChu: 'Beeftown 홈으로',
   thongTin: '안내',
   phanThitBo: '소고기 부위',

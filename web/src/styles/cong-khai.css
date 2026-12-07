@@ -4,9 +4,10 @@
    Chỉ layouts/Trang.astro nạp file này (test-cong-khai-giao-dien.mjs kiểm), và
    mọi quy tắc nằm dưới body.ck — /noi-bo và kho không bị ảnh hưởng.
 
-   Tinh thần: trang như bước tới quầy Beeftown. Nền TRẮNG, chữ đen; ĐEN làm điểm
-   nhấn (đầu trang, vài dải để thịt sáng lên, chân trang); ĐỎ Beeftown cho nút, nhãn
-   và giá. Không hình trang trí: khối màu phẳng và ảnh — dấu thương hiệu duy nhất là
+   Tinh thần: trang như bước tới quầy Beeftown. Nền KEM ẤM (#FAF4EA, như menu in và bài
+   đăng — Khánh chọn "Giữ nhận diện, làm ấm hơn" ngày 07/12/2026), thẻ trắng, chữ đen; ĐEN làm
+   điểm nhấn (vài dải để thịt sáng lên, chân trang); ĐỎ Beeftown cho nút, nhãn và giá. Đầu trang
+   và thanh điều hướng đáy điện thoại trắng (bản mẫu A, 07/12/2026). Không hình trang trí: khối màu phẳng và ảnh — dấu thương hiệu duy nhất là
    logo / brandmark của bộ 21/10/2026 (web/public/thuong-hieu), không vẽ thêm gì quanh nó.
 
    Màu chữ theo BỀ MẶT, không theo từng chỗ: mỗi khối khai một bề mặt (.be-kem,
@@ -16,12 +17,15 @@
      chữ phụ (--muc-nhat) / trắng 7,46 : 1   chữ trắng / đen       21,00 : 1
      đỏ / trắng                 6,64 : 1     chữ phụ (--da) / đen  16,21 : 1
      đỏ đậm (--do-sau) / trắng  9,69 : 1     chữ trắng / đỏ đậm     9,69 : 1
+     chữ đen / kem FAF4EA · EFE5D3     19,19 · 16,82 : 1
+     chữ phụ / kem FAF4EA · EFE5D3      6,81 ·  5,97 : 1
+     đỏ / kem FAF4EA · EFE5D3           6,07 ·  5,32 : 1
    KHÔNG BAO GIỜ: chữ đỏ thường trên nền đen (3,16 : 1), chữ phụ --muc-nhat trên nền
    đen (2,82 : 1) — trên dải đen chữ nhấn là trắng, chữ phụ là --da.
 
-   NỀN TRẮNG (bảng 22/10/2026): thẻ xám nhạt --kem-sau trên nền trắng, tách khỏi nền bằng
-   viền mảnh --vach, không bằng bóng đổ; ô nhập nền trắng, viền --vien-o. Trắng luôn đi qua
-   token --kem, không viết mã thẳng. Kiểm thử đo màu nền của mọi phần tử trên trang đã dựng
+   NỀN KEM (07/12/2026, thay "nền trắng" của 25/10/2026): nền trang --kem-am, dải phụ --kem-am-sau,
+   thẻ TRẮNG trên cả hai, tách khỏi nền bằng viền mảnh --vach, không bằng bóng đổ; ô nhập nền
+   trắng, viền --vien-o. Trắng luôn đi qua token --kem, không viết mã thẳng. Kiểm thử đo màu nền của mọi phần tử trên trang đã dựng
    (web/kiem-tra/do-giao-dien.mjs).
 
    SỐ ĐO CHUNG (plan redesign 11/10/2026, mục 4): chữ chạy 16/24px; h1 32/38px trên
@@ -48,9 +52,13 @@
   --muc-nhat:  #555555;
   --vach:      #E2E2E2;
   --vach-kem:  rgba(255, 255, 255, .22);
+  /* Hai nền kem ấm, CHỈ trang công khai (Khánh, 07/12/2026: "Giữ nhận diện, làm ấm hơn" — nền kem như menu in và
+     bài đăng). Biến MỚI, không đổi giá trị biến cũ: /noi-bo và kho đọc :root của chung.css, không có hai biến này. */
+  --kem-am:     #FAF4EA;  /* nền trang (.be-kem, bề mặt mặc định) */
+  --kem-am-sau: #EFE5D3;  /* nền khối phụ (.be-kem-sau, .be-kem-dam) */
 
-  /* Bề mặt mặc định: trắng */
-  --nen:        var(--kem);
+  /* Bề mặt mặc định: kem */
+  --nen:        var(--kem-am);
   --chu-chinh:  var(--than);
   --chu-phu:    var(--muc-nhat);
   --nhan:       var(--do);        /* chữ nhấn cỡ thường: đỏ trên trắng 6,64 : 1 */
@@ -107,19 +115,25 @@
    DauTrang.astro (1080px). */
 html:has(body.ck) {
   --cao-dau: 64px; scroll-padding-top: calc(var(--cao-dau) + 12px);
-  /* Bề rộng thanh cuộn kiểu cổ điển (Windows: 15px). Mặc định 0; script của DauTrang.astro đo lại ngay
-     trước khi mở danh mục gọn, và quy tắc khoá cuộn ở đó bù đúng chừng này để trang không xô lệch. */
-  --rong-thanh-cuon: 0px;
 }
 @media (min-width: 1080px) { html:has(body.ck) { --cao-dau: 80px; } }
 /* Màn thấp: đầu trang không dính nữa (DauTrang.astro), neo chỉ chừa 12px. */
 @media (max-height: 500px) { html:has(body.ck) { scroll-padding-top: 12px; } }
+/* Thanh điều hướng đáy (DieuHuongDay.astro): có dưới 1080px khi màn cao hơn 500px. --cao-dhd là phần nó che ở đáy màn hình
+   (64px + vùng an toàn của iPhone); thanh giỏ của Mua thịt về đứng ngay trên nó, và neo / Tab không dừng dưới nó. */
+html:has(body.ck) { --cao-dhd: 0px; }
+@media (max-width: 1079.98px) and (min-height: 500.02px) {
+  html:has(body.ck) {
+    --cao-dhd: calc(64px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(var(--cao-dhd) + 12px);
+  }
+}
 
 /* --- Bề mặt ---------------------------------------------------------------- */
 /* Bề mặt sáng đặt lại TOÀN BỘ biến chữ: một thẻ trắng nằm trong dải đỏ / đen không
    được mang theo chữ trắng của dải ngoài (chữ trắng trên nền trắng thì vô hình). Thẻ (.the)
-   luôn là một bề mặt sáng, đặt ở đâu cũng vậy. */
-.ck :is(.be-kem, .be-kem-sau, .be-kem-dam, .the) {
+   luôn là một bề mặt sáng, đặt ở đâu cũng vậy. .be-trang: đầu trang, thanh điều hướng đáy. */
+.ck :is(.be-kem, .be-kem-sau, .be-kem-dam, .be-trang, .the) {
   --chu-chinh: var(--than); --chu-phu: var(--muc-nhat);
   --nhan: var(--do); --nhan-nho: var(--do-sau);
   --vien: var(--vach); --vong-focus: var(--than);
@@ -127,11 +141,12 @@ html:has(body.ck) {
   --nut-phu-nen: var(--kem); --nut-phu-chu: var(--do);
   --nut-phu-nen-di: var(--kem-dam); --nut-phu-chu-di: var(--do-dam);
 }
-.ck .be-kem     { --nen: var(--kem); }
-.ck .be-kem-sau { --nen: var(--kem-sau); }
-/* Tên lớp giữ từ bảng trước: dải "đậm" giờ cùng nền xám nhạt với .be-kem-sau (một nền nhạt duy nhất
-   được duyệt); đỏ trên xám nhạt đã 6,03 : 1, không cần đổi màu nhấn. */
-.ck .be-kem-dam { --nen: var(--kem-sau); }
+.ck .be-kem     { --nen: var(--kem-am); }
+.ck .be-trang   { --nen: var(--kem); }
+.ck .be-kem-sau { --nen: var(--kem-am-sau); }
+/* Tên lớp giữ từ bảng trước: dải "đậm" cùng nền kem đậm với .be-kem-sau (một nền phụ duy nhất được duyệt);
+   đỏ trên #EFE5D3 đã 5,32 : 1, không cần đổi màu nhấn. */
+.ck .be-kem-dam { --nen: var(--kem-am-sau); }
 /* Dải đen: chữ trắng, chữ phụ --da, chữ nhấn TRẮNG — đỏ trên đen chỉ 3,16 : 1 (đỏ đậm 2,17). Nút chính
    vẫn đỏ chữ trắng (nền đỏ so với dải đen 3,16 : 1, đủ cho viền nút); vòng focus trắng. */
 .ck .be-toi {
@@ -150,14 +165,14 @@ html:has(body.ck) {
   --nut-phu-nen: transparent; --nut-phu-chu: var(--kem);
   --nut-phu-nen-di: rgba(255, 255, 255, .12); --nut-phu-chu-di: var(--kem);
 }
-.ck :is(.be-kem, .be-kem-sau, .be-kem-dam, .be-toi, .be-do) {
+.ck :is(.be-kem, .be-kem-sau, .be-kem-dam, .be-trang, .be-toi, .be-do) {
   background: var(--nen);
   color: var(--chu-chinh);
 }
 
 /* --- Nền và chữ ------------------------------------------------------------ */
 .ck :focus-visible { outline: 3px solid var(--vong-focus); outline-offset: 3px; }
-/* Link "bỏ qua tới nội dung" hiện đè lên đầu trang đen: nền trắng, chữ và viền đen — đọc được trên cả hai nền. */
+/* Link "bỏ qua tới nội dung" hiện đè lên đầu trang trắng: nền trắng, viền đen 2px — tách khỏi thanh bằng viền. */
 .ck .bo-qua { background: var(--kem); color: var(--than); border: 2px solid var(--than); }
 
 .ck a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
@@ -201,18 +216,17 @@ html:has(body.ck) {
 .ck .khung-hep { width: min(760px, 100% - 2 * var(--le)); margin-inline: auto; }
 
 .ck .muc { position: relative; padding-block: var(--muc-dem); }
-/* Khối cũ (tuyển dụng, quyền riêng tư) dùng .muc-sang cho dải xám nhạt. */
-.ck .muc-sang { background: var(--kem-sau); }
+/* Khối cũ (tuyển dụng, quyền riêng tư) dùng .muc-sang cho dải phụ (kem đậm). */
+.ck .muc-sang { background: var(--kem-am-sau); }
 
-/* Thẻ: xám nhạt trên nền trắng; trắng trên dải xám nhạt / đỏ / đen. Tách khỏi nền bằng viền
-   mảnh --vach — không bóng đổ. Đệm 20px trên điện thoại, 24px từ 600px. */
+/* Thẻ: TRẮNG trên mọi bề mặt — nền kem, kem đậm, đỏ, đen (07/12/2026; trước đó thẻ xám nhạt trên nền trắng).
+   Tách khỏi nền bằng viền mảnh --vach — không bóng đổ. Đệm 20px trên điện thoại, 24px từ 600px. */
 .ck .the {
-  --nen: var(--kem-sau);
+  --nen: var(--kem);
   border: 1px solid var(--vien); border-radius: var(--bo-anh);
   padding: var(--dem-the);
   background: var(--nen); color: var(--chu-chinh);
 }
-.ck :is(.be-kem-sau, .be-kem-dam, .be-toi, .be-do) .the { --nen: var(--kem); }
 .ck .luoi {
   display: grid; gap: var(--k-4);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
@@ -462,7 +476,7 @@ html:has(body.ck) {
 /* --- In ------------------------------------------------------------------- */
 /* Bản in ra giấy: dải đen, dải đỏ thành giấy trắng chữ đen (mã viết thẳng chỉ ở khối này). */
 @media print {
-  .ck .dau-trang, .ck .menu-gon, .ck .doi-ngon-ngu { display: none !important; }
+  .ck .dau-trang, .ck .dieu-huong-day, .ck .doi-ngon-ngu { display: none !important; }
   .ck :is(.be-toi, .be-do) { background: #fff; color: #000; }
   /* Giấy trắng: dải đen / đỏ in như một bề mặt sáng — đặt lại đủ biến chữ, không thì chữ trắng của dải (nhóm bò
      của "Bò tại quầy", dòng chân trang, chữ phụ #E2E2E2) in trắng trên giấy trắng. */
@@ -477,7 +491,7 @@ html:has(body.ck) {
 }
 
 /* --- Đầu trang con (Thực đơn, Đến Beeftown, Hỏi bàn) ---------------------- */
-/* Chữ lớn trên nền trắng, nhãn .hieu đỏ — không nét trang trí bên phải: tiêu đề rộng tối đa 20ch,
+/* Chữ lớn trên nền kem, nhãn .hieu đỏ — không nét trang trí bên phải: tiêu đề rộng tối đa 20ch,
    dòng dẫn theo .dan (58ch) như mọi khối khác. */
 .ck .mo-dau-trang { position: relative; overflow: clip; padding-block: var(--k-8) var(--k-7); }
 .ck .mo-dau-trang h1 { max-width: 20ch; }

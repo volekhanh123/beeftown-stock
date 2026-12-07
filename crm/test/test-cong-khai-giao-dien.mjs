@@ -25,8 +25,9 @@
  *      (.gitignore "chặn hết rồi mở từng cái"). Ảnh chia sẻ đúng 1200×630, chỉ màu đỏ và trắng.
  *   6. Trang công khai dùng đúng bảng 22/10/2026 (THUONG-HIEU.md): mã khai một lần trong khối .ck
  *      đầu tiên của cong-khai.css; không file công khai nào còn mã của các bảng cũ (kể cả bảng
- *      09/10/2026 và tám màu trạng thái); các cặp chữ / nền của hệ bề mặt đủ tương phản (WCAG 2.2).
- *      /noi-bo và kho dùng cùng bảng đó — phần của hai nơi ấy: test-noi-bo-bang-mau.mjs.
+ *      09/10/2026 và tám màu trạng thái); các cặp chữ / nền của hệ bề mặt đủ tương phản (WCAG 2.2),
+ *      kể cả trên hai nền kem ấm Khánh duyệt 07/12/2026 (--kem-am #FAF4EA, --kem-am-sau #EFE5D3).
+ *      /noi-bo và kho dùng cùng bảng đó, không có hai nền kem ấm — phần của hai nơi ấy: test-noi-bo-bang-mau.mjs.
  *   7. Thành phần và khung trang: mã màu viết thẳng chỉ là mã của bảng 22/10/2026 — nền trang trắng
  *      đi qua token --kem, không trắng ngà, không kem cũ, không #fff ngoài bản in; ô nhập nền trắng
  *      trong thẻ #F4F4F4 vẫn đủ tương phản viền; cỡ chữ, lưới, chiều cao đầu trang khai đúng; đầu
@@ -453,6 +454,9 @@ const BANG_MAU_CHOT = {
   '--do-dam': '#8F0000', '--do-sau': '#8F0000',           // một đỏ đậm cho nút khi di chuột và chữ nhỏ: hai tên, một mã
   '--kem-sau': '#F4F4F4', '--kem-dam': '#E2E2E2', '--vien-o': '#767676',
   '--muc-nhat': '#555555', '--vach': '#E2E2E2', '--vach-kem': 'rgba(255, 255, 255, .22)',
+  // Hai nền kem ấm, Khánh duyệt 07/12/2026 ("Giữ nhận diện, làm ấm hơn"): CHỈ trang công khai — nền trang (.be-kem) và
+  // nền khối phụ (.be-kem-sau, .be-kem-dam). /noi-bo, kho không có (test-noi-bo-bang-mau.mjs gác). Thẻ .the vẫn trắng.
+  '--kem-am': '#FAF4EA', '--kem-am-sau': '#EFE5D3',
 };
 // Mã của các bảng trước, viết kiểu hex hoặc bộ ba số RGB:
 //   · PDF nhận diện, guideline tới bản 15 (12 hex, 5 bộ ba trơn — giữ hết);
@@ -530,7 +534,7 @@ await nhom('6 · BẢNG 22/10/2026 Ở TRANG CÔNG KHAI', async () => {
 
   const layout = readFileSync(join(SRC, 'layouts', 'Trang.astro'), 'utf8');
   const mauThanh = layout.match(/<meta name="theme-color" content="([^"]+)"/)?.[1];
-  ok('Trang.astro: theme-color là màu đen của đầu trang (bảng 22/10/2026: đầu trang đen)', mauThanh?.toUpperCase() === BANG_MAU_CHOT['--than'], mauThanh ?? 'không thấy thẻ');
+  ok('Trang.astro: theme-color là màu trắng của đầu trang (bản mẫu A, 07/12/2026: đầu trang trắng)', mauThanh?.toUpperCase() === BANG_MAU_CHOT['--kem'], mauThanh ?? 'không thấy thẻ');
 
   // Tương phản của hệ bề mặt (THIET-KE.md mục 2). Chữ thường cần 4,5 : 1; viền ô nhập, hình mang nghĩa và chữ
   // lớn (≥ 24px) cần 3 : 1. Số tính lại ở đây theo công thức WCAG 2.2, không chép.
@@ -556,6 +560,18 @@ await nhom('6 · BẢNG 22/10/2026 Ở TRANG CÔNG KHAI', async () => {
     ['vòng focus trắng trên dải đỏ', M['--kem'], M['--do'], 3],
     ['viền nút trên đầu trang đen (#767676)', M['--vien-o'], M['--than'], 3],
     ['nhãn "Ảnh minh họa": chữ trắng trên đen 78 % phủ lên vùng ảnh trắng', M['--kem'], phaTren(M['--than'], M['--kem'], 0.78), 4.5],
+    // Hai nền kem ấm 07/12/2026: mọi màu chữ của bề mặt sáng phải đủ trên cả hai (THIET-KE.md mục 2).
+    ['chữ đen trên kem ấm FAF4EA (nền trang)', M['--than'], M['--kem-am'], 7],
+    ['chữ đen trên kem sâu EFE5D3 (khối phụ)', M['--than'], M['--kem-am-sau'], 7],
+    ['chữ phụ #555 trên kem ấm FAF4EA', M['--muc-nhat'], M['--kem-am'], 4.5],
+    ['chữ phụ #555 trên kem sâu EFE5D3', M['--muc-nhat'], M['--kem-am-sau'], 4.5],
+    ['chữ đỏ trên kem ấm FAF4EA (nhãn, giá)', M['--do'], M['--kem-am'], 4.5],
+    ['chữ đỏ trên kem sâu EFE5D3', M['--do'], M['--kem-am-sau'], 4.5],
+    ['chữ đỏ đậm trên kem ấm FAF4EA', M['--do-sau'], M['--kem-am'], 4.5],
+    ['chữ đỏ đậm trên kem sâu EFE5D3', M['--do-sau'], M['--kem-am-sau'], 4.5],
+    ['viền ô nhập #767676 trên kem ấm FAF4EA', M['--vien-o'], M['--kem-am'], 3],
+    ['viền ô nhập #767676 trên kem sâu EFE5D3', M['--vien-o'], M['--kem-am-sau'], 3],
+    ['chữ trắng trên đỏ vẫn là nút chính trên mọi nền kem (nút tự có nền)', M['--kem'], M['--do'], 4.5],
   ];
   for (const [ten, chu, nen, can] of CAP) {
     const r = tuongPhan(chu, nen);
@@ -590,9 +606,9 @@ await nhom('7 · THÀNH PHẦN VÀ KHUNG TRANG: MÃ MÀU CHỈ CỦA BẢNG 22/1
   ];
 
   // --- Mã màu viết thẳng trong file công khai chỉ được là mã của bảng 22/10/2026 -------------------
-  // Nền trang công khai là trắng (QĐ4, 25/10/2026) — nhưng trắng đi qua token --kem, mã #FFFFFF chỉ hợp lệ vì nó
-  // là mã của bảng. Mã được phép: đúng các mã 6 chữ số của khối .ck (#BD0000 #8F0000 #FFFFFF #F4F4F4 #E2E2E2
-  // #000000 #555555 #767676) — không trắng ngà, không kem cũ, không #211A10 (khung ảnh trên dải đen giờ là
+  // Nền trang công khai là kem ấm từ 07/12/2026 (--kem-am), thẻ trắng — trắng đi qua token --kem, mã #FFFFFF chỉ hợp lệ
+  // vì nó là mã của bảng. Mã được phép: đúng các mã 6 chữ số của khối .ck (#BD0000 #8F0000 #FFFFFF #F4F4F4 #E2E2E2
+  // #000000 #555555 #767676 #FAF4EA #EFE5D3) — không trắng ngà, không kem cũ, không #211A10 (khung ảnh trên dải đen giờ là
   // trắng 8 % bằng rgba). Ngoại lệ ghi từng cái, kèm lý do; danh sách ngoại lệ chỉ được bớt:
   const MA_DUOC_PHEP = new Set(Object.values(M).filter(v => v.startsWith('#')).map(v => v.toUpperCase()));
   const NGOAI_LE = {
@@ -741,13 +757,16 @@ await nhom('7 · THÀNH PHẦN VÀ KHUNG TRANG: MÃ MÀU CHỈ CỦA BẢNG 22/1
      dungTiLe(logoChan, 'logo-ngang-trang.svg') && logoChan.rong >= 160, logoChan ? `${logoChan.rong} × ${logoChan.cao}` : 'không thấy <img src="/thuong-hieu/logo-ngang-trang.svg">');
   ok('ChanTrang.astro: không còn tem tròn (tem-tron) cạnh logo — một bề mặt một dấu thương hiệu', !/tem-tron/.test(chan));
   const dauTrangMa = readFileSync(join(SRC, 'components', 'DauTrang.astro'), 'utf8');
-  const [logoPhu, brandmark] = [theAnh(dauTrangMa, 'chu-beeftown-trang.svg'), theAnh(dauTrangMa, 'dau-bo-trang.svg')];
-  ok('DauTrang.astro: logo phụ trắng chu-beeftown-trang.svg (đầu trang đen), width / height đúng tỷ lệ viewBox (±1 %)',
-     dungTiLe(logoPhu, 'chu-beeftown-trang.svg'), logoPhu ? `${logoPhu.rong} × ${logoPhu.cao}` : 'không thấy <img src="/thuong-hieu/chu-beeftown-trang.svg">');
-  ok('DauTrang.astro: brandmark trắng dau-bo-trang.svg cho màn dưới 360px, width / height đúng tỷ lệ viewBox (±1 %)',
-     dungTiLe(brandmark, 'dau-bo-trang.svg'), brandmark ? `${brandmark.rong} × ${brandmark.cao}` : 'không thấy <img src="/thuong-hieu/dau-bo-trang.svg">');
-  ok('DauTrang.astro: không còn logo bản đỏ / đen trên đầu trang đen (logo-ngang-do, dau-bo-do…)',
-     !/\/thuong-hieu\/[a-z-]+-(?:do|den)\.svg/.test(dauTrangMa));
+  // Đầu trang trắng từ 07/12/2026 (bản mẫu A): bản ĐỎ trên nền trắng (guideline 21/10/2026 trang 4 — đỏ trên trắng).
+  const [logoPhu, brandmark] = [theAnh(dauTrangMa, 'chu-beeftown-do.svg'), theAnh(dauTrangMa, 'dau-bo-do.svg')];
+  ok('DauTrang.astro: logo phụ đỏ chu-beeftown-do.svg (đầu trang trắng), width / height đúng tỷ lệ viewBox (±1 %)',
+     dungTiLe(logoPhu, 'chu-beeftown-do.svg'), logoPhu ? `${logoPhu.rong} × ${logoPhu.cao}` : 'không thấy <img src="/thuong-hieu/chu-beeftown-do.svg">');
+  ok('DauTrang.astro: brandmark đỏ dau-bo-do.svg cho màn dưới 400px, width / height đúng tỷ lệ viewBox (±1 %)',
+     dungTiLe(brandmark, 'dau-bo-do.svg') && /@media \(max-width: 399\.98px\) \{\s*\.dt-logo-day-du \{ display: none; \}\s*\.dt-logo-gon \{ display: block; \}/.test(dauTrangMa),
+     brandmark ? `${brandmark.rong} × ${brandmark.cao}` : 'không thấy <img src="/thuong-hieu/dau-bo-do.svg">');
+  ok('DauTrang.astro: không còn logo bản trắng / đen trên đầu trang trắng (chu-beeftown-trang, dau-bo-trang…)',
+     !/\/thuong-hieu\/[a-z-]+-(?:trang|den)\.svg/.test(dauTrangMa));
+  ok('DauTrang.astro: đầu trang là bề mặt trắng be-trang', /<header class="dau-trang be-trang"/.test(dauTrangMa));
   // Mẫu tự kiểm của phép tỷ lệ: 446 × 124 (tỷ lệ logo cũ) trên logo-ngang-trang.svg mới là sai; 446 × 101 là đúng.
   ok('…phép tỷ lệ bắt được cỡ 446 × 124 của logo cũ trên logo-ngang-trang.svg và nhận 446 × 101',
      !dungTiLe({ rong: 446, cao: 124 }, 'logo-ngang-trang.svg') && dungTiLe({ rong: 446, cao: 101 }, 'logo-ngang-trang.svg'));
@@ -779,9 +798,10 @@ await nhom('7 · THÀNH PHẦN VÀ KHUNG TRANG: MÃ MÀU CHỈ CỦA BẢNG 22/1
   ok('DauTrang.astro: thứ tiếng đang xem mang aria-current="true"; thứ tiếng khác là link có hreflang',
      /aria-current="true"/.test(dauTrang) && /hreflang=\{n\.nn\}/.test(dauTrang));
   const { chu } = await nap('chu.ts');
-  ok('Nút đóng danh mục có nhãn chữ ở ba thứ tiếng (chu.ts: dong)',
-     chu('vi').dong === 'Đóng' && chu('en').dong === 'Close' && chu('ko').dong === '닫기',
-     [chu('vi').dong, chu('en').dong, chu('ko').dong].join(' · '));
+  // Menu "Danh mục" và thanh hành động cũ bỏ ngày 07/12/2026 (thanh điều hướng đáy thay): chuỗi riêng của chúng bỏ theo.
+  const chuThua = ['dong', 'moMenu', 'dongMenu', 'hanhDongNhanh'].filter(k => ['vi', 'en', 'ko'].some(nn => k in chu(nn)));
+  ok('chu.ts: không còn chuỗi của menu danh mục và thanh hành động cũ (dong, moMenu, dongMenu, hanhDongNhanh)', chuThua.length === 0, chuThua.join(', '));
+  ok('DauTrang.astro: không còn menu danh mục (menu-gon, mg-…) trên đầu trang', !/menu-gon|\bmg-/.test(dauTrangMa));
 
   // --- Sau rà soát độc lập ngày 11/10/2026 ----------------------------------------------------------
   const quyTacCongKhai = congKhai.flatMap(f => moiQuyTac(kieuCua(f)).map(q => ({ ...q, file: tuGoc(f) })));
@@ -824,9 +844,9 @@ await nhom('7 · THÀNH PHẦN VÀ KHUNG TRANG: MÃ MÀU CHỈ CỦA BẢNG 22/1
      soQuyTacBam >= 10 && thap.length === 0, [...new Set(thap)].slice(0, 6).join(' | '));
   ok('cong-khai.css: --cham là 48px, khai đúng một lần', bien('--cham') === '48px' && soLanKhai('--cham') === 1, `${bien('--cham')} · khai ${soLanKhai('--cham')} lần`);
   ok('…phép trên bắt được nút bị hạ xuống 40px và không bắt nhầm phần tử giả, ô đánh dấu',
-     ['.ck .nut-nho', '.hb-gui .nut', '.form-nop button[type=\'submit\']', '.menu-gon summary', '.x :global(.nut)', '.ck :is(.o, .form-dat) :is(input[type=\'text\'], select)',
+     ['.ck .nut-nho', '.hb-gui .nut', '.form-nop button[type=\'submit\']', '.dt-ngon-ngu summary', '.x :global(.nut)', '.ck :is(.o, .form-dat) :is(input[type=\'text\'], select)',
        '.form-nop input[type=\'file\']::file-selector-button'].every(b => laThuBamDuoc(dich(b)))
-       && !['.ck input[type=\'checkbox\']', '.ck .nut svg', '.mg-muc a:not(.nut)', '.ck input[type=\'checkbox\']::before', '.menu-gon summary :global(svg)', '.ck .nut-chinh::after']
+       && !['.ck input[type=\'checkbox\']', '.ck .nut svg', '.dieu-huong-day a:not(.nut)', '.ck input[type=\'checkbox\']::before', '.dt-ngon-ngu summary :global(svg)', '.ck .nut-chinh::after']
          .some(b => laThuBamDuoc(dich(b))));
 
   // Màu "di chuột" chỉ dành cho máy có chuột: trên màn cảm ứng, chạm xong nút vẫn giữ :hover cho tới khi khách
@@ -837,8 +857,11 @@ await nhom('7 · THÀNH PHẦN VÀ KHUNG TRANG: MÃ MÀU CHỈ CỦA BẢNG 22/1
   // …và phản hồi khi nhấn (:active) không nằm trong khối đó: màn cảm ứng vẫn thấy nút đổi màu lúc chạm.
   const nhanGiu = ten => thuong.some(q => tachBoChon(q.boChon).some(b => b.replace(/\s+/g, ' ').endsWith(ten))
     && !q.boc.some(b => /\(hover:/.test(b)) && /background/.test(q.trong));
-  ok('Nút chính, nút phụ và nút danh mục đổi màu nền khi đang nhấn (:active), ở mọi loại máy',
-     nhanGiu('.nut-chinh:active') && nhanGiu('.nut-vien:active') && nhanGiu('.menu-gon summary:active'));
+  const nhanGiuTrong = (tep, ten) => thuong.some(q => q.file.endsWith(tep) && tachBoChon(q.boChon).some(b => b.replace(/\s+/g, ' ').endsWith(ten))
+    && !q.boc.some(b => /\(hover:/.test(b)) && /background/.test(q.trong));
+  ok('Nút chính, nút phụ, nút ngôn ngữ và ô của thanh điều hướng đáy đổi màu nền khi đang nhấn (:active), ở mọi loại máy',
+     nhanGiu('.nut-chinh:active') && nhanGiu('.nut-vien:active') && nhanGiu('.dt-ngon-ngu summary:active')
+       && nhanGiuTrong('components/DieuHuongDay.astro', 'a:active'));
 
   // Khoá cuộn khi mở danh mục làm thanh cuộn kiểu cổ điển (Windows: 15px) biến mất, cả trang xô sang phải.
   // Script đo bề rộng thanh cuộn ngay trước khi mở, quy tắc khoá cuộn bù lại đúng chừng đó bằng padding-right.
@@ -847,27 +870,6 @@ await nhom('7 · THÀNH PHẦN VÀ KHUNG TRANG: MÃ MÀU CHỈ CỦA BẢNG 22/1
   // 7,5px. (do-giao-dien.mjs: dauTrang đo việc này trên trang đã dựng.)
   ok('Trang công khai không dùng scrollbar-gutter (làm lệch bố cục 15px trên trình duyệt không có thanh cuộn chiếm chỗ)',
      !quyTacCongKhai.some(q => /scrollbar-gutter/.test(q.trong)), quyTacCongKhai.filter(q => /scrollbar-gutter/.test(q.trong)).map(q => `${q.file}: ${q.boChon}`).join(' | '));
-
-  // Danh mục gọn: lớp phủ tối và khoá cuộn chỉ có khi script đã chạy (script gắn data-co-script lên
-  // <details>) — không script thì không gì đóng được danh mục sau khi khách bấm link neo, trang phải cuộn
-  // được. Lớp phủ là phần tử giả của <details>: iPhone chỉ phát sự kiện click cho phần tử có trình nghe
-  // riêng hoặc con trỏ bàn tay, nên script nghe click ngay trên <details> và lớp phủ có cursor: pointer.
-  const quyTacDau = thuong.filter(q => q.file.endsWith('components/DauTrang.astro'));
-  const phu = quyTacDau.filter(q => /\.menu-gon[^,]*::before/.test(q.boChon) && /position:\s*fixed/.test(q.trong));
-  ok('DauTrang.astro: lớp phủ dưới bảng danh mục chỉ hiện khi script đã chạy ([data-co-script]), con trỏ bàn tay',
-     phu.length === 1 && /\.menu-gon\[data-co-script\]\[open\]::before/.test(phu[0].boChon) && /cursor:\s*pointer/.test(phu[0].trong),
-     phu.map(q => q.boChon).join(' | ') || 'không thấy quy tắc lớp phủ');
-  const khoa = quyTacDau.filter(q => /html:has\(/.test(q.boChon) && /overflow:\s*hidden/.test(q.trong));
-  ok('DauTrang.astro: khoá cuộn trang chỉ khi script đã chạy và danh mục đang mở',
-     khoa.length === 1 && khoa[0].boChon.includes('.menu-gon[data-co-script][open]'), khoa.map(q => q.boChon).join(' | ') || 'không thấy quy tắc khoá cuộn');
-  ok('DauTrang.astro: quy tắc khoá cuộn bù bề rộng thanh cuộn (padding-right: var(--rong-thanh-cuon, 0px))',
-     khoa.length === 1 && /padding-right:\s*var\(--rong-thanh-cuon,\s*0px\)/.test(khoa[0].trong), khoa.map(q => q.trong.trim()).join(' | '));
-  const kichBan = (dauTrang.match(/<script>([\s\S]*?)<\/script>/) ?? [])[1] ?? '';
-  ok('DauTrang.astro: script gắn data-co-script lên <details> (menu.dataset.coScript)', /menu\.dataset\.coScript\s*=/.test(kichBan));
-  ok('DauTrang.astro: script đo bề rộng thanh cuộn (innerWidth − clientWidth) vào --rong-thanh-cuon khi bấm nút danh mục lúc còn đóng',
-     /nut\?*\.addEventListener\('click',[^;]*?if \(!menu\.open\)[^;]*setProperty\('--rong-thanh-cuon',\s*`\$\{innerWidth - document\.documentElement\.clientWidth\}px`\)/s.test(kichBan));
-  ok('DauTrang.astro: script nghe click ngay trên <details> — bấm lớp phủ (đích là chính <details>) thì đóng',
-     /menu\.addEventListener\('click',\s*(?:\(e\)|e)\s*=>\s*\{\s*if\s*\(e\.target === menu\)\s*dong\(/.test(kichBan));
 
   // Chrome tô nền ô tự điền bằng màu xanh nhạt của riêng nó (không ghi đè bằng background được): phủ lại
   // bằng bóng trong màu trắng của token --kem, chữ vẫn đen.

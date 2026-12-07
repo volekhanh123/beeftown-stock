@@ -370,38 +370,49 @@ export function soKhachTuUrl(v: string | null | undefined): number {
 }
 
 /**
- * THANH HÀNH ĐỘNG DÍNH ĐÁY MÀN HÌNH ĐIỆN THOẠI (ThanhHanhDong.astro) — Khánh duyệt 12/11/2026
- * ===========================================================================================
- * Dưới 768px đầu trang chỉ có logo và nút "Danh mục": cuộn khỏi màn đầu là mất đường tới Hỏi bàn. Thanh
- * này đứng ở đáy màn hình trên trang chủ, Thực đơn và Đến Beeftown:
- *  · nút chính: "Hỏi bàn" khi form hỏi bàn đang mở; chưa mở thì "Khám phá thực đơn" (trừ ở chính trang
- *    Thực đơn — khi đó không có nút chính);
- *  · "Gọi" chỉ khi hotline đã công bố, "Chỉ đường" chỉ khi Google Maps đã công bố — dữ kiện CHỈ THÊM vào
- *    trang, không nút nào dẫn tới hư không.
- * Không có gì để hiện thì không có thanh. Trang Hỏi bàn (chính là form) và Mua thịt về (đã có thanh giỏ
- * riêng) không có thanh này. `duongDan` là đường dẫn của trang như Trang.astro nhận ("/", "/en/thuc-don"…).
+ * THANH ĐIỀU HƯỚNG ĐÁY ĐIỆN THOẠI (DieuHuongDay.astro) — bản mẫu A, Khánh duyệt 07/12/2026
+ * ======================================================================================
+ * Thay thanh hành động "Đặt bàn / Gọi / Chỉ đường" (12/11/2026) và menu "Danh mục" của đầu trang: dưới 1080px mọi trang
+ * dùng layouts/Trang.astro có cùng năm ô, cùng thứ tự — Trang chủ · Thực đơn · Mua về · Đặt bàn · Đến quán. Mỗi ô là
+ * một link thường (chạy không cần JavaScript), luôn có đủ năm ô: năm trang đó luôn dựng được, kể cả khi chưa nối
+ * database (trang Mua thịt về khi chưa mở thì nói chưa mở). "Gọi" nằm ở đầu trang, "Chỉ đường" ở trang Đến Beeftown
+ * và chân trang.
+ *
+ * Ô đang xem (`hienTai`): 'page' khi đang ở đúng trang của ô; trang Các phần thịt bò không có ô riêng nên ô Thực
+ * đơn mang 'true' (mục hiện hành của nhóm, không phải "trang này" — trình đọc màn hình không nói sai tên trang, như bản
+ * mẫu tô ô Thực đơn ở trang đó). Trang khác (chính sách, tuyển dụng, 404) không ô nào được đánh dấu. `duongDan` là
+ * đường dẫn của trang như Trang.astro nhận ("/", "/en/menu", "/mua-thit-ve/ket-qua"…).
  */
-const TRANG_CO_THANH = ['/', '/thuc-don', '/den-beeftown'];
-
-export interface ThanhHanhDong {
-  chinh: Nut | null;
-  goi: string | null;
-  chiDuong: string | null;
+export type BieuTuongDieuHuong = 'nha' | 'thuc-don' | 'tui' | 'lich' | 'ghim';
+export interface MucDieuHuongDay {
+  url: string;
+  chu: string;
+  bieuTuong: BieuTuongDieuHuong;
+  hienTai: 'page' | 'true' | undefined;
 }
 
-export function thanhHanhDong(nd: NoiDung, ngonNgu: NgonNgu, duongDan: string): ThanhHanhDong | null {
-  // duongDanTuongUng trả trang chủ cho đường dẫn nó không biết (404, trang kết quả VNPay…): đi một vòng
-  // sang tiếng Việt rồi về lại phải ra đúng đường dẫn cũ, không thì đó không phải trang có thanh.
+const O_DIEU_HUONG_DAY: { duong: string; khoa: 'trangChu' | 'thucDon' | 'muaVe' | 'datBan' | 'denQuan'; bieuTuong: BieuTuongDieuHuong }[] = [
+  { duong: '/', khoa: 'trangChu', bieuTuong: 'nha' },
+  { duong: '/thuc-don', khoa: 'thucDon', bieuTuong: 'thuc-don' },
+  { duong: '/mua-thit-ve', khoa: 'muaVe', bieuTuong: 'tui' },
+  { duong: '/dat-ban', khoa: 'datBan', bieuTuong: 'lich' },
+  { duong: '/den-beeftown', khoa: 'denQuan', bieuTuong: 'ghim' },
+];
+
+export function dieuHuongDay(ngonNgu: NgonNgu, duongDan: string): MucDieuHuongDay[] {
+  const t = chu(ngonNgu);
+  // duongDanTuongUng trả trang chủ cho đường dẫn nó không biết (404, trang con): đi một vòng sang tiếng Việt rồi về lại
+  // phải ra đúng đường dẫn cũ, không thì đó không phải một trong các trang của thanh — chỉ còn xét trang con của Mua
+  // thịt về (/mua-thit-ve/…, /en/buy-meat/…).
   const sach = duongDan.length > 1 ? duongDan.replace(/\/$/, '') : duongDan;
   const duongViet = duongDanTuongUng(sach, 'vi');
-  if (duongDanTuongUng(duongViet, ngonNgu) !== sach || !TRANG_CO_THANH.includes(duongViet)) return null;
-  const t = chu(ngonNgu);
-  const lh = lienHe(nd);
-  const chinh: Nut | null = formHoiBanMo(nd)
-    ? { url: duongDanTuongUng('/dat-ban', ngonNgu), chu: t.datBan, kieu: 'chinh' }
-    : duongViet !== '/thuc-don'
-      ? { url: duongDanTuongUng('/thuc-don', ngonNgu), chu: t.khamPhaThucDon, kieu: 'chinh' }
-      : null;
-  if (!chinh && !lh.goi && !lh.maps) return null;
-  return { chinh, goi: lh.goi, chiDuong: lh.maps };
+  const biet = duongDanTuongUng(duongViet, ngonNgu) === sach;
+  const goiMua = duongDanTuongUng('/mua-thit-ve', ngonNgu);
+  const viTri = biet ? duongViet : sach.startsWith(`${goiMua}/`) ? '/mua-thit-ve' : null;
+  return O_DIEU_HUONG_DAY.map(o => ({
+    url: duongDanTuongUng(o.duong, ngonNgu),
+    chu: t[o.khoa],
+    bieuTuong: o.bieuTuong,
+    hienTai: viTri === o.duong ? 'page' : viTri === '/phan-thit-bo' && o.duong === '/thuc-don' ? 'true' : undefined,
+  }));
 }

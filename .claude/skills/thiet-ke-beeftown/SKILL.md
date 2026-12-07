@@ -1,6 +1,6 @@
 ---
 name: thiet-ke-beeftown
-description: Guideline thiết kế Beeftown — bộ nhận diện 21/10/2026 (logo chính, logo phụ, brandmark đầu bò; bảng màu đỏ, đen, trắng Khánh chốt 22/10/2026, thêm một đỏ đậm và bốn xám chỉ cho màn hình), token màu website, hệ giao diện "Quầy thịt ấm" của trang công khai (nền trắng, đầu trang và chân trang đen, đỏ cho nút, nhãn, giá; Montserrat), giao diện nội bộ /noi-bo và kho (trạng thái phân biệt bằng chữ, dấu và nét, không màu xanh hay vàng), câu chữ ba thứ tiếng, tagline Pick it, grill it, love it!, địa điểm, ảnh, logo và ấn phẩm (ảnh chia sẻ, bài đăng, story, in ấn). Dùng khi tạo hoặc sửa BẤT KỲ thứ gì người khác nhìn thấy của Beeftown — trang, component, CSS trong web/, màu, phông, nút, form, bảng, biểu tượng, ảnh, câu thông báo, bài đăng mạng xã hội, banner, slide, landing page — kể cả câu hỏi nhanh như "đỏ Beeftown mã gì". Use for any Beeftown UI, brand, copy or visual design work.
+description: Guideline thiết kế Beeftown — bộ nhận diện 21/10/2026 (logo chính, logo phụ, brandmark đầu bò; bảng màu đỏ, đen, trắng Khánh chốt 22/10/2026, thêm một đỏ đậm và bốn xám chỉ cho màn hình), token màu website, hệ giao diện "Quầy thịt ấm" của trang công khai (nền kem ấm, đầu trang trắng, chân trang đen, thanh điều hướng đáy trên điện thoại, đỏ cho nút, nhãn, giá; Montserrat), giao diện nội bộ /noi-bo và kho (trạng thái phân biệt bằng chữ, dấu và nét, không màu xanh hay vàng), câu chữ ba thứ tiếng, tagline Pick it, grill it, love it!, địa điểm, ảnh, logo và ấn phẩm (ảnh chia sẻ, bài đăng, story, in ấn). Dùng khi tạo hoặc sửa BẤT KỲ thứ gì người khác nhìn thấy của Beeftown — trang, component, CSS trong web/, màu, phông, nút, form, bảng, biểu tượng, ảnh, câu thông báo, bài đăng mạng xã hội, banner, slide, landing page — kể cả câu hỏi nhanh như "đỏ Beeftown mã gì". Use for any Beeftown UI, brand, copy or visual design work.
 ---
 
 # Thiết kế Beeftown
@@ -46,12 +46,16 @@ chạy không mạng nên dùng phông hệ thống). **Đừng mang lớp của
 
 Trang như lúc bước tới quầy Beeftown — một tiệm thịt tử tế, gần gũi như bữa tối cả nhà.
 
-- **Nền trắng**, phần lớn trang (Khánh quyết 25/10/2026). Trang công khai: thẻ xám nhạt trên nền
-  trắng, thẻ trắng trên dải xám nhạt / đen / đỏ, ô nhập trắng. `/noi-bo` và kho: nền trang xám nhạt,
-  thẻ và ô nhập trắng.
+- **Nền kem ấm** `#FAF4EA`, phần lớn trang công khai; khối phụ kem đậm `#EFE5D3`; **thẻ trắng trên mọi
+  bề mặt**, ô nhập trắng (Khánh quyết 07/12/2026: "Giữ nhận diện, làm ấm hơn (Khuyến nghị)" — thay nền
+  trắng của 25/10/2026). `/noi-bo` và kho không đổi: nền trang xám nhạt, thẻ và ô nhập trắng.
 - **Đỏ Beeftown** cho nút, nhãn, giá — dẫn hành động.
-- **Đen làm điểm nhấn**: đầu trang, chân trang và vài dải ("Quầy chọn bò", "Bò tại quầy") — thịt sáng
-  lên trên nền đen.
+- **Đen làm điểm nhấn**: chân trang và vài dải ("Quầy chọn bò", "Bò tại quầy") — thịt sáng lên trên nền
+  đen. **Đầu trang công khai trắng** từ 07/12/2026 (bản mẫu A), logo phụ đỏ.
+- **Khung trang theo bản mẫu A** (07/12/2026): đầu trang trắng, chân trang đen, dưới 1080px thanh điều
+  hướng đáy năm ô (Trang chủ · Thực đơn · Mua về · Đặt bàn · Đến quán) thay menu gọn. Nút giữ kiểu của
+  trang ("các nút hạn chế AI một xíu nhé"): không nút viên thuốc, không bo góc từ 16px. Không dùng vàng,
+  xám ấm, đen ấm của bản mẫu — chưa được duyệt.
 - **Không hình trang trí**: khối màu phẳng và ảnh. Dấu thương hiệu duy nhất là logo bộ 21/10/2026; hình
   của bộ nhận diện cũ (vân mỡ, hương thảo, steak, tem tròn, chữ lặp) đã bỏ (Khánh quyết 26/10/2026).
 - **Nhịp editorial**: chữ lớn, khoảng trống rộng, nhịp thay đổi. Thực đơn và form phải **yên và rõ**,
@@ -92,8 +96,8 @@ thử). Màu pha của màn hình: một đỏ đậm và bốn xám (bảng tok
 - **`/noi-bo` và kho không có màu trạng thái**: trạng thái phân biệt bằng chữ, dấu, nét — bảy kiểu
   K1–K7, xem [tham-khao/noi-bo-va-kho.md](tham-khao/noi-bo-va-kho.md). Beeftown Cân còn màu trạng thái
   cũ (xanh, vàng) tới PR riêng của nó.
-- Phần của mỗi màu trên trang công khai: nền trắng; đen ở đầu trang, chân trang, vài dải; đỏ cho nút,
-  nhãn, giá (Khánh quyết 25/10/2026).
+- Phần của mỗi màu trên trang công khai: nền kem ấm; trắng ở đầu trang, thanh điều hướng đáy và thẻ;
+  đen ở chân trang, vài dải; đỏ cho nút, nhãn, giá (Khánh quyết 25/10/2026, nền kem 07/12/2026).
 
 Chỉ dùng token, không gõ mã màu thẳng vào component. Không tự thêm sắc ngoài bảng.
 
@@ -101,7 +105,9 @@ Chỉ dùng token, không gõ mã màu thẳng vào component. Không tự thêm
 
 Một bảng, khai ở **hai nơi cùng giá trị, chưa gộp**: khối `.ck` đầu tiên của
 `web/src/styles/cong-khai.css` (trang công khai, `<body class="ck">`) và hai khối `:root` của
-`web/src/styles/chung.css` (`/noi-bo` và kho đọc). 12 biến, mỗi biến khai đúng một lần ở mỗi nơi. Tên
+`web/src/styles/chung.css` (`/noi-bo` và kho đọc). 12 biến, mỗi biến khai đúng một lần ở mỗi nơi; khối
+`.ck` có thêm **hai biến chỉ của trang công khai**, `--kem-am` và `--kem-am-sau` (07/12/2026) — không
+khai ở `:root`, `/noi-bo` và kho không dùng (`test-noi-bo-bang-mau.mjs` nhóm 1 giữ điều đó). Tên
 biến giữ từ bảng trước (`--kem` mang trắng, `--than` mang đen) — đổi tên là việc sau
 (`THUONG-HIEU.md` mục 0, việc 4).
 **Đổi một mã là đổi cả hai nơi**, bảng này và `THUONG-HIEU.md` trong cùng PR: ba kiểm thử chép tay
@@ -113,8 +119,10 @@ Beeftown Cân chạy không mạng nên khai màu ngay trong `can-app/src/giao-d
 
 | Token | Mã | Tên | Vai ở trang công khai | Vai ở `/noi-bo` và kho |
 |---|---|---|---|---|
-| `--kem` | `#FFFFFF` | trắng (tên biến cũ) | Nền mặc định; thẻ trong dải xám nhạt / đen / đỏ; ô nhập; chữ trên đen và đỏ; vòng focus trên nền tối | Thẻ, thanh, menu thả, ô nhập (`--nb-the`); chữ trên đầu trang đen và trên nút đỏ |
-| `--kem-sau` | `#F4F4F4` | xám nhạt, màu pha | Dải phụ (`.be-kem-sau`, `.be-kem-dam`); thẻ `.the` trên nền trắng | Nền trang (`--nb-nen`); đầu bảng, dòng tổng |
+| `--kem-am` | `#FAF4EA` | kem ấm (07/12/2026) | Nền trang (`--nen` của `.ck`, `.be-kem`) | — (không khai ở `:root`) |
+| `--kem-am-sau` | `#EFE5D3` | kem đậm (07/12/2026) | Dải phụ (`.be-kem-sau`, `.be-kem-dam`, `.muc-sang`) | — (không khai ở `:root`) |
+| `--kem` | `#FFFFFF` | trắng (tên biến cũ) | Thẻ `.the` trên mọi bề mặt; đầu trang và thanh điều hướng đáy (`.be-trang`); ô nhập; chữ trên đen và đỏ; vòng focus trên nền tối | Thẻ, thanh, menu thả, ô nhập (`--nb-the`); chữ trên đầu trang đen và trên nút đỏ |
+| `--kem-sau` | `#F4F4F4` | xám nhạt, màu pha | Thẻ form của Đặt bàn (`.hb-the`, tới PR của trang đó) | Nền trang (`--nb-nen`); đầu bảng, dòng tổng |
 | `--kem-dam` | `#E2E2E2` | xám vạch, màu pha | Nền khi di chuột; nền chờ khung ảnh; nhãn xám | Nút phụ, menu thả khi di chuột; nhãn "lưu ý"; rãnh thanh tiến độ; thẻ đã chọn của `NhanHangChon` |
 | `--do` | `#BD0000` | đỏ | Nút chính, nhãn, giá, dải đỏ, chữ nhấn trên nền sáng | Nút chính, số báo việc, "làm ngay"; ô đánh dấu đã chọn |
 | `--do-dam` | `#8F0000` | đỏ đậm, màu pha | Nút khi di chuột / đang gửi; câu lỗi dưới ô | Nút khi di chuột; câu lỗi |
@@ -133,9 +141,9 @@ thử đỏ khi một file của trang công khai, `/noi-bo` hay kho còn mã he
 Hai bề mặt của nội bộ (`--nb-nen`, `--nb-the`), token thêm của kho (`--kho-…`) và bảy kiểu vẽ trạng
 thái: [tham-khao/noi-bo-va-kho.md](tham-khao/noi-bo-va-kho.md).
 
-**Trắng là nền.** Mã viết thẳng chỉ là mã 6 chữ số của bảng: trắng viết `#FFFFFF` hoặc `var(--kem)` —
-không `#fff`, không từ khóa `white`, không mã trắng ngà, không `color-mix` với trắng. Trang công khai:
-thẻ nền `--kem-sau` trên nền trắng, trắng trên dải khác; ô nhập và ô chọn giờ nền `--kem`; ô đánh dấu tự
+**Kem là nền của trang công khai, trắng là thẻ.** Mã viết thẳng chỉ là mã 6 chữ số của bảng: trắng viết `#FFFFFF` hoặc `var(--kem)` —
+không `#fff`, không từ khóa `white`, không mã trắng ngà nào ngoài hai nền kem đã duyệt, không `color-mix` với trắng. Trang công khai:
+nền `--kem-am`, dải phụ `--kem-am-sau`, thẻ trắng trên mọi bề mặt; ô nhập và ô chọn giờ nền `--kem`; ô đánh dấu tự
 vẽ. `/noi-bo` và kho: nền trang `--kem-sau`, thẻ và mọi thứ nổi lên `--kem`, ô nhập `--kem`, ô đánh dấu
 và ô chọn một tự vẽ. Ngoại lệ: `@media print` (giấy). Ở trang công khai, thẻ "Đọc nhãn khay"
 (`NhanKhay.astro`) là một thẻ `.the` — đặt thẳng, không bóng đổ, nền trắng trên dải đen; nền chờ của
@@ -144,11 +152,12 @@ nhóm 3–4 quét mã nguồn, `do-giao-dien.mjs` đo màu nền của mọi ph�
 
 **Không bao giờ:** chữ thường màu đỏ hay đỏ đậm trên nền đen (3,16 và 2,17 : 1 — chỉ chữ ≥ 24px hoặc
 hình); chữ `#555555` trên nền đen (2,82 : 1); xám E2 / F4 làm chữ, viền ô, biểu tượng trên nền sáng
-(1,30 / 1,10 : 1). Không để đỏ, `#555555`, `#767676`, đen là khác biệt **duy nhất** giữa hai trạng thái
+(1,30 / 1,10 : 1); E2 hay trắng làm chữ, viền ô trên nền kem (1,18 / 1,09 : 1 trên `#FAF4EA`). Không để đỏ, `#555555`, `#767676`, đen là khác biệt **duy nhất** giữa hai trạng thái
 (chỉ chênh 1,12 · 1,46 · 3,16 : 1). `--than` là tên biến cũ của đen: Beeftown nướng **vỉ gas**, không
 than.
 
-**Phần của mỗi màu** (Khánh quyết 25/10/2026): nền trắng; đen ở đầu trang, chân trang và hai dải tối
+**Phần của mỗi màu** (Khánh quyết 25/10/2026; nền kem và đầu trang trắng 07/12/2026): nền kem ấm; trắng ở đầu trang,
+thanh điều hướng đáy và thẻ; đen ở chân trang và hai dải tối
 giữ từ 11/10/2026 ("Quầy chọn bò" ở trang chủ, "Bò tại quầy" ở Thực đơn); đỏ cho nút, nhãn, giá. Ba dải
 đỏ đang chạy ("Đi cùng nhóm", khối kêu gọi cuối trang Thực đơn và Đến Beeftown) giữ như trước — Khánh xem
 ảnh chụp. Đừng đổi bề mặt của một khối để "cho đúng guideline".
@@ -161,13 +170,14 @@ của bề mặt (`--nen`, `--chu-chinh`, `--chu-phu`, `--nhan`, `--nhan-nho`, `
 
 | Lớp | Nền | Chữ chính | Chữ phụ | Chữ nhấn | Nút chính | Focus |
 |---|---|---|---|---|---|---|
-| `.be-kem` (mặc định) | trắng | đen | `--muc-nhat` | đỏ (nhỏ: đỏ đậm) | đỏ, chữ trắng | đen |
-| `.be-kem-sau` | xám nhạt F4 | đen | `--muc-nhat` | đỏ (nhỏ: đỏ đậm) | đỏ, chữ trắng | đen |
-| `.be-kem-dam` | xám nhạt F4 (cùng nền `.be-kem-sau`; tên lớp giữ) | đen | `--muc-nhat` | đỏ (nhỏ: đỏ đậm) | đỏ, chữ trắng | đen |
+| `.be-kem` (mặc định) | kem ấm FAF4EA | đen | `--muc-nhat` | đỏ (nhỏ: đỏ đậm) | đỏ, chữ trắng | đen |
+| `.be-kem-sau` | kem đậm EFE5D3 | đen | `--muc-nhat` | đỏ (nhỏ: đỏ đậm) | đỏ, chữ trắng | đen |
+| `.be-kem-dam` | kem đậm EFE5D3 (cùng nền `.be-kem-sau`; tên lớp giữ) | đen | `--muc-nhat` | đỏ (nhỏ: đỏ đậm) | đỏ, chữ trắng | đen |
+| `.be-trang` | trắng (chỉ đầu trang và thanh điều hướng đáy) | đen | `--muc-nhat` | đỏ (nhỏ: đỏ đậm) | đỏ, chữ trắng | đen |
 | `.be-toi` | đen | trắng | `--da` (E2) | **trắng** | đỏ, chữ trắng | trắng |
 | `.be-do` | đỏ | trắng | trắng | trắng | **trắng, chữ đỏ đậm** | trắng |
 
-Nút phụ (`.nut-vien`) trên ba bề mặt sáng: **nền trắng, chữ và viền đỏ** (di chuột: nền E2, chữ và viền
+Nút phụ (`.nut-vien`) trên bốn bề mặt sáng: **nền trắng, chữ và viền đỏ** (di chuột: nền E2, chữ và viền
 đỏ đậm); trên dải đỏ và dải đen: viền và chữ trắng, nền trong. Biểu tượng theo `--nhan`: đỏ trên nền
 sáng, trắng trên đỏ và đen.
 
@@ -221,15 +231,17 @@ Thang chữ trang công khai (khai trên `.ck`; theo plan redesign 11/10/2026):
   số lẻ ngoài thang.
 - Lề `--le` = `clamp(20px, 5vw, 40px)` (20px tới màn 400px, 21,5px ở 430px, 40px từ 800px); khung `.khung` 1200px, `.khung-hep` 760px.
   Đệm trên dưới một khối `--muc-dem`: 56px (điện thoại) → 96px (máy tính).
-- Đầu trang `--cao-dau`: 64px; từ 1080px là 80px.
+- Đầu trang `--cao-dau`: 64px; từ 1080px là 80px. Thanh điều hướng đáy `--cao-dhd`: 64px cộng
+  `safe-area-inset-bottom` dưới 1080px khi màn cao hơn 500px, còn lại 0 — `scroll-padding-bottom` và thanh
+  giỏ của Mua thịt về đọc biến này để không gì bị thanh che.
 - Bo góc `--bo` 4px (nút, ô) và `--bo-anh` 6px (ảnh, thẻ). **Không bo tròn kiểu viên thuốc.**
-- Thẻ: đệm `--dem-the` 20px (từ 600px: 24px), viền mảnh, **không bóng đổ**; thẻ trên nền trắng là F4.
+- Thẻ: đệm `--dem-the` 20px (từ 600px: 24px), viền mảnh, **không bóng đổ**; thẻ trắng trên mọi bề mặt (07/12/2026).
 - Chuyển màu `--nhanh` 180ms. Di chuột: đổi màu, **không phóng to, không bóng đổ**. Không hiệu ứng
   khi cuộn. `prefers-reduced-motion` tắt mọi chuyển động (đã có trong `chung.css`).
-- Mốc màn hình: **600** (điện thoại → máy tính bảng) ·
-  **768** (đầu trang: nút ngôn ngữ và Đặt bàn lên thanh) · **900** (hai cột) · **1024** · **1080** (đầu
-  trang đủ điều hướng). Kiểm ở 360 / 390 / 430 / 768 / 1024 / 1440px; không tràn ngang từ 320px (dưới
-  360px đầu trang dùng brandmark trắng thay logo phụ, và màn đầu trang chủ đưa ảnh lên ngay sau câu
+- Mốc màn hình: **400** (dưới mốc này đầu trang dùng brandmark đỏ thay logo phụ) · **600** (điện thoại → máy tính bảng) ·
+  **900** (hai cột) · **1024** · **1080** (đầu trang đủ điều hướng và nút Đặt bàn; dưới mốc này: nút Gọi
+  trên thanh và thanh điều hướng đáy) · màn cao ≤ **500** thì thanh điều hướng đáy ẩn. Kiểm ở 360 / 390 / 430 / 768 / 1024 / 1440px; không tràn ngang từ 320px (dưới
+  360px màn đầu trang chủ đưa ảnh lên ngay sau câu
   chính: phần chữ ở cỡ đó dài hơn một màn hình, ảnh tải ngay không được nằm hẳn dưới màn hình đầu. Từ
   360px ảnh đứng sau hai nút, đỉnh ảnh ở 551–606px — điện thoại thật chỉ thấy mép trên của ảnh ở màn
   hình đầu).
@@ -256,7 +268,8 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
 - **Liên kết có mũi tên** `.lien-ket` + `<BieuTuong ten="mui-ten" />` — chữ gạch chân, không đóng hộp.
 - **Biểu tượng**: hai bộ SVG nét tự vẽ, không trộn. Trang công khai: `web/src/components/BieuTuong.astro`
   (nét 1,5px) — mui-ten, menu, dong, cong, tru, khay, nhan, vi-gas, thang-may, nhom, ghim, sao-chep,
-  da-chep, dien-thoai, tin-nhan, mon-song, co-con, cua, xe-giao, the-tra, dia-cau. Bộ này hiện ở cỡ 24px, nét không co theo cỡ;
+  da-chep, dien-thoai, tin-nhan, mon-song, co-con, cua, xe-giao, the-tra, dia-cau, nha, thuc-don, tui, lich. Bốn cái cuối
+  dành cho thanh điều hướng đáy. Bộ này hiện ở cỡ 24px, nét không co theo cỡ;
   biểu tượng trong thứ bấm được luôn kèm nhãn chữ. Nội bộ và kho:
   `web/src/components/kho/BieuTuong.astro` (nét 2px, tên trong `web/src/lib/kho/bieu-tuong.ts`).
   Thiếu thì vẽ thêm vào đúng bộ, cùng lưới 24 và cùng nét — **không emoji, không thư viện biểu tượng**.
@@ -313,7 +326,7 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
   ba bản màu: logo chính `logo-ngang-{do,den,trang}.svg`, logo phụ `chu-beeftown-{do,den,trang}.svg`,
   brandmark `dau-bo-{do,den,trang}.svg`; riêng đầu bò `net-dau-bo.svg` chỉ để dựng biểu tượng app.
   Đúng bản cho nền: đỏ trên trắng, đen trên xám nhạt hay giấy in, trắng trên đỏ và đen. Chỗ dùng: đầu
-  trang công khai và `/noi-bo` logo phụ trắng; chân trang logo chính trắng; thẻ "Đọc nhãn khay" logo
+  trang công khai logo phụ đỏ (dưới 400px brandmark đỏ; từ 07/12/2026); đầu trang `/noi-bo` logo phụ trắng; chân trang logo chính trắng; thẻ "Đọc nhãn khay" logo
   chính đỏ; đầu trang kho brandmark trắng; trang in của kho logo chính đen; tem cân (Beeftown Cân 2.13) logo phụ
   đen 184 × 26 chấm, đổi sang đen trắng bằng `can-app/scripts/tao-logo-tem.ts` (không vẽ lại). Biểu tượng tab, favicon, ảnh
   chia sẻ, biểu tượng app dựng từ các SVG đó bằng `web/cong-cu/thuong-hieu/tao-bieu-tuong.py`. SVG chỉ
@@ -368,9 +381,9 @@ với khách công ty. Chi tiết và ví dụ: [tham-khao/cau-chu.md](tham-khao
 
 Focus 3px cách 3px, màu theo bề mặt · vùng chạm ≥ 48px · trạng thái đang chọn không chỉ khác bằng màu (thứ tiếng đang xem: chữ đậm và nét gạch) · mỗi trang đúng một `h1` · câu tiếng Anh
 trong trang Việt có `lang="en"` · alt ba thứ tiếng tả món (`DANH_MUC_ANH` trong `web/src/lib/anh.ts`),
-logo cạnh chữ "Beeftown" để `alt=""` · **không giấu nội dung sau JavaScript** (menu gọn
-và hỏi đáp dùng `<details>`; không JavaScript vẫn đọc được đủ; lớp phủ và khoá cuộn của menu gọn chỉ
-có khi script đã chạy).
+logo cạnh chữ "Beeftown" để `alt=""` · **không giấu nội dung sau JavaScript** (thanh
+điều hướng đáy là link thường; nút ngôn ngữ và hỏi đáp dùng `<details>`; không JavaScript vẫn đọc được đủ)
+· ô đang xem của thanh điều hướng đáy có `aria-current`, chữ đậm và vạch đỏ, không chỉ khác màu.
 
 ## Quy trình một thay đổi giao diện
 
