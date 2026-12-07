@@ -1,50 +1,47 @@
 ---
 /**
- * TRANG THỰC ĐƠN — Bò tại quầy / Món ăn / Đồ uống
+ * TRANG THỰC ĐƠN — một trang, không tab (hướng A, Khánh duyệt 07/12/2026)
  *
- * Ba phần, theo brief 06/10/2026:
- *  1. BÒ TẠI QUẦY — luôn đầy đủ, kể cả khi chưa có database: khay skin-pack, nhãn
- *     khay (NhanKhay), nhân viên tư vấn, nướng trên vỉ gas tại bàn. KHÔNG BAO GIỜ
- *     có giá: trọng lượng và giá của khay thật chỉ có trên nhãn, tại quầy. Vẫn là
- *     DẢI ĐEN (Khánh giữ dải tối ngày 11/10/2026). Ảnh bo-cat-lat là ảnh minh họa lát bò trên
- *     đĩa — không phải ảnh khay hay quầy (hai thứ đó chờ ảnh chụp thật).
- *  2. MÓN ĂN và 3. ĐỒ UỐNG — món đọc từ thuc_don_cong_khai() (lib/thuc-don.ts), chỉ
- *     món đã công bố. Trình bày theo cuốn menu in "bản sáng" Khánh chốt 11/10/2026
- *     (ThucDonNhomAnh.astro): tên nhóm chữ hoa như tiêu đề trang của cuốn, câu của
- *     nhóm, món dẫn đầu thẻ lớn, các món còn lại thành lưới thẻ có ảnh (ANH_CUA_MON).
- *     Đã có món công bố thì nhóm món ăn dùng hết bề ngang khung — ảnh sot-cham chỉ
- *     còn ở lời giới thiệu lúc chưa công bố món nào (món đã có ảnh riêng; thêm một
- *     ảnh không khí nữa chỉ chen vào giữa tiêu đề và món).
- *     Chưa công bố món nào thì không để trống: giới thiệu theo các nhóm món của cuốn.
- *     Phần Đồ uống luôn có ảnh uong-khong-con-ba-ly (đồ uống không cồn — nhắc được ở
- *     mọi trạng thái); chưa công bố món không cồn nào thì luôn có tên các nhóm không cồn
- *     cạnh ảnh đó. Đồ uống có cồn chỉ được nhắc khi hien_do_uong_co_con bật.
+ * Thứ tự: đầu trang (h1, một dòng dẫn) → hàng nút nhóm dính (ThucDonChip) → các nhóm món ăn theo thứ tự của
+ * database (Tartare & Salad · Cơm · Mì Ý · Miến & Mì · Canh Hàn Quốc · Món ăn kèm & Tráng miệng) → Bộ sốt →
+ * Đồ uống → Bò tại quầy → dòng ngày cập nhật thực đơn. Nhóm chưa có món công bố thì không có khối, không có nút.
  *
- * Thanh chọn phần: KHÔNG có JavaScript thì là ba link neo và cả ba phần cùng hiện.
- * CÓ JavaScript thì thành tab ARIA (tablist / tab / tabpanel, roving tabindex, mũi
- * tên trái / phải, Home / End), chỉ phần đang chọn hiện; mở đúng tab theo #hash
- * và ghi lại hash bằng history.replaceState (không thêm một bước "quay lại").
+ *  · MÓN ĂN: mỗi nhóm một lưới ô vuông (ThucDonO): 2 cột từ 320px, 3 cột từ 768px, 4 cột từ 1080px. Chạm /
+ *    Enter trên ô mở tấm chi tiết (ThucDonChiTiet). Ảnh: ảnh trong menu của quán (ANH_CUA_MON, lib/anh.ts);
+ *    MỘT ảnh ưu tiên của trang: ô đầu tiên có ảnh. Không nhãn trên từng ảnh: MỘT dòng "Ảnh món là ảnh minh
+ *    họa." ngay sau nhóm cuối có ảnh hiện ra (Khánh 07/12/2026, THIET-KE.md mục 7), chỉ khi ít nhất một ảnh
+ *    đang hiện là ảnh minh họa (nhomGhiAnhMinhHoa, lib/anh.ts); chỉ ảnh quán chụp hay không ảnh nào thì
+ *    không có dòng đó.
+ *  · BỘ SỐT (nhóm goi_them của boTaiQuay): hàng gọn, ảnh nhỏ 64px, tên, mô tả (nếu có), giá.
+ *  · ĐỒ UỐNG: danh sách chữ theo nhóm (ThucDonNhom), nhãn "Có cồn"; không ảnh. Đồ uống có cồn chỉ được nhắc
+ *    khi hien_do_uong_co_con bật (luật quảng cáo rượu bia); dòng luật 18 tuổi đúng điều kiện cũ.
+ *  · BÒ TẠI QUẦY: khối cuối, một thẻ trắng trên nền kem — KHÔNG BAO GIỜ có giá (giá và trọng lượng của khay
+ *    chỉ có trên nhãn, tại quầy): chữ của quầy, link Các phần thịt bò, ChonTheoGu (khi có dữ liệu), NhanKhay,
+ *    câu gọi thêm, nhóm bò tại quầy (tên phần thịt, không giá).
  *
- * Giá (từ 0129): giá đã duyệt của từng món, trong <span data-tien>. Bò tại quầy không bao giờ có giá.
- * JSON-LD: khi có món, một khối schema.org Menu (thucDonJsonLd) — Restaurant.hasMenu của Trang.astro
- * trỏ về chính trang này.
+ * Chưa công bố món nào (công tắc thực đơn tắt): đầu trang, lời giới thiệu bằng tên nhóm món và nhóm đồ uống
+ * (lib/chu.ts), Bò tại quầy — không tên món, không giá, không JSON-LD Menu.
  *
- * Không có: giá chưa duyệt, mô tả nguyên liệu tự viết, nhãn chay / cay / dị ứng tự
- * thêm, độ cay, sao "Nên thử", combo, lời hứa bày nhiều món kèm.
+ * Giá: giá đã duyệt của từng món, trong <span data-tien>. JSON-LD: khi có món, một khối schema.org Menu
+ * (thucDonJsonLd) — Restaurant.hasMenu của Trang.astro trỏ về chính trang này.
+ *
+ * Không có: giá chưa duyệt, mô tả nguyên liệu tự viết, nhãn chay / cay / dị ứng tự thêm, độ cay, sao
+ * "Nên thử", combo, lời hứa bày nhiều món kèm.
  */
 import { chu, dich, duongDanTuongUng } from '../lib/chu';
-import { coKenhHoiBan, jsonTrongScript } from '../lib/trang-cong-khai';
-import { NHAN_MON, thucDonJsonLd, type NhomMon, type ThucDon } from '../lib/thuc-don';
-import { ANH_CUA_MON } from '../lib/anh';
+import { jsonTrongScript } from '../lib/trang-cong-khai';
+import { CAU_NHOM, NHAN_MON, dinhDangGia, thucDonJsonLd, type NhomMon, type ThucDon } from '../lib/thuc-don';
+import { ANH_CUA_MON, nhomGhiAnhMinhHoa } from '../lib/anh';
 import { dinhDangNgay, type NgonNgu, type NoiDung } from '../lib/noi-dung';
 import Anh from './Anh.astro';
 import BieuTuong from './BieuTuong.astro';
-import LenTang3 from './LenTang3.astro';
 import NhanKhay from './NhanKhay.astro';
 import ChonTheoGu from './ChonTheoGu.astro';
 import type { PhanCatGu } from '../lib/chon-theo-gu';
 import ThucDonNhom from './ThucDonNhom.astro';
-import ThucDonNhomAnh from './ThucDonNhomAnh.astro';
+import ThucDonO from './ThucDonO.astro';
+import ThucDonChip from './ThucDonChip.astro';
+import ThucDonChiTiet from './ThucDonChiTiet.astro';
 
 interface Props { ngonNgu: NgonNgu; noiDung: NoiDung; thucDon: ThucDon; theoGu?: PhanCatGu[]; }
 const { ngonNgu, noiDung: nd, thucDon: td, theoGu = [] } = Astro.props;
@@ -56,17 +53,24 @@ const c = dich(ngonNgu, {
     en: 'Beef from the counter, food for the table',
     ko: '정육 코너에서 고르는 소고기, 함께 나누는 요리',
   },
+  // Bản A của "Đầu trang Thực đơn" (lời văn giao diện 07/12/2026).
   dan: {
-    vi: 'Thực đơn Beeftown có ba phần: bò bạn tự chọn tại quầy, rồi món ăn và đồ uống để cả bàn dùng chung.',
-    en: 'The Beeftown menu comes in three parts: the beef you choose yourself at the counter, then dishes and drinks for the whole table to share.',
-    ko: 'Beeftown 메뉴는 세 부분으로 나뉘어요. 정육 코너에서 직접 고르는 소고기, 그리고 테이블에서 함께 나누는 요리와 음료예요.',
+    vi: 'Thực đơn Beeftown có bò bạn tự chọn tại quầy, món ăn và đồ uống để cả bàn dùng chung.',
+    en: 'The Beeftown menu has beef you choose yourself at the counter, plus dishes and drinks for the whole table to share.',
+    ko: 'Beeftown 메뉴에는 정육 코너에서 직접 고르는 소고기와 테이블에서 함께 나누는 요리, 음료가 있어요.',
   },
   cacPhan: { vi: 'Các phần của thực đơn', en: 'Menu sections', ko: '메뉴 구성' },
   tabQuay: { vi: 'Bò tại quầy', en: 'Beef counter', ko: '정육 코너' },
   tabMon: { vi: 'Món ăn', en: 'Dishes', ko: '요리' },
   tabUong: { vi: 'Đồ uống', en: 'Drinks', ko: '음료' },
+  // Bản A của "ghi-chu-anh-minh-hoa" (lời văn giao diện, vòng 4): một dòng thay cho nhãn trên từng ảnh món.
+  ghiAnh: {
+    vi: 'Ảnh món là ảnh minh họa.',
+    en: 'Dish photos are for illustration.',
+    ko: '요리 사진은 연출 이미지예요.',
+  },
 
-  // --- 1. Bò tại quầy -------------------------------------------------------
+  // --- Bò tại quầy -------------------------------------------------------------
   // Hai vế của tiêu đề xuống dòng ở dấu phẩy, không gãy giữa một vế.
   quayTieuDe1: { vi: 'Chọn theo khay,', en: 'Choose by the tray,', ko: '트레이로 고르고,' },
   quayTieuDe2: { vi: 'giá xem trên nhãn', en: 'check the label', ko: '라벨로 확인하세요' },
@@ -103,20 +107,13 @@ const c = dich(ngonNgu, {
     ko: '트레이별 가격은 정육 코너의 라벨에서 확인하세요.',
   },
 
-  // --- 2. Món ăn -------------------------------------------------------------
+  // --- Món ăn, đồ uống: lời giới thiệu khi chưa công bố món ----------------------
   monTieuDe: { vi: 'Gọi thêm cho cả bàn', en: 'More for the table', ko: '테이블에 함께 곁들일 요리' },
-  monDan: {
-    vi: 'Món để cả bàn dùng chung, ăn cùng phần bò vừa nướng.',
-    en: 'Plates to share around the grill, alongside the beef you picked.',
-    ko: '구운 고기와 함께 테이블에서 나눠 드시기 좋은 요리예요.',
-  },
   monDanNhom: {
     vi: 'Bên cạnh phần bò, cả bàn có thể gọi thêm từ những nhóm món này.',
     en: 'Alongside the beef, the table can order from these parts of the menu.',
     ko: '소고기와 함께 아래 메뉴도 주문하실 수 있어요.',
   },
-
-  // --- 3. Đồ uống ------------------------------------------------------------
   uongTieuDe: { vi: 'Uống gì cùng bữa nướng?', en: 'Something to drink with the grill', ko: '구이와 어울리는 음료' },
   uongDan: {
     vi: 'Đồ uống đi cùng bữa nướng của cả bàn.',
@@ -129,27 +126,6 @@ const c = dich(ngonNgu, {
     vi: (ngay: string) => `Thực đơn cập nhật ${ngay}.`,
     en: (ngay: string) => `Menu updated ${ngay}.`,
     ko: (ngay: string) => `메뉴 업데이트: ${ngay}`,
-  },
-
-  // --- Cuối trang ------------------------------------------------------------
-  moiHieu: { vi: 'Đi đông người', en: 'Coming as a group', ko: '여럿이 오실 때' },
-  // Hai câu của tiêu đề xuống dòng ở giữa hai câu, không gãy giữa một câu.
-  moiTieuDe1: { vi: 'Đi cả nhà, cả nhóm?', en: 'Bringing family or friends?', ko: '가족이나 친구들과 오시나요?' },
-  moiTieuDe2: { vi: 'Đặt bàn trước nhé.', en: 'Book a table first.', ko: '테이블을 먼저 예약해 주세요.' },
-  moiDan: {
-    vi: 'Cho Beeftown biết ngày và số người. Nhà hàng kiểm tra rồi liên hệ để xác nhận với bạn.',
-    en: 'Tell us the day and how many of you are coming. We will check and contact you to confirm.',
-    ko: '날짜와 인원을 알려 주세요. 매장에서 확인한 뒤 연락드릴게요.',
-  },
-  moiTieuDeDen: {
-    vi: 'Đi cùng cả nhà hay nhóm bạn?',
-    en: 'Coming with family or friends?',
-    ko: '가족이나 친구들과 오시나요?',
-  },
-  moiDanDen: {
-    vi: 'Xem trước đường lên tầng 3 để cả nhóm tìm tới dễ dàng.',
-    en: 'Check the way up to Floor 3 before you go, so everyone finds it easily.',
-    ko: '모두 쉽게 찾아오실 수 있게 3층 오시는 길을 미리 확인해 보세요.',
   },
 });
 
@@ -164,10 +140,6 @@ const DO_UONG_CO_CON = [t.nhomSignature, t.nhomBia];
 
 const coMonAn = td.monAn.length > 0;
 const coDoUong = td.doUong.length > 0;
-// Đã công bố đồ uống nhưng chưa có món không cồn nào (vd. mới công bố ba ly signature, công tắc có cồn bật):
-// ảnh ba ly không cồn vẫn đứng đầu phần, nên cột thực đơn mở đầu bằng tên các nhóm không cồn như lời giới
-// thiệu — không để ảnh nước không cồn đứng trên một trang toàn đồ uống có cồn.
-const nhacKhongCon = coDoUong && !td.doUong.some(n => n.mon.some(m => !m.coCon));
 const nhacCoCon = !coDoUong && nd.hien_do_uong_co_con === true;
 const hienLuatRuou = td.coDoUongCoCon || nhacCoCon;
 const doUongGioiThieu = [
@@ -176,24 +148,30 @@ const doUongGioiThieu = [
 ];
 const ngayCapNhat = td.capNhatNgay ? dinhDangNgay(td.capNhatNgay, ngonNgu) : null;
 
-// Bò tại quầy: nhóm chính (thit_bo) luôn đứng trước nhóm gọi thêm, bất kể thứ tự
-// database trả (seed 0011 đặt goi-them trước bo-tai-quay). sort ổn định: các nhóm
-// cùng loại giữ nguyên thứ tự của database.
-const nhomQuay = [...td.boTaiQuay].sort((a, b) => Number(a.loai !== 'thit_bo') - Number(b.loai !== 'thit_bo'));
+// Bò tại quầy: nhóm bò (thit_bo) ở khối cuối; nhóm gọi thêm (goi_them: sốt, rau cuốn, kim chi) là khối Bộ sốt.
+const nhomBo = td.boTaiQuay.filter(n => n.loai === 'thit_bo');
+const nhomSot = td.boTaiQuay.filter(n => n.loai !== 'thit_bo');
 
-// Nhóm có ít nhất một món có ảnh (ANH_CUA_MON) thì trình bày kiểu cuốn (thẻ có ảnh). Đồ uống: nhóm có
-// ảnh (ba ly signature) đứng trước, các nhóm danh sách (highball, bia…) gọn như cũ ở sau.
-const coAnhNhom = (n: NhomMon) => n.mon.some(m => !!ANH_CUA_MON[m.ma]);
-const uongCoAnh = td.doUong.filter(coAnhNhom);
-const uongDanhSach = td.doUong.filter(n => !coAnhNhom(n));
+const idNhom = (n: NhomMon) => `nhom-${n.ma.replace(/[^a-z0-9-]/gi, '-')}`;
+// Ảnh ưu tiên của trang: ảnh của ô món đầu tiên có ảnh (một ảnh duy nhất tải ngay).
+const monUuTien = td.monAn.flatMap(n => n.mon).find(m => !!ANH_CUA_MON[m.ma])?.ma ?? null;
+// Dòng "ảnh minh họa" đứng ngay sau nhóm cuối có ảnh (món ăn rồi Bộ sốt), chỉ khi có ít nhất một ảnh minh họa;
+// chỉ ảnh quán chụp hay không ảnh nào thì không có dòng (nhomGhiAnhMinhHoa, lib/anh.ts).
+const nhomGhiAnh = nhomGhiAnhMinhHoa([...td.monAn, ...nhomSot]);
+// Script nhỏ chạy trước các ô món: tấm chi tiết chạy được thì <html> mang lớp td-co-tam (ThucDonO ẩn chi tiết của ô);
+// tới DOMContentLoaded mà script của tấm chưa tạo nút mở nào thì gỡ lớp, chi tiết hiện lại trong ô.
+const MA_CO_TAM = "(function(){var h=document.documentElement;"
+  + "if(typeof HTMLDialogElement!=='function'||!('showModal' in HTMLDialogElement.prototype))return;"
+  + "h.classList.add('td-co-tam');"
+  + "document.addEventListener('DOMContentLoaded',function(){if(!document.querySelector('[data-td-o] .tdo-mo'))h.classList.remove('td-co-tam');});"
+  + "})();";
 
-const PHAN = [
-  { id: 'bo-tai-quay', ten: c.tabQuay },
-  { id: 'mon-an', ten: c.tabMon },
+const cacNut = [
+  ...(coMonAn ? td.monAn.map(n => ({ id: idNhom(n), ten: n.ten })) : [{ id: 'mon-an', ten: c.tabMon }]),
+  ...nhomSot.map(n => ({ id: idNhom(n), ten: n.ten })),
   { id: 'do-uong', ten: c.tabUong },
+  { id: 'bo-tai-quay', ten: c.tabQuay },
 ];
-
-const coKenh = coKenhHoiBan(nd);
 
 // JSON-LD Menu: địa chỉ tuyệt đối của trang cùng thứ tiếng — đúng địa chỉ Restaurant.hasMenu (Trang.astro) trỏ tới.
 const gocTrang = Astro.site?.origin ?? '';
@@ -209,385 +187,196 @@ const jsonThucDon = thucDonJsonLd(td, ngonNgu, gocTrang ? gocTrang + duongDanTuo
   </div>
 </section>
 
-<div class="td" data-td>
-  <div class="td-thanh" data-td-thanh>
-    <div class="khung">
-      <nav class="td-tab" aria-label={c.cacPhan} data-td-tab>
-        {PHAN.map(p => <a id={`td-tab-${p.id}`} href={`#${p.id}`}>{p.ten}</a>)}
-      </nav>
-    </div>
-  </div>
+{/* Tấm chi tiết chạy được (có HTMLDialogElement và showModal) thì <html> mang lớp td-co-tam: ô món ẩn phần chi
+    tiết (ThucDonO). Tới DOMContentLoaded mà script của tấm chưa tạo nút mở nào (script lỗi, không tải được) thì
+    gỡ lớp: chi tiết hiện lại trong ô. Không JavaScript: không lớp, chi tiết luôn ở ô. Đặt trước các ô món. */}
+{coMonAn && <script is:inline set:html={MA_CO_TAM}></script>}
+<ThucDonChip nhan={c.cacPhan} cacNhom={cacNut} />
 
-  {/* 1 · BÒ TẠI QUẦY — luôn đầy đủ, không bao giờ có giá ----------------------- */}
-  <section id="bo-tai-quay" class="muc be-toi td-phan" aria-labelledby="td-h-quay">
-    <div class="khung">
-      <div class="td-quay-dau">
-        <div class="td-quay-chu">
-          <p class="hieu">{c.tabQuay}</p>
-          <h2 id="td-h-quay"><span class="cau">{c.quayTieuDe1}</span> <span class="cau">{c.quayTieuDe2}</span></h2>
-          <p class="dan">{c.quayDan}</p>
-          <p>{c.quayGia}</p>
-          <p>{c.quayNuong}</p>
-          <p><a class="lien-ket" href={duongDanTuongUng('/phan-thit-bo', ngonNgu)}>{c.quayPhanBo}<BieuTuong ten="mui-ten" /></a></p>
+<div class="td be-kem">
+  {/* MÓN ĂN ------------------------------------------------------------------ */}
+  {coMonAn ? td.monAn.map(n => {
+    const cau = CAU_NHOM[n.ma]?.[ngonNgu] ?? null;
+    return (
+      <section id={idNhom(n)} class="td-khoi" aria-labelledby={`${idNhom(n)}-ten`}>
+        <div class="khung">
+          <h2 class="td-nhom-ten" id={`${idNhom(n)}-ten`}>{n.ten}</h2>
+          {cau && <p class="td-nhom-cau">{cau}</p>}
+          <ul class="td-luoi" role="list" data-td-nhom={n.ten}>
+            {n.mon.map(m => <ThucDonO mon={m} ngonNgu={ngonNgu} uuTien={m.ma === monUuTien} />)}
+          </ul>
+          {n.ma === nhomGhiAnh && <p class="nho td-ghi-anh" data-td-ghi-anh>{c.ghiAnh}</p>}
         </div>
-        <div class="td-quay-anh">
-          <Anh id="bo-cat-lat" ngonNgu={ngonNgu} khung="3x2" thayBang="khay" nenKhung="toi"
-               sizes="(min-width: 1280px) 620px, (min-width: 900px) 50vw, calc(100vw - 40px)" />
-        </div>
-      </div>
-
-      {/* Chọn theo gu (đợt 2, 12/11/2026): chỉ khi chủ đã gắn gu cho ít nhất một phần thịt — xem lib/chon-theo-gu.ts. */}
-      <ChonTheoGu ngonNgu={ngonNgu} phanCat={theoGu} />
-
-      <div class="td-quay-nhan">
-        <NhanKhay ngonNgu={ngonNgu} />
-      </div>
-
-      <p class="td-them"><BieuTuong ten="cong" /><span>{c.quayThem}</span></p>
-
-      {nhomQuay.length > 0 && (
-        <div class:list={['td-cac-nhom', 'td-quay-nhom', { 'mot-nhom': nhomQuay.length === 1 }]}>
-          {nhomQuay.map(n => (n.loai !== 'thit_bo' && coAnhNhom(n) ? (
-            <ThucDonNhomAnh nhom={n} ngonNgu={ngonNgu} ghiChu={n.loai === 'goi_them' ? c.ghiGoiThem : undefined}
-                            tieuDeNho nenKhung="toi" />
-          ) : (
-            <ThucDonNhom nhom={n} ngonNgu={ngonNgu}
-                         ghiChu={n.loai === 'thit_bo' ? c.ghiTaiQuay : n.loai === 'goi_them' ? c.ghiGoiThem : undefined}
-                         khongGia={n.loai === 'thit_bo'} />
-          )))}
-        </div>
-      )}
-    </div>
-  </section>
-
-  {/* 2 · MÓN ĂN ------------------------------------------------------------------ */}
-  <section id="mon-an" class="muc be-kem td-phan" aria-labelledby="td-h-mon">
-    {coMonAn ? (
+      </section>
+    );
+  }) : (
+    <section id="mon-an" class="td-khoi" aria-labelledby="td-h-mon">
       <div class="khung">
-        <div class="td-dau-phan">
-          <p class="hieu">{c.tabMon}</p>
-          <h2 id="td-h-mon">{c.monTieuDe}</h2>
-          <p class="dan">{c.monDan}</p>
-        </div>
-        <div class="td-nhom-anh">
-          {td.monAn.map(n => <ThucDonNhomAnh nhom={n} ngonNgu={ngonNgu} />)}
-        </div>
+        <p class="hieu">{c.tabMon}</p>
+        <h2 id="td-h-mon">{c.monTieuDe}</h2>
+        <p class="dan">{c.monDanNhom}</p>
+        <ul class="td-danh-muc" role="list">
+          {NHOM_MON_AN.map(ten => <li><span class="td-dm-ten">{ten}</span></li>)}
+        </ul>
       </div>
-    ) : (
-      <div class="khung td-bo-cuc">
-        <div class="td-ben co-anh">
-          <p class="hieu">{c.tabMon}</p>
-          <h2 id="td-h-mon">{c.monTieuDe}</h2>
-          <p class="dan">{c.monDanNhom}</p>
-          <div class="td-anh-mon">
-            <Anh id="sot-cham" ngonNgu={ngonNgu} khung="4x3" thayBang="ban-nuong"
-                 sizes="(min-width: 1280px) 400px, (min-width: 1024px) 32vw, (min-width: 600px) 46vw, calc(100vw - 40px)" />
-          </div>
-        </div>
-        <div class="td-chinh">
-          <ul class="td-danh-muc" role="list">
-            {NHOM_MON_AN.map(ten => <li><span class="td-dm-ten">{ten}</span></li>)}
-          </ul>
-        </div>
+    </section>
+  )}
+
+  {/* BỘ SỐT ------------------------------------------------------------------ */}
+  {nhomSot.map(n => (
+    <section id={idNhom(n)} class="td-khoi" aria-labelledby={`${idNhom(n)}-ten`}>
+      <div class="khung">
+        <h2 class="td-nhom-ten" id={`${idNhom(n)}-ten`}>{n.ten}</h2>
+        {n.loai === 'goi_them' && <p class="td-nhom-cau">{c.ghiGoiThem}</p>}
+        <ul class="td-sot" role="list">
+          {n.mon.map(m => {
+            const idAnh = ANH_CUA_MON[m.ma];
+            return (
+              <li class="td-sot-hang">
+                {idAnh && (
+                  <div class="td-sot-anh">
+                    <Anh id={idAnh} ngonNgu={ngonNgu} khung="1x1" sizes="64px" alt={m.ten} nhanChung />
+                  </div>
+                )}
+                <div class="td-sot-chu">
+                  <p class="td-sot-ten">{m.ten}</p>
+                  {m.moTa && <p class="td-sot-mo-ta">{m.moTa}</p>}
+                  {m.khauPhan && <p class="td-sot-mo-ta">{m.khauPhan}</p>}
+                  {(m.laMonSong || m.coCon) && (
+                    <ul class="mon-nhan" role="list">
+                      {m.laMonSong && <li class="nhan-mon"><BieuTuong ten="mon-song" /><span>{NHAN_MON.monSong[ngonNgu]}</span></li>}
+                      {m.coCon && <li class="nhan-mon"><BieuTuong ten="co-con" /><span>{NHAN_MON.coCon[ngonNgu]}</span></li>}
+                    </ul>
+                  )}
+                  {m.laMonSong && m.canhBao && <p class="canh-bao-mon">{m.canhBao}</p>}
+                </div>
+                {m.gia !== null && <p class="td-sot-gia"><span data-tien>{dinhDangGia(m.gia)}</span></p>}
+              </li>
+            );
+          })}
+        </ul>
+        {n.ma === nhomGhiAnh && <p class="nho td-ghi-anh" data-td-ghi-anh>{c.ghiAnh}</p>}
       </div>
-    )}
+    </section>
+  ))}
+
+  {/* ĐỒ UỐNG ----------------------------------------------------------------- */}
+  <section id="do-uong" class="td-khoi" aria-labelledby="td-h-uong">
+    <div class="khung">
+      <p class="hieu">{c.tabUong}</p>
+      <h2 id="td-h-uong">{c.uongTieuDe}</h2>
+      <p class="dan">{c.uongDan}</p>
+      {coDoUong ? (
+        <div class:list={['td-cac-nhom', { 'mot-nhom': td.doUong.length === 1 }]}>
+          {td.doUong.map(n => <ThucDonNhom nhom={n} ngonNgu={ngonNgu} />)}
+        </div>
+      ) : (
+        <ul class="td-danh-muc" role="list">
+          {doUongGioiThieu.map(d => (
+            <li>
+              <span class="td-dm-ten">{d.ten}</span>
+              {d.coCon && <span class="nhan-mon"><BieuTuong ten="co-con" /><span>{NHAN_MON.coCon[ngonNgu]}</span></span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {hienLuatRuou && <p class="td-luat"><BieuTuong ten="co-con" /><span>{t.luatRuou}</span></p>}
+    </div>
   </section>
 
-  {/* 3 · ĐỒ UỐNG ---------------------------------------------------------------- */}
-  <section id="do-uong" class="muc be-kem-dam td-phan" aria-labelledby="td-h-uong">
-    <div class="khung td-bo-cuc">
-      <div class="td-ben co-anh">
-        <p class="hieu">{c.tabUong}</p>
-        <h2 id="td-h-uong">{c.uongTieuDe}</h2>
-        <p class="dan">{c.uongDan}</p>
-        <div class="td-anh-mon">
-          <Anh id="uong-khong-con-ba-ly" ngonNgu={ngonNgu} khung="3x2"
-               sizes="(min-width: 1280px) 400px, (min-width: 1024px) 32vw, (min-width: 600px) 46vw, calc(100vw - 40px)" />
+  {/* BÒ TẠI QUẦY — khối cuối, thẻ trắng; không bao giờ có giá ------------------ */}
+  <section id="bo-tai-quay" class="td-khoi" aria-labelledby="td-h-quay">
+    <div class="khung">
+      <div class="the td-quay">
+        <p class="hieu">{c.tabQuay}</p>
+        <h2 id="td-h-quay"><span class="cau">{c.quayTieuDe1}</span> <span class="cau">{c.quayTieuDe2}</span></h2>
+        <p class="dan">{c.quayDan}</p>
+        <p>{c.quayGia}</p>
+        <p>{c.quayNuong}</p>
+        <p><a class="lien-ket" href={duongDanTuongUng('/phan-thit-bo', ngonNgu)}>{c.quayPhanBo}<BieuTuong ten="mui-ten" /></a></p>
+
+        {/* Chọn theo gu (đợt 2, 12/11/2026): chỉ khi chủ đã gắn gu cho ít nhất một phần thịt — xem lib/chon-theo-gu.ts. */}
+        <ChonTheoGu ngonNgu={ngonNgu} phanCat={theoGu} />
+
+        <div class="td-quay-nhan">
+          <NhanKhay ngonNgu={ngonNgu} />
         </div>
-      </div>
-      <div class="td-chinh">
-        {coDoUong ? (
-          <>
-            {nhacKhongCon && (
-              <ul class="td-danh-muc mot-cot td-uong-khong-con" role="list">
-                {DO_UONG_KHONG_CON.map(ten => <li><span class="td-dm-ten">{ten}</span></li>)}
-              </ul>
-            )}
-            {uongCoAnh.map(n => <ThucDonNhomAnh nhom={n} ngonNgu={ngonNgu} kieu="deu" />)}
-            {uongDanhSach.length > 0 && (
-              <div class:list={['td-cac-nhom', { 'mot-nhom': uongDanhSach.length === 1, 'sau-nhom-anh': uongCoAnh.length > 0 }]}>
-                {uongDanhSach.map(n => <ThucDonNhom nhom={n} ngonNgu={ngonNgu} />)}
-              </div>
-            )}
-          </>
-        ) : (
-          <ul class:list={['td-danh-muc', { 'mot-cot': doUongGioiThieu.length < 4 }]} role="list">
-            {doUongGioiThieu.map(d => (
-              <li>
-                <span class="td-dm-ten">{d.ten}</span>
-                {d.coCon && <span class="nhan-mon"><BieuTuong ten="co-con" /><span>{NHAN_MON.coCon[ngonNgu]}</span></span>}
-              </li>
-            ))}
-          </ul>
+
+        <p class="td-them"><BieuTuong ten="cong" /><span>{c.quayThem}</span></p>
+
+        {nhomBo.length > 0 && (
+          <div class:list={['td-cac-nhom', 'td-quay-nhom', { 'mot-nhom': nhomBo.length === 1 }]}>
+            {nhomBo.map(n => <ThucDonNhom nhom={n} ngonNgu={ngonNgu} ghiChu={c.ghiTaiQuay} khongGia />)}
+          </div>
         )}
-        {hienLuatRuou && <p class="td-luat"><BieuTuong ten="co-con" /><span>{t.luatRuou}</span></p>}
       </div>
+      {ngayCapNhat && <p class="nho td-cap-nhat">{c.capNhat(ngayCapNhat)}</p>}
     </div>
   </section>
 </div>
 
-{/* Cuối trang: mời hỏi bàn — chỉ khi có kênh thật để hỏi; không thì chỉ đường lên. Dải đỏ phẳng — không
-    hoa văn. */}
-<section class="muc be-do td-moi" aria-labelledby="td-h-moi">
-  <div class="khung td-moi-luoi">
-    <div class="td-moi-chu">
-      <p class="hieu">{c.moiHieu}</p>
-      <h2 id="td-h-moi">{coKenh ? <><span class="cau">{c.moiTieuDe1}</span> <span class="cau">{c.moiTieuDe2}</span></> : c.moiTieuDeDen}</h2>
-      <p class="dan">{coKenh ? c.moiDan : c.moiDanDen}</p>
-      <div class="hang-nut">
-        {coKenh && <a class="nut nut-chinh" href={duongDanTuongUng('/dat-ban', ngonNgu)}>{t.datBan}</a>}
-        <a class:list={['nut', coKenh ? 'nut-vien' : 'nut-chinh']} href={duongDanTuongUng('/den-beeftown', ngonNgu)}>{t.xemDuongLen}</a>
-      </div>
-      {ngayCapNhat && <p class="nho td-cap-nhat">{c.capNhat(ngayCapNhat)}</p>}
-    </div>
-    <div class="td-the-tang3">
-      <LenTang3 ngonNgu={ngonNgu} noiDung={nd} gon khongLinkDuongDen />
-    </div>
-  </div>
-</section>
-
-<script>
-  // THANH CHỌN PHẦN → TAB ARIA. Không có script này: ba link neo, ba phần cùng hiện
-  // (trang vẫn đủ). Có script: chỉ phần đang chọn hiện; mũi tên trái / phải, Home,
-  // End chuyển tab (roving tabindex — Tab đi thẳng vào nội dung của phần đang mở).
-  const vo = document.querySelector<HTMLElement>('[data-td-thanh]');
-  const thanh = document.querySelector<HTMLElement>('[data-td-tab]');
-  const tabs = thanh ? Array.from(thanh.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) : [];
-  const phan = tabs.map(a => document.getElementById(a.hash.slice(1)));
-
-  if (vo && thanh && tabs.length > 1 && phan.every(p => p instanceof HTMLElement)) {
-    const cacPhan = phan as HTMLElement[];
-    thanh.setAttribute('role', 'tablist');
-    tabs.forEach((a, i) => {
-      a.setAttribute('role', 'tab');
-      a.setAttribute('aria-controls', cacPhan[i].id);
-      cacPhan[i].setAttribute('role', 'tabpanel');
-      cacPhan[i].setAttribute('aria-labelledby', a.id);
-    });
-    // Phần (tabpanel) chỉ nhận tiêu điểm SAU KHI người dùng đã dùng bàn phím trên thanh tab
-    // (mũi tên, Home / End, hay Tab để đi tiếp vào nội dung). Gán tabIndex ngay lúc tải thì
-    // trình duyệt, khi cuộn tới #mon-an / #do-uong, đặt luôn tiêu điểm vào cả phần và vẽ
-    // vòng focus quanh toàn bộ thực đơn — chỉ vì khách mở một link có #hash.
-    let phanNhanTieuDiem = false;
-    const choPhanNhanTieuDiem = () => {
-      if (phanNhanTieuDiem) return;
-      phanNhanTieuDiem = true;
-      cacPhan.forEach(p => { p.tabIndex = 0; });
-    };
-
-    // Đổi tab giữa chừng một phần dài: đưa đầu phần mới về ngay dưới thanh, để
-    // người đọc không rơi vào giữa (hay cuối) một phần khác. Không cuộn mượt.
-    // Tính theo vị trí tuyệt đối và đợi hết khung hình kế tiếp: khi phần dài bị ẩn,
-    // trình duyệt tự "neo cuộn" (scroll anchoring) ở bước dựng khung — cuộn trước
-    // bước đó thì bị neo cuộn kéo lệch đi.
-    const veDau = (p: HTMLElement) => requestAnimationFrame(() => requestAnimationFrame(() => {
-      const day = (parseFloat(getComputedStyle(vo).top) || 0) + vo.offsetHeight;
-      const dau = p.getBoundingClientRect().top;
-      if (dau < day) window.scrollTo(0, window.scrollY + dau - day);
-    }));
-    const chon = (i: number, { tieuDiem = false, ghiHash = false, cuon = false } = {}) => {
-      tabs.forEach((a, j) => {
-        const dang = j === i;
-        a.setAttribute('aria-selected', String(dang));
-        a.tabIndex = dang ? 0 : -1;
-        cacPhan[j].hidden = !dang;
-      });
-      if (tieuDiem) tabs[i].focus();
-      if (ghiHash && location.hash !== tabs[i].hash) history.replaceState(history.state, '', tabs[i].hash);
-      if (cuon) veDau(cacPhan[i]);
-    };
-    const theoHash = () => tabs.findIndex(a => a.hash === location.hash);
-
-    const dauTien = theoHash();
-    chon(dauTien >= 0 ? dauTien : 0, { cuon: dauTien >= 0 });
-    vo.closest('[data-td]')?.setAttribute('data-tab', '');
-
-    tabs.forEach((a, i) => a.addEventListener('click', e => {
-      // Ctrl / ⌘ / Shift + bấm: để trình duyệt mở tab mới như một link thường.
-      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      e.preventDefault();
-      chon(i, { ghiHash: true, cuon: true });
-    }));
-    thanh.addEventListener('keydown', e => {
-      const i = tabs.indexOf(document.activeElement as HTMLAnchorElement);
-      if (i < 0 || e.altKey || e.ctrlKey || e.metaKey) return;
-      choPhanNhanTieuDiem();
-      const n = tabs.length;
-      const j = e.key === 'ArrowRight' ? (i + 1) % n
-        : e.key === 'ArrowLeft' ? (i - 1 + n) % n
-        : e.key === 'Home' ? 0
-        : e.key === 'End' ? n - 1
-        : e.key === ' ' ? i
-        : -1;
-      if (j < 0) return;
-      e.preventDefault();
-      chon(j, { tieuDiem: true, ghiHash: true, cuon: true });
-    });
-    // Link khác trên trang (hay nút lùi) đổi #hash → mở đúng tab.
-    addEventListener('hashchange', () => {
-      const j = theoHash();
-      if (j >= 0) chon(j, { cuon: true });
-    });
-  }
-</script>
+{coMonAn && <ThucDonChiTiet ngonNgu={ngonNgu} />}
 
 <style>
-  /* --- Thanh chọn phần ------------------------------------------------------ */
-  .td { --cao-thanh: 57px; }
-  .td-thanh {
-    position: sticky; top: var(--cao-dau); z-index: 30;
-    background: var(--kem);
-    border-bottom: 1px solid var(--vach);
-  }
-  /* Màn thấp (điện thoại xoay ngang, phóng to 200 %): đầu trang và thanh tab cùng dính
-     thì ăn gần nửa màn hình — thanh tab dính sát mép trên. */
-  @media (max-height: 500px) { .td-thanh { top: 0; } }
-  /* Đệm ngang 8px cho vòng focus không dính chữ; lề âm giữ chữ của tab đầu thẳng
-     hàng với lề nội dung. */
-  .td-tab {
-    display: flex; align-items: stretch;
-    gap: clamp(4px, 3vw, 32px);
-    margin-left: -8px;
-  }
-  .td-tab a {
-    position: relative;
-    display: inline-flex; align-items: center; min-width: 0;
-    min-height: 56px; padding: 6px 8px;
-    font-weight: 700; font-size: 15px; line-height: 1.2; letter-spacing: .01em;
-    color: var(--than); text-decoration: none;
-    transition: color var(--nhanh);
-  }
-  /* Gạch chân của tab: thẳng hàng với CHỮ của tab (trừ đệm 8px hai bên), nằm đè lên
-     vạch dưới của thanh — tab đầu không thò ra ngoài lề nội dung. */
-  .td-tab a::after {
-    content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 3px;
-    background: transparent;
-    transition: background-color var(--nhanh);
-  }
-  @media (hover: hover) { .td-tab a:hover::after { background: var(--vien-o); } }
-  /* Vòng focus nằm trong vùng tab, phía trên gạch chân đỏ của tab đang chọn. */
-  .td-tab a:focus-visible { outline-offset: -6px; }
-  .td-tab a[aria-selected='true'] { color: var(--do-sau); }
-  .td-tab a[aria-selected='true']::after { background: var(--do); }
-  @media (min-width: 600px) { .td-tab a { font-size: 16px; } }
-  @media (max-width: 380px) { .td-tab { gap: 2px; } .td-tab a { font-size: 14px; } }
-  /* Chế độ tương phản cao (Windows): trình duyệt ép mọi nền về màu hệ thống, nên gạch
-     đỏ biến mất và ba tab trông như nhau. Tab đang chọn dùng màu Highlight của hệ thống
-     cho gạch chân và thêm gạch dưới chữ — phân biệt được cả khi không nhìn ra màu. */
-  @media (forced-colors: active) {
-    .td-tab a::after { background: transparent; }
-    @media (hover: hover) { .td-tab a:hover::after { background: transparent; } }
-    .td-tab a[aria-selected='true']::after { forced-color-adjust: none; background: Highlight; }
-    .td-tab a[aria-selected='true'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }
-  }
+  /* Neo và Tab dừng ngay dưới đầu trang dính và hàng nút nhóm (8 + 48 + 8 + vạch 1px = 65px): trang này thay
+     scroll-padding-top của html (cong-khai.css: đầu trang + 12px) bằng đầu trang + hàng nút, không thêm 12px — khối có
+     sẵn đệm trên, và bấm nút nhóm đầu tiên thì hàng nút dính ngay, không hở một dải dưới đầu trang. Màn thấp (≤ 500px):
+     đầu trang không dính, chỉ hàng nút. */
+  :global(html:has(body.ck):has(nav.td-chip)) { scroll-padding-top: calc(var(--cao-dau) + 65px); }
+  @media (max-height: 500px) { :global(html:has(body.ck):has(nav.td-chip)) { scroll-padding-top: 65px; } }
+  .td { padding-bottom: var(--muc-dem); }
+  .td-khoi { padding-top: var(--k-8); }
+  @media (min-width: 1024px) { .td-khoi { padding-top: var(--k-9); } }
 
-  /* Link neo khi không có JS: đầu phần dừng ngay dưới thanh. scroll-padding-top
-     của trang đã trừ chiều cao đầu trang + 12px (cong-khai.css), nên ở đây chỉ
-     cộng thêm chiều cao thanh. */
-  .td-phan { scroll-margin-top: calc(var(--cao-thanh) - 12px); }
-  .td-phan[hidden] { display: none !important; }
-  .td-phan:focus-visible { outline-offset: -6px; }
-  @media print { .td-phan[hidden] { display: block !important; } .td-thanh { display: none; } }
-
-  /* --- 1. Bò tại quầy ------------------------------------------------------- */
-  .td-quay-dau {
-    display: grid; gap: var(--k-7); align-items: center;
-    grid-template-columns: 1fr;
+  /* --- Nhóm món ăn: tiêu đề, câu của nhóm, lưới ô vuông ---------------------- */
+  .td-nhom-ten { margin: 0 0 var(--k-2); }
+  .td-nhom-cau { margin: 0 0 var(--k-5); max-width: 58ch; color: var(--chu-phu); }
+  .td-nhom-ten:not(:has(+ .td-nhom-cau)) { margin-bottom: var(--k-5); }
+  .td-luoi {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; gap: var(--k-4); grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  @media (min-width: 900px) { .td-quay-dau { grid-template-columns: 5fr 6fr; gap: var(--k-8); } }
-  .td-quay-chu h2 { max-width: 18ch; }
-  .td-quay-chu h2 .cau { display: block; }
-  .td-quay-chu .dan { margin-bottom: var(--k-4); }
-  .td-quay-chu p:not(.hieu):not(.dan) { margin: 0 0 var(--k-3); max-width: 52ch; color: var(--chu-chinh); }
-  .td-quay-nhan {
-    margin-top: var(--k-8); padding-top: var(--k-7);
+  @media (min-width: 768px) { .td-luoi { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1080px) { .td-luoi { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 359px) { .td-luoi { gap: var(--k-3); } }
+
+  .td-ghi-anh { margin: var(--k-5) 0 0; }
+
+  /* --- Bộ sốt: hàng gọn --------------------------------------------------------- */
+  .td-sot {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; column-gap: var(--k-7); grid-template-columns: minmax(0, 1fr);
     border-top: 1px solid var(--vien);
   }
-  .td-them {
-    display: flex; gap: var(--k-3); align-items: flex-start;
-    margin: var(--k-7) 0 0; padding: var(--k-2) 0 var(--k-2) var(--k-4);
-    border-left: 3px solid var(--do);
-    max-width: 60ch; font-size: var(--co-dan); line-height: 1.5; font-weight: 600;
+  @media (min-width: 900px) { .td-sot { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .td-sot-hang {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--k-4);
+    padding: var(--k-3) 0; border-bottom: 1px solid var(--vien);
   }
-  /* Trên dải đen: vạch đỏ là hình, không phải chữ (đỏ trên đen 3,16 : 1, đủ ngưỡng 3 : 1 của hình);
-     biểu tượng theo màu nhấn của bề mặt — trắng. */
-  .td-them :global(svg) { width: 24px; height: 24px; flex: none; color: var(--nhan); margin-top: 3px; }
-  .td-quay-nhom { margin-top: var(--k-7); }
-  /* Nhóm gọi thêm có ảnh (Set 4 sốt) trong cột của dải đen: không cắt ngang giữa hai cột chữ. */
-  .td-quay-nhom :global(.tdn) { break-inside: avoid; margin-bottom: var(--k-7); }
+  .td-sot-anh { width: 64px; }
+  .td-sot-chu { grid-column: 2; min-width: 0; }
+  .td-sot-ten { margin: 0; font-weight: 700; line-height: 1.35; }
+  .td-sot-mo-ta { margin: 2px 0 0; font-size: var(--co-nho); line-height: 1.45; color: var(--chu-phu); }
+  .td-sot-gia { grid-column: 3; margin: 0; font-weight: 700; color: var(--nhan); white-space: nowrap; }
+  .td-sot .mon-nhan { margin-top: var(--k-1); }
 
-  /* --- 2 và 3. Món ăn, đồ uống: cột tiêu đề + cột thực đơn ------------------- */
-  .td-bo-cuc { display: grid; gap: var(--k-7); grid-template-columns: 1fr; }
-  @media (min-width: 1024px) {
-    .td-bo-cuc { grid-template-columns: 4fr 7fr; gap: var(--k-9); align-items: start; }
-  }
-  /* Màn rộng và đủ cao: cột tiêu đề + ảnh đứng yên khi cuộn qua thực đơn dài. */
-  @media (min-width: 1024px) and (min-height: 760px) {
-    .td-ben { position: sticky; top: calc(var(--cao-dau) + var(--cao-thanh) + var(--k-6)); }
-  }
-  .td-ben h2 { max-width: 14ch; }
-  .td-anh-mon { margin-top: var(--k-6); max-width: 560px; }
-  /* Màn vừa: chữ và ảnh cạnh nhau thay vì ảnh nhỏ lạc một bên. */
-  @media (min-width: 600px) and (max-width: 1023px) {
-    .td-ben.co-anh { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--k-6); align-items: start; }
-    .td-ben.co-anh > :not(.td-anh-mon) { grid-column: 1; }
-    .td-ben.co-anh .td-anh-mon { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; align-self: center; }
-  }
-
-  /* Đã công bố món: đầu phần (dòng hiệu, tiêu đề, đoạn dẫn) trải ngang, rồi từng nhóm kiểu cuốn menu
-     dùng hết bề ngang khung, nhóm nọ cách nhóm kia một khoảng lớn như sang trang mới của cuốn. */
-  .td-dau-phan { max-width: 760px; margin-bottom: var(--k-8); }
-  .td-dau-phan h2 { max-width: 22ch; }
-  .td-nhom-anh { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--k-8); }
-  @media (min-width: 1024px) { .td-nhom-anh { row-gap: var(--k-9); } }
-  /* Đồ uống: nhóm danh sách (highball, bia…) đứng sau nhóm có ảnh (ba ly signature). */
-  .td-cac-nhom.sau-nhom-anh { margin-top: var(--k-8); }
-
-  .td-cac-nhom { columns: 2 320px; column-gap: var(--k-8); }
-  /* Mới công bố một nhóm: một cột vừa đọc, không để trống nửa phải. */
+  /* --- Đồ uống: danh sách chữ theo nhóm ------------------------------------------ */
+  .td-cac-nhom { columns: 2 320px; column-gap: var(--k-8); margin-top: var(--k-6); }
   .td-cac-nhom.mot-nhom { columns: auto; max-width: 640px; }
-  /* Nhóm cuối không để khoảng trống thừa trước dòng luật rượu / cuối phần. */
-  .td-chinh .td-cac-nhom { margin-bottom: calc(-1 * var(--k-7)); }
+  .td-cac-nhom > :global(:last-child) { margin-bottom: 0; }
 
-  /* Chưa công bố món: danh mục nhóm món bằng chữ — yên, rõ, đọc như một tờ menu. */
+  /* Chưa công bố món: danh mục nhóm bằng chữ. */
   .td-danh-muc {
-    list-style: none; margin: 0; padding: 0; counter-reset: dm;
+    list-style: none; margin: var(--k-6) 0 0; padding: 0;
     display: grid; grid-template-columns: 1fr; column-gap: var(--k-7);
-    border-bottom: 1px solid var(--vien);
+    border-bottom: 1px solid var(--vien); max-width: 880px;
   }
-  @media (min-width: 640px) { .td-danh-muc:not(.mot-cot) { grid-template-columns: 1fr 1fr; } }
-  .td-danh-muc.mot-cot { max-width: 560px; }
-  /* Số thứ tự | tên nhóm | nhãn (nếu có): số không bao giờ tách khỏi tên. */
+  @media (min-width: 640px) { .td-danh-muc { grid-template-columns: 1fr 1fr; } }
   .td-danh-muc li {
-    counter-increment: dm;
-    display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--k-3);
+    display: flex; align-items: baseline; justify-content: space-between; gap: var(--k-3);
     padding: var(--k-4) 0; border-top: 1px solid var(--vien);
   }
-  .td-danh-muc li::before {
-    content: counter(dm, decimal-leading-zero);
-    content: counter(dm, decimal-leading-zero) / '';
-    font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--nhan-nho);
-  }
-  /* Danh mục chỉ có một nhóm (đồ uống không cồn khi đồ uống có cồn chưa được nhắc):
-     không đánh số "01" cho một dòng duy nhất. */
-  .td-danh-muc li:only-child { grid-template-columns: minmax(0, 1fr) auto; }
-  .td-danh-muc li:only-child::before { content: none; }
-  .td-dm-ten {
-    font-size: clamp(21px, 1vw + 16px, 28px); font-weight: 700; line-height: 1.25; letter-spacing: -.01em;
-  }
-  .td-danh-muc .nhan-mon { justify-self: end; }
-  /* Tên các nhóm không cồn đứng trước đồ uống đã công bố (toàn đồ có cồn): cách nhóm sau như hai nhóm món. */
-  .td-uong-khong-con { margin-bottom: var(--k-8); }
+  .td-dm-ten { font-size: clamp(20px, 0.6vw + 17.6px, 24px); font-weight: 700; line-height: 1.3; }
 
   .td-luat {
     display: flex; gap: var(--k-3); align-items: flex-start;
@@ -597,17 +386,28 @@ const jsonThucDon = thucDonJsonLd(td, ngonNgu, gocTrang ? gocTrang + duongDanTuo
   }
   .td-luat :global(svg) { width: 24px; height: 24px; flex: none; color: var(--nhan); }
 
-  /* --- Cuối trang ---------------------------------------------------------- */
-  .td-moi-luoi { display: grid; gap: var(--k-7); align-items: center; grid-template-columns: 1fr; }
-  @media (min-width: 900px) { .td-moi-luoi { grid-template-columns: 7fr 5fr; gap: var(--k-8); } }
-  .td-moi-chu h2 { max-width: 22ch; }
-  .td-moi-chu .cau { display: block; }
-  .td-moi-chu .dan { margin-bottom: var(--k-6); }
-  /* Ngày cập nhật thực đơn: dòng nhỏ chữ trắng cuối khối đỏ. */
-  .td-cap-nhat { margin: var(--k-6) 0 0; }
-  /* LenTang3 bản gọn là một thẻ trắng trên dải đỏ: .the (cong-khai.css) tự đặt lại
-     biến màu chữ và vòng focus của nền sáng, ở đây giới hạn bề rộng. Viền trái đỏ của
-     thẻ trùng màu dải đỏ nên mép thẻ trông như lùi vào 4px: đổi sang đỏ sậm. */
-  .td-the-tang3 { max-width: 480px; }
-  .td-the-tang3 :global(.lt3-gon.the) { border-left-color: var(--do-sau); }
+  /* --- Bò tại quầy: một thẻ trắng ------------------------------------------------- */
+  .td-quay h2 { max-width: 18ch; }
+  .td-quay h2 .cau { display: block; }
+  .td-quay .dan { margin-bottom: var(--k-4); }
+  .td-quay > p:not(.hieu):not(.dan):not(.td-them) { margin: 0 0 var(--k-3); max-width: 60ch; }
+  .td-quay-nhan {
+    margin-top: var(--k-7); padding-top: var(--k-6);
+    border-top: 1px solid var(--vien);
+  }
+  /* Thẻ lồng trong thẻ trắng (các thẻ của Chọn theo gu, thẻ đọc nhãn khay): nền xám nhạt F4 của bảng — thẻ trắng trên
+     thẻ trắng chỉ còn viền 1,30 : 1, không nhìn ra là thẻ. */
+  .td-quay :global(.the) { background: var(--kem-sau); }
+  /* Dưới 600px thẻ đọc nhãn khay tràn hết bề ngang của thẻ trắng (bằng bề rộng nội dung trang, như ở trang chủ): năm
+     trường cần đủ chỗ để đọc. Lề âm gồm cả viền 1px của thẻ trắng: hai viền trùng nhau. */
+  @media (max-width: 599.98px) { .td-quay-nhan { margin-inline: calc(-1 * var(--dem-the) - 1px); } }
+  .td-them {
+    display: flex; gap: var(--k-3); align-items: flex-start;
+    margin: var(--k-6) 0 0; padding: var(--k-2) 0 var(--k-2) var(--k-4);
+    border-left: 3px solid var(--do);
+    max-width: 60ch; font-size: var(--co-dan); line-height: 1.5; font-weight: 600;
+  }
+  .td-them :global(svg) { width: 24px; height: 24px; flex: none; color: var(--nhan); margin-top: 3px; }
+  .td-quay-nhom { margin-top: var(--k-6); }
+  .td-cap-nhat { margin: var(--k-5) 0 0; }
 </style>
