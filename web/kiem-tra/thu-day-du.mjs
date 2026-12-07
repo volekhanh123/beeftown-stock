@@ -4233,6 +4233,60 @@ try {
         mayGia.datKichBan('day-du');
       }
     } });
+
+    // (j) Nhãn ba nút ngày: tiếng Việt ở 390 và 360 px mỗi nút đúng một dòng chữ, cao ≥ 48px, cách nhau 8px, dấu ✓ không đè
+    // chữ; ở 320 px và tiếng Anh / Hàn được xuống dòng nhưng không cắt chữ; không tràn ngang.
+    await phan('(j) nhãn nút ngày một dòng', async () => {
+      const { c, p } = await moi();
+      try {
+        const doNut = () => p.evaluate(() => {
+          const nut = [...document.querySelectorAll('[data-ngay-nhanh]')];
+          return {
+            tran: document.documentElement.scrollWidth > innerWidth + 0.5,
+            nut: nut.map(a => {
+              const k = a.getBoundingClientRect();
+              const r = document.createRange(); r.selectNodeContents(a);
+              const dong = [...r.getClientRects()];
+              const chu = r.getBoundingClientRect();
+              const dau = getComputedStyle(a, '::after');
+              const coDau = dau.content !== 'none' && dau.content !== 'normal';
+              // Hộp của dấu ✓ (absolute, góc trên bên phải; line-height 1): từ top, right, width, cỡ chữ đã tính của ::after.
+              const hop = coDau ? {
+                phai: k.right - parseFloat(dau.right || '0'), trai: k.right - parseFloat(dau.right || '0') - parseFloat(dau.width || '0'),
+                tren: k.top + parseFloat(dau.top || '0'), duoi: k.top + parseFloat(dau.top || '0') + parseFloat(dau.fontSize || '0'),
+              } : null;
+              return {
+                chu: a.textContent.trim(), cao: Math.round(k.height * 10) / 10, trai: k.left, phai: k.right, tren: k.top, day: k.bottom,
+                soDong: new Set(dong.map(x => Math.round(x.top))).size, cat: a.scrollWidth > a.clientWidth + 0.5,
+                deDau: !!hop && dong.some(x => x.right > hop.trai + 0.5 && x.left < hop.phai - 0.5 && x.top < hop.duoi - 0.5 && x.bottom > hop.tren + 0.5),
+              };
+            }),
+          };
+        });
+        for (const [rong, cao] of [[390, 844], [360, 740], [320, 640]]) {
+          await p.setViewportSize({ width: rong, height: cao });
+          for (const nn of NGON_NGU) {
+            const hoiBan = duongDanTuongUng('/dat-ban', nn);
+            for (const ngay of [homNay, ngayMai, ngayBa]) {
+              await p.goto(`${goc}${hoiBan}?ngay=${ngay}`, { waitUntil: 'load' });
+              const d = await doNut();
+              // Khe giữa hai nút cạnh nhau: ngang nếu cùng hàng, dọc nếu nút sau xuống hàng mới (dưới 360px: hai cột).
+              const khe = d.nut.slice(1).map((x, i) => Math.round((Math.abs(x.tren - d.nut[i].tren) < 1 ? x.trai - d.nut[i].phai : x.tren - d.nut[i].day) * 10) / 10);
+              const chung = d.nut.length === 3 && !d.tran && d.nut.every(x => x.cao >= 47.5 && !x.cat && !x.deDau) && khe.every(k => k >= 7.5);
+              if (nn === 'vi' && rong >= 360) {
+                ok(`${hoiBan}?ngay=${ngay} ${rong}px: ba nút ngày mỗi nút một dòng chữ, cao ≥ 48px, cách 8px, dấu ✓ không đè chữ, không tràn ngang`,
+                   chung && d.nut.every(x => x.soDong === 1), JSON.stringify({ khe, ...d }));
+              } else {
+                ok(`${hoiBan}?ngay=${ngay} ${rong}px: ba nút ngày không cắt chữ, cao ≥ 48px, cách 8px, dấu ✓ không đè chữ, không tràn ngang`,
+                   chung, JSON.stringify({ khe, ...d }));
+              }
+            }
+          }
+        }
+      } finally {
+        await c.close();
+      }
+    });
   });
 
   // =========================================================================

@@ -1056,7 +1056,11 @@ const NGAY_NHANH = [
   .hb-doi-ngay { margin: 0 0 var(--k-5); }
   .hb-doi-ngay .o { margin: 0; }
   /* Ba nút cùng hàng, cùng cỡ với chip giờ (cao 48px, cách 8px). */
-  .hb-ngay-nhanh { display: grid; gap: var(--k-2); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Ba nút ngày: nhãn tiếng Việt một dòng. Đo 08/12/2026 (Montserrat đậm): «Ngày khác» rộng 89px ở cỡ 16, 78px ở cỡ 14;
+     nút rộng 74px ở màn 320, 87px ở 360, 97px ở 390. Dưới 360px: hai cột, «Ngày khác» cả hàng (cỡ 16 vừa, "Tomorrow" không
+     bị cắt). Từ 360px: ba cột, cỡ 14, đệm ngang 2px. Từ 600px: nút đủ rộng, lại cỡ 16. */
+  .hb-ngay-nhanh { display: grid; gap: var(--k-2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hb-chon-ngay[data-ngay-nhanh='khac'] { grid-column: 1 / -1; }
   .hb-chon-ngay {
     position: relative;
     display: flex; align-items: center; justify-content: center; text-align: center;
@@ -1065,13 +1069,22 @@ const NGAY_NHANH = [
     font-weight: 700; font-size: 16px; line-height: 1.25; text-decoration: none;
     transition: background-color var(--nhanh), border-color var(--nhanh), color var(--nhanh);
   }
+  @media (min-width: 360px) {
+    .hb-ngay-nhanh { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .hb-chon-ngay[data-ngay-nhanh='khac'] { grid-column: auto; }
+    .hb-chon-ngay { font-size: 14px; padding-inline: 2px; }
+  }
+  @media (min-width: 600px) {
+    .hb-chon-ngay { font-size: 16px; padding-inline: var(--k-3); }
+  }
   @media (hover: hover) { .hb-chon-ngay:hover { border-color: var(--do); } }
   /* Nút đang chọn: nền đỏ, chữ trắng VÀ dấu ✓ (không chỉ bằng màu) — như chip giờ. */
   .hb-chon-ngay[aria-current] { background: var(--do); border-color: var(--do); color: var(--kem); }
   .hb-chon-ngay[aria-current]::after {
     content: '✓'; content: '✓' / '';
-    position: absolute; top: 3px; right: 7px;
-    font-size: 13px; font-weight: 800; line-height: 1;
+    /* Góc trên, cao hơn dòng chữ (chữ giữa nút cao 48px bắt đầu từ ~14px): không đè chữ. */
+    position: absolute; top: 2px; right: 4px;
+    font-size: 11px; font-weight: 800; line-height: 1;
   }
   .hb-chon-ngay:focus-visible { outline: 3px solid var(--than); outline-offset: 2px; }
   @media (forced-colors: active) {

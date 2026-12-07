@@ -184,7 +184,10 @@ chữ đã gõ ở lại, đúng một nút `aria-current="date"` có dấu ✓,
 hiện cùng ô lịch); tắt JavaScript (link giữ `so_khach`, utm, `#hb-gio`); chip số người (mặc định, `?so_khach=4`, luật bản nháp,
 số gửi đi; lưới 4 cột từ 360px, 3 cột dưới, chip ≥ 48px cách ≥ 8px); phần gập (một `<details>`, đóng sẵn, mở khi bản nháp có dịp
 hay ghi chú, không gửi ô nhận tin từ phần đang đóng); hai câu trạng thái đúng lúc; màn đầu 390 × 844 (tới hết hàng chip giờ đầu
-trên thanh đáy, ba thứ tiếng, chỉ ca tối và đủ hai ca; nút gửi trong 1.688px) và số đo ở 360 × 740; không nền `#F4F4F4` ở mọi trạng thái. Kịch bản
+trên thanh đáy, ba thứ tiếng, chỉ ca tối và đủ hai ca; nút gửi trong 1.688px) và số đo ở 360 × 740; không nền `#F4F4F4` ở mọi trạng thái;
+(08/12/2026) bản nháp vào form dựng tại chỗ (trang về đường dẫn trơn lúc hôm nay hết chỗ, bản nháp mang ngày khác: họ tên, số
+điện thoại, số người, dịp, ghi chú, nguồn, giờ có lại và được gửi đi); nhãn ba nút ngày (tiếng Việt một dòng ở 390 và 360px; 320px
+và en / ko được xuống dòng, không cắt chữ; ≥ 48px, cách 8px, dấu ✓ không đè chữ). Kịch bản
 `tuyen-dung-mo` / `tuyen-dung-dut` / `tuyen-dung-loi` (nhóm 9): form nộp hồ sơ bấm đúp chỉ gửi một
 hồ sơ; mạng đứt thì khung "không chắc", không dựng form, không nút mời nộp; database từ chối thì quay về
 `?vi_tri=` và điền lại chữ đã gõ, ô đồng ý không tích sẵn; file CV quá 5MB báo sát ô, không gửi. Kịch bản
