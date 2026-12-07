@@ -2025,6 +2025,19 @@ try {
           const dau = await p.evaluate(doKhongPopover);
           ok(`${nhan}: lưới một cột, không tràn ngang, mỗi thẻ: tên và nhãn bảo quản một lần, không chỗ bấm chết, không gì rộng hơn thẻ, mỗi cỡ gói một cụm chọn trong hộp của thẻ`,
              dau.soThe > 0 && dau.cot === 1 && dau.tran <= 0 && dau.saiThe.length === 0, JSON.stringify({ ...dau, saiThe: dau.saiThe.slice(0, 6) }));
+          // Tên của thẻ (nút tên ẩn ở đây) hiện thành chữ và tới được trình đọc màn hình như tên của h3 — nội dung sinh
+          // ::after của span .mtv-ten-chu, span đó đang hiện. textContent của h3 vẫn đúng một tên (không chép lần hai).
+          const tenThe = await p.locator('#chon-goi article').evaluateAll(as => as.map(a => {
+            const h = a.querySelector('h3');
+            return { ten: (a.querySelector('.mtv-hop-ten') ?? h)?.textContent?.trim() ?? '', cao: h?.getBoundingClientRect().height ?? 0, chu: h?.textContent?.trim() ?? '' };
+          }));
+          const saiTen = [];
+          for (const t of tenThe) {
+            const so = await p.getByRole('heading', { level: 3, name: t.ten, exact: true }).count();
+            if (!t.ten || so !== 1 || t.cao < 16 || t.chu !== t.ten) saiTen.push({ ...t, so });
+          }
+          ok(`${nhan}: tên mỗi thẻ hiện thành chữ và là tên của h3 cho trình đọc màn hình (đúng một tiêu đề mỗi tên); textContent của h3 đúng một tên`,
+             tenThe.length > 0 && saiTen.length === 0, `${tenThe.length} thẻ · sai: ${JSON.stringify(saiTen.slice(0, 4))}`);
           const theMot = p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="top-blade_400"]') });
           // Ô chọn không thấy được thì chọn không được: ghi lại là hỏng, không làm đổ cả nhóm.
           const chonDuoc = await p.locator('select.mtv-so[name="top-blade_400"]').selectOption('1', { timeout: 5000 }).then(() => true).catch(() => false);

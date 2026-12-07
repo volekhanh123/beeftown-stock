@@ -139,7 +139,7 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
   </div>
   <p class="nhan-mon mtv-bao-quan">{nhanBaoQuan}</p>
   <h3 lang={langTenHienThi}>
-    {coHop ? (<button type="button" class="mtv-ten" popovertarget={idHop} data-mtv-mo-chi-tiet data-mtv-ten={ten}>{ten}</button>) : ten}
+    {coHop ? (<><button type="button" class="mtv-ten" popovertarget={idHop} data-mtv-mo-chi-tiet>{ten}</button><span class="mtv-ten-chu" data-mtv-ten={ten}></span></>) : ten}
   </h3>
   <p class="mtv-co-goi">{coGoi}</p>
   <p class="mtv-gia-tu">{!motGoi && <><span>{c.tu}</span>{' '}</>}<span class="mtv-gia" data-tien>{dinhDangTien(goiGia.gia)}</span></p>
@@ -248,6 +248,14 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
   }
   .mtv-ten:focus-visible { outline: 3px solid var(--vong-focus); outline-offset: 2px; }
   @media (hover: hover) { .mtv-ten:hover { text-decoration: underline; text-underline-offset: 3px; } }
+  /* Tên dạng chữ trơn, chỉ hiện ở trình duyệt chưa biết popover (khi đó nút tên ẩn hẳn, vì không mở được gì): một span
+     rỗng trong h3, chữ là nội dung sinh (::after từ data-mtv-ten) của chính span đó — span hiện thì trình đọc màn hình đọc
+     tên như một phần của h3. Không chép tên thành chữ thật lần hai: textContent của h3 (công cụ đọc trang không CSS,
+     kiểm thử) phải còn đúng một tên. Ẩn / hiện chỉ bằng display, không dùng visibility: trang của phiên đã hết bị giấu
+     bằng visibility trên <html>, phần tử nào tự bật visibility trở lại sẽ lộ ra (crm test-noi-bo-dang-xuat cấm điều
+     đó ở mọi tệp của web). display: none cũng bỏ phần ẩn khỏi cây trợ năng, nên tên chỉ được đọc một lần. */
+  .mtv-ten-chu { display: none; }
+  .mtv-ten-chu::after { content: attr(data-mtv-ten); }
   .mtv-bao-quan { margin: 0; }
   .mtv-co-goi { margin: 0; font-size: var(--co-nho); color: var(--chu-phu); }
   .mtv-gia-tu { margin: 0; font-weight: 600; }
@@ -292,8 +300,8 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
     }
     .mtv-hop-dau, .mtv-hop-chan .hang-nut, .mtv-co-goi, .mtv-gia-tu,
     .mtv-the-chan [data-mtv-da-chon], [data-mtv-buoc-the] { display: none !important; }
-    .mtv-ten { visibility: hidden; pointer-events: none; cursor: auto; font-size: 0; min-height: 0; }
-    .mtv-ten::after { content: attr(data-mtv-ten); visibility: visible; font-size: 16px; }
+    .mtv-ten { display: none !important; }
+    .mtv-ten-chu { display: inline; }
   }
   /* Gương của khối trên cho trình duyệt có JavaScript mà chưa có API popover: script gắn .mtv-khong-popover lên khối gốc
      của trang khi coPopover = false (cũng là cách kiểm thử giả lập trình duyệt cũ: thu-day-du nhóm 12). Trong giả lập,
@@ -312,8 +320,8 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
   :global(.mtv-khong-popover) .mtv-hop-dau, :global(.mtv-khong-popover) .mtv-hop-chan .hang-nut,
   :global(.mtv-khong-popover) .mtv-co-goi, :global(.mtv-khong-popover) .mtv-gia-tu,
   :global(.mtv-khong-popover) .mtv-the-chan [data-mtv-da-chon], :global(.mtv-khong-popover) [data-mtv-buoc-the] { display: none !important; }
-  :global(.mtv-khong-popover) .mtv-ten { visibility: hidden; pointer-events: none; cursor: auto; font-size: 0; min-height: 0; }
-  :global(.mtv-khong-popover) .mtv-ten::after { content: attr(data-mtv-ten); visibility: visible; font-size: 16px; }
+  :global(.mtv-khong-popover) .mtv-ten { display: none !important; }
+  :global(.mtv-khong-popover) .mtv-ten-chu { display: inline; }
   .mtv-hop:popover-open {
     position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; max-height: 85dvh;
     overflow-y: auto; overscroll-behavior: contain;

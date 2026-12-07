@@ -502,15 +502,17 @@ await nhom('10 · THẺ GỌN KIỂU EL GAUCHO, HỘP CHỌN GÓI (popover)', as
   const KHAI_KP = ['display: block; position: static; inline-size: auto; block-size: auto; margin: 0; padding: 0;', 'border: 0; overflow: visible; background: none;'];
   const khoiSup = (css.match(/@supports not selector\(:popover-open\)\s*\{([\s\S]*?)\n  \}/) ?? [])[1] ?? '';
   const motDongCss = x => x.replace(/\s+/g, ' ');
-  ok('Chưa biết popover: hộp đứng gọn trong thẻ (đặt lại kiểu [popover] của trình duyệt), ẩn tên / nhãn lặp, cỡ gói và giá "Từ" của thẻ, cụm −/+ của thẻ, Xong; tên thành chữ (::after từ data-mtv-ten) — giống hệt ở @supports và ở .mtv-khong-popover',
+  ok('Chưa biết popover: hộp đứng gọn trong thẻ (đặt lại kiểu [popover] của trình duyệt), ẩn tên / nhãn lặp, cỡ gói và giá "Từ" của thẻ, cụm −/+ của thẻ, Xong; nút tên ẩn, span .mtv-ten-chu trong h3 hiện tên bằng ::after từ data-mtv-ten (chỉ bằng display, không visibility) — giống hệt ở @supports và ở .mtv-khong-popover',
      KHAI_KP.every(k => motDongCss(khoiSup).includes(k)) && /\.mtv-hop-dau, \.mtv-hop-chan \.hang-nut, \.mtv-co-goi, \.mtv-gia-tu,\s*\.mtv-the-chan \[data-mtv-da-chon\], \[data-mtv-buoc-the\] \{ display: none !important; \}/.test(khoiSup)
-       && /\.mtv-ten \{ visibility: hidden; pointer-events: none; cursor: auto; font-size: 0; min-height: 0; \}/.test(khoiSup)
-       && /\.mtv-ten::after \{ content: attr\(data-mtv-ten\); visibility: visible; font-size: 16px; \}/.test(khoiSup)
+       && /\.mtv-ten \{ display: none !important; \}/.test(khoiSup) && /\.mtv-ten-chu \{ display: inline; \}/.test(khoiSup)
+       && /\n\s*\.mtv-ten-chu \{ display: none; \}/.test(css.slice(0, css.indexOf('@supports not selector(:popover-open)'))) && !/visibility/.test(css)
+       && /<button type="button" class="mtv-ten" popovertarget=\{idHop\} data-mtv-mo-chi-tiet>\{ten\}<\/button><span class="mtv-ten-chu" data-mtv-ten=\{ten\}><\/span>/.test(THE.khuon)
+       && /\n\s*\.mtv-ten-chu::after \{ content: attr\(data-mtv-ten\); \}/.test(css)
        && KHAI_KP.every(k => motDongCss((css.match(/:global\(\.mtv-khong-popover\) \.mtv-hop \{([^}]*)\}/) ?? [])[1] ?? '').includes(k))
        && ['[data-mtv-mo-hop]', '[data-mtv-dong-hop]', '.mtv-hop-dau', '.mtv-hop-chan .hang-nut', '.mtv-co-goi', '.mtv-gia-tu', '.mtv-the-chan [data-mtv-da-chon]', '[data-mtv-buoc-the]']
             .every(x => css.includes(`:global(.mtv-khong-popover) ${x}`))
-       && /:global\(\.mtv-khong-popover\) \.mtv-ten \{ visibility: hidden; pointer-events: none; cursor: auto; font-size: 0; min-height: 0; \}/.test(css)
-       && /:global\(\.mtv-khong-popover\) \.mtv-ten::after \{ content: attr\(data-mtv-ten\); visibility: visible; font-size: 16px; \}/.test(css)
+       && /:global\(\.mtv-khong-popover\) \.mtv-ten \{ display: none !important; \}/.test(css)
+       && /:global\(\.mtv-khong-popover\) \.mtv-ten-chu \{ display: inline; \}/.test(css)
        && !/:is\(/.test(css.slice(css.indexOf(':global(.mtv-khong-popover)'))));
   const cssTrang = boChuThichCss(TRANG.style);
   ok('Chưa biết popover: lưới gói một cột, hai cột từ 600px (@supports và .mtv-khong-popover); script gắn lớp, bỏ role hộp thoại; con trỏ bàn tay của ảnh chỉ do script gắn khi biết popover',
