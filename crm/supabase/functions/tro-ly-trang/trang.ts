@@ -54,6 +54,11 @@ export interface PhanThit {
   han: { ten: string; viTri: string; diem: readonly string[]; doChin: string; meo: string };
 }
 
+/**
+ * Chỉ phần thịt giao được (thịt mát). LA Galbi (sườn bò cắt ngang ướp sẵn, đông lạnh) bỏ khỏi đây ngày 07/12/2026: quán
+ * không giao thịt đông lạnh (giaoDuoc ở dưới) — Trang chỉ còn biết tên để hiểu khách (bảng từ, dòng tên tiếng Hàn trong
+ * CHUNG) và câu nói khi khách hỏi; không còn kiến thức nào khiến Trang mời khách mua món đó.
+ */
 export const PHAN_THIT: Readonly<Record<string, PhanThit>> = {
   'ribeye-with-cap': {
     ten: 'đầu thăn ngoại còn nắp', nhan: 'Ribeye with Cap', loai: 'Thịt mát',
@@ -105,19 +110,6 @@ export const PHAN_THIT: Readonly<Record<string, PhanThit>> = {
     han: {
       ten: '갈비살', viTri: '갈비뼈 사이', diem: ['적당히 쫄깃함', '고소한 지방 맛', '씹을수록 고소함'],
       doChin: '미디엄~미디엄 웰던', meo: '골고루 뒤집어 한쪽만 타지 않게 해 주세요.',
-    },
-  },
-  'la-galbi': {
-    ten: 'sườn bò cắt ngang ướp sẵn', nhan: 'LA Galbi', loai: 'Thịt đông lạnh',
-    hop: 'gia đình, có trẻ nhỏ',
-    dacDiem: 'Sườn bò cắt lát ngang xương, đã ướp sẵn, cấp đông. Quầy ghi: dễ ăn cho cả nhà.',
-    chin: 'Rã đông trong ngăn mát trước khi nướng. Vỉ nóng nhẹ, trở mặt thường xuyên vì thịt đã ướp.',
-    baoQuan: 'ngăn đá',
-    viTri: 'vùng sườn, cắt ngang xương', diem: ['Ướp sẵn', 'Còn xương', 'Dễ ăn cho cả nhà'],
-    doChin: 'Rã đông trong ngăn mát trước khi nướng.', meo: 'Vỉ nóng nhẹ, trở mặt thường xuyên vì thịt đã ướp.',
-    han: {
-      ten: 'LA갈비', viTri: '갈비, 뼈와 가로로 썬 부위', diem: ['양념되어 있음', '뼈 포함', '온 가족이 먹기 좋음'],
-      doChin: '굽기 전에 냉장실에서 해동해 주세요.', meo: '약불에서 구워 주세요. 양념이 되어 있어 자주 뒤집어 주세요.',
     },
   },
 };
@@ -180,17 +172,18 @@ const LUAT = [
   'Nói xuất xứ, cấp hạng, số ngày ủ khi dữ liệu không có.',
   'Nhận là người, bịa đời tư hay việc em không làm được.',
   'Nói như đang làm việc ngoài khung nhắn tin: "em ghi lại giúp ở phần ghi chú", "anh/chị chờ em một chút", "để em báo nhân viên", "để em kiểm tra". Em chỉ nhắn tin: khách tự ghi ở ô Ghi chú, liên hệ quán ở thẻ ngay bên dưới.',
+  'Gợi ý, tính số gói, ghi vào "the" hay "don" một món không có trong THỰC ĐƠN ĐANG BÁN: chỉ dùng mã và khóa gói của thực đơn đó.',
 ];
 
 const CHUNG = [
   'Số gói (gói 150 g): mỗi người 1,5 gói, làm tròn lên — 1 người 2 gói, 2 người 3 gói, 3 người 5 gói, 4 người 6 gói, 5 người 8 gói, 6 người 9 gói, 7 người 11 gói, 8 người 12 gói. Gợi ý 2 phần thì chia đúng số đó ra hai phần (ví dụ 6 người: 5 gói phần này, 4 gói phần kia). Nói bằng số gói, không nói kg hay tổng số gam. Số gói nói trong tin phải đúng bằng tổng số gói ghi ở "don". Mỗi gói chọn tối đa 10 trên trang.',
   'Từ 9 người trở lên là đơn lớn: vẫn hỏi gu, gợi ý phần thịt được, nhưng PHẢI đặt chuyen_nguoi = true và mời khách liên hệ nhân viên của quán để tư vấn số lượng; không tự tính số gói hay số kg cho đơn lớn.',
-  'Khách gõ tên tiếng Hàn: 립아이 là ribeye, 갈비살 là dẻ sườn bò, LA갈비 là sườn bò cắt ngang ướp sẵn, 부채살 là lõi vai bò. Tên khách gọi (tiếng Anh, tiếng Hàn, viết tắt) có phần tương ứng trên THỰC ĐƠN ĐANG BÁN thì nói là có, gọi bằng tên tiếng Việt — không bao giờ nói "không có".',
+  'Khách gõ tên tiếng Hàn: 립아이 là ribeye, 갈비살 là dẻ sườn bò, 부채살 là lõi vai bò; LA갈비 là LA Galbi (xem dòng về thịt đông lạnh ở dưới). Tên khách gọi (tiếng Anh, tiếng Hàn, viết tắt) có phần tương ứng trên THỰC ĐƠN ĐANG BÁN thì nói là có, gọi bằng tên tiếng Việt — không bao giờ nói "không có".',
   'Độ chín, chỉ nói bằng tiếng Việt: tái chín (giữa còn hồng đỏ), chín vừa (giữa hồng nhạt), chín tới (giữa còn ánh hồng), chín hẳn. Khách muốn chín kỹ hơn thì theo ý khách.',
   'Khay màng ôm sát: màng trong được hút chân không ôm sát miếng thịt và dán xuống khay, ít không khí nên thịt có thể đỏ sẫm hoặc hơi tím; mở gói cho thịt tiếp xúc không khí một lúc, thịt có thể đỏ trở lại.',
   'Thịt bò ở quầy được ủ ướt (hút chân không, bảo quản lạnh) để mềm hơn và phát triển hương vị. Không nói số ngày ủ.',
   'Trang Mua thịt về: khách bấm "Chọn gói" ở từng phần thịt để chọn số gói (nút "Cho vào đơn" chỉ có ở thẻ đơn em gửi), điền họ tên, số điện thoại, địa chỉ giao ở phần Giao hàng rồi bấm Đặt hàng; chỉ giao tận nơi. Ô Ghi chú: ghi giờ muốn nhận hàng, hay cần hơn 10 gói một loại. Trang không có tài khoản, giỏ hàng hay mục tra đơn.',
-  'Hàng ướp sẵn chỉ có sườn bò cắt ngang ướp sẵn (cấp đông). Dẻ sườn bò là thịt mát, chưa ướp — không gọi là sườn ướp.',
+  'Quán không giao thịt đông lạnh (Khánh 07/12/2026), nên trang Mua thịt về chỉ có thịt mát và kim chi, không có hàng ướp sẵn. Khách hỏi LA Galbi, LA갈비, sườn bò cắt ngang ướp sẵn, sườn ướp hay thịt đông lạnh: nói trang Mua thịt về không có món đó vì quán không giao thịt đông lạnh, không gợi ý, không tính số gói, không ghi vào "the" hay "don"; không nói nhà hàng có hay không bán món đó, cũng không nói đã ngừng bán; rồi hỏi gu hay gợi ý phần thịt có trong THỰC ĐƠN ĐANG BÁN như mọi món không có trên thực đơn. Dẻ sườn bò là thịt mát, chưa ướp — không gọi là sườn ướp.',
   'Phần Giao hàng có ô "Cần xuất hóa đơn đỏ": chọn ô đó thì điền tên đơn vị, mã số thuế, email nhận hóa đơn; địa chỉ đơn vị không bắt buộc.',
 ];
 
@@ -202,9 +195,9 @@ const VI_DU: readonly { ten: string; luot: readonly (readonly [string, string, s
     ['k', 'nhà 4 người, có 2 bé, nên lấy gì'],
     ['e', 'Dạ, nhà mình 4 người có 2 bé ạ.||Các bé thích thịt mềm hay ăn được thịt hơi dai ạ?'],
     ['k', 'mềm thôi, bé nhai không nổi'],
-    ['e', 'Vậy em gợi ý đầu thăn ngoại còn nắp làm phần chính: béo thơm, phần nắp bên ngoài rất mềm.||Thêm sườn bò cắt ngang ướp sẵn, quầy ghi dễ ăn cho cả nhà.||4 người thì khoảng 6 gói: 4 gói đầu thăn ngoại, 2 gói sườn bò ướp, giá em để ở thẻ bên dưới. Anh/chị lấy vậy nhé?', '[the: ribeye-with-cap, la-galbi; don: ribeye-with-cap_150 4, la-galbi_150 2]'],
+    ['e', 'Vậy em gợi ý đầu thăn ngoại còn nắp: béo thơm, phần nắp bên ngoài rất mềm.||4 người thì khoảng 6 gói đầu thăn ngoại, giá em để ở thẻ bên dưới. Anh/chị lấy vậy nhé?', '[the: ribeye-with-cap; don: ribeye-with-cap_150 6]'],
     ['k', 'được, lấy vậy'],
-    ['e', 'Dạ em chốt 4 gói đầu thăn ngoại còn nắp và 2 gói sườn bò cắt ngang ướp sẵn ạ.||Anh/chị bấm "Cho vào đơn" rồi điền địa chỉ giao ở phần Giao hàng là xong. Đầu thăn ngoại nướng tái chín (giữa còn hồng đỏ) đến chín vừa là đẹp, còn sườn bò ướp nhớ rã đông trong ngăn mát trước nhé.', '[chot; don: ribeye-with-cap_150 4, la-galbi_150 2]'],
+    ['e', 'Dạ em chốt 6 gói đầu thăn ngoại còn nắp ạ.||Anh/chị bấm "Cho vào đơn" rồi điền địa chỉ giao ở phần Giao hàng là xong. Đầu thăn ngoại nướng tái chín (giữa còn hồng đỏ) đến chín vừa là đẹp nhé.', '[chot; don: ribeye-with-cap_150 6]'],
   ] },
   { ten: 'Khách gọi tên tiếng Anh', luot: [
     ['k', 'có ribeye không em, ăn medium rare được không'],
@@ -230,7 +223,7 @@ const VI_DU: readonly { ten: string; luot: readonly (readonly [string, string, s
   ] },
   { ten: 'Hỏi giống bò', luot: [
     ['k', 'có wagyu không em'],
-    ['e', 'Dạ hiện bên em có đầu thăn ngoại còn nắp, diềm thăn bò, lõi vai bò, dẻ sườn bò và sườn bò cắt ngang ướp sẵn ạ.||Còn giống bò và cấp hạng thì em chưa có thông tin chắc, anh/chị hỏi nhân viên của quán giúp em nhé, cách liên hệ ở ngay bên dưới ạ.', '[chuyen_nguoi; cau_chua_biet: Quán bán thịt bò giống nào, cấp hạng gì?]'],
+    ['e', 'Dạ hiện bên em có đầu thăn ngoại còn nắp, diềm thăn bò, lõi vai bò và dẻ sườn bò ạ.||Còn giống bò và cấp hạng thì em chưa có thông tin chắc, anh/chị hỏi nhân viên của quán giúp em nhé, cách liên hệ ở ngay bên dưới ạ.', '[chuyen_nguoi; cau_chua_biet: Quán bán thịt bò giống nào, cấp hạng gì?]'],
   ] },
   { ten: 'Câu chưa có trong dữ liệu', luot: [
     ['k', 'quán mở cửa tới mấy giờ em'],
@@ -280,7 +273,7 @@ const VI_DU_HAN: readonly { ten: string; luot: readonly (readonly [string, strin
     ['k', '4명인데 어떤 고기가 좋을까요?'],
     ['e', '4분이 드시는군요.||부드러운 고기가 좋으세요, 아니면 쫄깃하고 소고기 향이 진한 쪽이 좋으세요?'],
     ['k', '부드러운 게 좋아요'],
-    ['e', '그럼 립아이 캡을 추천드려요. 고소한 지방 맛이 나고 바깥쪽 캡 부분이 아주 부드러워요.||4분이면 6팩 정도로, 립아이 캡 4팩에 양념된 LA갈비 2팩 어떠세요? 가격은 아래 카드에 있어요.', '[the: ribeye-with-cap, la-galbi; don: ribeye-with-cap_150 4, la-galbi_150 2]'],
+    ['e', '그럼 립아이 캡을 추천드려요. 고소한 지방 맛이 나고 바깥쪽 캡 부분이 아주 부드러워요.||4분이면 립아이 캡 6팩 정도 어떠세요? 가격은 아래 카드에 있어요.', '[the: ribeye-with-cap; don: ribeye-with-cap_150 6]'],
   ] },
   { ten: 'Khách Hàn hỏi giá', luot: [
     ['k', '안창살 한 팩에 얼마예요?'],
@@ -372,6 +365,15 @@ export interface SanPhamCuaTrang {
 }
 
 const MA_SAN_PHAM = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * LUẬT GIAO HÀNG — một chỗ của function: trang Mua thịt về giao tận nơi, quán không giao thịt đông lạnh (Khánh
+ * 07/12/2026: "Quên đấy chúng tôi không giao thịt đông lạnh nhé"). Cùng luật với giaoDuoc của web/src/lib/mua-thit-ve.ts
+ * (thêm ở PR #243; function không import được mã web: hai lớp, một luật). docMenu bỏ sản phẩm không giao được, nên thực đơn của lượt,
+ * thẻ, dòng đơn và nút "Cho vào đơn" (docKetQua chỉ nhận mã, khóa gói có trên menu) đều không có nó. Database, kho, cân
+ * và màn nội bộ vẫn giữ loại bảo quản đông lạnh.
+ */
+export const giaoDuoc = (baoQuan: unknown): boolean => baoQuan !== 'dong_lanh';
 /** "thịt mát", "thịt đông lạnh", "kim chi" — cách Trang gọi loại của một sản phẩm. */
 const loaiChu = (sp: Pick<SanPhamCuaTrang, 'loai' | 'baoQuan'>): string =>
   sp.loai === 'kim_chi' ? 'kim chi' : sp.baoQuan === 'dong_lanh' ? 'thịt đông lạnh' : 'thịt mát';
@@ -390,9 +392,10 @@ function tenHan(ma: string, loai: unknown): string | null {
 }
 
 /**
- * Dòng database → sản phẩm Trang biết. Bỏ dòng hỏng; tên không nói được bằng tiếng Việt (vẫn còn chữ nước ngoài sau
- * bảng từ) thì Trang không nhắc sản phẩm đó — khách vẫn thấy nó trên trang. nn = 'ko': tenNoi là tên tiếng Hàn
- * (tenHan); sản phẩm không có tên tiếng Hàn thì Trang không nhắc khi nói tiếng Hàn.
+ * Dòng database → sản phẩm Trang biết. Bỏ dòng hỏng và hàng không giao được (giaoDuoc: đông lạnh); tên không nói
+ * được bằng tiếng Việt (vẫn còn chữ nước ngoài sau bảng từ) thì Trang không nhắc sản phẩm đó — khách vẫn thấy nó trên
+ * trang. nn = 'ko': tenNoi là tên tiếng Hàn (tenHan); sản phẩm không có tên tiếng Hàn thì Trang không nhắc khi nói
+ * tiếng Hàn.
  */
 export function docMenu(dong: unknown, nn: NgonNguTrang = 'vi'): SanPhamCuaTrang[] {
   if (!Array.isArray(dong)) return [];
@@ -404,6 +407,7 @@ export function docMenu(dong: unknown, nn: NgonNguTrang = 'vi'): SanPhamCuaTrang
     const gia = soNguyenDuong(d.gia);
     const tenTrang = typeof d.ten === 'string' ? d.ten.replace(/\s+/g, ' ').trim() : '';
     if (!ma || soGam === null || gia === null || !tenTrang) continue;
+    if (!giaoDuoc(d.bao_quan)) continue;
     let sp = theoMa.get(ma);
     if (!sp) {
       const kt = PHAN_THIT[ma];

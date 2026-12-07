@@ -324,6 +324,14 @@ Trang **không bao giờ ghi số tiền** trong tin: thẻ phần thịt và th
 Cần người thật: thẻ "Liên hệ nhân viên của quán" với đúng các kênh đã công bố (hotline, Zalo OA, Facebook); không kênh
 nào thì câu ghi vào ô Ghi chú.
 
+**Không hàng đông lạnh** (Khánh 07/12/2026: quán không giao thịt đông lạnh): `docMenu` của hàm bỏ mọi sản phẩm
+`bao_quan = 'dong_lanh'` qua `giaoDuoc` của `trang.ts` (cùng luật với `giaoDuoc` của `src/lib/mua-thit-ve.ts` — PR #243 —,
+hai lớp một luật), nên thực đơn của lượt, thẻ, dòng đơn và **Cho vào đơn** không bao giờ có gói đông lạnh — mã hay khóa gói lạ
+Claude trả về bị `docKetQua` bỏ, kể cả câu cũ trả lại khi bấm đúp. Lời dặn không còn kiến thức LA Galbi trong PHẦN THỊT
+và mẫu chat; Trang chỉ còn biết tên (LA Galbi, LA갈비, sườn bò cắt ngang ướp sẵn) để hiểu khách. Khách hỏi thì Trang nói
+trang Mua thịt về không có món đó vì quán không giao thịt đông lạnh, không nói nhà hàng có hay không bán, rồi gợi ý từ
+thực đơn. Kiểm thử: `crm/test/test-tro-ly-trang-khong-dong-lanh.mjs`.
+
 **Nhịp như người** (`NHIP`, bản thử 18/11 — Khánh: "phải chục giây, rồi có bong bóng"): 1–2 giây hiện "Đã xem" và bong
 bóng đang soạn; tin đầu sau lời chào 9–11 giây, các lần sau 5–7 giây (máy chậm hơn thì không chờ thêm); tin thứ 2, 3 "gõ"
 2–4 giây; thẻ sau tin cuối 0,8 giây. Mất mạng, Claude lỗi: câu hệ thống "Tin của anh/chị chưa được trả lời" và nút
