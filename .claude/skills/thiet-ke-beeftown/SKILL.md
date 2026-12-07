@@ -158,8 +158,8 @@ than.
 
 **Phần của mỗi màu** (Khánh quyết 25/10/2026; nền kem và đầu trang trắng 07/12/2026): nền kem ấm; trắng ở đầu trang,
 thanh điều hướng đáy và thẻ; đen ở chân trang và dải tối
-giữ từ 11/10/2026 ("Quầy chọn bò" ở trang chủ; "Bò tại quầy" ở Thực đơn là thẻ trắng trên nền kem từ
-07/12/2026); đỏ cho nút, nhãn, giá. Hai dải đỏ đang chạy ("Đi cùng nhóm", trang Đến Beeftown) giữ như
+giữ từ 11/10/2026 ("Quầy chọn bò" ở trang chủ; "Bò tại quầy" ở Thực đơn và ba bước tới bàn ở Đến
+Beeftown là thẻ trắng trên nền kem từ 07/12/2026); đỏ cho nút, nhãn, giá. Hai dải đỏ đang chạy ("Đi cùng nhóm", trang Đến Beeftown) giữ như
 trước — Khánh xem ảnh chụp. Đừng đổi bề mặt của một khối để "cho đúng guideline".
 
 ### Màu theo bề mặt (trang công khai)
@@ -298,9 +298,11 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
 
 ## Ảnh, logo
 
-- **Ảnh chụp thật tại Beeftown** (`mat-tien`, mặt tiền 63 Hồ Tùng Mậu, 01/12/2026): `minhHoa: false`, không nhãn, chỉ ở khối
-  "Địa chỉ và lối lên" của trang Đến Beeftown (`LenTang3` `anhMatTien`). Alt gọi tên Beeftown và GS25 nhưng **không số tầng**
-  (biển ghi tầng khác "tầng 3" của chữ công khai). Danh sách và ngân sách: `web/THIET-KE.md` mục 7, "Ảnh chụp thật tại Beeftown".
+- **Ảnh chụp thật tại Beeftown** (`mat-tien`, `tu-ben-kia-duong`, `bien-hieu`, 01/12/2026): `minhHoa: false`, không nhãn, chỉ ở
+  trang Đến Beeftown — `mat-tien` ở khối "Địa chỉ và lối lên" (`LenTang3` `anhMatTien`), hai ảnh kia ở bước 1 và 2 của ba bước
+  tới bàn (07/12/2026; thẻ trắng trên nền kem, bước 3 chỉ có chữ cho tới khi chụp được quầy thật, không khung chờ). Alt gọi tên
+  Beeftown, GS25 khi ảnh thấy nó, **không số tầng** (biển ghi tầng khác "tầng 3" của chữ công khai); ảnh không để đọc được số
+  điện thoại của nơi khác. Danh sách và ngân sách: `web/THIET-KE.md` mục 7, "Ảnh chụp thật tại Beeftown".
 - **Ảnh thật của người khác** (giấy phép cho dùng lại) chỉ có ở trang Các phần thịt bò (`/phan-thit-bo`, Khánh quyết
   23/11/2026): `minhHoa: false`, **không** nhãn "Ảnh minh họa", alt không nói đây là ảnh của quán, tên người chụp ghi ở cuối
   trang (CC BY 2.0: kèm giấy phép, trang gốc, việc đã chỉnh), không in tên trang ảnh kho. Nguồn: `web/cong-cu/anh/NGUON-ANH-PHAN-BO.md`.
@@ -319,7 +321,7 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
   thì được, mặt người thì không**; hai ảnh bữa ăn có món phụ (`mon-an-chia-se`, `bua-an-cung-ban`) là
   hình minh họa — câu chữ và alt không kể tên, không hứa món phụ nào. **Không gian quán, lối vào,
   thang máy, mặt người: chỉ ảnh chụp thật** (cho tới khi có: `<KhungAnh>`). **Ngoại lệ tạm, Khánh quyết
-  10/11/2026**: quầy (bước 3 trang Đến Beeftown, `quay-chon-bo`) và ảnh sản phẩm trang Mua thịt về
+  10/11/2026**: quầy (`quay-chon-bo`; bước 3 trang Đến Beeftown bỏ ảnh này ngày 07/12/2026) và ảnh sản phẩm trang Mua thịt về
   (`mua-thit-mat`, `mua-thit-dong-lanh`, `mua-kim-chi`, chọn theo loại) là ảnh AI tạm có nhãn, tới khi có
   ảnh chụp thật; **12/11/2026** Khánh cho thêm `quay-chon-bo` ở màn đầu trang chủ (ảnh "1 · Chọn khay tại
   quầy" cạnh vỉ gas) — không thêm ảnh AI cho quầy, khay ở chỗ nào khác. Không ảnh kho (Unsplash…). Không

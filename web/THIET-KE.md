@@ -202,7 +202,7 @@ Nhãn "Ảnh minh họa" nằm trên ảnh nhưng có nền riêng (chữ trắn
 
 ### Phần của mỗi màu
 
-Nền kem ấm chiếm phần lớn trang (07/12/2026; trước đó nền trắng, Khánh quyết 25/10/2026); trắng ở đầu trang, thanh điều hướng đáy và thẻ; đen ở chân trang và "Quầy chọn bò" (trang chủ); đỏ cho nút, nhãn, giá. Hai dải đỏ đang chạy — "Đi cùng nhóm" ở trang chủ và trang Đến Beeftown — giữ như trước PR đổi nhận diện; Khánh xem ảnh chụp (`../THUONG-HIEU.md` mục 0, điểm E). Dải đen "Quầy chọn bò" ở lại theo quyết định 11/10/2026. "Bò tại quầy" của trang Thực đơn là thẻ trắng trên nền kem từ 07/12/2026 (brief bản mẫu A: "The black band and the three tabs go away") — mục 1, "Trang Thực đơn". Kiểm thử giữ bề mặt của từng khối (`crm/test/test-cong-khai-anh.mjs` nhóm 5; phép đo `trangChu`, `thucDon` của `do-giao-dien.mjs`).
+Nền kem ấm chiếm phần lớn trang (07/12/2026; trước đó nền trắng, Khánh quyết 25/10/2026); trắng ở đầu trang, thanh điều hướng đáy và thẻ; đen ở chân trang và "Quầy chọn bò" (trang chủ); đỏ cho nút, nhãn, giá. Hai dải đỏ đang chạy — "Đi cùng nhóm" ở trang chủ và trang Đến Beeftown — giữ như trước PR đổi nhận diện; Khánh xem ảnh chụp (`../THUONG-HIEU.md` mục 0, điểm E). Dải đen "Quầy chọn bò" ở lại theo quyết định 11/10/2026. "Bò tại quầy" của trang Thực đơn là thẻ trắng trên nền kem từ 07/12/2026 (brief bản mẫu A: "The black band and the three tabs go away") — mục 1, "Trang Thực đơn". Ba bước tới bàn của trang Đến Beeftown là thẻ trắng trên nền kem từ 07/12/2026 (trước đó là dải đen). Kiểm thử giữ bề mặt của từng khối (`crm/test/test-cong-khai-anh.mjs` nhóm 5; `thu-day-du.mjs` nhóm 7c; phép đo `trangChu`, `thucDon` của `do-giao-dien.mjs`).
 
 ### `/noi-bo` và kho — cùng bảng
 
@@ -367,7 +367,7 @@ Các ảnh dưới đây do **ChatGPT tạo ngày 11/10/2026** (bảy ảnh lúc
 
 | Id | Ảnh | Vị trí dùng | Khung (bề rộng đã dựng) | Điều kiện thay |
 |---|---|---|---|---|
-| `quay-chon-bo` | Tủ kính mát bày các phần bò đóng skin-pack trên khay đen phẳng, mỗi khay một nhãn trắng. Bản bốn (11/11/2026): sửa từ bản ba cùng bố cục, chỉ đổi cách đóng gói thành skin-pack thật. Bản ba (11/11/2026): sửa từ bản hai cùng bố cục, chỉ đổi khay nhựa trong thành khay đen như khay thật của quán. Bản hai: sửa từ bản một, chỉ hạ vân mỡ (bản một vân mỡ dày kiểu wagyu, đã bỏ) | Đến Beeftown, bước 3 (`TrangDenBeeftown`), dải đen; màn đầu trang chủ, ảnh "1 · Chọn khay tại quầy" từ 600px (`KhoiMoDau`, Khánh cho ngày 12/11/2026) | 4:3 (480 / 800) | Ảnh quầy thật (mục 8, cảnh 2) |
+| `quay-chon-bo` | Tủ kính mát bày các phần bò đóng skin-pack trên khay đen phẳng, mỗi khay một nhãn trắng. Bản bốn (11/11/2026): sửa từ bản ba cùng bố cục, chỉ đổi cách đóng gói thành skin-pack thật. Bản ba (11/11/2026): sửa từ bản hai cùng bố cục, chỉ đổi khay nhựa trong thành khay đen như khay thật của quán. Bản hai: sửa từ bản một, chỉ hạ vân mỡ (bản một vân mỡ dày kiểu wagyu, đã bỏ) | Màn đầu trang chủ, ảnh "1 · Chọn khay tại quầy" từ 600px (`KhoiMoDau`, Khánh cho ngày 12/11/2026). Trang Đến Beeftown bỏ ảnh này ngày 07/12/2026: bước 3 chỉ còn chữ cho tới khi chụp được quầy thật | 4:3 (480 / 800) | Ảnh quầy thật (mục 8, cảnh 2) |
 | `mua-thit-mat` | Một miếng bò sống kiểu ribeye đóng skin-pack trên khay đen phẳng, cạnh khăn vải kem (bản hai, 11/11/2026: đổi sang skin-pack thật) | Thẻ sản phẩm thịt mát (và mọi sản phẩm không phải kim chi, không đông lạnh) — `MuaThitThe` | 4:3 (400 / 800) – 1:1 (200 / 320) | Ảnh khay thật của từng sản phẩm |
 | `mua-thit-dong-lanh` | Những cuộn bò thái mỏng đông lạnh đóng skin-pack trên khay đen phẳng, màng phủ chút sương giá (bản hai, 11/11/2026: túi hút chân không đổi sang skin-pack) | Thẻ sản phẩm đông lạnh | 4:3 (400 / 800) – 1:1 (200 / 320) | Như trên |
 | `mua-kim-chi` | Kim chi cải thảo trong hộp nhựa trong, nắp đặt bên cạnh, đĩa nhỏ và đôi đũa inox | Thẻ kim chi | 4:3 (400 / 800) – 1:1 (200 / 320) | Ảnh hộp kim chi thật của quán |
@@ -435,6 +435,8 @@ Nguồn từng ảnh, kiểm giấy phép, cách dựng lại: `cong-cu/anh/NGUO
 | Id | Ảnh | Chỗ dùng | Khung (bề rộng) | Nguồn |
 |---|---|---|---|---|
 | `mat-tien` | Mặt tiền tòa nhà 63 Hồ Tùng Mậu nhìn từ dưới đường: biển đỏ Beeftown trên cùng, biển các quán khác ở giữa, GS25 ở tầng trệt; không người, không món | Đến Beeftown, khối "Địa chỉ và lối lên" (`LenTang3` với `anhMatTien`), ngay cạnh câu "Lối vào riêng ngay cạnh GS25…" — thay hình vẽ "3 + thang máy"; rộng tối đa 420px (điện thoại 360px). Trang chủ vẫn giữ hình vẽ | 4:5 (400 / 640 / 960), cắt giữa ảnh gốc 3:4, ≈ 0,29 MB cả bộ | Ảnh chụp thật ngày 01/12/2026 (`Claude outputs/Anh_mat_tien_2026-12-01/beeftown-mat-tien-63-ho-tung-mau-loi-vao-canh-gs25.jpg`, 1500 × 2000 — chép thành `mat-tien-3x4.jpg` trước khi chạy `tao-co-anh.py`) |
+| `tu-ben-kia-duong` | Số 63 Hồ Tùng Mậu nhìn từ bên kia đường: biển đỏ Beeftown trên cùng, GS25 ở tầng trệt; đã cắt bỏ băng rôn cho thuê và màn hình có số điện thoại của nơi khác | Đến Beeftown, bước 1 | 4:3 (400 / 640 / 960), cắt 1288 × 966 từ ảnh gốc | Ảnh chụp thật ngày 01/12/2026 (ảnh `MT03` đã chọn trong `2_AnhThat/chon/`) — chép phần cắt thành `tu-ben-kia-duong-4x3.jpg` |
+| `bien-hieu` | Hai tầng trên cùng nhìn từ dưới đường: biển đỏ Beeftown và biển "Nhà hàng bò nướng"; không thấy GS25 | Đến Beeftown, bước 2 | 4:3 (400 / 640 / 960), cả ảnh 2000 × 1500 | Ảnh chụp thật ngày 01/12/2026 (ảnh `MT02` đã chọn trong `2_AnhThat/chon/`) — chép thành `bien-hieu-4x3.jpg` |
 
 Ngân sách sau ảnh này (đo 01/12/2026): `public/anh/` 314 file, 7,84 MB (trần 8 MB, `tao-co-anh.py`). Chỗ còn lại lúc đó (≈ 0,16 MB) không đủ cho bộ ảnh lối vào, thang máy, quầy thật; ảnh món đã thu hồi được dọn ngày 07/12/2026 cùng trang Thực đơn mới (số đo mới ở "Ngân sách ảnh" bên trên); có ảnh thật thì xóa thêm bốn ảnh tạm (≈ 0,6 MB).
 
@@ -444,9 +446,9 @@ Ngân sách sau ảnh này (đo 01/12/2026): `public/anh/` 314 file, 7,84 MB (tr
 
 | Loại | Vị trí dùng | Tỷ lệ | Trạng thái | Điều kiện thay |
 |---|---|---|---|---|
-| `loi-vao` | Đến Beeftown, bước 1 (tới 63 Hồ Tùng Mậu) | 4:3 | cần chụp | Ảnh lối vào riêng ngay cạnh GS25 (mục 8, cảnh 6) |
-| `thang-may` | Đến Beeftown, bước 2 (thang máy lên tầng 3) | 4:3 | cần chụp | Ảnh thang máy ở lối vào riêng (mục 8, cảnh 6) |
-| `quay` | Chỉ còn là hình thay cho ảnh tạm `quay-chon-bo` (Đến Beeftown, bước 3) nếu ảnh chưa dựng cỡ — từ 10/11/2026 không hiện ở trang nào | 4:3 | cần chụp | Ảnh quầy thật (mục 8, cảnh 2) |
+| `loi-vao` | Chỉ còn là hình thay cho `tu-ben-kia-duong` và `bien-hieu` (Đến Beeftown, bước 1 và 2) nếu ảnh chưa dựng cỡ — từ 07/12/2026 không hiện ở trang nào | 4:3 | **vẫn cần chụp** | Ảnh lối vào riêng ngay cạnh GS25 (mục 8, cảnh 6) |
+| `thang-may` | Từ 07/12/2026 không chỗ nào dùng | 4:3 | **vẫn cần chụp** | Ảnh thang máy ở lối vào riêng (mục 8, cảnh 6) |
+| `quay` | Từ 07/12/2026 không chỗ nào dùng (Đến Beeftown bước 3 chỉ còn chữ) | 4:3 | cần chụp | Ảnh quầy thật (mục 8, cảnh 2) |
 | `khay` | Chỉ còn là hình thay cho `bo-van-mo-can` và ba ảnh tạm `mua-…` của thẻ Mua thịt về nếu ảnh chưa dựng cỡ — từ 10/11/2026 không hiện ở trang nào | theo khung của ảnh | cần chụp | Ảnh khay skin-pack có nhãn thật — khi có thì đặt cạnh thẻ đọc nhãn khay |
 | `ban-nuong` | Chỉ còn là hình thay cho `hero-vi-gas`, `mon-an-chia-se`, `bua-an-cung-ban` và ảnh món nếu ảnh chưa dựng cỡ — hiện không hiện ở trang nào | theo khung của ảnh | cần chụp | Ảnh bàn nướng có người (mục 8, cảnh 4) |
 
@@ -495,11 +497,11 @@ python3 -I web/cong-cu/anh/tao-co-anh.py <thư-mục-ảnh-menu> --chi 'mon-menu
 | # | Cảnh | Khung | Chỗ dùng | Ghi chú |
 |---|---|---|---|---|
 | 1 | **Hero**: bò có vân trên vỉ gas, một tay gắp đang đặt lát thịt, một góc bàn chia sẻ (chén sốt, rau, đĩa) | 4:3 **và** 4:5 (chụp riêng, hoặc chụp ngang 16:9 đủ rộng để cắt 4:3) | Màn đầu trang chủ | 4:3 (màn rộng): chủ thể ở giữa – trái; góc dưới bên trái yên — nhãn và chú thích nằm ở đó. 4:5 (điện thoại): chủ thể giữa khung, chừa khoảng thở trên và hai mép. Trang không đặt chữ hay logo lên ảnh (tagline là dải đỏ dưới ảnh); bài đăng, bạt thì chừa khoảng chữ riêng |
-| 2 | **Quầy và ba bước**: (a) quầy toàn cảnh với khay xếp ngay ngắn; (b) cận khay skin-pack có nhãn thật; (c) tay khách chọn khay, nhân viên chỉ vào nhãn tư vấn; (d) khay bên vỉ gas, cả bàn cùng nướng | 4:5 và 4:3 | Quầy chọn bò; ba bước; Đến Beeftown bước 3 | **Cùng ánh sáng, cùng góc máy** để nối thành hành trình. Nhãn đọc được tên phần cắt và các trường; khi giá chưa được duyệt công bố thì canh nét sao cho số tiền không đọc rõ — ảnh có số tiền là công bố giá |
+| 2 | **Quầy và ba bước**: (a) quầy toàn cảnh với khay xếp ngay ngắn; (b) cận khay skin-pack có nhãn thật; (c) tay khách chọn khay, nhân viên chỉ vào nhãn tư vấn; (d) khay bên vỉ gas, cả bàn cùng nướng | 4:5 và 4:3 | Quầy chọn bò; ba bước; Đến Beeftown bước 3 (đang chỉ có chữ) | **Cùng ánh sáng, cùng góc máy** để nối thành hành trình. Nhãn đọc được tên phần cắt và các trường; khi giá chưa được duyệt công bố thì canh nét sao cho số tiền không đọc rõ — ảnh có số tiền là công bố giá |
 | 3 | **Món đi cùng và đồ uống** | 1:1 hoặc 4:3, chọn một cho cả bộ | Trang Thực đơn | Dụng cụ, khẩu phần thật của quán; một nền thống nhất (mặt bàn của quán). Tên file theo mã món: `F05-1x1.jpg`, `D09-1x1.jpg`, `S01-4x3.jpg` (mã theo danh mục cuốn bản sáng 11/10/2026: F01–F23 món ăn, D01–D28 đồ uống, S01 Set 4 sốt). Chỉ chụp món đã chốt công thức. Trang đang dùng ảnh minh họa của cuốn (mục 7); ảnh chụp tách nền trên phông trơn thì đặt được thẳng lên nền trắng như hiện nay |
 | 4 | **Người cùng ăn**: người trưởng thành đi cùng gia đình, người thân; bạn bè; nhóm đồng nghiệp — đang chia món, nướng, trò chuyện tự nhiên | 4:3, 16:9 | Đi cùng nhóm, Cả bữa | Không dàn dựng cụng ly quá đà; trẻ em không làm trung tâm |
 | 5 | **Không gian** | 4:3, 16:9 | Trang chủ, Đến Beeftown | Ống kính gần góc nhìn người đứng — **không** dùng ống siêu rộng làm phòng rộng hơn thực tế |
-| 6 | **Đường đến**: số 63 Hồ Tùng Mậu nhìn từ vỉa hè (thấy số nhà); lối vào riêng ngay cạnh GS25; thang máy; cửa tầng 3 | 4:3 (ba khung của trang Đến Beeftown) + 4:5 cho mạng xã hội | Đến Beeftown, bước 1–3 | Chụp **cả ban ngày và ban đêm** (đèn thật lúc mở cửa) |
+| 6 | **Đường đến**: số 63 Hồ Tùng Mậu nhìn từ vỉa hè (thấy số nhà); lối vào riêng ngay cạnh GS25; thang máy; cửa tầng 3 | 4:3 (ba khung của trang Đến Beeftown) + 4:5 cho mạng xã hội | Đến Beeftown, bước 1–3 (bước 1 và 2 đang dùng ảnh mặt tiền, biển hiệu) | Chụp **cả ban ngày và ban đêm** (đèn thật lúc mở cửa) |
 | 7 | **Video đường lên**: một cảnh liền từ vỉa hè, qua lối vào riêng cạnh GS25, vào thang máy, tới cửa tầng 3 | dọc 9:16, 15–20 giây | Đến Beeftown, mạng xã hội | Có ảnh poster (khung đầu) và phụ đề vi / en / ko; không tự phát tiếng; không tải trước khi khách bấm |
 | 8 | **Phim thương hiệu** | 16:9 và 9:16 | Trang chủ (sau này), mạng xã hội | Cận cảnh món, âm thanh xèo trên vỉ, nhạc nhẹ, ít chữ. Âm thanh do khách bật; có poster; không bắt xem trước khi vào thực đơn |
 
@@ -537,7 +539,7 @@ Nguyên tắc: logo bộ 21/10/2026, đúng bản màu cho nền, chừa một �
 | Trang Facebook | Không nút "Theo dõi"; trang Đặt bàn khi form đóng vẫn nhắc nhắn qua Facebook | Công bố `facebook_url` |
 | Tên món tiếng Việt cuối, mô tả | Thực đơn chỉ hiện lời giới thiệu theo nhóm | Duyệt và công bố món theo `THUC-DON.md` |
 | Giá | Không giá nào trên trang | Duyệt giá (việc "Duyệt giá" trong `README.md`) |
-| Ảnh thật | Năm ảnh minh họa (AI, có nhãn) ở trang chủ; 24 ảnh món của menu quán ở trang Thực đơn (22 minh họa, một dòng chung; 2 ảnh quán chụp); ảnh tạm (AI, có nhãn) cho quầy ở trang Đến Beeftown và cho thẻ Mua thịt về (10/11/2026); khung đồ họa cho lối vào, thang máy | Brief chụp mục 8 |
+| Ảnh thật | Năm ảnh minh họa (AI, có nhãn) ở trang chủ; 24 ảnh món của menu quán ở trang Thực đơn (22 minh họa, một dòng chung; 2 ảnh quán chụp); ảnh tạm (AI, có nhãn) cho quầy ở màn đầu trang chủ và cho thẻ Mua thịt về (10/11/2026); ba ảnh chụp thật ở trang Đến Beeftown; chưa có ảnh lối vào, thang máy, quầy thật | Brief chụp mục 8 |
 | Dòng «Ảnh món là ảnh minh họa.» thay nhãn trên ảnh món (07/12/2026) | Trang Thực đơn in một dòng chung, ảnh món không nhãn | Khánh đã xác nhận 07/12/2026: "Giữ một dòng nhỏ (Khuyến nghị)" |
 | "Floor 3" trong tiếng Anh; nút thang máy | Trang tiếng Anh ghi "Floor 3", tiếng Hàn "3층". Khánh xác nhận ngày 11/10/2026 địa điểm có thang máy; nút thang máy ghi số mấy cho tầng của quán thì chưa biết, nên trang không ghi số nút | Xác nhận cách gọi thống nhất với biển chỉ dẫn và nút bấm trong thang máy |
 | Câu luật rượu | "Beeftown không phục vụ đồ uống có cồn cho người dưới 18 tuổi." — chỉ hiện khi đồ uống có cồn được bật | Xác nhận câu chữ |
@@ -549,7 +551,7 @@ Năm ảnh tạo bằng AI đang ở trang chủ, và 22 ảnh món của menu q
 
 ### Tài sản cần thay
 
-Ảnh chụp theo mục 8 (thay khung ảnh của trang Đến Beeftown, rồi dần thay ảnh minh họa); pose Beefy tách nền (nếu muốn dùng).
+Ảnh chụp theo mục 8 (lối vào, thang máy, quầy cho trang Đến Beeftown, rồi dần thay ảnh minh họa); pose Beefy tách nền (nếu muốn dùng).
 
 ### Ba trạng thái mở cửa
 

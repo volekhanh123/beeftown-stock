@@ -8,16 +8,19 @@
  *
  * Ba bước chỉ nói những gì đã xác nhận: tới 63 Hồ Tùng Mậu → lối vào riêng cạnh
  * GS25, thang máy lên tầng 3 → quầy bò. KHÔNG bịa chi tiết lối đi (cửa nào, rẽ trái
- * hay phải, mấy bước, mấy phút): chưa ai đi lại để ghi. Ảnh lối vào và thang máy là
- * KhungAnh cho tới khi có ảnh chụp thật (web/THIET-KE.md, brief chụp) — không ảnh AI cho
- * hai chỗ này: ảnh AI vẽ một cánh cửa, một thang máy không giống thật thì khách đi tìm dễ
- * lạc. Bước 3 (quầy) là ảnh AI TẠM quay-chon-bo, có nhãn "Ảnh minh họa" — Khánh quyết
- * 10/11/2026, tới khi có ảnh quầy chụp thật (src/lib/anh.ts, ngoại lệ ở đầu file).
+ * hay phải, mấy bước, mấy phút): chưa ai đi lại để ghi.
  *
- * Khối hỏi đáp (24/11/2026): giờ mở cửa (chỉ khi đã công bố — gio-mo-cua.ts), khoảng chi tiêu mỗi người và chỗ gửi xe (cả hai
- * Khánh nói 24/11/2026: "300.000–500.000 đ/người", "ngay trước nhà hàng" — chỉ đúng chừng đó, không thêm VAT, đồ uống,
- * loại xe, phí), đường lên, đặt bàn (chỉ khi có kênh thật), "Beeftown này ở đâu?" — chữ hiện sẵn cho người và máy tìm
- * kiếm; cộng link viết đánh giá Google.
+ * Ba bước là ba thẻ trắng trên nền kem (bản mẫu A6, 07/12/2026). Bước 1: ảnh chụp thật nhìn từ bên kia đường
+ * (tu-ben-kia-duong); bước 2: ảnh chụp thật biển hiệu (bien-hieu) — chụp 01/12/2026, không nhãn, không chú thích dưới ảnh.
+ * Bước 3 (quầy) CHỈ CÓ CHỮ tới khi chụp được quầy: không hình giữ chỗ, không khung trống, không ảnh minh họa. Ảnh chụp
+ * thật lối vào riêng và thang máy vẫn cần (web/THIET-KE.md, brief chụp) — không ảnh AI cho hai chỗ này: ảnh AI vẽ một cánh
+ * cửa, một thang máy không giống thật thì khách đi tìm dễ lạc.
+ *
+ * Khối hỏi đáp (24/11/2026; gập lại từ 07/12/2026 — <details> của khung trang, đóng sẵn, chạy không cần JavaScript, chữ vẫn
+ * nằm trong HTML cho máy tìm kiếm): giờ mở cửa (chỉ khi đã công bố — gio-mo-cua.ts), khoảng chi tiêu mỗi người và chỗ gửi xe
+ * (cả hai Khánh nói 24/11/2026: "300.000–500.000 đ/người" — trang viết "300.000 đến 500.000" —, "ngay trước nhà hàng"; chỉ
+ * đúng chừng đó, không thêm VAT, đồ uống, loại xe, phí), đường lên, đặt bàn (chỉ khi có kênh thật), "Beeftown này ở đâu?";
+ * cộng link viết đánh giá Google.
  *
  * Khối "Địa chỉ và lối lên" có ảnh chụp thật mặt tiền 63 Hồ Tùng Mậu (01/12/2026, LenTang3 anhMatTien): biển đỏ
  * Beeftown trên cùng, GS25 ở tầng trệt — khách nhận ra đúng chỗ. Không nhãn minh họa, alt không ghi số tầng.
@@ -32,7 +35,6 @@ import { cauGioMoCua, docGioMoCuaTrongLuot } from '../lib/gio-mo-cua';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
 import Anh from './Anh.astro';
 import BieuTuong from './BieuTuong.astro';
-import KhungAnh from './KhungAnh.astro';
 import LenTang3 from './LenTang3.astro';
 
 interface Props { ngonNgu: NgonNgu; noiDung: NoiDung; }
@@ -49,16 +51,18 @@ const formMo = formHoiBanMo(nd);
 // Giờ mở cửa: chỉ khi đã công bố — cùng khung giờ, cùng hai công tắc, cùng lần đọc với JSON-LD, chân trang và khối địa chỉ (gio-mo-cua.ts).
 const cauGio = cauGioMoCua(await docGioMoCuaTrongLuot(Astro.request, nd), ngonNgu);
 const cumDc = cumDiaChi(dc);
+// Bề rộng ảnh của thẻ bước: một cột trên điện thoại, hai cột từ 600px, ba cột từ 900px.
+const sizesBuoc = '(min-width: 1280px) 380px, (min-width: 900px) 30vw, (min-width: 600px) 45vw, calc(100vw - 40px)';
 
 const c = dich(ngonNgu, {
-  // --- Hỏi đáp (khối chữ hiện sẵn, không gập): giờ, đường lên, đặt bàn, "Beeftown này ở đâu?" -----------------
+  // --- Hỏi đáp (gập sẵn): giờ, giá, đường lên, gửi xe, đặt bàn, "Beeftown này ở đâu?" ---------------------------
   hdHieu: { vi: 'Hỏi nhanh', en: 'Good to know', ko: '미리 알아 두세요' },
   hdTieuDe: { vi: 'Hỏi đáp trước khi đến', en: 'Before you visit', ko: '방문 전 자주 묻는 질문' },
   hdGioH: { vi: 'Beeftown mở cửa mấy giờ?', en: 'What are Beeftown’s opening hours?', ko: 'Beeftown 영업시간은 어떻게 되나요?' },
   // Khoảng chi tiêu mỗi người: đúng lời Khánh (24/11/2026), không nói gì thêm về VAT, đồ uống hay phần gồm trong giá.
   hdGiaH: { vi: 'Ăn ở Beeftown khoảng bao nhiêu tiền?', en: 'Roughly how much does a meal at Beeftown cost?', ko: 'Beeftown에서 식사하면 얼마 정도 드나요?' },
   hdGiaD: {
-    vi: 'Khoảng 300.000–500.000 đ/người.',
+    vi: 'Khoảng 300.000 đến 500.000 đ/người.',
     en: 'About 300,000–500,000 VND per person.',
     ko: '1인당 약 300,000–500,000동이에요.',
   },
@@ -78,7 +82,7 @@ const c = dich(ngonNgu, {
   hdDatH: { vi: 'Đặt bàn thế nào?', en: 'How do I book a table?', ko: '테이블 예약은 어떻게 하나요?' },
   // Hai câu này giữ đúng nghĩa của d5Form / d5Nhan trong CauHoi.astro: yêu cầu chưa phải là có bàn.
   hdDatForm: {
-    vi: 'Bạn gửi yêu cầu ở trang Đặt bàn. Nhà hàng kiểm tra tình trạng bàn rồi liên hệ để xác nhận — bàn chỉ được giữ sau khi nhà hàng xác nhận với bạn.',
+    vi: 'Bạn gửi yêu cầu ở trang Đặt bàn. Nhà hàng kiểm tra tình trạng bàn rồi liên hệ để xác nhận. Bàn chỉ được giữ sau khi nhà hàng xác nhận với bạn.',
     en: 'Send a request on the Book a table page. We check availability and get in touch to confirm — a table is only held once we have confirmed it with you.',
     ko: '테이블 예약 페이지에서 요청을 보내 주세요. 매장에서 자리를 확인한 뒤 연락드릴게요. 자리는 매장에서 확인해 드린 뒤에만 잡혀요.',
   },
@@ -174,14 +178,14 @@ const c = dich(ngonNgu, {
   </div>
 </section>
 
-{/* Ba bước: lệch bậc trên màn rộng, đi lên dần — bước 1 thấp nhất. */}
-<section class="muc be-toi db-buoc" aria-labelledby="db-h-buoc">
+{/* Ba bước (bản mẫu A6): thẻ trắng trên nền kem; ảnh nằm sát mép trên của thẻ. Bước 3 chỉ có chữ — thẻ thấp hơn, không kéo cho bằng. */}
+<section class="muc be-kem db-buoc" aria-labelledby="db-h-buoc">
   <div class="khung">
     <p class="hieu">{c.buocHieu}</p>
     <h2 id="db-h-buoc">{c.buocTieuDe}</h2>
     <ol class="db-ds" role="list">
-      <li class="db-muc">
-        <KhungAnh loai="loi-vao" tiLe="4 / 3" nen="toi" />
+      <li class="db-muc the">
+        <div class="db-anh"><Anh id="tu-ben-kia-duong" ngonNgu={ngonNgu} khung="4x3" thayBang="loi-vao" sizes={sizesBuoc} /></div>
         <div class="db-chu">
           <span class="db-so" aria-hidden="true">1</span>
           <div>
@@ -190,8 +194,8 @@ const c = dich(ngonNgu, {
           </div>
         </div>
       </li>
-      <li class="db-muc">
-        <KhungAnh loai="thang-may" tiLe="4 / 3" nen="toi" />
+      <li class="db-muc the">
+        <div class="db-anh"><Anh id="bien-hieu" ngonNgu={ngonNgu} khung="4x3" thayBang="loi-vao" sizes={sizesBuoc} /></div>
         <div class="db-chu">
           <span class="db-so" aria-hidden="true">2</span>
           <div>
@@ -200,9 +204,7 @@ const c = dich(ngonNgu, {
           </div>
         </div>
       </li>
-      <li class="db-muc">
-        <Anh id="quay-chon-bo" ngonNgu={ngonNgu} khung="4x3" thayBang="quay" nenKhung="toi"
-             sizes="(min-width: 1280px) 380px, (min-width: 900px) 30vw, (min-width: 600px) 42vw, calc(100vw - 40px)" />
+      <li class="db-muc the">
         <div class="db-chu">
           <span class="db-so" aria-hidden="true">3</span>
           <div>
@@ -215,8 +217,8 @@ const c = dich(ngonNgu, {
   </div>
 </section>
 
-{/* Hỏi đáp: chữ hiện sẵn (không gập), ngắn, mỗi câu trả lời chỉ nói điều đã biết. Giờ mở cửa chỉ khi đã công bố (cauGio),
-    câu đặt bàn chỉ khi có kênh thật để hỏi (như khối cuối trang) — không câu nào dẫn tới hư không. Không chỗ gửi xe, mốc đường,
+{/* Hỏi đáp: gập sẵn bằng <details> (kiểu .cau-hoi của khung trang), mỗi câu trả lời chỉ nói điều đã biết. Giờ mở cửa chỉ khi đã công
+    bố (cauGio), câu đặt bàn chỉ khi có kênh thật để hỏi (như khối cuối trang) — không câu nào dẫn tới hư không. Không mốc đường,
     khoảng cách, loại xe, phí gửi xe: chưa ai xác nhận (đầu file). Mỗi thẻ viết liền trên một dòng: compressHTML bỏ dấu cách có xuống dòng cạnh thẻ. */}
 <section class="muc be-kem db-hoi-dap" aria-labelledby="db-h-hd">
   <div class="khung db-hd-luoi">
@@ -225,46 +227,46 @@ const c = dich(ngonNgu, {
       <h2 id="db-h-hd">{c.hdTieuDe}</h2>
     </div>
     <div>
-      <dl class="db-hd-ds">
+      <div class="cau-hoi db-hd-ds">
         {cauGio && (
-          <div class="db-hd-muc">
-            <dt>{c.hdGioH}</dt>
-            <dd><p>{cauGio}</p></dd>
-          </div>
+          <details>
+            <summary>{c.hdGioH}<BieuTuong ten="cong" class="bt-mo" /><BieuTuong ten="tru" class="bt-dong" /></summary>
+            <div class="tra-loi"><p>{cauGio}</p></div>
+          </details>
         )}
-        <div class="db-hd-muc">
-          <dt>{c.hdGiaH}</dt>
-          <dd><p>{c.hdGiaD}</p></dd>
-        </div>
-        <div class="db-hd-muc">
-          <dt>{c.hdLenH}</dt>
-          <dd>
+        <details>
+          <summary>{c.hdGiaH}<BieuTuong ten="cong" class="bt-mo" /><BieuTuong ten="tru" class="bt-dong" /></summary>
+          <div class="tra-loi"><p>{c.hdGiaD}</p></div>
+        </details>
+        <details>
+          <summary>{c.hdLenH}<BieuTuong ten="cong" class="bt-mo" /><BieuTuong ten="tru" class="bt-dong" /></summary>
+          <div class="tra-loi">
             <p>{c.hdLenD}</p>
             <p>{t.loiLen}</p>
-          </dd>
-        </div>
-        <div class="db-hd-muc">
-          <dt>{c.hdXeH}</dt>
-          <dd><p>{c.hdXeD}</p></dd>
-        </div>
+          </div>
+        </details>
+        <details>
+          <summary>{c.hdXeH}<BieuTuong ten="cong" class="bt-mo" /><BieuTuong ten="tru" class="bt-dong" /></summary>
+          <div class="tra-loi"><p>{c.hdXeD}</p></div>
+        </details>
         {coKenh && (
-          <div class="db-hd-muc">
-            <dt>{c.hdDatH}</dt>
-            <dd>
+          <details>
+            <summary>{c.hdDatH}<BieuTuong ten="cong" class="bt-mo" /><BieuTuong ten="tru" class="bt-dong" /></summary>
+            <div class="tra-loi">
               <p>{formMo ? c.hdDatForm : c.hdDatNhan}</p>
               <p><a class="lien-ket" href={duongDanTuongUng('/dat-ban', ngonNgu)}>{t.datBan}<BieuTuong ten="mui-ten" /></a></p>
               {lh.goi && <p>{c.hdGoi} <a class="lien-ket" href={lh.goi}>{lh.hotline}</a></p>}
-            </dd>
-          </div>
+            </div>
+          </details>
         )}
-        <div class="db-hd-muc">
-          <dt>{c.hdOdauH}</dt>
-          <dd>
+        <details>
+          <summary>{c.hdOdauH}<BieuTuong ten="cong" class="bt-mo" /><BieuTuong ten="tru" class="bt-dong" /></summary>
+          <div class="tra-loi">
             <p>Beeftown · <span lang="vi">{cumDc.map(cum => <><span class:list={{ lien: cum.giu }}>{cum.chu}</span>{cum.cach}</>)}</span></p>
             <p>{c.hdOdauD}</p>
-          </dd>
-        </div>
-      </dl>
+          </div>
+        </details>
+      </div>
       <p class="db-hd-danh-gia"><a class="lien-ket" href={LINK_DANH_GIA_GOOGLE} rel="noopener">{t.danhGiaGoogle}<BieuTuong ten="mui-ten" /></a></p>
     </div>
   </div>
@@ -321,25 +323,17 @@ const c = dich(ngonNgu, {
   /* --- Ba bước --------------------------------------------------------------- */
   .db-buoc h2 { max-width: 18ch; }
   .db-ds {
-    list-style: none; margin: var(--k-7) 0 0; padding: 0;
-    display: grid; gap: var(--k-7); grid-template-columns: 1fr;
+    list-style: none; margin: var(--k-6) 0 0; padding: 0;
+    display: grid; gap: var(--k-4); grid-template-columns: 1fr; align-items: start;
   }
-  @media (min-width: 600px) and (max-width: 899px) {
-    /* Màn vừa: ảnh và chữ cạnh nhau, vẫn xếp dọc từng bước. */
-    .db-muc { display: grid; grid-template-columns: 5fr 6fr; gap: var(--k-5); align-items: center; }
-  }
-  @media (min-width: 900px) {
-    .db-ds { grid-template-columns: repeat(3, 1fr); gap: var(--k-6); align-items: start; }
-    /* Lệch bậc: bước 1 thấp nhất, bước 3 cao nhất — đi lên dần. */
-    .db-muc:nth-child(1) { margin-top: var(--k-9); }
-    .db-muc:nth-child(2) { margin-top: var(--k-7); }
-  }
-  .db-chu {
-    display: flex; gap: var(--k-4); align-items: flex-start;
-    margin-top: var(--k-4);
-  }
-  @media (min-width: 600px) and (max-width: 899px) { .db-chu { margin-top: 0; } }
-  /* Số bước trắng trên đen (21 : 1) — màu chữ chính của dải đen; không đỏ: đỏ trên đen chỉ 3,16 : 1. */
+  /* Màn vừa: hai thẻ có ảnh cạnh nhau, thẻ chỉ có chữ nằm dưới, rộng hết hàng. Màn rộng: ba thẻ một hàng, đỉnh bằng nhau. */
+  @media (min-width: 600px) { .db-ds { grid-template-columns: 1fr 1fr; } .db-muc:nth-child(3) { grid-column: 1 / -1; } }
+  @media (min-width: 900px) { .db-ds { grid-template-columns: repeat(3, 1fr); gap: var(--k-5); } .db-muc:nth-child(3) { grid-column: auto; } }
+  /* Ảnh nằm sát ba mép trên của thẻ: kéo ra đúng bằng đệm của thẻ, thẻ cắt phần góc. */
+  .db-muc { overflow: clip; }
+  .db-anh { margin: calc(-1 * var(--dem-the)) calc(-1 * var(--dem-the)) var(--dem-the); }
+  .db-anh :global(.anh) { border-radius: 0; }
+  .db-chu { display: flex; gap: var(--k-4); align-items: flex-start; }
   .db-so {
     flex: none; min-width: 1ch;
     font-size: clamp(44px, 3vw + 30px, 64px); font-weight: 800; line-height: .9; letter-spacing: -.04em;
@@ -350,17 +344,12 @@ const c = dich(ngonNgu, {
   /* "63 Hồ Tùng Mậu" không gãy giữa số nhà và tên đường, giữa các chữ của một tên. */
   .db-chu .lien { white-space: nowrap; }
 
-  /* --- Hỏi đáp ---------------------------------------------------------------- */
+  /* --- Hỏi đáp (danh sách gập .cau-hoi của khung trang) ----------------------- */
   .db-hd-luoi { display: grid; gap: var(--k-6); grid-template-columns: 1fr; }
   @media (min-width: 900px) { .db-hd-luoi { grid-template-columns: 5fr 7fr; gap: var(--k-8); align-items: start; } }
   .db-hd-luoi h2 { margin-bottom: 0; max-width: 18ch; }
-  .db-hd-ds { margin: 0; border-top: 2px solid var(--chu-chinh); }
-  .db-hd-muc { padding: var(--k-4) 0; border-bottom: 1px solid var(--vien); }
-  .db-hd-muc dt { font-size: 18px; font-weight: 700; line-height: 1.35; margin: 0 0 var(--k-2); }
-  .db-hd-muc dd { margin: 0; }
-  .db-hd-muc dd p { margin: 0 0 var(--k-2); max-width: 60ch; }
-  .db-hd-muc dd p:last-child { margin-bottom: 0; }
-  .db-hd-muc .lien { white-space: nowrap; }
+  .db-hd-ds .tra-loi p { margin: 0 0 var(--k-2); max-width: 60ch; }
+  .db-hd-ds .lien { white-space: nowrap; }
   .db-hd-danh-gia { margin: var(--k-4) 0 0; }
 
   /* --- Liên hệ --------------------------------------------------------------- */

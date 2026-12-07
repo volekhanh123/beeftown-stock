@@ -76,7 +76,7 @@
       }
     },
     "quay-chon-bo": {
-      "mo_ta": "Tủ kính mát bày các phần bò sống đóng skin-pack trên khay đen phẳng (quán đóng skin-pack, khay đen), mỗi khay một nhãn trắng không chữ — ảnh tạm cho bước 3 'Ghé quầy chọn bò' của trang Đến Beeftown (TrangDenBeeftown), tới khi có ảnh quầy chụp thật",
+      "mo_ta": "Tủ kính mát bày các phần bò sống đóng skin-pack trên khay đen phẳng (quán đóng skin-pack, khay đen), mỗi khay một nhãn trắng không chữ — ảnh tạm cho quầy ở màn đầu trang chủ (KhoiMoDau); bước 3 của trang Đến Beeftown bỏ ảnh này ngày 07/12/2026, tới khi có ảnh quầy chụp thật",
       "nguon": {
         "cong_cu": "ChatGPT · gọi qua Codex CLI · 10/11/2026 (sửa khay đen, skin-pack 11/11/2026)",
         "da_chon": "bản bốn (11/11/2026): sửa từ bản ba (cùng bố cục), chỉ đổi cách đóng gói thành skin-pack thật (khay đen phẳng, màng ôm sát và dán xuống khay) — Khánh nhắc quán đóng skin-pack. Bản ba: đổi khay nhựa trong thành khay đen (Khánh xác nhận khay thật màu đen). Bản hai: sửa từ bản một, chỉ đổi vân mỡ cho vừa như bò Úc nuôi hạt — bản một vân mỡ dày kiểu wagyu, đẹp hơn thịt quán bán, đã bỏ"
@@ -488,6 +488,30 @@
       "goc": "mon-menu-kimchi.jpg",
       "khung": {
         "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+      }
+    },
+    "tu-ben-kia-duong": {
+      "mo_ta": "63 Hồ Tùng Mậu nhìn từ bên kia đường: biển đỏ Beeftown trên cùng, GS25 ở tầng trệt — bước 1 của \"Ba bước tới bàn\", trang Đến Beeftown (TrangDenBeeftown). Ảnh chụp thật của quán, không người, không món.",
+      "nguon": {
+        "cong_cu": "Ảnh chụp thật tại 63 Hồ Tùng Mậu, 01/12/2026 (file 2000 × 1235 ngoài repo: Claude outputs/UI_Beeftown_2026-12-07/2_AnhThat/chon/mat-tien-nhin-tu-duong__MT03.jpg — cắt vùng x 713, y 170, 1288 × 966 thành tu-ben-kia-duong-4x3.jpg trước khi chạy script)",
+        "da_chon": "vùng 4:3 giữ biển Beeftown ở trên và biển GS25 ở đáy; bỏ biển cho thuê văn phòng, ban công nhà bên và màn hình quảng cáo có số điện thoại của nơi khác; không qua công cụ tạo ảnh"
+      },
+      "goc": "tu-ben-kia-duong-4x3.jpg",
+      "chat_luong": { "avif": 45, "webp": 62 },
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640, 960] }
+      }
+    },
+    "bien-hieu": {
+      "mo_ta": "Hai biển đỏ của Beeftown ở hai tầng trên cùng, nhìn từ dưới đường — bước 2 của \"Ba bước tới bàn\", trang Đến Beeftown (TrangDenBeeftown). Ảnh chụp thật của quán, không người, không món.",
+      "nguon": {
+        "cong_cu": "Ảnh chụp thật tại 63 Hồ Tùng Mậu, 01/12/2026 (file 2000 × 1500 ngoài repo: Claude outputs/UI_Beeftown_2026-12-07/2_AnhThat/chon/bien-hieu-den-beeftown__MT02.jpg — chép thành bien-hieu-4x3.jpg trước khi chạy script)",
+        "da_chon": "giữ nguyên khung 4:3; bề rộng lớn nhất 960 px: dòng chữ pháp lý nhỏ trên biển không đọc được; không qua công cụ tạo ảnh"
+      },
+      "goc": "bien-hieu-4x3.jpg",
+      "chat_luong": { "avif": 45, "webp": 62 },
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640, 960] }
       }
     }
   },

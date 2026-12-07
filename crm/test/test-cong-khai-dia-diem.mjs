@@ -345,7 +345,10 @@ await nhom('6 · CÁCH GHI ĐỊA ĐIỂM TỪNG THỨ TIẾNG; KHÔNG GỌI LÀ
   ok("KhungAnh.astro: năm loại hình là 'quay' | 'khay' | 'thang-may' | 'loi-vao' | 'ban-nuong'",
      loai === "'quay' | 'khay' | 'thang-may' | 'loi-vao' | 'ban-nuong'", loai);
   ok("KhungAnh.astro: có hình vẽ cho loại 'thang-may'", /\{loai === 'thang-may' && \(\s*<g>[\s\S]*?<path d="/.test(khungAnh));
-  ok('TrangDenBeeftown.astro: bước 2 dùng hình thang máy', /<KhungAnh loai="thang-may" /.test(docSrc('components', 'TrangDenBeeftown.astro')));
+  // Từ 07/12/2026 (bản mẫu A6) bước 2 là ảnh chụp thật biển hiệu, không còn hình vẽ thang máy; lời bước 2 vẫn là đi thang máy.
+  ok('TrangDenBeeftown.astro: bước 2 vẫn nói đi thang máy lên tầng 3, ảnh của bước là biển hiệu chụp thật, không hình vẽ cầu thang hay lối khác',
+     /<Anh id="bien-hieu"(?:(?!<\/li>)[\s\S])*<h3>\{c\.b2TieuDe\}<\/h3>/.test(docSrc('components', 'TrangDenBeeftown.astro'))
+       && /b2TieuDe: \{ vi: 'Đi thang máy lên tầng\\u00a03'/.test(docSrc('components', 'TrangDenBeeftown.astro')));
   const bieuTuong = docSrc('components', 'BieuTuong.astro');
   ok("BieuTuong.astro: có biểu tượng 'thang-may' (nét vẽ khai trong NET)", /\|\s*'thang-may'/.test(bieuTuong) && /^\s*'thang-may':\s*'M[^']+',$/m.test(bieuTuong));
   for (const f of ['LenTang3.astro', 'ChanTrang.astro', 'KhoiMoDau.astro']) {

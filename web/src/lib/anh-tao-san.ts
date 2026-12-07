@@ -134,4 +134,10 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
   'mon-menu-kimchi': {
     '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#AF8A72' },
   },
+  'tu-ben-kia-duong': {
+    '4x3': { rong: 960, cao: 720, cac: [400, 640, 960], mau: '#6F6D6A' },
+  },
+  'bien-hieu': {
+    '4x3': { rong: 960, cao: 720, cac: [400, 640, 960], mau: '#6D6E69' },
+  },
 };

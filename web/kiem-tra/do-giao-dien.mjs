@@ -614,13 +614,13 @@ function doKhiDungYen(conChay = []) {
   kq.anh = [];
   const ANH_AI = new RegExp('/anh/(?:' + [
     'hero-vi-gas', 'bo-van-mo-can', 'bo-cat-lat', 'mon-an-chia-se', 'bua-an-cung-ban', 'bo-xeo-vi',
-    // Bốn ảnh tạm ChatGPT tạo ngày 10/11/2026: quầy (Đến Beeftown) và ảnh sản phẩm Mua thịt về.
+    // Bốn ảnh tạm ChatGPT tạo ngày 10/11/2026: quầy (màn đầu trang chủ) và ảnh sản phẩm Mua thịt về.
     'quay-chon-bo', 'mua-thit-mat', 'mua-thit-dong-lanh', 'mua-kim-chi',
   ].join('|') + ')-\\d+x\\d+-\\d+\\.(?:avif|webp)(?:$|[?#])');
   // Ảnh CHỤP THẬT của người khác (trang Các phần thịt bò, Khánh quyết 23/11/2026): KHÔNG nhãn "Ảnh minh họa" (nhãn chỉ dành
   // cho ảnh AI); vẫn đo alt, bóng đổ, tỷ lệ, lấp đúng khung, không phần tử nào đè lên ảnh. Chép tay như ANH_AI.
-  // Cộng ảnh chụp thật tại Beeftown: mat-tien (mặt tiền 63 Hồ Tùng Mậu, 01/12/2026 — trang Đến Beeftown).
-  const ANH_THAT = new RegExp('/anh/(?:' + ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai', 'phan-bo-la-galbi', 'mat-tien'].join('|')
+  // Cộng ảnh chụp thật tại Beeftown (63 Hồ Tùng Mậu, 01/12/2026 — trang Đến Beeftown): mat-tien, tu-ben-kia-duong, bien-hieu.
+  const ANH_THAT = new RegExp('/anh/(?:' + ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai', 'phan-bo-la-galbi', 'mat-tien', 'tu-ben-kia-duong', 'bien-hieu'].join('|')
     + ')-\\d+x\\d+-\\d+\\.(?:avif|webp)(?:$|[?#])');
   // Ảnh món của trang Thực đơn (24 id mon-menu-…, khung vuông): không nhãn trên ảnh, alt là tên món (ngắn).
   const ANH_MON_MENU = /\/anh\/mon-menu-[a-z-]+-1x1-\d+\.(?:avif|webp)(?:$|[?#])/;
