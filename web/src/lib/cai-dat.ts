@@ -188,9 +188,10 @@ export async function luuChiNhanh(
   const ob = gio(form.get('toi_bat_dau')),  ok2 = gio(form.get('toi_ket_thuc'));
   let tb: string | null = null, tk: string | null = null;
   if (!khongTrua) {
-    const chuTb = String(form.get('trua_bat_dau') ?? '').trim(), chuTk = String(form.get('trua_ket_thuc') ?? '').trim();
-    if (!chuTb || !chuTk) return { ok: false, cau: t.truaThieu };
-    tb = gio(chuTb); tk = gio(chuTk);
+    const chuTruaBatDau = String(form.get('trua_bat_dau') ?? '').trim();
+    const chuTruaKetThuc = String(form.get('trua_ket_thuc') ?? '').trim();
+    if (!chuTruaBatDau || !chuTruaKetThuc) return { ok: false, cau: t.truaThieu };
+    tb = gio(chuTruaBatDau); tk = gio(chuTruaKetThuc);
   }
   if ((!khongTrua && (!tb || !tk)) || !ob || !ok2) return { ok: false, cau: t.gioSai };
   // Database có ràng buộc y hệt; kiểm ở đây chỉ để câu lỗi dễ đọc hơn.
