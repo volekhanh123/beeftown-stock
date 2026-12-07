@@ -167,7 +167,7 @@ await nhom('3 · MÀN ĐẦU: MỘT ẢNH TẢI NGAY, HAI Ô LỐI TẮT, DẢI 
   ok('Dải đặt bàn nhanh: GET y như trước — action {nut[0].url}#hb-gio, ô ngay và so_khach', form.includes('method="get" action={`${nut[0].url}#hb-gio`}')
      && form.includes('<select id="kmd-ngay" name="ngay">') && form.includes('<select id="kmd-so-khach" name="so_khach">')
      && (form.match(/\bname="/g) ?? []).length === 2);
-  ok('Dải đặt bàn nhanh mở bằng dòng t.phuDatBan («Gửi ngày, giờ, số người»)', /<form [^>]*>\s*<p class="kmd-hoi-dau">\{t\.phuDatBan\}<\/p>/.test(form));
+  ok('Dải đặt bàn nhanh: ô ẩn nguồn khách (PR #247) rồi dòng t.phuDatBan («Gửi ngày, giờ, số người») — không chữ nào khác trước', /<form [^>]*>\s*\{Object\.entries\(nguonTuDiaChi\(Astro\.url\)\)\.map\(\(\[k, v\]\) => v && <input type="hidden" name=\{k\} value=\{v\} \/>\)\}\s*<p class="kmd-hoi-dau">\{t\.phuDatBan\}<\/p>/.test(form));
   ok('Dải đặt bàn nhanh: đúng một nút (nút gửi chính), không nút thứ hai, không nút viền',
      (form.match(/<button\b/g) ?? []).length === 1 && !/nut-vien|<a\b/.test(form));
   ok('Hai ô chọn giữ nhãn thật (label for) — chỉ ẩn bằng mắt trên điện thoại',

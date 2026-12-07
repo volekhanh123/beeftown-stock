@@ -1924,7 +1924,7 @@ try {
         await page.goto(goc + duong);
         const nhan = `${duong} · ${rong}px`;
         // Chỉ khối Câu hỏi thường gặp (section.ch): từ 07/12/2026 thẻ gập «Cách đọc nhãn khay» đứng ngay trên, mượn kiểu
-        // hàng .cau-hoi nhưng không có .tra-loi — nó có kiểm tra bàn phím riêng (thu-day-du.mjs nhóm 18).
+        // hàng .cau-hoi nhưng không có .tra-loi — nó có kiểm tra bàn phím riêng (thu-day-du.mjs nhóm 20).
         const cau = page.locator('section.ch .cau-hoi details');
         const soCau = await cau.count();
         const dangMo = () => cau.first().evaluate(d => d.open);

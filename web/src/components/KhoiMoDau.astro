@@ -36,6 +36,7 @@ import type { NgonNgu, NoiDung } from '../lib/noi-dung';
 import {
   SO_KHACH_HOI_NHANH, SO_KHACH_MAC_DINH, cumDiaChi, diaChi, diaChiManDau, dongTrangThai, formHoiBanMo, lienHe, ngayHoiNhanh, nhanSoKhach, nutMoDau, tinhTrangKhaiTruong,
 } from '../lib/trang-cong-khai';
+import { nguonTuDiaChi } from '../lib/dat-ban';
 import type { DongPhuMuaThit } from '../lib/trang-chu';
 import Anh from './Anh.astro';
 import BieuTuong from './BieuTuong.astro';
@@ -109,6 +110,7 @@ const loiTat = [
       {hoiNhanh ? (
         /* GET sang trang Đặt bàn: ngày và số người lên địa chỉ trang, #hb-gio cuộn thẳng tới khung giờ. */
         <form class="kmd-nut kmd-hoi" method="get" action={`${nut[0].url}#hb-gio`} aria-label={t.hoiBanNhanh}>
+          {Object.entries(nguonTuDiaChi(Astro.url)).map(([k, v]) => v && <input type="hidden" name={k} value={v} />)}
           <p class="kmd-hoi-dau">{t.phuDatBan}</p>
           <div class="kmd-chon">
             <div class="o">

@@ -168,8 +168,8 @@ await nhom('4 · MÃ NGUỒN: FORM MÀN ĐẦU, TRANG HỎI BÀN, LAYOUT, THANH 
   ok('Màn đầu: dải đặt bàn nhanh có đúng một nút — nút gửi (nut[0], "Đặt bàn"), không nút viền thứ hai trong form',
      (form.match(/<button\b/g) ?? []).length === 1 && form.includes('<button type="submit" class="nut nut-chinh">{nut[0].chu}</button>')
        && !form.includes('nut-vien') && !form.includes('nut[1]') && !/<a\b/.test(form), form ? '' : 'không thấy form');
-  ok('Màn đầu: dải mở bằng dòng t.phuDatBan, hai ô chọn và nút gửi nằm chung .kmd-chon',
-     /<form class="kmd-nut kmd-hoi"[^>]*>\s*<p class="kmd-hoi-dau">\{t\.phuDatBan\}<\/p>\s*<div class="kmd-chon">[\s\S]*name="ngay"[\s\S]*name="so_khach"[\s\S]*<button type="submit"[^>]*>\{nut\[0\]\.chu\}<\/button>\s*<\/div>\s*<\/form>/.test(form));
+  ok('Màn đầu: dải mở bằng ô ẩn nguồn khách (PR #247) rồi dòng t.phuDatBan, hai ô chọn và nút gửi nằm chung .kmd-chon',
+     /<form class="kmd-nut kmd-hoi"[^>]*>\s*\{Object\.entries\(nguonTuDiaChi\(Astro\.url\)\)\.map\(\(\[k, v\]\) => v && <input type="hidden" name=\{k\} value=\{v\} \/>\)\}\s*<p class="kmd-hoi-dau">\{t\.phuDatBan\}<\/p>\s*<div class="kmd-chon">[\s\S]*name="ngay"[\s\S]*name="so_khach"[\s\S]*<button type="submit"[^>]*>\{nut\[0\]\.chu\}<\/button>\s*<\/div>\s*<\/form>/.test(form));
   const mo = nutMoDau(nd({ form_dat_ban_dang_mo: true }), 'vi');
   ok('Khi form mở, nut[0] là "Hỏi bàn" tới /dat-ban và nut[1] là "Khám phá thực đơn" — form màn đầu gửi đúng trang',
      mo[0].url === '/dat-ban' && mo[0].kieu === 'chinh' && mo[1].url === '/thuc-don', JSON.stringify(mo));
