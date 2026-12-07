@@ -39,9 +39,8 @@ const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — TRỢ LÝ TRANG: EDGE FUNCT
 const MENU = [
   { san_pham_ma: 'ribeye-with-cap', loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten: 'Ribeye with Cap', ten_vi: 'Ribeye with Cap', mo_ta: 'x', cach_dung: 'y', so_gam: 150, gia: 300000, tam_het: false },
   { san_pham_ma: 'top-blade', loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten: 'Top Blade', ten_vi: 'Top Blade', mo_ta: 'x', cach_dung: 'y', so_gam: 150, gia: '165000', tam_het: false },
-  // Gói tạm hết ở quầy (thịt mát). Trước 07/12/2026 là LA Galbi đông lạnh; nay docMenu bỏ hàng đông lạnh (quán không giao
-  // thịt đông lạnh — test-tro-ly-trang-khong-dong-lanh.mjs), nên ví dụ "tạm hết" là một phần thịt mát.
-  { san_pham_ma: 'galbisal', loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten: 'Galbisal', ten_vi: 'Galbisal', mo_ta: 'x', cach_dung: 'y', so_gam: 150, gia: 150000, tam_het: true },
+  // LA Galbi là thịt mát (Khánh 07/12/2026); docMenu bỏ hàng đông lạnh (test-tro-ly-trang-khong-dong-lanh.mjs).
+  { san_pham_ma: 'la-galbi', loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten: 'LA Galbi', ten_vi: 'LA Galbi', mo_ta: 'x', cach_dung: 'y', so_gam: 150, gia: 150000, tam_het: true },
   { san_pham_ma: 'thu-kim-chi', loai: 'kim_chi', don_vi: 'hop', bao_quan: 'giu_lanh', ten: 'Kim chi cải thảo', ten_vi: 'Kim chi cải thảo', mo_ta: 'Kim chi cải thảo kiểu Hàn.', cach_dung: null, so_gam: 500, gia: 75000, tam_het: false },
   { san_pham_ma: 'mystery-cut', loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten: 'Mystery Cut', ten_vi: 'Mystery Cut', mo_ta: null, cach_dung: null, so_gam: 200, gia: 99000, tam_het: false },
 ];
@@ -165,7 +164,7 @@ await nhom('4 · ĐỌC KẾT QUẢ CỦA CLAUDE: thẻ, đơn theo menu, chốt
   ok('Kim chi gọi là kim chi, không phải thịt', trang.theCua('thu-kim-chi', menu)?.loai === 'Kim chi');
   const kq = trang.docKetQua(JSON.stringify({
     tin: ['**Dạ** chào ạ', '- hai', '', 'ba', 'bốn'], the: ['ribeye-with-cap', 'ribeye-with-cap', 'khong-co', 'top-blade', 'thu-kim-chi'],
-    don: [{ khoa: 'ribeye-with-cap_150', so_goi: 7 }, { khoa: 'ribeye-with-cap_150', so_goi: 6 }, { khoa: 'galbisal_150', so_goi: 2 },
+    don: [{ khoa: 'ribeye-with-cap_150', so_goi: 7 }, { khoa: 'ribeye-with-cap_150', so_goi: 6 }, { khoa: 'la-galbi_150', so_goi: 2 },
           { khoa: 'top-blade_200', so_goi: 1 }, { khoa: 'top-blade_150', so_goi: 0 }],
     chot: true, chuyen_nguoi: false, cau_chua_biet: 'không được ghi' }), menu);
   ok('Tối đa 3 tin, bỏ markdown và gạch đầu dòng', JSON.stringify(kq?.tin) === JSON.stringify(['Dạ chào ạ', 'hai', 'ba']), JSON.stringify(kq?.tin));
@@ -177,7 +176,7 @@ await nhom('4 · ĐỌC KẾT QUẢ CỦA CLAUDE: thẻ, đơn theo menu, chốt
   ok('Không phải JSON → null', trang.docKetQua('Dạ chào anh', menu) === null && trang.docKetQua('{"tin": "x"}', menu) === null);
   const du = trang.duLieuLuot(menu, SO_HOC, true);
   ok('Khối dữ liệu: khóa gói đúng dạng trang (mã_số gam), gói tạm hết ghi rõ, sổ học, trả trước VNPay',
-    du.includes('ribeye-with-cap_150 (gói 150 g, 300.000 đồng)') && du.includes('galbisal_150 (gói 150 g, 150.000 đồng, đang tạm hết ở quầy: không gợi ý)')
+    du.includes('ribeye-with-cap_150 (gói 150 g, 300.000 đồng)') && du.includes('la-galbi_150 (gói 150 g, 150.000 đồng, đang tạm hết ở quầy: không gợi ý)')
     && du.includes('Đáp: Dạ quán có xuất hóa đơn đỏ ạ.') && du.includes('VNPay'), du);
   ok('Chưa cài VNPay: nói quán gọi xác nhận, không nói trả trước', !trang.duLieuLuot(menu, [], false).includes('trả trước qua VNPay'));
 });

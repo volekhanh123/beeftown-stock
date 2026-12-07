@@ -326,11 +326,12 @@ nào thì câu ghi vào ô Ghi chú.
 
 **Không hàng đông lạnh** (Khánh 07/12/2026: quán không giao thịt đông lạnh): `docMenu` của hàm bỏ mọi sản phẩm
 `bao_quan = 'dong_lanh'` qua `giaoDuoc` của `trang.ts` (cùng luật với `giaoDuoc` của `src/lib/mua-thit-ve.ts` — PR #243 —,
-hai lớp một luật), nên thực đơn của lượt, thẻ, dòng đơn và **Cho vào đơn** không bao giờ có gói đông lạnh — mã hay khóa gói lạ
-Claude trả về bị `docKetQua` bỏ, kể cả câu cũ trả lại khi bấm đúp. Lời dặn không còn kiến thức LA Galbi trong PHẦN THỊT
-và mẫu chat; Trang chỉ còn biết tên (LA Galbi, LA갈비, sườn bò cắt ngang ướp sẵn) để hiểu khách. Khách hỏi thì Trang nói
-trang Mua thịt về không có món đó vì quán không giao thịt đông lạnh, không nói nhà hàng có hay không bán, rồi gợi ý từ
-thực đơn. Kiểm thử: `crm/test/test-tro-ly-trang-khong-dong-lanh.mjs`.
+hai lớp một luật), nên thực đơn của lượt, thẻ, dòng đơn và **Cho vào đơn** không bao giờ có gói đông lạnh — mã hay khóa
+gói lạ Claude trả về bị `docKetQua` bỏ, kể cả câu cũ trả lại khi bấm đúp. **LA Galbi là thịt mát** (Khánh 07/12/2026:
+"LA Galbi không phải đông lạnh nhé, bỏ vụ bán đông lạnh đi"): Trang vẫn gợi ý và cho vào đơn sườn bò cắt ngang ướp sẵn,
+lời dặn và mẫu chat không còn chữ cấp đông, rã đông, ngăn đá; một dòng dặn quán không giao thịt đông lạnh. Sản phẩm phải
+ghi Bảo quản "Mát" ở `/noi-bo/ban-le` — còn ghi đông lạnh thì cả trang lẫn Trang đều không có nó. Kiểm thử:
+`crm/test/test-tro-ly-trang-khong-dong-lanh.mjs`.
 
 **Nhịp như người** (`NHIP`, bản thử 18/11 — Khánh: "phải chục giây, rồi có bong bóng"): 1–2 giây hiện "Đã xem" và bong
 bóng đang soạn; tin đầu sau lời chào 9–11 giây, các lần sau 5–7 giây (máy chậm hơn thì không chờ thêm); tin thứ 2, 3 "gõ"
