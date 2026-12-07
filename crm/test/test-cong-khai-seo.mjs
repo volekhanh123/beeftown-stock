@@ -477,9 +477,16 @@ await nhom('8 · HOTLINE: LINK tel: BẤM ĐƯỢC Ở CHÂN TRANG', async () =>
   ok('Hotline "0961 245 124" → câu hiện nguyên văn, tel:0961245124', lh.hotline === '0961 245 124' && lh.goi === 'tel:0961245124', JSON.stringify(lh));
   ok('Chưa công bố hotline → không có link tel:', lienHe(nd()).goi === null && lienHe(nd({ hotline: 'gọi chủ quán' })).goi === null);
   const ct = doc(SRC, 'components', 'ChanTrang.astro');
-  ok('ChanTrang.astro: link tel: của hotline CHỈ khi đã công bố (lh.goi && lh.hotline), có biểu tượng điện thoại', ct.includes('{lh.goi && lh.hotline && <p class="ct-goi"><a href={lh.goi}><BieuTuong ten="dien-thoai" /><span>{lh.hotline}</span></a></p>}'));
+  ok('ChanTrang.astro: nút tel: của hotline CHỈ khi đã công bố (lh.goi && lh.hotline), có biểu tượng điện thoại, trong khối "Đến Beeftown"',
+     ct.includes('{lh.goi && lh.hotline && <a class="nut nut-vien nut-nho ct-goi" href={lh.goi}><BieuTuong ten="dien-thoai" /><span>{lh.hotline}</span></a>}'));
+  ok('ChanTrang.astro: nút Chỉ đường CHỈ khi đã công bố link Maps, mũi tên sau chữ',
+     ct.includes('{lh.maps && <a class="nut nut-vien nut-nho ct-chi-duong" href={lh.maps} rel="noopener"><span>{t.chiDuong}</span><BieuTuong ten="mui-ten" /></a>}'));
   ok('Chân trang vẫn in số điện thoại PHÁP NHÂN như chữ thường (không phải hotline, không link)', ct.includes('{PHAP_NHAN.dienThoai}</span></p>') && !ct.includes('href={`tel:${PHAP_NHAN'));
-  ok('Trang Đến Beeftown và thanh hành động dưới đáy điện thoại đã có link tel: cho hotline đã công bố', doc(SRC, 'components', 'TrangDenBeeftown.astro').includes('href={lh.goi}') && doc(SRC, 'components', 'ThanhHanhDong.astro').includes('href={thanh.goi}'));
+  // Thanh hành động cũ (Gọi ở đáy điện thoại) bỏ ngày 07/12/2026: nút "Gọi" giờ ở đầu trang điện thoại, mọi trang.
+  const dau = doc(SRC, 'components', 'DauTrang.astro');
+  ok('Trang Đến Beeftown và nút "Gọi" của đầu trang điện thoại có link tel: cho hotline đã công bố (chỉ khi đã công bố)',
+     doc(SRC, 'components', 'TrangDenBeeftown.astro').includes('href={lh.goi}') && dau.includes('const goi = lienHe(nd).goi;')
+       && dau.includes('{goi && <a class="nut nut-vien nut-nho dt-goi" href={goi}><BieuTuong ten="dien-thoai" /><span>{t.goi}</span></a>}'));
 });
 
 process.exit(ketThuc('SEO TRANG CÔNG KHAI'));

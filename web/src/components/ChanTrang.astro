@@ -6,11 +6,14 @@
  *  1. Dải tuyển dụng gọn. Tuyển người cho quầy thịt, bếp và sảnh vẫn là việc gấp (TrangRaMat
  *     cũ), nên nó có mặt ở MỌI trang công khai — chỉ gọn lại so với một khối riêng. Câu viết như nhà
  *     hàng đang hoạt động (Khánh, 24/11/2026): không nói về giai đoạn ra mắt.
- *  2. Dải đen, nền phẳng: logo chính trắng của bộ 21/10/2026 (logo-ngang-trang.svg — đầu
- *     bò khoét lộ nền đen; guideline trang 4 vẽ bản trắng trên đỏ), các mục điều hướng,
- *     địa chỉ + câu chỉ đường. Cột Thông tin: Các phần thịt bò (trang trụ cột cho người tìm tên phần thịt — link từ
- *     chân trang để mọi trang đều dẫn tới nó), Tuyển dụng, Xóa dữ liệu. Một bề mặt một dấu thương hiệu: không tem, không hoa văn
- *     chữ BEEFTOWN chìm sau chữ. Điện thoại: hai nhóm link đứng cạnh nhau thành 2 cột.
+ *  2. Dải đen, nền phẳng (sắp lại theo bản mẫu A, Khánh duyệt 07/12/2026): logo chính trắng của bộ 21/10/2026
+ *     (logo-ngang-trang.svg — đầu bò khoét lộ nền đen; guideline trang 4 vẽ bản trắng trên đỏ); khối ĐẾN BEEFTOWN —
+ *     địa chỉ, lối lên, giờ mở cửa (khi đã công bố), hai nút viền: gọi hotline (khi đã công bố) và Chỉ đường (khi link
+ *     Google Maps đã công bố); hai nhóm link — các trang (cùng danh sách với đầu trang, dieuHuong) và Thông tin: Các
+ *     phần thịt bò (trang trụ cột cho người tìm tên phần thịt — link từ chân trang để mọi trang đều dẫn tới nó), Tuyển
+ *     dụng, Xóa dữ liệu; mạng xã hội (khi đã công bố) và link viết đánh giá Google. Một bề mặt một dấu thương hiệu:
+ *     không tem, không hoa văn chữ BEEFTOWN chìm sau chữ. Điện thoại: hai nhóm link đứng cạnh nhau thành 2 cột.
+ *     Mọi dữ kiện đọc từ nguồn của trang (lienHe, diaChi, cauGioMoCua, chu.ts) — không chép chữ của bản mẫu.
  *     Dưới cùng dải đen: nhóm CHÍNH SÁCH rộng hết hàng — link tới tám trang chính sách (lib/chinh-sach.ts) và
  *     Quyền riêng tư. Nghị định 248/2026, Điều 17 khoản 1 điểm a: nội dung chính sách phải có link ở màn hình
  *     chính — chân trang có mặt ở mọi trang công khai (Khánh giao 16/11/2026).
@@ -84,6 +87,23 @@ const c = dich(ngonNgu, {
         <img src="/thuong-hieu/logo-ngang-trang.svg" width="579" height="131" alt={THUONG_HIEU.ten} loading="lazy" decoding="async" />
       </div>
 
+      <section class="ct-den" aria-labelledby="ct-den-beeftown">
+        <h2 class="ct-tieu-de" id="ct-den-beeftown">{t.denBeeftown}</h2>
+        <address>
+          <p class="ct-dc" lang="vi">{cumDiaChi(diaChi(nd)).map(cum => <><span class:list={{ lien: cum.giu }}>{cum.chu}</span>{cum.cach}</>)}</p>
+          <p class="ct-loi-len"><BieuTuong ten="thang-may" /><span>{t.loiLen}</span></p>
+          {cauGio && <p class="ct-gio">{cauGio}</p>}
+        </address>
+        {/* Hotline của nhà hàng (khóa hotline của /noi-bo — KHÔNG phải số pháp nhân ở dòng dưới cùng) và link Google Maps:
+            mỗi nút chỉ khi đã công bố; số in đúng như đã công bố. Cùng link với nút Gọi của đầu trang và trang Đến Beeftown. */}
+        {(lh.goi || lh.maps) && (
+          <div class="ct-nut">
+            {lh.goi && lh.hotline && <a class="nut nut-vien nut-nho ct-goi" href={lh.goi}><BieuTuong ten="dien-thoai" /><span>{lh.hotline}</span></a>}
+            {lh.maps && <a class="nut nut-vien nut-nho ct-chi-duong" href={lh.maps} rel="noopener"><span>{t.chiDuong}</span><BieuTuong ten="mui-ten" /></a>}
+          </div>
+        )}
+      </section>
+
       <nav class="ct-cot" aria-labelledby="ct-beeftown">
         <h2 class="ct-tieu-de" id="ct-beeftown">{THUONG_HIEU.ten}</h2>
         <ul>
@@ -100,23 +120,14 @@ const c = dich(ngonNgu, {
         </ul>
       </nav>
 
-      <div class="ct-cot ct-dia-chi">
-        <h2 class="ct-tieu-de">{t.denBeeftown}</h2>
-        <address>
-          <p lang="vi">{cumDiaChi(diaChi(nd)).map(cum => <><span class:list={{ lien: cum.giu }}>{cum.chu}</span>{cum.cach}</>)}</p>
-          <p class="ct-loi-len"><BieuTuong ten="thang-may" /><span>{t.loiLen}</span></p>
-          {cauGio && <p class="ct-gio">{cauGio}</p>}
-          {/* Hotline của nhà hàng (khóa hotline của /noi-bo — KHÔNG phải số pháp nhân ở dòng dưới cùng): chỉ khi đã công bố,
-              là link tel: bấm được; số in đúng như đã công bố. Cùng link với trang Đến Beeftown và thanh hành động. */}
-          {lh.goi && lh.hotline && <p class="ct-goi"><a href={lh.goi}><BieuTuong ten="dien-thoai" /><span>{lh.hotline}</span></a></p>}
-        </address>
-        {/* Link viết đánh giá Google (GBP đã xác minh): có ở MỌI trang công khai, đúng thứ tiếng của trang. */}
-        <p class="ct-danh-gia"><a href={LINK_DANH_GIA_GOOGLE} rel="noopener">{t.danhGiaGoogle}<BieuTuong ten="mui-ten" /></a></p>
+      <div class="ct-ket-noi">
         {mangXaHoi.length > 0 && (
           <ul class="ct-mxh" aria-label={c.theoDoi}>
             {mangXaHoi.map(m => <li><a href={m.url} rel="noopener">{m.ten}</a></li>)}
           </ul>
         )}
+        {/* Link viết đánh giá Google (GBP đã xác minh): có ở MỌI trang công khai, đúng thứ tiếng của trang. */}
+        <p class="ct-danh-gia"><a href={LINK_DANH_GIA_GOOGLE} rel="noopener">{t.danhGiaGoogle}<BieuTuong ten="mui-ten" /></a></p>
       </div>
 
       <nav class="ct-chinh-sach" aria-labelledby="ct-chinh-sach">
@@ -166,19 +177,20 @@ const c = dich(ngonNgu, {
   /* --- 2. Dải đen ---------------------------------------------------------- */
   .ct-chinh { padding-block: var(--k-7) var(--k-6); }
   @media (min-width: 900px) { .ct-chinh { padding-block: var(--k-8) var(--k-7); } }
-  /* Điện thoại: hai nhóm link thành 2 cột; logo và địa chỉ rộng hết hàng. */
+  /* Điện thoại: logo, khối Đến Beeftown, hai nhóm link thành 2 cột, mạng xã hội + đánh giá, Chính sách. Từ 900px: logo
+     trên cùng, rồi bốn cột Đến Beeftown · Beeftown · Thông tin · mạng xã hội + đánh giá. */
   .ct-luoi {
     display: grid; gap: var(--k-6) var(--k-5);
     grid-template-columns: 1fr 1fr;
   }
-  .ct-logo { grid-column: 1 / -1; display: flex; align-items: center; }
+  .ct-logo, .ct-den, .ct-ket-noi { grid-column: 1 / -1; }
+  .ct-logo { display: flex; align-items: center; }
   /* Logo chính rộng 180–280px — trên ngưỡng 160px của lockup (luật giữ từ bộ 09/10/2026); khe lưới
      24–32px và đệm của dải đủ khoảng trống bằng cạnh ô đầu bò quanh logo (guideline trang 3). */
   .ct-logo img:first-child { width: clamp(180px, 26vw, 280px); height: auto; }
-  .ct-dia-chi { grid-column: 1 / -1; }
   @media (min-width: 900px) {
-    .ct-luoi { grid-template-columns: 1.3fr 1fr 1fr 1.4fr; align-items: start; }
-    .ct-logo, .ct-dia-chi { grid-column: auto; }
+    .ct-luoi { grid-template-columns: 1.6fr 1fr 1fr 1.2fr; align-items: start; }
+    .ct-den, .ct-ket-noi { grid-column: auto; }
   }
   /* Tên cột: chữ hoa nhỏ 14px (sàn của chân trang), không còn 12px. */
   .ct-tieu-de {
@@ -193,15 +205,18 @@ const c = dich(ngonNgu, {
   @media (hover: hover) { .ct-cot a:hover, .ct-chinh-sach a:hover { text-decoration: underline; text-underline-offset: .3em; } }
   address { font-style: normal; }
   address p { margin: 0 0 var(--k-3); max-width: 36ch; }
-  .ct-goi { margin: 0; }
-  .ct-gio { font-size: 15px; }
-  .ct-goi a { gap: var(--k-2); font-weight: 600; }
-  .ct-goi :global(svg) { width: 24px; height: 24px; flex: none; }
-  .ct-loi-len { display: flex; gap: var(--k-2); align-items: flex-start; font-size: 15px; }
+  .ct-dc { font-weight: 600; }
+  .ct-gio, .ct-loi-len { font-size: 15px; color: var(--chu-phu); }
+  .ct-loi-len { display: flex; gap: var(--k-2); align-items: flex-start; }
   .ct-loi-len span { text-wrap: balance; }
   address .lien { white-space: nowrap; }
-  .ct-loi-len :global(svg) { width: 24px; height: 24px; flex: none; margin-top: -1px; }
+  .ct-loi-len :global(svg) { width: 24px; height: 24px; flex: none; margin-top: -1px; color: var(--chu-chinh); }
+  /* Hai nút viền gọn (.nut .nut-vien .nut-nho): trên dải đen là viền và chữ trắng. Xuống dòng khi hẹp. */
+  .ct-nut { display: flex; flex-wrap: wrap; gap: var(--k-2); margin-top: var(--k-4); }
+  .ct-goi :global(svg), .ct-chi-duong :global(svg) { width: 24px; height: 24px; flex: none; }
+  .ct-goi span { white-space: nowrap; }
   .ct-mxh { display: flex; flex-wrap: wrap; gap: 0 var(--k-5); }
+  .ct-mxh a { display: inline-flex; align-items: center; min-height: var(--cham); font-weight: 600; }
   /* Nhóm CHÍNH SÁCH: rộng hết hàng dưới bốn cột, ngăn bằng vạch --vien. Chín link xếp lưới: hai cột từ 360px,
      nhiều cột trên màn rộng — không thành một cột dài 9 × 48px. Lớp riêng, không phải .ct-cot: phép đo
      "hai nhóm link đứng cạnh nhau" của do-giao-dien.mjs chỉ nói về hai nhóm Beeftown và Thông tin. */
@@ -226,9 +241,9 @@ const c = dich(ngonNgu, {
   .phap-nhan { margin-top: var(--k-2); }
   .phap-nhan .chan-dong { color: var(--chu-phu); }
   .phap-nhan .chan-nhan { font-weight: 700; }
-  .ct-danh-gia { margin: 0 0 var(--k-3); }
-  /* Cột địa chỉ hẹp ở 900px: chữ xuống dòng được, mũi tên giữ đủ 24px (không co lại cạnh chữ). */
-  .ct-danh-gia a { gap: var(--k-2); }
+  .ct-danh-gia { margin: 0; }
+  /* Cột hẹp ở 900px: chữ xuống dòng được, mũi tên giữ đủ 24px (không co lại cạnh chữ). */
+  .ct-danh-gia a { display: inline-flex; align-items: center; min-height: var(--cham); gap: var(--k-2); font-weight: 600; }
   .ct-danh-gia :global(svg) { width: 24px; height: 24px; flex: none; }
   .phap-nhan .lien { white-space: nowrap; }
   .ct-xac-nhan img { display: block; height: auto; max-width: 160px; }

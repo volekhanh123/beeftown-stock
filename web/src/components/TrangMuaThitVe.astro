@@ -998,8 +998,9 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
   .mtv-hoa-don-dan { margin: 0 0 var(--k-4); }
 
   /* --- Thanh giỏ: đen, dính đáy màn hình khi có gói và khối Đặt hàng chưa trên màn hình -------------- */
+  /* Dưới 1080px đứng ngay TRÊN thanh điều hướng đáy (--cao-dhd của cong-khai.css; 0 khi không có thanh đó). */
   .mtv-thanh {
-    position: sticky; bottom: 0; z-index: 30; min-height: 64px;
+    position: sticky; bottom: var(--cao-dhd, 0px); z-index: 30; min-height: 64px;
     display: flex; align-items: center; justify-content: space-between; gap: var(--k-3);
     padding: var(--k-3) var(--le);
   }

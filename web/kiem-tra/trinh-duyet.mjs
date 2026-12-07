@@ -57,20 +57,21 @@
  *      /noi-bo/dang-nhap, câu lỗi đi qua cookie bt_loi_dang_nhap (HttpOnly, Path=/noi-bo/dang-nhap, ≤ 60 giây, chỉ mã và
  *      email — không mật khẩu), trang mang cookie đó là no-store; F5, Quay lại / Tiến + F5 và tải lại từng mục lịch sử
  *      không gửi lượt POST nào, không lượt nào mang lại mật khẩu; bấm link rồi Quay lại thì ô mật khẩu đã trống.
- *   5. Menu gọn của màn hẹp (<details class="menu-gon">) mở / đóng được KHI TẮT
- *      JavaScript; có JavaScript thì Esc đóng nó và trả tiêu điểm về nút. Mở ra thì nút
- *      đổi thành nút đóng có nhãn chữ, có link "Hỏi bàn" là nút chính, có bộ chọn ngôn
- *      ngữ; Enter mở / đóng, Tab đi qua từng mục với vòng focus nhìn thấy, Tab ra khỏi
- *      mục cuối thì menu đóng. Có JavaScript: đang mở thì có lớp phủ tối và trang phía
- *      sau không cuộn; đóng bằng Esc, bằng nút đóng hay bằng cách bấm vào lớp phủ thì
- *      trang cuộn lại được. TẮT JavaScript: không lớp phủ, không khoá cuộn — bấm link
- *      neo trong bảng xong trang vẫn cuộn được.
+ *   5. Thanh điều hướng đáy điện thoại (DieuHuongDay.astro, bản mẫu A Khánh duyệt 07/12/2026 —
+ *      thay menu gọn "Danh mục" và thanh hành động cũ): ở sáu trang chính × ba thứ tiếng đúng năm
+ *      ô, đúng thứ tự, nhãn và đường dẫn chép tay, đúng một ô đang xem (Các phần thịt bò → ô Thực
+ *      đơn, aria-current="true"). Không che nội dung: cuối trang thanh đứng ngay sau chân trang;
+ *      Tab qua mọi thứ bấm được thì thứ đang nhận tiêu điểm không nằm dưới thanh; Tab tới thanh có
+ *      vòng focus; trang con của Mua thịt về → ô Mua về, aria-current="true". TẮT JavaScript các ô
+ *      vẫn là link thường. Màn thấp (điện thoại xoay ngang, phóng to) VẪN có thanh: đủ năm nhãn,
+ *      không tràn, --cao-dhd đúng chiều cao thật, Tab qua form Đặt bàn không bị che. Ẩn từ 1080px
+ *      và khi in.
  *   6. Câu hỏi thường gặp: Enter và phím cách mở / đóng từng câu, vòng focus nhìn thấy.
  *   7. Màn cảm ứng ((hover: none)): con trỏ ở trên nút, link, hàng câu hỏi mà kiểu không
  *      đổi — chạm xong không còn màu di chuột; máy có chuột vẫn đổi kiểu khi di chuột;
  *      cả hai loại máy đổi màu nền khi đang nhấn nút (:active).
- *   8. Thanh cuộn kiểu cổ điển (chiếm 15px): mở danh mục không xô lệch đầu trang và
- *      khung nội dung, không sinh cuộn ngang; ở 1440px khung nội dung vẫn cân giữa.
+ *   8. Thanh cuộn kiểu cổ điển (chiếm 15px): không sinh cuộn ngang, khung nội dung cân giữa;
+ *      mở danh sách ngôn ngữ không xô lệch đầu trang và khung nội dung.
  *   9. Đường dẫn lạ (/…, /en/…, /ko/…) ở 360 và 1366 px: mã 404, trang 404 của Beeftown
  *      đúng thứ tiếng theo tiền tố, có link về /, /en, /ko, chân trang công khai, không
  *      tràn ngang, noindex và không canonical / hreflang / JSON-LD, cùng các phép đo
@@ -96,12 +97,12 @@
  *      trang công khai có đúng một khối mã gốc, đúng từng chữ, ngay trước Meta Pixel; dataLayer đúng js + config; gtag.js
  *      được chèn một lần, xin sau sự kiện load. Tắt JavaScript: không lượt nào ra Google. Trang 404 không có thẻ. Không
  *      lượt nào tới được Google. Chạy cả với --url; `--chi 12` chạy cả nhóm này.
- *  13. Nút ngôn ngữ trên thanh đầu trang (768 và 1440 px, có và TẮT JavaScript; Khánh quyết 23/11/2026): một nút quả địa
- *      cầu ghi mã VI / EN / KO, lúc đầu đóng; bấm thì thả xuống Tiếng Việt · English · 한국어 đúng thứ tự, thứ tiếng
- *      đang xem không phải link, hai thứ tiếng kia dẫn tới đúng trang tương ứng; danh sách nằm trọn trong màn hình, ngay
- *      dưới thanh, đạt các phép đo của do-giao-dien.mjs khi đang mở; mở danh sách thì danh mục đóng và ngược lại (cùng
- *      name="dau-trang"). Có JavaScript: Esc đóng và trả tiêu điểm, bấm ra ngoài thì đóng, Tab ra khỏi link cuối thì
- *      đóng. Bấm một thứ tiếng khác thì tới trang đó, nút ghi mã mới.
+ *  13. Nút ngôn ngữ trên thanh đầu trang (390, 768 và 1440 px, có và TẮT JavaScript; Khánh quyết 23/11/2026, từ
+ *      07/12/2026 có cả trên điện thoại): một nút quả địa cầu ghi mã VI / EN / KO, lúc đầu đóng; bấm thì thả xuống
+ *      Tiếng Việt · English · 한국어 đúng thứ tự, thứ tiếng đang xem không phải link, hai thứ tiếng kia dẫn tới đúng
+ *      trang tương ứng; danh sách nằm trọn trong màn hình, ngay dưới thanh, đạt các phép đo của do-giao-dien.mjs khi
+ *      đang mở. Có JavaScript: Esc đóng và trả tiêu điểm, bấm ra ngoài thì đóng, Tab ra khỏi link cuối thì đóng. Bấm
+ *      một thứ tiếng khác thì tới trang đó, nút ghi mã mới.
  *
  * Hỏng thì ảnh chụp màn hình nằm ở kiem-tra/anh-loi/ (CI tải lên thành artifact).
  */
@@ -1719,174 +1720,191 @@ try {
   }
 
   // =========================================================================
-  // Nhãn của nút danh mục, nút Đặt bàn (tên từ 23/11/2026; trước đó "Hỏi bàn") và đường dẫn của nó — chép tay, KHÔNG đọc lib/chu.ts (cùng lý do
-  // với CAU_CHI_DUONG ở trên).
-  const NHAN_MENU = {
-    vi: { mo: 'Danh mục', dong: 'Đóng', hoiBan: 'Đặt bàn', duong: '/dat-ban' },
-    en: { mo: 'Pages', dong: 'Close', hoiBan: 'Book a table', duong: '/en/book' },
-    ko: { mo: '바로가기', dong: '닫기', hoiBan: '테이블 예약', duong: '/ko/book' },
+  // Thanh điều hướng đáy điện thoại (DieuHuongDay.astro; bản mẫu A Khánh duyệt 07/12/2026 — thay menu "Danh mục" của
+  // đầu trang và thanh hành động cũ). Nhãn, đường dẫn chép tay — KHÔNG đọc lib/chu.ts (cùng lý do với CAU_CHI_DUONG ở
+  // trên): sửa nhầm một nhãn ở đó thì phép thử này đỏ. Ô đang xem của sáu trang chính: Các phần thịt bò thuộc Thực đơn
+  // (aria-current="true" — trang không phải chính ô đó), năm trang kia là chính ô của nó (aria-current="page").
+  const NHAN_DHD = {
+    vi: ['Trang chủ', 'Thực đơn', 'Mua về', 'Đặt bàn', 'Đến quán'],
+    en: ['Home', 'Menu', 'Take home', 'Book a table', 'Visit'],
+    ko: ['홈', '메뉴', '포장 구매', '테이블 예약', '오시는 길'],
   };
+  const LINK_DHD = {
+    vi: ['/', '/thuc-don', '/mua-thit-ve', '/dat-ban', '/den-beeftown'],
+    en: ['/en', '/en/menu', '/en/buy-meat', '/en/book', '/en/visit'],
+    ko: ['/ko', '/ko/menu', '/ko/buy-meat', '/ko/book', '/ko/visit'],
+  };
+  const PHAN_THIT_BO = { vi: '/phan-thit-bo', en: '/en/beef-cuts', ko: '/ko/beef-cuts' };
+  /** Sáu trang chính của một thứ tiếng → [đường dẫn, ô đang xem (chỉ số), giá trị aria-current]. */
+  const SAU_TRANG = nn => [...LINK_DHD[nn].map((d, i) => [d, i, 'page']), [PHAN_THIT_BO[nn], 1, 'true']];
   const tieuDiem = page => page.evaluate(() => {
     const a = document.activeElement;
     const cs = a ? getComputedStyle(a) : null;
     return {
-      trongBang: !!a?.closest('.mg-bang'), laCauHoi: !!a?.matches('.cau-hoi summary'),
+      trongThanh: !!a?.closest('.dieu-huong-day'), laCauHoi: !!a?.matches('.cau-hoi summary'),
       vong: !!cs && cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2,
       moTa: a ? `<${a.tagName.toLowerCase()}> ${a.textContent.trim().slice(0, 30)}` : 'không có',
     };
   });
+  /** Năm ô của thanh: nhãn, đường dẫn, aria-current, có hiện. */
+  const oThanh = page => page.evaluate(() => [...document.querySelectorAll('nav.dieu-huong-day a')].map(a => ({
+    chu: a.querySelector('span')?.textContent.replace(/\s+/g, ' ').trim() ?? '', href: a.getAttribute('href'),
+    hienTai: a.getAttribute('aria-current'), hien: a.checkVisibility(),
+  })));
 
-  /** Lớp phủ tối dưới bảng danh mục (phần tử giả ::before của <details>) và việc khoá cuộn trang. */
-  const lopPhu = page => page.evaluate(() => {
-    const phu = getComputedStyle(document.querySelector('details.menu-gon'), '::before');
-    const co = phu.content !== 'none' && phu.content !== 'normal' && phu.display !== 'none';
-    return {
-      mau: co && phu.position === 'fixed' ? phu.backgroundColor : null,
-      conTro: co ? phu.cursor : null,
-      khoaCuon: getComputedStyle(document.documentElement).overflowY === 'hidden',
-    };
-  });
-  /** Chờ tới khi trang cuộn khỏi vị trí `truoc` (tối đa 0,7 giây). Hỏi từ ngoài trang: tắt JavaScript vẫn chạy. */
-  const choCuon = async (page, truoc, toiDa = 700) => {
-    for (let t = 0; t < toiDa && await page.evaluate(() => scrollY) === truoc; t += 50) await cho(50);
-  };
-  /** Lăn chuột xuống ở gần đáy màn hình (chỗ của lớp phủ, ngoài bảng danh mục); trả số px trang đã cuộn. */
-  const lanChuot = async page => {
-    const { width, height } = page.viewportSize();
-    const truoc = await page.evaluate(() => scrollY);
-    await page.mouse.move(width / 2, height - 30);
-    await page.mouse.wheel(0, 240);
-    await choCuon(page, truoc);
-    await cho(200);
-    return (await page.evaluate(() => scrollY)) - truoc;
-  };
-  const veDau = page => page.evaluate(() => scrollTo(0, 0));
-
-  await nhom('5 · MENU GỌN Ở 320, 360 VÀ 768 PX: MỞ / ĐÓNG KHI TẮT JAVASCRIPT; CÓ JAVASCRIPT: Esc, Enter, Tab, LỚP PHỦ, KHOÁ CUỘN', async () => {
-    for (const rong of [320, 360, 768]) {
-      for (const coJs of [false, true]) {
-        const ctx = await trinhDuyet.newContext({ viewport: { width: rong, height: rong < 600 ? 740 : 1024 }, javaScriptEnabled: coJs });
-        const page = await ctx.newPage();
-        for (const duong of ['/', '/en', '/ko']) {
+  await nhom('5 · THANH ĐIỀU HƯỚNG ĐÁY: NĂM Ô, MỘT Ô ĐANG XEM Ở SÁU TRANG CHÍNH × BA THỨ TIẾNG; KHÔNG CHE NỘI DUNG; TẮT JAVASCRIPT, MÁY TÍNH, MÀN THẤP, BẢN IN', async () => {
+    // 5a. Sáu trang chính × ba thứ tiếng ở 390px: đúng năm ô, đúng thứ tự, đúng nhãn, đúng một ô đang xem.
+    {
+      const ctx = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 } });
+      const page = await ctx.newPage();
+      for (const nn of ['vi', 'en', 'ko']) {
+        for (const [duong, viTri, hienTai] of SAU_TRANG(nn)) {
           await page.goto(goc + duong);
-          const nn = ngonNguCua(duong);
-          const nhan = `${duong} · ${rong}px · ${coJs ? 'có' : 'TẮT'} JavaScript`;
-          const menu = page.locator('details.menu-gon');
-          const nut = menu.locator('summary');
-          const muc = menu.locator('a[href]');
-          const mo = () => menu.evaluate(d => d.open).catch(() => null);
-          const thayMuc = async () => (await muc.count()) > 0 && await muc.first().isVisible();
-          const chuNut = async () => motDong(await nut.innerText());
-          if (!ok(`${nhan}: có menu gọn, lúc đầu đóng, các mục chưa hiện, nút ghi "${NHAN_MENU[nn].mo}"`,
-                  await menu.count() === 1 && await nut.isVisible() && await mo() === false && !(await thayMuc())
-                    && await chuNut() === NHAN_MENU[nn].mo, await chuNut().catch(() => ''))) {
-            await chupLoi(page, `menu-gon${duong}-${rong}-${coJs ? 'js' : 'khong-js'}`);
-            continue;
-          }
-          await nut.click();
-          // Nút đổi màu trong 180ms: doGiaoDien bên dưới tự chờ chuyển màu xong (choDungYen); mấy phép đọc trước nó (đang
-          // mở, thấy mục, chữ trên nút) không phụ thuộc màu — không chờ cứng.
+          const nhan = `${duong} · 390px`;
+          const o = await oThanh(page);
+          const dang = o.filter(m => m.hienTai !== null);
           const tot = [
-            ok(`${nhan}: bấm nút danh mục → mở, thấy các mục`, await mo() === true && await thayMuc()),
-            ok(`${nhan}: đang mở thì nút là nút đóng, ghi "${NHAN_MENU[nn].dong}"`, await chuNut() === NHAN_MENU[nn].dong, await chuNut()),
+            ok(`${nhan}: thanh có đúng 5 ô hiện ra, đúng thứ tự ${NHAN_DHD[nn].join(' · ')}, đúng đường dẫn`,
+               o.length === 5 && o.every(m => m.hien) && o.map(m => m.chu).join('|') === NHAN_DHD[nn].join('|')
+                 && o.map(m => m.href).join('|') === LINK_DHD[nn].join('|'), JSON.stringify(o)),
+            ok(`${nhan}: đúng một ô mang aria-current — «${NHAN_DHD[nn][viTri]}» (aria-current="${hienTai}")`,
+               dang.length === 1 && dang[0].chu === NHAN_DHD[nn][viTri] && dang[0].hienTai === hienTai, JSON.stringify(dang)),
           ];
-          const gd = await page.evaluate(doGiaoDien);
-          for (const khoa of ['vungCham', 'ngonNgu', 'nenTrongBang', 'bieuTuong', 'the']) {
-            tot.push(ok(`${nhan}: danh mục đang mở — ${PHEP_DO[khoa]}`, gd[khoa]?.length === 0, (gd[khoa] ?? ['không đo được']).slice(0, 4).join(' | ')));
-          }
-          tot.push(ok(`${nhan}: danh mục đang mở không làm trang tràn ngang`,
-            await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)));
-          const hoiBan = menu.locator(`.mg-bang a[href="${NHAN_MENU[nn].duong}"]`);
-          const ngonNguTrongBang = menu.locator('.mg-bang .mg-ngon-ngu .doi-ngon-ngu');
-          if (rong < 768) {
-            // Điện thoại: thanh đầu trang chỉ có logo và nút danh mục — Hỏi bàn và ngôn ngữ nằm trong bảng.
-            tot.push(ok(`${nhan}: trong danh mục có "${NHAN_MENU[nn].hoiBan}" là nút chính, dẫn tới ${NHAN_MENU[nn].duong}`,
-              await hoiBan.count() === 1 && await hoiBan.isVisible() && motDong(await hoiBan.innerText()) === NHAN_MENU[nn].hoiBan
-                && await hoiBan.evaluate(a => a.classList.contains('nut') && a.classList.contains('nut-chinh'))));
-            tot.push(ok(`${nhan}: trong danh mục có bộ chọn 3 thứ tiếng`,
-              await ngonNguTrongBang.count() === 3 && await ngonNguTrongBang.first().isVisible()));
-          } else {
-            // Từ 768px hai thứ đó đã ở ngay trên thanh (do-giao-dien.mjs kiểm) — bảng không lặp lại.
-            tot.push(ok(`${nhan}: Hỏi bàn và ngôn ngữ đã ở trên thanh, bảng danh mục không lặp lại`,
-              !(await hoiBan.first().isVisible().catch(() => false)) && !(await ngonNguTrongBang.first().isVisible().catch(() => false))));
-          }
-          const phu = await lopPhu(page);
-          if (coJs) {
-            // Có script: lớp phủ tối che phần trang dưới bảng, bấm vào là đóng; trang phía sau đứng yên.
-            tot.push(ok(`${nhan}: đang mở — có lớp phủ tối (đen 50 %) dưới bảng, con trỏ bàn tay`,
-              phu.mau === 'rgba(0, 0, 0, 0.5)' && phu.conTro === 'pointer', JSON.stringify(phu)));
-            const daCuon = await lanChuot(page);
-            tot.push(ok(`${nhan}: đang mở — trang phía sau không cuộn`, phu.khoaCuon && daCuon === 0, `khoá ${phu.khoaCuon}, lăn chuột cuộn ${daCuon}px`));
-            await page.keyboard.press('Escape');
-            tot.push(ok(`${nhan}: Esc → đóng, tiêu điểm về nút danh mục`,
-               await mo() === false && await nut.evaluate(s => document.activeElement === s)));
-            const sauEsc = [await lopPhu(page), await lanChuot(page)];
-            tot.push(ok(`${nhan}: đóng bằng Esc → hết lớp phủ, trang cuộn lại được`,
-              sauEsc[0].mau === null && !sauEsc[0].khoaCuon && sauEsc[1] > 0, `${JSON.stringify(sauEsc[0])}, lăn chuột cuộn ${sauEsc[1]}px`));
-            await veDau(page);
-            await nut.focus();
-            // Bàn phím từ đầu tới cuối: Enter mở, Tab đi qua từng mục, Tab ra khỏi mục cuối thì đóng.
-            await page.keyboard.press('Enter');
-            tot.push(ok(`${nhan}: Enter trên nút → mở`, await mo() === true && await thayMuc()));
-            await page.keyboard.press('Tab');
-            const dau = await tieuDiem(page);
-            tot.push(ok(`${nhan}: Tab → mục đầu của danh mục, vòng focus nhìn thấy (≥ 2px)`, dau.trongBang && dau.vong, JSON.stringify(dau)));
-            const soMuc = await menu.locator('.mg-bang a[href]').evaluateAll(as => as.filter(a => a.checkVisibility()).length);
-            let conTrong = true, conVong = true;
-            for (let i = 1; i < soMuc; i++) {
-              await page.keyboard.press('Tab');
-              const t = await tieuDiem(page);
-              conTrong &&= t.trongBang; conVong &&= t.vong;
-            }
-            tot.push(ok(`${nhan}: Tab qua ${soMuc} mục — tiêu điểm ở trong danh mục, mục nào cũng có vòng focus, danh mục còn mở`,
-               soMuc >= 3 && conTrong && conVong && await mo() === true));
-            await page.keyboard.press('Tab');
-            tot.push(ok(`${nhan}: Tab ra khỏi mục cuối → danh mục đóng`, await mo() === false));
-            await nut.focus();
-            await page.keyboard.press('Enter');
-            await page.keyboard.press('Enter');
-            tot.push(ok(`${nhan}: Enter hai lần trên nút → mở rồi đóng`, await mo() === false && !(await thayMuc())));
-            // Đóng bằng nút đóng.
-            await nut.click();
-            const moLai = await mo();
-            await nut.click();
-            const sauNut = [await lopPhu(page), await lanChuot(page)];
-            tot.push(ok(`${nhan}: mở rồi bấm nút đóng → đóng, hết lớp phủ, trang cuộn lại được`,
-              moLai === true && await mo() === false && sauNut[0].mau === null && !sauNut[0].khoaCuon && sauNut[1] > 0,
-              `${JSON.stringify(sauNut[0])}, lăn chuột cuộn ${sauNut[1]}px`));
-            await veDau(page);
-            // Đóng bằng cách bấm vào lớp phủ (gần đáy màn hình, ngoài bảng).
-            await nut.click();
-            const moLan3 = await mo();
-            const { width, height } = page.viewportSize();
-            const dich = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className ?? '', [width / 2, height - 30]);
-            await page.mouse.click(width / 2, height - 30);
-            const sauPhu = [await lopPhu(page), await lanChuot(page)];
-            tot.push(ok(`${nhan}: mở rồi bấm vào lớp phủ → đóng, trang cuộn lại được`,
-              moLan3 === true && /\bmenu-gon\b/.test(dich) && await mo() === false && !sauPhu[0].khoaCuon && sauPhu[1] > 0,
-              `chỗ bấm là «${dich}», ${JSON.stringify(sauPhu[0])}, lăn chuột cuộn ${sauPhu[1]}px`));
-          } else {
-            // Không có script: không gì đóng được menu khi khách bấm một link neo trong bảng. Vì vậy không
-            // lớp phủ, không khoá cuộn — menu là một <details> thường, trang vẫn cuộn như trước đợt redesign.
-            const daCuon = await lanChuot(page);
-            tot.push(ok(`${nhan}: đang mở — không lớp phủ, không khoá cuộn, trang vẫn cuộn được`,
-              phu.mau === null && !phu.khoaCuon && daCuon > 0, `${JSON.stringify(phu)}, lăn chuột cuộn ${daCuon}px`));
-            await veDau(page);
-            // Link neo "Trải nghiệm" dẫn tới #trai-nghiem của chính trang này: trang nhảy tới đó, menu còn mở
-            // (không có script để đóng) — khách vẫn phải cuộn tiếp và tự đóng được.
-            await muc.first().click();
-            await choCuon(page, 0, 2000);
-            const taiNeo = await page.evaluate(() => ({ neo: location.hash, y: scrollY }));
-            const cuonTiep = await lanChuot(page);
-            tot.push(ok(`${nhan}: bấm link neo trong danh mục → trang tới #trai-nghiem và cuộn tiếp được`,
-              taiNeo.neo === '#trai-nghiem' && taiNeo.y > 0 && cuonTiep > 0, `${JSON.stringify(taiNeo)}, lăn chuột cuộn ${cuonTiep}px`));
-            await nut.click();
-            tot.push(ok(`${nhan}: bấm lần nữa → đóng`, await mo() === false && !(await thayMuc())));
-          }
-          if (tot.includes(false)) await chupLoi(page, `menu-gon${duong}-${rong}-${coJs ? 'js' : 'khong-js'}`);
+          if (tot.includes(false)) await chupLoi(page, `dieu-huong-day${duong.replace(/\//g, '-') || '-'}-390`);
         }
-        await ctx.close();
+        // Trang con của Mua thịt về (kết quả thanh toán): ô Mua về là MỤC chứa trang, không phải chính trang đó →
+        // aria-current="true", không "page".
+        const ketQua = { vi: '/mua-thit-ve/ket-qua', en: '/en/buy-meat/result', ko: '/ko/buy-meat/result' }[nn];
+        await page.goto(goc + ketQua);
+        const oCon = await oThanh(page);
+        const dangCon = oCon.filter(m => m.hienTai !== null);
+        if (!ok(`${ketQua} · 390px: đúng một ô mang aria-current — «${NHAN_DHD[nn][2]}» (aria-current="true": trang con của mục)`,
+                oCon.length === 5 && dangCon.length === 1 && dangCon[0].chu === NHAN_DHD[nn][2] && dangCon[0].hienTai === 'true',
+                JSON.stringify(dangCon))) await chupLoi(page, `dieu-huong-day${ketQua.replace(/\//g, '-')}-390`);
       }
+      await ctx.close();
+    }
+
+    // 5b. Không che nội dung (có JavaScript): cuối trang, thanh đứng ngay sau chân trang; Tab qua mọi thứ bấm được của
+    // nội dung chính và chân trang — thứ đang nhận tiêu điểm không bao giờ nằm dưới thanh (scroll-padding). Điện thoại
+    // đứng 390 × 844 và màn thấp (844 × 390, 568 × 320): ở đó Tab qua cả form Đặt bàn — nút gửi cuối form không bị che
+    // (chỉ Tab, không gửi).
+    for (const [rong, cao, dsDuong] of [[390, 844, ['/', '/en/menu', '/ko/visit']], [844, 390, ['/', '/dat-ban']], [568, 320, ['/dat-ban']]]) {
+      const ctx = await trinhDuyet.newContext({ viewport: { width: rong, height: cao } });
+      const page = await ctx.newPage();
+      for (const duong of dsDuong) {
+        await page.goto(goc + duong);
+        const nhan = `${duong} · ${rong} × ${cao}px`;
+        const cuoi = await page.evaluate(() => {
+          scrollTo(0, document.documentElement.scrollHeight);
+          const thanh = document.querySelector('nav.dieu-huong-day').getBoundingClientRect();
+          const chan = document.querySelector('footer').getBoundingClientRect();
+          return { thanhTren: thanh.top, thanhDuoi: thanh.bottom, chanDuoi: chan.bottom, cao: innerHeight };
+        });
+        const tot = [ok(`${nhan}: cuộn tới cuối — thanh đứng ngay sau chân trang, sát đáy màn hình, không đè lên dòng nào của chân trang`,
+          Math.abs(cuoi.thanhTren - cuoi.chanDuoi) <= 1 && Math.abs(cuoi.thanhDuoi - cuoi.cao) <= 1, JSON.stringify(cuoi))];
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.locator('body').focus().catch(() => {});
+        const che = [];
+        let soLan = 0;
+        for (let i = 0; i < 80; i++) {
+          await page.keyboard.press('Tab');
+          const t = await page.evaluate(() => {
+            const a = document.activeElement;
+            if (!a || a === document.body) return null;
+            if (a.closest('nav.dieu-huong-day')) return { het: true };
+            if (a.closest('header')) return { boQua: true };
+            const k = a.getBoundingClientRect();
+            const thanh = document.querySelector('nav.dieu-huong-day').getBoundingClientRect();
+            // Màn thấp: đầu trang không dính, cuộn đi thì đáy nó âm — khoảng trống bắt đầu từ mép trên màn hình.
+            const dau = Math.max(0, document.querySelector('header.dau-trang')?.getBoundingClientRect().bottom ?? 0);
+            // Thứ cao hơn khoảng giữa đầu trang và thanh (một <section> nhận tiêu điểm) không bao giờ vừa màn hình:
+            // với nó, điều kiện là phần đầu của nó hiện ra trên thanh, không nằm hẳn dưới thanh.
+            return { duoi: k.bottom, tren: k.top, vua: k.height <= thanh.top - dau, thanh: thanh.top, moTa: `<${a.tagName.toLowerCase()}> ${(a.textContent || a.getAttribute('aria-label') || '').trim().slice(0, 30)}` };
+          });
+          if (!t || t.het) break;
+          if (t.boQua) continue;
+          soLan++;
+          if (t.vua ? t.duoi > t.thanh + 0.5 : t.tren > t.thanh - 24) che.push(`${t.moTa} (đáy ${t.duoi.toFixed(0)}px, thanh từ ${t.thanh.toFixed(0)}px)`);
+        }
+        tot.push(ok(`${nhan}: Tab qua ${soLan} thứ bấm được — không thứ nào đang nhận tiêu điểm bị thanh điều hướng đáy che`,
+          soLan >= 5 && che.length === 0, che.slice(0, 4).join(' | ')));
+        // Tab tới thanh: năm ô nối tiếp, ô nào cũng có vòng focus nhìn thấy (vòng nằm trong ô, không bị mép màn hình cắt).
+        const qua = [];
+        for (let i = 0; i < 5; i++) {
+          const t = await tieuDiem(page);
+          qua.push(t);
+          await page.keyboard.press('Tab');
+        }
+        tot.push(ok(`${nhan}: Tab tới thanh — đi qua đủ 5 ô, ô nào cũng có vòng focus (≥ 2px)`,
+          qua.every(t => t.trongThanh && t.vong), JSON.stringify(qua.map(t => [t.moTa, t.vong]))));
+        if (tot.includes(false)) await chupLoi(page, `dieu-huong-day-che${duong.replace(/\//g, '-')}-${rong}x${cao}`);
+      }
+      await ctx.close();
+    }
+
+    // 5c. TẮT JavaScript (360px): năm ô vẫn là link thường — bấm "Thực đơn" thì tới trang Thực đơn, ô đó thành ô đang xem.
+    {
+      const ctx = await trinhDuyet.newContext({ viewport: { width: 360, height: 740 }, javaScriptEnabled: false });
+      const page = await ctx.newPage();
+      await page.goto(goc + '/');
+      await Promise.all([page.waitForURL(u => new URL(u).pathname === '/thuc-don', { timeout: 15_000 }).catch(() => {}),
+        page.locator('nav.dieu-huong-day a', { hasText: 'Thực đơn' }).click()]);
+      const o = await oThanh(page);
+      if (!ok('/ · 360px · TẮT JavaScript: bấm ô «Thực đơn» → tới /thuc-don, ô đó mang aria-current="page"',
+              new URL(page.url()).pathname === '/thuc-don' && o.filter(m => m.hienTai === 'page').map(m => m.chu).join() === 'Thực đơn',
+              `${page.url()} · ${JSON.stringify(o)}`)) await chupLoi(page, 'dieu-huong-day-khong-js');
+      await ctx.close();
+    }
+
+    // 5d. Mọi màn dưới 1080px có thanh — kể cả màn thấp (cao ≤ 500px: điện thoại xoay ngang, máy tính phóng to), nơi đầu
+    // trang không còn link nào. Ở mỗi cỡ: thanh dính đáy, đủ năm nhãn nằm trong ô, ô ≥ 48px, trang không tràn ngang,
+    // --cao-dhd (thanh giỏ Mua thịt về và scroll-padding-bottom đọc nó) đúng chiều cao thật của thanh. Không có thanh: từ
+    // 1080px (hàng điều hướng trên đầu trang), bản in. /en/menu: nhãn dài nhất ("Book a table").
+    for (const [rong, cao, coThanh, ten] of [[1079, 900, true, 'ngay dưới mốc 1080px'], [1080, 900, false, 'mốc máy tính'], [1440, 900, false, 'màn rộng'],
+      [667, 375, true, 'điện thoại nhỏ xoay ngang'], [844, 390, true, 'điện thoại xoay ngang'], [932, 430, true, 'điện thoại lớn xoay ngang'],
+      [568, 320, true, 'điện thoại rất nhỏ xoay ngang'], [640, 360, true, 'máy tính 1280 × 720 phóng 200%'],
+      [390, 500, true, 'màn cao 500px'], [390, 501, true, 'màn cao 501px']]) {
+      const ctx = await trinhDuyet.newContext({ viewport: { width: rong, height: cao } });
+      const page = await ctx.newPage();
+      for (const duong of ['/thuc-don', '/en/menu']) {
+        await page.goto(goc + duong);
+        const d = await page.evaluate(() => {
+          const nav = document.querySelector('nav.dieu-huong-day');
+          const hien = !!nav && nav.checkVisibility();
+          if (!hien) return { hien };
+          const hop = document.createElement('div');
+          hop.style.cssText = 'position:absolute;visibility:hidden;width:1px;height:var(--cao-dhd)';
+          document.body.append(hop);
+          const caoDhd = hop.getBoundingClientRect().height;
+          hop.remove();
+          const kn = nav.getBoundingClientRect();
+          const o = [...nav.querySelectorAll('a')].map(a => {
+            const k = a.getBoundingClientRect(), n = a.querySelector('span')?.getBoundingClientRect();
+            return { chu: a.textContent.trim(), cao: Math.round(k.height * 10) / 10,
+              trong: !!n && n.width > 0 && n.left >= k.left - 0.5 && n.right <= k.right + 0.5 && n.top >= k.top - 0.5 && n.bottom <= k.bottom + 0.5 };
+          });
+          return { hien, caoThanh: kn.height, caoDhd, day: kn.bottom, cuaSo: innerHeight, tranNgang: document.documentElement.scrollWidth > innerWidth, o };
+        });
+        const nhan = `${duong} · ${rong} × ${cao}px (${ten})`;
+        if (!coThanh) { ok(`${nhan}: thanh điều hướng đáy ẩn`, !d.hien, JSON.stringify(d)); continue; }
+        const tot = [
+          ok(`${nhan}: thanh hiện, dính đáy màn hình, đủ năm ô, nhãn nằm trong ô, ô ≥ 48px`,
+             d.hien && Math.abs(d.day - d.cuaSo) <= 1 && d.o.length === 5 && d.o.every(x => x.trong && x.cao >= 47.5), JSON.stringify(d)),
+          ok(`${nhan}: trang không tràn ngang; --cao-dhd đúng chiều cao thật của thanh`,
+             d.hien && !d.tranNgang && Math.abs(d.caoDhd - d.caoThanh) <= 0.5, `--cao-dhd ${d.caoDhd}px, thanh ${d.caoThanh}px, tràn ${d.tranNgang}`),
+        ];
+        if (tot.includes(false)) await chupLoi(page, `dieu-huong-day-${rong}x${cao}${duong.replace(/\//g, '-')}`);
+      }
+      await ctx.close();
+    }
+    {
+      const ctx = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 } });
+      const page = await ctx.newPage();
+      await page.goto(goc + '/');
+      await page.emulateMedia({ media: 'print' });
+      ok('/ · 390px · bản in: thanh điều hướng đáy không in', !(await page.locator('nav.dieu-huong-day').isVisible()));
+      await ctx.close();
     }
   });
 
@@ -1932,8 +1950,8 @@ try {
 
   // =========================================================================
   // Màu "di chuột" (:hover) chỉ dành cho máy có chuột. Trên màn cảm ứng, chạm xong thì trình duyệt vẫn coi
-  // ngón tay "đang ở trên" phần tử: nút giữ màu di chuột cho tới khi khách chạm chỗ khác — nút danh mục vừa
-  // đóng mà trông như đang mở. Playwright giả màn cảm ứng bằng hasTouch: (hover: none), và locator.hover()
+  // ngón tay "đang ở trên" phần tử: nút giữ màu di chuột cho tới khi khách chạm chỗ khác — ô vừa chạm của thanh
+  // điều hướng đáy trông như đang được chọn. Playwright giả màn cảm ứng bằng hasTouch: (hover: none), và locator.hover()
   // vẫn đặt được :hover — đúng tình huống đó.
   await nhom('7 · MÀN CẢM ỨNG: CHẠM XONG KHÔNG CÒN MÀU DI CHUỘT; MÁY CÓ CHUỘT VẪN ĐỔI MÀU KHI DI CHUỘT VÀ KHI NHẤN', async () => {
     const kieu = el => {
@@ -1944,7 +1962,7 @@ try {
     };
     // [tên, bộ chọn, bề rộng cần để phần tử hiện ra]
     const PHAN_TU = [
-      ['nút danh mục', 'details.menu-gon summary', 390],
+      ['ô của thanh điều hướng đáy', 'nav.dieu-huong-day a:not([aria-current])', 390],
       ['nút chính', 'main .nut-chinh', 390],
       ['nút phụ', 'main .nut-vien', 390],
       ['liên kết có mũi tên', 'main .lien-ket', 390],
@@ -1980,31 +1998,10 @@ try {
             ok(`${nhan}: ${ten} — di chuột lên thì đổi kiểu`, dangTren && sau !== truoc, `:hover ${dangTren} · «${sau}»`);
           }
         }
-        if (camUng && rong === 390) {
-          // Đúng lỗi được báo: chạm mở rồi chạm đóng nút danh mục, nút phải về màu lúc đóng.
-          const nut = page.locator('details.menu-gon summary');
-          // Cú chạm thành cú bấm do trình duyệt tự dựng sau tap() — chờ đúng việc đó (danh mục mở / đóng, có hạn), rồi
-          // chờ nút đổi màu xong (choDungYen). Không chờ cứng: hết hạn mà danh mục chưa đổi thì phép kiểm dưới đỏ.
-          const choDanhMuc = mo => page.waitForFunction(m => document.querySelector('details.menu-gon')?.open === m, mo, { timeout: 5000 }).catch(() => {});
-          await page.mouse.move(0, 0);
-          await veDau(page);
-          await dungYen(page, nhan);
-          const truoc = await nut.evaluate(kieu);
-          await nut.tap();
-          await choDanhMuc(true);
-          await dungYen(page, nhan);
-          const daMo = await nut.evaluate(s => s.parentElement.open);
-          await nut.tap();
-          await choDanhMuc(false);
-          await dungYen(page, nhan);
-          const sau = await nut.evaluate(kieu);
-          ok(`${nhan}: chạm mở rồi chạm đóng nút danh mục → nút về đúng kiểu lúc đóng`,
-             daMo && await nut.evaluate(s => !s.parentElement.open) && sau === truoc, `trước «${truoc}» · sau «${sau}»`);
-        }
         // Nhấn giữ (:active) phải có phản hồi ở cả hai loại máy — trên màn cảm ứng đó là phản hồi duy nhất.
-        // Chặn mọi cú bấm từ đây: thả chuột trên nút không được chuyển trang hay mở danh mục.
+        // Chặn mọi cú bấm từ đây: thả chuột trên nút, trên ô của thanh không được chuyển trang.
         await page.evaluate(() => document.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); }, true));
-        for (const [ten, chon] of [['nút chính', 'main .nut-chinh'], ['nút phụ', 'main .nut-vien'], ['nút danh mục', 'details.menu-gon summary']]) {
+        for (const [ten, chon] of [['nút chính', 'main .nut-chinh'], ['nút phụ', 'main .nut-vien'], ['ô của thanh điều hướng đáy', 'nav.dieu-huong-day a:not([aria-current])']]) {
           const el = page.locator(chon).first();
           if (!(await el.isVisible().catch(() => false))) continue;
           await page.mouse.move(0, 0);
@@ -2025,11 +2022,11 @@ try {
   });
 
   // =========================================================================
-  // Máy có thanh cuộn kiểu cổ điển (Windows, chuột cắm vào Mac): thanh cuộn chiếm 15px bề ngang. Khoá cuộn
-  // khi mở danh mục làm thanh cuộn biến mất — không bù lại thì cả trang xô sang phải 15px rồi xô lại lúc đóng.
-  // DauTrang.astro đo bề rộng thanh cuộn trước khi mở và bù bằng padding-right của <html>.
+  // Máy có thanh cuộn kiểu cổ điển (Windows, chuột cắm vào Mac): thanh cuộn chiếm 15px bề ngang. Trang không được
+  // tràn ngang, khung nội dung phải cân giữa trong phần còn lại. Menu "Danh mục" (từng khoá cuộn và phải bù 15px) bỏ
+  // ngày 07/12/2026; danh sách ngôn ngữ không khoá cuộn — mở nó không được xô lệch gì.
   // Playwright mặc định giấu thanh cuộn, nên nhóm này mở một Chromium riêng có thanh cuộn thật.
-  await nhom('8 · THANH CUỘN KIỂU CỔ ĐIỂN: MỞ DANH MỤC KHÔNG XÔ LỆCH TRANG, KHÔNG CUỘN NGANG', async () => {
+  await nhom('8 · THANH CUỘN KIỂU CỔ ĐIỂN: KHÔNG CUỘN NGANG, KHUNG CÂN GIỮA; MỞ DANH SÁCH NGÔN NGỮ KHÔNG XÔ LỆCH TRANG', async () => {
     const coThanhCuon = await moChromium(chromium, { ignoreDefaultArgs: ['--hide-scrollbars'] });
     try {
       const do_ = page => page.evaluate(() => {
@@ -2056,24 +2053,12 @@ try {
             ok(`${nhan}: không cuộn ngang; khung nội dung cân giữa (lề trái bằng lề phải)`,
                truoc.tranNgang <= 0 && truoc.leTrai !== null && Math.abs(truoc.leTrai - truoc.lePhai) <= 1, JSON.stringify(truoc)),
           ];
-          if (rong < 1080) {
-            // Bù thanh cuộn và khoá cuộn chạy ngay trong cú bấm (DauTrang.astro); chờ trang đứng yên rồi mới đo vị trí.
-            await page.locator('details.menu-gon summary').click();
-            await dungYen(page, nhan);
-            const sau = await do_(page);
-            const khoa = await page.evaluate(() => getComputedStyle(document.documentElement).overflowY === 'hidden');
-            tot.push(ok(`${nhan}: mở danh mục (trang đã khoá cuộn) — logo, cụm nút bên phải và khung nội dung đứng nguyên chỗ`,
-              khoa && sau.logo === truoc.logo && sau.cumPhai === truoc.cumPhai && sau.khungTrai === truoc.khungTrai,
-              `khoá ${khoa} · trước ${JSON.stringify(truoc)} · sau ${JSON.stringify(sau)}`));
-            tot.push(ok(`${nhan}: mở danh mục không sinh cuộn ngang; phần bù bằng đúng bề rộng thanh cuộn vừa mất (${truoc.thanhCuon}px)`,
-              sau.tranNgang <= 0 && sau.bu === truoc.thanhCuon, `tràn ${sau.tranNgang}px, bù ${sau.bu}px`));
-            await page.keyboard.press('Escape');
-            await dungYen(page, nhan);
-            const dongLai = await do_(page);
-            tot.push(ok(`${nhan}: đóng danh mục — thanh cuộn trở lại, hết phần bù, mọi thứ vẫn đứng nguyên chỗ`,
-              dongLai.thanhCuon === truoc.thanhCuon && dongLai.bu === 0 && dongLai.logo === truoc.logo && dongLai.cumPhai === truoc.cumPhai
-                && dongLai.khungTrai === truoc.khungTrai, JSON.stringify(dongLai)));
-          }
+          await page.locator('header details.dt-ngon-ngu summary').click();
+          await dungYen(page, nhan);
+          const sau = await do_(page);
+          tot.push(ok(`${nhan}: mở danh sách ngôn ngữ — trang không khoá cuộn, logo, cụm nút bên phải và khung nội dung đứng nguyên chỗ, không cuộn ngang`,
+            sau.thanhCuon === truoc.thanhCuon && sau.bu === 0 && sau.logo === truoc.logo && sau.cumPhai === truoc.cumPhai
+              && sau.khungTrai === truoc.khungTrai && sau.tranNgang <= 0, `trước ${JSON.stringify(truoc)} · sau ${JSON.stringify(sau)}`));
           if (tot.includes(false)) await chupLoi(page, `thanh-cuon${duong}-${rong}`);
         }
         await ctx.close();
@@ -2562,14 +2547,15 @@ try {
   });
 
   // =========================================================================
-  // Nút ngôn ngữ trên thanh đầu trang (từ 768px; Khánh quyết 23/11/2026 — thay ba chữ in liền nhau): một nút quả địa
-  // cầu ghi mã thứ tiếng đang xem, bấm thì thả xuống ba thứ tiếng. Là <details> nên tắt JavaScript vẫn mở / đóng được.
-  // Mã, tên thứ tiếng và đường dẫn tương ứng chép tay — không đọc lib/chu.ts (cùng lý do với NHAN_MENU).
+  // Nút ngôn ngữ trên thanh đầu trang (Khánh quyết 23/11/2026 — thay ba chữ in liền nhau; từ 07/12/2026 có ở mọi bề
+  // rộng, menu "Danh mục" điện thoại bỏ): một nút quả địa cầu ghi mã thứ tiếng đang xem, bấm thì thả xuống ba thứ tiếng.
+  // Là <details> nên tắt JavaScript vẫn mở / đóng được. Mã, tên thứ tiếng và đường dẫn tương ứng chép tay — không đọc
+  // lib/chu.ts (cùng lý do với NHAN_DHD).
   const MA_NN = { vi: 'VI', en: 'EN', ko: 'KO' };
   const TEN_NN = ['Tiếng Việt', 'English', '한국어'];
   const BAN_CUA = { '/': ['/', '/en', '/ko'], '/en/menu': ['/thuc-don', '/en/menu', '/ko/menu'], '/ko/book': ['/dat-ban', '/en/book', '/ko/book'] };
-  await nhom('13 · NÚT NGÔN NGỮ Ở 768 VÀ 1440 PX: MỘT NÚT QUẢ ĐỊA CẦU THẢ XUỐNG BA THỨ TIẾNG; TẮT JAVASCRIPT VẪN MỞ / ĐÓNG; Esc, BẤM RA NGOÀI, TAB, CHỈ MỞ MỘT BẢNG', async () => {
-    for (const rong of [768, 1440]) {
+  await nhom('13 · NÚT NGÔN NGỮ Ở 390, 768 VÀ 1440 PX: MỘT NÚT QUẢ ĐỊA CẦU THẢ XUỐNG BA THỨ TIẾNG; TẮT JAVASCRIPT VẪN MỞ / ĐÓNG; Esc, BẤM RA NGOÀI, TAB', async () => {
+    for (const rong of [390, 768, 1440]) {
       for (const coJs of [false, true]) {
         const ctx = await trinhDuyet.newContext({ viewport: { width: rong, height: 900 }, javaScriptEnabled: coJs });
         const page = await ctx.newPage();
@@ -2610,30 +2596,17 @@ try {
           for (const khoa of ['vungCham', 'dauTrang', 'ngonNgu', 'nenTrongBang', 'bieuTuong']) {
             tot.push(ok(`${nhan}: danh sách đang mở — ${PHEP_DO[khoa]}`, gd[khoa]?.length === 0, (gd[khoa] ?? ['không đo được']).slice(0, 4).join(' | ')));
           }
-          if (rong < 1080) {
-            // Nút danh mục và nút ngôn ngữ cùng name="dau-trang": mở cái này thì cái kia đóng (cả khi tắt JavaScript).
-            const menu = page.locator('details.menu-gon');
-            const hopTrenThanh = () => page.evaluate(() => ['.dt-ngon-ngu > summary', '.dt-hoi-ban', '.menu-gon > summary']
-              .map(c => { const k = document.querySelector(`header ${c}`).getBoundingClientRect(); return [Math.round(k.left), Math.round(k.width)]; }));
-            const truocMo = await hopTrenThanh();
-            await menu.locator('summary').click();
-            tot.push(ok(`${nhan}: đang mở danh sách mà bấm Danh mục → danh sách đóng, danh mục mở (chỉ một bảng một lúc)`,
-              await mo() === false && await menu.evaluate(d => d.open)));
-            // Lỗi thật 23/11/2026: nút danh mục đổi bề rộng ("Danh mục" ↔ "Đóng") nên nút ngôn ngữ và Đặt bàn xô đi 37px
-            // ngay lúc danh mục đóng — đóng lúc nhấn chuột xuống (mất tiêu điểm), nên cú bấm nhả ra ngoài nút và mất.
-            const sauMo = await hopTrenThanh();
-            tot.push(ok(`${nhan}: mở danh mục không làm nút ngôn ngữ, Đặt bàn, Danh mục xô lệch hay đổi bề rộng`,
-              JSON.stringify(sauMo) === JSON.stringify(truocMo), `trước ${JSON.stringify(truocMo)} · sau ${JSON.stringify(sauMo)}`));
-            await nut.click();
-            tot.push(ok(`${nhan}: đang mở danh mục mà bấm nút ngôn ngữ → danh mục đóng, danh sách mở`,
-              await mo() === true && !(await menu.evaluate(d => d.open))));
-          }
           if (coJs) {
             await page.keyboard.press('Escape');
             tot.push(ok(`${nhan}: Esc → đóng, tiêu điểm về nút ngôn ngữ`, await mo() === false && await nut.evaluate(s => document.activeElement === s)));
             await nut.click();
             // Góc dưới bên trái màn hình: chắc chắn ngoài danh sách (ở 768px danh sách che giữa câu tiêu đề).
-            await page.mouse.click(8, page.viewportSize().height - 8);
+            // Dưới 1080px góc đó là ô "Trang chủ" của thanh điều hướng đáy: bấm ngay trên thanh, không bấm vào thanh.
+            const dayThanh = await page.evaluate(() => {
+              const n = document.querySelector('nav.dieu-huong-day');
+              return n?.checkVisibility() ? n.getBoundingClientRect().top : null;
+            });
+            await page.mouse.click(8, (dayThanh ?? page.viewportSize().height) - 8);
             tot.push(ok(`${nhan}: mở rồi bấm ra ngoài (góc dưới trang) → đóng`, await mo() === false));
             // Bàn phím: Enter mở, Tab đi qua hai link, Tab ra khỏi link cuối thì đóng (bảng không che phần tử vừa nhận tiêu điểm).
             await nut.focus();
