@@ -38,6 +38,6 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.4.6",
-    "postgres": "^3.4.9"
+    "postgres": "^4.1.1"
   }
 }
