@@ -1735,8 +1735,8 @@ try {
              lucDiChuot.startsWith('true ') && lucDiChuot !== 'true rgb(255, 255, 255)' && giuaChung.length === 0,
              `lúc di chuột: ${lucDiChuot} · ${giuaChung.slice(0, 3).join(' | ')}`),
           ok(`${nhan}: nền nút đứng yên ở rgb(253, 253, 253) — phép đo vẫn báo ở nenTrongBang và nut (chờ không làm cùn phép kiểm)`,
-             nenDungYen.some(x => x.startsWith('[nenTrongBang] rgb(253, 253, 253) ở <button.nut.nut-vien.mtv-mo-hop>'))
-               && nenDungYen.some(x => x.startsWith('[nut] <button.nut.nut-vien.mtv-mo-hop>') && x.includes('nền rgb(253, 253, 253)')),
+             nenDungYen.some(x => x.startsWith('[nenTrongBang] rgb(253, 253, 253) ở <button.nut.nut-vien.nut-nho.mtv-mo-hop>'))
+               && nenDungYen.some(x => x.startsWith('[nut] <button.nut.nut-vien.nut-nho.mtv-mo-hop>') && x.includes('nền rgb(253, 253, 253)')),
              nenDungYen.slice(0, 3).join(' | ')),
         ];
         if (tot.includes(false)) await chupP(p, 'phep-do-cho-dung-yen');

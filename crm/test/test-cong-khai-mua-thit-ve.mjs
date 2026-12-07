@@ -454,9 +454,9 @@ await nhom('10 · THẺ GỌN KIỂU EL GAUCHO, HỘP CHỌN GÓI (popover)', as
      ['<select ', 'name={`gia_'].every(t => chiTrongKhoi(k, '{coHop && (', t) && hop.includes(t)) && hop.includes('data-mtv-buoc')
        && buocNgoaiHop.length === 2 && dem(cumThe, /data-mtv-buoc=/) === 2 && !/<select|name=/.test(cumThe), cumThe.slice(0, 200));
   const moHop = k.match(/<button[^>]*data-mtv-mo-hop[^>]*>/g) ?? [];
-  ok('Thẻ có đúng một nút mở hộp: popovertarget={idHop}, nút viền gọn của site (không thêm nút chính vào trang), đệm ngang 8px trong thẻ cho "Choose packs" một dòng ở 390px, chữ "Chọn gói" / "Chọn hộp"',
+  ok('Thẻ có đúng một nút mở hộp: popovertarget={idHop}, nút viền gọn của site (.nut-nho, đệm 16px mà do-giao-dien cho phép; không thêm nút chính vào trang), rộng hết thẻ, chữ "Chọn gói" / "Chọn hộp"',
      moHop.length === 1 && /popovertarget=\{idHop\}/.test(moHop[0]) && /class="nut nut-vien nut-nho mtv-mo-hop"/.test(moHop[0])
-       && /\.mtv-the \.mtv-mo-hop \{ width: 100%; padding-inline: var\(--k-2\); \}/.test(boChuThichCss(THE.style))
+       && /\.mtv-mo-hop \{ width: 100%; \}/.test(boChuThichCss(THE.style)) && !/\.mtv-mo-hop[^{]*\{[^}]*padding/.test(boChuThichCss(THE.style))
        && !/popovertargetaction/.test(moHop[0]) && /\{sanPham\.donVi === 'hop' \? c\.chonHop : c\.chonGoi\}/.test(k), moHop.join(' | '));
   const dongHop = k.match(/<button[^>]*data-mtv-dong-hop[^>]*>/g) ?? [];
   ok('Hai nút đóng hộp (Đóng ở đầu, Xong ở chân) chạy không cần JavaScript: popovertarget + popovertargetaction="hide"',
@@ -700,8 +700,8 @@ await nhom('13 · HƯỚNG A: ĐẦU TRANG, ẢNH THEO BẢNG, MỘT CHẠM, "XE
   ok('Đúng một ảnh tải ngay mỗi trang: trang tính maAnhDau (sản phẩm đầu tiên có ảnh trong bảng) và chỉ thẻ đó nhận uuTien',
      /const maAnhDau = menu\.nhom\.flatMap\(n => n\.sanPham\)\.find\(sp => anhGoi\(sp\)\)\?\.ma;/.test(TRANG.dau)
        && dem(k, /uuTien=/) === 1 && /uuTien=\{sp\.ma === maAnhDau\}/.test(k) && /uuTien = false/.test(THE.dau));
-  ok('sizes của ảnh thẻ khớp bề rộng thẻ: 260px từ 1024px, một phần ba từ 600px, một nửa trên điện thoại',
-     /const SIZES_ANH = '\(min-width: 1024px\) 260px, \(min-width: 600px\) calc\(33vw - 44px\), calc\(50vw - 42px\)';/.test(THE.dau));
+  ok('sizes của ảnh thẻ khớp bề rộng trong của thẻ đo được (đệm thẻ 20 / 24px): 204px từ 1280px, cột trái từ 1024px, một phần ba từ 600px, một nửa trên điện thoại',
+     /const SIZES_ANH = '\(min-width: 1280px\) 204px, \(min-width: 1024px\) calc\(26vw - 128px\), \(min-width: 600px\) calc\(30vw - 60px\), calc\(50vw - 66px\)';/.test(THE.dau));
   ok('Bấm ảnh của thẻ mở hộp chi tiết (như bấm tên); con trỏ đóng hộp về nút tên',
      /data-mtv-mo-anh=\{coHop \? idHop : undefined\}/.test(THE.khuon)
        && /const anh = dich\?\.closest<HTMLElement>\('\[data-mtv-mo-anh\]'\);\s*if \(anh && coPopover\) \{[\s\S]*?if \(hop && ten\) \{ moTu\.set\(hop\.id, ten\); hop\.showPopover\(\); \}/.test(TRANG.script));

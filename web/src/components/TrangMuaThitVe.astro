@@ -671,14 +671,14 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     return o;
   }
 
+  /** Như boBang của phần đầu trang: câu dòng đơn bỏ " = " cuối, dấu bằng nằm trong span .an-chu. */
+  const boBang = (cau: string): string => cau.replace(/\s*=\s*$/, '');
+
   /**
    * Các dòng đơn, dựng bằng nút DOM (tên sản phẩm đến từ database: không ghép thành mã HTML). Mỗi dòng có cụm −, số, +
    * chép từ hàng gói trong hộp chi tiết (cùng tên đọc, cùng biểu tượng), mang data-mtv-khoa của gói: bấm ở đây hay trên
    * thẻ là đổi cùng một ô chọn, thẻ và dòng đơn luôn khớp nhau.
    */
-  /** Như boBang của phần đầu trang: câu dòng đơn bỏ " = " cuối, dấu bằng nằm trong span .an-chu. */
-  const boBang = (cau: string): string => cau.replace(/\s*=\s*$/, '');
-
   function dongCua(don: Don, nn: ThuTieng, nutCua: (khoa: string, buoc: string) => HTMLButtonElement | null): HTMLLIElement[] {
     return don.dong.map(d => {
       const li = document.createElement('li');

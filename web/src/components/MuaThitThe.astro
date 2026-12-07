@@ -91,9 +91,10 @@ const c = dich(ngonNgu, {
 });
 
 const laKimChi = sanPham.loai === 'kim_chi';
-// Bề rộng ảnh = bề rộng trong của thẻ: hai cột trên điện thoại (lề 20px, khe 8px, đệm thẻ 12px), ba cột từ 600px,
-// từ 1024px phần gói chỉ còn cột trái cạnh cột "Đơn của bạn" (ba cột, thẻ ≤ 260px).
-const SIZES_ANH = '(min-width: 1024px) 260px, (min-width: 600px) calc(33vw - 44px), calc(50vw - 42px)';
+// Bề rộng ảnh = bề rộng trong của thẻ (đo 07/12/2026; lề trang clamp(20px, 5vw, 40px), đệm thẻ 20px rồi 24px từ 600px,
+// viền 1px): hai cột trên điện thoại (khe 8px), ba cột từ 600px (khe 16px), từ 1024px ba cột ở cột trái cạnh cột "Đơn
+// của bạn" (ảnh 138px ở 1024px, tối đa ~204px từ 1280px).
+const SIZES_ANH = '(min-width: 1280px) 204px, (min-width: 1024px) calc(26vw - 128px), (min-width: 600px) calc(30vw - 60px), calc(50vw - 66px)';
 const idAnh = anhGoi(sanPham);
 // Trang chỉ có thịt mát và kim chi (luật giaoDuoc của lib/mua-thit-ve.ts bỏ hàng đông lạnh khỏi menu).
 const nhanBaoQuan = sanPham.baoQuan === 'giu_lanh' ? c.bqGiu : c.bqMat;
@@ -251,8 +252,8 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
 
   /* Chân thẻ: "Đã chọn" trên, rồi nút "Chọn gói" hay cụm −, số, + rộng hết thẻ. */
   .mtv-the-chan { margin-top: auto; display: grid; gap: var(--k-2); }
-  /* Nút gọn của site, đệm ngang 8px: thẻ hai cột ở 390px chỉ còn ~110px, "Choose packs" vẫn một dòng (hàng gói đầu không lấn thanh đáy). */
-  .mtv-the .mtv-mo-hop { width: 100%; padding-inline: var(--k-2); }
+  /* Nút gọn của site (.nut-nho: đệm ngang 16px, chữ 15px — do-giao-dien.mjs cho phép): thẻ hai cột ở 390px hẹp. */
+  .mtv-mo-hop { width: 100%; }
   .mtv-da-chon { margin: 0; font-size: var(--co-nho); font-weight: 700; }
   .mtv-tam-het { margin: 0; font-size: var(--co-nho); font-weight: 700; color: var(--chu-chinh); }
   .mtv-buoc-the { display: flex; align-items: center; justify-content: space-between; }
