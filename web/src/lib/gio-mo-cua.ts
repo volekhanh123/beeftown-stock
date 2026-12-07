@@ -11,6 +11,8 @@
  *
  * GIẢ ĐỊNH CẦN KHÁNH XÁC NHẬN: chi_nhanh chỉ có hai khung trong ngày (trưa, tối), không có cột ngày nghỉ, nên mỗi khung
  * khai cho cả bảy ngày. Quán nghỉ một ngày cố định thì phải có nơi ghi ngày nghỉ trước khi bật gio_phuc_vu_da_chot.
+ * Ca trưa tùy chọn từ 07/12/2026 (migration 0131, quán tạm nghỉ trưa): chủ chọn "Không mở ca trưa" ở /noi-bo/cai-dat thì
+ * hai mốc trưa null, khungGioCongBo bỏ ca đó và mọi nơi chỉ còn "17:00–23:00".
  *
  * Không bao giờ ném lỗi (trang công khai đúng và đủ khi database chậm hay hỏng): lỗi → không có giờ, kèm đúng một
  * dòng log "[gio-mo-cua]". Hạn chờ 2 giây (Worker không có hạn mặc định) vì lời gọi này nằm trên đường dựng MỌI trang.
