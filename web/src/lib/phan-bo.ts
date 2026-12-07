@@ -24,6 +24,9 @@
  *      bản đã lọc gân gọi theo tên Anh 플랫아이언.
  *
  * ĐÃ BỎ ngày 04/12/2026: mục Ba chỉ bò (không nằm trong sáu phần ở quầy, trang Mua thịt về không còn gói ba chỉ).
+ * ĐỔI ngày 07/12/2026: quán không giao thịt đông lạnh (Khánh), gói LA Galbi đông lạnh không lên trang Mua thịt về nữa.
+ *   Thẻ LA Galbi còn lại nhưng bỏ dòng "Mua về nhà" và link sang trang đó; câu mở đầu không còn nói LA Galbi bán ở đó.
+ *   Thẻ còn hay bỏ tùy câu hỏi còn mở: quán còn bán gói LA Galbi đông lạnh tại quán không.
  *
  * KHÔNG viết, dù tài liệu có nhắc, vì chữ này bị chặn trên trang công khai hoặc chưa ai xác nhận
  * cho đúng sản phẩm bán trong ngày: giống bò, cấp hạng, xuất xứ, số ngày ủ, giá, khối lượng khay
@@ -59,7 +62,7 @@ export interface PhanBo {
 }
 
 // Thứ tự trang: ba phần hay được tìm bằng tên tiếng Việt nhất trước, rồi ba phần ở vai (lõi vai bò nguyên gân ngay sau
-// lõi vai bò cho dễ so), cuối cùng gói LA Galbi của trang Mua thịt về.
+// lõi vai bò cho dễ so), cuối cùng LA Galbi (không còn link tới trang Mua thịt về: quán không giao thịt đông lạnh, 07/12/2026).
 export const PHAN_BO: readonly PhanBo[] = [
   {
     id: 'dau-than-ngoai',
@@ -256,15 +259,6 @@ export const PHAN_BO: readonly PhanBo[] = [
       en: 'You want bone-in beef ribs that are already marinated and easy for the whole family to enjoy.',
       ko: '미리 양념한 뼈 있는 소갈비를 온 가족이 편하게 즐기고 싶으시다면 잘 맞아요.',
     },
-    them: {
-      nhan: { vi: 'Mua về nhà', en: 'To take home', ko: '집에서 즐기기' },
-      chu: {
-        vi: 'LA Galbi (sườn bò cắt ngang) có trên trang Mua thịt về, còn xương, đã ướp sẵn và cấp đông.',
-        en: 'LA galbi is available on the Take home page as bone-in beef ribs cut across the bones, already marinated and frozen.',
-        ko: 'LA갈비는 뼈가 붙은 소갈비를 가로로 자른 상품이에요. 포장 구매 페이지에서 미리 양념해 냉동한 상태로 판매해요.',
-      },
-    },
-    coGoiMuaVe: true,
   },
 ];
 
@@ -279,9 +273,9 @@ export const CHU_PHAN_BO = {
     ko: '꽃등심, 갈비살, 안창살, 윗등심, 플랫아이언, 부채살. 각 부위가 소의 어디에 있는지, 어떤 맛과 식감인지, 테이블 가스 그릴에서 어떻게 구우면 좋은지 알려 드릴게요.',
   },
   quay: {
-    vi: 'Ở Beeftown, bạn chọn khay thịt đóng skin-pack tại quầy, đọc nhãn rồi cả bàn cùng nướng thịt trên vỉ gas. Trang này giúp bạn biết trước mỗi phần thịt khác nhau thế nào. Khối lượng và giá của từng khay được ghi trên nhãn. Trang cũng giới thiệu hai món bán trên trang Mua thịt về: LA Galbi (sườn bò cắt ngang) và đầu thăn ngoại còn nắp.',
-    en: 'At Beeftown, you pick a skin-packed tray at the counter, read the label, and grill the meat together on the gas grill at your table. This page helps you see how the cuts differ before you arrive. Each tray’s weight and price are shown on its label. It also covers two items sold through Take home: LA galbi and ribeye with cap.',
-    ko: 'Beeftown에서는 정육 코너에서 스킨팩 트레이를 고르고 라벨을 확인한 뒤, 테이블의 가스 그릴에서 고기를 함께 구워 드실 수 있어요. 이 페이지에서 부위마다 어떻게 다른지 미리 알아보세요. 고기의 중량과 가격은 트레이 라벨에 적혀 있어요. 포장 구매에서 판매하는 LA갈비와 새우살이 붙은 꽃등심도 함께 소개해요.',
+    vi: 'Ở Beeftown, bạn chọn khay thịt đóng skin-pack tại quầy, đọc nhãn rồi cả bàn cùng nướng thịt trên vỉ gas. Trang này giúp bạn biết trước mỗi phần thịt khác nhau thế nào. Khối lượng và giá của từng khay được ghi trên nhãn. Trang cũng giới thiệu LA Galbi (sườn bò cắt ngang) và đầu thăn ngoại còn nắp.',
+    en: 'At Beeftown, you pick a skin-packed tray at the counter, read the label, and grill the meat together on the gas grill at your table. This page helps you see how the cuts differ before you arrive. Each tray’s weight and price are shown on its label. It also covers LA galbi and ribeye with cap.',
+    ko: 'Beeftown에서는 정육 코너에서 스킨팩 트레이를 고르고 라벨을 확인한 뒤, 테이블의 가스 그릴에서 고기를 함께 구워 드실 수 있어요. 이 페이지에서 부위마다 어떻게 다른지 미리 알아보세요. 고기의 중량과 가격은 트레이 라벨에 적혀 있어요. LA갈비와 새우살이 붙은 꽃등심도 함께 소개해요.',
   },
 
   // --- Chọn theo khẩu vị -----------------------------------------------------

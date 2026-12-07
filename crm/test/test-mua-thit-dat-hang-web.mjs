@@ -12,6 +12,8 @@
  *      mang giỏ về trang (F5 không dựng lại đơn).
  *   4. chu-va-so — ô số gói chỉ nhận "1"…"10" ("1.000", "1,5", "01" bị bỏ); giá đã thấy chỉ nhận chữ số; họ tên,
  *      địa chỉ có dấu nguyên vẹn, gộp khoảng trắng; số điện thoại có dấu cách / chấm vẫn đủ chữ số.
+ *   (Lượt đặt đọc lại menu trang trước khi ghi — luật không giao thịt đông lạnh, test-mua-thit-khong-giao-dong-lanh.mjs;
+ *   client giả ở đây trả menu đúng cho các gói của formMau.)
  *   5. mat-mang — supabase-js THẬT trên fetch giả: mất mạng, 502 trang HTML, 200 thân cắt, 200 thân rỗng →
  *      KHÔNG CHẮC (không bao giờ "đã nhận", không "chưa ghi"); database từ chối (mã SQLSTATE) → CHƯA ghi, câu
  *      của database đúng thứ tiếng; thân POST quá lớn / đọc hỏng → CHƯA ghi, database chưa được gọi.
@@ -64,10 +66,25 @@ async function ghiLog(fn) {
   console.error = (...a) => dong.push(a.join(' '));
   try { return { kq: await fn(), dong }; } finally { console.error = cu; }
 }
-/** Client giả: ghi lại lời gọi, trả đúng { data, error } đã đặt. */
+/**
+ * Menu trang của các gói trong formMau (mua_thit_ve_cong_khai, 0101): lượt đặt đọc lại menu trước khi ghi (luật giao
+ * hàng của mua-thit-ve.ts — không giao thịt đông lạnh; kiểm ở test-mua-thit-khong-giao-dong-lanh.mjs). Hai gói này
+ * giao được, nên mọi kiểm tra dưới đây vẫn nói về lời gọi tao_don_mua_thit như trước.
+ */
+const MENU_DONG = [
+  { san_pham_ma: 'ribeye-cap', loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten: 'Ribeye with Cap', ten_vi: 'Ribeye with Cap',
+    mo_ta: null, cach_dung: null, so_gam: 200, gia: 400000, tam_het: false },
+  { san_pham_ma: 'kim-chi-cai-thao', loai: 'kim_chi', don_vi: 'hop', bao_quan: 'giu_lanh', ten: 'Kim chi cải thảo',
+    ten_vi: 'Kim chi cải thảo', mo_ta: null, cach_dung: null, so_gam: 500, gia: 90000, tam_het: false },
+];
+/** Client giả: menu trang trả MENU_DONG (ghi vào goiMenu); lời gọi khác ghi vào goi, trả đúng { data, error } đã đặt. */
 function clientGia(traLoi) {
-  const goi = [];
-  return { goi, client: { rpc: async (ham, ts) => { goi.push({ ham, ts }); return typeof traLoi === 'function' ? traLoi(ts) : traLoi; } } };
+  const goi = [], goiMenu = [];
+  return { goi, goiMenu, client: { rpc: async (ham, ts) => {
+    if (ham === 'mua_thit_ve_cong_khai') { goiMenu.push(ts); return { data: MENU_DONG, error: null }; }
+    goi.push({ ham, ts });
+    return typeof traLoi === 'function' ? traLoi(ts) : traLoi;
+  } } };
 }
 
 // ===========================================================================
@@ -105,10 +122,10 @@ await nhom('2 · CHẶN SỚM, CÂU BA THỨ TIẾNG (cau-chu)', async () => {
   ];
   for (const [ten, them, khoa] of CA) {
     for (const nn of NGON_NGU) {
-      const { goi, client } = clientGia({ data: null, error: null });
+      const { goi, goiMenu, client } = clientGia({ data: null, error: null });
       const kq = await DH.guiDonMuaThit(client, DH.docDonGui(formMau(them)), null, nn);
       ok(`[${nn}] ${ten} → chưa ghi, đúng câu, database KHÔNG được gọi (không tốn lượt giới hạn)`,
-         kq.ok === false && kq.cau === DH.CAU_DAT_HANG[khoa][nn] && goi.length === 0, JSON.stringify(kq));
+         kq.ok === false && kq.cau === DH.CAU_DAT_HANG[khoa][nn] && goi.length === 0 && goiMenu.length === 0, JSON.stringify(kq));
     }
   }
   const C = DH.CAU_DAT_HANG;
@@ -122,8 +139,10 @@ await nhom('2 · CHẶN SỚM, CÂU BA THỨ TIẾNG (cau-chu)', async () => {
 
 // ===========================================================================
 await nhom('3 · GỌI DATABASE: THAM SỐ, ĐÃ NHẬN, TỪ CHỐI (bam-hai-lan, cau-chu)', async () => {
-  const { goi, client } = clientGia({ data: { ma_don: 'B3G9PW', tam_tinh: 890000, da_co: false }, error: null });
+  const { goi, goiMenu, client } = clientGia({ data: { ma_don: 'B3G9PW', tam_tinh: 890000, da_co: false }, error: null });
   const kq = await DH.guiDonMuaThit(client, DH.docDonGui(formMau()), '203.0.113.9', 'en');
+  ok('Đọc lại menu trang đúng một lần, đúng thứ tiếng của trang, trước khi ghi',
+     goiMenu.length === 1 && goiMenu[0].p_ngon_ngu === 'en' && goiMenu[0].p_chi_nhanh_ma === maChiNhanh(), JSON.stringify(goiMenu));
   ok('Gọi đúng tao_don_mua_thit một lần, đủ mười tham số có tên', goi.length === 1 && goi[0].ham === 'tao_don_mua_thit'
      && Object.keys(goi[0].ts).sort().join() === ['p_chi_nhanh_ma', 'p_dia_chi', 'p_ghi_chu', 'p_gia_da_xem', 'p_gio', 'p_ho_ten', 'p_ip',
        'p_ma_gui', 'p_ngon_ngu', 'p_sdt'].join(), JSON.stringify(goi[0]?.ts));
@@ -160,9 +179,16 @@ await nhom('3 · GỌI DATABASE: THAM SỐ, ĐÃ NHẬN, TỪ CHỐI (bam-hai-la
 await nhom('4 · MẤT MẠNG: supabase-js THẬT TRÊN FETCH GIẢ (mat-mang)', async () => {
   let traLoiGia = () => { throw new Error('chưa đặt'); };
   const goiFetch = [];
+  // Menu trang (đọc lại trước khi ghi) luôn trả lời đúng: các kiểu hỏng dưới đây là của lời gọi ghi đơn.
   const clientThat = () => createClient('https://thu-khong-that.supabase.co', 'khoa-anon-gia', {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: { fetch: async (url, init) => { goiFetch.push({ url: String(url), method: init?.method }); return traLoiGia(init); } },
+    global: { fetch: async (url, init) => {
+      if (String(url).endsWith('/rest/v1/rpc/mua_thit_ve_cong_khai')) {
+        return new Response(JSON.stringify(MENU_DONG), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      goiFetch.push({ url: String(url), method: init?.method });
+      return traLoiGia(init);
+    } },
   });
   const KIEU_HONG = [
     ['mất mạng (ECONNREFUSED)', () => { throw new TypeError('fetch failed', { cause: Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }) }); }],
@@ -201,11 +227,11 @@ await nhom('5 · MỘT LƯỢT ĐẶT (luotDatHang): CHUYỂN HƯỚNG, THÂN QU
   const khongClient = await XL.luotDatHang(yeuCau(formMau()), null, '/mua-thit-ve', 'vi');
   ok('Chưa nối database → CHƯA ghi, câu mời gọi quán', khongClient.ketQua.ok === false && /CHƯA/.test(khongClient.ketQua.loi) && khongClient.ve === '/mua-thit-ve#dat-hang');
 
-  const { goi, client } = clientGia({ data: { ma_don: 'B3G9PW' }, error: null });
+  const { goi, goiMenu, client } = clientGia({ data: { ma_don: 'B3G9PW' }, error: null });
   const to = new Request('https://beeftown.vn/mua-thit-ve', { method: 'POST', body: 'ghi_chu=' + 'x'.repeat(XL.THAN_TOI_DA_DAT_HANG + 10),
     headers: { 'content-type': 'application/x-www-form-urlencoded' } });
   const quaLon = await XL.luotDatHang(to, client, '/mua-thit-ve', 'vi');
-  ok('Thân POST quá lớn → CHƯA ghi, database chưa được gọi', quaLon.ketQua.ok === false && /CHƯA/.test(quaLon.ketQua.loi) && goi.length === 0, JSON.stringify(quaLon));
+  ok('Thân POST quá lớn → CHƯA ghi, database chưa được gọi', quaLon.ketQua.ok === false && /CHƯA/.test(quaLon.ketQua.loi) && goi.length === 0 && goiMenu.length === 0, JSON.stringify(quaLon));
 
   const tuChoi = await XL.luotDatHang(yeuCau(formMau({ sdt: '0912 ' })), clientGia({ data: null, error: null }).client, '/mua-thit-ve', 'vi');
   ok('Chặn sớm (số điện thoại thiếu) → về trang KÈM giỏ trên địa chỉ: chỉ khóa gói và số gói',

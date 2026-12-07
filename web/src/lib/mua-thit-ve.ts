@@ -10,6 +10,10 @@
  *  · Lớp chặn thứ hai (nhomMuaThitVe): dòng hỏng bị bỏ; giá không phải số nguyên dương → bỏ gói (không bao giờ
  *    "liên hệ" hay ô giá trống); tên dính chữ cấm (chuoi-cam.js) hay còn ngoặc vuông → bỏ cả sản phẩm; mô tả,
  *    cách dùng dính → không hiện.
+ *  · Luật giao hàng (giaoDuoc): trang này là trang GIAO TẬN NƠI, và quán không giao thịt đông lạnh (Khánh 07/12/2026:
+ *    "Quên đấy chúng tôi không giao thịt đông lạnh nhé"). Sản phẩm bao_quan = 'dong_lanh' bị bỏ khỏi menu ngay ở đây,
+ *    dù đang bán ở /noi-bo/ban-le — nên thẻ, nút lọc, JSON-LD, link từ trang Các phần thịt bò và lượt đặt hàng
+ *    (dat-hang-mua-thit.ts đọc `khongGiao`) cùng một luật. Kho, cân và màn nội bộ vẫn giữ loại bảo quản này.
  *  · Không ném lỗi: chưa nối database → menu rỗng 'chua_noi', không log (trang đúng và đủ khi chưa có database:
  *    trạng thái "chưa mở"). Đã nối mà lỗi, ném, không trả lời trong HET_GIO_MS, hay trả thứ không phải danh sách →
  *    'loi' và ĐÚNG MỘT dòng log "[mua-thit-ve]" (Cloudflare → Workers → Logs) — không có dòng đó, database chết
@@ -45,14 +49,19 @@ export interface DongMuaThitVe {
 
 /** chua_noi: trang chưa nối database; loi: đã nối mà không đọc được; co: database đã trả lời (có thể rỗng). */
 export type TinhTrangMenu = 'chua_noi' | 'loi' | 'co';
-export type LoaiNhom = 'mat' | 'dong_lanh' | 'kim_chi';
+export type LoaiNhom = 'mat' | 'kim_chi';
 
 export interface MenuMuaThit {
   tinhTrang: TinhTrangMenu;
-  /** Theo thứ tự database: thịt trước kim chi, rồi thứ tự chủ đặt. */
+  /** Theo thứ tự database: thịt trước kim chi, rồi thứ tự chủ đặt. Không bao giờ có sản phẩm đông lạnh (giaoDuoc). */
   sanPham: SanPhamMua[];
-  /** Thịt mát → Thịt đông lạnh → Kim chi; nhóm rỗng không có. */
+  /** Thịt mát → Kim chi; nhóm rỗng không có. */
   nhom: { loai: LoaiNhom; sanPham: SanPhamMua[] }[];
+  /**
+   * Mã sản phẩm database trả về (đang bán) mà trang không liệt kê vì quán không giao được (giaoDuoc). Lượt đặt hàng
+   * từ chối đơn có mã này như gói không còn bán. Không có ở menu dựng tay (kiểm thử, MENU_RONG) = rỗng.
+   */
+  khongGiao?: readonly string[];
 }
 
 export const MENU_RONG: MenuMuaThit = Object.freeze({
@@ -92,8 +101,26 @@ function soNguyenDuong(v: unknown): number | null {
 }
 
 /**
- * Các dòng của database → sản phẩm, mỗi sản phẩm các gói của nó, giữ thứ tự database. Lớp chặn thứ hai — xem
- * đầu file. Không ném lỗi với dữ liệu nào.
+ * LUẬT GIAO HÀNG — một chỗ duy nhất: trang Mua thịt về giao tận nơi, quán không giao thịt đông lạnh (Khánh
+ * 07/12/2026). Loại bảo quản đông lạnh vẫn có ở kho, cân và màn nội bộ; chỉ không lên trang giao hàng.
+ */
+export const giaoDuoc = (baoQuan: unknown): boolean => baoQuan !== 'dong_lanh';
+
+/**
+ * Mã sản phẩm database cho hiện mà luật giao hàng bỏ (giaoDuoc) — để lượt đặt hàng từ chối đúng các mã đó. Không ném.
+ */
+export function maKhongGiao(dong: unknown): string[] {
+  if (!Array.isArray(dong)) return [];
+  const ma = new Set<string>();
+  for (const d of dong as Partial<Record<keyof DongMuaThitVe, unknown>>[]) {
+    if (d && typeof d === 'object' && typeof d.san_pham_ma === 'string' && !giaoDuoc(d.bao_quan)) ma.add(d.san_pham_ma);
+  }
+  return [...ma];
+}
+
+/**
+ * Các dòng của database → sản phẩm, mỗi sản phẩm các gói của nó, giữ thứ tự database. Lớp chặn thứ hai và luật
+ * giao hàng — xem đầu file. Không ném lỗi với dữ liệu nào.
  */
 export function nhomMuaThitVe(dong: unknown): SanPhamMua[] {
   if (!Array.isArray(dong)) return [];
@@ -114,6 +141,8 @@ export function nhomMuaThitVe(dong: unknown): SanPhamMua[] {
     const gia = soNguyenDuong(d.gia);
     if (soGam === null || gia === null || !LA_LOAI.has(d.loai as string) || !LA_DON_VI.has(d.don_vi as string)
       || !LA_BAO_QUAN.has(d.bao_quan as string)) continue;
+    // Luật giao hàng: không bao giờ liệt kê thịt đông lạnh trên trang giao tận nơi.
+    if (!giaoDuoc(d.bao_quan)) { boSanPham.add(ma); continue; }
 
     let sp = theoMa.get(ma);
     if (!sp) {
@@ -130,13 +159,16 @@ export function nhomMuaThitVe(dong: unknown): SanPhamMua[] {
   return [...theoMa.values()].filter(sp => !boSanPham.has(sp.ma) && sp.goi.length > 0);
 }
 
-const THU_TU_NHOM: readonly LoaiNhom[] = ['mat', 'dong_lanh', 'kim_chi'];
-const nhomCua = (sp: SanPhamMua): LoaiNhom =>
-  sp.loai === 'kim_chi' ? 'kim_chi' : sp.baoQuan === 'dong_lanh' ? 'dong_lanh' : 'mat';
+const THU_TU_NHOM: readonly LoaiNhom[] = ['mat', 'kim_chi'];
+const nhomCua = (sp: SanPhamMua): LoaiNhom => (sp.loai === 'kim_chi' ? 'kim_chi' : 'mat');
 
-/** Thịt mát (thịt mát và giữ lạnh) → Thịt đông lạnh → Kim chi; trong nhóm giữ thứ tự database; bỏ nhóm rỗng. */
+/**
+ * Thịt mát (thịt mát và giữ lạnh) → Kim chi; trong nhóm giữ thứ tự database; bỏ nhóm rỗng. Sản phẩm đông lạnh
+ * (chỉ có khi ai đó dựng menu tay, nhomMuaThitVe đã bỏ) không vào nhóm nào: luật giao hàng, giaoDuoc.
+ */
 export function chiaNhom(sanPham: readonly SanPhamMua[]): MenuMuaThit['nhom'] {
-  return THU_TU_NHOM.map(loai => ({ loai, sanPham: sanPham.filter(sp => nhomCua(sp) === loai) })).filter(n => n.sanPham.length > 0);
+  const giao = sanPham.filter(sp => giaoDuoc(sp.baoQuan));
+  return THU_TU_NHOM.map(loai => ({ loai, sanPham: giao.filter(sp => nhomCua(sp) === loai) })).filter(n => n.sanPham.length > 0);
 }
 
 const thongDiep = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -174,7 +206,7 @@ export async function docMuaThitVe(
       return MENU_LOI;
     }
     const sanPham = nhomMuaThitVe(data);
-    return { tinhTrang: 'co', sanPham, nhom: chiaNhom(sanPham) };
+    return { tinhTrang: 'co', sanPham, nhom: chiaNhom(sanPham), khongGiao: maKhongGiao(data) };
   } catch (e) {
     console.error('[mua-thit-ve] không gọi được database:', thongDiep(e));
     return MENU_LOI;
