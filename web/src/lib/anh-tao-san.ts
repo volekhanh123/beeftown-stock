@@ -153,18 +153,6 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
   'quay-chon-bo': {
     '4x3': { rong: 800, cao: 600, cac: [480, 800], mau: '#905942' },
   },
-  'mua-thit-mat': {
-    '4x3': { rong: 800, cao: 600, cac: [400, 800], mau: '#B37F56' },
-    '1x1': { rong: 320, cao: 320, cac: [200, 320], mau: '#A9744E' },
-  },
-  'mua-thit-dong-lanh': {
-    '4x3': { rong: 800, cao: 600, cac: [400, 800], mau: '#C58A5D' },
-    '1x1': { rong: 320, cao: 320, cac: [200, 320], mau: '#C0845C' },
-  },
-  'mua-kim-chi': {
-    '4x3': { rong: 800, cao: 600, cac: [400, 800], mau: '#CB9266' },
-    '1x1': { rong: 320, cao: 320, cac: [200, 320], mau: '#C78B5E' },
-  },
   'mat-tien': {
     '4x5': { rong: 960, cao: 1200, cac: [400, 640, 960], mau: '#686661' },
   },

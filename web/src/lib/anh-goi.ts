@@ -1,0 +1,32 @@
+/**
+ * ẢNH CỦA GÓI TRÊN TRANG MUA THỊT VỀ — MỘT BẢNG DUY NHẤT
+ *
+ * Chủ quán (07/12/2026): ảnh thật, không ghi chú trên ảnh, không dòng nguồn ảnh; ảnh mà giấy phép đòi ghi tên tác giả
+ * thì không dùng ở trang này. Ba gói có ảnh chụp thật của chính phần thịt đó, cùng ảnh trang Các phần thịt bò đang dùng
+ * (giấy phép không đòi ghi tên: web/cong-cu/anh/NGUON-ANH-PHAN-BO.md). Mọi gói khác (Diềm thăn bò, Lõi vai bò, kim chi,
+ * gói mới chưa có trong bảng) là khung trống của thẻ: brandmark đỏ 48px trên nền kem đậm, không chữ, ẩn với trình đọc màn
+ * hình, cùng cỡ ảnh (MuaThitThe.astro).
+ *
+ * KHÔNG BAO GIỜ ở trang này: phan-bo-diem-than (giấy phép đòi ghi tên tác giả, ảnh đã chỉnh bằng AI: chỉ ở trang Các
+ * phần thịt bò), phan-bo-loi-vai (ảnh phần thịt đã lóc gân, gói thì còn gân), và ba ảnh AI cũ mua-thit-mat,
+ * mua-thit-dong-lanh, mua-kim-chi (đã chuyển sang mục dự phòng của web/cong-cu/anh/danh-sach.json).
+ *
+ * Khóa là tên tiếng Việt của database (tenVi), khớp trọn tên như lib/ten-phan-thit.ts ("Ribeye" và "Ribeye with Cap"
+ * khác nhau): chỉ thịt, kim chi luôn là khung trống.
+ * Kiểm thử: crm/test/test-cong-khai-mua-thit-ve.mjs (nhóm 13), test-cong-khai-anh.mjs.
+ */
+import type { IdAnh } from './anh';
+
+export const ANH_GOI: Readonly<Record<string, IdAnh>> = {
+  'ribeye with cap': 'phan-bo-dau-than-ngoai',
+  'galbisal': 'phan-bo-de-suon',
+  'la galbi': 'phan-bo-la-galbi',
+};
+
+const chuanHoa = (s: string): string => s.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+
+/** Ảnh của gói, hay null (khung trống). */
+export function anhGoi(sp: { loai: string; tenVi: string }): IdAnh | null {
+  if (sp.loai !== 'thit') return null;
+  return ANH_GOI[chuanHoa(sp.tenVi)] ?? null;
+}

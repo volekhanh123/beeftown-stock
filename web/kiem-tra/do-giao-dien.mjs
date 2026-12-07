@@ -644,7 +644,7 @@ function doKhiDungYen(conChay = []) {
       if (du3 - tr3 > 40) {
         for (const [tx, ty] of [[0.5, 0.5], [0.12, 0.12], [0.88, 0.12], [0.12, 0.88], [0.88, 0.88]]) {
           const tc = document.elementFromPoint(k3.left + k3.width * tx, tr3 + (du3 - tr3) * ty);
-          if (tc && !f.contains(tc)) { kq.anh.push(`${ten}: ${moTa(tc).slice(0, 50)} đè lên ảnh`); break; }
+          if (tc && !f.contains(tc) && !tc.closest(':popover-open, dialog[open]')) { kq.anh.push(`${ten}: ${moTa(tc).slice(0, 50)} đè lên ảnh`); break; }
         }
       }
       continue;
@@ -714,12 +714,16 @@ function doKhiDungYen(conChay = []) {
     }
   }
   veCho(cuonDau);
-  // Chỉ ảnh màn đầu được tải ngay; mọi ảnh khác lazy. Ảnh tải ngay phải có fetchpriority="high".
+  // Chỉ ảnh màn đầu được tải ngay; mọi ảnh khác lazy. Ảnh tải ngay phải có fetchpriority="high". Ảnh màn đầu: ảnh lớn
+  // của trang chủ (.kmd), hay ảnh gói đầu tiên của trang Mua thịt về (hướng A, 07/12/2026: hàng gói đầu nằm trong màn đầu
+  // ở 390 × 844) — ảnh đó phải nằm trong màn đầu khi chưa cuộn.
   const taiNgay = khungAnh.map(f => f.querySelector('img')).filter(a => a && a.getAttribute('loading') !== 'lazy');
   if (taiNgay.length > 1) kq.anh.push(`${taiNgay.length} ảnh tải ngay — chỉ ảnh màn đầu được tải ngay`);
   for (const a of taiNgay) {
     if (a.getAttribute('fetchpriority') !== 'high') kq.anh.push(`${a.getAttribute('src')}: tải ngay mà không có fetchpriority="high"`);
-    if (!a.closest('.kmd')) kq.anh.push(`${a.getAttribute('src')}: tải ngay nhưng không phải ảnh màn đầu trang chủ`);
+    const goiDau = a.closest('#chon-goi .mtv-anh') && a === document.querySelector('#chon-goi .mtv-anh img');
+    if (!a.closest('.kmd') && !goiDau) kq.anh.push(`${a.getAttribute('src')}: tải ngay nhưng không phải ảnh màn đầu (trang chủ, hay ảnh gói đầu của Mua thịt về)`);
+    if (goiDau && a.getBoundingClientRect().top + scrollY >= innerHeight) kq.anh.push(`${a.getAttribute('src')}: ảnh gói đầu tải ngay mà nằm ngoài màn đầu`);
   }
   for (const a of khungAnh.map(f => f.querySelector('img')).filter(a => a && a.getAttribute('loading') === 'lazy')) {
     if (a.getAttribute('fetchpriority') === 'high') kq.anh.push(`${a.getAttribute('src')}: lazy mà lại fetchpriority="high"`);

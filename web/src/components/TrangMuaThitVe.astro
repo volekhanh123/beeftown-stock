@@ -4,9 +4,10 @@
  * ==============================================================
  *
  * Khánh 03/11/2026: "Menu này phức tạp quá" — "đã lên website rồi thì cần gì Zalo OA" — "chỉ giao tận nơi". Trang
- * như một shop thịt online: lưới thẻ gọn kiểu El Gaucho (tên, giá "Từ …", nút "Chọn gói" mở hộp chọn của sản phẩm —
- * MuaThitThe.astro), khách chọn số gói, điền họ tên, số điện thoại, địa chỉ giao, bấm Đặt hàng. Đơn ghi thẳng vào database (tao_don_mua_thit, 0113 — lib/dat-hang-mua-thit.ts, lib/xu-ly-form.ts); quán gọi
- * lại xác nhận tổng tiền, phí giao, giờ giao ở hộp thư /noi-bo/don-mua-thit. Website không thu tiền.
+ * như một shop thịt online: lưới thẻ gọn (MuaThitThe.astro), khách chọn số gói, điền họ tên, số điện thoại, địa chỉ
+ * giao, bấm Đặt hàng. Đơn ghi thẳng vào database (tao_don_mua_thit, 0113 — lib/dat-hang-mua-thit.ts,
+ * lib/xu-ly-form.ts); quán gọi lại xác nhận tổng tiền, phí giao, giờ giao ở hộp thư /noi-bo/don-mua-thit.
+ * Website không thu tiền.
  *
  * VNPAY (0115, Khánh 12/11/2026 — traVnpay: Worker đã cài đủ bí mật VNPay, lib/xu-ly-form.ts vnpayChoTrang): đặt xong
  * khách được chuyển thẳng sang trang VNPay để trả đúng tổng tiền gói; giá gói đã gồm phí giao; quán gọi hẹn giờ giao.
@@ -35,16 +36,25 @@
  *   · Form POST: họ tên, số điện thoại, địa chỉ không bao giờ nằm trên địa chỉ trang.
  *   · Một nút chính cho mỗi nhóm nút; không khối kêu gọi cuối trang: trang có một hành động chính là Đặt hàng.
  *
- * BỐ CỤC (đợt 3 của đề xuất giao diện, Khánh duyệt 12/11/2026 — "một khuôn thẻ, ba điều nói trước, đơn luôn trong
- * tầm mắt"):
- *   · Dưới tiêu đề: dải ba điều — giá và phí giao, cách trả tiền, quán gọi hẹn giờ — chữ theo traVnpay, dòng phụ là chữ
- *     chủ đã công bố (khu vực giao mua_thit_giao_hang, giờ giao mua_thit_gio_nhan) khi có. Đoạn dẫn chỉ còn cách đặt.
+ * BỐ CỤC — HƯỚNG A (giao diện làm lại 07/12/2026; đợt 3 ngày 12/11/2026 là bản trước):
+ *   · Điện thoại, từ trên xuống: đầu trang (h1, đoạn dẫn, một dòng giá) → lưới gói hai cột → dải ba điều (giá và phí
+ *     giao, cách trả tiền, quán gọi hẹn giờ; chữ theo traVnpay, dòng phụ là chữ chủ đã công bố) với link "Chi tiết giao
+ *     hàng" một dòng riêng → thẻ mời của trợ lý Trang → đơn (gói đã chọn, giao hàng, hóa đơn đỏ, điều kiện, nút Đặt
+ *     hàng) → hỏi đáp. Từ 1024px: lưới gói, ba điều, Trang và ô giao hàng ở cột trái; cột "Đơn của bạn" dính bên phải.
+ *   · MỘT thẻ <form> (id mtv-dat) chỉ bọc phần đơn: thẻ mời của Trang có form nhắn tin riêng (TroLyTrang.astro) nên
+ *     không nằm trong form đặt hàng được. Ô chọn số gói và ô giá trong thẻ gói gắn vào form bằng thuộc tính
+ *     form="mtv-dat" — form.elements, FormData và lượt POST khi tắt JavaScript đều có chúng. Form mang display:
+ *     contents để cột đơn đứng chung lưới với lưới gói.
+ *   · Đơn ở NGAY TRONG TRANG, không phải tấm trượt như bản mẫu vẽ: tắt JavaScript vẫn đặt được, và form trong một tấm
+ *     cố định bị bàn phím điện thoại che. Thay cho tấm trượt: khi có gói, thanh đen dính đáy (trên thanh điều hướng đáy)
+ *     ghi số gói và tạm tính kèm MỘT nút "Xem đơn" (đưa đơn vào tầm mắt, con trỏ về tiêu đề "Đơn của bạn"); khi bất kỳ
+ *     phần nào từ ô giao hàng đầu tiên tới câu đồng ý đang trên màn hình, nút Đặt hàng thật dính đáy và thanh ẩn. Chỉ nút
+ *     gửi của form mang chữ Đặt hàng.
  *   · Nút lọc nhóm (Tất cả · Thịt mát · Kim chi; không nhóm đông lạnh vì quán không giao thịt đông lạnh — luật
- *     giaoDuoc của lib/mua-thit-ve.ts) khi có từ hai nhóm: nút aria-pressed ngoài form, chỉ chạy nhờ script nên ra trang với hidden (trang này không dùng radio — test-cong-khai-mua-thit-ve). Nhóm bị lọc chỉ
- *     ẩn, ô chọn của nó vẫn được gửi. Tắt JavaScript: không nút lọc, mọi nhóm cùng hiện.
- *   · Từ 1024px: cột "Đơn của bạn" dính bên phải, cạnh lưới gói và ô giao hàng (lưới tự 3 cột khi cột trái đủ rộng —
- *     container query). Dưới 1024px: gói → giao hàng → đơn, một cột; thanh giỏ đen như trước.
- *   · Thẻ có dòng gu (theoGu: bo_tai_quay_theo_gu, 0116 — ba file vỏ đọc song song); đọc lỗi thì thẻ không có dòng gu.
+ *     giaoDuoc của lib/mua-thit-ve.ts) khi có từ hai nhóm: nút aria-pressed trên lưới gói, chỉ chạy nhờ script nên ra
+ *     trang với hidden (trang này không dùng radio — test-cong-khai-mua-thit-ve). Nhóm bị lọc chỉ ẩn, ô chọn của nó vẫn
+ *     được gửi. Tắt JavaScript: không nút lọc, mọi nhóm cùng hiện.
+ *   · Gu (theoGu: bo_tai_quay_theo_gu, 0116 — ba file vỏ đọc song song) nằm trong hộp chi tiết của gói.
  *
  * HÓA ĐƠN ĐỎ (0125, Khánh 18/11/2026): cuối khối Giao hàng có ô "Cần xuất hóa đơn đỏ"; chọn thì hiện bốn ô — tên đơn
  * vị, mã số thuế, email nhận hóa đơn bắt buộc, địa chỉ đơn vị không bắt buộc. Bốn ô hiện bằng CSS (chạy cả khi tắt
@@ -58,7 +68,8 @@
 import { THUONG_HIEU, dich as dichCau, duongDanTuongUng } from '../lib/chu';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
 import { jsonTrongScript, lienHe } from '../lib/trang-cong-khai';
-import { idNeoGoi, sanPhamJsonLd, type LoaiNhom, type MenuMuaThit, type TrangThaiTrang } from '../lib/mua-thit-ve';
+import { anhGoi } from '../lib/anh-goi';
+import { sanPhamJsonLd, type LoaiNhom, type MenuMuaThit, type TrangThaiTrang } from '../lib/mua-thit-ve';
 import { tenHienThi } from '../lib/ten-phan-thit';
 import { CHU_DON, dinhDangTien, docGio, nhanGoi, rutGonMenu, tinhDon } from '../lib/don-mua-thit';
 import type { KetQuaDatHang } from '../lib/dat-hang-mua-thit';
@@ -123,11 +134,20 @@ const c = dichCau(nn, {
     en: 'Beeftown beef, delivered to you',
     ko: 'Beeftown 소고기, 집까지 배달해 드려요',
   },
-  // Đoạn dẫn chỉ còn cách đặt: tiền, phí giao, giờ giao nằm ở dải ba điều ngay dưới.
+  // Đoạn dẫn chỉ còn cách đặt: tiền, phí giao, giờ giao nằm ở dải ba điều dưới lưới gói.
   dan: {
     vi: 'Chọn gói, điền địa chỉ giao rồi bấm Đặt hàng.',
     en: 'Choose your packs, add a delivery address and tap Place order.',
     ko: '팩을 고르고 배달 주소를 적은 뒤 주문하기를 눌러 주세요.',
+  },
+  // Hướng A (07/12/2026, chữ đã duyệt: noi_bat → dau_trang_mua_thit, bản A): câu thứ hai chỉ khi trả trước qua VNPay.
+  danVnpay: { vi: 'Bạn trả trước qua VNPay.', en: 'You pay in advance with VNPay.', ko: 'VNPay로 미리 결제해요.' },
+  // Một dòng giá ở đầu trang (vong_2 → mua-thit-mot-dong, bản A): chỉ khi trang tự nói cả hai điều (giá gói gồm phí
+  // giao = traVnpay; chưa gồm VAT = CHO_TRONG.VAT), như dải ba điều.
+  dongGia: {
+    vi: 'Giá gói đã gồm phí giao, chưa gồm VAT.',
+    en: 'Pack prices include delivery, not VAT.',
+    ko: '팩 가격에 배달비는 포함되고 VAT는 포함되지 않아요.',
   },
 
   // --- Dải ba điều (đợt 3) ------------------------------------------------------------
@@ -167,14 +187,7 @@ const c = dichCau(nn, {
   coKimChi: { vi: 'Có cả kim chi theo hộp.', en: 'Kimchi by the box, too.', ko: '김치도 통으로 판매해요.' },
   nhomMat: { vi: 'Thịt mát', en: 'Chilled beef', ko: '냉장 소고기' },
   nhomKimChi: { vi: 'Kim chi', en: 'Kimchi', ko: '김치' },
-  // SEO 24/11/2026: nhảy tới gói đầu tiên ngay trong màn hình đầu trên điện thoại, và một dòng giao hàng nói đúng chữ của
-  // trang Giao hàng (lib/chinh-sach.ts, giaoHang: khu vực, giờ giao, quán gọi hẹn giờ — cùng CHO_TRONG) kèm link sang trang đó.
-  xemGoi: { vi: 'Xem các gói', en: 'See the packs', ko: '팩 보기' },
-  giaoTom: {
-    vi: `Giao tới ${CHO_TRONG.VUNG_GIAO.vi} ${CHO_TRONG.GIO_GIAO.vi}. Quán gọi hẹn giờ giao.`,
-    en: `We deliver to ${CHO_TRONG.VUNG_GIAO.en} ${CHO_TRONG.GIO_GIAO.en}. We call to arrange a delivery time.`,
-    ko: `${CHO_TRONG.GIO_GIAO.ko}에 ${CHO_TRONG.VUNG_GIAO.ko}로 배달해요. 매장에서 전화로 배달 시간을 함께 정해요.`,
-  },
+  // Link sang trang Giao hàng (lib/chinh-sach.ts): một dòng riêng dưới dải ba điều.
   chiTietGiao: { vi: 'Chi tiết giao hàng', en: 'Delivery details', ko: '배달 안내 보기' },
 
   // --- Giao hàng -----------------------------------------------------------------------
@@ -265,6 +278,8 @@ const c = dichCau(nn, {
     ko: '팩별 가격은 매장에서 공지한 가격이에요.',
   },
   datHang: { vi: 'Đặt hàng', en: 'Place order', ko: '주문하기' },
+  // Nút của thanh đơn dính đáy (chu_moi → nut_xem_don, bản A): đưa đơn vào tầm mắt, không gửi gì.
+  xemDon: { vi: 'Xem đơn', en: 'View order', ko: '주문 보기' },
   dangGui: { vi: 'Đang gửi…', en: 'Sending…', ko: '보내는 중…' },
   dongY: {
     vi: 'Bấm Đặt hàng là bạn để Beeftown dùng họ tên, số điện thoại, địa chỉ này để gọi xác nhận và giao đơn.',
@@ -349,8 +364,11 @@ const duongQuyenRiengTu = duongDanTuongUng('/quyen-rieng-tu', nn);
 const duongDieuKhoan = duongDanTuongUng(CHINH_SACH.dieuKhoan.duong, nn);
 const duongDoiTra = duongDanTuongUng(CHINH_SACH.doiTra.duong, nn);
 const duongGiaoHang = duongDanTuongUng(CHINH_SACH.giaoHang.duong, nn);
-// Gói đầu tiên trên trang (thẻ đầu của nhóm đầu): đích của link "Xem các gói" ở màn đầu.
-const goiDau = menu.nhom[0]?.sanPham[0];
+// Dòng giá ở đầu trang: chỉ khi giá gói gồm phí giao (traVnpay) và câu VAT của trang nói giá chưa gồm VAT.
+const coDongGia = traVnpay && /chưa gồm VAT/.test(CHO_TRONG.VAT.vi);
+// Ảnh duy nhất tải ngay: ảnh của gói đầu tiên (theo thứ tự trên trang) có ảnh trong bảng ANH_GOI.
+const maAnhDau = menu.nhom.flatMap(n => n.sanPham).find(sp => anhGoi(sp))?.ma;
+const ID_FORM = 'mtv-dat';
 const dem = CHU_DON.dem[nn](don.soGoi, don.soHop);
 // Tên hiện trên trang: tên Việt (hay Hàn) kèm tên gốc trong ngoặc (lib/ten-phan-thit.ts). Menu cho script của trang (data-menu)
 // mang tên đó ở `ten`, nên dòng "Đơn của bạn" và thẻ của Trang dùng cùng tên với thẻ gói; khóa gói, giá, tenVi không đổi.
@@ -427,160 +445,168 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
   <>
     <section class="mo-dau-trang be-kem mtv-dau" aria-labelledby="mtv-tieu-de">
       <div class="khung">
-        <p class="hieu">{c.hieu}</p>
         <h1 id="mtv-tieu-de">{c.h1}</h1>
-        <p class="dan">{coKimChi ? `${c.dan} ${c.coKimChi}` : c.dan}</p>
+        <p class="dan">{[c.dan, traVnpay ? c.danVnpay : null, coKimChi ? c.coKimChi : null].filter(Boolean).join(' ')}</p>
+        {coDongGia && (<p class="mtv-dong-gia" data-mtv-dong-gia>{c.dongGia}</p>)}
         {trangThai === 'het_quay' && (<p class="mtv-loi"><strong>{c.hetQuay}</strong></p>)}
-        <p class="mtv-giao-tom" data-mtv-giao-tom>{c.giaoTom} <a class="lien-ket" href={duongGiaoHang}>{c.chiTietGiao}</a></p>
-        {goiDau && (
-          <div class="hang-nut mtv-xem-goi"><a class="nut nut-vien" href={`#${idNeoGoi(goiDau.ma)}`} data-mtv-xem-goi>{c.xemGoi}</a></div>
-        )}
-        <ul class="mtv-ba-dieu" aria-label={c.baDieu}>
-          {baDieu.map(d => (
-            <li><BieuTuong ten={d.bt} /><div><p class="mtv-dieu">{d.chu}</p>{d.phu && <p class="mtv-dieu-phu">{d.phu}</p>}{d.them && <p class="mtv-dieu-phu" data-vat>{d.them}</p>}</div></li>
-          ))}
-        </ul>
-        {/* 0126 · Trợ lý Trang: thẻ mời và khung nhắn tin — chỉ dựng khi công tắc bật, trang mở, trang tiếng Việt. */}
-        <TroLyTrang ngonNgu={nn} noiDung={nd} trangThai={trangThai} traVnpay={traVnpay} />
-        {menu.nhom.length > 1 && (
-          <div class="chon-loc mtv-loc" role="group" aria-label={c.locNhom} data-mtv-loc hidden>
-            <button type="button" aria-pressed="true" data-mtv-loc-nhom="">{c.tatCa}</button>
-            {menu.nhom.map(n => (<button type="button" aria-pressed="false" data-mtv-loc-nhom={n.loai}>{TEN_NHOM[n.loai]}</button>))}
-          </div>
-        )}
       </div>
     </section>
 
-    <form method="post" action={duongDan + '#dat-hang'} class="mtv-form" data-mtv-form data-nn={nn}
-          data-menu={JSON.stringify(rutGonMenu(menuHienThi))} data-dang-gui={c.dangGui} data-thieu-gio={CHU_DON.donTrong[nn]}>
-      <input type="hidden" name="ma_gui" value={maGui} />
-
-      <div class="muc be-kem mtv-cua-hang">
-        <div class:list={['khung', 'mtv-bo-cuc', { 'mtv-co-don': trangThai === 'mo' }]}>
-          <section id="chon-goi" class="mtv-danh-sach" aria-label={c.chonGoi}>
-            {menu.nhom.map(n => (
-              <div class="mtv-nhom" data-nhom={n.loai}>
-                <h2>{TEN_NHOM[n.loai]}</h2>
-                <div class="mtv-luoi-the">
-                  {n.sanPham.map(sp => <MuaThitThe sanPham={sp} ngonNgu={nn} gio={gio} coOChon={trangThai === 'mo'} gu={guTheoMa.get(sp.ma)} />)}
-                </div>
-              </div>
-            ))}
-          </section>
-
-          {trangThai === 'mo' && (
-            <section id="dat-hang" class="mtv-giao" aria-labelledby="mtv-giao-hang" data-mtv-dat-hang>
-              <h2 id="mtv-giao-hang">{c.giaoHang}</h2>
-              {loiGui && (
-                <div class="mtv-loi-the" role="alert" data-ket-qua="loi" tabindex="-1"><p><strong>{loiGui}</strong></p></div>
-              )}
-              <div class="o">
-                <label for="mtv-ho-ten">{c.hoTen} <em>({c.batBuoc})</em></label>
-                <input type="text" id="mtv-ho-ten" name="ho_ten" required maxlength="120" autocomplete="name" autocapitalize="words" />
-              </div>
-              <div class="o">
-                <label for="mtv-sdt">{c.sdt} <em>({c.batBuoc})</em></label>
-                <small id="mtv-sdt-phu">{traVnpay ? c.sdtPhuVnpay : c.sdtPhu}</small>
-                <input type="tel" id="mtv-sdt" name="sdt" required maxlength="20" inputmode="tel" autocomplete="tel"
-                       aria-describedby="mtv-sdt-phu" />
-              </div>
-              <div class="o">
-                <label for="mtv-dia-chi">{c.diaChi} <em>({c.batBuoc})</em></label>
-                <small id="mtv-dia-chi-phu">{c.diaChiPhu}</small>
-                <textarea id="mtv-dia-chi" name="dia_chi" required minlength="8" maxlength="300" rows="3"
-                          autocomplete="street-address" aria-describedby="mtv-dia-chi-phu"></textarea>
-              </div>
-              <div class="o">
-                <label for="mtv-ghi-chu">{c.ghiChu} <em>({c.khongBatBuoc})</em></label>
-                <small id="mtv-ghi-chu-phu">{c.ghiChuPhu}</small>
-                <textarea id="mtv-ghi-chu" name="ghi_chu" maxlength="500" rows="2" aria-describedby="mtv-ghi-chu-phu"></textarea>
-              </div>
-              {/* 0125 · Hóa đơn đỏ: bốn ô hiện bằng CSS khi ô đánh dấu được chọn, nên tắt JavaScript vẫn điền được. Các ô
-                  không required, không pattern, không type email: ô đang ẩn mà mang lỗi thì trình duyệt chặn gửi cả form
-                  mà không chỉ ra ô nào. Script báo lỗi sát ô khi ô đánh dấu được chọn; máy chủ và database kiểm lại. */}
-              <div class="mtv-hoa-don">
-                <input type="checkbox" id="mtv-xuat-hoa-don" name="xuat_hoa_don" value="co" aria-controls="mtv-hoa-don-o" />
-                <label for="mtv-xuat-hoa-don" class="mtv-hoa-don-chon">{c.canHoaDon}</label>
-                <div class="mtv-hoa-don-o" id="mtv-hoa-don-o">
-                  <p class="mtv-ghi mtv-hoa-don-dan">{c.hoaDonDan}</p>
-                  <div class="o">
-                    <label for="mtv-hoa-don-ten">{c.tenDonVi} <em>({c.batBuoc})</em></label>
-                    <small id="mtv-hoa-don-ten-phu">{c.tenDonViPhu}</small>
-                    <input type="text" id="mtv-hoa-don-ten" name="hoa_don_ten_don_vi" maxlength="200" autocomplete="organization"
-                           aria-describedby="mtv-hoa-don-ten-phu mtv-loi-hoa_don_ten_don_vi" />
-                    <p class="loi-o" id="mtv-loi-hoa_don_ten_don_vi" data-mtv-loi="hoa_don_ten_don_vi" hidden></p>
-                  </div>
-                  <div class="o">
-                    <label for="mtv-hoa-don-ma-so-thue">{c.maSoThue} <em>({c.batBuoc})</em></label>
-                    <small id="mtv-hoa-don-ma-so-thue-phu">{c.maSoThuePhu}</small>
-                    <input type="text" id="mtv-hoa-don-ma-so-thue" name="hoa_don_ma_so_thue" maxlength="20" inputmode="numeric" autocomplete="off"
-                           aria-describedby="mtv-hoa-don-ma-so-thue-phu mtv-loi-hoa_don_ma_so_thue" />
-                    <p class="loi-o" id="mtv-loi-hoa_don_ma_so_thue" data-mtv-loi="hoa_don_ma_so_thue" hidden></p>
-                  </div>
-                  <div class="o">
-                    <label for="mtv-hoa-don-dia-chi">{c.diaChiDonVi} <em>({c.khongBatBuoc})</em></label>
-                    <small id="mtv-hoa-don-dia-chi-phu">{c.diaChiDonViPhu}</small>
-                    <textarea id="mtv-hoa-don-dia-chi" name="hoa_don_dia_chi" maxlength="300" rows="2" autocomplete="off"
-                              aria-describedby="mtv-hoa-don-dia-chi-phu"></textarea>
-                  </div>
-                  <div class="o">
-                    <label for="mtv-hoa-don-email">{c.emailHoaDon} <em>({c.batBuoc})</em></label>
-                    <small id="mtv-hoa-don-email-phu">{c.emailHoaDonPhu}</small>
-                    <input type="text" id="mtv-hoa-don-email" name="hoa_don_email" maxlength="200" inputmode="email" autocomplete="off"
-                           autocapitalize="off" spellcheck="false" aria-describedby="mtv-hoa-don-email-phu mtv-loi-hoa_don_email" />
-                    <p class="loi-o" id="mtv-loi-hoa_don_email" data-mtv-loi="hoa_don_email" hidden></p>
-                  </div>
-                </div>
-              </div>
-            </section>
+    <div class="muc be-kem mtv-cua-hang" data-mtv-goc>
+      <div class:list={['khung', 'mtv-bo-cuc', { 'mtv-co-don': trangThai === 'mo' }]}>
+        <section id="chon-goi" class="mtv-danh-sach" aria-label={c.chonGoi}>
+          {menu.nhom.length > 1 && (
+            <div class="chon-loc mtv-loc" role="group" aria-label={c.locNhom} data-mtv-loc hidden>
+              <button type="button" aria-pressed="true" data-mtv-loc-nhom="">{c.tatCa}</button>
+              {menu.nhom.map(n => (<button type="button" aria-pressed="false" data-mtv-loc-nhom={n.loai}>{TEN_NHOM[n.loai]}</button>))}
+            </div>
           )}
+          {menu.nhom.map(n => (
+            <div class="mtv-nhom" data-nhom={n.loai}>
+              <h2>{TEN_NHOM[n.loai]}</h2>
+              <div class="mtv-luoi-the">
+                {n.sanPham.map(sp => (
+                  <MuaThitThe sanPham={sp} ngonNgu={nn} gio={gio} coOChon={trangThai === 'mo'} gu={guTheoMa.get(sp.ma)}
+                              idForm={ID_FORM} uuTien={sp.ma === maAnhDau} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
 
-          {trangThai === 'mo' && (
+        <div class="mtv-truoc-dat">
+          <ul class="mtv-ba-dieu" aria-label={c.baDieu}>
+            {baDieu.map(d => (
+              <li><BieuTuong ten={d.bt} /><div><p class="mtv-dieu">{d.chu}</p>{d.phu && <p class="mtv-dieu-phu">{d.phu}</p>}{d.them && <p class="mtv-dieu-phu" data-vat>{d.them}</p>}</div></li>
+            ))}
+          </ul>
+          <p class="mtv-chi-tiet-giao"><a class="lien-ket" href={duongGiaoHang}>{c.chiTietGiao}<BieuTuong ten="mui-ten" /></a></p>
+          {/* 0126 · Trợ lý Trang: thẻ mời và khung nhắn tin — chỉ dựng khi công tắc bật, trang mở, trang tiếng Việt. */}
+          <TroLyTrang ngonNgu={nn} noiDung={nd} trangThai={trangThai} traVnpay={traVnpay} />
+        </div>
+
+        {trangThai === 'mo' && (
+          <form method="post" action={duongDan + '#dat-hang'} id={ID_FORM} class="mtv-form" data-mtv-form data-nn={nn}
+                data-menu={JSON.stringify(rutGonMenu(menuHienThi))} data-dang-gui={c.dangGui} data-thieu-gio={CHU_DON.donTrong[nn]}>
+            <input type="hidden" name="ma_gui" value={maGui} />
+
             <aside class="the mtv-don" aria-labelledby="mtv-don-cua-ban" data-mtv-don>
-              <h2 id="mtv-don-cua-ban">{c.donCuaBan}</h2>
+              <h2 id="mtv-don-cua-ban" tabindex="-1">{c.donCuaBan}</h2>
               <ul class="mtv-dong-don" data-mtv-dong-don>
-                {don.dong.map(d => <li>{CHU_DON.dongDau[nn](tenHienThi(d.sanPham, nn), nhanGoi(d.sanPham.donVi, d.goi.soGam, nn), d.soLuong)}<span data-tien>{dinhDangTien(d.thanhTien)}</span></li>)}
+                {don.dong.map(d => <li><span class="mtv-dong-chu">{CHU_DON.dongDau[nn](tenHienThi(d.sanPham, nn), nhanGoi(d.sanPham.donVi, d.goi.soGam, nn), d.soLuong)}</span><span data-tien>{dinhDangTien(d.thanhTien)}</span></li>)}
               </ul>
               <p class="mtv-trong" data-mtv-trong hidden={!gioRong}>{CHU_DON.donTrong[nn]}. <a href="#chon-goi">{c.chonGoi}</a></p>
               {boTamHet > 0 && (<p class="mtv-ghi">{c.boTamHet}</p>)}
               <p class="mtv-dem" data-mtv-dem hidden={gioRong}>{dem}</p>
               <p class="mtv-tam-tinh" aria-live="polite" aria-atomic="true" data-mtv-tam-tinh><span class="an-chu" data-mtv-vua-doi></span>{CHU_DON.tamTinh[nn]}: <span data-tien>{dinhDangTien(don.tamTinh)}</span></p>
-              <dl class="mtv-dieu-kien">
-                {traVnpay ? (
-                  <>
-                    <dt>{c.dtPhiGiao}</dt><dd>{c.phiGiaoDaGom}</dd>
-                    {giaoHang && (<><dt>{c.dtKhuVuc}</dt><dd>{giaoHang}</dd></>)}
-                    <dt>{c.dtGioGiao}</dt><dd>{gioGiao ?? c.gioGiaoVnpay}</dd>
-                    <dt>{c.dtTraTien}</dt><dd>{c.traTienVnpay}</dd>
-                  </>
-                ) : (
-                  <>
-                    <dt>{c.dtPhiGiao}</dt><dd>{giaoHang ?? c.phiGiaoMacDinh}</dd>
-                    <dt>{c.dtGioGiao}</dt><dd>{gioGiao ?? c.gioGiaoMacDinh}</dd>
-                    <dt>{c.dtTraTien}</dt><dd>{c.traTien}</dd>
-                  </>
+            </aside>
+
+            {/* Từ ô giao hàng đầu tiên tới câu đồng ý: khối này trên màn hình thì nút Đặt hàng (con trực tiếp của khối,
+                dính đáy) luôn thấy được, và thanh "Xem đơn" ẩn. */}
+            <div class="mtv-dien" data-mtv-dien>
+              <section id="dat-hang" class="mtv-giao" aria-labelledby="mtv-giao-hang" data-mtv-dat-hang>
+                <h2 id="mtv-giao-hang">{c.giaoHang}</h2>
+                {loiGui && (
+                  <div class="mtv-loi-the" role="alert" data-ket-qua="loi" tabindex="-1"><p><strong>{loiGui}</strong></p></div>
                 )}
-                {thue && (<><dt>{c.dtThue}</dt><dd>{thue}</dd></>)}
-              </dl>
-              <p class="mtv-ghi">{c.giaCongBo}</p>
-              <p class="mtv-bao" role="status" data-mtv-bao></p>
-              <div class="hang-nut">
+                <div class="o">
+                  <label for="mtv-ho-ten">{c.hoTen} <em>({c.batBuoc})</em></label>
+                  <input type="text" id="mtv-ho-ten" name="ho_ten" required maxlength="120" autocomplete="name" autocapitalize="words" />
+                </div>
+                <div class="o">
+                  <label for="mtv-sdt">{c.sdt} <em>({c.batBuoc})</em></label>
+                  <small id="mtv-sdt-phu">{traVnpay ? c.sdtPhuVnpay : c.sdtPhu}</small>
+                  <input type="tel" id="mtv-sdt" name="sdt" required maxlength="20" inputmode="tel" autocomplete="tel"
+                         aria-describedby="mtv-sdt-phu" />
+                </div>
+                <div class="o">
+                  <label for="mtv-dia-chi">{c.diaChi} <em>({c.batBuoc})</em></label>
+                  <small id="mtv-dia-chi-phu">{c.diaChiPhu}</small>
+                  <textarea id="mtv-dia-chi" name="dia_chi" required minlength="8" maxlength="300" rows="3"
+                            autocomplete="street-address" aria-describedby="mtv-dia-chi-phu"></textarea>
+                </div>
+                <div class="o">
+                  <label for="mtv-ghi-chu">{c.ghiChu} <em>({c.khongBatBuoc})</em></label>
+                  <small id="mtv-ghi-chu-phu">{c.ghiChuPhu}</small>
+                  <textarea id="mtv-ghi-chu" name="ghi_chu" maxlength="500" rows="2" aria-describedby="mtv-ghi-chu-phu"></textarea>
+                </div>
+                {/* 0125 · Hóa đơn đỏ: bốn ô hiện bằng CSS khi ô đánh dấu được chọn, nên tắt JavaScript vẫn điền được. Các ô
+                    không required, không pattern, không type email: ô đang ẩn mà mang lỗi thì trình duyệt chặn gửi cả form
+                    mà không chỉ ra ô nào. Script báo lỗi sát ô khi ô đánh dấu được chọn; máy chủ và database kiểm lại. */}
+                <div class="mtv-hoa-don">
+                  <input type="checkbox" id="mtv-xuat-hoa-don" name="xuat_hoa_don" value="co" aria-controls="mtv-hoa-don-o" />
+                  <label for="mtv-xuat-hoa-don" class="mtv-hoa-don-chon">{c.canHoaDon}</label>
+                  <div class="mtv-hoa-don-o" id="mtv-hoa-don-o">
+                    <p class="mtv-ghi mtv-hoa-don-dan">{c.hoaDonDan}</p>
+                    <div class="o">
+                      <label for="mtv-hoa-don-ten">{c.tenDonVi} <em>({c.batBuoc})</em></label>
+                      <small id="mtv-hoa-don-ten-phu">{c.tenDonViPhu}</small>
+                      <input type="text" id="mtv-hoa-don-ten" name="hoa_don_ten_don_vi" maxlength="200" autocomplete="organization"
+                             aria-describedby="mtv-hoa-don-ten-phu mtv-loi-hoa_don_ten_don_vi" />
+                      <p class="loi-o" id="mtv-loi-hoa_don_ten_don_vi" data-mtv-loi="hoa_don_ten_don_vi" hidden></p>
+                    </div>
+                    <div class="o">
+                      <label for="mtv-hoa-don-ma-so-thue">{c.maSoThue} <em>({c.batBuoc})</em></label>
+                      <small id="mtv-hoa-don-ma-so-thue-phu">{c.maSoThuePhu}</small>
+                      <input type="text" id="mtv-hoa-don-ma-so-thue" name="hoa_don_ma_so_thue" maxlength="20" inputmode="numeric" autocomplete="off"
+                             aria-describedby="mtv-hoa-don-ma-so-thue-phu mtv-loi-hoa_don_ma_so_thue" />
+                      <p class="loi-o" id="mtv-loi-hoa_don_ma_so_thue" data-mtv-loi="hoa_don_ma_so_thue" hidden></p>
+                    </div>
+                    <div class="o">
+                      <label for="mtv-hoa-don-dia-chi">{c.diaChiDonVi} <em>({c.khongBatBuoc})</em></label>
+                      <small id="mtv-hoa-don-dia-chi-phu">{c.diaChiDonViPhu}</small>
+                      <textarea id="mtv-hoa-don-dia-chi" name="hoa_don_dia_chi" maxlength="300" rows="2" autocomplete="off"
+                                aria-describedby="mtv-hoa-don-dia-chi-phu"></textarea>
+                    </div>
+                    <div class="o">
+                      <label for="mtv-hoa-don-email">{c.emailHoaDon} <em>({c.batBuoc})</em></label>
+                      <small id="mtv-hoa-don-email-phu">{c.emailHoaDonPhu}</small>
+                      <input type="text" id="mtv-hoa-don-email" name="hoa_don_email" maxlength="200" inputmode="email" autocomplete="off"
+                             autocapitalize="off" spellcheck="false" aria-describedby="mtv-hoa-don-email-phu mtv-loi-hoa_don_email" />
+                      <p class="loi-o" id="mtv-loi-hoa_don_email" data-mtv-loi="hoa_don_email" hidden></p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <div class="mtv-chot">
+                <dl class="mtv-dieu-kien">
+                  {traVnpay ? (
+                    <>
+                      <dt>{c.dtPhiGiao}</dt><dd>{c.phiGiaoDaGom}</dd>
+                      {giaoHang && (<><dt>{c.dtKhuVuc}</dt><dd>{giaoHang}</dd></>)}
+                      <dt>{c.dtGioGiao}</dt><dd>{gioGiao ?? c.gioGiaoVnpay}</dd>
+                      <dt>{c.dtTraTien}</dt><dd>{c.traTienVnpay}</dd>
+                    </>
+                  ) : (
+                    <>
+                      <dt>{c.dtPhiGiao}</dt><dd>{giaoHang ?? c.phiGiaoMacDinh}</dd>
+                      <dt>{c.dtGioGiao}</dt><dd>{gioGiao ?? c.gioGiaoMacDinh}</dd>
+                      <dt>{c.dtTraTien}</dt><dd>{c.traTien}</dd>
+                    </>
+                  )}
+                  {thue && (<><dt>{c.dtThue}</dt><dd>{thue}</dd></>)}
+                </dl>
+                <p class="mtv-ghi">{c.giaCongBo}</p>
+                <p class="mtv-bao" role="status" data-mtv-bao></p>
+                {traVnpay && congThu && (<p class="mtv-ghi" data-cong-thu><strong>{c.congThu}</strong></p>)}
+                <p class="mtv-ghi" data-chinh-sach>{traVnpay ? c.dongYVnpay : c.dongY} {c.xemChinhSach} <a href={duongQuyenRiengTu}>{c.quyenRiengTu}</a>, <a href={duongDieuKhoan}>{c.dieuKhoan}</a>, <a href={duongDoiTra}>{c.doiTraHoanTien}</a>.</p>
+              </div>
+              <div class="hang-nut mtv-nut-dat">
                 <button class="nut nut-chinh" type="submit" data-mtv-nut-dat>{c.datHang}</button>
               </div>
-              {traVnpay && congThu && (<p class="mtv-ghi" data-cong-thu><strong>{c.congThu}</strong></p>)}
-              <p class="mtv-ghi" data-chinh-sach>{traVnpay ? c.dongYVnpay : c.dongY} {c.xemChinhSach} <a href={duongQuyenRiengTu}>{c.quyenRiengTu}</a>, <a href={duongDieuKhoan}>{c.dieuKhoan}</a>, <a href={duongDoiTra}>{c.doiTraHoanTien}</a>.</p>
-            </aside>
-          )}
-        </div>
+            </div>
+          </form>
+        )}
       </div>
 
       {trangThai === 'mo' && (
         <div class="mtv-thanh be-toi" data-mtv-thanh hidden>
           <p class="mtv-thanh-chu" data-mtv-thanh-chu></p>
-          <a class="nut nut-chinh" href="#dat-hang">{c.datHang}</a>
+          <a class="nut nut-chinh" href="#mtv-don-cua-ban" data-mtv-xem-don>{c.xemDon}</a>
         </div>
       )}
-    </form>
+    </div>
 
     {hoiDap.length > 0 && (
       <section class="muc be-kem" aria-labelledby="mtv-hoi-dap">
@@ -601,9 +627,9 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
 )}
 
 <script>
-  // Script chỉ THÊM vào trang (không có nó trang vẫn đặt được: form POST, database tính đơn): nút −/+, "Đơn của bạn"
-  // đổi ngay khi chọn, thanh giỏ dính đáy màn hình, chặn bấm đúp, giữ chữ đã gõ khi database từ chối. Tính đơn bằng
-  // chính các hàm máy chủ dùng (don-mua-thit.ts).
+  // Script chỉ THÊM vào trang (không có nó trang vẫn đặt được: form POST, database tính đơn): chọn một chạm và nút
+  // −/+ trên thẻ, trong hộp chi tiết và ở dòng đơn, "Đơn của bạn" đổi ngay khi chọn, thanh "Xem đơn" dính đáy màn hình,
+  // chặn bấm đúp, giữ chữ đã gõ khi database từ chối. Tính đơn bằng chính các hàm máy chủ dùng (don-mua-thit.ts).
   import {
     CAU_HOA_DON, CHU_DON, SO_GOI_TOI_DA, dinhDangTien, docGio, loiOHoaDon, nhanGoi, tinhDon,
     type Don, type LoiHoaDon, type SanPhamMua,
@@ -643,11 +669,30 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     return o;
   }
 
-  /** Các dòng đơn, dựng bằng nút DOM (tên sản phẩm đến từ database: không ghép thành mã HTML). */
-  function dongCua(don: Don, nn: ThuTieng): HTMLLIElement[] {
+  /**
+   * Các dòng đơn, dựng bằng nút DOM (tên sản phẩm đến từ database: không ghép thành mã HTML). Mỗi dòng có cụm −, số, +
+   * chép từ hàng gói trong hộp chi tiết (cùng tên đọc, cùng biểu tượng), mang data-mtv-khoa của gói: bấm ở đây hay trên
+   * thẻ là đổi cùng một ô chọn, thẻ và dòng đơn luôn khớp nhau.
+   */
+  function dongCua(don: Don, nn: ThuTieng, nutCua: (khoa: string, buoc: string) => HTMLButtonElement | null): HTMLLIElement[] {
     return don.dong.map(d => {
       const li = document.createElement('li');
-      li.append(CHU_DON.dongDau[nn](d.sanPham.ten, nhanGoi(d.sanPham.donVi, d.goi.soGam, nn), d.soLuong), oTien(d.thanhTien));
+      const chu = document.createElement('span');
+      chu.className = 'mtv-dong-chu';
+      chu.textContent = CHU_DON.dongDau[nn](d.sanPham.ten, nhanGoi(d.sanPham.donVi, d.goi.soGam, nn), d.soLuong);
+      li.append(chu);
+      const bot = nutCua(d.goi.khoa, '-1');
+      const them = nutCua(d.goi.khoa, '1');
+      if (bot && them) {
+        const cum = document.createElement('span');
+        cum.className = 'mtv-buoc-dong';
+        const so = document.createElement('span');
+        so.className = 'mtv-so-dong';
+        so.textContent = String(d.soLuong);
+        cum.append(bot, so, them);
+        li.append(cum);
+      }
+      li.append(oTien(d.thanhTien));
       return li;
     });
   }
@@ -682,16 +727,26 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     if (!Array.isArray(menuVao)) return;
     const menu = menuVao as SanPhamMua[];
     const nn: ThuTieng = THU_TIENG.find(x => x === form.dataset.nn) ?? 'vi';
+    // Gốc của phần cửa hàng: lưới gói (thẻ, hộp chi tiết, ô chọn gắn vào form bằng thuộc tính form), dải ba điều, form
+    // đơn và thanh "Xem đơn". Ô chọn nằm ngoài thẻ <form> nên sự kiện của chúng không nổi lên form: nghe ở gốc.
+    const goc = form.closest<HTMLElement>('[data-mtv-goc]') ?? document.body;
+    /** Ô chọn số gói của một khóa gói — tìm qua form.elements (có cả ô gắn bằng thuộc tính form). */
+    const oChon = (khoa: string): HTMLSelectElement | null => {
+      const o = form.elements.namedItem(khoa);
+      return o instanceof HTMLSelectElement ? o : null;
+    };
 
     const dongDon = form.querySelector<HTMLUListElement>('[data-mtv-dong-don]');
     const trong = form.querySelector<HTMLElement>('[data-mtv-trong]');
     const demGoi = form.querySelector<HTMLElement>('[data-mtv-dem]');
     const tamTinh = form.querySelector<HTMLElement>('[data-mtv-tam-tinh]');
     const vuaDoi = form.querySelector<HTMLElement>('[data-mtv-vua-doi]');
-    const thanh = form.querySelector<HTMLElement>('[data-mtv-thanh]');
-    const thanhChu = form.querySelector<HTMLElement>('[data-mtv-thanh-chu]');
-    // Ô giao hàng và cột "Đơn của bạn" (hai khối từ đợt 3: từ 1024px cột đơn dính bên phải, luôn trên màn hình).
-    const khoiDat = [...form.querySelectorAll<HTMLElement>('[data-mtv-dat-hang], [data-mtv-don]')];
+    const thanh = goc.querySelector<HTMLElement>('[data-mtv-thanh]');
+    const thanhChu = goc.querySelector<HTMLElement>('[data-mtv-thanh-chu]');
+    const tieuDeDon = form.querySelector<HTMLElement>('#mtv-don-cua-ban');
+    // Khối từ ô giao hàng đầu tiên tới câu đồng ý (nút Đặt hàng dính đáy bên trong): khối này trên màn hình thì thanh
+    // "Xem đơn" ẩn — không hai thanh cùng lúc, không che ô đang gõ.
+    const khoiDat = [...form.querySelectorAll<HTMLElement>('[data-mtv-dien]')];
     const bao = form.querySelector<HTMLElement>('[data-mtv-bao]');
     const nutDat = form.querySelector<HTMLButtonElement>('[data-mtv-nut-dat]');
 
@@ -751,17 +806,28 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
 
     // Hộp chọn gói (popover của MuaThitThe): trình duyệt chưa biết popover thì hộp đã đứng thẳng trong thẻ — ẩn nút
     // mở / đóng vô dụng. Biết popover: mở hộp thì con trỏ vào ô chọn đầu tiên của hộp.
-    if (!Object.prototype.hasOwnProperty.call(HTMLElement.prototype, 'popover')) {
-      form.querySelectorAll<HTMLElement>('[data-mtv-mo-hop], [data-mtv-dong-hop]').forEach(nut => { nut.hidden = true; });
+    // Hộp mở từ đâu (nút tên, nút "Chọn gói", ảnh): đóng hộp thì con trỏ về đúng chỗ đó.
+    const moTu = new Map<string, HTMLElement>();
+    const coPopover = Object.prototype.hasOwnProperty.call(HTMLElement.prototype, 'popover');
+    if (!coPopover) {
+      goc.querySelectorAll<HTMLElement>('[data-mtv-mo-hop], [data-mtv-dong-hop]').forEach(nut => { nut.hidden = true; });
     } else {
-      form.querySelectorAll<HTMLElement>('[data-mtv-hop]').forEach(hop => {
+      goc.addEventListener('click', e => {
+        const nut = e.target instanceof Element ? e.target.closest<HTMLElement>('[popovertarget]') : null;
+        const id = nut?.getAttribute('popovertarget');
+        if (nut && id && nut.getAttribute('popovertargetaction') !== 'hide') moTu.set(id, nut);
+      }, true);
+      goc.querySelectorAll<HTMLElement>('[data-mtv-hop]').forEach(hop => {
         hop.addEventListener('toggle', e => {
           if ((e as ToggleEvent).newState === 'open') { hop.querySelector<HTMLSelectElement>('select.mtv-so')?.focus(); return; }
-          // Đóng bằng bấm ra ngoài: trình duyệt không trả con trỏ — đưa về nút "Chọn gói" của hộp (không giật con trỏ
-          // khi khách đã bấm sang chỗ khác).
+          // Đóng bằng bấm ra ngoài: trình duyệt không trả con trỏ — đưa về chỗ đã mở hộp (không giật con trỏ khi khách đã
+          // bấm sang chỗ khác). Nút "Chọn gói" vừa ẩn (gói đã chọn) thì về nút tên.
           const conTro = document.activeElement;
           if (!conTro || conTro === document.body || hop.contains(conTro)) {
-            form.querySelector<HTMLElement>(`[data-mtv-mo-hop][popovertarget="${CSS.escape(hop.id)}"]`)?.focus();
+            const tu = moTu.get(hop.id);
+            const ve = tu && !tu.closest('[hidden]') && tu.offsetParent !== null ? tu
+              : goc.querySelector<HTMLElement>(`[data-mtv-mo-chi-tiet][popovertarget="${CSS.escape(hop.id)}"]`);
+            ve?.focus();
           }
         });
       });
@@ -784,15 +850,36 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
       const rong = don.dong.length === 0;
       const dem = CHU_DON.dem[nn](don.soGoi, don.soHop);
 
-      dongDon?.replaceChildren(...dongCua(don, nn));
-      // "Đã chọn: 2 gói" trên thẻ và ở chân hộp của từng sản phẩm.
+      // Dựng lại dòng đơn: con trỏ đang ở nút −/+ của một dòng thì về đúng nút đó của dòng mới (dòng vừa về 0 thì về
+      // tiêu đề "Đơn của bạn").
+      const dangO = document.activeElement instanceof HTMLElement && dongDon?.contains(document.activeElement)
+        ? document.activeElement : null;
+      const veNut = dangO ? [dangO.dataset.mtvKhoa ?? '', dangO.dataset.mtvBuoc ?? ''] : null;
+      dongDon?.replaceChildren(...dongCua(don, nn, nutDong));
+      if (veNut) {
+        const nut = dongDon?.querySelector<HTMLElement>(`[data-mtv-khoa="${CSS.escape(veNut[0])}"][data-mtv-buoc="${CSS.escape(veNut[1])}"]`);
+        (nut ?? tieuDeDon)?.focus();
+      }
+      // "Đã chọn: 2 gói" trên thẻ và ở chân hộp của từng sản phẩm; viền đỏ của thẻ đã chọn; gói một cỡ: nút "Chọn gói"
+      // khi chưa chọn, cụm −, số, + khi đã chọn.
       for (const sp of menu) {
         const so = don.dong.filter(d => d.sanPham.ma === sp.ma).reduce((tong, d) => tong + d.soLuong, 0);
         const chu = CHU_DON.daChon[nn](sp.donVi === 'hop' ? 0 : so, sp.donVi === 'hop' ? so : 0);
-        form.querySelectorAll<HTMLElement>(`[data-mtv-the="${CSS.escape(sp.ma)}"] [data-mtv-da-chon]`).forEach(o => {
+        const the = goc.querySelector<HTMLElement>(`[data-mtv-the="${CSS.escape(sp.ma)}"]`);
+        if (!the) continue;
+        the.querySelectorAll<HTMLElement>('[data-mtv-da-chon]').forEach(o => {
           o.textContent = chu;
           o.hidden = so === 0;
         });
+        the.classList.toggle('mtv-the-chon', so > 0);
+        const motCham = the.querySelector<HTMLElement>('[data-mtv-mot-cham]');
+        const cum = the.querySelector<HTMLElement>('[data-mtv-buoc-the]');
+        if (motCham && cum) {
+          motCham.hidden = so > 0;
+          cum.hidden = so === 0;
+          const soThe = cum.querySelector<HTMLElement>('[data-mtv-so-the]');
+          if (soThe && soThe.textContent !== String(so)) soThe.textContent = String(so);
+        }
       }
       if (trong) trong.hidden = !rong;
       if (demGoi) { demGoi.textContent = dem; demGoi.hidden = rong; }
@@ -802,8 +889,8 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
       capNhatThanh();
     }
 
-    // Thanh giỏ ẩn khi ô giao hàng hay cột đơn đang trên màn hình — không che ô đang gõ, không lặp nút Đặt hàng.
-    // Từ 1024px cột đơn dính bên phải nên thanh giỏ không bao giờ hiện ở đó.
+    // Thanh "Xem đơn" ẩn khi khối từ ô giao hàng tới câu đồng ý đang trên màn hình (lúc đó nút Đặt hàng dính đáy).
+    // Từ 1024px cột đơn dính bên phải nên thanh không bao giờ hiện ở đó (CSS).
     if (khoiDat.length > 0 && 'IntersectionObserver' in window) {
       const dangHien = new Set<Element>();
       const quan = new IntersectionObserver(muc => {
@@ -814,15 +901,21 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
       for (const k of khoiDat) quan.observe(k);
     }
 
-    // Nút −/+: đổi ô chọn trong 0…10 rồi phát change như khi khách tự chọn.
-    form.querySelectorAll<HTMLButtonElement>('[data-mtv-buoc]').forEach(nut => { nut.hidden = false; });
+    // Nút −/+ của dòng đơn: chép nút của hàng gói trong hộp chi tiết, gắn khóa gói.
+    function nutDong(khoa: string, buoc: string): HTMLButtonElement | null {
+      const mau = oChon(khoa)?.parentElement?.querySelector<HTMLButtonElement>(`[data-mtv-buoc="${buoc}"]`);
+      if (!mau) return null;
+      const nut = mau.cloneNode(true) as HTMLButtonElement;
+      nut.hidden = false;
+      nut.dataset.mtvKhoa = khoa;
+      return nut;
+    }
+
+    /** Đổi số gói của một ô chọn (0…10) rồi phát change như khi khách tự chọn. */
     let tuNut = false;
-    form.addEventListener('click', e => {
-      const nut = e.target instanceof Element ? e.target.closest<HTMLButtonElement>('[data-mtv-buoc]') : null;
-      const o = nut?.parentElement?.querySelector<HTMLSelectElement>('select.mtv-so');
-      if (!nut || !o) return;
+    function datSo(o: HTMLSelectElement, moi: number) {
       const cu = Number(o.value) || 0;
-      const moi = Math.min(SO_GOI_TOI_DA, Math.max(0, cu + (Number(nut.dataset.mtvBuoc) || 0)));
+      moi = Math.min(SO_GOI_TOI_DA, Math.max(0, moi));
       if (moi === cu) return;
       o.value = String(moi);
       const goi = theoKhoa.get(o.name);
@@ -830,8 +923,48 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
       tuNut = true;
       o.dispatchEvent(new Event('change', { bubbles: true }));
       tuNut = false;
+    }
+
+    goc.querySelectorAll<HTMLButtonElement>('[data-mtv-buoc][hidden]').forEach(nut => { nut.hidden = false; });
+    goc.addEventListener('click', e => {
+      const dich = e.target instanceof Element ? e.target : null;
+      // Một chạm (gói một cỡ): nút "Chọn gói" đặt 1 thay vì mở hộp; con trỏ sang nút + của thẻ.
+      const motCham = dich?.closest<HTMLElement>('[data-mtv-mot-cham]');
+      if (motCham) {
+        const o = oChon(motCham.dataset.mtvMotCham ?? '');
+        if (!o) return;
+        e.preventDefault();
+        datSo(o, Math.max(1, Number(o.value) || 0));
+        motCham.closest('[data-mtv-the]')?.querySelector<HTMLElement>('[data-mtv-buoc-the] [data-mtv-buoc="1"]')?.focus();
+        return;
+      }
+      // Bấm ảnh của thẻ: mở hộp chi tiết như bấm tên.
+      const anh = dich?.closest<HTMLElement>('[data-mtv-mo-anh]');
+      if (anh && coPopover) {
+        const hop = document.getElementById(anh.dataset.mtvMoAnh ?? '');
+        const ten = anh.closest('[data-mtv-the]')?.querySelector<HTMLElement>('[data-mtv-mo-chi-tiet]');
+        if (hop && ten) { moTu.set(hop.id, ten); hop.showPopover(); }
+        return;
+      }
+      // "Xem đơn": đưa đơn vào tầm mắt, con trỏ về tiêu đề "Đơn của bạn".
+      if (dich?.closest('[data-mtv-xem-don]') && tieuDeDon) {
+        e.preventDefault();
+        const nhe = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        tieuDeDon.scrollIntoView({ block: 'start', behavior: nhe ? 'auto' : 'smooth' });
+        tieuDeDon.focus({ preventScroll: true });
+        return;
+      }
+      const nut = dich?.closest<HTMLButtonElement>('[data-mtv-buoc]');
+      if (!nut) return;
+      const o = nut.dataset.mtvKhoa ? oChon(nut.dataset.mtvKhoa) : nut.parentElement?.querySelector<HTMLSelectElement>('select.mtv-so');
+      if (!o) return;
+      const moi = (Number(o.value) || 0) + (Number(nut.dataset.mtvBuoc) || 0);
+      // Về 0 bằng nút − của thẻ: nút "Chọn gói" quay lại, con trỏ về nó.
+      const cumThe = nut.closest('[data-mtv-buoc-the]');
+      datSo(o, moi);
+      if (cumThe && moi <= 0) cumThe.closest('[data-mtv-the]')?.querySelector<HTMLElement>('[data-mtv-mot-cham]')?.focus();
     });
-    form.addEventListener('change', () => {
+    goc.addEventListener('change', () => {
       if (!tuNut && vuaDoi) vuaDoi.textContent = '';
       capNhat();
     });
@@ -864,7 +997,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
         e.preventDefault();
         if (bao) bao.textContent = form.dataset.thieuGio ?? '';
         // Nút "Chọn gói" đầu tiên (ô chọn nằm trong hộp đang đóng); trình duyệt chưa biết popover: ô chọn đầu tiên.
-        const dau = [...form.querySelectorAll<HTMLElement>('[data-mtv-mo-hop], select.mtv-so')].find(o => !o.hidden && o.offsetParent !== null);
+        const dau = [...goc.querySelectorAll<HTMLElement>('[data-mtv-mo-hop], select.mtv-so')].find(o => !o.hidden && o.offsetParent !== null);
         dau?.focus();
         return;
       }
@@ -911,13 +1044,16 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
   [hidden] { display: none !important; }
 
   .mtv-hang-nut-dau { margin-top: var(--k-6); }
-  /* Dòng giao hàng và nút "Xem các gói" ngay dưới đoạn dẫn: màn đầu 375×812 còn thấy nút mà không cuộn. */
-  .mtv-giao-tom { margin: var(--k-3) 0 0; font-size: var(--co-nho); color: var(--chu-phu); max-width: 62ch; }
-  .mtv-xem-goi { margin-top: var(--k-4); }
-  .mtv-dau { padding-bottom: 0; }
+  /* Đầu trang gọn (hướng A): h1, đoạn dẫn, một dòng giá — không dòng hiệu (thanh điều hướng đáy đã ghi "Mua về"), để
+     cả hàng gói đầu tiên vào màn hình đầu 390×844 kể cả khi đoạn dẫn có câu VNPay. */
+  .mtv-dau { padding-bottom: var(--k-4); }
+  @media (max-width: 599px) { .mtv-dau { padding-top: var(--k-5); } }
+  .mtv-dau .dan { margin: var(--k-3) 0 0; }
+  .mtv-dong-gia { margin: var(--k-2) 0 0; font-size: var(--co-nho); font-weight: 700; }
+  .mtv-cua-hang { padding-top: 0; }
 
   /* --- Dải ba điều: một cột (vạch ngang giữa các điều) dưới 600px; ba cột ngăn bằng vạch dọc từ 600px ------- */
-  .mtv-ba-dieu { list-style: none; margin: var(--k-6) 0 0; padding: 0; display: grid; border-top: 1px solid var(--vien); }
+  .mtv-ba-dieu { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--vien); }
   .mtv-ba-dieu li {
     display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--k-3); align-items: start;
     padding: var(--k-3) 0; border-bottom: 1px solid var(--vien);
@@ -931,8 +1067,13 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     .mtv-ba-dieu li + li { border-left: 1px solid var(--vien); padding-left: var(--k-4); }
   }
 
+  /* Link "Chi tiết giao hàng": một dòng riêng dưới dải ba điều, chữ và mũi tên không tách. */
+  .mtv-chi-tiet-giao { margin: var(--k-3) 0 0; }
+  .mtv-chi-tiet-giao .lien-ket { white-space: nowrap; }
+  .mtv-truoc-dat { min-width: 0; }
+
   /* Nút lọc nhóm: lớp chung .chon-loc (cong-khai.css), nút aria-pressed — script ẩn nhóm khác (hidden). */
-  .mtv-dau .mtv-loc { margin-top: var(--k-5); }
+  .mtv-loc { margin: 0; }
   .mtv-loi { margin-top: var(--k-4); color: var(--chu-chinh); }
   .mtv-ma-don { font-size: var(--co-dan); margin: var(--k-4) 0 0; }
   .mtv-ma-don strong { letter-spacing: .08em; }
@@ -940,48 +1081,68 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
   /* Khung kết quả nhận con trỏ bằng script (trình đọc màn hình đọc ngay) nhưng không bấm được: không vẽ vòng focus. */
   .mtv-ket-qua [tabindex='-1']:focus, .mtv-loi-the:focus { outline: none; }
 
-  /* --- Bố cục: gói → giao hàng → đơn, một cột; từ 1024px cột "Đơn của bạn" dính bên phải ----------------
-     Cột đơn trải hai hàng (lưới gói, ô giao hàng) và dính dưới đầu trang trong suốt hai hàng đó; cao hơn màn hình
-     thì tự cuộn bên trong, nút Đặt hàng không bao giờ ra ngoài tầm với. */
+  /* --- Bố cục: một cột trên điện thoại (gói → ba điều, Trang → đơn → giao hàng → điều kiện, nút Đặt hàng); từ 1024px
+     cột "Đơn của bạn" dính bên phải. Form chỉ bọc phần đơn và mang display: contents — cột đơn và khối điền đứng
+     thẳng trong lưới này. Cột đơn trải ba hàng (lưới gói, ba điều, khối điền) và dính dưới đầu trang; cao hơn màn hình
+     thì tự cuộn bên trong. */
+  .mtv-form { display: contents; }
   .mtv-bo-cuc { display: grid; gap: var(--k-7); grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 1024px) {
     .mtv-co-don { grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 380px); column-gap: var(--k-7); align-items: start; }
+    .mtv-co-don .mtv-danh-sach, .mtv-co-don .mtv-truoc-dat, .mtv-co-don .mtv-dien { grid-column: 1; }
     .mtv-co-don .mtv-don {
-      grid-column: 2; grid-row: 1 / span 2;
+      grid-column: 2; grid-row: 1 / span 3;
       position: sticky; top: calc(var(--cao-dau) + var(--k-4));
       max-height: calc(100dvh - var(--cao-dau) - 2 * var(--k-4)); overflow-y: auto;
     }
   }
 
-  /* Lưới gói: 1 cột điện thoại, 2 cột từ 600px, 3 cột khi phần gói rộng từ 760px (đo phần gói — container query —
-     vì từ 1024px phần gói chỉ còn cột trái). */
-  .mtv-danh-sach { display: grid; gap: var(--k-7); min-width: 0; container-type: inline-size; }
-  .mtv-nhom h2 { margin-bottom: var(--k-4); }
-  .mtv-luoi-the { display: grid; gap: var(--k-4); grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 600px) { .mtv-luoi-the { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @container (min-width: 760px) { .mtv-luoi-the { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* Lưới gói: hai cột trên điện thoại (cả màn 320px), ba cột từ 600px (từ 1024px phần gói chỉ còn cột trái). */
+  .mtv-danh-sach { display: grid; gap: var(--k-4); min-width: 0; }
+  .mtv-nhom + .mtv-nhom { margin-top: var(--k-4); }
+  .mtv-nhom h2 { margin-bottom: var(--k-2); font-size: var(--co-h3); }
+  .mtv-luoi-the { display: grid; gap: var(--k-2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 600px) { .mtv-luoi-the { gap: var(--k-4); grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-  /* --- Giao hàng: vạch ngăn với lưới gói, ô không dài quá 40rem --------------------------------------- */
-  .mtv-giao { max-width: 40rem; min-width: 0; padding-top: var(--k-6); border-top: 1px solid var(--vien); }
+  /* --- Khối điền: giao hàng, hóa đơn đỏ, điều kiện, câu đồng ý, nút Đặt hàng — ô không dài quá 40rem ---------- */
+  .mtv-dien { max-width: 40rem; min-width: 0; }
+  .mtv-giao { min-width: 0; }
   .mtv-giao h2, .mtv-don h2 { margin-bottom: var(--k-5); }
   .mtv-don h2 { font-size: var(--co-h3); line-height: 1.3; }
+  .mtv-don h2:focus { outline: none; }
+  .mtv-don h2:focus-visible { outline: 3px solid var(--vong-focus); outline-offset: 3px; }
   .mtv-giao textarea { resize: vertical; }
   .mtv-loi-the { margin: 0 0 var(--k-5); padding: var(--k-4); background: var(--kem); border: 2px solid var(--do-dam); border-radius: var(--bo); }
   .mtv-loi-the p { margin: 0; }
 
   .mtv-dong-don { list-style: none; margin: 0; padding: 0; }
-  .mtv-dong-don li { padding: var(--k-2) 0; border-bottom: 1px solid var(--vien); }
-  .mtv-dong-don [data-tien], .mtv-tam-tinh [data-tien], .mtv-thanh-chu [data-tien] { white-space: nowrap; font-weight: 700; }
+  /* Dòng đơn: chữ một hàng; dưới là cụm −, số, + (script thêm) và tiền ở mép phải. Script dựng lại các dòng — chúng
+     không mang dấu phạm vi của Astro, nên chọn bằng :global dưới danh sách. */
+  .mtv-dong-don :global(li) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--k-2) var(--k-3);
+    padding: var(--k-2) 0; border-bottom: 1px solid var(--vien);
+  }
+  .mtv-dong-don :global(.mtv-dong-chu) { grid-column: 1 / -1; }
+  .mtv-dong-don :global(li > [data-tien]) { grid-column: 2; justify-self: end; white-space: nowrap; font-weight: 700; }
+  .mtv-dong-don :global(.mtv-buoc-dong) { display: inline-flex; align-items: center; gap: var(--k-2); }
+  .mtv-dong-don :global(.mtv-so-dong) { min-width: 22px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .mtv-tam-tinh :global([data-tien]), .mtv-thanh-chu :global([data-tien]) { white-space: nowrap; font-weight: 700; }
   .mtv-trong { margin: 0; color: var(--chu-phu); }
   .mtv-dem { margin: var(--k-3) 0 0; font-weight: 600; }
   .mtv-tam-tinh { margin: var(--k-2) 0 0; font-size: var(--co-dan); font-weight: 700; }
-  .mtv-dieu-kien { margin: var(--k-5) 0 0; padding-top: var(--k-4); border-top: 1px solid var(--vien); font-size: var(--co-nho); }
+  .mtv-dieu-kien { margin: 0; padding-top: var(--k-4); border-top: 1px solid var(--vien); font-size: var(--co-nho); }
   .mtv-dieu-kien dt { font-weight: 700; margin-top: var(--k-3); }
   .mtv-dieu-kien dt:first-child { margin-top: 0; }
   .mtv-dieu-kien dd { margin: var(--k-1) 0 0; color: var(--chu-phu); }
   .mtv-ghi { margin: var(--k-3) 0 0; font-size: var(--co-nho); color: var(--chu-phu); max-width: 60ch; }
-  .mtv-don .hang-nut { margin-top: var(--k-5); }
-  .mtv-don .hang-nut .nut { width: 100%; }
+  /* Nút Đặt hàng: con trực tiếp của khối điền, dính đáy (trên thanh điều hướng đáy) khi khối đang trên màn hình — từ
+     ô giao hàng đầu tiên tới câu đồng ý, nút gửi thật luôn trong tầm mắt. Dải nền của trang, vạch trên. */
+  .mtv-nut-dat {
+    position: sticky; bottom: var(--cao-dhd, 0px); z-index: 20;
+    margin: var(--k-4) 0 0; padding: var(--k-3) 0; background: var(--nen); border-top: 1px solid var(--vien);
+  }
+  .mtv-nut-dat .nut { width: 100%; }
+  @media (max-width: 1023px) { .mtv-nut-dat { margin-inline: calc(-1 * var(--le)); padding-inline: var(--le); } }
   .mtv-bao { font-weight: 700; margin: var(--k-3) 0 0; }
   .mtv-bao:empty { margin: 0; }
 
@@ -997,8 +1158,9 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
   .mtv-hoa-don > input:checked ~ .mtv-hoa-don-o { display: block; }
   .mtv-hoa-don-dan { margin: 0 0 var(--k-4); }
 
-  /* --- Thanh giỏ: đen, dính đáy màn hình khi có gói và khối Đặt hàng chưa trên màn hình -------------- */
-  /* Dưới 1080px đứng ngay TRÊN thanh điều hướng đáy (--cao-dhd của cong-khai.css; 0 khi không có thanh đó). */
+  /* --- Thanh "Xem đơn": đen, dính đáy màn hình khi có gói và khối điền chưa trên màn hình ------------ */
+  /* Dưới 1080px đứng ngay TRÊN thanh điều hướng đáy (--cao-dhd của cong-khai.css; 0 khi không có thanh đó). Từ
+     1024px cột "Đơn của bạn" dính bên phải nên không cần thanh. */
   .mtv-thanh {
     position: sticky; bottom: var(--cao-dhd, 0px); z-index: 30; min-height: 64px;
     display: flex; align-items: center; justify-content: space-between; gap: var(--k-3);
@@ -1006,7 +1168,12 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
   }
   .mtv-thanh-chu { margin: 0; font-size: var(--co-nho); font-weight: 600; line-height: 1.4; }
   .mtv-thanh .nut { flex: none; }
-  @media (max-height: 500px) { .mtv-thanh { display: none; } }
+  @media (min-width: 1024px) { .mtv-thanh { display: none; } }
+  /* Màn thấp (điện thoại xoay ngang): thanh và nút Đặt hàng gọn một hàng 56px, đường tới đơn vẫn thấy được. */
+  @media (max-height: 500px) {
+    .mtv-thanh { min-height: 0; padding-block: var(--k-1); }
+    .mtv-nut-dat { padding-block: var(--k-1); margin-top: var(--k-3); }
+  }
 
   /* Tương phản cao (Windows): nền đen của thanh bị ép mất — giữ đường viền trên để thanh tách khỏi trang. */
   @media (forced-colors: active) {
