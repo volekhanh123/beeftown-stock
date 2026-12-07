@@ -55,15 +55,18 @@
  *       mở (sap-mo: "Đón bạn từ …"), đã mở (da-mo: "Mở cửa từ …"), hai trạng thái sau kèm dòng
  *       trạng thái dài hai câu — × vi/en/ko × 390, 900, 1024, 1440 px: câu chỉ đường dính ngay
  *       dưới dòng địa chỉ, ngày nằm trên một dòng, không ô nào tràn khung, không cuộn ngang.
- *  11. Trang Thực đơn chốt 01/12/2026 (day-du = 33 món của migration 0129, có giá) ở 320 → 1440 px
- *       (vi; en, ko ở 390 và 1440): bấm từng tab, mọi món của dữ liệu giả hiện đúng tên ở đúng phần;
- *       món có ảnh (ANH_CUA_MON) thì ảnh có alt đúng thứ tiếng và nhãn "Ảnh minh họa"; món sống kèm câu
- *       cảnh báo; câu dưới tên nhóm đúng chữ; giá đúng của từng món trong [data-tien], bò tại quầy không
- *       giá, không số tiền nào khác; không cuộn ngang; đủ mười
- *       bốn phép đo của do-giao-dien.mjs trên từng tab. khong-con-tat (công tắc đồ uống có cồn tắt): ba ly
- *       signature, nhãn Có cồn, dòng luật rượu đều không hiện. thuc-don-thu-suc: món không ảnh, tên và mô tả
- *       rất dài, giá bảy chữ số, nhóm lạ chưa có câu — không tràn, vẫn đạt mọi phép đo. Có món không
- *       cồn thì không có danh sách tên nhóm không cồn chen trước đồ uống đã công bố.
+ *  11. Trang Thực đơn (bản mẫu A, 07/12/2026; day-du = 33 món của migration 0129, có giá) ở 320 → 1440 px
+ *       (vi; en, ko ở 390 và 1440): các khối theo thứ tự nhóm món → Bộ sốt → Đồ uống → Bò tại quầy, hàng chip trỏ
+ *       đúng các khối; mọi món của dữ liệu giả hiện đúng tên ở đúng khối; món có ảnh (ANH_CUA_MON) thì ảnh vuông, alt
+ *       là tên món, không nhãn trên ảnh; đồ uống không ảnh; món sống có nhãn và câu cảnh báo; câu dưới tên nhóm đúng
+ *       chữ; giá đúng trong [data-tien], bò tại quầy không giá, không số tiền nào khác; đúng một dòng "Ảnh món là ảnh
+ *       minh họa." ở khối cuối có ảnh (không ảnh thì không dòng nào); một ảnh tải ngay; JSON-LD Menu đọc được; không
+ *       cuộn ngang; đủ các phép đo của do-giao-dien.mjs. Tấm chi tiết (390, 1440; en, ko): mở bằng nút của ô, modal,
+ *       một ảnh 4:3 chỉ tải lúc mở, focus ở trong tấm, trang sau không cuộn, đóng bằng Escape / bấm nền / Đóng / nút
+ *       quay lại, focus về nút đã mở. Tắt JavaScript: mô tả và cảnh báo hiện trong ô, không nút chết. rong: không món,
+ *       không dòng chung, không Menu. khong-con-tat (công tắc đồ uống có cồn tắt): ba ly signature, nhãn Có cồn, dòng
+ *       luật rượu đều không hiện. thuc-don-thu-suc: món không ảnh, tên và mô tả rất dài, giá bảy chữ số, nhóm lạ chưa
+ *       có câu — không tràn, vẫn đạt mọi phép đo.
  *  12. Trang Mua thịt về — khách đặt thẳng trên website, chỉ giao tận nơi (0113; kịch bản mua-thit-* của
  *       gia-supabase.mjs, menu thử MENU_THU — giá THỬ). Mở (vi/en/ko × 390, 1440 px): đủ gói đúng nhóm, đúng giá trong
  *       [data-tien], ô giao hàng có nhãn, nút Đặt hàng; không Zalo, không "nhận tại quầy"; điều hướng năm mục; không
@@ -416,11 +419,17 @@ try {
       // Có JavaScript thì ba phần là ba tab — chữ của tab chưa mở không hiện (innerText không
       // có). Bấm lần lượt từng tab như khách rồi gom chữ đã hiện.
       let chu_ = await chuTrang();
-      const soTab = await page.locator('main [role="tab"]').count();
-      for (let i = 0; i < soTab; i++) {
-        await page.locator('main [role="tab"]').nth(i).click();
-        chu_ += '\n' + await chuTrang('main');
-      }
+      // Bản mẫu A (07/12/2026): một trang dài, không tab. Mô tả và câu cảnh báo của món ở tấm chi tiết: mở tấm của món
+      // sống (F03) như khách rồi gom chữ của tấm.
+      const f03 = MON_MAU.find(m => m.laMonSong);
+      await page.locator('.tdo').filter({ has: page.locator('[data-td-o-ten]', { hasText: f03.ten[nn] }) }).locator('.tdo-mo').click();
+      await page.waitForSelector('dialog.td-tam[open]');
+      chu_ += '\n' + await chuTrang('dialog.td-tam[open]');
+      await page.keyboard.press('Escape');
+      // Sự kiện close của <dialog> đến sau phím Escape (bất đồng bộ); tấm đóng thì bỏ phần đã chép (giá, mô tả). Chờ việc đó
+      // xong rồi mới đếm giá: máy nhanh (CI) đếm ngay thì còn giá của tấm. Không xong trong 5 giây thì phép đếm dưới đây đỏ.
+      await page.waitForFunction(() => !document.querySelector('dialog.td-tam[open]')
+        && !document.querySelector('dialog.td-tam [data-tien]'), null, { timeout: 5000 }).catch(() => {});
       // Chữ ẩn cũng không được có số tiền: đọc cả DOM (bỏ script, style, và đúng các giá đã duyệt trong [data-tien]).
       const { chuDom, giaThay } = await page.evaluate(() => {
         const giaThay = [...document.querySelectorAll('[data-tien]')].map(e => e.textContent.trim());
@@ -429,20 +438,19 @@ try {
         return { chuDom: b.textContent, giaThay };
       });
       const thieuMon = MON_MAU.filter(m => !chu_.includes(m.ten[nn])).map(m => m.ten[nn]);
-      const f03 = MON_MAU.find(m => m.laMonSong);
       const cam = timChuoiCam(boGiaDaDuyet(chu_) + '\n' + chuDom);
       const giaMong = MON_MAU.map(m => dinhDangGia(m.gia)).sort();
       const tot2 = [
-        ok(`${thucDon}: hiện đủ tên món mẫu (bấm qua ${soTab} tab)`, thieuMon.length === 0, `thiếu: ${thieuMon.join(', ')}`),
+        ok(`${thucDon}: hiện đủ tên món mẫu`, thieuMon.length === 0, `thiếu: ${thieuMon.join(', ')}`),
         // innerText trả chữ ĐÃ qua text-transform (nhãn in hoa) — so không phân biệt hoa thường.
-        ok(`${thucDon}: nhãn "${NHAN_MON.monSong[nn]}" kèm câu cảnh báo của món sống`,
+        ok(`${thucDon}: nhãn "${NHAN_MON.monSong[nn]}" kèm câu cảnh báo của món sống (tấm chi tiết)`,
            thuong(chu_).includes(thuong(NHAN_MON.monSong[nn])) && chu_.includes(f03.canhBao[nn])),
         ok(`${thucDon}: nhãn "${NHAN_MON.coCon[nn]}"`, thuong(chu_).includes(thuong(NHAN_MON.coCon[nn]))),
         ok(`${thucDon}: ngoài giá đã duyệt trong [data-tien], KHÔNG một số tiền nào, không chữ cấm (timChuoiCam)`, cam.length === 0,
            cam.map(c => c.tim_thay).join(' · ')),
         ok(`${thucDon}: đúng ${giaMong.length} giá đã duyệt, mỗi giá một phần tử [data-tien] dạng "239.000 đ", khớp giá từng món`,
            giaThay.every(g => MOT_GIA.test(g)) && JSON.stringify([...giaThay].sort()) === JSON.stringify(giaMong)
-             && await page.locator('.mon-gia').count() === giaMong.length,
+             && await page.locator('.tdo-gia, .td-sot-gia, .mon-gia').count() === giaMong.length,
            giaThay.join(', ')),
         ok(`${thucDon}: không có chữ "chờ duyệt"`, !/chờ duyệt|pending approval|승인\s?대기/i.test(chu_ + chuDom)),
       ];
@@ -1293,146 +1301,314 @@ try {
   // =========================================================================
   // Trang Thực đơn sau khi Khánh bật thực đơn chốt 01/12/2026 (migration 0129). Ba phần là ba tab: bấm từng tab như
   // khách, cuộn cho ảnh lazy của phần vừa mở tải xong, rồi đo.
-  await nhom('11 · THỰC ĐƠN CHỐT ĐÃ CÔNG BỐ: TỪNG MÓN, GIÁ, ẢNH VÀ NHÃN, CẢNH BÁO MÓN SỐNG, CÔNG TẮC ĐỒ UỐNG CÓ CỒN, MỌI BỀ RỘNG', async () => {
-    // Phần của từng nhóm trên trang — theo loai của nhóm (lib/thuc-don.ts → VE_PHAN): gọi thêm và bò tại quầy
-    // ở dải "Bò tại quầy", đồ uống ở "Đồ uống", còn lại ở "Món ăn".
-    const PHAN_CUA_NHOM = { 'goi-them': 'bo-tai-quay', 'bo-tai-quay': 'bo-tai-quay', 'do-uong-signature': 'do-uong', bia: 'do-uong',
+  await nhom('11 · THỰC ĐƠN ĐÃ CÔNG BỐ (BẢN MẪU A): TỪNG MÓN Ở ĐÚNG KHỐI, GIÁ, ẢNH VUÔNG, CHIP, TẤM CHI TIẾT, KHÔNG JAVASCRIPT, DÒNG CHUNG ẢNH MINH HỌA, MỌI BỀ RỘNG', async () => {
+    // Khối của từng món trên trang (bản mẫu A, 07/12/2026): mỗi nhóm món và nhóm gọi thêm (Bộ sốt) một khối id
+    // "nhom-<mã nhóm>"; đồ uống chung khối "do-uong"; bò tại quầy ở khối cuối "bo-tai-quay".
+    const KHOI_CUA_NHOM = { 'bo-tai-quay': 'bo-tai-quay', 'do-uong-signature': 'do-uong', bia: 'do-uong',
       'khong-con': 'do-uong', 'nuoc-ngot': 'do-uong', 'nuoc-suoi': 'do-uong' };
-    const phanCua = m => PHAN_CUA_NHOM[m.nhom] ?? 'mon-an';
-    const NHAN_ANH = { vi: 'Ảnh minh họa', en: 'Illustrative image', ko: '연출 이미지' };
-    /** Bấm tab, cuộn hết phần vừa mở cho ảnh lazy tải xong, về đầu trang; trả về các thẻ món đang hiện. */
-    const moTab = async (p, phan) => {
-      await p.locator(`#td-tab-${phan}`).click();
-      // Chuột rời khỏi trang trước khi cuộn: chuột đứng yên ở chỗ tab trong lúc trang cuộn bên dưới thì "di chuột"
-      // lên nút Hỏi bàn của dải đỏ, và nút dừng lại dưới con trỏ thì giữ màu di chuột — không phải lỗi giao diện.
-      // Chuyển màu của tab vừa bấm, của phần tử vừa đi qua thì doGiaoDien tự chờ xong (choDungYen).
-      await p.mouse.move(0, 0);
-      return p.evaluate(async phan => {
-        const khoi = document.getElementById(phan);
-        const dau = khoi.getBoundingClientRect().top + scrollY;
-        for (let y = dau; y < dau + khoi.offsetHeight; y += 500) { scrollTo({ top: y, behavior: 'instant' }); await new Promise(r => setTimeout(r, 60)); }
-        for (let i = 0; i < 100; i++) {
-          const cho = [...khoi.querySelectorAll('figure.anh img')].filter(a => a.checkVisibility() && !(a.complete && a.naturalWidth > 0));
-          if (!cho.length) break;
-          await new Promise(r => setTimeout(r, 100));
-        }
-        scrollTo({ top: 0, behavior: 'instant' });
-        const anhCua = f => f && {
-          src: f.querySelector('img')?.getAttribute('src') ?? '', alt: f.querySelector('img')?.getAttribute('alt') ?? '',
-          nhan: f.querySelector('figcaption')?.checkVisibility() ? f.querySelector('figcaption').textContent.trim() : '',
-          daVe: !!f.querySelector('img')?.complete && (f.querySelector('img')?.naturalWidth ?? 0) > 0,
-        };
-        return {
-          hien: [...document.querySelectorAll('.td-phan')].filter(x => x.checkVisibility()).map(x => x.id),
-          mon: [...khoi.querySelectorAll('.tdn-mon, .td-nhom .mon')].filter(x => x.checkVisibility()).map(x => {
-            const anh = x.classList.contains('tdn-lon') ? x.closest('.tdn-mo')?.querySelector('.tdn-lon-anh figure.anh') : x.querySelector('figure.anh');
-            return {
-              ten: (x.querySelector('.tdm-ten, .mon-ten')?.textContent ?? '').trim(),
-              chu: x.innerText,
-              anh: anhCua(anh),
-            };
-          }),
-          cau: Object.fromEntries([...khoi.querySelectorAll('.tdn')].map(n => [n.querySelector('.tdn-ten')?.id ?? '', n.querySelector('.tdn-cau')?.textContent.trim() ?? null])),
-          giaPhanTu: document.querySelectorAll('.mon-gia').length,
-          giaDung: [...document.querySelectorAll('.mon-gia')].every(g => g.children.length === 1 && g.firstElementChild.matches('span[data-tien]')
-            && /^\d{1,3}(?:\.\d{3})+ đ$/.test(g.textContent.trim())),
-        };
-      }, phan);
+    const khoiCua = m => KHOI_CUA_NHOM[m.nhom] ?? `nhom-${m.nhom}`;
+    // Dòng chung thay nhãn trên từng ảnh món (Khánh 07/12/2026) — chép tay.
+    const GHI_ANH = { vi: 'Ảnh món là ảnh minh họa.', en: 'Dish photos are for illustration.', ko: '요리 사진은 연출 이미지예요.' };
+    // Hai ảnh quán chụp (F04, F09) là ảnh thật: chỉ chúng thì không cần dòng chung.
+    const ANH_THAT_CUA_QUAN = ['mon-menu-com-trung-ca', 'mon-menu-mi-y-bo-bam'];
+
+    /** Cuộn hết trang cho ảnh lazy tải xong, về đầu; trả về mọi thứ cần đo của trang Thực đơn. */
+    const docTrang = p => p.evaluate(async () => {
+      // Chờ bằng hoạt cảnh rỗng, không setTimeout: trang TẮT JavaScript không chạy hẹn giờ nào (xem choDungYen của
+      // do-giao-dien.mjs), mà Animation.finished vẫn về.
+      const cho = ms => document.documentElement.animate([], { duration: ms }).finished;
+      const cao = document.documentElement.scrollHeight;
+      for (let y = 0; y < cao; y += 500) { scrollTo({ top: y, behavior: 'instant' }); await cho(50); }
+      for (let i = 0; i < 100; i++) {
+        const dangCho = [...document.querySelectorAll('.td figure.anh img')].filter(a => a.checkVisibility() && !(a.complete && a.naturalWidth > 0));
+        if (!dangCho.length) break;
+        await cho(100);
+      }
+      scrollTo({ top: 0, behavior: 'instant' });
+      const khoiCuaPt = e => e.closest('.td-khoi')?.id ?? '';
+      const anhCua = f => {
+        if (!f) return null;
+        const i = f.querySelector('img'), k = f.getBoundingClientRect();
+        return { src: i?.getAttribute('src') ?? '', alt: i?.getAttribute('alt') ?? '', nhan: !!f.querySelector('figcaption'),
+          daVe: !!i?.complete && (i?.naturalWidth ?? 0) > 0, vuong: Math.abs(k.width - k.height) <= 1 };
+      };
+      const mon = [
+        ...[...document.querySelectorAll('.tdo')].map(x => ({ loai: 'o', ten: (x.querySelector('[data-td-o-ten]')?.textContent ?? '').trim(),
+          chu: x.innerText + '\n' + (x.querySelector('[data-td-o-them]')?.textContent ?? ''), chuHien: x.innerText,
+          khoi: khoiCuaPt(x), anh: anhCua(x.querySelector('figure.anh')) })),
+        ...[...document.querySelectorAll('.td-sot-hang')].map(x => ({ loai: 'sot', ten: (x.querySelector('.td-sot-ten')?.textContent ?? '').trim(),
+          chu: x.innerText, chuHien: x.innerText, khoi: khoiCuaPt(x), anh: anhCua(x.querySelector('figure.anh')) })),
+        ...[...document.querySelectorAll('.td-nhom .mon')].map(x => ({ loai: 'dong', ten: (x.querySelector('.mon-ten')?.textContent ?? '').trim(),
+          chu: x.innerText, chuHien: x.innerText, khoi: khoiCuaPt(x), anh: anhCua(x.querySelector('figure.anh')) })),
+      ];
+      const khoi = [...document.querySelectorAll('.td > .td-khoi')];
+      return {
+        khoi: khoi.map(k => k.id),
+        h2: Object.fromEntries(khoi.map(k => [k.id, (k.querySelector('h2')?.textContent ?? '').trim()])),
+        cau: Object.fromEntries(khoi.filter(k => /^nhom-/.test(k.id)).map(k => [k.id, k.querySelector('.td-nhom-cau')?.textContent.trim() ?? null])),
+        chip: [...document.querySelectorAll('nav.td-chip a')].map(a => ({ dich: (a.getAttribute('href') ?? '').replace(/^#/, ''), chu: a.textContent.trim() })),
+        nhanChip: document.querySelector('nav.td-chip')?.getAttribute('aria-label') ?? null,
+        mon,
+        ghiAnh: [...document.querySelectorAll('[data-td-ghi-anh]')].map(e => ({ chu: e.textContent.trim(), hien: e.checkVisibility(), khoi: khoiCuaPt(e) })),
+        // Ảnh tải ngay: ảnh của trang (/anh/, không tính logo SVG của đầu trang) không lazy, hoặc fetchpriority cao
+        // (ảnh của tấm chi tiết chỉ có khi tấm mở).
+        taiNgay: [...document.querySelectorAll('img')].filter(i => !i.closest('dialog, template') && (i.getAttribute('src') ?? '').startsWith('/anh/'))
+          .filter(i => i.getAttribute('loading') !== 'lazy' || i.getAttribute('fetchpriority') === 'high').map(i => i.getAttribute('src') ?? ''),
+        oDauCoAnh: document.querySelector('.tdo-co-anh img')?.getAttribute('src') ?? null,
+        nutMo: document.querySelectorAll('.tdo-mo').length,
+        soO: document.querySelectorAll('.tdo').length,
+        giaPhanTu: document.querySelectorAll('.tdo-gia, .td-sot-gia, .mon-gia').length,
+        giaDung: [...document.querySelectorAll('.tdo-gia, .td-sot-gia, .mon-gia')].every(g => g.children.length === 1 && g.firstElementChild.matches('span[data-tien]')
+          && /^\d{1,3}(?:\.\d{3})+ đ$/.test(g.textContent.trim())),
+        jsonLd: [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => s.textContent),
+        tran: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    /** Mọi đối tượng "@type" trong các khối JSON-LD (đi cả @graph); null nếu một khối không đọc được. */
+    const kieuJsonLd = khoi => {
+      try {
+        const kieu = [];
+        const di = x => { if (Array.isArray(x)) x.forEach(di); else if (x && typeof x === 'object') { if (x['@type']) kieu.push(x['@type']); Object.values(x).forEach(di); } };
+        khoi.forEach(k => di(JSON.parse(k)));
+        return kieu.flat();
+      } catch { return null; }
     };
 
-    // Chữ đang hiện của một trang (chuTrang() ở trên đọc trang chung `page`; ở đây mỗi bề rộng một context riêng).
-    const chuTrangCua = async (p, chon) => (await p.locator(chon).first().innerText().catch(() => '')) ?? '';
-    const thu = async ({ kichBan, nn, rong, monMong, kiemThem = () => [] }) => {
+    // hong: tấm chi tiết không khởi động được dù có JavaScript — 'khong-dialog' (trình duyệt không có showModal) hay
+    // 'script-tam-loi' (script của tấm ném lỗi trước khi gắn nút). Khi đó ô phải hiện sẵn chi tiết như khi tắt JavaScript.
+    const LOI_THU_TAM = 'thử: script tấm chi tiết hỏng';
+    const thu = async ({ kichBan, nn, rong, monMong, kiemThem = () => [], khongJs = false, hong = null }) => {
       mayGia.datKichBan(kichBan);
-      const c = await trinhDuyet.newContext({ viewport: { width: rong, height: rong < 600 ? 800 : 900 } });
+      const c = await trinhDuyet.newContext({ viewport: { width: rong, height: rong < 600 ? 800 : 900 }, javaScriptEnabled: !khongJs });
+      if (hong === 'khong-dialog') await c.addInitScript(() => { delete HTMLDialogElement.prototype.showModal; });
+      if (hong === 'script-tam-loi') {
+        await c.addInitScript(loi => {
+          const goc = Object.getOwnPropertyDescriptor(HTMLTemplateElement.prototype, 'content').get;
+          Object.defineProperty(HTMLTemplateElement.prototype, 'content', {
+            configurable: true,
+            get() { if (this.hasAttribute('data-td-tam-mau')) throw new Error(loi); return goc.call(this); },
+          });
+        }, LOI_THU_TAM);
+      }
+      const chiTietTrongO = khongJs || !!hong;
       const p = await c.newPage();
       const loiJs = [];
       p.on('pageerror', e => loiJs.push(e.message));
       const duong = duongDanTuongUng('/thuc-don', nn);
-      const nhan = `${kichBan} ${duong} · ${rong}px`;
+      const nhan = `${kichBan} ${duong} · ${rong}px${khongJs ? ' · TẮT JAVASCRIPT' : ''}${hong ? ` · ${hong === 'khong-dialog' ? 'KHÔNG showModal' : 'SCRIPT TẤM LỖI'}` : ''}`;
       try {
         await p.goto(goc + duong, { waitUntil: 'load', timeout: 60000 });
+        await p.mouse.move(0, 0);
+        const kq = await docTrang(p);
         const tot = [];
-        let thay = [];
-        let chuCaTrang = '';
-        for (const phan of ['mon-an', 'do-uong', 'bo-tai-quay']) {
-          const kq = await moTab(p, phan);
-          const gd = await p.evaluate(doGiaoDien);
-          const saiGd = Object.keys(PHEP_DO).flatMap(khoa => (gd[khoa] ?? ['không đo được']).map(x => `[${khoa}] ${x}`));
-          const tran = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-          tot.push(
-            ok(`${nhan} · tab #${phan}: đúng phần này hiện, không cuộn ngang, đủ ${Object.keys(PHEP_DO).length} phép đo của do-giao-dien.mjs`,
-               kq.hien.join() === phan && tran <= 1 && saiGd.length === 0, [`hiện: ${kq.hien.join(', ')}`, tran > 1 ? `tràn ${tran}px` : '', ...saiGd.slice(0, 4)].filter(Boolean).join(' | ')),
-          );
-          // Mỗi món mong đợi của phần này hiện đúng tên; có ảnh thì ảnh đúng, alt đúng thứ tiếng, nhãn đang hiện.
-          for (const m of monMong.filter(x => phanCua(x) === phan)) {
-            const the = kq.mon.find(x => x.ten === m.ten[nn]);
-            const a = ANH_CUA_MON[m.ma];
-            const sai = !the ? ['không thấy thẻ món'] : [
-              ...(a ? [!the.anh ? 'thiếu ảnh' : !the.anh.src.includes(`/anh/${a.id}-${a.khung}-`) ? `ảnh ${the.anh.src}` : '',
-                the.anh && the.anh.alt !== DANH_MUC_ANH[a.id].alt[nn] ? 'alt sai thứ tiếng / sai ảnh' : '',
-                the.anh && the.anh.nhan !== NHAN_ANH[nn] ? `nhãn «${the.anh.nhan}»` : '', the.anh && !the.anh.daVe ? 'ảnh chưa tải về' : '']
-                : [the.anh ? 'món không có trong ANH_CUA_MON mà có ảnh' : '']),
-              m.moTa && !the.chu.includes(m.moTa[nn]) ? 'thiếu mô tả' : '',
-              // Bò tại quầy: không bao giờ giá, kể cả khi database lỡ trả (B01 của thuc-don-thu-suc).
-              m.nhom === 'bo-tai-quay' ? (/\d{1,3}(?:\.\d{3})+ đ/.test(the.chu) ? 'bò tại quầy có giá' : '')
-                : m.gia != null && !the.chu.includes(dinhDangGia(m.gia)) ? `thiếu giá ${dinhDangGia(m.gia)}` : '',
-              m.laMonSong && !(thuong(the.chu).includes(thuong(NHAN_MON.monSong[nn])) && the.chu.includes(m.canhBao[nn])) ? 'món sống thiếu nhãn hoặc câu cảnh báo' : '',
-            ].filter(Boolean);
-            thay.push(m.ma);
-            tot.push(ok(`${nhan} · ${m.ma} «${m.ten[nn]}»: hiện đúng tên${a ? ', ảnh, alt, nhãn' : ''}${m.laMonSong ? ', nhãn Món sống và câu cảnh báo' : ''}`, sai.length === 0, sai.join(' · ')));
-          }
-          // Câu dưới tên nhóm: đúng chữ CAU_NHOM; nhóm không có trong CAU_NHOM thì không in câu nào.
-          for (const [idNhom, cau] of Object.entries(kq.cau)) {
-            const ma = idNhom.replace(/^tdn-/, '');
-            const mong = CAU_NHOM[ma]?.[nn] ?? null;
-            tot.push(ok(`${nhan} · nhóm ${ma}: ${mong ? `câu dưới tên nhóm «${mong}»` : 'không có câu dưới tên nhóm'}`, cau === mong, `thấy «${cau}»`));
-          }
-          tot.push(ok(`${nhan} · tab #${phan}: mọi phần tử giá (.mon-gia) chỉ chứa một <span data-tien> dạng "239.000 đ"`, kq.giaDung, `${kq.giaPhanTu} phần tử`));
-          if (phan === 'do-uong') {
-            // Đã công bố đồ uống mà chưa có món không cồn nào (day-du: chỉ ba ly signature, đều có cồn): cột thực đơn
-            // mở đầu bằng tên các nhóm không cồn, đứng trước nhóm đầu tiên — cạnh ảnh ba ly không cồn. Có món không
-            // cồn (thuc-don-thu-suc) hay chưa công bố đồ uống nào (khong-con-tat) thì không có danh sách này.
-            const uong = monMong.filter(m => phanCua(m) === 'do-uong');
-            const tChu = chu(nn);
-            const mong = uong.length && !uong.some(m => !m.coCon) ? [tChu.nhomNuocEp, tChu.nhomNuocNgot, tChu.nhomNuocSuoi] : [];
-            const thayDs = await p.evaluate(() => {
-              const ds = document.querySelector('#do-uong .td-uong-khong-con');
-              const nhomDau = document.querySelector('#do-uong .td-chinh .tdn, #do-uong .td-chinh .td-nhom');
-              return {
-                ten: [...(ds?.querySelectorAll('.td-dm-ten') ?? [])].map(e => e.textContent.trim()),
-                hien: !!ds?.checkVisibility(),
-                truoc: !ds || !nhomDau || ds.getBoundingClientRect().bottom <= nhomDau.getBoundingClientRect().top + 0.5,
-              };
-            });
-            tot.push(ok(mong.length
-              ? `${nhan} · tab #do-uong: chưa có đồ uống không cồn nào công bố → tên ba nhóm không cồn (${mong.join(', ')}) hiện trước nhóm đầu tiên`
-              : `${nhan} · tab #do-uong: không có danh sách nhóm không cồn chen trước đồ uống đã công bố`,
-              JSON.stringify(thayDs.ten) === JSON.stringify(mong) && (!mong.length || (thayDs.hien && thayDs.truoc)),
-              `thấy ${JSON.stringify(thayDs.ten)}, hiện ${thayDs.hien}, đứng trước ${thayDs.truoc}`));
-          }
-          chuCaTrang += '\n' + await chuTrangCua(p, 'main');
+        // Phép đo giao diện cần JavaScript của trang đo (evaluate chạy được cả khi trang tắt JavaScript).
+        const gd = await p.evaluate(doGiaoDien);
+        const saiGd = Object.keys(PHEP_DO).flatMap(khoa => (gd[khoa] ?? ['không đo được']).map(x => `[${khoa}] ${x}`));
+        tot.push(ok(`${nhan}: không cuộn ngang, đủ ${Object.keys(PHEP_DO).length} phép đo của do-giao-dien.mjs`, kq.tran <= 1 && saiGd.length === 0,
+          [kq.tran > 1 ? `tràn ${kq.tran}px` : '', ...saiGd.slice(0, 4)].filter(Boolean).join(' | ')));
+
+        // Khối và chip: các nhóm có món (món ăn rồi Bộ sốt) → Đồ uống → Bò tại quầy; chip đúng các khối, đúng thứ tự,
+        // chữ chip của nhóm là tên nhóm; không có món nào thì khối giới thiệu "mon-an".
+        const nhomMong = [...new Set(monMong.map(khoiCua).filter(k => /^nhom-/.test(k)))];
+        const khoiNhom = kq.khoi.slice(0, -2);
+        tot.push(ok(`${nhan}: các khối ${monMong.length ? 'đúng các nhóm có món' : '"mon-an" (giới thiệu)'} → do-uong → bo-tai-quay; Bộ sốt sau mọi nhóm món ăn`,
+          kq.khoi.at(-2) === 'do-uong' && kq.khoi.at(-1) === 'bo-tai-quay'
+            && (monMong.length ? JSON.stringify([...khoiNhom].sort()) === JSON.stringify([...nhomMong].sort()) : JSON.stringify(khoiNhom) === '["mon-an"]')
+            && (!khoiNhom.includes('nhom-goi-them') || khoiNhom.at(-1) === 'nhom-goi-them'),
+          kq.khoi.join(' → ')));
+        tot.push(ok(`${nhan}: hàng chip "${kq.nhanChip}" trỏ đúng ${kq.khoi.length} khối theo thứ tự, chip của nhóm ghi tên nhóm`,
+          JSON.stringify(kq.chip.map(x => x.dich)) === JSON.stringify(kq.khoi) && kq.chip.every(x => x.chu && (!/^nhom-/.test(x.dich) || x.chu === kq.h2[x.dich])),
+          kq.chip.map(x => `${x.dich}: ${x.chu}`).join(' | ')));
+
+        // Từng món: đúng tên, đúng khối; ảnh (nếu có trong ANH_CUA_MON) đúng file, vuông, alt là tên món, không nhãn
+        // trên ảnh; đồ uống và món không có ảnh thì không ảnh; mô tả; giá đúng (bò tại quầy không bao giờ giá); món
+        // sống có nhãn Món sống nhìn thấy và câu cảnh báo (trong ô, hoặc trong tấm chi tiết khi có JavaScript).
+        for (const m of monMong) {
+          const the = kq.mon.find(x => x.ten === m.ten[nn]);
+          const a = ANH_CUA_MON[m.ma];
+          const sai = !the ? ['không thấy món'] : [
+            the.khoi !== khoiCua(m) ? `ở khối ${the.khoi}, cần ${khoiCua(m)}` : '',
+            ...(a ? [!the.anh ? 'thiếu ảnh' : !the.anh.src.includes(`/anh/${a}-1x1-`) ? `ảnh ${the.anh.src}` : '',
+              the.anh && the.anh.alt !== m.ten[nn] ? `alt «${the.anh?.alt}» — cần đúng tên món` : '',
+              the.anh?.nhan ? 'có nhãn trên ảnh — trang Thực đơn ghi một dòng chung' : '',
+              the.anh && !the.anh.vuong ? 'ảnh không vuông' : '', the.anh && !the.anh.daVe ? 'ảnh chưa tải về' : '']
+              : [the.anh ? 'món không có trong ANH_CUA_MON mà có ảnh' : '']),
+            m.moTa && !the.chu.includes(m.moTa[nn]) ? 'thiếu mô tả' : '',
+            chiTietTrongO && m.moTa && !the.chuHien.includes(m.moTa[nn]) ? 'tấm chi tiết không chạy mà mô tả không hiện trong ô' : '',
+            the.loai === 'o' && !chiTietTrongO && m.moTa && the.chuHien.includes(m.moTa[nn]) ? 'tấm chi tiết chạy mà mô tả vẫn hiện trong ô' : '',
+            m.nhom === 'bo-tai-quay' ? (/\d{1,3}(?:\.\d{3})+ đ/.test(the.chu) ? 'bò tại quầy có giá' : '')
+              : m.gia != null && !the.chu.includes(dinhDangGia(m.gia)) ? `thiếu giá ${dinhDangGia(m.gia)}` : '',
+            m.laMonSong && !(thuong(the.chuHien).includes(thuong(NHAN_MON.monSong[nn])) && the.chu.includes(m.canhBao[nn])) ? 'món sống thiếu nhãn hoặc câu cảnh báo' : '',
+            chiTietTrongO && m.laMonSong && !the.chuHien.includes(m.canhBao[nn]) ? 'tấm chi tiết không chạy mà câu cảnh báo không hiện trong ô' : '',
+            the.loai === 'o' && !chiTietTrongO && m.laMonSong && the.chuHien.includes(m.canhBao[nn]) ? 'tấm chi tiết chạy mà câu cảnh báo vẫn hiện trong ô' : '',
+          ].filter(Boolean);
+          tot.push(ok(`${nhan} · ${m.ma} «${m.ten[nn]}»: đúng khối ${khoiCua(m)}${a ? ', ảnh vuông, alt là tên món, không nhãn trên ảnh' : ', không ảnh'}${m.laMonSong ? ', nhãn Món sống và câu cảnh báo' : ''}`,
+            sai.length === 0, sai.join(' · ')));
         }
+        tot.push(ok(`${nhan}: đúng ${monMong.length} món, không món lạ`, kq.mon.length === monMong.length, `thấy ${kq.mon.length}: ${kq.mon.map(x => x.ten).filter(t => !monMong.some(m => m.ten[nn] === t)).join(', ')}`));
+        // Câu dưới tên nhóm: đúng chữ CAU_NHOM (Bộ sốt: câu gọi thêm của trang); nhóm không có trong CAU_NHOM thì không câu nào.
+        for (const [idNhom, cau] of Object.entries(kq.cau)) {
+          const ma = idNhom.replace(/^nhom-/, '');
+          if (ma === 'goi-them') continue;
+          const mong = CAU_NHOM[ma]?.[nn] ?? null;
+          tot.push(ok(`${nhan} · nhóm ${ma}: ${mong ? `câu dưới tên nhóm «${mong}»` : 'không có câu dưới tên nhóm'}`, cau === mong, `thấy «${cau}»`));
+        }
+        tot.push(ok(`${nhan}: mọi phần tử giá chỉ chứa một <span data-tien> dạng "239.000 đ"`, kq.giaDung, `${kq.giaPhanTu} phần tử`));
+
+        // Dòng chung "Ảnh món là ảnh minh họa.": có ảnh món minh họa thì đúng một dòng, nhìn thấy, ở khối cuối có ảnh;
+        // không có thì không dòng nào.
+        const coMinhHoa = kq.mon.some(x => x.anh && !ANH_THAT_CUA_QUAN.some(id => x.anh.src.includes(`/anh/${id}-`)));
+        const khoiCuoiCoAnh = kq.khoi.filter(id => kq.mon.some(x => x.anh && x.khoi === id)).at(-1);
+        tot.push(ok(coMinhHoa ? `${nhan}: đúng MỘT dòng "${GHI_ANH[nn]}", nhìn thấy, ở khối cuối có ảnh (${khoiCuoiCoAnh})`
+          : `${nhan}: không ảnh món nào → không dòng "${GHI_ANH[nn]}"`,
+          coMinhHoa ? kq.ghiAnh.length === 1 && kq.ghiAnh[0].chu === GHI_ANH[nn] && kq.ghiAnh[0].hien && kq.ghiAnh[0].khoi === khoiCuoiCoAnh : kq.ghiAnh.length === 0,
+          JSON.stringify(kq.ghiAnh)));
+        // Một ảnh tải ngay: ảnh của ô món đầu tiên có ảnh; không ảnh thì không ảnh nào tải ngay.
+        tot.push(ok(`${nhan}: ${kq.oDauCoAnh ? 'đúng một ảnh tải ngay — ảnh của ô món đầu tiên có ảnh' : 'không ảnh nào tải ngay'}`,
+          kq.oDauCoAnh ? kq.taiNgay.length === 1 && kq.taiNgay[0] === kq.oDauCoAnh : kq.taiNgay.length === 0, kq.taiNgay.join(', ')));
+        // Nút mở tấm chi tiết: có JavaScript thì mỗi ô một nút; tắt JavaScript thì không nút nào (không nút chết),
+        // chữ của tấm nằm sẵn trong ô.
+        tot.push(ok(chiTietTrongO ? `${nhan}: không nút mở tấm chi tiết nào (không nút chết)` : `${nhan}: mỗi ô món một nút mở tấm chi tiết`,
+          chiTietTrongO ? kq.nutMo === 0 : kq.nutMo === kq.soO, `${kq.nutMo} nút / ${kq.soO} ô`));
+        const kieu = kieuJsonLd(kq.jsonLd);
+        tot.push(ok(`${nhan}: JSON-LD đọc được; ${monMong.length ? 'có' : 'không có'} Menu`, kieu !== null && kieu.includes('Menu') === monMong.length > 0, JSON.stringify(kieu)));
+
+        const chuCaTrang = await p.locator('main').first().innerText().catch(() => '');
         const cam = timChuoiCam(boGiaDaDuyet(chuCaTrang));
         tot.push(
-          ok(`${nhan}: ngoài giá đã duyệt, KHÔNG một số tiền nào, không chữ cấm trên cả ba tab`, cam.length === 0, cam.map(x => x.tim_thay).join(' · ')),
-          ok(`${nhan}: không lỗi JavaScript`, loiJs.length === 0, loiJs.slice(0, 3).join(' | ')),
+          ok(`${nhan}: ngoài giá đã duyệt, KHÔNG một số tiền nào, không chữ cấm`, cam.length === 0, cam.map(x => x.tim_thay).join(' · ')),
+          hong === 'script-tam-loi'
+            ? ok(`${nhan}: lỗi JavaScript duy nhất là lỗi giả của phép thử`, loiJs.length > 0 && loiJs.every(x => x.includes(LOI_THU_TAM)), loiJs.slice(0, 3).join(' | '))
+            : ok(`${nhan}: không lỗi JavaScript`, loiJs.length === 0, loiJs.slice(0, 3).join(' | ')),
           ...kiemThem(chuCaTrang),
         );
-        if ((await Promise.all(tot)).includes(false)) {
+        if (tot.includes(false)) {
           mkdirSync(ANH_LOI, { recursive: true });
-          await p.screenshot({ path: join(ANH_LOI, `thuc-don-${kichBan}-${nn}-${rong}.png`), fullPage: true }).catch(() => {});
+          await p.screenshot({ path: join(ANH_LOI, `thuc-don-${kichBan}-${nn}-${rong}${khongJs ? '-khong-js' : ''}${hong ? `-${hong}` : ''}.png`), fullPage: true }).catch(() => {});
         }
       } finally {
         await c.close();
       }
     };
+
+    // Tấm chi tiết món: mở bằng nút của ô (món sống F03: có ảnh, mô tả, cảnh báo), giữ focus trong tấm, trang phía sau
+    // không cuộn, đúng một ảnh (chỉ tải lúc mở); đóng bằng Escape, bấm nền, nút Đóng và nút quay lại của trình duyệt —
+    // lần nào focus cũng về đúng nút đã mở, địa chỉ trang không đổi.
+    const thuTam = async ({ nn, rong, giamChuyenDong = false }) => {
+      mayGia.datKichBan('day-du');
+      const c = await trinhDuyet.newContext({ viewport: { width: rong, height: rong < 600 ? 800 : 900 }, reducedMotion: giamChuyenDong ? 'reduce' : 'no-preference' });
+      const p = await c.newPage();
+      const loiJs = [];
+      p.on('pageerror', e => loiJs.push(e.message));
+      const duong = duongDanTuongUng('/thuc-don', nn);
+      const nhan = `tấm chi tiết ${duong} · ${rong}px${giamChuyenDong ? ' · GIẢM CHUYỂN ĐỘNG' : ''}`;
+      const m = MON_MAU.find(x => x.laMonSong && ANH_CUA_MON[x.ma] && x.moTa);
+      const idAnh = ANH_CUA_MON[m.ma];
+      try {
+        await p.goto(goc + duong, { waitUntil: 'load', timeout: 60000 });
+        const diaChi = p.url();
+        const nut = p.locator('.tdo').filter({ has: p.locator('[data-td-o-ten]', { hasText: m.ten[nn] }) }).locator('.tdo-mo');
+        const dangMo = () => p.evaluate(() => !!document.querySelector('dialog.td-tam[open]'));
+        const focusVeNut = () => p.evaluate(ten => document.activeElement?.matches('.tdo-mo') && document.activeElement.textContent.trim() === ten, m.ten[nn]);
+        // Nhóm mong đợi trong tấm: tên nhóm của lưới chứa ô (data-td-nhom), cũng là h2 của khối.
+        const nhomMong = await p.evaluate(ten => [...document.querySelectorAll('.tdo')].find(o => o.querySelector('[data-td-o-ten]')?.textContent.trim() === ten)
+          ?.closest('[data-td-nhom]')?.getAttribute('data-td-nhom') ?? null, m.ten[nn]);
+        // Cuộn tới ô rồi chờ mạng lặng: ảnh lazy của các ô khác tải xong trước khi đếm — từ đây ảnh mới nào cũng là của tấm.
+        await nut.scrollIntoViewIfNeeded();
+        await p.waitForLoadState('networkidle').catch(() => {});
+        // Lặng = số tệp /anh/ đã tải đứng yên 600ms (tối đa 8 giây).
+        await p.evaluate(async () => {
+          const dem = () => performance.getEntriesByType('resource').filter(e => e.name.includes('/anh/')).length;
+          let truoc = -1, yen = 0;
+          for (let i = 0; i < 80 && yen < 6; i++) { const n = dem(); yen = n === truoc ? yen + 1 : 0; truoc = n; await new Promise(r => setTimeout(r, 100)); }
+        });
+        const anhTruoc = await p.evaluate(() => performance.getEntriesByType('resource').map(e => e.name).filter(n => /\/anh\//.test(n)));
+        const mo = async () => { await nut.scrollIntoViewIfNeeded(); await nut.click(); await p.waitForSelector('dialog.td-tam[open]'); await p.waitForTimeout(350); };
+        await mo();
+        // Chuyển động lúc mở: tấm và nền mờ (::backdrop — quy tắc chung *, *::before, *::after của chung.css không chạm
+        // tới) có animation; người dùng chọn giảm chuyển động thì cả hai không có.
+        const hoatCanh = await p.evaluate(() => {
+          const d = document.querySelector('dialog.td-tam[open]');
+          return { tam: getComputedStyle(d).animationName, nen: getComputedStyle(d, '::backdrop').animationName };
+        });
+        ok(giamChuyenDong ? `${nhan}: giảm chuyển động → tấm và nền mờ không animation` : `${nhan}: tấm và nền mờ có animation lúc mở`,
+          giamChuyenDong ? hoatCanh.tam === 'none' && hoatCanh.nen === 'none' : hoatCanh.tam !== 'none' && hoatCanh.nen !== 'none',
+          JSON.stringify(hoatCanh));
+        const tam = await p.evaluate(async () => {
+          const d = document.querySelector('dialog.td-tam[open]');
+          const anh = [...d.querySelectorAll('img')];
+          for (let i = 0; i < 60 && anh[0] && !(anh[0].complete && anh[0].naturalWidth > 0); i++) await new Promise(r => setTimeout(r, 100));
+          const hop = d.querySelector('.td-tam-anh')?.getBoundingClientRect();
+          const dong = d.querySelector('.td-tam-dong button');
+          const tenId = d.getAttribute('aria-labelledby');
+          return {
+            modal: d.matches(':modal'), chu: d.innerText, nhom: d.querySelector('[data-td-tam-nhom]')?.textContent.trim() ?? '',
+            ten: tenId ? document.getElementById(tenId)?.textContent.trim() ?? '' : '',
+            soAnh: anh.length, src: anh[0]?.currentSrc ?? '', daVe: !!anh[0]?.complete && (anh[0]?.naturalWidth ?? 0) > 0,
+            tiLe: hop ? hop.width / hop.height : 0, focusTrong: d.contains(document.activeElement),
+            cuon: getComputedStyle(document.documentElement).overflow, caoDong: dong?.getBoundingClientRect().height ?? 0,
+            chuDong: dong?.textContent.trim() ?? '',
+            anhMoi: performance.getEntriesByType('resource').map(e => e.name).filter(n => /\/anh\//.test(n)),
+          };
+        });
+        const anhMoi = tam.anhMoi.filter(n => !anhTruoc.includes(n));
+        ok(`${nhan}: mở tấm của «${m.ten[nn]}» — modal, tên (aria-labelledby), nhóm «${nhomMong}», giá, mô tả, nhãn Món sống, câu cảnh báo`,
+           tam.modal && tam.ten === m.ten[nn] && tam.nhom === nhomMong && tam.chu.includes(dinhDangGia(m.gia)) && tam.chu.includes(m.moTa[nn])
+             && thuong(tam.chu).includes(thuong(NHAN_MON.monSong[nn])) && tam.chu.includes(m.canhBao[nn]), tam.chu.slice(0, 200));
+        ok(`${nhan}: đúng một ảnh trong tấm, khung 4:3, đã tải; lúc mở chỉ tải ảnh của chính món này`,
+           tam.soAnh === 1 && tam.src.includes(`/anh/${idAnh}-1x1-`) && tam.daVe && Math.abs(tam.tiLe - 4 / 3) < 0.02
+             && anhMoi.every(n => n.includes(`/anh/${idAnh}-1x1-`)), `${tam.soAnh} ảnh · ${tam.src} · tỷ lệ ${tam.tiLe.toFixed(3)} · tải thêm: ${anhMoi.join(', ')}`);
+        ok(`${nhan}: focus vào trong tấm, trang phía sau không cuộn (html overflow hidden), nút "${tam.chuDong}" cao ${tam.caoDong.toFixed(0)}px ≥ 48px`,
+           tam.focusTrong && tam.cuon === 'hidden' && tam.caoDong >= 47.5, `focus trong ${tam.focusTrong}, overflow ${tam.cuon}`);
+        let giuFocus = true;
+        for (let i = 0; i < 6; i++) {
+          await p.keyboard.press('Tab');
+          if (!await p.evaluate(() => document.querySelector('dialog.td-tam[open]')?.contains(document.activeElement) ?? false)) { giuFocus = false; break; }
+        }
+        ok(`${nhan}: Tab sáu lần — focus vẫn trong tấm`, giuFocus);
+        await p.keyboard.press('Escape');
+        await p.waitForTimeout(350);
+        ok(`${nhan}: Escape đóng tấm, focus về nút đã mở, địa chỉ trang không đổi`, !await dangMo() && await focusVeNut() && p.url() === diaChi, p.url());
+        await mo();
+        await p.mouse.click(4, 4);
+        await p.waitForTimeout(350);
+        ok(`${nhan}: bấm nền đóng tấm, focus về nút đã mở`, !await dangMo() && await focusVeNut() && p.url() === diaChi);
+        await mo();
+        await p.locator('dialog.td-tam[open] .td-tam-dong button').click();
+        await p.waitForTimeout(350);
+        ok(`${nhan}: nút Đóng đóng tấm, focus về nút đã mở`, !await dangMo() && await focusVeNut() && p.url() === diaChi);
+        await mo();
+        await p.goBack();
+        await p.waitForTimeout(350);
+        ok(`${nhan}: nút quay lại của trình duyệt đóng tấm, vẫn ở trang Thực đơn, focus về nút đã mở`,
+           !await dangMo() && await focusVeNut() && p.url() === diaChi && await p.evaluate(() => getComputedStyle(document.documentElement).overflow !== 'hidden'), p.url());
+        ok(`${nhan}: không lỗi JavaScript`, loiJs.length === 0, loiJs.slice(0, 3).join(' | '));
+      } catch (e) {
+        ok(`${nhan}: chạy được đến cuối`, false, e.message);
+        mkdirSync(ANH_LOI, { recursive: true });
+        await p.screenshot({ path: join(ANH_LOI, `thuc-don-tam-${nn}-${rong}.png`) }).catch(() => {});
+      } finally {
+        await c.close();
+      }
+    };
+
     const CO_DAY_DU = [[320, 'vi'], [360, 'vi'], [390, 'vi'], [430, 'vi'], [768, 'vi'], [1024, 'vi'], [1440, 'vi'],
       [390, 'en'], [1440, 'en'], [390, 'ko'], [1440, 'ko']];
     for (const [rong, nn] of CO_DAY_DU) {
-      // Dữ liệu giả day-du: 33 món của thực đơn chốt 01/12/2026 — mọi món phải hiện ở đúng phần, đúng giá.
+      // Dữ liệu giả day-du: 33 món của thực đơn chốt 01/12/2026 — mọi món phải hiện ở đúng khối, đúng giá.
       await thu({ kichBan: 'day-du', nn, rong, monMong: MON_MAU });
     }
+    for (const [rong, nn] of [[390, 'vi'], [1440, 'vi'], [390, 'en'], [390, 'ko']]) await thuTam({ nn, rong });
+    await thuTam({ nn: 'vi', rong: 390, giamChuyenDong: true });
+    // Tắt JavaScript: chữ của tấm chi tiết (mô tả, cảnh báo) nằm sẵn trong ô, không nút nào chết, chip vẫn là link.
+    for (const [rong, nn] of [[390, 'vi'], [1440, 'en'], [390, 'ko']]) await thu({ kichBan: 'day-du', nn, rong, monMong: MON_MAU, khongJs: true });
+    // Có JavaScript mà tấm không khởi động được (trình duyệt cũ không có showModal; script của tấm lỗi): ô hiện sẵn chi
+    // tiết như khi tắt JavaScript, không nút chết.
+    for (const [rong, nn, hong] of [[390, 'vi', 'khong-dialog'], [1440, 'en', 'khong-dialog'], [390, 'vi', 'script-tam-loi'], [390, 'ko', 'script-tam-loi']]) {
+      await thu({ kichBan: 'day-du', nn, rong, monMong: MON_MAU, hong });
+    }
+    // Chưa công bố món nào: không ảnh món nào nên không dòng chung, không Menu JSON-LD, khối Bò tại quầy vẫn có.
+    for (const [rong, nn] of [[390, 'vi'], [390, 'en'], [1440, 'ko']]) await thu({ kichBan: 'rong', nn, rong, monMong: [] });
     for (const [rong, nn] of [[390, 'vi'], [1440, 'vi'], [390, 'en'], [1440, 'ko']]) {
       const coCon = MON_MAU.filter(m => m.coCon);
       await thu({
