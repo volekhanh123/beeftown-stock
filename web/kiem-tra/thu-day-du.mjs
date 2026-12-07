@@ -3701,13 +3701,19 @@ try {
   // =========================================================================
   // Trang chủ hướng A (Khánh chọn 07/12/2026), phần 1: màn đầu đủ đường tới ba việc khách hay làm. Ô «Mua thịt về»
   // theo đúng công tắc và trạng thái trang Mua thịt về (lib/trang-chu.ts); dòng phụ «5 gói bò, mỗi gói 150 g» chỉ khi
-  // dữ liệu có đúng năm gói bò 150 g (kịch bản mua-thit-nam-goi). Ảnh đầu là ảnh thật duy nhất tải ngay; bốn ảnh minh
-  // họa cũ không còn trên trang chủ; thẻ đọc nhãn khay và câu hỏi gấp sẵn, mở được bằng bàn phím.
+  // dữ liệu có đúng năm gói bò 150 g (kịch bản mua-thit-nam-goi). Ảnh đầu là ảnh thật duy nhất tải ngay; năm ảnh minh
+  // họa cũ không còn trên trang chủ; thẻ đọc nhãn khay và câu hỏi gấp sẵn, mở được bằng bàn phím. Phần 2 (08/12/2026):
+  // khối Cả bữa có sáu ô món — tên, giá đúng thực đơn đã công bố của database giả (MON_MAU), mỗi ô một link tới nhóm
+  // của món ở trang Thực đơn, dòng «Ảnh món là ảnh minh họa.»; thực đơn rỗng (kịch bản rong) → không ô, không dòng.
   await nhom('20 · TRANG CHỦ HƯỚNG A: Ô LỐI TẮT THEO DỮ LIỆU MUA THỊT VỀ, DẢI ĐẶT BÀN MỘT NÚT, MỘT ẢNH TẢI NGAY, THẺ GẤP, MÀN ĐẦU 390 PX', async () => {
     // Ô Mua thịt về mong đợi theo kịch bản (chép tay từ gia-supabase.mjs: công tắc hien_mua_thit_ve và menu của kịch bản).
     const O_MUA = { rong: null, 'day-du': null, 'dat-ban-dong': null, 'mua-thit-mo': 'chung', 'mua-thit-nam-goi': 'nam_goi_150',
       'mua-thit-het-quay': null, 'mua-thit-loi': null };
-    const ANH_DA_BO = ['hero-vi-gas', 'quay-chon-bo', 'bo-van-mo-can', 'bua-an-cung-ban'];
+    const ANH_DA_BO = ['hero-vi-gas', 'quay-chon-bo', 'bo-van-mo-can', 'bua-an-cung-ban', 'mon-an-chia-se'];
+    // Sáu ô món mong đợi khi thực đơn đã công bố: chép tay sáu ứng viên đầu của lib/mon-trang-chu.ts (đều có trong
+    // MON_MAU, có giá, có ảnh, không món sống) — tên, giá, nhóm đọc từ MON_MAU của database giả, không từ trang.
+    const O_MON = ['F04', 'F09', 'F10', 'F12', 'F05', 'F24'].map(ma => MON_MAU.find(m => m.ma === ma));
+    const GHI_ANH = { vi: 'Ảnh món là ảnh minh họa.', en: 'Dish photos are for illustration.', ko: '요리 사진은 연출 이미지예요.' };
     await page.setViewportSize({ width: 390, height: 844 });
     try {
       for (const [kichBan, oMong] of Object.entries(O_MUA)) {
@@ -3743,6 +3749,21 @@ try {
               jsonLd: [...document.querySelectorAll('script[type="application/ld+json"]')].every(s => { try { JSON.parse(s.textContent); return true; } catch { return false; } }),
               coQcbDcn: !!document.querySelector('.qcb, .dcn'),
               rongTrang: document.documentElement.scrollWidth, khung: innerWidth,
+              bacn: (() => {
+                const b = document.querySelector('main section.bacn');
+                return b && {
+                  o: [...b.querySelectorAll('.bacn-mon > li')].map(li => ({
+                    soLink: li.querySelectorAll('a').length, href: li.querySelector('a')?.getAttribute('href') ?? '',
+                    ten: chu(li.querySelector('.bacn-o-ten')), gia: chu(li.querySelector('[data-tien]')),
+                    tenDoc: chu(li.querySelector('a')), alt: li.querySelector('img')?.getAttribute('alt'),
+                    lazy: li.querySelector('img')?.getAttribute('loading') === 'lazy',
+                  })),
+                  ghi: [...b.querySelectorAll('[data-bacn-ghi-anh]')].map(chu),
+                  nhanAnh: b.querySelectorAll('figcaption').length,
+                  du: !!b.querySelector('.hieu') && !!b.querySelector('h2') && !!b.querySelector('.dan') && !!b.querySelector('a.nut'),
+                  danhSachNhom: !!b.querySelector('.bacn-nhom, .bacn-luat'),
+                };
+              })(),
             };
           });
           const oMongDoi = [{ href: duongDanTuongUng('/thuc-don', nn), ten: t.xemMenu, phu: t.phuThucDon },
@@ -3761,6 +3782,17 @@ try {
                kq.taiNgay.length === 1 && /\/anh\/dau-trang-cat-bo-5x2-/.test(kq.taiNgay[0]), kq.taiNgay.join(' | ')),
             ok(`${nhan}: không ảnh nào của ${ANH_DA_BO.join(', ')}; không khối Quầy chọn bò, Đi cùng nhóm`,
                !ANH_DA_BO.some(id => kq.moiAnh.includes(`/anh/${id}-`)) && !kq.coQcbDcn),
+            (() => {
+              const b = kq.bacn;
+              const coMenu = kichBan !== 'rong';
+              const mong = coMenu ? O_MON.map(m => ({ ten: m.ten[nn], gia: dinhDangGia(m.gia).replace(/\s+/g, ' '), href: `${duongDanTuongUng('/thuc-don', nn)}#nhom-${m.nhom}` })) : [];
+              const thay = (b?.o ?? []).map(o => ({ ten: o.ten, gia: o.gia, href: o.href }));
+              return ok(`${nhan}: khối Cả bữa ${coMenu ? 'sáu ô món đúng tên, giá, link nhóm của thực đơn; dòng ảnh minh họa' : 'không ô món, không dòng ảnh minh họa (thực đơn rỗng)'}; đủ nhãn, tiêu đề, câu dẫn, nút; không danh sách nhóm món`,
+                !!b && b.du && !b.danhSachNhom && b.nhanAnh === 0 && JSON.stringify(thay) === JSON.stringify(mong)
+                  && b.o.every(o => o.soLink === 1 && o.alt === '' && o.lazy && o.tenDoc === `${o.ten} ${o.gia}`)
+                  && JSON.stringify(b.ghi) === JSON.stringify(coMenu ? [GHI_ANH[nn]] : []),
+                JSON.stringify(b));
+            })(),
             ok(`${nhan}: thẻ mô tả có chữ`, kq.moTa.trim().length > 50, kq.moTa),
           ];
           page.off('pageerror', ngheLoi);

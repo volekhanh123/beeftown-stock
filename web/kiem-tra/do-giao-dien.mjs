@@ -30,7 +30,7 @@ export const PHEP_DO = {
   chanTrang: 'chân trang: hai dải đen (dải chính và dải pháp nhân), logo chính trắng logo-ngang-trang ≥ 160px đúng tỷ lệ, không hoa văn chữ, không tem, chữ ≥ 14px, điện thoại chia link 2 cột; nhóm Chính sách đủ 9 link, từ 360px ít nhất 2 cột',
   anh: 'ảnh: ảnh AI nào cũng có nhãn "Ảnh minh họa" nhìn thấy, đọc được — trừ ảnh món của trang Thực đơn (không nhãn trên ảnh, một dòng chung của trang); nhãn của ảnh tách nền không che món (0 điểm ảnh đặc dưới nhãn); không bóng đổ; đúng tỷ lệ khung; không chữ, logo hay phần tử nào đè lên ảnh; mỗi trang nhiều nhất một ảnh tải ngay (màn đầu trang chủ, ô món đầu tiên của Thực đơn)',
   nhanKhay: 'thẻ "Cách đọc nhãn khay": đặt thẳng, không bóng đổ, nền trắng hoặc F4, đủ 5 trường theo thứ tự, chỉ tên trường (không giá trị mẫu), đủ lớn để đọc; logo chính đỏ ≥ 160px đúng tỷ lệ',
-  trangChu: 'trang chủ (hướng A, 07/12/2026): đủ 6 khối theo thứ tự, nền kem ấm FAF4EA / EFE5D3, không còn Quầy chọn bò hay Đi cùng nhóm; màn đầu một ảnh thật tải ngay (dải 5:2 dưới 900px, 4:5 cột trái từ 900px), không chữ hay logo trên ảnh, địa điểm → câu chính → dòng dẫn → ô lối tắt (cao ≥ 56px) → dải đặt bàn một nút; tagline đọc đúng một lần; ba bước kết thúc bằng link Các phần thịt bò; cả bữa đúng bố cục; thẻ nhãn khay và câu hỏi gấp sẵn',
+  trangChu: 'trang chủ (hướng A, 07/12/2026): đủ 6 khối theo thứ tự, nền kem ấm FAF4EA / EFE5D3, không còn Quầy chọn bò hay Đi cùng nhóm; màn đầu một ảnh thật tải ngay (dải 5:2 dưới 900px, 4:5 cột trái từ 900px), không chữ hay logo trên ảnh, địa điểm → câu chính → dòng dẫn → ô lối tắt (cao ≥ 56px) → dải đặt bàn một nút; tagline đọc đúng một lần; ba bước kết thúc bằng link Các phần thịt bò; cả bữa: không ảnh bữa ăn, không danh sách nhóm món, ô món 6 / 4 / 0 (2 cột dưới 900px, 3 cột từ 900px, ảnh vuông, alt rỗng, nút sau ô trên điện thoại); thẻ nhãn khay và câu hỏi gấp sẵn',
   thucDon: 'thực đơn (bản mẫu A, 07/12/2026): các khối theo thứ tự nhóm món → Bộ sốt → Đồ uống → Bò tại quầy (khối cuối, thẻ trắng có thẻ đọc nhãn khay, không giá, không ảnh); hàng chip "Các phần của thực đơn" dính dưới đầu trang, mỗi chip một khối theo đúng thứ tự, cao ≥ 48px, nhiều nhất một chip aria-current; lưới món 2 cột dưới 768px, 3 cột tới 1080px, 4 cột từ 1080px, ô ảnh vuông, chữ không tràn; Bộ sốt là hàng có ảnh nhỏ vuông ≥ 56px; Đồ uống chỉ chữ, không ảnh; giá chỉ trong <span data-tien> dạng "239.000 đ"; có ảnh món minh họa thì đúng một dòng "Ảnh món là ảnh minh họa." (không có thì không dòng nào); không dòng VAT',
   oForm: 'form: nhãn, ô nhập, ô chọn, nút không đè lên nhau',
   logoDungNen: 'logo bộ 21/10/2026 đúng bản cho nền (bản trắng trên đen / đỏ, bản đỏ / đen trên nền sáng), không đặt trên ảnh, không kéo giãn; lockup ≥ 160px, brandmark ≥ 48px; không còn hình của bộ cũ (lớp nen-van-mo, net, trang-tri, net-goc; nền hay mặt nạ trỏ /thuong-hieu/)',
@@ -643,10 +643,14 @@ function doKhiDungYen(conChay = []) {
     const ten = (a?.getAttribute('src') ?? '').replace(/^.*\/anh\//, '').replace(/-\d+\.(?:avif|webp).*$/, '') || moTa(f);
     if (!a) { kq.anh.push(`${ten}: <figure class="anh"> không có <img>`); continue; }
     const laAnhMon = ANH_MON_MENU.test(a.getAttribute('src') ?? '');
-    if ((a.getAttribute('alt') ?? '').trim().length < (laAnhMon ? 2 : 20)) kq.anh.push(`${ten}: alt quá ngắn hoặc rỗng${laAnhMon ? ' (ảnh món: alt là tên món)' : ''}`);
+    // Ô món của trang chủ (a.bacn-o, 08/12/2026): tên món đã là chữ của link — ảnh alt RỖNG để trình đọc màn hình đọc
+    // tên một lần; alt có chữ ở đó là đọc hai lần.
+    const trongOTrangChu = laAnhMon && !!a.closest('a.bacn-o')?.querySelector('.bacn-o-ten')?.textContent.trim();
+    if (trongOTrangChu) { if (a.getAttribute('alt') !== '') kq.anh.push(`${ten}: ảnh trong ô món của trang chủ phải alt="" (tên món đã là chữ của link)`); }
+    else if ((a.getAttribute('alt') ?? '').trim().length < (laAnhMon ? 2 : 20)) kq.anh.push(`${ten}: alt quá ngắn hoặc rỗng${laAnhMon ? ' (ảnh món: alt là tên món)' : ''}`);
     if (ANH_THAT.test(a.getAttribute('src') ?? '') || laAnhMon) {
       if (f.querySelector('figcaption.chu-thich-anh')) {
-        kq.anh.push(laAnhMon ? `${ten}: ảnh món của trang Thực đơn mà có nhãn trên ảnh — trang ghi một dòng chung "Ảnh món là ảnh minh họa."`
+        kq.anh.push(laAnhMon ? `${ten}: ảnh món (trang Thực đơn, ô món trang chủ) mà có nhãn trên ảnh — trang ghi một dòng chung "Ảnh món là ảnh minh họa."`
           : `${ten}: ảnh chụp thật mà có nhãn "${NHAN_ANH[NGON_NGU]}" — nhãn chỉ dành cho ảnh AI`);
       }
       if (!hien(f)) continue;
@@ -976,16 +980,35 @@ function doKhiDungYen(conChay = []) {
     if (!linkPhanBo || !hien(linkPhanBo)) sai('ba bước: thiếu link «Xem các phần thịt bò» ở cuối khối');
     else if (dsBuoc && linkPhanBo.getBoundingClientRect().top < dsBuoc.getBoundingClientRect().bottom - 0.5) sai('ba bước: link «Xem các phần thịt bò» phải nằm sau danh sách ba bước');
 
-    // Cả bữa: có ảnh bữa ăn; nút "Xem thực đơn" nằm sát đoạn giới thiệu, trước danh sách nhóm món.
+    // Cả bữa (08/12/2026): nhãn, tiêu đề, câu dẫn, ô món (chỉ khi thực đơn đã công bố), nút "Xem thực đơn". Không ảnh
+    // bữa ăn, không danh sách nhóm món. Ô món: 2 cột dưới 900px, 3 cột (bốn ô: 4 cột) từ 900px, ảnh vuông, cùng hàng cao
+    // bằng nhau, mỗi ô một link; điện thoại: nút sau ô món.
     const bacn = document.querySelector('.bacn');
-    const [danB, nutB, nhomB] = [bacn?.querySelector('.dan'), bacn?.querySelector('a.nut'), bacn?.querySelector('.bacn-nhom')];
-    if (!coAnh(bacn, 'mon-an-chia-se')) sai('cả bữa: thiếu ảnh mon-an-chia-se');
-    if (!danB || !nutB || !nhomB) sai('cả bữa: thiếu đoạn giới thiệu, nút thực đơn hoặc danh sách nhóm món');
-    else {
-      const [kd, kn, kh] = [danB, nutB, nhomB].map(e => e.getBoundingClientRect());
-      const khe = kn.top - kd.bottom;
-      if (khe < 0 || khe > 40) sai(`cả bữa: nút "${nutB.textContent.trim()}" cách đoạn giới thiệu ${khe.toFixed(0)}px — phải nằm sát (0–40px)`);
-      if (kn.bottom > kh.top + 0.5) sai('cả bữa: nút thực đơn phải đứng trước danh sách nhóm món');
+    const [danB, nutB] = [bacn?.querySelector('.dan'), bacn?.querySelector('a.nut')];
+    if (!danB || !nutB) sai('cả bữa: thiếu câu dẫn hoặc nút thực đơn');
+    if (bacn?.querySelector('.bacn-nhom, .bacn-luat') || coAnh(bacn, 'mon-an-chia-se')) sai('cả bữa: còn danh sách nhóm món, câu luật rượu bia hoặc ảnh bữa ăn (đã rời trang chủ)');
+    const oMon = [...(bacn?.querySelectorAll('.bacn-mon > li > a.bacn-o') ?? [])];
+    if (oMon.length && ![4, 6].includes(oMon.length)) sai(`cả bữa: ${oMon.length} ô món — chỉ được 6, 4 hoặc 0`);
+    if (oMon.length) {
+      const k = oMon.map(a => a.getBoundingClientRect());
+      const cot = new Set(k.map(r => Math.round(r.left))).size;
+      const cotMong = innerWidth < 900 ? 2 : oMon.length === 4 ? 4 : 3;
+      if (cot !== cotMong) sai(`cả bữa: ô món ${cot} cột ở ${innerWidth}px — phải ${cotMong}`);
+      const hang = Object.values(Object.groupBy(k, r => Math.round(r.top)));
+      if (hang.some(h => Math.max(...h.map(r => r.height)) - Math.min(...h.map(r => r.height)) > 1)) sai('cả bữa: ô món cùng hàng không cao bằng nhau');
+      for (const a of oMon) {
+        const anh = a.querySelector('.anh')?.getBoundingClientRect();
+        if (!anh || Math.abs(anh.width - anh.height) > 1) sai(`cả bữa: ảnh ô «${a.querySelector('.bacn-o-ten')?.textContent.trim()}» không vuông`);
+        if (a.querySelectorAll('a, button').length) sai('cả bữa: trong ô món có link hay nút lồng nhau');
+      }
+      if (innerWidth < 900 && nutB && nutB.getBoundingClientRect().top < Math.max(...k.map(r => r.bottom)) - 0.5) sai('cả bữa: điện thoại — nút thực đơn phải đứng sau các ô món');
+    } else if (nutB) {
+      // Không ô món (thực đơn rỗng): lời mở rồi nút, cách nhau đúng một khoảng hàng của lưới — không cộng khoảng của
+      // các vùng ô món, dòng ảnh minh họa đang rỗng.
+      const luoi = bacn.querySelector('.bacn-luoi'), mo = bacn.querySelector('.bacn-mo');
+      const khoang = nutB.getBoundingClientRect().top - (mo?.getBoundingClientRect().bottom ?? 0);
+      const rowGap = parseFloat(getComputedStyle(luoi).rowGap) || 0;
+      if (khoang > rowGap + 1) sai(`cả bữa: không ô món, lời mở cách nút ${khoang.toFixed(0)}px — chỉ được một khoảng hàng (${rowGap}px)`);
     }
 
     // Cách đọc nhãn khay: thẻ gấp, đóng sẵn; dòng tiêu đề (summary) là vùng chạm ≥ 56px.
