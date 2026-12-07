@@ -7,7 +7,9 @@
  * Khánh 07/12/2026: "Quên đấy chúng tôi không giao thịt đông lạnh nhé". Trang Mua thịt về là trang giao tận nơi (trả
  * trước qua VNPay), nên một sản phẩm bán lẻ lưu `bao_quan = 'dong_lanh'` và đang bán KHÔNG được liệt kê, không được
  * đặt. Kiểm thử tái hiện lỗi (đỏ trên main 9a9220a): database PGlite thật có một gói thịt mát, một hộp kim chi và một
- * gói LA Galbi đông lạnh, cả ba Đang bán, giá đã chốt, công tắc bật — rồi đọc qua đúng các hàm trang công khai dùng.
+ * gói đông lạnh bịa ("Thịt thử đông lạnh", không phải hàng của quán), cả ba Đang bán, giá đã chốt, công tắc bật — rồi
+ * đọc qua đúng các hàm trang công khai dùng. LA Galbi là thịt mát (Khánh 07/12/2026: "LA Galbi không phải đông lạnh
+ * nhé, bỏ vụ bán đông lạnh đi"): database thử lưu nó "mát" như mọi phần thịt, và nó lên trang, có link, đặt được.
  *
  *   1. Trang vi / en / ko: không sản phẩm đông lạnh, không nhóm (nên không nút lọc) "Thịt đông lạnh", không JSON-LD
  *      Product cho nó, trang Các phần thịt bò không trỏ tới gói đó, không câu hỏi "Bảo quản thịt đông lạnh"; thịt mát và
@@ -42,7 +44,8 @@ const VNPAY_TRANG = {
 };
 
 // ---------------------------------------------------------------------------
-// Database: thịt mát, kim chi, LA Galbi đông lạnh — cả ba Đang bán, giá đã chốt; một gói sẽ ngừng bán để lấy câu mẫu
+// Database: thịt mát (có LA Galbi), kim chi, Thịt thử đông lạnh (bịa) — Đang bán, giá đã chốt; một gói sẽ ngừng bán để
+// lấy câu mẫu
 // ---------------------------------------------------------------------------
 const { db, duoi, duoiAnon } = await dungDatabase();
 const anon = (await taoClientPg({ db, duoi, duoiAnon }))('anon');
@@ -80,15 +83,17 @@ async function sanPham(ma, ten, baoQuan, thuTu, loai = 'thit') {
 }
 
 await sanPham('ribeye-with-cap', 'Ribeye with Cap', 'mat', 1);
-await sanPham('la-galbi', 'LA Galbi', 'dong_lanh', 2);
+await sanPham('thit-thu-dong-lanh', 'Thịt thử đông lạnh', 'dong_lanh', 2);
 await sanPham('kim-chi-cai-thao', 'Kim chi cải thảo', null, 3, 'kim_chi');
 const idNgung = await sanPham('thit-ngung', 'Top Blade', 'giu_lanh', 4);
+await sanPham('la-galbi', 'LA Galbi', 'mat', 5);
 await goi(UID.chu, `select dat_noi_dung('hien_mua_thit_ve', p_bool := true, p_cong_bo := true) as r`);
 // Chủ đã công bố câu hỏi đáp bảo quản đông lạnh: trang vẫn không được hiện nó.
 await goi(UID.chu, `select dat_noi_dung('mua_thit_bao_quan_dong_lanh', p_text := 'Rã đông trong ngăn mát.', p_cong_bo := true) as r`);
 
 const { rows: dongDb } = await duoiAnon(`select * from mua_thit_ve_cong_khai('vi', 'q1')`);
 const giaCua = ma => { const d = dongDb.find(x => x.san_pham_ma === ma); return d ? { khoa: `${ma}_${d.so_gam}`, gia: Number(d.gia) } : null; };
+const DONG = giaCua('thit-thu-dong-lanh');
 const GALBI = giaCua('la-galbi');
 const RIBEYE = giaCua('ribeye-with-cap');
 const NGUNG = giaCua('thit-ngung');
@@ -109,9 +114,10 @@ const demLanTra = async () => Number((await db.query(`select count(*) n from tha
 
 // ===========================================================================
 await nhom('0 · DỰNG DỮ LIỆU: database vẫn bán gói đông lạnh (kho, cân, màn nội bộ không đổi)', async () => {
-  ok('mua_thit_ve_cong_khai vẫn trả dòng LA Galbi bao_quan = dong_lanh (luật nằm ở web, không ở database)',
-     dongDb.some(d => d.san_pham_ma === 'la-galbi' && d.bao_quan === 'dong_lanh'), JSON.stringify(dongDb.map(d => d.san_pham_ma)));
-  ok('Có đủ gói thịt mát, gói đông lạnh và gói sẽ ngừng bán để đặt thử', !!GALBI && !!RIBEYE && !!NGUNG);
+  ok('mua_thit_ve_cong_khai vẫn trả dòng Thịt thử đông lạnh bao_quan = dong_lanh (luật nằm ở web, không ở database)',
+     dongDb.some(d => d.san_pham_ma === 'thit-thu-dong-lanh' && d.bao_quan === 'dong_lanh'), JSON.stringify(dongDb.map(d => d.san_pham_ma)));
+  ok('LA Galbi là thịt mát trong database thử: dòng bao_quan = mat', dongDb.some(d => d.san_pham_ma === 'la-galbi' && d.bao_quan === 'mat'));
+  ok('Có đủ gói thịt mát, LA Galbi, gói đông lạnh và gói sẽ ngừng bán để đặt thử', !!DONG && !!GALBI && !!RIBEYE && !!NGUNG);
 });
 
 // ===========================================================================
@@ -120,21 +126,22 @@ await nhom('1 · TRANG CÔNG KHAI vi / en / ko KHÔNG LIỆT KÊ HÀNG ĐÔNG L�
     const menu = await MTV.docMuaThitVe(nn, anon);
     const tt = MTV.trangThaiMuaThit(true, menu);
     ok(`[${nn}] HỒI QUY đông lạnh: sản phẩm đông lạnh đang bán không có trong danh sách gói của trang`,
-       menu.tinhTrang === 'co' && !menu.sanPham.some(sp => sp.ma === 'la-galbi' || sp.baoQuan === 'dong_lanh'),
+       menu.tinhTrang === 'co' && !menu.sanPham.some(sp => sp.ma === 'thit-thu-dong-lanh' || sp.baoQuan === 'dong_lanh'),
        menu.sanPham.map(sp => `${sp.ma}:${sp.baoQuan}`).join(', '));
-    ok(`[${nn}] Thịt mát, giữ lạnh và kim chi đang bán vẫn đủ trên trang`,
-       ['ribeye-with-cap', 'kim-chi-cai-thao', 'thit-ngung'].every(ma => menu.sanPham.some(sp => sp.ma === ma)) && tt === 'mo');
+    ok(`[${nn}] Thịt mát (có LA Galbi), giữ lạnh và kim chi đang bán vẫn đủ trên trang`,
+       ['ribeye-with-cap', 'la-galbi', 'kim-chi-cai-thao', 'thit-ngung'].every(ma => menu.sanPham.some(sp => sp.ma === ma)) && tt === 'mo');
     ok(`[${nn}] HỒI QUY đông lạnh: không nhóm, không nút lọc "Thịt đông lạnh" (nút lọc dựng từ menu.nhom)`,
        menu.nhom.every(n => n.loai !== 'dong_lanh' && n.sanPham.every(sp => sp.baoQuan !== 'dong_lanh')),
        menu.nhom.map(n => n.loai).join(', '));
     const json = MTV.sanPhamJsonLd(menu, tt, 'Beeftown', nn,
       { goc: 'https://beeftown.vn', duongTrang: DUONG[nn], duongDoiTra: '/doi-tra-hoan-tien', phiGiaoDaGom: true });
     const sku = (json?.['@graph'] ?? []).map(p => p.sku);
-    ok(`[${nn}] HỒI QUY đông lạnh: JSON-LD không có Product cho gói đông lạnh, vẫn có thịt mát`,
-       !sku.includes('la-galbi') && sku.includes('ribeye-with-cap'), sku.join(', '));
+    ok(`[${nn}] HỒI QUY đông lạnh: JSON-LD không có Product cho gói đông lạnh, vẫn có thịt mát và LA Galbi`,
+       !sku.includes('thit-thu-dong-lanh') && sku.includes('ribeye-with-cap') && sku.includes('la-galbi'), sku.join(', '));
     const lienKet = MTV.duongGoiTheoPhan(menu, tt, nn);
-    ok(`[${nn}] HỒI QUY đông lạnh: trang Các phần thịt bò không trỏ tới gói đông lạnh, vẫn trỏ tới gói thịt mát`,
-       !('la-galbi' in lienKet) && !Object.values(lienKet).some(u => u.includes('goi-la-galbi')) && 'dau-than-ngoai' in lienKet,
+    ok(`[${nn}] HỒI QUY đông lạnh: trang Các phần thịt bò không trỏ tới gói đông lạnh, vẫn trỏ tới gói thịt mát; LA Galbi trỏ tới gói của nó`,
+       !Object.values(lienKet).some(u => u.includes('goi-thit-thu-dong-lanh')) && 'dau-than-ngoai' in lienKet
+         && lienKet['la-galbi']?.endsWith('#goi-la-galbi'),
        JSON.stringify(lienKet));
   }
   const trang = readFileSync(join(WEB, 'components', 'TrangMuaThitVe.astro'), 'utf8');
@@ -150,20 +157,23 @@ await nhom('2 · ĐƠN CÓ GÓI ĐÔNG LẠNH BỊ TỪ CHỐI NHƯ GÓI KHÔNG 
   for (const nn of NGON_NGU) {
     const ngung = await XL.luotDatHang(yeuCau(formDon([NGUNG]), DUONG[nn]), anon, DUONG[nn], nn, VNPAY_TRANG);
     const truoc = { don: await demDon(), tra: await demLanTra() };
-    const l = await XL.luotDatHang(yeuCau(formDon([GALBI]), DUONG[nn]), anon, DUONG[nn], nn, VNPAY_TRANG);
+    const l = await XL.luotDatHang(yeuCau(formDon([DONG]), DUONG[nn]), anon, DUONG[nn], nn, VNPAY_TRANG);
     ok(`[${nn}] Câu mẫu: gói đã ngừng bán bị database từ chối`, ngung.ketQua.ok === false && !!ngung.ketQua.loi, ngung.ketQua.loi ?? '');
     ok(`[${nn}] HỒI QUY đông lạnh: đơn có gói đông lạnh bị từ chối đúng câu của gói không còn bán`,
        l.ketQua.ok === false && l.ketQua.loi === ngung.ketQua.loi && l.ketQua.khongChac !== true, l.ketQua.loi ?? JSON.stringify(l.ketQua));
     ok(`[${nn}] HỒI QUY đông lạnh: không dòng đơn, không lần trả, không đường dẫn VNPay`,
        await demDon() === truoc.don && await demLanTra() === truoc.tra && !l.sangVnpay && !l.traVnpay && !/vnpay/i.test(l.ve),
        `${l.ve}`);
-    const tron = await XL.luotDatHang(yeuCau(formDon([RIBEYE, GALBI]), DUONG[nn]), anon, DUONG[nn], nn, VNPAY_TRANG);
+    const tron = await XL.luotDatHang(yeuCau(formDon([RIBEYE, DONG]), DUONG[nn]), anon, DUONG[nn], nn, VNPAY_TRANG);
     ok(`[${nn}] Giỏ có cả thịt mát lẫn đông lạnh: cũng bị từ chối, không ghi gì`,
        tron.ketQua.ok === false && tron.ketQua.loi === ngung.ketQua.loi && await demDon() === truoc.don && !tron.sangVnpay);
   }
   const mat = await XL.luotDatHang(yeuCau(formDon([RIBEYE]), DUONG.vi), anon, DUONG.vi, 'vi', VNPAY_TRANG);
   ok('Đơn chỉ có thịt mát vẫn được ghi và sang VNPay', mat.ketQua.ok === true && mat.sangVnpay === true && /vnpay/i.test(mat.ve),
      JSON.stringify(mat.ketQua));
+  const galbi = await XL.luotDatHang(yeuCau(formDon([GALBI]), DUONG.vi), anon, DUONG.vi, 'vi', VNPAY_TRANG);
+  ok('Đơn có LA Galbi (thịt mát) được ghi và sang VNPay', galbi.ketQua.ok === true && galbi.sangVnpay === true && /vnpay/i.test(galbi.ve),
+     JSON.stringify(galbi.ketQua));
 });
 
 // ===========================================================================

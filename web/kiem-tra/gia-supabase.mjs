@@ -289,9 +289,11 @@ export function noiDung(kichBan, nn = 'vi') {
 // chia hết cho 1.000 như ràng buộc giá của 0099). Thứ tự như database: thịt trước kim chi, gói theo số gam tăng
 // dần. Đủ các ca trang phải chịu: thịt mát / giữ lạnh, gói 1000 g, một gói "Tạm hết ở quầy", sản phẩm một gói, tên
 // en / ko giống tên tiếng Việt (Top Blade — thẻ phải gắn lang="vi"), hộp kim chi, một sản phẩm tên dài đúng 120 ký tự,
-// mô tả dài đúng 500 ký tự (giới hạn của ban_le_san_pham, 0099) cho phép đo 320px; và một gói ĐÔNG LẠNH đang bán (LA
-// Galbi) mà trang giao tận nơi không được liệt kê, không được nhận đơn — quán không giao thịt đông lạnh (Khánh
-// 07/12/2026). Database giả, như database thật, vẫn trả và vẫn nhận gói đó: luật nằm ở web (giaoDuoc của mua-thit-ve.ts).
+// mô tả dài đúng 500 ký tự (giới hạn của ban_le_san_pham, 0099) cho phép đo 320px; LA Galbi là thịt mát như ở quầy
+// (Khánh 07/12/2026: "LA Galbi không phải đông lạnh nhé, bỏ vụ bán đông lạnh đi"), nên lên trang và đặt được; và một
+// sản phẩm ĐÔNG LẠNH bịa rõ ("Thịt thử đông lạnh", không phải hàng của quán) đang bán mà trang giao tận nơi không được
+// liệt kê, không được nhận đơn — quán không giao thịt đông lạnh. Database giả, như database thật, vẫn trả và vẫn nhận
+// gói đó: luật nằm ở web (giaoDuoc của mua-thit-ve.ts).
 // thu-day-du.mjs nhóm 12 tính đơn và tin đơn mong đợi từ chính dữ liệu này (qua lib của trang).
 // ---------------------------------------------------------------------------
 export const MENU_THU = [
@@ -322,11 +324,17 @@ export const MENU_THU = [
     cachDung: ba('Thái lát vừa, nướng trên vỉ nóng vừa.', 'Slice medium thick and grill on a medium-hot grill.',
                  '적당한 두께로 썰어 중간 정도로 달군 그릴에서 구워 주세요.'),
     goi: [{ soGam: 400, gia: 360000 }] },
-  { ma: 'la-galbi', loai: 'thit', donVi: 'goi', baoQuan: 'dong_lanh',
+  { ma: 'la-galbi', loai: 'thit', donVi: 'goi', baoQuan: 'mat',
     ten: ba('LA Galbi', 'LA Galbi', 'LA Galbi'),
     moTa: ba('Sườn cắt ngang, có xương, đã ướp sẵn.', 'Cross-cut short ribs on the bone, already marinated.', '뼈째 가로로 썰어 미리 양념한 갈비예요.'),
-    cachDung: ba('Rã đông trong ngăn mát, nướng trên vỉ nóng vừa.', 'Thaw in the fridge, then grill on a medium-hot grill.',
-                 '냉장실에서 해동한 뒤 중간 정도로 달군 그릴에서 구워 주세요.'),
+    cachDung: ba('Nướng trên vỉ nóng vừa.', 'Grill on a medium-hot grill.',
+                 '중간 정도로 달군 그릴에서 구워 주세요.'),
+    goi: [{ soGam: 400, gia: 360000 }] },
+  // Bịa để thử luật "không giao thịt đông lạnh" — không phải hàng của quán, không tên phần thịt nào của trang kia.
+  { ma: 'thit-thu-dong-lanh', loai: 'thit', donVi: 'goi', baoQuan: 'dong_lanh',
+    ten: ba('Thịt thử đông lạnh', 'Frozen test beef', '냉동 시험 소고기'),
+    moTa: ba('Sản phẩm thử, không có thật.', 'A test product that does not exist.', '실제로 없는 시험 상품이에요.'),
+    cachDung: null,
     goi: [{ soGam: 400, gia: 360000 }] },
   { ma: 'than-lung-cat-day', loai: 'thit', donVi: 'goi', baoQuan: 'giu_lanh',
     ten: ba('Thăn lưng bò Mỹ cắt dày để nướng tại nhà, chia gói vừa cho hai người, kèm cách bảo quản và cách nướng trên chảo rất nóng',
