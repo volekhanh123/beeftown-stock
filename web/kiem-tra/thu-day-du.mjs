@@ -409,6 +409,10 @@ try {
       await page.waitForSelector('dialog.td-tam[open]');
       chu_ += '\n' + await chuTrang('dialog.td-tam[open]');
       await page.keyboard.press('Escape');
+      // Sự kiện close của <dialog> đến sau phím Escape (bất đồng bộ); tấm đóng thì bỏ phần đã chép (giá, mô tả). Chờ việc đó
+      // xong rồi mới đếm giá: máy nhanh (CI) đếm ngay thì còn giá của tấm. Không xong trong 5 giây thì phép đếm dưới đây đỏ.
+      await page.waitForFunction(() => !document.querySelector('dialog.td-tam[open]')
+        && !document.querySelector('dialog.td-tam [data-tien]'), null, { timeout: 5000 }).catch(() => {});
       // Chữ ẩn cũng không được có số tiền: đọc cả DOM (bỏ script, style, và đúng các giá đã duyệt trong [data-tien]).
       const { chuDom, giaThay } = await page.evaluate(() => {
         const giaThay = [...document.querySelectorAll('[data-tien]')].map(e => e.textContent.trim());
