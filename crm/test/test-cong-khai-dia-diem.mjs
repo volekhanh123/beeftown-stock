@@ -157,7 +157,7 @@ await nhom('1 · KHÔNG FILE NÀO CỦA TRANG CÔNG KHAI CÒN ĐỊA CHỈ KHÁC
   ok(`Quét ${FILE_CONG_KHAI.length} file của trang công khai, tìm theo đồ thị import từ ${TRANG_GOC.length} trang (có component, câu chung, CSS, SVG thương hiệu)`,
      FILE_CONG_KHAI.length >= 70 && TRANG_GOC.length >= 21
        && ['web/src/lib/chu.ts', 'web/src/lib/trang-cong-khai.ts', 'web/src/components/ChanTrang.astro', 'web/src/components/KhoiMoDau.astro',
-         'web/src/components/DiCungNhom.astro', 'web/src/pages/ko/visit.astro', 'web/src/styles/cong-khai.css', 'web/src/layouts/Trang.astro',
+         'web/src/components/BaBuoc.astro', 'web/src/lib/trang-chu.ts', 'web/src/pages/ko/visit.astro', 'web/src/styles/cong-khai.css', 'web/src/layouts/Trang.astro',
          'web/public/bieu-tuong.svg'].every(f => tenFile.includes(f)),
      `${FILE_CONG_KHAI.length} file`);
   const lac = tenFile.filter(f => /^web\/src\/(?:pages\/noi-bo|components\/kho|lib\/kho)\/|^web\/public\/kho\//.test(f));
@@ -229,8 +229,8 @@ await nhom('3 · BA CÂU CHỈ ĐƯỜNG ĐANG DÙNG (CHỜ KHÁNH DUYỆT CHỮ
   const kmd = docSrc('components', 'KhoiMoDau.astro');
   ok('KhoiMoDau.astro: màn đầu in câu chỉ đường (từng vế của t.loiLen) ngay dưới dòng địa chỉ',
      kmd.includes('const veLoiLen = t.loiLen.split(')
-       && kmd.includes(`<li class="kmd-loi-len">{veLoiLen.map((ve, i) => <>{i > 0 && ' '}<span>{ve}</span></>)}</li>`)
-       && kmd.indexOf('class="kmd-dia-chi"') > -1 && kmd.indexOf('class="kmd-dia-chi"') < kmd.indexOf('<li class="kmd-loi-len">'));
+       && kmd.includes(`<p class="kmd-loi-len">{veLoiLen.map((ve, i) => <>{i > 0 && ' '}<span>{ve}</span></>)}</p>`)
+       && kmd.indexOf('class="kmd-dia-chi"') > -1 && kmd.indexOf('class="kmd-dia-chi"') < kmd.indexOf('<p class="kmd-loi-len">'));
   ok('ChanTrang.astro: chân trang in câu chỉ đường ngay dưới địa chỉ nhà hàng',
      docSrc('components', 'ChanTrang.astro').includes('<p class="ct-loi-len"><BieuTuong ten="thang-may" /><span>{t.loiLen}</span></p>'));
   ok('CauHoi.astro: câu trả lời "ở tầng mấy, có thang máy không" in địa chỉ rồi tới câu chỉ đường',

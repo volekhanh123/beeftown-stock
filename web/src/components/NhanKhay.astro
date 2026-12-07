@@ -17,13 +17,16 @@
  * đề, dưới là năm dòng theo đúng thứ tự in trên nhãn — số thứ tự, tên trường, lời giải
  * thích. Thẻ đặt THẲNG, PHẲNG (không nghiêng, không bóng đổ), nền trắng trên dải đen
  * nhờ lớp .the của hệ giao diện — trắng của bảng (token --kem), không trắng ngà.
- * Dùng chung cho trang chủ (Quầy chọn bò) và trang Thực đơn (Bò tại quầy).
+ * Dùng chung cho trang Thực đơn (Bò tại quầy: thẻ mở sẵn) và trang chủ (từ 07/12/2026, gap: thẻ GẤP — <details>
+ * đóng sẵn, tiêu đề của thẻ là <summary> kiểu hàng câu hỏi của .cau-hoi, cao ≥ 56px, mở bằng chuột, chạm, bàn phím,
+ * không cần JavaScript; tiêu đề là h2 vì trên trang chủ thẻ đứng riêng một khối). Không có gap thì HTML như trước.
  */
 import { dich } from '../lib/chu';
 import type { NgonNgu } from '../lib/noi-dung';
+import BieuTuong from './BieuTuong.astro';
 
-interface Props { ngonNgu: NgonNgu; class?: string; }
-const { ngonNgu, class: lop } = Astro.props;
+interface Props { ngonNgu: NgonNgu; class?: string; gap?: boolean; }
+const { ngonNgu, class: lop, gap = false } = Astro.props;
 
 const truong = dich(ngonNgu, {
   ten:     { vi: 'Tên phần cắt', en: 'Cut', ko: '부위' },
@@ -42,6 +45,23 @@ const giai = dich(ngonNgu, {
 });
 const KHOA = ['ten', 'gia100', 'can', 'giaCuoi', 'ngay'] as const;
 ---
+{gap ? (
+  <div class:list={['nhan-khay', 'nk-gap', 'cau-hoi', lop]}>
+    <details>
+      <summary><h2 class="nk-tieu-de">{giai.tieuDe}</h2><BieuTuong ten="cong" class="bt-mo" /><BieuTuong ten="tru" class="bt-dong" /></summary>
+      <div class="nk-the the">
+        <div class="nk-dau">
+          <img src="/thuong-hieu/logo-ngang-do.svg" width="579" height="131" alt="" loading="lazy" decoding="async" />
+        </div>
+        <ol class="nk-dong" role="list">
+          {KHOA.map((k, i) => (
+            <li><span class="nk-so" aria-hidden="true">{i + 1}</span><strong class="nk-ten">{truong[k]}</strong>{' '}<span class="nk-giai">{giai[k]}</span></li>
+          ))}
+        </ol>
+      </div>
+    </details>
+  </div>
+) : (
 <div class:list={['nhan-khay', lop]}>
   <div class="nk-the the">
     <div class="nk-dau">
@@ -55,6 +75,7 @@ const KHOA = ['ten', 'gia100', 'can', 'giaCuoi', 'ngay'] as const;
     </ol>
   </div>
 </div>
+)}
 
 <style>
   /* Thẻ rộng vừa đủ một dòng tên trường + lời giải thích; trên máy tính không kéo hết 1200px. */
@@ -89,6 +110,9 @@ const KHOA = ['ten', 'gia100', 'can', 'giaCuoi', 'ngay'] as const;
     .nk-so { grid-row: auto; }
     .nk-giai { grid-column: 3; }
   }
+  /* Thẻ gấp (trang chủ): tiêu đề trong hàng bấm cỡ chữ của hàng câu hỏi; thẻ mở ra ngay dưới, cách đáy 24px. */
+  .nk-gap .nk-tieu-de { margin: 0; font: inherit; letter-spacing: normal; }
+  .nk-gap .nk-the { margin-bottom: var(--k-5); }
   /* Tương phản cao (Windows): nền của số thứ tự bị ép mất — giữ vòng viền để vẫn thấy là một dấu số. */
   @media (forced-colors: active) { .nk-so { border: 1px solid CanvasText; } }
 </style>

@@ -23,21 +23,20 @@
 
 ## Nhịp trang
 
-Trang chủ (`TrangRaMat.astro`): trắng (màn đầu: câu chính "Không cần rành bò. Chọn theo gu, thấy giá
-trước." hai dòng, đặt bàn nhanh — ô ngày, ô số người, nút Đặt bàn — khi form mở, rồi hai ảnh Pick → Grill có
-chú thích số và dải tagline đỏ dính dưới ảnh — dải có `aria-hidden`, tagline được đọc một lần ở dòng hiệu
-của ba bước; điện thoại chỉ một ảnh vỉ gas 4:5) → trắng (ba bước) →
-**đen** (quầy, thịt sáng lên) → xám nhạt (cả bữa, lớp `.be-kem-dam`) → **đỏ** (đi nhóm) → trắng (tầng 3)
-→ trắng (câu hỏi) → chân trang **đen**. Tên lớp bề mặt giữ (`.be-kem`, `.be-toi`…), màu theo bảng
-22/10/2026. Thứ tự tám khối và bề mặt của từng khối là điều Khánh đã quyết (11/10/2026: giữ như đang
-chạy) — có kiểm thử, đừng đổi. Bảng từng khối, ảnh và bố cục điện thoại / máy tính: `web/THIET-KE.md`,
-mục 1, "Tám khối của trang chủ". Hàng thông tin của màn đầu đổi theo `/noi-bo`: khóa `ngay_khai_truong`
-(chưa có ngày · "Đón bạn từ …" · "Mở cửa từ …") và `dong_trang_thai` (một câu hay vài câu) — sửa hàng
-này thì thử cả ba trạng thái (`npm run thu-day-du -- --chi 9`), đừng chỉ nhìn trang lúc chưa có database.
+Trang chủ (`TrangRaMat.astro`, hướng A — Khánh chọn 07/12/2026): kem (màn đầu: dải ảnh bò thật 5:2,
+địa chỉ và câu chỉ đường, h1 như trước, dòng dẫn, hai ô lối tắt Thực đơn / Mua thịt về — ô sau chỉ khi trang
+Mua thịt về nhận đơn, `lib/trang-chu.ts` — rồi dải đặt bàn nhanh một nút khi form mở) → kem đậm (cả bữa,
+`.be-kem-dam`) → kem (ba bước, kết thúc bằng link «Xem các phần thịt bò») → kem (tầng 3, `#tang-3`) → kem
+(cách đọc nhãn khay, thẻ gấp) → kem (câu hỏi, gấp) → chân trang **đen**. Dải đen "Quầy chọn bò" và dải đỏ
+"Đi đông người" rời trang chủ ngày 07/12/2026 (bản mẫu Khánh duyệt không có); câu nào rời trang và còn đọc
+ở đâu: `web/THIET-KE.md` mục 1, "Câu rời trang chủ". Bảng từng khối, ảnh và bố cục điện thoại / máy tính:
+`web/THIET-KE.md` mục 1, "Trang chủ hướng A" — có kiểm thử (`crm/test/test-cong-khai-huong-a.mjs`, phép đo
+`trangChu`), đừng đổi thứ tự. Hàng thông tin của màn đầu đổi theo `/noi-bo`: khóa `ngay_khai_truong` (chưa
+có ngày · "Đón bạn từ …" · "Mở cửa từ …") và `dong_trang_thai` (một câu hay vài câu) — sửa hàng này thì thử
+cả ba trạng thái (`npm run thu-day-du -- --chi 10`); ô lối tắt và dải đặt bàn thì `--chi 18`.
 
-Khối có ảnh xếp so le trên máy tính (ảnh trái – chữ phải, rồi chữ trái – ảnh phải); trên điện thoại
-chữ và nút đứng trước ảnh, trừ dải đen "Quầy chọn bò" mở bằng ảnh. Nút của một khối nằm ngay sau đoạn
-giải thích của nó, không đẩy xuống cuối khối.
+Khối có ảnh xếp so le trên máy tính; trên điện thoại chữ và nút đứng trước ảnh, trừ màn đầu trang chủ
+mở bằng dải ảnh. Nút của một khối nằm ngay sau đoạn giải thích của nó, không đẩy xuống cuối khối.
 
 Trang con (Thực đơn, Mua thịt về, Đến Beeftown, Đặt bàn, Tuyển dụng):
 
@@ -78,8 +77,8 @@ Trang con (Thực đơn, Mua thịt về, Đến Beeftown, Đặt bàn, Tuyển 
   `chon-loc` là hàng nút lọc (nút viền 48px; đang chọn: nền đặc + chữ 800) — radio + nhãn khi lọc bằng CSS `:has()`
   (`ChonTheoGu`), nút `aria-pressed` khi lọc nhờ script (`TrangMuaThitVe`, trang đó không dùng radio).
 - **CSS riêng của component**: `<style>` có phạm vi (không `is:global`), mọi lớp mang **tiền tố của
-  component**: `kmd-` (KhoiMoDau), `bb-` (BaBuoc), `qcb-` (QuayChonBo), `bacn-` (BuaAnCungNhau), `dcn-`
-  (DiCungNhom), `lt3-` (LenTang3), `ch-`
+  component**: `kmd-` (KhoiMoDau), `bb-` (BaBuoc), `bacn-` (BuaAnCungNhau), `lt3-` (LenTang3), `tc-`
+  (TrangRaMat), `ch-`
   (CauHoi), `nk-` (NhanKhay), `td-` (TrangThucDon, ThucDonNhom, ThucDonChip `td-chip`, ThucDonChiTiet `td-tam`), `tdo-` (ThucDonO),
   `db-` (TrangDenBeeftown), `hb-` (TrangDatBan), `mtv-` (TrangMuaThitVe, MuaThitThe), `tlt-` (TroLyTrang),
   `ut-` (FormUngTuyen), `vb-` (TrangVanBan), `dt-` (DauTrang), `ct-` (ChanTrang), `dieu-huong-day` (DieuHuongDay).
@@ -159,9 +158,9 @@ theo ngày — `web/THIET-KE.md` mục 10.
 | Component | Props chính | Dùng cho |
 |---|---|---|
 | `BieuTuong` | `ten`, `class?` | Biểu tượng nét 1,5px, lưới 24, `currentColor`, luôn `aria-hidden`. Nơi dùng đặt cỡ 24px; nét không co theo cỡ. Nằm trong thứ bấm được thì phải có nhãn chữ cạnh nó (nhìn thấy, hoặc `.an-chu` khi thật sự không còn chỗ) |
-| `Anh` | `id`, `ngonNgu`, `khung`, `khungNho?`, `sizes?`, `uuTien?`, `thayBang?`, `nenKhung?` | Ảnh AVIF / WebP trong khung tự giữ tỷ lệ (`khung` từ 600px, `khungNho` dưới 600px), tự gắn nhãn "Ảnh minh họa"; `uuTien` chỉ cho ảnh màn đầu (mỗi trang nhiều nhất một, và nó phải nằm trong màn hình đầu); `nenKhung` (`kem` / `toi` / `do` — tên giữ; nền chờ xám E2 / trắng 8 % / đỏ đậm) theo dải đặt ảnh; ảnh `tachNen` thì khung tự thêm `.tach-nen` (trong suốt, nhãn giữa đáy, dưới món); `alt?` thay alt của danh mục (ảnh món: tên món); `nhanChung` bỏ nhãn trên ảnh — chỉ trang Thực đơn, nơi một dòng chung thay nhãn. `id` và `khung` viết bằng chữ thẳng — kiểm thử đọc chúng từ mã; ngoại lệ duy nhất: ảnh món trong `ThucDonO.astro` và hàng Bộ sốt của `TrangThucDon.astro`, `id={idAnh} khung="1x1" alt={m.ten} nhanChung` với `idAnh` lấy từ `ANH_CUA_MON` |
+| `Anh` | `id`, `ngonNgu`, `khung`, `khungNho?`, `mocNho?` (mốc đổi khung, mặc định 600; chỉ màn đầu trang chủ đặt 900), `sizes?`, `uuTien?`, `thayBang?`, `nenKhung?` | Ảnh AVIF / WebP trong khung tự giữ tỷ lệ (`khung` từ 600px, `khungNho` dưới 600px), tự gắn nhãn "Ảnh minh họa"; `uuTien` chỉ cho ảnh màn đầu (mỗi trang nhiều nhất một, và nó phải nằm trong màn hình đầu); `nenKhung` (`kem` / `toi` / `do` — tên giữ; nền chờ xám E2 / trắng 8 % / đỏ đậm) theo dải đặt ảnh; ảnh `tachNen` thì khung tự thêm `.tach-nen` (trong suốt, nhãn giữa đáy, dưới món); `alt?` thay alt của danh mục (ảnh món: tên món); `nhanChung` bỏ nhãn trên ảnh — chỉ trang Thực đơn, nơi một dòng chung thay nhãn. `id` và `khung` viết bằng chữ thẳng — kiểm thử đọc chúng từ mã; ngoại lệ duy nhất: ảnh món trong `ThucDonO.astro` và hàng Bộ sốt của `TrangThucDon.astro`, `id={idAnh} khung="1x1" alt={m.ten} nhanChung` với `idAnh` lấy từ `ANH_CUA_MON` |
 | `KhungAnh` | `loai` (`quay`, `khay`, `thang-may`, `loi-vao`, `ban-nuong`), `tiLe?`, `tiLeNho?`, `nen?` | Chỗ của ảnh chụp thật chưa có — đúng tỷ lệ, không chữ |
-| `NhanKhay` | `ngonNgu` | Thiết bị chữ ký "Đọc nhãn khay": một thẻ `.the` đặt thẳng, không bóng đổ — logo chính đỏ, tiêu đề, năm trường theo thứ tự (số, tên trường, lời giải thích); không con số, không giá trị mẫu |
+| `NhanKhay` | `ngonNgu`, `gap?` | Thiết bị chữ ký "Đọc nhãn khay": một thẻ `.the` đặt thẳng, không bóng đổ — logo chính đỏ, tiêu đề, năm trường theo thứ tự (số, tên trường, lời giải thích); không con số, không giá trị mẫu. `gap` (trang chủ, 07/12/2026): thẻ gấp `<details>` đóng sẵn, tiêu đề trong `<summary>` kiểu hàng câu hỏi; không `gap` thì HTML như trước (trang Thực đơn) |
 | `LenTang3` | `ngonNgu`, `noiDung`, `gon?`, `capTieuDe?`, `anHieu?`, `tieuDe?`, `khongLinkDuongDen?` | "Tầng 3" và đường lên; bản gọn cho trang Đặt bàn. In địa chỉ và câu chỉ đường `t.loiLen` (lối vào riêng ngay cạnh GS25, thang máy lên tầng 3) — không viết lại câu đó trong component khác |
 | `CauHoi` | `ngonNgu`, `noiDung` | Hỏi đáp bằng `<details>` — chỉ dữ kiện đã xác nhận. Mỗi `<summary>` có hai biểu tượng `cong` (`.bt-mo`) và `tru` (`.bt-dong`); hàng cao 56px, bấm được trên toàn chiều rộng |
 | `TrangVanBan` | `hieu`, `tieuDe` + `<slot>` | Trang pháp lý |

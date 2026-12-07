@@ -2,9 +2,15 @@
 import Trang from '../../layouts/Trang.astro';
 import TrangRaMat from '../../components/TrangRaMat.astro';
 import { docNoiDung } from '../../lib/noi-dung';
+import { docMuaThitVe, trangThaiMuaThit } from '../../lib/mua-thit-ve';
+import { muaThitVeMo } from '../../lib/dich-dat-hang';
+import { oMuaThitManDau } from '../../lib/trang-chu';
 
-const noiDung = await docNoiDung('en');
+// Nội dung và menu Mua thịt về đọc song song (docMuaThitVe không bao giờ ném: lỗi → không ô Mua thịt về). Ô Mua thịt về
+// của màn đầu theo đúng công tắc và trạng thái trang Mua thịt về dùng (lib/trang-chu.ts). Sửa bản này thì sửa cả /en, /ko.
+const [noiDung, menuMuaThit] = await Promise.all([docNoiDung('en'), docMuaThitVe('en')]);
+const oMuaThit = oMuaThitManDau(trangThaiMuaThit(muaThitVeMo(noiDung), menuMuaThit), menuMuaThit);
 ---
 <Trang ngonNgu="en" noiDung={noiDung} duongDan="/en">
-  <TrangRaMat ngonNgu="en" noiDung={noiDung} />
+  <TrangRaMat ngonNgu="en" noiDung={noiDung} oMuaThit={oMuaThit} />
 </Trang>

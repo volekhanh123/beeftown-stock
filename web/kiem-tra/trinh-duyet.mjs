@@ -221,9 +221,9 @@ const LINK_THONG_TIN = {
   en: ['/en/beef-cuts', '/en/jobs', '/en/data-deletion'],
   ko: ['/ko/beef-cuts', '/ko/jobs', '/ko/data-deletion'],
 };
-// Link của dải "Nhìn tận mắt, chọn tận tay" (QuayChonBo) — chỉ ở trang chủ.
+// Link «Xem các phần thịt bò» ở cuối khối ba bước (BaBuoc; trước 07/12/2026 ở dải Quầy chọn bò) — chỉ ở trang chủ.
 const TRANG_CHU_BA = { '/': 'vi', '/en': 'en', '/ko': 'ko' };
-const LINK_QUAY_CHON_BO = { vi: '/phan-thit-bo', en: '/en/beef-cuts', ko: '/ko/beef-cuts' };
+const LINK_PHAN_BO_BA_BUOC = { vi: '/phan-thit-bo', en: '/en/beef-cuts', ko: '/ko/beef-cuts' };
 /** Ba dòng ngay dưới dòng ©, đúng thứ tự. */
 const coPhapNhan = (dongChan, iBanQuyen, phapNhan) =>
   iBanQuyen > -1 && phapNhan.every((dong, i) => dongChan[iBanQuyen + 1 + i] === dong);
@@ -424,7 +424,7 @@ try {
             coChan: !!chan,
             linkChinhSach: [...(chan?.querySelectorAll('nav[aria-labelledby="ct-chinh-sach"] a') ?? [])].map(a => a.getAttribute('href')),
             linkThongTin: [...(chan?.querySelectorAll('nav[aria-labelledby="ct-thong-tin"] a') ?? [])].map(a => a.getAttribute('href')),
-            linkQuay: [...document.querySelectorAll('.qcb a.lien-ket')].map(a => a.getAttribute('href')),
+            linkPhanBo: [...document.querySelectorAll('.bb-phan-bo a.lien-ket')].map(a => a.getAttribute('href')),
             // Có chữ trong HTML mà không đọc được thì cũng như không: bị ẩn, khung rỗng, chữ dưới 14px.
             chanAn: !!chan && [...chan.querySelectorAll('p')].some(p => {
               const k = p.getBoundingClientRect();
@@ -460,8 +460,8 @@ try {
              `${kq.dongChan[iBanQuyen + 5] ?? '(không có dòng)'} · ${kq.linkChinhSach.join(' ')}`),
           ok(`${nhan}: chân trang — cột Thông tin có link trang Các phần thịt bò đứng đầu, rồi Tuyển dụng, Xóa dữ liệu, đúng thứ tiếng`,
              JSON.stringify(kq.linkThongTin) === JSON.stringify(LINK_THONG_TIN[ngonNguCua(duong)]), kq.linkThongTin.join(' ')),
-          ok(`${nhan}: ${TRANG_CHU_BA[duong] ? 'dải "Nhìn tận mắt, chọn tận tay" có đúng một link sang trang Các phần thịt bò' : 'không có dải "Nhìn tận mắt, chọn tận tay" (chỉ trang chủ có)'}`,
-             JSON.stringify(kq.linkQuay) === JSON.stringify(TRANG_CHU_BA[duong] ? [LINK_QUAY_CHON_BO[TRANG_CHU_BA[duong]]] : []), kq.linkQuay.join(' ')),
+          ok(`${nhan}: ${TRANG_CHU_BA[duong] ? 'khối ba bước kết thúc bằng đúng một link «Xem các phần thịt bò» sang trang Các phần thịt bò' : 'không có link cuối khối ba bước (chỉ trang chủ có)'}`,
+             JSON.stringify(kq.linkPhanBo) === JSON.stringify(TRANG_CHU_BA[duong] ? [LINK_PHAN_BO_BA_BUOC[TRANG_CHU_BA[duong]]] : []), kq.linkPhanBo.join(' ')),
           ok(`${nhan}: đúng một <h1>`, them.soH1 === 1, `${them.soH1} thẻ h1`),
           ok(`${nhan}: mọi <img> có width, height, alt`, !them.anhThieu.length, them.anhThieu.slice(0, 3).join(' | ')),
           ok(`${nhan}: ảnh minh họa dưới màn hình đầu có loading="lazy"`, !them.anhKhongLazy.length, them.anhKhongLazy.slice(0, 3).join(' | ')),
@@ -1923,7 +1923,9 @@ try {
       for (const duong of ['/', '/en', '/ko']) {
         await page.goto(goc + duong);
         const nhan = `${duong} · ${rong}px`;
-        const cau = page.locator('.cau-hoi details');
+        // Chỉ khối Câu hỏi thường gặp (section.ch): từ 07/12/2026 thẻ gập «Cách đọc nhãn khay» đứng ngay trên, mượn kiểu
+        // hàng .cau-hoi nhưng không có .tra-loi — nó có kiểm tra bàn phím riêng (thu-day-du.mjs nhóm 20).
+        const cau = page.locator('section.ch .cau-hoi details');
         const soCau = await cau.count();
         const dangMo = () => cau.first().evaluate(d => d.open);
         if (!ok(`${nhan}: có câu hỏi thường gặp, lúc đầu đều đóng`,
@@ -1973,9 +1975,11 @@ try {
       ['nút chính', 'main .nut-chinh', 390],
       ['nút phụ', 'main .nut-vien', 390],
       ['liên kết có mũi tên', 'main .lien-ket', 390],
-      ['hàng câu hỏi thường gặp', '.cau-hoi summary', 390],
+      ['hàng câu hỏi thường gặp', 'section.ch .cau-hoi summary', 390],
+      ['hàng gập «Cách đọc nhãn khay»', '.nk-gap summary', 390],
       ['link chân trang', 'footer .ct-cot a', 390],
       ['dòng địa chỉ ở khối mở đầu', '.kmd-dia-chi', 390],
+      ['ô lối tắt ở khối mở đầu', 'a.kmd-o', 390],
       ['link điều hướng trên thanh', '.dt-nav a:not([aria-current])', 1440],
       ['nút ngôn ngữ trên thanh', 'details.dt-ngon-ngu summary', 1440],
     ];
@@ -2181,15 +2185,15 @@ try {
         }),
       };
     });
-    // Khung của từng ảnh theo bề rộng màn hình: dưới 600px dùng khung điện thoại (khungNho), từ 600px khung chính.
+    // Khung của từng ảnh theo bề rộng màn hình [dưới 600px, 600–899px, từ 900px]: thường dưới 600px là khung điện thoại
+    // (khungNho), từ 600px khung chính; ảnh màn đầu trang chủ (mocNho={900}) giữ dải 5:2 tới hết 899px.
     const KHUNG_MONG = {
-      'hero-vi-gas': ['4x5', '4x3'], 'bo-van-mo-can': ['1x1', '4x5'],
-      'mon-an-chia-se': ['4x3', '3x2'], 'bua-an-cung-ban': ['4x3', '3x2'],
-      'quay-chon-bo': ['4x3', '4x3'],
+      'dau-trang-cat-bo': ['5x2', '5x2', '4x5'],
+      'mon-an-chia-se': ['4x3', '3x2', '3x2'],
       // Ảnh chụp thật mặt tiền (Đến Beeftown, khối Địa chỉ và lối lên): dọc 4:5 ở mọi cỡ màn.
-      'mat-tien': ['4x5', '4x5'],
+      'mat-tien': ['4x5', '4x5', '4x5'],
       // Hai ảnh chụp thật của "Ba bước tới bàn" (Đến Beeftown, 07/12/2026): 4:3 ở mọi cỡ màn.
-      'tu-ben-kia-duong': ['4x3', '4x3'], 'bien-hieu': ['4x3', '4x3'],
+      'tu-ben-kia-duong': ['4x3', '4x3', '4x3'], 'bien-hieu': ['4x3', '4x3', '4x3'],
     };
     for (const [rong, cao] of [[390, 844], [768, 1024], [1440, 900]]) {
       // Trang Thực đơn (bản mẫu A, 07/12/2026) chỉ có ảnh món, và ảnh món chỉ hiện khi đã công bố món: đo ở
@@ -2228,7 +2232,7 @@ try {
             ok(`${nhan}: mọi ảnh đang hiện đều tải về được, không file nào hỏng`, hienRa.every(k => k.daVe) && hong.length === 0,
                [...hienRa.filter(k => !k.daVe).map(k => `${k.id} chưa về`), ...hong].join(' | ')),
             ok(`${nhan}: mỗi ảnh dùng đúng khung của cỡ màn hình này, khung hiện đúng tỷ lệ của file`,
-               hienRa.every(k => k.file.startsWith(`${k.id}-${KHUNG_MONG[k.id]?.[rong < 600 ? 0 : 1]}-`) && Math.abs(k.rong / k.cao - k.tiLeFile) < 0.02),
+               hienRa.every(k => k.file.startsWith(`${k.id}-${KHUNG_MONG[k.id]?.[rong < 600 ? 0 : rong < 900 ? 1 : 2]}-`) && Math.abs(k.rong / k.cao - k.tiLeFile) < 0.02),
                hienRa.map(k => `${k.file} trong khung ${k.rong}×${k.cao}`).join(' | ')),
           ];
           if (tot.includes(false)) await chupLoi(page, `anh-cham${duong}-${rong}`);
