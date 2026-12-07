@@ -339,9 +339,9 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
   'tu-ben-kia-duong': {
     minhHoa: false,
     alt: {
-      vi: 'Tòa nhà số 63 Hồ Tùng Mậu nhìn từ bên kia đường, biển đỏ Beeftown ở trên cùng, cửa hàng GS25 ở tầng trệt.',
-      en: '63 Hồ Tùng Mậu seen from across the street: the red Beeftown sign at the top and a GS25 store at street level.',
-      ko: '길 건너에서 본 63 Hồ Tùng Mậu 앞모습이에요. 맨 위에는 빨간 Beeftown 간판이 있고, 맨 아래 길가에는 GS25 매장이 있어요.',
+      vi: 'Mặt tiền số 63 Hồ Tùng Mậu nhìn từ bên kia đường, biển đỏ Beeftown ở trên cùng, cửa hàng GS25 ở tầng trệt.',
+      en: 'The front of 63 Hồ Tùng Mậu seen from across the street: the red Beeftown sign at the top and a GS25 store at street level.',
+      ko: '길 건너에서 본 63 Hồ Tùng Mậu 정면이에요. 맨 위에는 빨간 Beeftown 간판이 있고, 맨 아래 길가에는 GS25 매장이 있어요.',
     },
   },
   'bien-hieu': {

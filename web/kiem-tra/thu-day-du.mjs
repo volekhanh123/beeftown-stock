@@ -933,7 +933,7 @@ try {
   // có chữ; hỏi đáp gập sẵn. Bộ câu hỏi và điều kiện hiện từng câu giữ như trang chữ-hiện-sẵn trước đó.
   await nhom('7c · ĐẾN BEEFTOWN: ẢNH THẬT Ở BƯỚC 1 VÀ 2, BƯỚC 3 CHỈ CHỮ, KHÔNG ẢNH MINH HỌA, HỎI ĐÁP GẬP SẴN ĐÚNG BỘ CÂU', async () => {
     const ALT_VI = [
-      'Tòa nhà số 63 Hồ Tùng Mậu nhìn từ bên kia đường, biển đỏ Beeftown ở trên cùng, cửa hàng GS25 ở tầng trệt.',
+      'Mặt tiền số 63 Hồ Tùng Mậu nhìn từ bên kia đường, biển đỏ Beeftown ở trên cùng, cửa hàng GS25 ở tầng trệt.',
       'Biển đỏ Beeftown và biển Nhà hàng bò nướng ở hai tầng trên cùng, nhìn từ dưới đường.',
     ];
     const CAU = { gio: 'Beeftown mở cửa mấy giờ?', gia: 'Ăn ở Beeftown khoảng bao nhiêu tiền?', len: 'Lên Beeftown bằng lối nào?',

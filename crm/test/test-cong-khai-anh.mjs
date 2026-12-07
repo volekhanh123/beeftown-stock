@@ -225,7 +225,7 @@ await nhom('1 · DANH MỤC ẢNH: ĐÚNG 43 ID, CỜ MINH HỌA, ALT BA THỨ T
   }
   // Alt tiếng Việt của hai ảnh bước 1 và 2: lời đã duyệt, chép từng chữ (07/12/2026).
   for (const [id, loi] of [
-    ['tu-ben-kia-duong', 'Tòa nhà số 63 Hồ Tùng Mậu nhìn từ bên kia đường, biển đỏ Beeftown ở trên cùng, cửa hàng GS25 ở tầng trệt.'],
+    ['tu-ben-kia-duong', 'Mặt tiền số 63 Hồ Tùng Mậu nhìn từ bên kia đường, biển đỏ Beeftown ở trên cùng, cửa hàng GS25 ở tầng trệt.'],
     ['bien-hieu', 'Biển đỏ Beeftown và biển Nhà hàng bò nướng ở hai tầng trên cùng, nhìn từ dưới đường.'],
   ]) ok(`${id}: alt tiếng Việt đúng từng chữ`, DANH_MUC_ANH[id]?.alt?.vi === loi, DANH_MUC_ANH[id]?.alt?.vi);
   // Phép dò phải thật sự bắt được chữ sai — thử ngay trên các alt của bộ ảnh cũ.
