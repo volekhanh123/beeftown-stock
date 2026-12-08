@@ -129,7 +129,10 @@
  *       bò, mỗi gói 150 g» chỉ với năm gói bò 150 g; dải đặt bàn nhanh (form mở) mở bằng «Gửi ngày, giờ, số người», GET
  *       như trước, đúng một nút gửi; đúng một ảnh tải ngay (dau-trang-cat-bo), không ảnh nào của bốn ảnh minh họa đã bỏ;
  *       một h1, JSON-LD đọc được, không lỗi JavaScript. Bấm ô Mua thịt về → /mua-thit-ve. Thẻ nhãn khay và câu hỏi đóng
- *       sẵn, Enter mở / đóng. Màn đầu 390 × 844: hai ô lối tắt trên thanh điều hướng đáy (vi: cả nút gửi).
+ *       sẵn, Enter mở / đóng. Màn đầu 390 × 844: hai ô lối tắt trên thanh điều hướng đáy (vi: cả nút gửi). Khối «Mua
+ *       thịt về» (U6c) chỉ khi trang đó nhận đơn, giữa ba bước và tầng 3: hai ô gói có ảnh thật, tên / cỡ / giá y như
+ *       thẻ trang Mua thịt về, link tới #goi-<mã> có thật; không câu gọi hẹn, không dòng giá khi chưa có VNPay (như trang
+ *       đó); không chữ đông lạnh trên trang chủ. Bấm ô gói → đúng thẻ gói.
  *
  * Hỏng thì ảnh chụp nằm ở kiem-tra/anh-loi/day-du/ (CI tải lên cùng artifact của
  * trinh-duyet.mjs).
@@ -4245,6 +4248,14 @@ try {
     // MON_MAU, có giá, có ảnh, không món sống) — tên, giá, nhóm đọc từ MON_MAU của database giả, không từ trang.
     const O_MON = ['F04', 'F09', 'F10', 'F12', 'F05', 'F24'].map(ma => MON_MAU.find(m => m.ma === ma));
     const GHI_ANH = { vi: 'Ảnh món là ảnh minh họa.', en: 'Dish photos are for illustration.', ko: '요리 사진은 연출 이미지예요.' };
+    // Khối Mua thịt về (U6c, 08/12/2026): chữ chép tay (vi: lời văn đã duyệt, bản A; en, ko: chữ của trang Mua thịt về
+    // và hai chuỗi mới). Ô gói mong đợi: hai gói có ảnh thật trong dữ liệu giả (MENU_THU / MENU_NAM_GOI), thứ tự trang.
+    const MTT = {
+      hieu: { vi: 'Mua thịt về', en: 'Take home', ko: '포장 구매' },
+      tieuDe: { vi: 'Thịt bò Beeftown, giao tận nơi', en: 'Beeftown beef, delivered to you', ko: 'Beeftown 소고기, 집까지 배달해 드려요' },
+      xemGoi: { vi: 'Xem các gói', en: 'See the packs', ko: '팩 보기' },
+    };
+    const O_GOI = ['ribeye-cap', 'la-galbi'];
     await page.setViewportSize({ width: 390, height: 844 });
     try {
       for (const [kichBan, oMong] of Object.entries(O_MUA)) {
@@ -4295,8 +4306,37 @@ try {
                   danhSachNhom: !!b.querySelector('.bacn-nhom, .bacn-luat'),
                 };
               })(),
+              // Khối Mua thịt về (U6c): có hay không, chỗ đứng, chữ, các ô gói.
+              soMtt: document.querySelectorAll('main section.mtt').length,
+              mtt: (() => {
+                const b = document.querySelector('main section.mtt');
+                return b && {
+                  truoc: b.previousElementSibling?.id ?? '', sau: b.nextElementSibling?.id ?? '',
+                  hieu: chu(b.querySelector('.hieu')), h2: chu(b.querySelector('h2')),
+                  cauGoi: [...b.querySelectorAll('[data-mtt-cau-goi]')].map(chu), dongGia: [...b.querySelectorAll('[data-mtt-dong-gia]')].map(chu),
+                  o: [...b.querySelectorAll('.mtt-goi > li')].map(li => ({
+                    soLink: li.querySelectorAll('a').length, href: li.querySelector('a')?.getAttribute('href') ?? '',
+                    ten: chu(li.querySelector('.mtt-o-ten')), co: chu(li.querySelector('.mtt-o-co')), gia: chu(li.querySelector('.mtt-o-gia')),
+                    tien: chu(li.querySelector('.mtt-o-gia [data-tien]')), alt: li.querySelector('img')?.getAttribute('alt'),
+                    lazy: li.querySelector('img')?.getAttribute('loading') === 'lazy', anh: li.querySelector('img')?.getAttribute('src') ?? '',
+                  })),
+                  xem: [...b.querySelectorAll('a:not(.mtt-o)')].map(a => [a.getAttribute('href'), chu(a), a.className]),
+                  nhanAnh: b.querySelectorAll('figcaption').length,
+                };
+              })(),
+              chuMain: (document.querySelector('main')?.textContent ?? '').replace(/\s+/g, ' '),
             };
           });
+          // Thẻ của cùng gói trên trang Mua thịt về cùng thứ tiếng, cùng kịch bản (đọc HTML trang đó, không chép tay).
+          const theMua = kq.mtt ? await page.evaluate(async ({ url, cacMa }) => {
+            const html = await (await fetch(url)).text();
+            const d = new DOMParser().parseFromString(html, 'text/html');
+            const chu = e => (e?.textContent ?? '').replace(/\s+/g, ' ').trim();
+            return { dongGia: !!d.querySelector('[data-mtv-dong-gia]'), the: cacMa.map(ma => {
+              const t = d.getElementById(`goi-${ma}`);
+              return t && { ten: chu(t.querySelector('h3')), co: chu(t.querySelector('.mtv-co-goi')), gia: chu(t.querySelector('.mtv-gia-tu')) };
+            }) };
+          }, { url: goc + duongDanTuongUng('/mua-thit-ve', nn), cacMa: kq.mtt.o.map(o => o.href.split('#goi-')[1] ?? '') }) : null;
           const oMongDoi = [{ href: duongDanTuongUng('/thuc-don', nn), ten: t.xemMenu, phu: t.phuThucDon },
             ...(oMong ? [{ href: duongDanTuongUng('/mua-thit-ve', nn), ten: t.muaThitVe, phu: oMong === 'nam_goi_150' ? t.phuMuaThitNamGoi : t.phuMuaThitChung }] : [])];
           const tot = [
@@ -4325,6 +4365,22 @@ try {
                 JSON.stringify(b));
             })(),
             ok(`${nhan}: thẻ mô tả có chữ`, kq.moTa.trim().length > 50, kq.moTa),
+            ok(`${nhan}: ${oMong ? 'đúng một khối «Mua thịt về», giữa ba bước (#trai-nghiem) và tầng 3 (#tang-3)' : 'không khối «Mua thịt về» (trang Mua thịt về không nhận đơn)'}`,
+               oMong ? kq.soMtt === 1 && kq.mtt.truoc === 'trai-nghiem' && kq.mtt.sau === 'tang-3' : kq.soMtt === 0, JSON.stringify({ so: kq.soMtt, truoc: kq.mtt?.truoc, sau: kq.mtt?.sau })),
+            ...(oMong ? [
+              ok(`${nhan}: khối Mua thịt về: nhãn, tiêu đề, link chữ «${MTT.xemGoi[nn]}» tới trang Mua thịt về; không câu gọi hẹn, không dòng giá khi chưa có VNPay (như trang Mua thịt về: ${theMua?.dongGia ? 'có' : 'không'} dòng giá)`,
+                 kq.mtt.hieu === MTT.hieu[nn] && kq.mtt.h2 === MTT.tieuDe[nn]
+                   && JSON.stringify(kq.mtt.xem) === JSON.stringify([[duongDanTuongUng('/mua-thit-ve', nn), MTT.xemGoi[nn], 'lien-ket']])
+                   && kq.mtt.cauGoi.length === 0 && kq.mtt.dongGia.length === 0 && theMua?.dongGia === false && kq.mtt.nhanAnh === 0,
+                 JSON.stringify(kq.mtt)),
+              ok(`${nhan}: hai ô gói có ảnh thật (${O_GOI.join(', ')}), mỗi ô một link tới #goi-<mã> có trên trang Mua thịt về; tên, cỡ gói, giá y như thẻ trang đó; alt rỗng, tải sau`,
+                 JSON.stringify(kq.mtt.o.map(o => o.href)) === JSON.stringify(O_GOI.map(ma => `${duongDanTuongUng('/mua-thit-ve', nn)}#goi-${ma}`))
+                   && kq.mtt.o.every((o, i) => o.soLink === 1 && o.alt === '' && o.lazy && /\/anh\/phan-bo-/.test(o.anh) && o.tien.length > 0
+                     && theMua.the[i] && o.ten === theMua.the[i].ten && o.co === theMua.the[i].co && o.gia === theMua.the[i].gia),
+                 JSON.stringify({ o: kq.mtt.o, the: theMua?.the })),
+            ] : []),
+            ok(`${nhan}: không chữ đông lạnh nào trên trang chủ`, !/đông lạnh|cấp đông|rã đông|ngăn đá|frozen|냉동/i.test(kq.chuMain),
+               (/.{0,40}(đông lạnh|cấp đông|rã đông|ngăn đá|frozen|냉동).{0,40}/i.exec(kq.chuMain) ?? [''])[0]),
           ];
           page.off('pageerror', ngheLoi);
           if (tot.includes(false)) await chupLoi(`huong-a-${kichBan}-${tenTep(duong)}`);
@@ -4336,6 +4392,11 @@ try {
       await page.goto(goc + '/', { waitUntil: 'load' });
       await Promise.all([page.waitForURL(u => new URL(u).pathname === '/mua-thit-ve'), page.click('main .kmd a.kmd-o[href="/mua-thit-ve"]')]);
       ok('Bấm ô «Mua thịt về» ở màn đầu → trang /mua-thit-ve', new URL(page.url()).pathname === '/mua-thit-ve', page.url());
+      // Bấm ô gói đầu của khối Mua thịt về như khách: tới đúng thẻ gói trên trang Mua thịt về (neo #goi-ribeye-cap).
+      await page.goto(goc + '/', { waitUntil: 'load' });
+      await Promise.all([page.waitForURL(u => new URL(u).pathname === '/mua-thit-ve'), page.click('main section.mtt a.mtt-o[data-mtt-o="ribeye-cap"]')]);
+      const neo = await page.evaluate(() => ({ hash: location.hash, the: !!document.getElementById(location.hash.slice(1))?.matches('article.mtv-the') }));
+      ok('Bấm ô gói Ribeye with Cap ở khối Mua thịt về → /mua-thit-ve#goi-ribeye-cap, đúng thẻ gói đó', neo.hash === '#goi-ribeye-cap' && neo.the, JSON.stringify(neo));
 
       // Thẻ gấp: đóng sẵn, mở và đóng lại bằng bàn phím (Tab tới dòng tiêu đề, Enter), như mọi <details>.
       mayGia.datKichBan('day-du');
