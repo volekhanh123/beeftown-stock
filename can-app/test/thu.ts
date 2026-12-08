@@ -39,6 +39,7 @@ import { thuNoKyThuat } from './thu-no-ky-thuat.ts';
 import { thuDayChinh } from './thu-day-chinh.ts';
 import { thuGiaoDienGon } from './thu-giao-dien-gon.ts';
 import { thuBiKhay } from './thu-bi-khay.ts';
+import { thuMotNut } from './thu-mot-nut.ts';
 
 let dat = 0, hong = 0;
 const ok = (ten: string, dieuKien: boolean, chiTiet = '') => {
@@ -3109,6 +3110,7 @@ await thuNoKyThuat(ok, { fileCan, plu });
 await thuDayChinh(ok, { fileCan, plu });
 await thuBiKhay(ok, { fileCan, plu });
 await thuGiaoDienGon(ok);
+await thuMotNut(ok, { fileCan, plu });
 
 // =============================================================================
 console.log('7 · Chạy src/main.ts thật');
