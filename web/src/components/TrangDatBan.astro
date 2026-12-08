@@ -16,20 +16,41 @@
  * hoặc không. Con số bị chặn từ tầng database (lich_trong_theo_ma trả về
  * boolean) nên nó không tới được đây kể cả khi ai đó muốn hiện.
  *
- * Đổi ngày bằng form GET, gửi yêu cầu bằng form POST — cả hai không cần
- * JavaScript. Script cuối file chỉ BỔ TRỢ (lỗi sát ô, chặn bấm đúp, giữ chữ đã
- * gõ khi máy chủ báo lỗi); tắt JavaScript thì required của trình duyệt và máy
- * chủ vẫn làm đủ việc.
+ * Đổi ngày bằng link / form GET, gửi yêu cầu bằng form POST — cả hai không cần
+ * JavaScript. Script cuối file chỉ BỔ TRỢ (đổi ngày là khung giờ của ngày đó
+ * hiện ngay, không gửi được khi ngày đang thấy lệch khung giờ, lỗi sát ô, chặn bấm
+ * đúp, giữ chữ đã gõ khi máy chủ báo lỗi); tắt JavaScript thì ba nút ngày (link),
+ * nút "Xem ngày này", required của trình duyệt và máy chủ vẫn làm đủ việc.
  *
- * ĐƯỜNG LÊN TRƯỚC KHI GỬI. Nhà hàng ở tầng 3, 63 Hồ Tùng Mậu; khách vào bằng lối
- * vào riêng ngay cạnh GS25 (Khánh quyết 09/10/2026) rồi đi thang máy lên (Khánh xác
- * nhận 11/10/2026: có thang máy). Khối LenTang3 bản gọn đứng TRƯỚC thẻ form (trên điện thoại:
- * phía trên; máy tính: cột bên trái) để khách biết địa chỉ và lối vào trước khi
- * bấm gửi.
+ * BỐ CỤC (07/12/2026, hướng A Khánh chọn): thứ tự trong mã là thứ tự trên màn hình, ở
+ * mọi bề rộng — đầu trang → thẻ kết quả / thẻ "chưa mở" / thẻ form → "Đặt bàn diễn ra
+ * thế nào" → khối tầng 3 bản gọn. Từ 900px hai cột: thẻ bên trái, ba bước và khối
+ * tầng 3 bên phải (dính khi màn đủ cao). Không CSS order: phím Tab đi đúng thứ khách đọc.
+ * Trên điện thoại, màn đầu đã có ô ngày và hàng giờ đầu tiên (khảo sát 07/12/2026: form
+ * bắt đầu ở y ≈ 960, quá một màn hình).
  *
- * Không có form (đã nhận yêu cầu, hay chưa mở hỏi bàn trực tuyến): thẻ kết quả /
- * thẻ "chưa mở" là điều khách cần đọc trước nhất, nên đứng TRƯỚC ba bước (cột chính,
- * bên trái), ba bước và LenTang3 lùi sang cột phụ.
+ * NGÀY: ba nút "Hôm nay", "Ngày mai", "Ngày khác". Một nguồn sự thật là ô lịch
+ * #hb-ngay (form GET): nút được đánh dấu (aria-current="date", thêm dấu ✓) luôn suy ra
+ * từ giá trị của ô — hôm nay, ngày mai, hay ngày khác (ô lịch hiện, ghi đúng ngày đó).
+ * Tắt JavaScript: hai nút đầu là link GET mang ngày, số người của địa chỉ và nguồn
+ * khách, tới #hb-gio; ô lịch luôn hiện.
+ *
+ * PHẦN KHÔNG BẮT BUỘC (dịp, ghi chú, ô nhận tin) gập trong một <details>, đóng sẵn —
+ * mở sẵn khi bên trong có chữ sẽ gửi đi (bản nháp mang dịp hay ghi chú). Ô nhận tin
+ * đã đánh dấu không bao giờ được gửi từ phần đang đóng mà khách không thấy.
+ *
+ * NGUỒN KHÁCH. utm_source / utm_medium / utm_campaign của địa chỉ trang đi vào ô
+ * ẩn của cả hai form (nguonTuDiaChi, lib/dat-ban.ts) và link của hai nút ngày —
+ * đổi ngày giữ nguồn, yêu cầu gửi đi ghi nguồn, cả khi tắt JavaScript. Ba khóa đi
+ * thành một bộ: địa chỉ mang dù một khóa thì bản nháp không điền thêm khóa nào.
+ *
+ * NGÀY TRÊN ĐỊA CHỈ THẮNG BẢN NHÁP. Bản nháp 15 phút chỉ đặt lại ngày của nó khi
+ * địa chỉ trang không có ?ngay= (trang lỗi máy chủ trả về); có ?ngay= là ngày khách
+ * vừa chọn (hỏi bàn nhanh, nút ngày, "Xem ngày này", đổi tại chỗ rồi tải lại) và giữ nguyên.
+ *
+ * ĐƯỜNG LÊN. Nhà hàng ở tầng 3, 63 Hồ Tùng Mậu; khách vào bằng lối vào riêng ngay cạnh
+ * GS25 (Khánh quyết 09/10/2026) rồi đi thang máy lên (Khánh xác nhận 11/10/2026: có thang
+ * máy). Khối LenTang3 bản gọn đứng sau ba bước (cột phải trên máy tính).
  *
  * ĐOẠN MỞ ĐẦU THEO THẺ. Thẻ "chưa mở" đang hiện thì đoạn mở đầu không hứa "nhà hàng gọi
  * lại" — chọn theo đúng biến chuaMo của thẻ. Lượt gửi vừa rồi KHÔNG CHẮC đã ghi
@@ -41,7 +62,7 @@
  */
 import { chu, dich, duongDanTuongUng } from '../lib/chu';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
-import { CAU_DAT_BAN, type TinhTrangDatBan, type KetQuaDatBan } from '../lib/dat-ban';
+import { CAU_DAT_BAN, KHOA_NGUON, nguonTuDiaChi, type TinhTrangDatBan, type KetQuaDatBan } from '../lib/dat-ban';
 import { homNayVn } from '../lib/noi-dung';
 import { congNgay } from '../lib/gio-vn';
 import { SO_KHACH_HOI_NHANH, lienHe, soKhachTuUrl } from '../lib/trang-cong-khai';
@@ -60,14 +81,29 @@ const tChung = chu(ngonNgu);
 const lh = lienHe(nd);
 
 const homNay = homNayVn();
+const ngayMai = congNgay(homNay, 1);
 const toiDa = congNgay(homNay, 60);
-// Số người khách đã chọn ở thanh hỏi bàn nhanh của màn đầu (?so_khach=, KhoiMoDau.astro): chọn sẵn ở ô số người.
+// Số người khách đã chọn ở thanh hỏi bàn nhanh của màn đầu (?so_khach=, KhoiMoDau.astro): chọn sẵn ở chip số người.
 // Không có hay số lạ thì 2 như trước. Số hợp lệ thì thắng chữ đã lưu của lượt trước (data-chon-tu-dia-chi): lựa
 // chọn khách vừa bấm mới hơn bản nháp cũ — số lạ ("abc", "9") thì KHÔNG, bản nháp vẫn được điền lại. Đổi ngày
-// (form GET bên dưới) mang số người theo, cả khi tắt JavaScript.
+// (nút ngày, form GET bên dưới) mang số người theo, cả khi tắt JavaScript.
 const soKhachXin = Astro.url.searchParams.get('so_khach');
 const soKhachChon = soKhachTuUrl(soKhachXin);
 const soKhachTuDiaChi = soKhachXin !== null && soKhachChon === Number(soKhachXin.trim());
+
+// Nguồn khách trên địa chỉ trang (?utm_source=google&utm_medium=maps&utm_campaign=gbp): chữ trơn, tối đa 100 ký tự.
+const nguon = nguonTuDiaChi(Astro.url);
+
+// Link của nút "Hôm nay" / "Ngày mai": đúng địa chỉ form GET "Xem ngày này" dựng — ngày, số người từ màn đầu, nguồn khách,
+// tới #hb-gio. Có JavaScript thì script đổi ngày tại chỗ thay vì đi theo link.
+const diaChiNgay = (ngay: string) => {
+  const q = new URLSearchParams({ ngay });
+  if (soKhachTuDiaChi) q.set('so_khach', String(soKhachChon));
+  for (const k of KHOA_NGUON) if (nguon[k]) q.set(k, nguon[k] as string);
+  return `${duongDan}?${q}#hb-gio`;
+};
+// Nút được đánh dấu suy ra từ ngày đang hiện (script làm lại đúng phép này mỗi lần ô ngày đổi).
+const loaiNgay = tinhTrang.ngay === homNay ? 'hom-nay' : tinhTrang.ngay === ngayMai ? 'ngay-mai' : 'khac';
 
 const chonDuoc = tinhTrang.khung.filter(k => k.con_cho && !k.da_qua);
 const trua = chonDuoc.filter(k => k.buoi === 'trua');
@@ -139,11 +175,28 @@ const t = dich(ngonNgu, {
   // --- Thẻ form --------------------------------------------------------------
   yeuCau:  { vi: 'Yêu cầu của bạn', en: 'Your request', ko: '문의 내용' },
   ngay:    { vi: 'Ngày đến', en: 'Date', ko: '방문 날짜' },
+  // Ba nút chọn ngày nhanh (4_LoiVan, vong_4, bản A).
+  homNay:  { vi: 'Hôm nay', en: 'Today', ko: '오늘' },
+  ngayMai: { vi: 'Ngày mai', en: 'Tomorrow', ko: '내일' },
+  ngayKhac: { vi: 'Ngày khác', en: 'Another day', ko: '다른 날짜' },
   doiNgay: { vi: 'Xem ngày này', en: 'Show this date', ko: '이 날짜 보기' },
+  // Chỉ hiện cùng ô lịch và nút "Xem ngày này" (nằm trong khối #hb-lich): câu nói "ở ô trên".
   ngayTruoc: {
-    vi: 'Ngày bạn chọn lúc nãy đã được điền lại ở ô trên — bấm “Xem ngày này” để xem giờ của ngày đó.',
-    en: 'We have put back the date you chose earlier — tap “Show this date” to see its times.',
+    vi: 'Ngày bạn chọn lúc nãy đã được điền lại ở ô trên, bấm “Xem ngày này” để xem giờ của ngày đó.',
+    en: 'We have put back the date you chose earlier. Tap “Show this date” to see its times.',
     ko: '앞서 고르신 날짜를 다시 넣어 두었어요. ‘이 날짜 보기’를 눌러 그날의 시간대를 확인해 주세요.',
+  },
+  // Câu trạng thái (role="status") chỉ trong lúc script đang lấy khung giờ của ngày mới.
+  dangLay: {
+    vi: 'Đang lấy khung giờ của ngày bạn chọn.',
+    en: 'Getting the times for the day you chose.',
+    ko: '선택하신 날짜의 시간대를 불러오고 있어요.',
+  },
+  // Câu lỗi của ô giờ khi bấm gửi lúc chưa chọn giờ, sau khi khách đổi ngày làm khung giờ thay mới (thay câu thieuGio chung).
+  loiDoiNgay: {
+    vi: 'Bạn vừa đổi ngày. Vui lòng chọn khung giờ của ngày mới.',
+    en: 'You just changed the date. Please choose a time for the new date.',
+    ko: '날짜를 바꾸셨어요. 새 날짜의 시간대를 선택해 주세요.',
   },
   gio:     { vi: 'Giờ đến', en: 'Time', ko: '방문 시간' },
   trua:    { vi: 'Buổi trưa', en: 'Lunch', ko: '점심' },
@@ -166,11 +219,13 @@ const t = dich(ngonNgu, {
     en: 'We will call this number to confirm.',
     ko: '확인 전화는 이 번호로 드려요.',
   },
+  // Dòng mở phần không bắt buộc (4_LoiVan, vong_4, muc-ghi-chu-them, bản A).
+  them:    { vi: 'Thông tin thêm (không bắt buộc)', en: 'More details (optional)', ko: '추가 정보 (선택)' },
   dip:     { vi: 'Dịp gì', en: 'Occasion', ko: '방문 목적' },
   ghiChu:  { vi: 'Điều nhà hàng nên biết', en: 'Anything we should know', ko: '미리 알려 주실 내용' },
   nhanTinKM: {
-    vi: 'Nhận tin mới từ Beeftown. Không bắt buộc — việc giữ bàn không phụ thuộc vào ô này.',
-    en: 'Send me news from Beeftown. Optional — your table does not depend on this.',
+    vi: 'Nhận tin mới từ Beeftown. Không bắt buộc, việc giữ bàn không phụ thuộc vào ô này.',
+    en: 'Send me news from Beeftown. Optional, your table does not depend on this.',
     ko: 'Beeftown의 새 소식 받기. 선택 사항이며, 체크하지 않아도 테이블 문의에는 영향이 없어요.',
   },
   gui:     { vi: 'Gửi yêu cầu', en: 'Send request', ko: '문의 보내기' },
@@ -207,6 +262,13 @@ const t = dich(ngonNgu, {
     ko: 'Beeftown에 직접 연락하셔도 돼요: ',
   },
 });
+
+const NGAY_NHANH = [
+  { loai: 'hom-nay', chu: t.homNay, ngay: homNay, href: diaChiNgay(homNay) },
+  { loai: 'ngay-mai', chu: t.ngayMai, ngay: ngayMai, href: diaChiNgay(ngayMai) },
+  // Không có JavaScript: ô lịch luôn hiện ngay bên dưới, link chỉ đưa tới đó.
+  { loai: 'khac', chu: t.ngayKhac, ngay: '', href: '#hb-lich' },
+] as const;
 ---
 
 <section class="mo-dau-trang be-kem hb-dau">
@@ -218,22 +280,30 @@ const t = dich(ngonNgu, {
 </section>
 
 <section class="be-kem hb">
-  <div class:list={['khung', 'hb-luoi', { 'hb-luoi-da-nhan': daNhanYeuCau || chuaMo }]}>
+  <div class="khung hb-luoi">
 
+    {/* Cột chính: thẻ đã nhận, thẻ "chưa mở" hay thẻ form — điều khách cần làm hay cần đọc trước nhất. */}
+    <div class="hb-chinh">
     {daNhanYeuCau && ketQua && (
-      <div class="hb-the hb-da-nhan" data-ket-qua="da-nhan" data-ma={ketQua.ma} tabindex="-1">
+      <div class="the hb-the hb-da-nhan" data-ket-qua="da-nhan" data-ma={ketQua.ma} tabindex="-1">
         <h2 class="hb-tieu-de-the">{t.daNhan}</h2>
         {ketQua.ma && (
           <p class="hb-ma">{t.maYeuCau}<strong>{ketQua.ma}</strong></p>
         )}
         <p class="hb-chua-giu"><strong>{t.chuaGiuBan}</strong></p>
         <p class="hb-giu-ma">{t.giuMa}</p>
+        {/* Cùng link, cùng chữ với khung lỗi bên dưới (nutNhanTin): khách muốn hỏi thêm thì nhắn thẳng. */}
+        {nutNhanTin && (
+          <div class="hang-nut hb-nhan-tin">
+            <a class="nut nut-vien" href={nutNhanTin.url} rel="noopener"><BieuTuong ten="tin-nhan" />{nutNhanTin.chu}</a>
+          </div>
+        )}
         <a class="lien-ket" href={duongDanTuongUng('/thuc-don', ngonNgu)}>{tChung.xemMenu}<BieuTuong ten="mui-ten" /></a>
       </div>
     )}
 
     {chuaMo && (
-      <div class="hb-the hb-chua-mo">
+      <div class="the hb-the hb-chua-mo">
         {/* Form vừa đóng (hay đọc lịch hỏng) đúng lúc khách gửi: câu trả lời cho lượt gửi
             đó — kể cả "không chắc đã ghi" — vẫn phải tới tay khách, không bị thay im lặng
             bằng "chưa mở hỏi bàn trực tuyến". */}
@@ -262,27 +332,8 @@ const t = dich(ngonNgu, {
       </div>
     )}
 
-    <div class="hb-ben">
-      <h2 class="hb-nho">{t.cachHoi}</h2>
-      <ol class="hb-buoc">
-        <li class:list={{ 'hb-xong': daNhanYeuCau }}>
-          <span class="hb-so" aria-hidden="true">{daNhanYeuCau ? <BieuTuong ten="da-chep" /> : '1'}</span>
-          <span>{t.buoc1}</span>
-        </li>
-        <li class:list={{ 'hb-dang-cho': daNhanYeuCau }}>
-          <span class="hb-so" aria-hidden="true">2</span>
-          <span>{t.buoc2}</span>
-        </li>
-        <li class="hb-buoc-chinh">
-          <span class="hb-so" aria-hidden="true">3</span>
-          <span>{t.buoc3}</span>
-        </li>
-      </ol>
-      <LenTang3 gon ngonNgu={ngonNgu} noiDung={nd} />
-    </div>
-
     {!daNhanYeuCau && !chuaMo && (
-      <div class="hb-the hb-form">
+      <div class="the hb-the hb-form">
         <h2 class="hb-tieu-de-the">{t.yeuCau}</h2>
 
         {loiLuotGui && (
@@ -298,15 +349,37 @@ const t = dich(ngonNgu, {
             gì tới dữ liệu khách đã điền ở form bên dưới. */}
         {/* action có #hb-gio: trang mới cuộn tới khung giờ và lần Tab kế tiếp vào ngay
             giờ đầu tiên, thay vì quay về đầu trang (form GET giữ nguyên phần #). */}
-        <form method="GET" action={`${duongDan}#hb-gio`} class="form-dat hb-doi-ngay" data-doi-ngay>
+        <form method="GET" action={`${duongDan}#hb-gio`} class="form-dat hb-doi-ngay" data-doi-ngay data-loi-ngay={loi.thieuNgay}>
           <div class="o">
-            <label for="hb-ngay">{t.ngay}</label>
-            <div class="hb-hang-ngay">
-              <input type="date" id="hb-ngay" name="ngay" value={tinhTrang.ngay} min={homNay} max={toiDa} />
-              {soKhachTuDiaChi && <input type="hidden" name="so_khach" value={soKhachChon} data-so-khach-giu />}
-              <button type="submit" class="nut nut-vien">{t.doiNgay}</button>
+            <label for="hb-ngay" id="hb-nhan-ngay">{t.ngay}</label>
+            {/* Ba nút ngày: link (tắt JavaScript vẫn đi được); nút đang chọn mang aria-current="date" và dấu ✓. */}
+            <div class="hb-ngay-nhanh" role="group" aria-labelledby="hb-nhan-ngay" data-hom-nay={homNay} data-ngay-mai={ngayMai}>
+              {NGAY_NHANH.map(n => (
+                <a class="hb-chon-ngay" href={n.href} data-ngay-nhanh={n.loai} data-ngay={n.ngay || undefined}
+                   aria-current={n.loai === loaiNgay ? 'date' : undefined} aria-describedby="loi-ngay">{n.chu}</a>
+              ))}
             </div>
-            <p class="hb-ngay-truoc nho" id="hb-ngay-truoc" data-ngay-truoc hidden>{t.ngayTruoc}</p>
+            {/* Câu trạng thái: trống, chỉ có chữ trong lúc script lấy khung giờ của ngày mới (đọc lên nhẹ nhàng). */}
+            <p class="hb-dang-lay nho" role="status" data-dang-lay={t.dangLay}></p>
+            {/* Ô lịch "Ngày khác": luôn hiện khi tắt JavaScript; có JavaScript thì ẩn khi ngày là hôm nay hay ngày mai. */}
+            <div class="hb-lich" id="hb-lich" data-lich>
+              <div class="hb-hang-ngay">
+                <input type="date" id="hb-ngay" name="ngay" value={tinhTrang.ngay} min={homNay} max={toiDa} />
+                {soKhachTuDiaChi && <input type="hidden" name="so_khach" value={soKhachChon} data-so-khach-giu />}
+                {KHOA_NGUON.map(k => nguon[k] && <input type="hidden" name={k} value={nguon[k]} />)}
+                <button type="submit" class="nut nut-vien">{t.doiNgay}</button>
+              </div>
+              <p class="hb-ngay-truoc nho" id="hb-ngay-truoc" data-ngay-truoc hidden>{t.ngayTruoc}</p>
+            </div>
+            {/* Ẩn ô lịch trước khi trang hiện ra (không chớp): chạy ngay tại đây, trước script chính ở cuối trang. */}
+            <script is:inline>
+              (function () {
+                var l = document.getElementById('hb-lich'), o = document.getElementById('hb-ngay'), g = l && l.previousElementSibling && l.previousElementSibling.previousElementSibling;
+                if (l && o && g && (o.value === g.getAttribute('data-hom-nay') || o.value === g.getAttribute('data-ngay-mai'))) l.hidden = true;
+              })();
+            </script>
+            {/* Câu lỗi của ngày (chỉ khi có JavaScript): bấm gửi lúc ô ngày trống, ngoài khoảng cho phép, hay ngày hết chỗ. */}
+            <p class="loi-o" data-loi="ngay" id="loi-ngay" hidden></p>
           </div>
         </form>
 
@@ -314,12 +387,16 @@ const t = dich(ngonNgu, {
           <p class="hb-het-cho" id="hb-gio"><strong>{t.hetCho}</strong></p>
         ) : (
           <form method="POST" action={duongDan} class="form-dat hb-gui" data-hoi-ban
-                data-dang-gui-chu={t.dangGui} data-loi-gio={loi.thieuGio}
+                data-dang-gui-chu={t.dangGui} data-loi-gio={loi.thieuGio} data-loi-gio-doi-ngay={t.loiDoiNgay}
                 data-loi-ho-ten={loi.thieuHoTen} data-loi-sdt={loi.thieuSdt}>
             <input type="hidden" name="ngay" value={tinhTrang.ngay} />
+            {/* Luôn đủ ba ô (trống khi địa chỉ không mang nguồn): script điền lại được sau khi máy chủ báo lỗi. */}
+            {KHOA_NGUON.map(k => <input type="hidden" name={k} value={nguon[k] ?? ''} />)}
 
             <fieldset class="o hb-gio" id="hb-gio" data-o="gio" aria-describedby="loi-gio">
               <legend>{t.gio} <em>({t.batBuoc})</em></legend>
+              {/* data-cac-khung: phần script thay khi khách đổi ngày (khung giờ của ngày mới, hay câu hết chỗ). */}
+              <div data-cac-khung>
               {trua.length > 0 && (
                 <>
                   <p class="hb-buoi" id="hb-buoi-trua">{t.trua}</p>
@@ -346,19 +423,24 @@ const t = dich(ngonNgu, {
                   </div>
                 </>
               )}
+              </div>
               <p class="loi-o" data-loi="gio" id="loi-gio" hidden></p>
             </fieldset>
 
-            <div class="o">
-              <label for="hb-so-khach">{t.soKhach} <em>({t.batBuoc})</em></label>
-              <small id="goi-y-so-khach">{t.soKhachPhu}</small>
-              <select id="hb-so-khach" name="so_khach" required aria-describedby="goi-y-so-khach"
+            {/* Số người: chip radio cùng lưới với khung giờ, thay ô chọn. Cùng tên so_khach, cùng giá trị 1 đến 8. */}
+            <fieldset class="o hb-so-khach" data-o="so_khach" aria-describedby="goi-y-so-khach"
                       data-chon-tu-dia-chi={soKhachTuDiaChi ? '' : undefined}>
+              <legend>{t.soKhach} <em>({t.batBuoc})</em></legend>
+              <small id="goi-y-so-khach">{t.soKhachPhu}</small>
+              <div class="hb-chip">
                 {SO_KHACH_HOI_NHANH.map(n => (
-                  <option value={n} selected={n === soKhachChon}>{n}</option>
+                  <label class="hb-chip-o">
+                    <input type="radio" name="so_khach" value={n} checked={n === soKhachChon} required />
+                    <span>{n}</span>
+                  </label>
                 ))}
-              </select>
-            </div>
+              </div>
+            </fieldset>
 
             <div class="o">
               <label for="hb-ho-ten">{t.hoTen} <em>({t.batBuoc})</em></label>
@@ -375,20 +457,29 @@ const t = dich(ngonNgu, {
               <p class="loi-o" data-loi="sdt" id="loi-sdt" hidden></p>
             </div>
 
-            <div class="o">
-              <label for="hb-dip">{t.dip} <em>({t.khongBatBuoc})</em></label>
-              <input type="text" id="hb-dip" name="dip" maxlength="100" autocapitalize="sentences" />
-            </div>
+            {/* Phần không bắt buộc: một <details> đóng sẵn (mở, đóng không cần JavaScript). Script mở nó khi bên trong có chữ
+                sẽ gửi đi, và không gửi ô nhận tin đã đánh dấu từ phần đang đóng. */}
+            <div class="cau-hoi hb-them-khung">
+              <details class="hb-them" data-them>
+                <summary>{t.them}<BieuTuong ten="cong" class="bt-mo" /><BieuTuong ten="tru" class="bt-dong" /></summary>
+                <div class="hb-them-than">
+                  <div class="o">
+                    <label for="hb-dip">{t.dip} <em>({t.khongBatBuoc})</em></label>
+                    <input type="text" id="hb-dip" name="dip" maxlength="100" autocapitalize="sentences" />
+                  </div>
 
-            <div class="o">
-              <label for="hb-ghi-chu">{t.ghiChu} <em>({t.khongBatBuoc})</em></label>
-              <textarea id="hb-ghi-chu" name="ghi_chu" rows="3" maxlength="500"></textarea>
-            </div>
+                  <div class="o">
+                    <label for="hb-ghi-chu">{t.ghiChu} <em>({t.khongBatBuoc})</em></label>
+                    <textarea id="hb-ghi-chu" name="ghi_chu" rows="3" maxlength="500"></textarea>
+                  </div>
 
-            {/* KHÔNG required, KHÔNG chọn sẵn. Xem lý do trong lib/dat-ban.ts. */}
-            <div class="hb-dong-y">
-              <input type="checkbox" id="hb-dong-y" name="dong_y_nhan_tin" value="co" />
-              <label for="hb-dong-y">{t.nhanTinKM}</label>
+                  {/* KHÔNG required, KHÔNG chọn sẵn. Xem lý do trong lib/dat-ban.ts. Cả hàng là nhãn (vùng bấm ≥ 48px). */}
+                  <label class="hb-dong-y">
+                    <input type="checkbox" id="hb-dong-y" name="dong_y_nhan_tin" value="co" />
+                    <span>{t.nhanTinKM}</span>
+                  </label>
+                </div>
+              </details>
             </div>
 
             <button type="submit" class="nut nut-chinh hb-nut-gui">{t.gui}</button>
@@ -397,6 +488,26 @@ const t = dich(ngonNgu, {
         )}
       </div>
     )}
+    </div>
+
+    <div class="hb-ben">
+      <h2 class="hb-nho">{t.cachHoi}</h2>
+      <ol class="hb-buoc">
+        <li class:list={{ 'hb-xong': daNhanYeuCau }}>
+          <span class="hb-so" aria-hidden="true">{daNhanYeuCau ? <BieuTuong ten="da-chep" /> : '1'}</span>
+          <span>{t.buoc1}</span>
+        </li>
+        <li class:list={{ 'hb-dang-cho': daNhanYeuCau }}>
+          <span class="hb-so" aria-hidden="true">2</span>
+          <span>{t.buoc2}</span>
+        </li>
+        <li class="hb-buoc-chinh">
+          <span class="hb-so" aria-hidden="true">3</span>
+          <span>{t.buoc3}</span>
+        </li>
+      </ol>
+      <LenTang3 gon ngonNgu={ngonNgu} noiDung={nd} />
+    </div>
   </div>
 </section>
 
@@ -406,9 +517,13 @@ const t = dich(ngonNgu, {
    *
    * · Lỗi sát ô: câu lấy từ data-loi-* trên form (cùng câu máy chủ nói).
    * · Chặn bấm đúp: lần gửi thứ hai bị bỏ, nút khóa và ghi "Đang gửi…".
+   * · Đổi ngày tại chỗ: bấm nút ngày hay đổi ô lịch là khung giờ của ngày đó hiện
+   *   ngay, không tải lại trang (taiNgay bên dưới); ngày đang thấy lệch khung giờ thì
+   *   không gửi được. Nút ngày được đánh dấu luôn suy ra từ ô lịch (capNhatNgay).
    * · Giữ chữ đã gõ: máy chủ KHÔNG trả lại các ô đã điền khi báo lỗi (POST →
    *   chuyển hướng → GET, kết quả qua cookie — lib/xu-ly-form.ts), nên trước khi
-   *   gửi, các ô được giữ trong sessionStorage của thẻ trình duyệt này 15 phút.
+   *   gửi, các ô được giữ trong sessionStorage của thẻ trình duyệt này 15 phút —
+   *   cả nguồn khách (utm_*), vì trang báo lỗi là đường dẫn trơn.
    *   Ô "nhận tin mới" KHÔNG được giữ: sự đồng ý phải là một cú bấm mới.
    * · Ngày so bằng chuỗi ISO 'YYYY-MM-DD' (so chuỗi đúng thứ tự ngày) — không
    *   dựng Date, không đụng múi giờ của máy khách.
@@ -420,7 +535,7 @@ const t = dich(ngonNgu, {
 
   const KHOA = 'bt-hoi-ban';
   const SONG_MS = 15 * 60 * 1000;
-  const O_GIU = ['so_khach', 'ho_ten', 'sdt', 'dip', 'ghi_chu'] as const;
+  const O_GIU = ['so_khach', 'ho_ten', 'sdt', 'dip', 'ghi_chu', 'utm_source', 'utm_medium', 'utm_campaign'] as const;
   type TenO = (typeof O_GIU)[number];
   type DaLuu = { luc: number; ngay: string; gio: string } & Record<TenO, string>;
   const LA_NGAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -456,65 +571,137 @@ const t = dich(ngonNgu, {
   if (khungKetQua?.dataset.ketQua === 'da-nhan' && khungKetQua.dataset.ma) guiSuKienMotLan('Lead', khungKetQua.dataset.ma);
   khungKetQua?.focus();
 
-  const form = document.querySelector<HTMLFormElement>('form[data-hoi-ban]');
+  // let: trang mở ở ngày hết chỗ thì chưa có form gửi — đổi sang ngày còn giờ, script dựng form của ngày đó (taiNgay).
+  let form = document.querySelector<HTMLFormElement>('form[data-hoi-ban]');
   const formNgay = document.querySelector<HTMLFormElement>('form[data-doi-ngay]');
   const oNgayXem = formNgay?.querySelector<HTMLInputElement>('input[name="ngay"]') ?? null;
-  // Ngày trang đang hiện: giá trị máy chủ dựng (thuộc tính value), không phải
-  // giá trị trình duyệt có thể tự điền lại khi bấm quay lại.
-  const ngayDangHien =
-    form?.querySelector<HTMLInputElement>('input[type="hidden"][name="ngay"]')?.value
-    ?? oNgayXem?.getAttribute('value') ?? '';
+  const lich = formNgay?.querySelector<HTMLElement>('[data-lich]') ?? null;
+  const nhomNgay = formNgay?.querySelector<HTMLElement>('.hb-ngay-nhanh') ?? null;
+  const nutNgay = [...(formNgay?.querySelectorAll<HTMLAnchorElement>('[data-ngay-nhanh]') ?? [])];
+  const dangLay = formNgay?.querySelector<HTMLElement>('[data-dang-lay]') ?? null;
+  // Ngày của khung giờ một trang: ô ẩn ngay của form gửi, không có form thì giá trị máy chủ dựng cho ô ngày (thuộc
+  // tính value) — không phải giá trị trình duyệt có thể tự điền lại khi bấm quay lại.
+  const ngayCuaTrang = (goc: ParentNode) =>
+    goc.querySelector<HTMLInputElement>('form[data-hoi-ban] input[type="hidden"][name="ngay"]')?.value
+    ?? goc.querySelector<HTMLInputElement>('form[data-doi-ngay] input[name="ngay"]')?.getAttribute('value') ?? '';
+  // Ngày của khung giờ đang hiện — đổi theo mỗi lần taiNgay thay khung giờ.
+  let ngayDangHien = ngayCuaTrang(document);
+  // Khách vừa tự đổi ngày (nút ngày, ô lịch) và khung giờ đã thay theo ngày mới: câu lỗi của ô giờ nói rõ điều đó.
+  let khachDoiNgay = false;
+  let vuaDoiNgay = false;
 
+  /** Giá trị một ô của form: ô chữ, ô chọn, hay nhóm radio (chip số người). */
+  function giaTri(f: HTMLFormElement, ten: string) {
+    const o = f.elements.namedItem(ten);
+    return o instanceof RadioNodeList || o instanceof HTMLInputElement || o instanceof HTMLSelectElement || o instanceof HTMLTextAreaElement
+      ? o.value : '';
+  }
   function oCua(f: HTMLFormElement, ten: string) {
     const o = f.elements.namedItem(ten);
     return o instanceof HTMLInputElement || o instanceof HTMLSelectElement || o instanceof HTMLTextAreaElement ? o : null;
   }
   function layCacO(f: HTMLFormElement): Omit<DaLuu, 'luc' | 'ngay'> {
     const ra = { gio: f.querySelector<HTMLInputElement>('input[name="gio"]:checked')?.value ?? '' } as Omit<DaLuu, 'luc' | 'ngay'>;
-    for (const ten of O_GIU) ra[ten] = oCua(f, ten)?.value ?? '';
+    for (const ten of O_GIU) ra[ten] = giaTri(f, ten);
     return ra;
   }
 
-  // --- Điền lại chữ đã gõ ---------------------------------------------------------
-  const daLuu = docDaLuu();
-  if (form && daLuu) {
-    for (const ten of O_GIU) {
-      const o = oCua(form, ten);
-      const v = daLuu[ten];
-      if (!o || typeof v !== 'string' || !v) continue;
-      if (o instanceof HTMLSelectElement) {
-        if (o.hasAttribute('data-chon-tu-dia-chi')) continue;
-        if ([...o.options].some(op => op.value === v)) o.value = v;
-      } else if (!o.value) {
-        o.value = v;
-      }
+  // --- Ba nút ngày: đánh dấu theo ô lịch -------------------------------------------------
+  /** Đánh dấu đúng một nút theo ngày trong ô lịch; `moLich` true / false: hiện / ẩn ô lịch, bỏ trống: hiện khi ngày khác. */
+  function capNhatNgay(moLich?: boolean) {
+    if (!oNgayXem || !nhomNgay) return;
+    const v = oNgayXem.value;
+    const loai = v === nhomNgay.dataset.homNay ? 'hom-nay' : v === nhomNgay.dataset.ngayMai ? 'ngay-mai' : 'khac';
+    for (const a of nutNgay) {
+      if (a.dataset.ngayNhanh === loai) a.setAttribute('aria-current', 'date');
+      else a.removeAttribute('aria-current');
     }
-    // Giờ chỉ điền lại cho ĐÚNG ngày đã chọn: giờ của ngày khác mà hiện như đã
-    // chọn thì khách gửi nhầm ngày mà không biết.
-    if (daLuu.ngay === ngayDangHien && daLuu.gio) {
-      for (const r of form.querySelectorAll<HTMLInputElement>('input[name="gio"]')) {
-        if (r.value === daLuu.gio) r.checked = true;
+    if (lich) {
+      lich.hidden = !(moLich ?? (loai === 'khac' || !lich.hidden));
+      // Câu "ngày đã điền lại ở ô trên, bấm Xem ngày này" chỉ đúng khi ô lịch và nút đó đang hiện.
+      const bao = lich.querySelector<HTMLElement>('[data-ngay-truoc]');
+      if (bao && lich.hidden && !bao.hidden) {
+        bao.hidden = true;
+        moTaNgay(bao.id, false);
       }
     }
   }
+  /** Chỗ đưa con trỏ khi cần khách nhìn lại ngày: ô lịch nếu đang hiện, không thì nút ngày đang được đánh dấu. */
+  const oNgayThay = () => (lich && !lich.hidden ? oNgayXem : nutNgay.find(a => a.hasAttribute('aria-current')) ?? oNgayXem);
+
+  // --- Điền lại chữ đã gõ ---------------------------------------------------------
+  const daLuu = docDaLuu();
+  const thamSoTrang = new URLSearchParams(location.search);
+  // Nguồn khách đi thành một bộ ba: địa chỉ trang mang dù chỉ một khóa utm_* là nguồn của lượt vào này — ba ô ẩn giữ
+  // đúng những gì địa chỉ cho (máy chủ đã dựng), không lấy khóa còn thiếu từ bản nháp của lượt vào trước.
+  const nguonTuDiaChiTrang = O_GIU.some(ten => ten.startsWith('utm_') && thamSoTrang.has(ten));
+  /**
+   * Điền bản nháp vào form gửi `f` mà khung giờ là của ngày `ngay`. Một nguồn cho hai đường: form có sẵn lúc mở trang, và
+   * form dựng tại chỗ khi trang mở ở ngày hết chỗ rồi khung giờ của ngày khác tự tải (taiNgay). Phần gập mở theo chữ vừa
+   * điền: ganForm gọi moThemNeuCoChu SAU hàm này.
+   */
+  function dienLaiBanNhap(f: HTMLFormElement, d: DaLuu, ngay: string) {
+    for (const ten of O_GIU) {
+      const v = d[ten];
+      if (typeof v !== 'string' || !v) continue;
+      if (nguonTuDiaChiTrang && ten.startsWith('utm_')) continue;
+      if (ten === 'so_khach') {
+        // Số người hợp lệ trên địa chỉ (đến từ màn đầu) thắng bản nháp; số lạ trên địa chỉ thì bản nháp được điền lại.
+        if (f.querySelector('[data-o="so_khach"]')?.hasAttribute('data-chon-tu-dia-chi')) continue;
+        const chip = [...f.querySelectorAll<HTMLInputElement>('input[name="so_khach"]')].find(r => r.value === v);
+        if (chip) chip.checked = true;
+        continue;
+      }
+      const o = oCua(f, ten);
+      if (o && !o.value) o.value = v;
+    }
+    // Giờ chỉ điền lại cho ĐÚNG ngày đã chọn: giờ của ngày khác mà hiện như đã
+    // chọn thì khách gửi nhầm ngày mà không biết.
+    if (d.ngay === ngay && d.gio) {
+      for (const r of f.querySelectorAll<HTMLInputElement>('input[name="gio"]')) {
+        if (r.value === d.gio) r.checked = true;
+      }
+    }
+  }
+  if (form && daLuu) dienLaiBanNhap(form, daLuu, ngayDangHien);
+  // aria-describedby của ô ngày có thể trỏ tới hai câu (câu "ngày đã chọn trước", câu lỗi "chọn ngày"): thêm / bớt từng id.
+  function moTaNgay(id: string, co: boolean) {
+    if (!oNgayXem) return;
+    const ds = (oNgayXem.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(x => x && x !== id);
+    if (co) ds.push(id);
+    if (ds.length) oNgayXem.setAttribute('aria-describedby', ds.join(' '));
+    else oNgayXem.removeAttribute('aria-describedby');
+  }
+
   // Ngày đã chọn khác ngày đang hiện (máy chủ báo lỗi thì quay về hôm nay): đặt
-  // lại vào ô ngày của form GET và nói cho khách biết — không tự chuyển trang.
+  // lại vào ô ngày của form GET và nói cho khách biết — không tự chuyển trang; khung giờ
+  // của ngày đó tự tải ở cuối phần "Đổi ngày tại chỗ" (ô ngày lệch khung giờ).
+  // CHỈ khi địa chỉ trang không mang ngày (đường dẫn trơn máy chủ trả về sau lỗi): ngày trên địa chỉ là ngày khách vừa
+  // chọn (hỏi bàn nhanh ở trang chủ, nút ngày, "Xem ngày này", đổi tại chỗ rồi tải lại, link) — bản nháp cũ không được đè.
   if (oNgayXem && formNgay && daLuu && typeof daLuu.ngay === 'string' && LA_NGAY.test(daLuu.ngay)
+      && !thamSoTrang.has('ngay')
       && daLuu.ngay !== ngayDangHien
       && (!oNgayXem.min || daLuu.ngay >= oNgayXem.min)
       && (!oNgayXem.max || daLuu.ngay <= oNgayXem.max)) {
     oNgayXem.value = daLuu.ngay;
+    capNhatNgay();
     const bao = formNgay.querySelector<HTMLElement>('[data-ngay-truoc]');
-    if (bao) {
+    // Câu "ở ô trên" chỉ khi ô lịch đang hiện (ngày của bản nháp không phải hôm nay hay ngày mai).
+    if (bao && lich && !lich.hidden) {
       bao.hidden = false;
-      oNgayXem.setAttribute('aria-describedby', bao.id);
+      moTaNgay(bao.id, true);
     }
   }
+  // Trình duyệt có thể tự điền lại ô lịch (quay lại trang): nút được đánh dấu theo đúng giá trị đang có.
+  capNhatNgay();
 
   // Đổi ngày: giữ các ô chữ đang điền trước khi trang tải lại, với ngày MỚI. Giờ thì
   // không: giờ đã chọn thuộc về ngày cũ — mang sang thì ngày mới hiện sẵn một giờ khách
   // chưa từng chọn cho ngày đó.
   formNgay?.addEventListener('submit', () => {
+    // Trang sắp tải lại ở ngày mới: bỏ lượt tải khung giờ đang chờ (taiNgay), kẻo nó chen vào giữa chừng.
+    clearTimeout(henTai);
+    dangTai?.abort();
     const ngayMoi = oNgayXem?.value ?? '';
     const cu = docDaLuu();
     const o = form ? layCacO(form) : null;
@@ -526,30 +713,190 @@ const t = dich(ngonNgu, {
     ghiDaLuu({ ...(cu ?? {}), ...(o ?? {}), gio: '', ngay: ngayMoi, luc: Date.now() } as DaLuu);
   });
 
-  if (form) {
+  // --- Đổi ngày tại chỗ ----------------------------------------------------------------
+  // Lỗi đo trên beeftown.vn 07/12/2026: khách đổi ô ngày mà không bấm "Xem ngày này" thì yêu cầu vẫn mang ngày cũ.
+  // Nay khách bấm nút ngày hay đổi ô lịch (chọn trên lịch, gõ, hay phím mũi tên) là khung giờ của ngày đó hiện ngay,
+  // không tải lại trang: script xin trang của ngày đó — đúng địa chỉ form GET dựng: ngày, số người từ màn đầu, nguồn
+  // khách, KHÔNG BAO GIỜ họ tên hay số điện thoại — rồi chỉ thay khung giờ và ô ẩn ngày của form gửi. Mọi ô khách đã
+  // điền, cả ô nhận tin, đứng yên; giờ đã chọn thuộc ngày cũ nên mất cùng khung cũ. Ô lịch: chờ CHO_GO_MS sau phím cuối
+  // (gõ "08122026" đi qua vài ngày dở dang, không xin trang cho từng phím, con trỏ ở yên trong ô ngày); nút ngày: ngay.
+  // Tải không được (mất mạng): ô ngày lệch khung giờ — nút gửi chặn (ganForm); nút "Xem ngày này" vẫn còn đó.
+  // Trang của ngày mới không phải form hay câu hết chỗ (form vừa đóng, database hỏng): tải cả trang như nút
+  // "Xem ngày này" để khách thấy đúng tình trạng.
+  const CHO_GO_MS = 500;
+  let henTai: number | undefined;
+  let dangTai: AbortController | null = null;
+
+  const ngayHopLe = (n: string) => !!oNgayXem && LA_NGAY.test(n)
+    && (!oNgayXem.min || n >= oNgayXem.min) && (!oNgayXem.max || n <= oNgayXem.max);
+  const banSao = (goc: Node) => [...goc.childNodes].map(n => document.importNode(n, true));
+  /** Câu "Đang lấy khung giờ…" (role="status"): có chữ chỉ trong lúc đang lấy khung giờ của ngày mới. */
+  const baoDangLay = (co: boolean) => { if (dangLay) dangLay.textContent = co ? dangLay.dataset.dangLay ?? '' : ''; };
+
+  /** Thay khung giờ bằng khung của trang `doc` (ngày `ngay`). false = trang đó không có gì để thay. */
+  function thayKhungGio(doc: Document, ngay: string): boolean {
+    const formMoi = doc.querySelector<HTMLFormElement>('form[data-hoi-ban]');
+    const hetChoMoi = doc.querySelector<HTMLElement>('.hb-het-cho');
+    if (ngayCuaTrang(doc) !== ngay || (!formMoi && !hetChoMoi)) return false;
+    if (form) {
+      const khung = form.querySelector<HTMLElement>('[data-cac-khung]');
+      const khungMoi = formMoi?.querySelector<HTMLElement>('[data-cac-khung]');
+      const oAn = form.querySelector<HTMLInputElement>('input[type="hidden"][name="ngay"]');
+      if (!khung || !oAn || (formMoi && !khungMoi)) return false;
+      if (khungMoi) khung.replaceChildren(...banSao(khungMoi));
+      else if (hetChoMoi) {
+        // Ngày hết chỗ: câu hết chỗ đứng chỗ khung giờ, các ô khách đã điền vẫn ở dưới.
+        const cau = document.importNode(hetChoMoi, true);
+        cau.removeAttribute('id');
+        khung.replaceChildren(cau);
+      }
+      oAn.value = ngay;
+      return true;
+    }
+    const hetCho = document.querySelector<HTMLElement>('.hb-het-cho');
+    if (!hetCho) return false;
+    if (formMoi) {
+      // Trang mở ở ngày hết chỗ (chưa có form gửi), ngày mới còn giờ: dựng form của ngày đó.
+      const moi = document.importNode(formMoi, true);
+      hetCho.replaceWith(moi);
+      form = moi;
+      // Bản nháp (lượt gửi trước bị máy chủ báo lỗi đúng lúc hôm nay hết chỗ): điền như form có sẵn lúc mở trang.
+      const banNhap = docDaLuu();
+      if (banNhap) dienLaiBanNhap(moi, banNhap, ngay);
+      ganForm(moi);
+    } else if (hetChoMoi) {
+      hetCho.replaceChildren(...banSao(hetChoMoi));
+    }
+    return true;
+  }
+
+  async function taiNgay() {
+    clearTimeout(henTai);
+    dangTai?.abort();
+    dangTai = null;
+    baoDangLay(false);
+    const ngay = oNgayXem?.value ?? '';
+    if (!formNgay || !oNgayXem || ngay === ngayDangHien || !ngayHopLe(ngay)) return;
+    // Số người mang theo trên địa chỉ (đến từ màn đầu): số đang chọn, như lúc bấm "Xem ngày này".
+    const giuSoKhach = formNgay.querySelector<HTMLInputElement>('[data-so-khach-giu]');
+    const soKhachDangChon = form ? giaTri(form, 'so_khach') : '';
+    if (giuSoKhach && soKhachDangChon) giuSoKhach.value = soKhachDangChon;
+    const diaChi = new URL(formNgay.action, location.href);
+    diaChi.hash = '';
+    diaChi.search = '';
+    for (const [k, v] of new FormData(formNgay)) if (typeof v === 'string') diaChi.searchParams.append(k, v);
+    const huy = new AbortController();
+    dangTai = huy;
+    baoDangLay(true);
+    let doc: Document;
+    try {
+      const tra = await fetch(diaChi, { signal: huy.signal, credentials: 'same-origin', headers: { accept: 'text/html' } });
+      if (!tra.ok) return;
+      doc = new DOMParser().parseFromString(await tra.text(), 'text/html');
+    } catch {
+      return;   // mất mạng, hay khách đổi tiếp sang ngày khác (lượt này bị hủy)
+    } finally {
+      // Lượt này còn là lượt mới nhất (không bị lượt sau thay): tắt câu "đang lấy".
+      if (dangTai === huy) { dangTai = null; baoDangLay(false); }
+    }
+    // Khách đã đổi ô ngày lần nữa trong lúc chờ: trang này cũ rồi, lượt sau lo.
+    if (huy.signal.aborted || oNgayXem.value !== ngay) return;
+    if (!thayKhungGio(doc, ngay)) { formNgay.requestSubmit(); return; }
+    ngayDangHien = ngay;
+    vuaDoiNgay = khachDoiNgay;
+    const bao = formNgay.querySelector<HTMLElement>('[data-ngay-truoc]');
+    if (bao && !bao.hidden) {
+      bao.hidden = true;   // câu "bấm Xem ngày này" hết đúng
+      moTaNgay(bao.id, false);
+    }
+    // Tải lại trang hay bấm Back về đây thì máy chủ dựng đúng ngày đang thấy (địa chỉ chỉ có ngày, số người, nguồn).
+    history.replaceState(history.state, '', diaChi.pathname + diaChi.search + location.hash);
+  }
+
+  /** Câu lỗi "chọn ngày" (CAU_DAT_BAN.thieuNgay) sát ô ngày: bật khi bấm gửi lúc ô ngày trống / ngoài khoảng / hết chỗ, tắt khi đổi ngày. */
+  function loiNgay(co: boolean) {
+    const p = formNgay?.querySelector<HTMLElement>('[data-loi="ngay"]');
+    if (!oNgayXem || !p) return;
+    if (co) {
+      oNgayXem.setAttribute('aria-invalid', 'true');
+      p.textContent = formNgay?.dataset.loiNgay ?? '';
+      p.hidden = false;
+    } else {
+      oNgayXem.removeAttribute('aria-invalid');
+      p.hidden = true;
+      p.textContent = '';
+    }
+    moTaNgay(p.id, co);
+  }
+
+  if (oNgayXem) {
+    const hen = () => {
+      khachDoiNgay = true;
+      capNhatNgay(true);   // khách đang dùng ô lịch: ô lịch ở yên, kể cả khi chọn đúng ngày mai
+      if (oNgayXem.getAttribute('aria-invalid') === 'true' && ngayHopLe(oNgayXem.value)) loiNgay(false);
+      clearTimeout(henTai);
+      henTai = window.setTimeout(() => void taiNgay(), CHO_GO_MS);
+    };
+    oNgayXem.addEventListener('input', hen);
+    oNgayXem.addEventListener('change', hen);
+    for (const a of nutNgay) {
+      a.addEventListener('click', (e) => {
+        // Ctrl / Cmd / Shift + bấm: mở thẻ hay cửa sổ mới theo link như thường.
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        if (a.dataset.ngayNhanh === 'khac') {
+          // "Ngày khác": mở ô lịch và đưa con trỏ vào đó; ngày chỉ đổi khi khách chọn trên lịch.
+          capNhatNgay(true);
+          oNgayXem.focus();
+          return;
+        }
+        khachDoiNgay = true;
+        oNgayXem.value = a.dataset.ngay ?? '';
+        loiNgay(false);
+        capNhatNgay(false);
+        void taiNgay();
+      });
+    }
+    // Ô ngày đã lệch khung giờ ngay từ lúc mở (ngày của lượt gửi trước được điền lại ở trên, trình duyệt tự điền lại khi
+    // quay lại trang): tải khung giờ của ngày đang thấy.
+    if (oNgayXem.value !== ngayDangHien) void taiNgay();
+  }
+
+  if (form) ganForm(form);
+
+  function ganForm(form: HTMLFormElement) {
     form.noValidate = true;   // có JavaScript: lỗi hiện sát ô thay cho bong bóng của trình duyệt
     const nut = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     const chuNut = nut?.textContent ?? '';
     const oGio = form.querySelector<HTMLFieldSetElement>('[data-o="gio"]');
+    const them = form.querySelector<HTMLDetailsElement>('details[data-them]');
 
-    const KIEM: { ten: string; o: HTMLElement | null; dau: () => HTMLElement | null; dung: () => boolean; cau?: string }[] = [
+    // Phần không bắt buộc có chữ sẽ gửi đi (dịp, ghi chú, ô nhận tin đã đánh dấu).
+    const themCoChu = () => !!(giaTri(form, 'dip').trim() || giaTri(form, 'ghi_chu').trim()
+      || form.querySelector<HTMLInputElement>('input[name="dong_y_nhan_tin"]')?.checked);
+    // Bản nháp mang dịp hay ghi chú, trình duyệt tự điền lại các ô (quay lại trang): mở sẵn để khách thấy điều sẽ gửi.
+    const moThemNeuCoChu = () => { if (them && !them.open && themCoChu()) them.open = true; };
+    moThemNeuCoChu();
+
+    const KIEM: { ten: string; o: HTMLElement | null; dau: () => HTMLElement | null; dung: () => boolean; cau: () => string | undefined }[] = [
       {
         ten: 'gio', o: oGio,
         dau: () => form.querySelector<HTMLInputElement>('input[name="gio"]'),
         dung: () => !!form.querySelector('input[name="gio"]:checked'),
-        cau: form.dataset.loiGio,
+        // Khung giờ vừa thay theo ngày khách mới đổi (giờ đã chọn mất cùng khung cũ): nói rõ vì sao phải chọn lại.
+        cau: () => (vuaDoiNgay ? form.dataset.loiGioDoiNgay : form.dataset.loiGio),
       },
       {
         ten: 'ho_ten', o: oCua(form, 'ho_ten'),
         dau: () => oCua(form, 'ho_ten'),
         dung: () => !!oCua(form, 'ho_ten')?.value.trim(),
-        cau: form.dataset.loiHoTen,
+        cau: () => form.dataset.loiHoTen,
       },
       {
         ten: 'sdt', o: oCua(form, 'sdt'),
         dau: () => oCua(form, 'sdt'),
         dung: () => !!oCua(form, 'sdt')?.value.trim(),
-        cau: form.dataset.loiSdt,
+        cau: () => form.dataset.loiSdt,
       },
     ];
 
@@ -557,7 +904,7 @@ const t = dich(ngonNgu, {
       const p = form.querySelector<HTMLElement>(`[data-loi="${k.ten}"]`);
       if (co) {
         k.o?.setAttribute('aria-invalid', 'true');
-        if (p) { p.textContent = k.cau ?? ''; p.hidden = false; }
+        if (p) { p.textContent = k.cau() ?? ''; p.hidden = false; }
       } else {
         k.o?.removeAttribute('aria-invalid');
         if (p) { p.hidden = true; p.textContent = ''; }
@@ -571,16 +918,46 @@ const t = dich(ngonNgu, {
       nghe?.addEventListener('input', xet);
       nghe?.addEventListener('change', xet);
     }
+    // Đã chọn giờ của ngày mới: câu "vừa đổi ngày" hết đúng.
+    oGio?.addEventListener('change', () => { if (form.querySelector('input[name="gio"]:checked')) vuaDoiNgay = false; });
 
     form.addEventListener('submit', (e) => {
       // Bấm đúp, hoặc Enter lần hai trong lúc trang đang đi: bỏ.
       if (form.dataset.dangGui) { e.preventDefault(); return; }
+
+      // Ngày khách đang thấy khác ngày của khung giờ (vừa đổi mà khung giờ chưa kịp tải, hay tải không được): gửi
+      // lúc này là gửi yêu cầu cho ngày cũ. Không gửi — con trỏ về ngày và tải khung giờ của ngày đó ngay.
+      if (oNgayXem && oNgayXem.value !== ngayDangHien) {
+        e.preventDefault();
+        // Ô ngày trống (nút "Clear" của lịch iPhone) hay ngoài khoảng cho phép: không có khung giờ nào để tải — nói vì sao.
+        if (!ngayHopLe(oNgayXem.value)) loiNgay(true);
+        oNgayThay()?.focus();
+        void taiNgay();
+        return;
+      }
+      // Ngày đang hiện hết chỗ (khung giờ chỉ còn câu hết chỗ): không có giờ nào để chọn — câu lỗi "chọn ngày" sát
+      // ngày, con trỏ về ngày.
+      if (!form.querySelector('input[name="gio"]')) {
+        e.preventDefault();
+        loiNgay(true);
+        oNgayThay()?.focus();
+        return;
+      }
 
       const sai = KIEM.filter(k => !k.dung());
       for (const k of KIEM) datLoi(k, sai.includes(k));
       if (sai.length) {
         e.preventDefault();
         sai[0].dau()?.focus();
+        return;
+      }
+
+      // Phần không bắt buộc đang đóng mà có chữ sẽ gửi đi (nhất là ô nhận tin đã đánh dấu): không gửi điều khách không
+      // thấy — mở phần đó, con trỏ về dòng mở; bấm gửi lần nữa là gửi.
+      if (them && !them.open && themCoChu()) {
+        e.preventDefault();
+        them.open = true;
+        them.querySelector<HTMLElement>('summary')?.focus();
         return;
       }
 
@@ -603,22 +980,22 @@ const t = dich(ngonNgu, {
         nut.removeAttribute('aria-busy');
         nut.textContent = chuNut;
       }
+      moThemNeuCoChu();
     });
   }
 </script>
 
 <style>
-  /* ---- Khối thân: cột thông tin | thẻ ----------------------------------- */
+  /* ---- Khối thân: thẻ | cột ba bước ----------------------------------- */
   .hb { padding-block: 0 var(--muc-dem); }
   .hb-luoi {
     display: grid; gap: var(--k-6);
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
+  /* Từ 900px: thẻ (form, kết quả, chưa mở) cột trái rộng, ba bước + tầng 3 cột phải — đúng thứ tự trong mã. */
   @media (min-width: 900px) {
-    .hb-luoi { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--k-8); }
-    /* Đã nhận / chưa mở: thẻ kết quả đứng trước (cả trong mã lẫn trên màn hình). */
-    .hb-luoi-da-nhan { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .hb-luoi { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--k-8); }
   }
   /* Cột ba bước + tầng 3 cao chừng 500px: chỉ dính khi màn đủ cao, không thì link
      "Chỉ đường" / "Xem đường lên tầng 3" bị cắt dưới mép màn hình (máy phóng to 200 %). */
@@ -653,19 +1030,13 @@ const t = dich(ngonNgu, {
   .hb-dang-cho .hb-so { border-width: 3px; }
 
   /* ---- Thẻ (form / chưa mở / đã nhận) --------------------------------------- */
-  /* Cùng quy tắc với .the (cong-khai.css): nền xám nhạt --kem-sau trên trang trắng, viền mảnh,
-     đệm 20px (điện thoại) / 24px, không bóng đổ. Ô nhập bên trong nền trắng. */
-  .hb-the {
-    position: relative;
-    background: var(--kem-sau);
-    border: 1px solid var(--vien); border-radius: var(--bo-anh);
-    padding: var(--dem-the);
-  }
+  /* Nền, viền, bo góc, đệm: thẻ .the của khung trang (cong-khai.css) — trắng trên nền kem. */
+  .hb-the { position: relative; }
   /* Khung kết quả nhận con trỏ bằng script (tabindex="-1") để trình đọc màn hình
      đọc ngay; nó không phải thứ bấm được, nên không vẽ vòng focus quanh cả khung. */
   .hb-the:focus, .hb-loi:focus { outline: none; }
   .hb-tieu-de-the {
-    font-size: clamp(24px, 1.4vw + 18px, 32px); line-height: 1.2; margin: 0 0 var(--k-5);
+    font-size: clamp(24px, 1.4vw + 18px, 32px); line-height: 1.2; margin: 0 0 var(--k-4);
     text-wrap: balance;
   }
 
@@ -681,9 +1052,48 @@ const t = dich(ngonNgu, {
   .hb-loi p + p { margin-top: var(--k-2); color: var(--chu-chinh); }
   .hb-loi a { font-weight: 700; }
 
-  /* ---- Đổi ngày ----------------------------------------------------------- */
-  .hb-doi-ngay { margin: 0; padding-bottom: var(--k-5); border-bottom: 1px solid var(--vien); margin-bottom: var(--k-5); }
+  /* ---- Ngày: ba nút + ô lịch ----------------------------------------------- */
+  .hb-doi-ngay { margin: 0 0 var(--k-5); }
   .hb-doi-ngay .o { margin: 0; }
+  /* Ba nút cùng hàng, cùng cỡ với chip giờ (cao 48px, cách 8px). */
+  /* Ba nút ngày: nhãn tiếng Việt một dòng. Đo 08/12/2026 (Montserrat đậm): «Ngày khác» rộng 89px ở cỡ 16, 78px ở cỡ 14;
+     nút rộng 74px ở màn 320, 87px ở 360, 97px ở 390. Dưới 360px: hai cột, «Ngày khác» cả hàng (cỡ 16 vừa, "Tomorrow" không
+     bị cắt). Từ 360px: ba cột, cỡ 14, đệm ngang 2px. Từ 600px: nút đủ rộng, lại cỡ 16. */
+  .hb-ngay-nhanh { display: grid; gap: var(--k-2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hb-chon-ngay[data-ngay-nhanh='khac'] { grid-column: 1 / -1; }
+  .hb-chon-ngay {
+    position: relative;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    min-height: 48px; padding: var(--k-1) var(--k-3); border-radius: var(--bo);
+    border: 1px solid var(--vien-o); background: var(--kem); color: var(--than);
+    font-weight: 700; font-size: 16px; line-height: 1.25; text-decoration: none;
+    transition: background-color var(--nhanh), border-color var(--nhanh), color var(--nhanh);
+  }
+  @media (min-width: 360px) {
+    .hb-ngay-nhanh { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .hb-chon-ngay[data-ngay-nhanh='khac'] { grid-column: auto; }
+    .hb-chon-ngay { font-size: 14px; padding-inline: 2px; }
+  }
+  @media (min-width: 600px) {
+    .hb-chon-ngay { font-size: 16px; padding-inline: var(--k-3); }
+  }
+  @media (hover: hover) { .hb-chon-ngay:hover { border-color: var(--do); } }
+  /* Nút đang chọn: nền đỏ, chữ trắng VÀ dấu ✓ (không chỉ bằng màu) — như chip giờ. */
+  .hb-chon-ngay[aria-current] { background: var(--do); border-color: var(--do); color: var(--kem); }
+  .hb-chon-ngay[aria-current]::after {
+    content: '✓'; content: '✓' / '';
+    /* Góc trên, cao hơn dòng chữ (chữ giữa nút cao 48px bắt đầu từ ~14px): không đè chữ. */
+    position: absolute; top: 2px; right: 4px;
+    font-size: 11px; font-weight: 800; line-height: 1;
+  }
+  .hb-chon-ngay:focus-visible { outline: 3px solid var(--than); outline-offset: 2px; }
+  @media (forced-colors: active) {
+    .hb-chon-ngay[aria-current] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  }
+  .hb-dang-lay { margin: var(--k-2) 0 0; color: var(--chu-chinh); }
+  .hb-dang-lay:empty { margin: 0; }
+  .hb-lich { margin-top: var(--k-3); }
+  .hb-lich[hidden] { display: none; }
   .hb-hang-ngay { display: grid; gap: var(--k-2); grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 480px) {
     .hb-hang-ngay { grid-template-columns: minmax(0, 1fr) auto; }
@@ -694,9 +1104,9 @@ const t = dich(ngonNgu, {
   }
   .hb-het-cho { margin: 0; }
 
-  /* ---- Khung giờ: chip radio theo buổi ------------------------------------- */
-  fieldset.hb-gio { border: 0; padding: 0; min-width: 0; }
-  fieldset.hb-gio > legend { padding: 0; }
+  /* ---- Khung giờ, số người: chip radio ------------------------------------- */
+  fieldset.hb-gio, fieldset.hb-so-khach { border: 0; padding: 0; min-width: 0; }
+  fieldset.hb-gio > legend, fieldset.hb-so-khach > legend { padding: 0; }
   .hb-buoi {
     margin: var(--k-3) 0 var(--k-2);
     font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
@@ -705,13 +1115,17 @@ const t = dich(ngonNgu, {
   /* Hangul không giãn chữ như chữ in hoa Latin. */
   .hb-buoi:lang(ko) { letter-spacing: .02em; }
   .hb-buoi:first-of-type { margin-top: 0; }
-  /* Khung giờ là nút bấm, không phải ô chọn nhỏ xíu. Cao 48px — cùng chiều cao với ô nhập
-     và nút — để bấm được bằng ngón cái trong lúc đi đường. Chưa chọn: nền trắng như ô nhập;
-     đang chọn: nền đỏ, chữ trắng, thêm dấu ✓. */
+  /* Chip là nút bấm, không phải ô chọn nhỏ xíu. Cao 48px — cùng chiều cao với ô nhập
+     và nút — để bấm được bằng ngón cái trong lúc đi đường. Lưới 3 cột, 4 cột từ 360px, cách nhau 8px.
+     Chưa chọn: nền trắng như ô nhập; đang chọn: nền đỏ, chữ trắng, thêm dấu ✓. */
   .hb-chip {
     display: grid; gap: var(--k-2);
-    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  @media (min-width: 360px) {
+    .hb-chip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .hb-so-khach small + .hb-chip { margin-top: var(--k-2); }
   .hb-chip-o { position: relative; display: block; }
   .hb-chip-o input {
     position: absolute; inset: 0; width: 100%; height: 100%;
@@ -743,18 +1157,26 @@ const t = dich(ngonNgu, {
       background: Highlight; color: HighlightText; border-color: Highlight;
     }
   }
+  @media (prefers-reduced-motion: reduce) {
+    .hb-chip-o span, .hb-chon-ngay { transition: none; }
+  }
 
   .hb-gui textarea { min-height: 96px; resize: vertical; line-height: 1.55; }
 
-  /* ---- Ô đồng ý nhận tin: KHÔNG bắt buộc ----------------------------------- */
+  /* ---- Phần không bắt buộc: <details> kiểu câu hỏi thường gặp (.cau-hoi) --------- */
+  .hb-them-khung { margin: 0 0 var(--k-5); }
+  /* Cao 56px như mọi hàng câu hỏi thường gặp của trang (cong-khai.css), chỉ đổi khoảng đệm. */
+  .hb-them-khung summary { padding: var(--k-3) 0; }
+  .hb-them-than { padding: var(--k-2) 0 0; }
+
+  /* ---- Ô đồng ý nhận tin: KHÔNG bắt buộc; cả hàng là nhãn ------------------ */
   .hb-dong-y {
     display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--k-3);
     align-items: start;
-    padding: var(--k-4) 0; margin: 0 0 var(--k-4);
-    border-top: 1px solid var(--vien);
+    min-height: 48px; padding: var(--k-3) 0;
+    font-size: 15px; line-height: 1.5; cursor: pointer;
   }
   /* Ô đánh dấu 24px tự vẽ: cong-khai.css (.ck input[type='checkbox']). */
-  .hb-dong-y label { font-size: 15px; line-height: 1.5; cursor: pointer; }
 
   .hb-nut-gui { width: 100%; }
   .hb-chua-co-ban { margin: var(--k-3) 0 0; }
@@ -785,4 +1207,5 @@ const t = dich(ngonNgu, {
     line-height: 1.5;
   }
   .hb-giu-ma { margin: 0 0 var(--k-4); color: var(--chu-chinh); }
+  .hb-nhan-tin { margin: 0 0 var(--k-4); }
 </style>

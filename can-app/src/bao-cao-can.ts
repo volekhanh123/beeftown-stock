@@ -103,7 +103,7 @@ export interface TuyChonNhatKy {
    */
   oMaCan?: number;
   /**
-   * 2.19 — cân để khối lượng theo gam (thông số 212 = 4): đơn vị 1 ("đơn vị cân của hệ thống") là gam, không phải kg —
+   * 2.20 — cân để khối lượng theo gam (thông số 212 = 4): đơn vị 1 ("đơn vị cân của hệ thống") là gam, không phải kg —
    * số lượng × 0,001, đơn giá × 1000 (kgMotDonVi). Cân của quán ghi đơn vị 3 / 8 nên thường không dùng tới; chưa thử.
    */
   khoiLuongTheoGam?: boolean;
@@ -199,7 +199,7 @@ export function laTheoCai(donVi: number): boolean {
   return !(donVi in KG_MOT_DON_VI);
 }
 
-/** Số kg của một đơn vị cân ký; 2.19: đơn vị 1 là gam khi cân để khối lượng theo gam (thông số 212 = 4). */
+/** Số kg của một đơn vị cân ký; 2.20: đơn vị 1 là gam khi cân để khối lượng theo gam (thông số 212 = 4). */
 function kgMotDonVi(donVi: number, theoGam = false): number {
   return donVi === 1 && theoGam ? KG_MOT_DON_VI[4] : KG_MOT_DON_VI[donVi];
 }
@@ -398,7 +398,7 @@ export function docNhatKy(dong: string[], tuy: TuyChonNhatKy): KetQuaNhatKy {
 // -----------------------------------------------------------------------------
 /**
  * Số lẻ tiền và ô mã hàng từ các dòng TMS (nhiều khối TMS thì dòng sau thắng).
- * Không có thì 3 — như cân của quán (Spec202 = 203 = 3). 2.19: Spec212 = 4 → khoiLuongTheoGam.
+ * Không có thì 3 — như cân của quán (Spec202 = 203 = 3). 2.20: Spec212 = 4 → khoiLuongTheoGam.
  */
 export function tuyChonTuThongSo(dong: string[]): { soLeDonGia: number; soLeTien: number; oMaCan?: number; khoiLuongTheoGam?: boolean } {
   const spec = new Map<number, string>();
@@ -419,7 +419,7 @@ export function tuyChonTuThongSo(dong: string[]): { soLeDonGia: number; soLeTien
 }
 
 /**
- * Bảng PLU lúc đọc từ các dòng "PLU\t…" (file USB hoặc UPL PLU qua WiFi). Trùng số thì dòng sau thắng. theoGam (2.19): cân
+ * Bảng PLU lúc đọc từ các dòng "PLU\t…" (file USB hoặc UPL PLU qua WiFi). Trùng số thì dòng sau thắng. theoGam (2.20): cân
  * để khối lượng theo gam — dòng đơn vị 1 có giá cho 1 g.
  */
 export function pluLucDocTuDong(dong: string[], soLeDonGia: number, theoGam = false): Map<number, PluLucDoc> {

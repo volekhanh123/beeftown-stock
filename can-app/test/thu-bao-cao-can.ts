@@ -248,21 +248,21 @@ export async function thuBaoCaoCan(ok: Ok): Promise<void> {
   ok('2.17 giá khác cả giá/kg lẫn giá 100 g của PLU (số PLU nay là hàng khác) → mã trống, giữ đơn giá đọc được',
     khacGia.dong[0]?.maCan === '' && khacGia.dong[0]?.donGia === 84000, JSON.stringify(khacGia.dong[0]));
 
-  // 2.19 — cân để khối lượng theo gam (thông số 212 = 4): đơn vị 1 ("đơn vị cân của hệ thống") là gam.
-  ok('2.19 Spec212 = 4 (kể cả " 04 ") → khoiLuongTheoGam; 3 hay không có → không đặt',
+  // 2.20 — cân để khối lượng theo gam (thông số 212 = 4): đơn vị 1 ("đơn vị cân của hệ thống") là gam.
+  ok('2.20 Spec212 = 4 (kể cả " 04 ") → khoiLuongTheoGam; 3 hay không có → không đặt',
     ts(['TMS\t212\t4\t']).khoiLuongTheoGam === true && ts(['TMS\t212\t 04 \t']).khoiLuongTheoGam === true
     && ts(['TMS\t212\t3\t']).khoiLuongTheoGam === undefined && ts([]).khoiLuongTheoGam === undefined);
-  ok('2.19 donGiaKg theo gam: đơn vị 1 giá 1 g × 1000; đơn vị 3, 8 như cũ; không theo gam thì đơn vị 1 vẫn là kg',
+  ok('2.20 donGiaKg theo gam: đơn vị 1 giá 1 g × 1000; đơn vị 3, 8 như cũ; không theo gam thì đơn vị 1 vẫn là kg',
     donGiaKg(845, 1, true) === 845000 && donGiaKg(845000, 3, true) === 845000 && donGiaKg(84500, 8, true) === 845000
     && donGiaKg(845000, 1) === 845000);
   const bangG = pluLucDocTuDong([plu(1, '10001', '1', '845,3', 'x'), 'END\tPLU\t'], 3, true);
-  ok('2.19 bảng PLU theo gam: dòng đơn vị 1 "845,3" (845 đ / g) → 845.000 đ/kg, cân ký',
+  ok('2.20 bảng PLU theo gam: dòng đơn vị 1 "845,3" (845 đ / g) → 845.000 đ/kg, cân ký',
     giong(bangG.get(1), { ma: '10001', donGia: 845000, theoCai: false }), JSON.stringify([...bangG]));
   const banG = docNhatKy([
     rep(26, 12, 5, 9, 0, 0, 90, 1), res({ tien: '101400,3', plu: 1, sl: '120,0', dv: 1, donGia: '845,3', ten: 'x' }), 'REE\t',
     rep(26, 12, 5, 9, 1, 0, 91, 2), res({ tien: '101400,3', plu: 1, sl: '120,0', dv: 4, donGia: '845,3', ten: 'x' }), 'REE\t',
   ], { ...TUY, khoiLuongTheoGam: true, pluLucDoc: bangG });
-  ok('2.19 dòng bán theo gam (đơn vị 1 hay 4, 120 g, 845 đ / g) → 0,12 kg × 845.000 đ/kg, thành tiền 101.400 đ, gắn mã 10001',
+  ok('2.20 dòng bán theo gam (đơn vị 1 hay 4, 120 g, 845 đ / g) → 0,12 kg × 845.000 đ/kg, thành tiền 101.400 đ, gắn mã 10001',
     banG.dong.length === 2 && banG.dong.every(d => d.maCan === '10001' && d.donGia === 845000 && d.soLuong === 0.12 && !d.theoCai && d.thanhTien === 101400)
     && banG.loi.length === 0, JSON.stringify(banG.dong.map(d => [d.maCan, d.donGia, d.soLuong, d.thanhTien])));
 

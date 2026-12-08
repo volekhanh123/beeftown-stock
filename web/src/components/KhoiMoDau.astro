@@ -1,59 +1,56 @@
 ---
 /**
- * MÀN HÌNH ĐẦU TRANG CHỦ
+ * MÀN HÌNH ĐẦU TRANG CHỦ (hướng A, Khánh chọn 07/12/2026)
  *
- * H1 = dòng hiệu ("Nhà hàng bò nướng tại bàn", từ 24/11/2026 nằm TRONG h1, xem bên dưới) + câu chính.
- * Câu chính: "Không cần rành bò. Chọn theo gu, thấy giá trước." — câu chính cho khách của
- * THUONG-HIEU.md, Khánh đưa lên màn đầu ngày 12/11/2026 (thay câu của brief 06/10/2026, câu đó chuyển
- * xuống đoạn dẫn). Hai câu, mỗi câu một dòng; câu sau màu nhấn của bề mặt. Dòng hiệu đứng trên: chữ tiếng
- * Việt "Nhà hàng bò nướng tại bàn" (dongHieu của lib/chu.ts; en, ko dịch từ đó) — từ 23/11/2026, thay descriptor
- * "Beef Specialty Restaurant" ghi nguyên tiếng Anh trên cả trang tiếng Việt (descriptor vẫn ở dòng bản quyền
- * ở chân trang).
+ * Trên điện thoại, từ trên xuống — màn hình đầu đủ đường tới ba việc khách hay làm (xem món, mua thịt về, đặt bàn):
+ *  1. MỘT ảnh thật của bếp (dau-trang-cat-bo, ảnh T10: tay đeo găng, dao cắt lát khối bò có vân mỡ trên thớt đỏ):
+ *     dải thấp 5:2 trên điện thoại và máy tính bảng (dưới 900px: file 5:2, mocNho={900} của Anh), khung 4:5
+ *     cạnh phần chữ từ 900px. Ảnh tải ngay duy nhất của trang (uuTien); không chữ, không nhãn
+ *     trên ảnh — ảnh thật, không phải ảnh minh họa.
+ *  2. Địa chỉ ngắn (link sang Đến Beeftown) và câu chỉ đường ngay dưới: tầng 3 luôn đi kèm câu chỉ đường.
+ *  3. H1 như trước = dòng hiệu ("Nhà hàng bò nướng tại bàn", trong h1) + dấu chấm ẩn + hai câu của cauChinh
+ *     (câu chính cho khách của THUONG-HIEU.md, mỗi câu một dòng, câu sau màu nhấn).
+ *  4. Dòng dẫn (t.gioiThieu — lời văn đã duyệt 07/12/2026). Thẻ mô tả của trang không đọc chuỗi này.
+ *  5. Hai ô lối tắt cạnh nhau: «Xem thực đơn» (luôn có) và «Mua thịt về» — ô sau chỉ khi trang Mua thịt về đang
+ *     nhận đơn; dòng phụ của nó theo dữ liệu gói (lib/trang-chu.ts → oMuaThitManDau). Không ô Mua thịt về thì ô
+ *     Thực đơn chiếm cả hàng. Cả ô là một link, cao ≥ 56px.
+ *  6. Dải đặt bàn nhanh (form hỏi bàn đang mở): dòng mở «Gửi ngày, giờ, số người», hai ô chọn — ngày đến (14 ngày
+ *     tới) và số người — rồi nút gửi của nutMoDau() (GET sang trang Đặt bàn, #hb-gio). Không nút thứ hai: hai ô lối
+ *     tắt đã có đường sang Thực đơn. Form chưa mở thì không có dải, hai nút của nutMoDau() như trước.
+ *  7. Các dòng theo dữ liệu, cùng điều kiện như trước: ngày mở (ba trạng thái), câu trạng thái chủ công bố, link
+ *     theo dõi Facebook. Không có dòng nào thì không có danh sách.
+ *  8. Đoạn giới thiệu nhà hàng 40–60 từ (SEO 24/11/2026), chữ hiện sẵn.
  *
- * Hình: hai ảnh minh họa kể đúng thứ tự Pick → Grill — quầy khay (quay-chon-bo, ảnh tạm Khánh cho dùng
- * ở đây từ 12/11/2026, tới khi có ảnh quầy chụp thật) rồi vỉ gas (hero-vi-gas, ảnh ưu tiên tải ngay).
- * Chú thích có số nằm TRÊN mỗi ảnh, không đè lên ảnh. Tagline (THUONG_HIEU.khauHieu) là một dải đỏ gọn
- * dính ngay dưới hai ảnh, chữ trắng in hoa như logo chính: không logo hay chữ nào đặt lên ảnh, khung
- * ảnh không bóng đổ. Dải có aria-hidden: khối ba bước ngay sau đã đọc tagline ở dòng hiệu. Dưới 600px
- * hai ảnh cạnh nhau chỉ còn 170px mỗi ảnh, nên điện thoại giữ MỘT ảnh vỉ gas 4:5 như trước (ảnh quầy
- * lazy và ẩn — không tải); câu chính đã nói phần "chọn tại quầy".
+ * Từ 900px: ảnh 4:5 bên trái, mọi phần chữ (2–8) bên phải; không khung trống, không hình trang trí.
  *
- * Hỏi bàn nhanh (form hỏi bàn đang mở): hai ô chọn — ngày đến (14 ngày tới) và số người — rồi nút
- * "Hỏi bàn" gửi GET sang trang Hỏi bàn (lib/trang-cong-khai.ts → ngayHoiNhanh, soKhachTuUrl). Form chưa
- * mở thì vẫn là hai nút của nutMoDau().
+ * Bỏ ngày 07/12/2026 cùng hai ảnh minh họa AI (quay-chon-bo, hero-vi-gas) của màn đầu cũ: hai chú thích có số
+ * ("Chọn khay tại quầy", "Nướng tại bàn") và dải đỏ tagline — tagline vẫn đọc ở dòng hiệu của khối ba bước.
  *
- * Thứ tự (một nguồn HTML, CSS xếp lại):
- *  · điện thoại, máy tính bảng (dưới 900px): câu chính → mô tả → hỏi bàn nhanh / 2 nút → ảnh → dòng
- *    địa điểm;
- *  · điện thoại rất nhỏ (dưới 360px, cũng là máy tính phóng to 400 %): phần chữ đã dài hơn một
- *    màn hình, nên ảnh lên ngay sau câu chính — ảnh tải ngay không được nằm hẳn dưới màn hình đầu;
- *  · máy tính (từ 900px): câu chính trải ngang; dưới nó mô tả bên trái, hỏi bàn nhanh bên phải; rồi
- *    dải hai ảnh trải hết bề ngang khung; dòng địa điểm thành một hàng ngang dưới cùng.
- *
- * Hàng thông tin có ba trạng thái theo khóa ngay_khai_truong — chưa có ngày, sắp mở ("Đón bạn từ
- * …"), đã mở ("Mở cửa từ …") — và dòng trạng thái dài ngắn tuỳ /noi-bo công bố. Ở trạng thái nào
- * câu chỉ đường cũng dính ngay dưới dòng địa chỉ, ngày không gãy giữa chừng: thu-day-du.mjs nhóm 9
- * dựng cả ba trạng thái (kịch bản sap-mo, da-mo của gia-supabase.mjs).
- *
- * Thứ bậc nút theo mức sẵn sàng mở cửa: lib/trang-cong-khai.ts → nutMoDau().
- * Dòng trạng thái: CHỈ câu chủ đã công bố (dong_trang_thai); chưa công bố thì không có dòng (từ 23/11/2026 trang
- * chạy như nhà hàng đang hoạt động — không còn câu dự phòng "đang chuẩn bị đón bạn"). Dòng ngày chỉ có khi chủ công
- * bố ngay_khai_truong.
+ * Hàng thông tin có ba trạng thái theo khóa ngay_khai_truong — chưa có ngày, sắp mở ("Đón bạn từ …"), đã mở ("Mở cửa
+ * từ …") — dòng trạng thái CHỈ câu chủ đã công bố (dong_trang_thai; không câu dự phòng). thu-day-du.mjs nhóm 10 dựng
+ * cả ba trạng thái (kịch bản sap-mo, da-mo, da-mo-chua-doi-cau của gia-supabase.mjs).
  */
-import { THUONG_HIEU, chu, duongDanTuongUng } from '../lib/chu';
+import { chu, duongDanTuongUng } from '../lib/chu';
 import { dinhDangNgay } from '../lib/noi-dung';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
 import {
   SO_KHACH_HOI_NHANH, SO_KHACH_MAC_DINH, cumDiaChi, diaChi, diaChiManDau, dongTrangThai, formHoiBanMo, lienHe, ngayHoiNhanh, nhanSoKhach, nutMoDau, tinhTrangKhaiTruong,
 } from '../lib/trang-cong-khai';
+import { nguonTuDiaChi } from '../lib/dat-ban';
+import type { DongPhuMuaThit } from '../lib/trang-chu';
 import Anh from './Anh.astro';
 import BieuTuong from './BieuTuong.astro';
 
-interface Props { ngonNgu: NgonNgu; noiDung: NoiDung; }
-const { ngonNgu, noiDung: nd } = Astro.props;
+interface Props {
+  ngonNgu: NgonNgu;
+  noiDung: NoiDung;
+  /** Ô Mua thịt về: null = không hiện (trang Mua thịt về không nhận đơn); còn lại là dòng phụ nào (lib/trang-chu.ts). */
+  oMuaThit: DongPhuMuaThit | null;
+}
+const { ngonNgu, noiDung: nd, oMuaThit } = Astro.props;
 const t = chu(ngonNgu);
 const nut = nutMoDau(nd, ngonNgu);
-// Form hỏi bàn mở: nút chính là "Hỏi bàn" (nut[0]) — thành nút gửi của thanh hỏi bàn nhanh.
+// Form hỏi bàn mở: nút chính là "Đặt bàn" (nut[0]) — thành nút gửi của dải đặt bàn nhanh.
 const hoiNhanh = formHoiBanMo(nd);
 const ngayChon = hoiNhanh ? ngayHoiNhanh(ngonNgu) : [];
 // Câu chính hai câu, mỗi câu một khối: tách sau dấu chấm (cả "요." tiếng Hàn). Chữ giữ nguyên — test đọc nguyên câu.
@@ -64,241 +61,209 @@ const giaiDoanMo = tinhTrangKhaiTruong(nd);
 const ngayMo = giaiDoanMo === 'chua_co' ? null : nd.ngay_khai_truong;
 const daMo = giaiDoanMo === 'da_mo';
 const trangThai = dongTrangThai(nd);
-// Ba vế của tagline, mỗi vế một khối: dải hẹp thì xuống dòng giữa hai vế, không cắt đôi "grill / it,".
-// Tách sau dấu phẩy, chấm hay chấm than: "Pick it," "grill it," "love it!" — dấu câu đổi lần nữa vẫn đúng.
-const veKhauHieu = THUONG_HIEU.khauHieu.split(/(?<=[,.!])\s+/);
+const coThongTin = !!(ngayMo || trangThai || lh.facebook);
 // Câu chỉ đường tách thành từng vế (sau dấu phẩy), mỗi vế một khối inline-block: xuống dòng
 // giữa hai vế, không cắt đôi "ngay cạnh / GS25" hay "thang / máy".
-// Chữ giữ nguyên (không \u00a0 trong loiLen — test đọc nguyên câu).
+// Chữ giữ nguyên (không   trong loiLen — test đọc nguyên câu).
 const veLoiLen = t.loiLen.split(/(?<=,)\s+/u);
 // Địa chỉ bản ngắn (diaChiManDau): xuống dòng sau dấu phẩy, không giữa "Hồ Tùng / Mậu" (vế dài để nguyên, không tràn).
 const cumDc = cumDiaChi(diaChiManDau(nd));
 // Đoạn giới thiệu nhà hàng (gioiThieuNhaHang): bản tiếng Việt mang "{diaChi}" — thay bằng địa chỉ đang in trên trang (bản công bố
 // trong /noi-bo nếu có, không thì địa chỉ cố định), để cả trang chỉ có MỘT địa chỉ. Bản en, ko không có chỗ thay.
 const gioiThieuNhaHang = t.gioiThieuNhaHang.replace('{diaChi}', () => diaChi(nd));
+// Dòng phụ của ô: số và đơn vị («150 g») không bị ngắt dòng giữa hai phần. Chữ giữ nguyên (chỉ bọc một span).
+const giuSoDonVi = (s: string) => s.split(/(\d+\s(?:g|kg)(?!\p{L}))/u);   // không \b: «5 gói» — với \b, «ó» không phải chữ
+const loiTat = [
+  { url: duongDanTuongUng('/thuc-don', ngonNgu), ten: t.xemMenu, phu: t.phuThucDon },
+  ...(oMuaThit ? [{
+    url: duongDanTuongUng('/mua-thit-ve', ngonNgu), ten: t.muaThitVe,
+    phu: oMuaThit === 'nam_goi_150' ? t.phuMuaThitNamGoi : t.phuMuaThitChung,
+  }] : []),
+];
 ---
 <section class="kmd be-kem" aria-labelledby="kmd-tieu-de">
   <div class="khung kmd-luoi">
-    <div class="kmd-dau">
-      {/* H1 nói loại hình trước ("Nhà hàng bò nướng tại bàn" — dongHieu), rồi hai câu chính (SEO 24/11/2026: h1 trước đây chỉ có câu
-          khẩu hiệu, không chữ nào nói đây là nhà hàng gì). Dấu chấm ẩn giữa hai phần để trình đọc màn hình và máy tìm kiếm
-          đọc thành câu riêng; mắt thấy dòng nhãn nhỏ như trước. */}
-      <h1 id="kmd-tieu-de"><span class="hieu">{t.dongHieu}</span><span class="an-chu">.</span>{' '}{cauChinh.map((cau, i) => <>{i > 0 && ' '}<span class:list={['kmd-cau', { 'kmd-cau-nhan': i > 0 }]}>{cau}</span></>)}</h1>
-    </div>
-    <p class="dan kmd-dan">{t.gioiThieu}</p>
-
-    {hoiNhanh ? (
-      /* GET sang trang Hỏi bàn: ngày và số người lên địa chỉ trang, #hb-gio cuộn thẳng tới khung giờ. */
-      <form class="kmd-nut kmd-hoi" method="get" action={`${nut[0].url}#hb-gio`} aria-label={t.hoiBanNhanh}>
-        <div class="kmd-chon">
-          <div class="o">
-            <label for="kmd-ngay">{t.ngayDen}</label>
-            <select id="kmd-ngay" name="ngay">
-              {ngayChon.map((n, i) => <option value={n.iso} selected={i === 0}>{n.chu}</option>)}
-            </select>
-          </div>
-          <div class="o">
-            <label for="kmd-so-khach">{t.soNguoi}</label>
-            <select id="kmd-so-khach" name="so_khach">
-              {SO_KHACH_HOI_NHANH.map(n => <option value={n} selected={n === SO_KHACH_MAC_DINH}>{nhanSoKhach(n, ngonNgu)}</option>)}
-            </select>
-          </div>
-        </div>
-        <div class="hang-nut">
-          <button type="submit" class="nut nut-chinh">{nut[0].chu}</button>
-          <a class="nut nut-vien" href={nut[1].url}>{nut[1].chu}</a>
-        </div>
-      </form>
-    ) : (
-      <div class="hang-nut kmd-nut">
-        {nut.map(n => (
-          <a class:list={['nut', n.kieu === 'chinh' ? 'nut-chinh' : 'nut-vien']} href={n.url}>{n.chu}</a>
-        ))}
-      </div>
-    )}
-
     <div class="kmd-hinh">
-      <div class="kmd-hai-anh">
-        <div class="kmd-buoc kmd-buoc-quay">
-          <p class="kmd-chu-anh"><span class="kmd-so">1</span>{t.anhQuay}</p>
-          <Anh id="quay-chon-bo" ngonNgu={ngonNgu} khung="4x3" thayBang="quay"
-               sizes="(min-width: 1280px) 592px, (min-width: 600px) calc(50vw - 46px), 1px" />
-        </div>
-        <div class="kmd-buoc">
-          <p class="kmd-chu-anh"><span class="kmd-so">2</span>{t.anhNuong}</p>
-          <Anh id="hero-vi-gas" ngonNgu={ngonNgu} khung="4x3" khungNho="4x5" uuTien thayBang="ban-nuong"
-               sizes="(min-width: 1280px) 592px, (min-width: 600px) calc(50vw - 46px), calc(100vw - 40px)" />
-        </div>
-      </div>
-      {/* aria-hidden: dải này để NHÌN. Trình đọc màn hình đọc tagline một lần, ở dòng hiệu của khối ba bước
-          ngay sau (BaBuoc.astro) — không đọc hai lần liền nhau. */}
-      <p class="kmd-khau-hieu" lang="en" aria-hidden="true">{veKhauHieu.map((ve, i) => <>{i > 0 && ' '}<span>{ve}</span></>)}</p>
+      <Anh id="dau-trang-cat-bo" ngonNgu={ngonNgu} khung="4x5" khungNho="5x2" mocNho={900} uuTien thayBang="khay"
+           sizes="(min-width: 1280px) 448px, (min-width: 900px) 36vw, (max-height: 500px) 350px, calc(100vw - 40px)" />
     </div>
 
-    <ul class="kmd-thong-tin">
-      <li>
+    <div class="kmd-chu">
+      <div class="kmd-dia-diem">
         <a class="kmd-dia-chi" href={duongDanTuongUng('/den-beeftown', ngonNgu)}><BieuTuong ten="thang-may" /><span><strong>{t.tang3}</strong> · <span lang="vi">{cumDc.map(cum => <><span class:list={{ 'kmd-lien': cum.giu }}>{cum.chu}</span>{cum.cach}</>)}</span></span></a>
-      </li>
-      {/* Biểu tượng thang máy có aria-hidden: câu này mới là thứ người đọc màn hình nghe được
-          (địa chỉ tầng 3 luôn đi kèm câu chỉ đường: lối vào riêng ngay cạnh GS25, đi thang máy). */}
-      <li class="kmd-loi-len">{veLoiLen.map((ve, i) => <>{i > 0 && ' '}<span>{ve}</span></>)}</li>
-      {ngayMo && (
-        <li class="kmd-ngay">{daMo ? t.moCuaTu : t.donBanTu} <strong>{dinhDangNgay(ngayMo, ngonNgu)}</strong></li>
-      )}
-      {trangThai && <li class="trang-thai kmd-trang-thai"><p>{trangThai}</p></li>}
-      {lh.facebook && (
-        <li class="kmd-theo-doi"><a class="lien-ket" href={lh.facebook} rel="noopener">{t.theoDoi}<BieuTuong ten="mui-ten" /></a></li>
-      )}
-    </ul>
+        {/* Biểu tượng thang máy có aria-hidden: câu này mới là thứ người đọc màn hình nghe được
+            (địa chỉ tầng 3 luôn đi kèm câu chỉ đường: lối vào riêng ngay cạnh GS25, đi thang máy). */}
+        <p class="kmd-loi-len">{veLoiLen.map((ve, i) => <>{i > 0 && ' '}<span>{ve}</span></>)}</p>
+      </div>
 
-    {/* Đoạn giới thiệu nhà hàng 40–60 từ (SEO 24/11/2026): chữ hiện sẵn, cho người đọc và máy tìm kiếm biết đây là nhà hàng gì, ở đâu.
-        Đứng dưới hàng địa điểm — không trên ảnh, để ảnh tải ngay vẫn nằm trong màn hình đầu ở 360 × 740px. */}
-    <p class="dan kmd-gioi-thieu">{gioiThieuNhaHang}</p>
+      {/* H1 nói loại hình trước ("Nhà hàng bò nướng tại bàn" — dongHieu), rồi hai câu chính (SEO 24/11/2026). Dấu chấm ẩn
+          giữa hai phần để trình đọc màn hình và máy tìm kiếm đọc thành câu riêng; mắt thấy dòng nhãn nhỏ. */}
+      <h1 id="kmd-tieu-de"><span class="hieu">{t.dongHieu}</span><span class="an-chu">.</span>{' '}{cauChinh.map((cau, i) => <>{i > 0 && ' '}<span class:list={['kmd-cau', { 'kmd-cau-nhan': i > 0 }]}>{cau}</span></>)}</h1>
+      <p class="dan kmd-dan">{t.gioiThieu}</p>
+
+      <ul class="kmd-loi-tat" role="list" data-tc-loi-tat>
+        {loiTat.map(o => (
+          <li><a class="kmd-o" href={o.url}><span class="kmd-o-ten">{o.ten}</span><span class="kmd-o-phu">{giuSoDonVi(o.phu).map((m, i) => i % 2 ? <span class="kmd-lien">{m}</span> : m)}</span></a></li>
+        ))}
+      </ul>
+
+      {hoiNhanh ? (
+        /* GET sang trang Đặt bàn: ngày và số người lên địa chỉ trang, #hb-gio cuộn thẳng tới khung giờ. */
+        <form class="kmd-nut kmd-hoi" method="get" action={`${nut[0].url}#hb-gio`} aria-label={t.hoiBanNhanh}>
+          {Object.entries(nguonTuDiaChi(Astro.url)).map(([k, v]) => v && <input type="hidden" name={k} value={v} />)}
+          <p class="kmd-hoi-dau">{t.phuDatBan}</p>
+          <div class="kmd-chon">
+            <div class="o">
+              <label for="kmd-ngay">{t.ngayDen}</label>
+              <select id="kmd-ngay" name="ngay">
+                {ngayChon.map((n, i) => <option value={n.iso} selected={i === 0}>{n.chu}</option>)}
+              </select>
+            </div>
+            <div class="o">
+              <label for="kmd-so-khach">{t.soNguoi}</label>
+              <select id="kmd-so-khach" name="so_khach">
+                {SO_KHACH_HOI_NHANH.map(n => <option value={n} selected={n === SO_KHACH_MAC_DINH}>{nhanSoKhach(n, ngonNgu)}</option>)}
+              </select>
+            </div>
+            <button type="submit" class="nut nut-chinh">{nut[0].chu}</button>
+          </div>
+        </form>
+      ) : (
+        <div class="hang-nut kmd-nut">
+          {nut.map(n => (
+            <a class:list={['nut', n.kieu === 'chinh' ? 'nut-chinh' : 'nut-vien']} href={n.url}>{n.chu}</a>
+          ))}
+        </div>
+      )}
+
+      {coThongTin && (
+        <ul class="kmd-thong-tin">
+          {ngayMo && (
+            <li class="kmd-ngay">{daMo ? t.moCuaTu : t.donBanTu} <strong>{dinhDangNgay(ngayMo, ngonNgu)}</strong></li>
+          )}
+          {trangThai && <li class="trang-thai kmd-trang-thai"><p>{trangThai}</p></li>}
+          {lh.facebook && (
+            <li class="kmd-theo-doi"><a class="lien-ket" href={lh.facebook} rel="noopener">{t.theoDoi}<BieuTuong ten="mui-ten" /></a></li>
+          )}
+        </ul>
+      )}
+
+      {/* Đoạn giới thiệu nhà hàng 40–60 từ (SEO 24/11/2026): chữ hiện sẵn, cho người đọc và máy tìm kiếm biết đây là nhà hàng
+          gì, ở đâu. Cuối khối: không chen giữa các lối tắt của màn hình đầu. */}
+      <p class="dan kmd-gioi-thieu">{gioiThieuNhaHang}</p>
+    </div>
   </div>
 </section>
 
 <style>
-  /* --- Một cột (dưới 900px): thứ tự của HTML ---------------------------------- */
-  .kmd-luoi {
-    display: flex; flex-direction: column;
-    padding-block: var(--k-5) var(--k-7);
+  /* --- Một cột (dưới 900px): ảnh dải 5:2 trên cùng, rồi phần chữ ------------------- */
+  .kmd-luoi { padding-block: var(--k-3) var(--k-7); }
+  .kmd-hinh { margin-bottom: var(--k-3); }
+  /* Máy tính bảng (600–899px): <Anh> vẫn tải file 5:2 (mocNho={900}); tỷ lệ khung của component (--ti-le-nho) chỉ
+     áp dưới 600px, nên ở đây tỷ lệ đặt trên chính khung — khung không rỗng, không xô lệch lúc chờ ảnh. */
+  @media (min-width: 600px) and (max-width: 899.98px) {
+    .kmd-hinh :global(.anh) { aspect-ratio: 5 / 2; }
   }
-  .kmd h1 { margin: 0 0 var(--k-5); }
-  /* Dòng hiệu nằm trong h1: khối riêng một dòng, chữ nhãn nhỏ như khi nó còn là <p> đứng trên h1. */
-  .kmd h1 .hieu { display: flex; line-height: 1.5; }
-  /* Mỗi câu một khối; câu sau màu nhấn của bề mặt (đỏ trên trắng: 6,64 : 1, chữ ≥ 32px đậm). */
-  .kmd-cau { display: block; }
-  .kmd-cau-nhan { color: var(--nhan); }
-  .kmd-dan { margin: 0 0 var(--k-5); }
-  .kmd-nut { margin-bottom: var(--k-6); }
-  .kmd-hinh { margin-bottom: var(--k-6); }
-  .kmd-gioi-thieu { margin: var(--k-6) 0 0; }
-
-  /* Đặt bàn nhanh. Ô chọn dùng ô nhập chung của trang (.o: nhãn trên ô, cao 48px, chữ 16px, viền --vien-o).
-     Từ 600px: hai ô chọn cạnh nhau (ngày rộng hơn — "Wednesday, 18 November"), nhóm nút ngay dưới.
-     Điện thoại: ô ngày một hàng riêng; hàng sau là ô số người cạnh nút "Đặt bàn" (nút thẳng đáy ô).
-     .kmd-chon và .hang-nut "display: contents" để ba phần tử xếp chung một lưới.
-     Tên vùng lưới (grid-area: ngay / nguoi / gui) CHỈ khai trong khối điện thoại: lọt ra ngoài thì từ 600px hai ô
-     nằm trong lưới .kmd-chon — lưới không có vùng tên đó — và trình duyệt xếp cả hai vào cùng một cột ngầm, chồng
-     đúng lên nhau (lỗi thật 23/11/2026; do-giao-dien.mjs, phép đo oForm). */
-  .kmd-chon .o { margin: 0; min-width: 0; }
-  /* Điện thoại: nút viền "Khám phá thực đơn" của đặt bàn nhanh không hiện — giữ ảnh màn đầu (tải ngay) trong
-     màn hình đầu ở 360 × 740px cả ba thứ tiếng. Thực đơn vẫn ở Danh mục, ở khối "Cả bữa" ngay dưới, và thanh
-     hành động có nút "Khám phá thực đơn" khi form chưa mở. */
-  @media (max-width: 599.98px) {
-    .kmd-hoi {
-      display: grid; gap: var(--k-3); align-items: end;
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-      grid-template-areas: "ngay ngay" "nguoi gui";
-    }
-    .kmd-chon, .kmd-hoi .hang-nut { display: contents; }
-    .kmd-chon .o:first-child { grid-area: ngay; }
-    .kmd-chon .o:last-child { grid-area: nguoi; }
-    .kmd-hoi .nut-chinh { grid-area: gui; }
-    .kmd-hoi .nut-vien { display: none; }
-    .kmd-dan { margin-bottom: var(--k-4); }
-  }
-  @media (min-width: 600px) {
-    .kmd-hoi { display: grid; gap: var(--k-4); }
-    .kmd-chon { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--k-3); }
-    .kmd-hoi .hang-nut { margin: 0; }
+  /* Màn thấp dưới 900px (điện thoại xoay ngang, cao ≤ 500px): dải 5:2 rộng hết màn sẽ cao ~320px, che cả màn đầu.
+     Giữ dải thấp như trên điện thoại dọc (~140px): hẹp bề ngang lại, tỷ lệ khung vẫn 5:2 đúng file. */
+  @media (max-width: 899.98px) and (max-height: 500px) {
+    .kmd-hinh { max-width: 350px; }
   }
 
-  /* Hai ảnh và dải tagline là một khối: ảnh bo hai góc trên, dải đỏ bo hai góc dưới, dính ngay dưới ảnh.
-     Chữ trắng trên đỏ 6,64 : 1. */
-  .kmd-hinh :global(.anh) { border-radius: var(--bo-anh) var(--bo-anh) 0 0; }
-  .kmd-hai-anh { display: grid; gap: var(--k-3); align-items: end; }
-  /* Chú thích có số đứng trên ảnh — không đè lên ảnh. */
-  .kmd-chu-anh {
-    display: flex; align-items: center; gap: var(--k-2);
-    margin: 0 0 var(--k-2); font-size: var(--co-nho); font-weight: 700; line-height: 1.4;
-  }
-  .kmd-so { color: var(--nhan); font-weight: 800; }
-  /* Điện thoại: một ảnh vỉ gas 4:5, không chú thích (ảnh quầy ẩn, lazy nên không tải). */
-  @media (max-width: 599.98px) {
-    .kmd-buoc-quay, .kmd-chu-anh { display: none; }
-  }
-  @media (min-width: 600px) {
-    .kmd-hai-anh { grid-template-columns: 1fr 1fr; }
-  }
-  .kmd-khau-hieu {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 2px .9em;
-    margin: 0; padding: var(--k-3) var(--k-4);
-    border-radius: 0 0 var(--bo-anh) var(--bo-anh);
-    background: var(--do); color: var(--kem);
-    font-size: clamp(14px, 0.57vw + 11.8px, 20px); font-weight: 800; line-height: 1.3;
-    letter-spacing: .08em; text-transform: uppercase;
-  }
-  .kmd-khau-hieu span { white-space: nowrap; }
-
-  .kmd-thong-tin {
-    list-style: none; margin: 0; padding: 0;
-    display: grid; gap: var(--k-4);
-  }
-  /* Vùng chạm 48px = dòng chữ 24px + đệm 12px trên dưới. Dùng đệm chứ không chỉ min-height: địa chỉ xuống
-     hai dòng thì dưới chữ vẫn còn đúng 12px, câu chỉ đường bên dưới không dính vào dòng thứ hai. */
+  .kmd-dia-diem { margin-bottom: var(--k-2); }
+  /* Vùng chạm ≥ 48px: một dòng chữ 24px thì min-height giữ 48px; địa chỉ xuống hai dòng đã cao 48px. Câu chỉ đường
+     ngay dưới, cách 4px. */
   .kmd-dia-chi {
-    display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding-block: 12px;
+    display: inline-flex; align-items: center; gap: 10px; min-height: 48px;
     font-weight: 600; line-height: 24px; text-decoration: none; color: var(--than);
   }
   @media (hover: hover) { .kmd-dia-chi:hover > span { text-decoration: underline; } }
   .kmd-dia-chi :global(svg) { width: 24px; height: 24px; color: var(--do); flex: none; }
-  .kmd-ngay { font-weight: 600; }
-  /* Ngày không gãy giữa chừng ("ngày 13 tháng 11," / "2026"): chật thì xuống dòng TRƯỚC ngày. */
-  .kmd-ngay strong { white-space: nowrap; }
   .kmd-lien { white-space: nowrap; }
-  /* Thẳng hàng với chữ địa chỉ: biểu tượng 24px + khe 10px. */
+  /* Thẳng hàng với chữ địa chỉ: biểu tượng 24px + khe 10px. Dính ngay dưới dòng địa chỉ. */
   .kmd-loi-len {
-    font-size: var(--co-nho); color: var(--chu-phu);
-    margin-top: calc(-1 * var(--k-3)); padding-left: 34px;
+    margin: 0; padding-left: 34px;
+    font-size: var(--co-nho); line-height: 1.45; color: var(--chu-phu);
   }
   .kmd-loi-len > span { display: inline-block; }
 
-  /* --- Điện thoại rất nhỏ: ảnh ngay sau câu chính ------------------------------ */
-  @media (max-width: 359.98px) {
-    .kmd-dau { order: -2; }
-    .kmd-hinh { order: -1; }
-  }
+  .kmd h1 { margin: 0 0 var(--k-2); }
+  /* Dòng hiệu nằm trong h1: khối riêng một dòng, chữ nhãn nhỏ, sát câu chính. */
+  .kmd h1 .hieu { display: flex; line-height: 1.5; margin-bottom: var(--k-2); }
+  /* Mỗi câu một khối; câu sau màu nhấn của bề mặt (đỏ trên nền kem: ≥ 4,5 : 1, chữ ≥ 32px đậm). */
+  .kmd-cau { display: block; }
+  .kmd-cau-nhan { color: var(--nhan); }
+  .kmd-dan { margin: 0 0 var(--k-4); }
+  @media (max-width: 599.98px) { .kmd-dan { margin-bottom: var(--k-3); font-size: var(--co-than); line-height: 1.45; } }
 
-  /* --- Từ 600px: ảnh ngang 4:3, không rộng quá cột chữ đọc được ------------------ */
+  /* Hai ô lối tắt: chữ nhật kiểu của trang (viền, bo 4px, nền trắng như thẻ), cả ô là một link, cao ≥ 56px.
+     Cách nhau 12px (≥ 8px giữa hai vùng chạm). Một ô thì chiếm cả hàng. */
+  .kmd-loi-tat {
+    list-style: none; margin: 0 0 var(--k-3); padding: 0;
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--k-3);
+  }
+  .kmd-o {
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
+    height: 100%; min-height: 56px; padding: 6px var(--k-3);
+    border: 1.5px solid var(--do); border-radius: var(--bo); background: var(--kem);
+    color: var(--than); text-decoration: none;
+    transition: background-color var(--nhanh);
+  }
+  .kmd-o-ten { font-weight: 800; line-height: 1.25; color: var(--do); }
+  .kmd-o-phu { font-size: var(--co-ti); line-height: 1.35; color: var(--chu-phu); }
+  .kmd-o:active { background: var(--kem-sau); }
+  @media (hover: hover) { .kmd-o:hover { background: var(--kem-sau); } .kmd-o:hover .kmd-o-ten { text-decoration: underline; } }
+
+  /* Dải đặt bàn nhanh: dòng mở, rồi hai ô chọn (ô dùng ô nhập chung của trang: nhãn trên ô, cao 48px, chữ 16px,
+     viền --vien-o) và nút gửi. Điện thoại: hai ô chọn cạnh nhau (ngày rộng hơn), nút gửi một hàng riêng rộng hết dải
+     — cả dải thấp hơn để nút gửi nằm trong màn hình đầu. Từ 600px: ngày · số người · nút trên một hàng.
+     Tên vùng lưới (grid-area) CHỈ khai trong khối điện thoại: lọt ra ngoài thì từ 600px các ô xếp chồng lên nhau
+     (lỗi thật 23/11/2026; do-giao-dien.mjs, phép đo oForm). */
+  .kmd-hoi { margin: 0 0 var(--k-5); }
+  .kmd-hoi-dau { margin: 0 0 6px; font-weight: 700; line-height: 1.4; }
+  .kmd-chon .o > label { margin-bottom: 4px; }
+  .kmd-chon { display: grid; gap: var(--k-3); align-items: end; }
+  .kmd-chon .o { margin: 0; min-width: 0; }
+  @media (max-width: 599.98px) {
+    .kmd-chon {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-areas: "ngay nguoi" "gui gui";
+    }
+    /* Nhãn hai ô chỉ cho trình đọc màn hình (vẫn là <label for>): dòng mở «Gửi ngày, giờ, số người» ngay trên đã nói
+       hai ô là gì, chữ trong ô tự nói ("Hôm nay, 08/12", "2 người"); dải thấp hơn 26px, nút gửi vào màn hình đầu. */
+    .kmd-chon .o > label {
+      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+    .kmd-chon .o:first-child { grid-area: ngay; }
+    .kmd-chon .o:nth-child(2) { grid-area: nguoi; }
+    .kmd-chon .nut-chinh { grid-area: gui; }
+  }
   @media (min-width: 600px) {
-    .kmd-luoi { padding-block: var(--k-6) var(--k-7); }
+    .kmd-chon { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto; }
   }
+  .kmd-nut:not(.kmd-hoi) { margin-bottom: var(--k-5); }
 
-  /* --- Máy tính: câu chính trải ngang; mô tả trái, hỏi bàn nhanh phải; dải hai ảnh; hàng địa điểm --- */
+  .kmd-thong-tin {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; gap: var(--k-3);
+  }
+  .kmd-ngay { font-weight: 600; }
+  /* Ngày không gãy giữa chừng ("ngày 13 tháng 11," / "2026"): chật thì xuống dòng TRƯỚC ngày. */
+  .kmd-ngay strong { white-space: nowrap; }
+  .kmd-gioi-thieu { margin: var(--k-5) 0 0; }
+
+  /* --- Từ 900px: ảnh 4:5 bên trái, phần chữ bên phải --------------------------------- */
   @media (min-width: 900px) {
     .kmd-luoi {
-      display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--k-7);
-      grid-template-rows: auto auto auto auto;
-      padding-block: var(--k-7) var(--k-6);
+      display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--k-7);
+      align-items: start; padding-block: var(--k-7);
     }
-    .kmd-dau { grid-area: 1 / 1 / 2 / 3; }
-    .kmd-dan { grid-area: 2 / 1; margin-bottom: 0; align-self: end; }
-    .kmd-nut { grid-area: 2 / 2; margin-bottom: 0; align-self: end; }
-    .kmd-hinh { grid-area: 3 / 1 / 4 / 3; margin: var(--k-7) 0 0; }
-    .kmd-thong-tin {
-      grid-area: 4 / 1 / 5 / 3;
-      margin-top: var(--k-7); padding-top: var(--k-5); border-top: 1px solid var(--vien);
-      /* Cột địa chỉ co lại được (câu chỉ đường xuống dòng theo vế). Cột giữa rộng ít nhất bằng dòng ngày
-         (không xuống dòng) và 14em của dòng trạng thái — không bị ép thành cột chữ hẹp. */
-      grid-template-columns: minmax(0, max-content) 1fr max-content; gap: 0 var(--k-6);
-      /* Hàng 1 cao theo dòng địa chỉ, hàng 2 (1fr) nhận hết phần cao thêm: dòng trạng thái dài mấy câu thì
-         câu chỉ đường vẫn dính ngay dưới địa chỉ — ô bên cạnh không kéo nó tụt xuống. */
-      grid-template-rows: auto 1fr; align-items: start;
-    }
-    .kmd-thong-tin > li:first-child { grid-area: 1 / 1; }
-    .kmd-loi-len { grid-area: 2 / 1; margin-top: -6px; }
-    /* Chưa có ngày mở: dòng trạng thái đứng giữa cặp địa chỉ + câu chỉ đường. Có ngày mở: ngày ngang dòng
-       cuối của địa chỉ (đệm dưới 12px như địa chỉ), dòng trạng thái ngay dưới ngày, dòng chữ đầu ngang
-       câu chỉ đường. */
-    .kmd-ngay { grid-area: 1 / 2; align-self: end; margin-bottom: 12px; line-height: 24px; white-space: nowrap; }
-    .kmd-trang-thai { grid-area: 1 / 2 / 3 / 3; align-self: center; min-width: 14em; }
-    .kmd-ngay ~ .kmd-trang-thai { grid-area: 2 / 2; align-self: start; margin-top: -10px; }
-    .kmd-theo-doi { grid-area: 1 / 3 / 3 / 4; align-self: center; }
-    .kmd-gioi-thieu { grid-area: 5 / 1 / 6 / 3; margin-top: var(--k-6); }
+    .kmd-hinh { margin: 0; }
+    .kmd-hinh :global(.anh) { border-radius: var(--bo-anh); }
   }
   @media (min-width: 1200px) {
     .kmd-luoi { column-gap: var(--k-8); }
-    .kmd-thong-tin { column-gap: var(--k-7); }
   }
+  @media (prefers-reduced-motion: reduce) { .kmd-o { transition: none; } }
 </style>

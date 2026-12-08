@@ -24,6 +24,7 @@ cả `README.md` (860 dòng, phần lớn là ghi chép từng bản):
 | `src/quay.ts` | Máy quầy: phần tính của thẻ Quầy, Giảm giá, Báo cáo (hàm thuần) |
 | `src/bao-kho.ts`, `src/bao-cao-can.ts` | Báo về kho (migration 0061); nhật ký bán của cân |
 | `src/cap-nhat.ts` | Nút Cập nhật (tải bản cài từ kho công khai `beeftown-can-ban-cai`) |
+| `src/mot-nut.ts`, `src/may-chu-mot-nut.ts`, `src/mot-nut.html` | 2.19: chương trình thứ hai `BeeftownDongBoCan.exe` — một nút Đồng bộ cân qua dây (`UngDung.dongBoMotNut`), thư mục riêng `%APPDATA%\BeeftownDongBoCan`, không cài đặt, không tự cập nhật. README "Bản 2.19"; kiểm thử `test/thu-mot-nut.ts` |
 
 Mã dùng chung với web nằm ở `web/src/lib/` (`gio-vn.ts`, `kho/can-tma.ts`, `kho/chung.ts`, `kho/danh-muc.ts`,
 `kho/danh-muc-can.ts`, `kho/ma-giam.ts`, `kho/tang.ts`, `kho/anh.ts`) — sửa ở đó là sửa cả `.exe`.

@@ -11,10 +11,11 @@
  *
  * boTienDaChot(html, duongDan) — CHỖ MIỄN DUY NHẤT của luật "không số tiền nào trên trang công khai"
  * (web/src/lib/chuoi-cam.js, mẫu cuối). Trang Mua thịt về (PR 2, migration 0101) in giá gói chủ đã chốt ở
- * /noi-bo/ban-le; trang Thực đơn (migration 0129) in giá món đã duyệt (gia_da_duyet). Luật chữ cấm KHÔNG đổi,
- * bộ quét chỉ bỏ qua đúng những số tiền đó trước khi quét:
- *   · chỉ trên sáu đường dẫn DUONG_DAN_HIEN_GIA (dòng /mua-thit-ve và /thuc-don của CAP_DUONG_DAN, chép tay — kiểm
- *     thử so hai bên);
+ * /noi-bo/ban-le; trang Thực đơn (migration 0129) in giá món đã duyệt (gia_da_duyet); trang chủ (08/12/2026) in giá
+ * đã duyệt của sáu món ở khối Cả bữa (cùng dữ liệu trang Thực đơn). Luật chữ cấm KHÔNG đổi, bộ quét chỉ bỏ qua đúng
+ * những số tiền đó trước khi quét:
+ *   · chỉ trên chín đường dẫn DUONG_DAN_HIEN_GIA (dòng /, /mua-thit-ve và /thuc-don của CAP_DUONG_DAN, chép tay —
+ *     kiểm thử so hai bên);
  *   · <span data-tien>X</span>: X là chữ trơn và đúng một số tiền dạng "400.000 đ" (dấu cách thường hoặc không ngắt)
  *     → bỏ X. Chữ khác, dạng tiền khác ("400.000đ", "400,000 ₫", "400.000 VND"), thẻ lồng bên trong → giữ, vẫn bị báo;
  *   · <textarea data-tien> (tin đơn): bỏ từng số tiền đúng dạng đó, phần chữ còn lại vẫn quét ("Wagyu" vẫn bị báo);
@@ -23,10 +24,12 @@
  */
 
 /**
- * Sáu đường dẫn được in giá đã chốt — chép tay dòng /mua-thit-ve và /thuc-don của CAP_DUONG_DAN (web/src/lib/chu.ts).
- * Trang Thực đơn: giá món đã duyệt (0129); bò tại quầy vẫn không giá — đó là luật của trang, không của bộ quét.
+ * Chín đường dẫn được in giá đã chốt — chép tay dòng /, /mua-thit-ve và /thuc-don của CAP_DUONG_DAN
+ * (web/src/lib/chu.ts). Trang Thực đơn: giá món đã duyệt (0129); bò tại quầy vẫn không giá — đó là luật của trang,
+ * không của bộ quét. Trang chủ: giá đã duyệt của các ô món (lib/mon-trang-chu.ts), cùng giá trang Thực đơn in.
  */
 export const DUONG_DAN_HIEN_GIA = Object.freeze([
+  '/', '/en', '/ko',
   '/mua-thit-ve', '/en/buy-meat', '/ko/buy-meat',
   '/thuc-don', '/en/menu', '/ko/menu',
 ]);
@@ -80,7 +83,7 @@ function chuanDuongDan(duongDan) {
   return d.replace(/\/+$/, '') || '/';
 }
 
-/** Trang này được in giá đã chốt (một trong sáu đường dẫn của DUONG_DAN_HIEN_GIA). */
+/** Trang này được in giá đã chốt (một trong chín đường dẫn của DUONG_DAN_HIEN_GIA). */
 export function laTrangHienGia(duongDan) {
   return DUONG_DAN_HIEN_GIA.includes(chuanDuongDan(duongDan));
 }
@@ -111,7 +114,7 @@ const MOT_SO_TIEN = /^\d{1,3}(?:\.\d{3})+[  ]đ$/;
 const SO_TIEN_TRONG_CHU = /(?<![\p{N}.,])\d{1,3}(?:\.\d{3})+[  ]đ(?![\p{L}\p{N}])/gu;
 
 /**
- * HTML của trang sau khi bỏ số tiền đã chốt ở đúng các phần tử data-tien — chỉ trên trang Mua thịt về và Thực đơn; trang khác
+ * HTML của trang sau khi bỏ số tiền đã chốt ở đúng các phần tử data-tien — chỉ trên trang chủ, Mua thịt về và Thực đơn; trang khác
  * trả nguyên văn. Không ném lỗi: html không phải chuỗi → chuỗi rỗng.
  */
 export function boTienDaChot(html, duongDan) {

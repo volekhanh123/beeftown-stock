@@ -8,7 +8,7 @@ Website và các tài liệu thiết kế dạng web của **Beeftown** — Beef
 
 ## Concept
 
-Bò được cắt và **đóng sẵn trong khay skin-pack theo từng phần cắt**. Nhãn khay ghi tên phần cắt, giá mỗi 100g, trọng lượng, giá cuối (đã gồm VAT — chỉ nói về giá trên nhãn) và ngày đóng gói. Khách nhìn và chọn phần bò tại quầy như ở một tiệm thịt, có nhân viên tư vấn; cả bàn cùng nướng trên **vỉ gas đặt tại bàn**, và trong bữa có thể gọi nhân viên chọn thêm. Có quy trình ủ, nhưng chưa xác nhận số ngày, phương pháp, grade hay xuất xứ — không viết claim nào về những điều đó.
+Bò được cắt và **đóng sẵn trong khay skin-pack theo từng phần cắt**. Nhãn khay ghi tên phần cắt, giá mỗi 100g, trọng lượng, thành tiền (chưa gồm VAT: từ 05/12/2026 VAT cộng vào hóa đơn khi thanh toán) và ngày đóng gói. Khách nhìn và chọn phần bò tại quầy như ở một tiệm thịt, có nhân viên tư vấn; cả bàn cùng nướng trên **vỉ gas đặt tại bàn**, và trong bữa có thể gọi nhân viên chọn thêm. Có quy trình ủ, nhưng chưa xác nhận số ngày, phương pháp, grade hay xuất xứ — không viết claim nào về những điều đó.
 
 - **Tagline:** *Pick it, grill it, love it!* (dấu phẩy, chấm than — theo logo 21/10/2026, Khánh chốt 26/10/2026) — descriptor *Beef Specialty Restaurant*. (Câu "Thịt chuẩn - Giá thật" chỉ có trên mockup của PDF nhận diện cũ, không dùng.)
 - **Định vị:** cao cấp vừa tầm — không phải quán bình dân, cũng không phải nhà hàng sang trọng
@@ -358,7 +358,7 @@ Kiểm thử: `crm/test/test-sao-luu.mjs` (chính hai script, với `supabase` v
 
 - [ ] Mỗi câu trên trang, Khánh nói được nó lấy từ đâu. Câu nào không nói được thì xóa.
 - [ ] Tìm trong trang: giá, ngày, giờ, số điện thoại, và các từ *phòng riêng, Wagyu, than, rẻ, số một, duy nhất*. **Có một kết quả là fail.** Làm cả ở `/en` và `/ko` — bản dịch máy đã qua bộ lọc chữ cấm, nhưng mắt người vẫn là lần kiểm cuối.
-- [ ] Không ảnh nào là ảnh kho. Ảnh chụp thì Khánh nói được ai chụp và chụp khi nào; ảnh tạo bằng AI thì có nhãn "Ảnh minh họa" ngay trên ảnh và không cho thấy quầy, khay, không gian quán, lối vào, thang máy hay mặt người — trừ bốn ảnh tạm 10/11/2026 (quầy, ảnh sản phẩm Mua thịt về), thay ngay khi có ảnh chụp thật.
+- [ ] Không ảnh nào là ảnh kho. Ảnh chụp thì Khánh nói được ai chụp và chụp khi nào; ảnh tạo bằng AI thì có nhãn "Ảnh minh họa" ngay trên ảnh và không cho thấy quầy, khay, không gian quán, lối vào, thang máy hay mặt người — bốn ảnh tạm 10/11/2026 từ 07/12/2026 là ảnh dự phòng, không trang nào dùng.
 
 **Trước khi bật form đặt bàn**
 

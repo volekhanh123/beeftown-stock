@@ -80,10 +80,10 @@ function thuDoiDonVi(ok: Ok) {
 }
 
 // =============================================================================
-// 1b. 2.19 — ĐỌC LẠI CÂN KHI CÂN ĐỂ GAM (thông số 212 = 4)
+// 1b. 2.20 — ĐỌC LẠI CÂN KHI CÂN ĐỂ GAM (thông số 212 = 4)
 // =============================================================================
 function thuDocLaiGam(ok: Ok, h: TroGiup) {
-  console.log('6p1b · 2.19 — đọc lại cân khi cân để gam: bì cột 7 "20,0" là 20 g ở cả bản gửi lẫn bản đọc lại');
+  console.log('6p1b · 2.20 — đọc lại cân khi cân để gam: bì cột 7 "20,0" là 20 g ở cả bản gửi lẫn bản đọc lại');
   const dong = doiCot(h.plu(1, '10001', '845,1', 'Lõi vai bò Mỹ'), COT_BI, '20,0');
   const fG = docFileCan(ghepFileUsb('V3.14E8', { PLU: [dong], TMS: ['TMS\t202\t3\t', 'TMS\t203\t3\t', 'TMS\t211\t8\t', 'TMS\t212\t4\t'] }));
   const docLai = docPluDocLai([dong], fG);
@@ -96,10 +96,10 @@ function thuDocLaiGam(ok: Ok, h: TroGiup) {
 }
 
 // =============================================================================
-// 1c. 2.19 — VỪA ĐỔI KG ↔ GAM: bì theo đơn vị cũ, chỉ đổi sang gam khi không còn đơn vị 1
+// 1c. 2.20 — VỪA ĐỔI KG ↔ GAM: bì theo đơn vị cũ, chỉ đổi sang gam khi không còn đơn vị 1
 // =============================================================================
 function thuDoiDonViGam(ok: Ok, h: TroGiup) {
-  console.log('6p1c · 2.19 — vừa đổi kg ↔ gam: bì theo đơn vị cũ thì tự gửi cũng ghi lại; chỉ đổi sang gam khi không còn đơn vị 1');
+  console.log('6p1c · 2.20 — vừa đổi kg ↔ gam: bì theo đơn vị cũ thì tự gửi cũng ghi lại; chỉ đổi sang gam khi không còn đơn vị 1');
   const tms = (dv: string, gia100g = true) => ['TMS\t202\t3\t', 'TMS\t203\t3\t', `TMS\t211\t${gia100g ? '8' : '0'}\t`, `TMS\t212\t${dv}\t`];
   const p8 = (bi: string, so = 1, ma = '10001', ten = 'Lõi vai bò Mỹ') => doiCot(doiCot(h.plu(so, ma, '845,1', ten), 4, '8'), COT_BI, bi);
   // ghepFileUsb nhận chuỗi byte: tên tiếng Việt qua chuoiByte (UTF-8 → latin1) như dòng đọc từ cân.
@@ -371,10 +371,10 @@ async function thuVoiCan(ok: Ok, h: TroGiup, ddMoi: () => { cauHinh: string; duL
 }
 
 // =============================================================================
-// 4b. 2.19 — ĐỔI KG ↔ GAM VỚI CÂN GIẢ: 212 gửi riêng trước, bì ghi lại, không đi USB
+// 4b. 2.20 — ĐỔI KG ↔ GAM VỚI CÂN GIẢ: 212 gửi riêng trước, bì ghi lại, không đi USB
 // =============================================================================
 async function thuDoiGamQuaCan(ok: Ok, h: TroGiup, ddMoi: () => { cauHinh: string; duLieu: string }) {
-  console.log('6p4b · 2.19 — đổi kg ↔ gam với cân giả: gửi 212 riêng rồi mới số lẻ; cân chặn / không đọc lại được → dừng; bì ghi lại');
+  console.log('6p4b · 2.20 — đổi kg ↔ gam với cân giả: gửi 212 riêng rồi mới số lẻ; cân chặn / không đọc lại được → dừng; bì ghi lại');
   const NHANH = { choMs: 2000, choHangRaoMs: 2000, nghiBaoCaoMs: 1 };
   // Như cân của quán: giá theo 100 g (211 = 8), hàng cân ký đơn vị 8, bì khay 20 g ("2,2" theo kg).
   const P1 = doiCot(doiCot(h.plu(1, '10001', '845,1', 'Lõi vai bò Mỹ'), 4, '8'), COT_BI, '2,2');

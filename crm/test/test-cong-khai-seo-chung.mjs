@@ -173,11 +173,11 @@ await nhom('5 · /DEN-BEEFTOWN: HỎI ĐÁP VÀ LINK ĐÁNH GIÁ', async () => {
      denBeeftown.includes("import { cauGioMoCua, docGioMoCuaTrongLuot } from '../lib/gio-mo-cua';")
        && denBeeftown.includes('const cauGio = cauGioMoCua(await docGioMoCuaTrongLuot(Astro.request, nd), ngonNgu);'));
   ok('TrangDenBeeftown.astro: câu hỏi giờ chỉ in khi có cauGio; không giờ nào viết tay (không "11:00", "23:00")',
-     /\{cauGio && \(\s*<div class="db-hd-muc">\s*<dt>\{c\.hdGioH\}/.test(denBeeftown) && !/\b(?:0?\d|1\d|2[0-3]):[0-5]\d\b/.test(denBeeftown.replace(/<style>[\s\S]*<\/style>/, '')));
+     /\{cauGio && \(\s*<details>\s*<summary>\{c\.hdGioH\}/.test(denBeeftown) && !/\b(?:0?\d|1\d|2[0-3]):[0-5]\d\b/.test(denBeeftown.replace(/<style>[\s\S]*<\/style>/, '')));
   ok('TrangDenBeeftown.astro: câu hỏi đặt bàn chỉ khi có kênh thật (coKenh), dẫn tới /dat-ban và hotline đã công bố (lh.goi)',
-     /\{coKenh && \(\s*<div class="db-hd-muc">\s*<dt>\{c\.hdDatH\}/.test(denBeeftown) && denBeeftown.includes("duongDanTuongUng('/dat-ban', ngonNgu)") && denBeeftown.includes('{lh.goi && <p>{c.hdGoi} <a class="lien-ket" href={lh.goi}>{lh.hotline}</a></p>}'));
+     /\{coKenh && \(\s*<details>\s*<summary>\{c\.hdDatH\}/.test(denBeeftown) && denBeeftown.includes("duongDanTuongUng('/dat-ban', ngonNgu)") && denBeeftown.includes('{lh.goi && <p>{c.hdGoi} <a class="lien-ket" href={lh.goi}>{lh.hotline}</a></p>}'));
   ok('TrangDenBeeftown.astro: có câu "Beeftown này ở đâu?" trả lời bằng "Beeftown · <địa chỉ>" lấy từ diaChi(nd)',
-     denBeeftown.includes('<dt>{c.hdOdauH}</dt>') && denBeeftown.includes('<p>Beeftown · <span lang="vi">{cumDc.map(') && denBeeftown.includes('const cumDc = cumDiaChi(dc);'));
+     denBeeftown.includes('<summary>{c.hdOdauH}<') && denBeeftown.includes('<p>Beeftown · <span lang="vi">{cumDc.map(') && denBeeftown.includes('const cumDc = cumDiaChi(dc);'));
   ok('TrangDenBeeftown.astro: đường lên dùng đúng câu chỉ đường t.loiLen (lối riêng cạnh GS25, thang máy lên Tầng 3)', denBeeftown.includes('<p>{t.loiLen}</p>'));
   ok('TrangDenBeeftown.astro: có link đánh giá Google (LINK_DANH_GIA_GOOGLE, rel="noopener")', denBeeftown.includes('<a class="lien-ket" href={LINK_DANH_GIA_GOOGLE} rel="noopener">{t.danhGiaGoogle}'));
   const phanChu = denBeeftown.slice(denBeeftown.indexOf('hdHieu:'), denBeeftown.indexOf('// --- Ba bước'));
@@ -186,12 +186,12 @@ await nhom('5 · /DEN-BEEFTOWN: HỎI ĐÁP VÀ LINK ĐÁNH GIÁ', async () => {
   // Khoảng chi tiêu và chỗ gửi xe: đúng lời Khánh 24/11/2026, ba thứ tiếng, không thêm điều Khánh chưa nói (VAT, đồ uống, loại xe, phí).
   const gt = khoa => phanChu.match(new RegExp(`${khoa}:\\s*\\{([\\s\\S]*?)\\},?\\n`))?.[1] ?? '';
   const gtD = { gia: gt('hdGiaD'), xe: gt('hdXeD') };
-  ok('Hỏi đáp: "Ăn ở Beeftown khoảng bao nhiêu tiền?" → "Khoảng 300.000–500.000 đ/người." (en "About 300,000–500,000 VND per person.", ko "1인당 약 300,000–500,000동이에요.")',
-     gtD.gia.includes("'Khoảng 300.000–500.000 đ/người.'") && gtD.gia.includes("'About 300,000–500,000 VND per person.'") && gtD.gia.includes("'1인당 약 300,000–500,000동이에요.'")
-       && denBeeftown.includes("vi: 'Ăn ở Beeftown khoảng bao nhiêu tiền?'") && denBeeftown.includes('<dt>{c.hdGiaH}</dt>') && denBeeftown.includes('<dd><p>{c.hdGiaD}</p></dd>'));
+  ok('Hỏi đáp: "Ăn ở Beeftown khoảng bao nhiêu tiền?" → "Khoảng 300.000 đến 500.000 đ/người." (en "About 300,000–500,000 VND per person.", ko "1인당 약 300,000–500,000동이에요.")',
+     gtD.gia.includes("'Khoảng 300.000 đến 500.000 đ/người.'") && gtD.gia.includes("'About 300,000–500,000 VND per person.'") && gtD.gia.includes("'1인당 약 300,000–500,000동이에요.'")
+       && denBeeftown.includes("vi: 'Ăn ở Beeftown khoảng bao nhiêu tiền?'") && denBeeftown.includes('<summary>{c.hdGiaH}<') && denBeeftown.includes('<div class="tra-loi"><p>{c.hdGiaD}</p></div>'));
   ok('Hỏi đáp: "Gửi xe ở đâu?" → "Có chỗ gửi xe ngay trước nhà hàng." (en "Parking is right in front of the restaurant.", ko "식당 바로 앞에 주차할 수 있어요.")',
      gtD.xe.includes("'Có chỗ gửi xe ngay trước nhà hàng.'") && gtD.xe.includes("'Parking is right in front of the restaurant.'") && gtD.xe.includes("'식당 바로 앞에 주차할 수 있어요.'")
-       && denBeeftown.includes("vi: 'Gửi xe ở đâu?'") && denBeeftown.includes('<dt>{c.hdXeH}</dt>') && denBeeftown.includes('<dd><p>{c.hdXeD}</p></dd>'));
+       && denBeeftown.includes("vi: 'Gửi xe ở đâu?'") && denBeeftown.includes('<summary>{c.hdXeH}<') && denBeeftown.includes('<div class="tra-loi"><p>{c.hdXeD}</p></div>'));
   ok('Hỏi đáp giá và gửi xe không thêm điều Khánh chưa nói: không VAT, đồ uống, loại xe, phí, miễn phí, tên bãi',
      !/VAT|부가세|đồ uống|drinks?|음료|xe máy|ô tô|oto|motorbike|\bcars?\b|오토바이|자동차|phí|\bfees?\b|free|miễn|무료|bãi|lot\b/iu.test(`${gtD.gia}\n${gtD.xe}`), `${gtD.gia}${gtD.xe}`.replace(/\s+/g, ' ').slice(0, 160));
   ok('Hỏi đáp giá nằm ngoài cổng: không phụ thuộc giờ / kênh đặt bàn (luôn in), cùng chỗ gửi xe',
@@ -202,10 +202,25 @@ await nhom('5 · /DEN-BEEFTOWN: HỎI ĐÁP VÀ LINK ĐÁNH GIÁ', async () => {
     ok(`[${nn}] câu giá và gửi xe qua máy quét chữ cấm (khoảng giá đã duyệt là ngoại lệ duy nhất)`, khoangGia.every(c => c && timChuoiCam(c).length === 0), khoangGia.join(' | '));
   }
   ok('Chữ cấm: đúng khoảng 300.000–500.000 (vi / en / ko) được qua; con số khác vẫn bị chặn',
-     ['Khoảng 300.000–500.000 đ/người.', 'About 300,000–500,000 VND per person.', '1인당 약 300,000–500,000동이에요.', '300.000–500.000 VND'].every(c => timChuoiCam(c).length === 0)
-       && ['Khoảng 300.000–600.000 đ/người.', 'Ribeye 250.000 đ', '300.000 đ', '500.000đ', 'About 300,000–450,000 VND', '300.000–500.000 đ và 250.000 đ'].every(c => timChuoiCam(c).length > 0));
+     ['Khoảng 300.000 đến 500.000 đ/người.', 'Khoảng 300.000–500.000 đ/người.', 'About 300,000–500,000 VND per person.', '1인당 약 300,000–500,000동이에요.', '300.000–500.000 VND'].every(c => timChuoiCam(c).length === 0)
+       && ['Khoảng 300.000–600.000 đ/người.', 'Khoảng 300.000 đến 600.000 đ/người.', 'Khoảng 250.000 đến 500.000 đ/người.', 'Khoảng 300.000 đến 500.000 đ, thêm 250.000 đ', 'Ribeye 250.000 đ', '300.000 đ', '500.000đ', 'About 300,000–450,000 VND', '300.000–500.000 đ và 250.000 đ'].every(c => timChuoiCam(c).length > 0));
   ok('chuoi-cam.js: KHOANG_GIA_DA_DUYET đúng một ngoại lệ, chỉ khoảng 300–500 nghìn', KHOANG_GIA_DA_DUYET.source.includes('300') && KHOANG_GIA_DA_DUYET.source.includes('500') && !/\\d\+/.test(KHOANG_GIA_DA_DUYET.source), KHOANG_GIA_DA_DUYET.source);
   ok('Khối hỏi đáp không ghi tên phường', !PHUONG_QUAN.tim(phanChu));
+  // Hỏi đáp gập lại (bản mẫu A6, 07/12/2026): danh sách <details> của khung trang (.cau-hoi, như câu hỏi thường gặp ở trang chủ),
+  // đóng sẵn, chạy không cần JavaScript; vẫn sáu câu cũ theo đúng thứ tự cũ.
+  const mauDen = denBeeftown.replace(/^---[\s\S]*?\n---/, '').replace(/<style[^>]*>[\s\S]*?<\/style>/g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+  const cauGap = [...mauDen.matchAll(/<details>\s*<summary>\{c\.(hd\w+)\}<BieuTuong ten="cong" class="bt-mo" \/><BieuTuong ten="tru" class="bt-dong" \/><\/summary>\s*<div class="tra-loi">/g)].map(m => m[1]);
+  ok('Hỏi đáp là <details> trong .cau-hoi: sáu câu theo thứ tự giờ, giá, đường lên, gửi xe, đặt bàn, ở đâu; mỗi câu có dấu cộng và dấu trừ',
+     /<div class="cau-hoi db-hd-ds">/.test(mauDen) && cauGap.join(' ') === 'hdGioH hdGiaH hdLenH hdXeH hdDatH hdOdauH' && (mauDen.match(/<details/g) ?? []).length === 6, cauGap.join(' '));
+  ok('Hỏi đáp đóng sẵn (không <details open>), không cần JavaScript, không còn danh sách chữ hiện sẵn <dl class="db-hd-ds">',
+     /<details>/.test(mauDen) && !/<details[^>]*\sopen\b/.test(mauDen) && !/<script\b/.test(mauDen) && !/<dl class="db-hd-ds">/.test(mauDen));
+  // Hai câu bỏ gạch ngang (07/12/2026), lời đã duyệt chép từng chữ. Câu dùng khi form ĐÓNG (hdDatNhan) giữ nguyên.
+  const vi = khoa => gt(khoa).match(/vi: '([^']*)'/)?.[1] ?? '';
+  ok('Câu đặt bàn khi form mở đúng từng chữ, không gạch ngang',
+     vi('hdDatForm') === 'Bạn gửi yêu cầu ở trang Đặt bàn. Nhà hàng kiểm tra tình trạng bàn rồi liên hệ để xác nhận. Bàn chỉ được giữ sau khi nhà hàng xác nhận với bạn.', vi('hdDatForm'));
+  ok('Câu giá đúng từng chữ, không gạch ngang', vi('hdGiaD') === 'Khoảng 300.000 đến 500.000 đ/người.', vi('hdGiaD'));
+  ok('Câu đặt bàn khi form đóng giữ nguyên như đang chạy',
+     vi('hdDatNhan') === 'Bạn báo cho Beeftown ngày, giờ và số người. Nhà hàng kiểm tra rồi liên hệ để xác nhận — bàn chỉ được giữ sau khi nhà hàng xác nhận với bạn.', vi('hdDatNhan'));
   // Mỗi câu hỏi/đáp ở ba thứ tiếng: đếm khóa hd* trong dich() — mỗi khóa phải đủ vi, en, ko (dich() báo lỗi biên dịch nếu thiếu, ở đây giữ cứng số khóa).
   const khoaHd = [...phanChu.matchAll(/^\s{2}(hd[A-Za-z]+):\s*\{/gm)].map(m => m[1]);
   ok('Khối hỏi đáp có đủ các khóa chữ (tiêu đề, bốn câu hỏi, các câu trả lời)', khoaHd.length >= 10, khoaHd.join(', '));

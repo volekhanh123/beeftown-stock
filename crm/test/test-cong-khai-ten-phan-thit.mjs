@@ -137,7 +137,9 @@ await nhom('3 · CHỖ DÙNG: THẺ, ĐƠN, JSON-LD, THẺ ĐƠN CỦA TRANG; Đ
   ok('MuaThitThe.astro: tên hiện qua tenHienThi, link qua lienKetPhanThit', /import \{ lienKetPhanThit, tenHienThi \} from '\.\.\/lib\/ten-phan-thit';/.test(the)
        && /const ten = tenHienThi\(sanPham, ngonNgu\);/.test(the) && /const lienKetPhan = lienKetPhanThit\(sanPham, ngonNgu\);/.test(the));
   ok('MuaThitThe.astro: h3, tên trong hộp chọn, nhãn đọc màn hình (chọn, số lượng, bớt, thêm) đều dùng `ten`; khuôn trang (ngoài phần đầu file) không còn sanPham.ten',
-     /<h3 lang=\{langTenHienThi\}>\{ten\}<\/h3>/.test(the) && /<p class="mtv-hop-ten" id=\{`\$\{idHop\}-ten`\} lang=\{langTenHienThi\}>\{ten\}<\/p>/.test(the)
+     // Hướng A (07/12/2026): tên trong h3 là nút mở hộp chi tiết khi có hộp, chữ trơn khi không. data-mtv-ten của
+     // span .mtv-ten-chu cũng là `ten`: trình duyệt chưa biết popover hiện tên bằng span này (::after) thay cho nút không mở được gì.
+     /<h3 lang=\{langTenHienThi\}>\s*\{coHop \? \(<><button type="button" class="mtv-ten" popovertarget=\{idHop\} data-mtv-mo-chi-tiet>\{ten\}<\/button><span class="mtv-ten-chu" data-mtv-ten=\{ten\}><\/span><\/>\) : ten\}\s*<\/h3>/.test(the) && /<p class="mtv-hop-ten" id=\{`\$\{idHop\}-ten`\} lang=\{langTenHienThi\}>\{ten\}<\/p>/.test(the)
        && /c\.soGoi\(nhan, ten\)/.test(the) && /c\.bot\(nhan, ten\)/.test(the) && /c\.them\(nhan, ten\)/.test(the) && /<span class="an-chu">: \{ten\}<\/span>/.test(the)
        && !/sanPham\.ten\b/.test(the.replace(/^---\n[\s\S]*?\n---\n/, '')), (the.replace(/^---\n[\s\S]*?\n---\n/, '').match(/.*sanPham\.ten\b.*/g) ?? []).join(' | '));
   ok('MuaThitThe.astro: link trên thẻ là .lien-ket (vùng chạm 48px, mũi tên), chữ có tên phần thịt ở phần ẩn cho trình đọc màn hình, chỉ khi có link',
@@ -193,11 +195,14 @@ await nhom('4 · LINK Ở CHÂN TRANG (CỘT THÔNG TIN) VÀ Ở TRANG CHỦ (D�
   ok('ChanTrang.astro: cột Thông tin có /phan-thit-bo (t.phanThitBo) đứng đầu, rồi Tuyển dụng, Xóa dữ liệu — link dựng bằng duongDanTuongUng nên đủ ba thứ tiếng',
      JSON.stringify(href) === JSON.stringify(['/phan-thit-bo:phanThitBo', '/tuyen-dung:tuyenDung', '/xoa-du-lieu:xoaDuLieu']), href.join(' | '));
 
-  const qcb = doc('components', 'QuayChonBo.astro');
-  ok('QuayChonBo.astro: link .lien-ket tới trang Các phần thịt bò (duongDanTuongUng, đủ ba thứ tiếng), chữ "Xem các phần thịt bò" / "See the beef cuts" / "소고기 부위 보기", đứng sau đoạn nhân viên quầy',
-     /xemPhanBo: \{ vi: 'Xem các phần thịt bò', en: 'See the beef cuts', ko: '소고기 부위 보기' \}/.test(qcb)
-       && /<p>\{t\.doan2\}<\/p>\s*<p><a class="lien-ket" href=\{duongDanTuongUng\('\/phan-thit-bo', ngonNgu\)\}>\{t\.xemPhanBo\}<BieuTuong ten="mui-ten" \/><\/a><\/p>/.test(qcb));
-  ok('Trang chủ dùng QuayChonBo (TrangRaMat.astro) — link nằm ở trang chủ cả ba thứ tiếng', doc('components', 'TrangRaMat.astro').includes('<QuayChonBo ngonNgu={ngonNgu} />'));
+  // Hướng A (07/12/2026): khối Quầy chọn bò rời trang chủ; link "Xem các phần thịt bò" chuyển xuống cuối khối ba bước.
+  const bb = doc('components', 'BaBuoc.astro');
+  ok('BaBuoc.astro: link .lien-ket tới trang Các phần thịt bò (duongDanTuongUng, đủ ba thứ tiếng), chữ "Xem các phần thịt bò" / "See the beef cuts" / "소고기 부위 보기", đứng sau danh sách ba bước',
+     /xemPhanBo: \{ vi: 'Xem các phần thịt bò', en: 'See the beef cuts', ko: '소고기 부위 보기' \}/.test(bb)
+       && /<\/ol>\s*<p class="bb-phan-bo"><a class="lien-ket" href=\{duongDanTuongUng\('\/phan-thit-bo', ngonNgu\)\}>\{t\.xemPhanBo\}<BieuTuong ten="mui-ten" \/><\/a><\/p>/.test(bb));
+  const trm = doc('components', 'TrangRaMat.astro');
+  ok('Trang chủ dùng BaBuoc (TrangRaMat.astro), không còn QuayChonBo — link nằm ở trang chủ cả ba thứ tiếng',
+     trm.includes('<BaBuoc ngonNgu={ngonNgu} />') && !trm.includes('QuayChonBo'));
   ok('Trang Các phần thịt bò nằm trong CAP_DUONG_DAN (link chân trang không bao giờ dẫn tới 404)', duongDanTuongUng('/phan-thit-bo', 'en') !== '/en/phan-thit-bo');
 });
 

@@ -63,7 +63,7 @@ import { khoiMaTheGoogle } from '../lib/google-tag';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
 import DauTrang from '../components/DauTrang.astro';
 import ChanTrang from '../components/ChanTrang.astro';
-import ThanhHanhDong from '../components/ThanhHanhDong.astro';
+import DieuHuongDay from '../components/DieuHuongDay.astro';
 
 interface Props {
   ngonNgu: NgonNgu;
@@ -199,11 +199,11 @@ const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/bieu-tuong.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/thuong-hieu/bieu-tuong-180.png" />
-    {/* Màu thanh trình duyệt: đen như đầu trang (DauTrang.astro, bề mặt .be-toi). */}
-    <meta name="theme-color" content="#000000" />
-    {/* Logo đầu trang (logo phụ trắng của DauTrang.astro): tải sớm cùng CSS để không nháy ô trống.
+    {/* Màu thanh trình duyệt: trắng như đầu trang (DauTrang.astro, bề mặt .be-trang — bản mẫu A, 07/12/2026). */}
+    <meta name="theme-color" content="#FFFFFF" />
+    {/* Logo đầu trang (logo phụ đỏ của DauTrang.astro): tải sớm cùng CSS để không nháy ô trống.
         Ảnh hero preload qua slot "dau". */}
-    <link rel="preload" href="/thuong-hieu/chu-beeftown-trang.svg" as="image" type="image/svg+xml" />
+    <link rel="preload" href="/thuong-hieu/chu-beeftown-do.svg" as="image" type="image/svg+xml" />
     <slot name="dau" />
 
     {/* Montserrat TỰ PHÁT (@font-face ở chung.css, file ở public/phong/, bản biến thiên 100–900, OFL): không còn
@@ -254,7 +254,7 @@ const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
 
     <ChanTrang ngonNgu={ngonNgu} noiDung={nd} duongDan={duongDan} />
     {/* Sau chân trang: dính đáy màn hình điện thoại khi cuộn, cuối trang thì đứng ngay sau chân trang. */}
-    <ThanhHanhDong ngonNgu={ngonNgu} noiDung={nd} duongDan={duongDan} />
+    <DieuHuongDay ngonNgu={ngonNgu} duongDan={duongDan} />
 
     <script>
       // Meta Pixel (lib/meta-pixel.ts): ViewContent khi mở trang Thực đơn; Contact khi bấm link gọi điện, Zalo,

@@ -23,18 +23,19 @@ Cần `npm ci` ở `web/` trước — bộ quét chữ dính đọc template b�
 
 | Kiểm thử | Gác điều gì |
 |---|---|
-| `test-cong-khai-giao-dien.mjs` | Mọi dòng `CAP_DUONG_DAN` có đủ ba file trang, mọi trang công khai nằm trong bảng · khối `:root` đầu tiên của `chung.css` khai đúng **11 biến gốc** (`--do`, `--do-dam`, `--kem`, `--kem-sau`, `--than`, `--da`, `--muc-nhat`, `--vach`, `--vach-kem`, `--vien-o`, `--rong`) với giá trị của bảng 22/10/2026 (`BIEN_GOC`, chép tay), mỗi biến khai một lần — đó là bảng `/noi-bo` và kho đang đọc; hai biến vàng của bảng cũ không còn khai ở đâu (`BIEN_BO`) · `cong-khai.css` **chỉ** `Trang.astro` nạp; mọi bộ chọn bắt đầu bằng `.ck` hoặc `html:has(body.ck)`; chỉ `@media`, `@keyframes` (không `@import`, `@supports`, `@font-face`, `@layer`, `@container`) · **nhóm 3 — bộ logo 21/10/2026**: `web/public/thuong-hieu` đúng tập file (logo chính, logo phụ, brandmark, mỗi thứ ba bản đỏ / đen / trắng, `net-dau-bo.svg`, hai PNG), không file nào của bộ hình cũ; SVG có `viewBox`, không `<script>`, `on…=`, `<text>`, `<image>`, href ra ngoài; màu chỉ `#BD0000`, `#000000`, `#FFFFFF` (`BANG_MAU`) và mỗi bản đúng bộ màu của nó (bản trắng khoét đầu bò lộ nền) · tên file tài sản ASCII; ảnh đủ `.avif` + `.webp`, ≤ 300 KB mỗi file, ≤ 8 MB cả thư mục · tài sản được git thấy; ảnh chia sẻ đúng 1200 × 630 · **nhóm 6 — bảng 22/10/2026 ở trang công khai**: 12 biến của khối `.ck` đầu tiên trong `cong-khai.css` đúng từng mã (`BANG_MAU_CHOT`, chép tay), mỗi biến khai một lần; không file công khai nào (trang, component, `cong-khai.css`, SVG) còn mã hex hay bộ ba số RGB của bảng cũ, kể cả trong chú thích; `theme-color` là đen; tương phản của hệ bề mặt đạt ngưỡng · **nhóm 7 — thành phần và khung trang**: mã màu viết thẳng trong file công khai chỉ là mã 6 chữ số của bảng (`#FFFFFF` hợp lệ; `white`, `#fff`, mã trắng ngà, `color-mix` với trắng bị bắt; ngoại lệ duy nhất, ghi tên: `@media print`); ô nhập nền `var(--kem)` cao 48px; tương phản viền ô với nền ô và với thẻ form tính lại bằng công thức WCAG, khớp con số tài liệu ghi; `--co-than` 16px, h1 32 → 48px, `--rong-ck` 1200px, `--muc-dem`, `--cao-dau` 64 / 80px, `.nut` 48px đệm 20px; chân trang không `hoa-van-chu`, không tem tròn, logo `logo-ngang-trang.svg` đúng tỷ lệ 578 × 130; đầu trang, thẻ nhãn khay đúng bản logo; `BieuTuong` nét không co theo cỡ; bộ chọn ngôn ngữ nhận đủ ba thứ tiếng; nhãn nút đóng đủ ba thứ tiếng; **sau rà soát 11/10/2026**: mã hex 4 và 8 chữ số cũng phải thuộc bảng; `rgb()` / `rgba()` chỉ dùng bộ ba của bảng; không `hsl()`, `oklch()`, `color()`…, không tên màu CSS, màu hệ thống chỉ trong `forced-colors` (phép quét tự thử trên 23 cách viết màu ngoài bảng); nút, `summary`, ô nhập không khai chiều cao dưới 48px; mọi `:hover` nằm trong `@media (hover: hover)`, `:active` của nút nằm ngoài; không dùng `scrollbar-gutter` (khoá cuộn bù bề rộng thanh cuộn bằng `--rong-thanh-cuon` do script đo); lớp phủ và khoá cuộn của menu gọn gắn với `[data-co-script]`, script nghe click ngay trên `<details>`; có luật `:autofill`; không quy tắc nào đặt cỡ h1 riêng theo thứ tiếng |
-| `test-cong-khai-anh.mjs` | **Ảnh, nhãn "Ảnh minh họa", thẻ đọc nhãn khay, bốn quyết định của Khánh ngày 11/10/2026, ảnh món của cuốn menu bản sáng** — đọc mã nguồn: `DANH_MUC_ANH` đúng 37 id (bảy ảnh ChatGPT, 26 ảnh món, bốn ảnh tạm 10/11/2026), ảnh AI nào cũng `minhHoa: true`, alt đủ vi / en / ko, tả ảnh ChatGPT tạo 11/10/2026 (không còn chữ của bộ ảnh cũ, không chữ cấm, không nói là ảnh của quán, không kể tên món phụ, không than / lửa / khói, tiếng Hàn văn 해요체) · `danh-sach.json`: nguồn đúng sự thật (ảnh món: artifact "Beeftown — Menu" Version 45; ảnh AI qua cầu nối Codex rồi tách nền, hay menu chuẩn 29/09 chưa rõ chụp thật), không khung nào đòi bề rộng lớn hơn vùng cắt của ảnh gốc (ảnh tách nền: lớn hơn khung dựng quanh cả ảnh gốc), ảnh tách nền khai `tach_nen` với dải đáy ≥ 12 % · **khung nào component gọi thì đã dựng, khung nào đã dựng thì có component gọi** (không ảnh chết), không PNG gốc trong repo · nhãn tự gắn, đủ ba thứ tiếng, chữ ≥ 13px, đọc được cả trên vùng ảnh trắng tinh (≥ 4,5 : 1, tính từ CSS); không component nào tự viết `/anh/…`; chỉ ảnh màn đầu `uuTien` · hai dải đen còn `be-toi`, "Cả bữa" còn `be-kem-dam` (nền xám nhạt), "Rủ cả nhà" còn đỏ; câu chính đúng từng chữ ở ba thứ tiếng; trang chủ đủ bảy khối theo thứ tự; hai ảnh bữa ăn ở đúng khối; Đến Beeftown: lối vào, thang máy vẫn là `KhungAnh`, quầy là ảnh tạm `quay-chon-bo`; thẻ Mua thịt về chọn ảnh tạm theo loại (kim chi, đông lạnh, còn lại thịt mát); ảnh tạm chỉ ở đúng chỗ của nó · nhãn "Ảnh minh họa" chữ trắng trên đen 78 % · thẻ nhãn khay: logo chính đỏ `logo-ngang-do.svg` (578 × 130), năm trường theo thứ tự, tên trường chép tay ba thứ tiếng, không con số, không mã vạch giả, không `transform`, không `box-shadow`, không mã màu viết thẳng · **nhóm 7 — ảnh món**: `ANH_CUA_MON` ghép đúng 25 mã món của bảng danh mục với ảnh, khung đã dựng; cờ `tachNen`; khung `.tach-nen` trong suốt, nhãn của nó chỉ đổi chỗ; chỉ `ThucDonNhomAnh.astro` gọi `<Anh>` bằng biểu thức (`id={x.id} khung={x.khung}`), và chỉ trang Thực đơn dùng nó. **Thêm ảnh hay đổi khung thì sửa các danh sách chép tay ở đầu file** |
+| `test-cong-khai-giao-dien.mjs` | Mọi dòng `CAP_DUONG_DAN` có đủ ba file trang, mọi trang công khai nằm trong bảng · khối `:root` đầu tiên của `chung.css` khai đúng **11 biến gốc** (`--do`, `--do-dam`, `--kem`, `--kem-sau`, `--than`, `--da`, `--muc-nhat`, `--vach`, `--vach-kem`, `--vien-o`, `--rong`) với giá trị của bảng 22/10/2026 (`BIEN_GOC`, chép tay), mỗi biến khai một lần — đó là bảng `/noi-bo` và kho đang đọc; hai biến vàng của bảng cũ không còn khai ở đâu (`BIEN_BO`) · `cong-khai.css` **chỉ** `Trang.astro` nạp; mọi bộ chọn bắt đầu bằng `.ck` hoặc `html:has(body.ck)`; chỉ `@media`, `@keyframes` (không `@import`, `@supports`, `@font-face`, `@layer`, `@container`) · **nhóm 3 — bộ logo 21/10/2026**: `web/public/thuong-hieu` đúng tập file (logo chính, logo phụ, brandmark, mỗi thứ ba bản đỏ / đen / trắng, `net-dau-bo.svg`, hai PNG), không file nào của bộ hình cũ; SVG có `viewBox`, không `<script>`, `on…=`, `<text>`, `<image>`, href ra ngoài; màu chỉ `#BD0000`, `#000000`, `#FFFFFF` (`BANG_MAU`) và mỗi bản đúng bộ màu của nó (bản trắng khoét đầu bò lộ nền) · tên file tài sản ASCII; ảnh đủ `.avif` + `.webp`, ≤ 300 KB mỗi file, ≤ 8 MB cả thư mục · tài sản được git thấy; ảnh chia sẻ đúng 1200 × 630 · **nhóm 6 — bảng 22/10/2026 ở trang công khai**: 14 biến của khối `.ck` đầu tiên trong `cong-khai.css` đúng từng mã (`BANG_MAU_CHOT`, chép tay: 12 biến cùng `:root` và hai nền kem `--kem-am`, `--kem-am-sau` của 07/12/2026), mỗi biến khai một lần; không file công khai nào (trang, component, `cong-khai.css`, SVG) còn mã hex hay bộ ba số RGB của bảng cũ, kể cả trong chú thích; `theme-color` là trắng (`--kem`, cùng màu đầu trang từ 07/12/2026); tương phản của hệ bề mặt đạt ngưỡng, kể cả trên hai nền kem · **nhóm 7 — thành phần và khung trang**: mã màu viết thẳng trong file công khai chỉ là mã 6 chữ số của bảng (`#FFFFFF` hợp lệ; `white`, `#fff`, mã trắng ngà, `color-mix` với trắng bị bắt; ngoại lệ duy nhất, ghi tên: `@media print`); ô nhập nền `var(--kem)` cao 48px; tương phản viền ô với nền ô và với thẻ form tính lại bằng công thức WCAG, khớp con số tài liệu ghi; `--co-than` 16px, h1 32 → 48px, `--rong-ck` 1200px, `--muc-dem`, `--cao-dau` 64 / 80px, `.nut` 48px đệm 20px; chân trang không `hoa-van-chu`, không tem tròn, logo `logo-ngang-trang.svg` đúng tỷ lệ 578 × 130; đầu trang, thẻ nhãn khay đúng bản logo; `BieuTuong` nét không co theo cỡ; bộ chọn ngôn ngữ nhận đủ ba thứ tiếng; `chu.ts` không còn chuỗi của menu gọn và thanh hành động (`dong`, `moMenu`, `dongMenu`, `hanhDongNhanh`), `DauTrang.astro` không còn `menu-gon` / `mg-`; **sau rà soát 11/10/2026**: mã hex 4 và 8 chữ số cũng phải thuộc bảng; `rgb()` / `rgba()` chỉ dùng bộ ba của bảng; không `hsl()`, `oklch()`, `color()`…, không tên màu CSS, màu hệ thống chỉ trong `forced-colors` (phép quét tự thử trên 23 cách viết màu ngoài bảng); nút, `summary`, ô nhập không khai chiều cao dưới 48px; mọi `:hover` nằm trong `@media (hover: hover)`, `:active` của nút nằm ngoài; không dùng `scrollbar-gutter`; `:active` của nút ngôn ngữ và của ô thanh điều hướng đáy; có luật `:autofill`; không quy tắc nào đặt cỡ h1 riêng theo thứ tiếng |
+| `test-cong-khai-anh.mjs` | **Ảnh, nhãn "Ảnh minh họa", thẻ đọc nhãn khay, bốn quyết định của Khánh ngày 11/10/2026, ảnh món của menu quán (07/12/2026)** — đọc mã nguồn: `DANH_MUC_ANH` đúng 44 id (sáu ảnh ChatGPT, 24 ảnh món `mon-menu-…`, bốn ảnh tạm 10/11/2026, ba ảnh chụp thật tại quán, một ảnh bếp, sáu ảnh phần thịt; mười ảnh dự phòng), ảnh món: alt là tên món, không chữ chỉ có ở tiếng Việt trong en / ko, ảnh AI nào cũng `minhHoa: true`, alt đủ vi / en / ko, tả ảnh ChatGPT tạo 11/10/2026 (không còn chữ của bộ ảnh cũ, không chữ cấm, không nói là ảnh của quán, không kể tên món phụ, không than / lửa / khói, tiếng Hàn văn 해요체) · `danh-sach.json`: nguồn đúng sự thật (ảnh món: menu in 26/11/2026, menu QR, hay ảnh quán chụp 24/10/2026 — theo từng id), không khung nào đòi bề rộng lớn hơn vùng cắt của ảnh gốc (ảnh tách nền: lớn hơn khung dựng quanh cả ảnh gốc), ảnh tách nền khai `tach_nen` với dải đáy ≥ 12 % · **khung nào component gọi thì đã dựng, khung nào đã dựng thì có component gọi** (không ảnh chết), không PNG gốc trong repo · nhãn tự gắn, đủ ba thứ tiếng, chữ ≥ 13px, đọc được cả trên vùng ảnh trắng tinh (≥ 4,5 : 1, tính từ CSS); không component nào tự viết `/anh/…`; chỉ ảnh màn đầu `uuTien` · hai dải đen còn `be-toi`, "Cả bữa" còn `be-kem-dam` (nền kem đậm từ 07/12/2026), "Rủ cả nhà" còn đỏ; đầu trang `be-trang`, các dải chân trang `be-toi`; câu chính đúng từng chữ ở ba thứ tiếng; trang chủ đủ bảy khối theo thứ tự; hai ảnh bữa ăn ở đúng khối; Đến Beeftown: ba bước là thẻ trắng trên nền kem, bước 1 và 2 là ảnh chụp thật `tu-ben-kia-duong`, `bien-hieu` đúng từng chữ alt, bước 3 chỉ có chữ, không `KhungAnh`, không ảnh minh họa; thẻ Mua thịt về chỉ ba ảnh chụp thật của bảng `ANH_GOI` (`anh-goi.ts`), ba ảnh `mua-…` ở mục dự phòng không trang nào gọi; ảnh dự phòng không trang nào gọi; `quay-chon-bo` không còn file đã dựng; ảnh ưu tiên: màn đầu trang chủ, ô món đầu tiên có ảnh của Thực đơn và đúng một ảnh thẻ Mua thịt về · nhãn "Ảnh minh họa" chữ trắng trên đen 78 % · thẻ nhãn khay: logo chính đỏ `logo-ngang-do.svg` (578 × 130), năm trường theo thứ tự, tên trường chép tay ba thứ tiếng, không con số, không mã vạch giả, không `transform`, không `box-shadow`, không mã màu viết thẳng · **nhóm 7 — ảnh món**: `ANH_CUA_MON` ghép đúng 24 mã (F và S) với ảnh, mỗi mã một ảnh, khung 1x1 dựng 160 / 480 / 800; cờ `minhHoa` (F04, F09 là ảnh thật); không còn id của cuốn menu bản sáng, `uong-…`, `sot-cham`; dòng «Ảnh món là ảnh minh họa.» đúng ba thứ tiếng, đứng sau nhóm cuối có ảnh; dòng đó là MỘT hằng `GHI_ANH_MON_MINH_HOA` (lib/anh.ts) cho trang Thực đơn và trang chủ, không component nào chép chữ; chỉ `ThucDonO.astro`, `TrangThucDon.astro` (`id={idAnh} khung="1x1" alt={m.ten} nhanChung`) và ô món của trang chủ `BuaAnCungNhau.astro` (`id={idAnh} khung="1x1" alt="" nhanChung`, 08/12/2026) gọi `<Anh>` bằng biểu thức, và chỉ trang Thực đơn dùng `ThucDonO`; trang chủ không ảnh minh họa cố định nào, `mon-an-chia-se` là ảnh dự phòng. **Thêm ảnh hay đổi khung thì sửa các danh sách chép tay ở đầu file** |
 | `test-cong-khai-cau-chu.mjs` | Đọc mọi `{ vi, en, ko }`, chữ trong template, `alt`, `title`, `aria-label`, `placeholder`… của trang công khai: câu có vi + en thì phải có ko · không chữ cấm, không chữ "chờ duyệt / đang cập nhật / TBD / coming soon" · trang hỏi bàn, ứng tuyển, tuyển dụng không "thành công / success / 성공" · en, ko không dấu tiếng Việt (trừ tên riêng) · `t.datBan` đúng "Đặt bàn / Book a table / 테이블 예약" (Khánh đổi 23/11/2026); câu chỉ đường `t.loiLen` đúng từng chữ ở ba thứ tiếng · **nhóm 7 — địa điểm**: chữ khách đọc không ghi địa chỉ nào khác, không phường hay quận, không lối lên nào khác thang máy, không gọi là "tòa nhà", không kể chuyện đổi địa điểm, không chỗ gửi xe, lối cho xe lăn, số đo đường đi; bảng câu thử `CAU_THU` giữ cho mẫu không bắt nhầm câu đúng |
 | `test-cong-khai-dia-diem.mjs` | Quét **mã nguồn** của trang công khai theo đồ thị import (kể cả chú thích, tên lớp, tên biểu tượng): không tên đường hay phường của địa chỉ khác — trừ đúng một dòng địa chỉ pháp nhân (`PHAP_NHAN.diaChi`), dòng này và số điện thoại pháp nhân phải còn nguyên từng ký tự · không chữ về lối lên nào khác thang máy · ba câu chỉ đường có mặt ở trang Đến Beeftown · JSON-LD ghi `streetAddress` "Tầng 3, 63 Hồ Tùng Mậu", không tên phường · cách ghi địa điểm từng thứ tiếng; hình và biểu tượng lối lên là thang máy · không component hay layout nào gõ sẵn địa chỉ hoặc đọc thẳng `DIA_CHI_NHA_HANG` (bản công bố trong `/noi-bo` phải tới được mọi chỗ in địa chỉ) · bảng từ của máy dịch (`web/src/lib/may-dich.ts`) theo địa điểm hiện tại |
 | `test-cong-khai-dinh-chu.mjs` | Quét **mọi** `.astro` dưới `web/src` ngoài khu nội bộ: không hai mẩu chữ dính nhau vì xuống dòng |
 | `test-cong-khai-trang-chu.mjs` | Thứ bậc hai nút màn đầu theo trạng thái form và kênh; link chỉ http(s); địa chỉ cố định "Tầng 3, 63 Hồ Tùng Mậu, TP.HCM" và bản công bố thay vào khi có (`diaChi`, `diaChiSauTang`, `diaChiManDau`, JSON-LD — kể cả bản công bố gõ dở, số phòng "P.301"); điều hướng đúng bốn mục theo thứ tự Trải nghiệm / Thực đơn / Đến Beeftown / Hỏi bàn (năm mục khi trang Mua thịt về mở: `test-cong-khai-mua-thit-dieu-huong.mjs`) |
 | `test-cong-khai-mua-thit-dieu-huong.mjs` | **Trang Mua thịt về, phần ngoài component**: `dich-dat-hang.ts` chỉ còn `muaThitVeMo` và mẫu link Zalo OA (cùng mẫu `la_link_zalo_oa()`), chỉ `import type` · `muaThitVeMo` đúng công tắc hiệu lực của database (link Zalo không còn là điều kiện, 0113) · điều hướng bốn mục khi chưa mở, năm khi mở (Mua thịt về ngay sau Thực đơn, Hỏi bàn vẫn cuối) · dòng `CAP_DUONG_DAN` ngay sau `/thuc-don`; ba file vỏ nhận POST đặt hàng trước khi đọc, đọc nội dung và menu song song · mô tả trang · mục đặt mua thịt ở ba trang quyền riêng tư (lưu gì, ai đọc, không thu tiền) và ba trang xóa dữ liệu |
-| `test-cong-khai-mua-thit-ve.mjs` | Đọc mã nguồn `TrangMuaThitVe.astro`, `MuaThitThe.astro`: form POST thật chỉ ở trạng thái mở, mã chống gửi hai lần; "chưa mở" chỉ h1, một câu, link Xem thực đơn · không Zalo, chỉ giao tận nơi · mọi số tiền chỉ qua `dinhDangTien` trong phần tử `data-tien`; không giá theo kg hay 100 g · ô giao hàng, quyền riêng tư, không `<img>` · nút chỉ chạy nhờ JavaScript ra trang với `hidden`, mỗi component có `[hidden] { display: none !important; }` · thẻ gọn kiểu El Gaucho: ô chọn, nút −/+ và ô giá ẩn chỉ nằm trong hộp chọn `<div popover>` (mở / đóng bằng `popovertarget`, `role="dialog"`), giá "Từ" là gói rẻ nhất còn đặt được, mọi quy tắc vị trí của hộp dưới `:popover-open` · script: giỏ rỗng, bấm đúp, giữ chữ, Meta Pixel, "Đã chọn" |
+| `test-cong-khai-mua-thit-ve.mjs` | Đọc mã nguồn `TrangMuaThitVe.astro`, `MuaThitThe.astro`: form POST thật chỉ ở trạng thái mở, mã chống gửi hai lần; "chưa mở" chỉ h1, một câu, link Xem thực đơn · không Zalo, chỉ giao tận nơi · mọi số tiền chỉ qua `dinhDangTien` trong phần tử `data-tien`; không giá theo kg hay 100 g · ô giao hàng, quyền riêng tư, không `<img>` · nút chỉ chạy nhờ JavaScript ra trang với `hidden`, mỗi component có `[hidden] { display: none !important; }` · thẻ gọn: ô chọn và ô giá ẩn chỉ nằm trong hộp chi tiết `<div popover>` (mở / đóng bằng `popovertarget`, `role="dialog"`), gắn vào form bằng `form="mtv-dat"`; giá "Từ" là gói rẻ nhất còn đặt được, mọi quy tắc vị trí của hộp dưới `:popover-open` · script: giỏ rỗng, bấm đúp, giữ chữ, Meta Pixel, "Đã chọn" · **nhóm 13 — hướng A (07/12/2026)**: ba câu mới đúng chữ, đầu trang không nút / link, dòng giá theo dữ liệu, bảng ảnh `anhGoi` (ba ảnh thật, còn lại khung trống, không nhãn ảnh), đúng một ảnh tải ngay, một chạm (thẻ, dòng đơn, thanh cùng một đơn), thanh chỉ một nút «Xem đơn», chỉ nút gửi nói «Đặt hàng», nút Đặt hàng dính đáy, đơn không ở tấm trượt, không chữ đông lạnh |
 | `test-mua-thit-ve-web.mjs` | Thư viện của trang Mua thịt về (`don-mua-thit.ts`, `mua-thit-ve.ts`): đọc menu không bao giờ ném (lỗi, ném, hết giờ, thân hỏng → trạng thái lỗi, một dòng log) · lớp chặn thứ hai (chữ cấm, ngoặc vuông, giá hỏng) · tiền "400.000 đ" ở mọi thứ tiếng, số gam không dấu ngăn, nhãn "Gói 200 g" · ô số gói chỉ nhận 0–10 ("1.000", "1,5" bị bỏ) · giỏ lên địa chỉ trang chỉ có khóa gói và số gói · trạng thái trang |
 | `test-mua-thit-dat-hang-web.mjs` | Gửi đơn mua thịt (`dat-hang-mua-thit.ts`, `luotDatHang`): đọc form kiểu Việt, chặn sớm câu ba thứ tiếng · supabase-js thật trên fetch hỏng (mất mạng, 502, thân cắt, thân rỗng) → "không chắc", không bao giờ "đã nhận" · database từ chối → "chưa ghi" đúng thứ tiếng · địa chỉ chuyển hướng không mang dữ liệu khách |
 | `test-mua-thit-ve.mjs` | Database của Mua thịt về (migration 0101): hàm công khai `mua_thit_ve_cong_khai` (11 cột, giá gói là giá đã chốt), `zalo_oa_url` chỉ chủ và chỉ nhận `https://zalo.me/…`, công tắc hiệu lực trong `noi_dung_cong_khai`; nhóm 9 so `la_link_zalo_oa()` với `laLinkZaloOa()` của web trên một bảng mẫu |
-| `test-cong-khai-quet-gia.mjs` | Bộ quét chữ cấm chỉ miễn số tiền dạng "400.000 đ" trong phần tử `data-tien` trên ba đường dẫn Mua thịt về (`chu-hien-ra.mjs`); số tiền ngoài `data-tien`, ở trang khác, hay dạng khác vẫn bị báo |
+| `test-cong-khai-quet-gia.mjs` | Bộ quét chữ cấm chỉ miễn số tiền dạng "400.000 đ" trong phần tử `data-tien` trên chín đường dẫn `DUONG_DAN_HIEN_GIA` — trang chủ (ô món, từ 08/12/2026), Mua thịt về, Thực đơn (`chu-hien-ra.mjs`, khớp dòng của `CAP_DUONG_DAN`); số tiền ngoài `data-tien`, ở trang khác, hay dạng khác vẫn bị báo |
+| `test-cong-khai-huong-a.mjs` | **Trang chủ hướng A, phần 1 và 2** — ô Mua thịt về của màn đầu theo dữ liệu, chữ mới đúng lời văn đã duyệt, màn đầu một ảnh tải ngay, thứ tự khối, khối gấp; **khối Cả bữa**: danh sách ứng viên một file (`lib/mon-trang-chu.ts`), sáu ô đúng tên, giá của thực đơn thử ba thứ tiếng, luật chọn (giá, ảnh, không có cồn, không món sống, không ảnh lệch, hai món một nhóm), 6 / 4 / 0 ô, dòng ảnh minh họa theo hàm thuần, mỗi ô một link tới nhóm, g03, danh sách nhóm món và câu luật rượu đã rời trang chủ |
 | `test-cong-khai-thuc-don.mjs` | Chỉ hai nhãn món (Món sống, Có cồn); nhóm "xem giá tại quầy" không bao giờ có giá; giá định dạng `125.000 đ`; migration 0129 ra đúng 33 món, đúng giá, không soju / lẩu; JSON-LD `Menu` |
 | `test-cong-khai-mat-mang.mjs` | Mất mạng: câu "KHÔNG CHẮC … đừng gửi lại", không bao giờ "CHƯA được ghi nhận" |
 | `test-chuoi-cam.mjs` | Bộ lọc chữ cấm bắt được cả chữ tổ hợp, khoảng trắng ẩn, số toàn khổ; không bắt nhầm "Nướng bằng vỉ gas", "Than phiền…", tagline "Pick it, grill it, love it!" |
@@ -56,13 +57,20 @@ là điện thoại rộng nhất, nơi lề `--le` đã lớn hơn 20px):
   - `vungCham`: `.nut`, `nav a`, link chân trang, `.doi-ngon-ngu`, `summary`, `.lien-ket`, logo đầu trang,
     tab, ô nhập, ô chọn, ô chọn giờ, hàng ô đánh dấu cao **≥ 48px**.
   - `dauTrang`: cao 64px (dưới 1080px) / 80px, rộng hết cửa sổ (trang không chừa dải trống bên phải);
-    nền đen; điều hướng 15–16px; logo phụ trắng `chu-beeftown-trang.svg` ≥ 148px (≥ 176px từ 1080px;
-    dưới 360px: brandmark trắng `dau-bo-trang.svg` ≥ 48px), không kéo giãn; từ 768px nút Đặt bàn ở ngay trên thanh.
-  - `ngonNgu`: từ 768px trên thanh có đúng **một nút ngôn ngữ** (`details.dt-ngon-ngu`): quả địa cầu và mã thứ
+    nền trắng (07/12/2026); không menu danh mục; điều hướng 15–16px và nút Đặt bàn từ 1080px; dưới 1080px
+    nút Gọi là link `tel:` có chữ; logo phụ đỏ `chu-beeftown-do.svg` ≥ 148px (≥ 176px từ 1080px; dưới 400px:
+    brandmark đỏ `dau-bo-do.svg` ≥ 48px), không kéo giãn.
+  - `dieuHuongDay`: dưới 1080px (cả màn thấp) — `nav.dieu-huong-day` dính đáy, nền trắng, con trực tiếp
+    của `body` đứng sau chân trang, có `aria-label`; năm link, mỗi link cao ≥ 48px, nhãn ≥ 13px nằm trong ô,
+    biểu tượng 24px, hàng ô không tràn ngang; `--cao-dhd` đúng chiều cao thật của thanh, `scroll-padding-bottom`
+    của `html` ≥ chiều cao thanh; nhiều nhất một `aria-current`, link tới chính trang đang xem là ô đó với giá trị
+    `page`, ô của mục chứa trang (không phải chính trang) mang `true`; ô đang xem đậm ≥ 700 và có vạch `::before`.
+    Từ 1080px: thanh ẩn.
+  - `ngonNgu`: ở mọi bề rộng trên thanh có đúng **một nút ngôn ngữ** (`details.dt-ngon-ngu`): quả địa cầu và mã thứ
     tiếng đang xem (VI / EN / KO); không còn `ul.dt-ngon-ngu` ba chữ liền nhau. Danh sách của nút đó (đo cả khi
-    đang đóng) và hàng ngôn ngữ trong bảng danh mục: đủ vi, en, ko theo thứ tự; đúng một mục `aria-current="true"`
+    đang đóng): đủ vi, en, ko theo thứ tự; đúng một mục `aria-current="true"`
     trùng `lang` của trang, mục đó đậm hơn và có nét gạch, các mục khác là link có `hreflang`; chữ ≥ 14px.
-  - `nenTrongBang`: màu nền của mọi phần tử thuộc bảng 22/10/2026, `html` và `body` nền trắng — đọc cả `background-color`, màu trong
+  - `nenTrongBang`: màu nền của mọi phần tử thuộc bảng 22/10/2026 hoặc hai nền kem 07/12/2026, `body` nền kem ấm `#FAF4EA`, `html` kem ấm hoặc trong suốt — đọc cả `background-color`, màu trong
     `background-image` (dải màu) và nền của phần tử giả `::before` / `::after`; ô đánh dấu còn hiện phải
     là ô tự vẽ. Không ngoại lệ: thẻ nhãn khay và nền chờ của khung ảnh cũng phải là màu của bảng.
   - `nut`: bo 4px, đệm ngang 20px (`.nut-nho` ≥ 16px), chữ ≥ 15px; màu nút chính và nút phụ đúng theo bề
@@ -92,24 +100,26 @@ là điện thoại rộng nhất, nơi lề `--le` đã lớn hơn 20px):
     dòng đúng tên trường của thứ tiếng theo thứ tự, chữ số trong thẻ chỉ gồm số thứ tự và "100g", không
     nghiêng, không bóng, nền trắng hoặc `#F4F4F4`, viền 1–2px, rộng ≥ 640px trên máy tính, tên trường
     ≥ 16px đậm, logo chính đỏ `logo-ngang-do.svg` ≥ 160px đúng tỷ lệ.
-  - `trangChu`: tám khối đúng thứ tự, bề mặt giữ nguyên (quầy đen, cả bữa xám nhạt `.be-kem-dam`, đi nhóm đỏ), khối sáng trắng / F4; câu
-    chính đúng từng chữ; ảnh màn đầu tải ngay và nằm trong màn hình đầu; dưới 900px câu chính → mô tả →
-    hai nút → ảnh → dòng địa điểm (dưới 360px ảnh ngay sau câu chính); từ 900px ảnh ở cột phải rộng
-    ≥ 45 % khung, khối hình cao 60–140 % cột chữ, hai tâm lệch ≤ 8px, dòng địa điểm trải dưới cả hai
-    cột; hàng thông tin: câu chỉ đường dính ngay dưới dòng địa chỉ (cách đáy địa chỉ −10 đến 8px) và thẳng
-    mép trái với chữ địa chỉ ở mọi trạng thái, ngày mở nằm trên một dòng (từ 900px cả dòng "… từ <ngày>"
-    một dòng, đứng trên dòng trạng thái), các ô không đè nhau, không ra ngoài khung; tagline "Pick it,
-    grill it, love it!" là dải đỏ ≤ 72px, chữ trắng, không đè lên ảnh, có `aria-hidden="true"` — chữ trình đọc màn hình đọc được
-    ở màn đầu và khối ba bước chứa tagline đúng **một** lần; ba bước xếp dọc cách 16–32px trên
-    điện thoại, ba cột trên máy tính, số không quá 3,6 lần tiêu đề; "Cả bữa": nút sát đoạn giới thiệu,
-    trước danh sách; "Đi nhóm": ảnh thay hình vẽ, nút ngay sau đoạn giải thích, không hoa văn chồng ảnh.
-  - `thucDon`: "Bò tại quầy" nền đen, có ảnh `bo-cat-lat` và thẻ nhãn khay, không khung vẽ khay;
-    "Món ăn" chưa có món thì có ảnh `sot-cham`, đã có món thì không; "Đồ uống" có ảnh `uong-khong-con-ba-ly`;
-    không phần tử giá; tên nhóm kiểu cuốn ≥ 28px, không to hơn h1, chữ hoa đậm 800; thẻ món không tràn chữ,
-    ảnh trên chữ (món dẫn đầu từ 768px: ảnh bên phải chữ); dưới 600px món đứng sau món dẫn đầu của nhóm
-    món ăn là hàng gọn — ảnh 112–128px bên trái chữ, cùng mép trên, nhãn ảnh một dòng trong 20 % đáy
-    khung; nhóm không có món dẫn đầu giữ thẻ ảnh trên chữ; "Đồ uống" đã công bố mà toàn món có cồn thì có
-    tên nhóm không cồn (`.td-danh-muc`); mục của thanh chọn phần cao ≥ 48px.
+  - `trangChu` (hướng A, 07/12/2026): sáu khối đúng thứ tự (màn đầu → cả bữa → ba bước → tầng 3 → cách đọc
+    nhãn khay → câu hỏi), nền kem ấm, cả bữa `.be-kem-dam`; không còn `.qcb`, `.dcn`; câu chính đúng từng
+    chữ; màn đầu đúng một ảnh (`dau-trang-cat-bo`, tải ngay, trong màn hình đầu), không chữ, không logo,
+    không gì đè lên ảnh; dưới 900px ảnh là dải 5:2 trên cùng rồi địa điểm → câu chính → dòng dẫn → ô lối
+    tắt → nút / dải đặt bàn; từ 900px ảnh 4:5 cột trái, chữ cột phải cùng thứ tự; ô lối tắt 1 hay 2 ô, mỗi
+    ô một link cao ≥ 56px (hai ô ngang hàng, một ô chiếm cả hàng); dải đặt bàn nhanh mở bằng
+    `.kmd-hoi-dau`, đúng một nút gửi; câu chỉ đường dính ngay dưới dòng địa chỉ (−10 đến 8px), thẳng mép
+    trái với chữ địa chỉ; ngày mở nằm trên một dòng; các ô không đè nhau, không ra ngoài cột chữ;
+    tagline đọc đúng **một** lần (dòng hiệu ba bước); ba bước xếp dọc cách 16–32px trên điện thoại, ba
+    cột trên máy tính, số không quá 3,6 lần tiêu đề, kết thúc bằng link «Xem các phần thịt bò»; "Cả bữa"
+    (08/12/2026): không ảnh bữa ăn, không danh sách nhóm món; ô món 6, 4 hay 0, 2 cột dưới 900px, 3 cột
+    từ 900px (bốn ô: 4 cột), ảnh vuông alt rỗng, ô cùng hàng cao bằng nhau, nút sau ô trên điện thoại; thẻ nhãn khay gấp đóng sẵn (dòng tiêu đề ≥ 56px), câu hỏi
+    đóng sẵn.
+  - `thucDon`: thứ tự khối (nhóm món ăn → Bộ sốt → Đồ uống → Bò tại quầy); "Bò tại quầy" là thẻ trắng
+    `.the.td-quay` (không nền đen), có thẻ nhãn khay, không giá, không ảnh; hàng nút nhóm có tên ba thứ
+    tiếng, dính (mép trên khi màn cao ≤ 500px, không thì dưới đầu trang), link đúng id của từng khối theo thứ
+    tự, chữ nút = h2 của nhóm, nút cao ≥ 48px, nhiều nhất một `aria-current="true"`, cuộn ngang trong hàng;
+    lưới ô món 2 / 3 / 4 cột, ảnh ô vuông, chữ không tràn; ảnh Bộ sốt ≥ 56px và vuông; Đồ uống không ảnh;
+    giá đúng dạng; không chữ VAT ngoài thẻ nhãn khay; đúng một dòng ảnh minh họa khi có ảnh món minh họa,
+    sau ảnh cuối, chữ ≥ 13px.
   - `logoDungNen`: logo bộ 21/10/2026 đúng bản cho nền (bản trắng trên đen / đỏ, bản đỏ / đen trên nền
     sáng), không đặt trên ảnh, không kéo giãn; logo chính ≥ 160px, brandmark ≥ 48px (luật giữ từ bộ
     09/10/2026); không còn lớp hay nền / mặt nạ của hình bộ cũ.
@@ -127,26 +137,26 @@ là điện thoại rộng nhất, nơi lề `--le` đã lớn hơn 20px):
   `web/kiem-tra/mau-dia-diem.mjs`, kèm bảng câu thử. Mẫu bắt nhầm một câu đúng thì sửa mẫu và thêm câu
   đó vào bảng câu thử — không gỡ luật.
 - Không database: trang đặt bàn, tuyển dụng **không có `<form>`**.
-- Menu gọn ở 320, 360 và 768px: không JavaScript vẫn mở / đóng được; đang mở thì nút ghi "Đóng" / "Close" /
-  "닫기", dưới 768px trong bảng có Đặt bàn là nút chính và bộ chọn ba thứ tiếng (từ 768px hai thứ đó ở trên
-  thanh, bảng không lặp lại); có JavaScript thì Esc đóng và trả focus, Enter mở / đóng, Tab đi qua từng
-  mục với vòng focus ≥ 2px, Tab ra khỏi mục cuối thì đóng. Có JavaScript: đang mở thì có lớp phủ tối
-  (con trỏ bàn tay) và lăn chuột không cuộn được trang; đóng bằng Esc, bằng nút đóng, bằng cách bấm vào
-  lớp phủ thì trang cuộn lại được. Tắt JavaScript: không lớp phủ, không khoá cuộn, bấm link neo trong
-  bảng xong trang vẫn cuộn được.
-- **Nút ngôn ngữ** (nhóm 13) ở 768 và 1440px, có và tắt JavaScript: một nút quả địa cầu ghi mã VI / EN / KO, lúc
+- **Thanh điều hướng đáy** (nhóm 5, 07/12/2026): (a) sáu trang chính × vi / en / ko ở 390px — đúng năm ô, đúng
+  nhãn và đường dẫn theo thứ tự, đúng một `aria-current` (trang Các phần thịt bò: ô Thực đơn, giá trị `true`);
+  (b) ở `/`, `/en/menu`, `/ko/visit`: cuối trang thanh nằm ngay sau chân trang; Tab qua tới 80 thứ bấm được,
+  không thứ nào đang nhận tiêu điểm nằm dưới thanh (thứ cao hơn khoảng giữa đầu trang và thanh: phần đầu của nó
+  phải hiện trên thanh); Tab qua năm ô, ô nào cũng có vòng focus; (c) tắt JavaScript ở 360px: bấm Thực đơn thì
+  tới trang đó và ô đó đang xem; (d) hiện ở 1079 × 900 và 390 × 501, ẩn ở 1080, 1440, 844 × 390, 390 × 500
+  và khi in.
+- **Nút ngôn ngữ** (nhóm 13) ở 390, 768 và 1440px, có và tắt JavaScript: một nút quả địa cầu ghi mã VI / EN / KO, lúc
   đầu đóng; bấm thì thả xuống ba thứ tiếng đúng thứ tự, thứ tiếng đang xem không phải link, hai thứ tiếng kia dẫn
-  tới đúng trang tương ứng; danh sách nằm trọn trong màn hình, ngay dưới thanh; mở danh sách thì danh mục đóng và
-  ngược lại (cùng `name="dau-trang"`, chạy cả khi tắt JavaScript). Có JavaScript: Esc đóng và trả focus, bấm ra
-  ngoài thì đóng, Tab ra khỏi link cuối thì đóng.
+  tới đúng trang tương ứng; danh sách nằm trọn trong màn hình, ngay dưới thanh. Có JavaScript: Esc đóng và trả
+  focus, bấm ra ngoài thì đóng (dưới 1080px bấm ngay trên thanh điều hướng đáy, không bấm vào nó), Tab ra khỏi
+  link cuối thì đóng.
 - Câu hỏi thường gặp ở 390 và 1440px: Enter mở, phím cách đóng, Tab sang câu kế có vòng focus, bấm ở
   mép phải của hàng cũng mở.
 - **Màn cảm ứng** (nhóm 7; Playwright `hasTouch` → `(hover: none)`): con trỏ ở trên nút, link, hàng câu
-  hỏi mà kiểu không đổi; chạm mở rồi chạm đóng nút danh mục thì nút về màu lúc đóng; máy có chuột vẫn
+  hỏi và ô của thanh điều hướng đáy mà kiểu không đổi; máy có chuột vẫn
   đổi kiểu khi di chuột; nút đổi màu nền khi đang nhấn (`:active`) ở cả hai loại máy.
 - **Thanh cuộn kiểu cổ điển** (nhóm 8; mở riêng một Chromium không giấu thanh cuộn) ở 800, 1024,
-  1440px: mở danh mục thì logo, cụm nút bên phải và khung nội dung đứng nguyên chỗ, không cuộn ngang,
-  phần bù bằng đúng bề rộng thanh cuộn; đóng lại thì hết phần bù; khung nội dung cân giữa.
+  1440px: mở danh sách ngôn ngữ thì logo, cụm nút bên phải và khung nội dung đứng nguyên chỗ, trang không
+  bị khoá cuộn, không cuộn ngang; khung nội dung cân giữa.
 - **Trang không có (404)** (nhóm 9) ở 360 và 1366px, đường dẫn lạ dưới `/`, `/en/`, `/ko/`: mã 404,
   `lang` theo tiền tố, link về ba trang chủ, chân trang công khai, `noindex`, không canonical / hreflang /
   JSON-LD — và **đủ mười sáu phép đo** của `do-giao-dien.mjs` như mọi trang công khai (`pages/404.astro`
@@ -157,13 +167,11 @@ là điện thoại rộng nhất, nơi lề `--le` đã lớn hơn 20px):
   không xô lệch khi ảnh về); mọi ảnh đang hiện tải về được; mỗi ảnh dùng đúng khung của cỡ màn hình
   (bảng `KHUNG_MONG` chép tay). Đừng dùng `document.fonts.ready` ở đây: Chromium giữ lời hứa đó tới
   khi trang tải xong, mà ảnh màn đầu đang bị giữ lại.
-- **Tab của trang Thực đơn** (nhóm 11) ở 390 và 1440px, ba thứ tiếng: lúc tải trang chỉ tab đầu hiện và
-  `do-giao-dien.mjs` bỏ qua ảnh đang ẩn, nên nhóm 1 không bao giờ đo ảnh `sot-cham` của tab "Món ăn" (và
-  `uong-khong-con-ba-ly` của tab "Đồ uống").
-  Nhóm này bấm từng tab (Món ăn → Đồ uống → Bò tại quầy), chờ ảnh lazy của phần vừa mở tải xong rồi gọi
-  lại `doGiaoDien`: đúng phần đó hiện, đúng ảnh của nó (bảng `ANH_CUA_PHAN` chép tay), phép đo `anh` và
-  mười lăm phép đo còn lại đều đạt; rồi **giấu nhãn "Ảnh minh họa" của ảnh trong phần vừa mở — phép đo
-  `anh` phải đỏ** (chứng minh phép đo có nhìn thấy ảnh của tab đó). Thêm ảnh vào một tab: sửa `ANH_CUA_PHAN`.
+- **Hàng nút nhóm của trang Thực đơn** (nhóm 11) ở 390 × 844, 844 × 390 và 1440 × 900, ba thứ tiếng, không
+  database: nút là Món ăn · Đồ uống · Bò tại quầy, không ảnh món, không dòng ảnh minh họa; bấm từng nút: địa
+  chỉ đổi `#…`, đầu khối nằm ngay dưới hàng nút (hay khối đã tới cuối trang), hàng nút vẫn dính đúng chỗ,
+  đúng một `aria-current="true"`, đủ mười sáu phép đo; rồi **bỏ `position: sticky` của hàng nút — phép đo
+  `thucDon` phải đỏ** (chứng minh phép đo có nhìn thấy hàng nút).
 
 `thu-day-du.mjs` chạy với Supabase giả: bấm đúp chỉ gửi **một** yêu cầu; nút đang gửi có
 `aria-busy="true"` và "Đang gửi…"; khung kết quả nhận focus; lỗi 500 giữ lại dữ liệu đã gõ; không bao
@@ -171,30 +179,44 @@ giờ "thành công"; mọi trang × ba kịch bản ở 360 và 1440px không t
 của `do-giao-dien.mjs` (kịch bản `day-du` có món mang nhãn Món sống / Có cồn — biểu tượng nhãn món 24px
 được đo ở đó). **Nhóm 8 — thành phần của form** (390 và 1440px): form hỏi bàn và form nộp hồ sơ
 (kịch bản `tuyen-dung-mo` của `gia-supabase.mjs` trả hai tin mẫu) — ô một dòng (kể cả ô ngày) cao
-đúng 48px, ô nhiều dòng ≥ 48px, chữ 16px, nền trắng, viền 1px `#767676`; nhãn 14–16px nằm trên ô, không `placeholder`; thẻ form nền
-`#F4F4F4`; ô giờ chưa chọn nền trắng, đang chọn nền đỏ chữ trắng; gửi thiếu thì hai câu lỗi màu
-`#8F0000`, tiêu điểm vào ô sai đầu tiên. Kịch bản
+đúng 48px, ô nhiều dòng ≥ 48px, chữ 16px, nền trắng, viền 1px `#767676`; nhãn 14–16px nằm trên ô, không `placeholder` (form hỏi bàn: mở "Ngày khác" và phần "Thông tin thêm" trước khi đo); thẻ form nền
+trắng (`.the`, 07/12/2026; trước đó `#F4F4F4`); ô giờ chưa chọn nền trắng, đang chọn nền đỏ chữ trắng; gửi thiếu thì hai câu lỗi màu
+`#8F0000`, tiêu điểm vào ô sai đầu tiên. **Nhóm 21 — bố cục Đặt bàn** (07/12/2026): thẻ form đứng trước ba bước và khối tầng 3 trong mã
+và trên màn hình (390 và 1440px, không CSS `order`); ba nút ngày (chữ đúng, khung giờ và ngày gửi tới database của từng nút,
+chữ đã gõ ở lại, đúng một nút `aria-current="date"` có dấu ✓, ô lịch chỉ hiện khi "Ngày khác"; `?ngay=`, bản nháp, câu nhắc chỉ
+hiện cùng ô lịch); tắt JavaScript (link giữ `so_khach`, utm, `#hb-gio`); chip số người (mặc định, `?so_khach=4`, luật bản nháp,
+số gửi đi; lưới 4 cột từ 360px, 3 cột dưới, chip ≥ 48px cách ≥ 8px); phần gập (một `<details>`, đóng sẵn, mở khi bản nháp có dịp
+hay ghi chú, không gửi ô nhận tin từ phần đang đóng); hai câu trạng thái đúng lúc; màn đầu 390 × 844 (tới hết hàng chip giờ đầu
+trên thanh đáy, ba thứ tiếng, chỉ ca tối và đủ hai ca; nút gửi trong 1.688px) và số đo ở 360 × 740; không nền `#F4F4F4` ở mọi trạng thái;
+(08/12/2026) bản nháp vào form dựng tại chỗ (trang về đường dẫn trơn lúc hôm nay hết chỗ, bản nháp mang ngày khác: họ tên, số
+điện thoại, số người, dịp, ghi chú, nguồn, giờ có lại và được gửi đi); nhãn ba nút ngày (tiếng Việt một dòng ở 390 và 360px; 320px
+và en / ko được xuống dòng, không cắt chữ; ≥ 48px, cách 8px, dấu ✓ không đè chữ). Kịch bản
 `tuyen-dung-mo` / `tuyen-dung-dut` / `tuyen-dung-loi` (nhóm 9): form nộp hồ sơ bấm đúp chỉ gửi một
 hồ sơ; mạng đứt thì khung "không chắc", không dựng form, không nút mời nộp; database từ chối thì quay về
 `?vi_tri=` và điền lại chữ đã gõ, ô đồng ý không tích sẵn; file CV quá 5MB báo sát ô, không gửi. Kịch bản
-`dia-chi-cong-bo`: địa chỉ đã công bố trong `/noi-bo` tới được màn đầu, khối địa chỉ, chân trang, menu
-gọn và JSON-LD của cả ba thứ tiếng — không chỗ nào còn in bản trong mã; màn đầu bỏ vế phường.
+`dia-chi-cong-bo`: địa chỉ đã công bố trong `/noi-bo` tới được màn đầu, khối địa chỉ, chân trang
+và JSON-LD của cả ba thứ tiếng (đầu trang không in địa chỉ từ 07/12/2026) — không chỗ nào còn in bản trong mã; màn đầu bỏ vế phường.
 **Nhóm 9 — màn đầu trang chủ theo ngày khai trương** (390, 900, 1024, 1440px × vi / en / ko): ba trạng
 thái của khóa `ngay_khai_truong` — chưa có ngày (`day-du`), sắp mở (`sap-mo`: ngày 13/11 kế tiếp, "Đón
 bạn từ …"), đã mở (`da-mo`: 01/10/2026, "Mở cửa từ …"); hai kịch bản sau kèm `dong_trang_thai` dài hai
 câu. Mỗi trạng thái: dòng ngày đúng chữ, câu chỉ đường nguyên văn và dính ngay dưới dòng địa chỉ, ngày
 trên một dòng, không ô nào của hàng thông tin tràn khung, không cuộn ngang, đủ mười sáu phép đo. CI
 không có database nên `trinh-duyet.mjs` chỉ thấy trạng thái chưa có ngày — sửa hàng thông tin của màn
-đầu thì chạy `npm run thu-day-du -- --chi 9`. **Nhóm 11 — trang Thực đơn theo cuốn menu bản sáng**: kịch bản
-`day-du` trả đúng danh mục 11/10/2026 đã công bố (`MON_MAU`: 22 món ăn kể cả S01, ba ly signature, chữ
-nguyên văn, giá null); bấm từng tab ở 320 / 360 / 390 / 430 / 768 / 1024 / 1440px (en, ko ở 390 và 1440):
-mọi món hiện đúng tên ở đúng phần, món có ảnh (`ANH_CUA_MON`) thì ảnh đúng, alt đúng thứ tiếng, nhãn đang
-hiện; món sống có nhãn và câu cảnh báo; câu dưới tên nhóm đúng `CAU_NHOM`; không phần tử giá, không số tiền;
-không cuộn ngang; đủ mười sáu phép đo trên từng tab. `khong-con-tat`: ba ly signature, nhãn Có cồn, dòng luật
-rượu không hiện. `thuc-don-thu-suc` (`MON_THU_SUC`): món không ảnh, tên và mô tả rất dài, nhóm mã lạ chưa có
-câu, nhóm đồ uống dạng danh sách. `day-du` chỉ có ba ly signature (có cồn) ở Đồ uống: tên ba nhóm không cồn
-phải đứng đầu cột thực đơn, cạnh ảnh ba ly không cồn; có món không cồn thì không. Sửa thẻ món thì chạy
-`npm run thu-day-du -- --chi 11`.
+đầu thì chạy `npm run thu-day-du -- --chi 9`. **Nhóm 7c — trang Đến Beeftown (07/12/2026)** (kịch bản `day-du`,
+`gio-cong-bo`, `rong`, `dat-ban-dong` × vi / en / ko): bước 1 và 2 có ảnh chụp thật đúng alt, bước 3 chỉ có chữ,
+không ảnh hay nhãn minh họa; ba thẻ trắng trên nền kem, tương phản ≥ 4,5; hỏi đáp là `<details>` đóng sẵn, mở
+bằng bấm, bằng bàn phím và khi tắt JavaScript; hai câu giá và đặt bàn; tiêu đề, mô tả, canonical giữ nguyên.
+Sửa trang này thì chạy `npm run thu-day-du -- --chi 7`. **Nhóm 11 — trang Thực đơn (lưới món có ảnh, 07/12/2026)**: kịch
+bản `day-du` trả đúng danh mục 0129 đã công bố; ở 320 / 360 / 390 / 430 / 768 / 1024 / 1440px (en, ko ở 390
+và 1440): thứ tự khối và hàng nút; mọi món đúng tên ở đúng khối, ô có ảnh thì ảnh vuông, alt = tên món, không
+nhãn trên ảnh; mô tả, giá, câu cảnh báo món sống; đúng một dòng ảnh minh họa, đúng một ảnh tải ngay; JSON-LD
+`Menu`; không cuộn ngang; đủ mười sáu phép đo. **Tấm chi tiết** (390 và 1440 vi, 390 en, 390 ko): mở bằng
+ô F03 — modal, tên, nhóm, giá, mô tả, cảnh báo, một ảnh 4:3 chỉ tải khi mở, tiêu điểm trong tấm, trang không
+cuộn, nút Đóng ≥ 48px, Tab không ra khỏi tấm; Escape, chạm nền, nút Đóng và nút lùi đều đóng, trả tiêu điểm
+về ô, giữ địa chỉ trang. **Không JavaScript** (390 vi, 1440 en, 390 ko): không nút mở tấm, ô in sẵn mô tả.
+`rong`: không món, không ảnh, không dòng ảnh minh họa, không JSON-LD `Menu`. `khong-con-tat`: ba ly
+signature, nhãn Có cồn, dòng luật rượu không hiện. `thuc-don-thu-suc` (`MON_THU_SUC`): món không ảnh, tên và
+mô tả rất dài, nhóm mã lạ chưa có câu. Sửa ô món hay tấm thì chạy `npm run thu-day-du -- --chi 11`.
 
 ## Nội bộ và kho
 
@@ -234,7 +256,7 @@ phải đứng đầu cột thực đơn, cạnh ảnh ba ly không cồn; có m
 - **Nhãn của ảnh tách nền** có nằm dưới món thật không (kiểm thử chỉ giữ dải đáy ≥ 12 % và không phần tử
   nào đè lên ảnh — món to bất thường trong khung thì nhãn vẫn có thể chạm bóng đổ): xem ảnh chụp ở 600px
   (thẻ hai cột hẹp nhất) và 390px.
-- **Nội dung của ảnh**: ảnh AI có lỡ cho thấy mặt người, quầy hay khay (ngoài bốn ảnh tạm 10/11/2026), chữ, logo, than, lửa không; vân mỡ
+- **Nội dung của ảnh**: ảnh AI có lỡ cho thấy mặt người, quầy hay khay (ngoài các ảnh tạm 10/11/2026), chữ, logo, than, lửa không; vân mỡ
   có đẹp hơn thịt quán bán không; ảnh đã cắt có mất món chính, cắt ngang bàn tay không — mở từng file
   trong `web/public/anh/` mà xem. Kiểm thử chỉ giữ: nhãn có mặt, alt không nói sai, khung đúng tỷ lệ.
 - Hai cột màn đầu "cân" tới đâu, ảnh có hợp chỗ không — kiểm thử chỉ đo tỷ lệ chiều cao và độ lệch tâm.

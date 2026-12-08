@@ -313,8 +313,8 @@ function thuGia100g(ok: Ok): void {
     mauBeeftown(kgDaAp.du, kgDaAp.daTat).thay === null && lai.thay !== null && lai.thay.them.some(o => o.chu === NHAN_DON_GIA_100G)
     && lai.thay.tat.length === 1, JSON.stringify(lai.thay));
 
-  // 2.19 — khối lượng theo gam (thông số 212 = 4): nhãn "Khối lượng (g)".
-  ok('2.19: nhãn khối lượng theo kg "Khối lượng (kg)" (đúng ô của MAU_BEEFTOWN), theo gam "Khối lượng (g)" — vừa ô 154 chấm',
+  // 2.20 — khối lượng theo gam (thông số 212 = 4): nhãn "Khối lượng (g)".
+  ok('2.20: nhãn khối lượng theo kg "Khối lượng (kg)" (đúng ô của MAU_BEEFTOWN), theo gam "Khối lượng (g)" — vừa ô 154 chấm',
     NHAN_KHOI_LUONG_KG === 'Khối lượng (kg)' && MAU_BEEFTOWN.o.some(o => o.chu === NHAN_KHOI_LUONG_KG) && NHAN_KHOI_LUONG_G === 'Khối lượng (g)'
     && [...NHAN_KHOI_LUONG_G].length * CO_CHU[0].rong <= 154);
   const mG = mauBeeftownTheoCan({ giaTheo100g: false, khoiLuongTheoGam: true });

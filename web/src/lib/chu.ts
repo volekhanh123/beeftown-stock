@@ -138,9 +138,9 @@ const VI = {
   // 12/11/2026 (thay câu "Chọn phần bò bạn thích…" của brief 06/10/2026). Hai câu: KhoiMoDau.astro in mỗi câu
   // một dòng, câu sau màu nhấn. \u00a0: "rành bò", "giá trước" không bị tách hai dòng ở màn hẹp.
   cauChinh: 'Không cần rành\u00a0bò. Chọn theo gu, thấy giá\u00a0trước.',
-  gioiThieu:
-    'Bò được cắt và đóng khay sẵn tại quầy, giá ghi trên nhãn từng khay. Nhân viên quầy ' +
-    'gợi ý phần hợp gu, rồi cả bàn cùng nướng trên vỉ gas đặt tại bàn.',
+  // Dòng dẫn dưới h1 ở màn đầu (KhoiMoDau.astro). Hướng A 07/12/2026: lời văn giao diện đã duyệt (noi_bat → dau_trang_chu
+  // → A → dong). Thẻ mô tả của trang KHÔNG đọc chuỗi này (moTaNgan / mo_ta_og).
+  gioiThieu: 'Chọn khay bò cắt sẵn ở quầy, xem giá trên nhãn, nhờ nhân viên gợi ý rồi cả bàn cùng nướng tại bàn.',
   // Đoạn giới thiệu nhà hàng (SEO 24/11/2026): nói Beeftown là gì và ở đâu bằng chữ người đọc thấy; 40–60 từ ở cả ba thứ tiếng
   // (crm/test/test-cong-khai-seo-chung.mjs), chỉ dựng từ dữ kiện đã có trên trang. KhoiMoDau.astro in nó DƯỚI hàng địa điểm,
   // không trên ảnh: đoạn dài ở màn đầu đẩy ảnh tải ngay xuống dưới màn hình đầu 360 × 740px (do-giao-dien.mjs). "{diaChi}"
@@ -148,14 +148,17 @@ const VI = {
   gioiThieuNhaHang:
     'Beeftown là nhà hàng bò nướng tại bàn ở {diaChi}. Bạn chọn khay bò đã cắt sẵn tại quầy, xem giá trên nhãn từng khay, ' +
     'rồi cả bàn cùng nướng trên bếp ga đặt trên bàn. Nhân viên quầy gợi ý phần hợp gu nếu bạn cần.',
-  // Màn đầu: thanh đặt bàn nhanh (ngày, số người → trang Đặt bàn) và chú thích hai ảnh Pick → Grill.
+  // Màn đầu: thanh đặt bàn nhanh (ngày, số người → trang Đặt bàn).
   hoiBanNhanh: 'Đặt bàn nhanh',
   ngayDen: 'Ngày đến',
   soNguoi: 'Số người',
-  anhQuay: 'Chọn khay tại quầy',
-  anhNuong: 'Nướng tại bàn',
-  // Thanh hành động dính đáy màn hình điện thoại (ThanhHanhDong.astro).
-  hanhDongNhanh: 'Hành động nhanh',
+  // Hướng A 07/12/2026 (lời văn giao diện đã duyệt, chu_moi → … → A): dòng phụ của hai ô lối tắt và dòng mở dải đặt bàn
+  // nhanh. Ô Mua thịt về: bản A chỉ khi dữ liệu nói đúng năm gói bò 150 g, còn lại bản B (lib/trang-chu.ts).
+  phuThucDon: 'Bò, món ăn và đồ uống',
+  phuMuaThitNamGoi: '5 gói bò, mỗi gói 150 g',
+  phuMuaThitChung: 'Gói bò cho bữa ăn ở nhà',
+  phuDatBan: 'Gửi ngày, giờ, số người',
+  // Nút gọi trên đầu trang điện thoại (DauTrang.astro) — chỉ khi hotline đã công bố.
   goi: 'Gọi',
 
   // Đứng TRƯỚC ngày khai trương, khi ngày đó đã công bố.
@@ -184,7 +187,6 @@ const VI = {
   nhomNuocSuoi: 'Nước suối',
   nhomSignature: 'Signature',
   nhomBia: 'Bia',
-  setSot: 'Sốt và rau cuốn cho phần nướng (gọi riêng)',
   // Luật quảng cáo rượu bia: in kèm MỌI chỗ nhắc tới đồ uống có cồn.
   luatRuou: 'Beeftown không phục vụ đồ uống có cồn cho người dưới 18 tuổi.',
   khamPhaThucDon: 'Khám phá thực đơn',
@@ -200,10 +202,11 @@ const VI = {
   // Trang Mua thịt về (PR 2): mục điều hướng chỉ có khi trang mở — muaThitVeMo (lib/dich-dat-hang.ts).
   muaThitVe: 'Mua thịt về',
   denBeeftown: 'Đến Beeftown',
-  moMenu: 'Danh mục',
-  dongMenu: 'Đóng danh mục',
-  // Nhãn của nút danh mục khi bảng đang mở (màn hẹp): ngắn, để nút không dài hơn lúc đóng.
-  dong: 'Đóng',
+  // Nhãn NGẮN của thanh điều hướng đáy điện thoại (DieuHuongDay.astro; bản mẫu A, Khánh duyệt 07/12/2026): năm ô
+  // chia đều bề ngang. Thực đơn và Đặt bàn dùng lại thucDon, datBan; tên đọc được của thanh là dieuHuongChinh.
+  trangChu: 'Trang chủ',
+  muaVe: 'Mua về',
+  denQuan: 'Đến quán',
   veTrangChu: 'Beeftown — về trang chủ',
   thongTin: 'Thông tin',
   // Link chân trang tới trang Các phần thịt bò (cột Thông tin).
@@ -317,9 +320,7 @@ const EN: Bo = {
   diaChiNgan: '63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City',
   moTaNgan: 'Pick beef at the counter, then cook it on a gas grill at your table. Beeftown is on Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City.',
   cauChinh: 'No need to be a beef expert. Pick what you like, see the price first.',
-  gioiThieu:
-    'Our beef is cut and packed in trays at the counter, with the price on each tray\u2019s label. Our counter ' +
-    'staff suggest cuts to suit your taste, then everyone grills together on the gas grill at your table.',
+  gioiThieu: 'Pick a tray of precut beef at the counter, check the price on its label, ask our staff for a suggestion, then grill it together at your table.',
   gioiThieuNhaHang:
     'Beeftown is a beef restaurant with tabletop grilling on Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City. ' +
     'Choose trays of pre-cut beef at the counter, check each tray\u2019s price label, then grill together on the gas grill ' +
@@ -327,9 +328,10 @@ const EN: Bo = {
   hoiBanNhanh: 'Quick table booking',
   ngayDen: 'Date',
   soNguoi: 'Guests',
-  anhQuay: 'Pick a tray at the counter',
-  anhNuong: 'Grill it at your table',
-  hanhDongNhanh: 'Quick actions',
+  phuThucDon: 'Beef, dishes and drinks',
+  phuMuaThitNamGoi: '5 beef packs, 150 g each',
+  phuMuaThitChung: 'Beef packs for a meal at home',
+  phuDatBan: 'Send the date, time and number of guests',
   goi: 'Call',
 
   moCuaTu: 'Open since',
@@ -353,7 +355,6 @@ const EN: Bo = {
   nhomNuocSuoi: 'Water',
   nhomSignature: 'Signature drinks',
   nhomBia: 'Beer',
-  setSot: 'Sauces and wrap greens for the grill (ordered separately)',
   luatRuou: 'Beeftown does not serve alcohol to anyone under 18.',
   khamPhaThucDon: 'Explore the menu',
   datBan: 'Book a table',
@@ -363,9 +364,9 @@ const EN: Bo = {
   thucDon: 'Menu',
   muaThitVe: 'Take home',
   denBeeftown: 'Visit',
-  moMenu: 'Pages',
-  dongMenu: 'Close pages',
-  dong: 'Close',
+  trangChu: 'Home',
+  muaVe: 'Take home',
+  denQuan: 'Visit',
   veTrangChu: 'Beeftown — home',
   thongTin: 'Information',
   phanThitBo: 'Beef cuts',
@@ -439,9 +440,7 @@ const KO: Bo = {
   moTaNgan: '호치민시 구 1군 Hồ Tùng Mậu 63, 3층에 있는 소고기 구이 전문점이에요. 정육 코너에서 고기를 고르고 테이블에서 가스 그릴로 함께 구워 먹어요.',
   // \u00a0: "함께 온 사람들과" (định ngữ + danh từ) không bị tách hai dòng.
   cauChinh: '소고기를 잘 몰라도 괜찮아요. 취향대로 고르고, 가격은 먼저\u00a0확인하세요.',
-  gioiThieu:
-    '소고기는 정육 코너에서 손질해 트레이에 담아 두고, 각 트레이의 라벨에 가격을 표시해요. ' +
-    '직원이 취향에 맞는 부위를 추천해 드려요. 고른 소고기는 테이블에 있는 가스 그릴에서 다 함께 직접 구워 드시면 돼요.',
+  gioiThieu: '정육 코너에서 미리 썰어 둔 소고기 트레이를 고르고, 라벨에서 가격을 확인하고, 직원 추천을 받아 테이블에서 다 함께 구워요.',
   gioiThieuNhaHang:
     'Beeftown은 호치민시 구 1군 Hồ Tùng Mậu 63, 3층에 있는 테이블에서 굽는 소고기 전문점이에요. ' +
     '정육 코너에서 미리 썰어 트레이에 담아 놓은 소고기를 고르고, 각 트레이 라벨에 적힌 가격을 확인한 뒤 ' +
@@ -449,9 +448,10 @@ const KO: Bo = {
   hoiBanNhanh: '빠른 테이블 예약',
   ngayDen: '방문 날짜',
   soNguoi: '인원',
-  anhQuay: '카운터에서 트레이 고르기',
-  anhNuong: '테이블에서 굽기',
-  hanhDongNhanh: '바로가기',
+  phuThucDon: '소고기, 식사, 음료',
+  phuMuaThitNamGoi: '소고기 5팩, 팩당 150g',
+  phuMuaThitChung: '집에서 즐기는 소고기 팩',
+  phuDatBan: '날짜, 시간, 인원을 보내 주세요',
   goi: '전화',
 
   moCuaTu: '오픈일',
@@ -475,7 +475,6 @@ const KO: Bo = {
   nhomNuocSuoi: '생수',
   nhomSignature: '시그니처 드링크',
   nhomBia: '맥주',
-  setSot: '구이용 소스와 쌈 채소 (별도 주문)',
   luatRuou: 'Beeftown은 만 18세 미만에게 주류를 제공하지 않아요.',
   khamPhaThucDon: '메뉴 둘러보기',
   datBan: '테이블 예약',
@@ -485,9 +484,9 @@ const KO: Bo = {
   thucDon: '메뉴',
   muaThitVe: '포장 구매',
   denBeeftown: '오시는 길',
-  moMenu: '바로가기',
-  dongMenu: '바로가기 닫기',
-  dong: '닫기',
+  trangChu: '홈',
+  muaVe: '포장 구매',
+  denQuan: '오시는 길',
   veTrangChu: 'Beeftown 홈으로',
   thongTin: '안내',
   phanThitBo: '소고기 부위',

@@ -157,7 +157,7 @@ await nhom('1 · KHÔNG FILE NÀO CỦA TRANG CÔNG KHAI CÒN ĐỊA CHỈ KHÁC
   ok(`Quét ${FILE_CONG_KHAI.length} file của trang công khai, tìm theo đồ thị import từ ${TRANG_GOC.length} trang (có component, câu chung, CSS, SVG thương hiệu)`,
      FILE_CONG_KHAI.length >= 70 && TRANG_GOC.length >= 21
        && ['web/src/lib/chu.ts', 'web/src/lib/trang-cong-khai.ts', 'web/src/components/ChanTrang.astro', 'web/src/components/KhoiMoDau.astro',
-         'web/src/components/DiCungNhom.astro', 'web/src/pages/ko/visit.astro', 'web/src/styles/cong-khai.css', 'web/src/layouts/Trang.astro',
+         'web/src/components/BaBuoc.astro', 'web/src/lib/trang-chu.ts', 'web/src/pages/ko/visit.astro', 'web/src/styles/cong-khai.css', 'web/src/layouts/Trang.astro',
          'web/public/bieu-tuong.svg'].every(f => tenFile.includes(f)),
      `${FILE_CONG_KHAI.length} file`);
   const lac = tenFile.filter(f => /^web\/src\/(?:pages\/noi-bo|components\/kho|lib\/kho)\/|^web\/public\/kho\//.test(f));
@@ -229,8 +229,8 @@ await nhom('3 · BA CÂU CHỈ ĐƯỜNG ĐANG DÙNG (CHỜ KHÁNH DUYỆT CHỮ
   const kmd = docSrc('components', 'KhoiMoDau.astro');
   ok('KhoiMoDau.astro: màn đầu in câu chỉ đường (từng vế của t.loiLen) ngay dưới dòng địa chỉ',
      kmd.includes('const veLoiLen = t.loiLen.split(')
-       && kmd.includes(`<li class="kmd-loi-len">{veLoiLen.map((ve, i) => <>{i > 0 && ' '}<span>{ve}</span></>)}</li>`)
-       && kmd.indexOf('class="kmd-dia-chi"') > -1 && kmd.indexOf('class="kmd-dia-chi"') < kmd.indexOf('<li class="kmd-loi-len">'));
+       && kmd.includes(`<p class="kmd-loi-len">{veLoiLen.map((ve, i) => <>{i > 0 && ' '}<span>{ve}</span></>)}</p>`)
+       && kmd.indexOf('class="kmd-dia-chi"') > -1 && kmd.indexOf('class="kmd-dia-chi"') < kmd.indexOf('<p class="kmd-loi-len">'));
   ok('ChanTrang.astro: chân trang in câu chỉ đường ngay dưới địa chỉ nhà hàng',
      docSrc('components', 'ChanTrang.astro').includes('<p class="ct-loi-len"><BieuTuong ten="thang-may" /><span>{t.loiLen}</span></p>'));
   ok('CauHoi.astro: câu trả lời "ở tầng mấy, có thang máy không" in địa chỉ rồi tới câu chỉ đường',
@@ -345,7 +345,10 @@ await nhom('6 · CÁCH GHI ĐỊA ĐIỂM TỪNG THỨ TIẾNG; KHÔNG GỌI LÀ
   ok("KhungAnh.astro: năm loại hình là 'quay' | 'khay' | 'thang-may' | 'loi-vao' | 'ban-nuong'",
      loai === "'quay' | 'khay' | 'thang-may' | 'loi-vao' | 'ban-nuong'", loai);
   ok("KhungAnh.astro: có hình vẽ cho loại 'thang-may'", /\{loai === 'thang-may' && \(\s*<g>[\s\S]*?<path d="/.test(khungAnh));
-  ok('TrangDenBeeftown.astro: bước 2 dùng hình thang máy', /<KhungAnh loai="thang-may" /.test(docSrc('components', 'TrangDenBeeftown.astro')));
+  // Từ 07/12/2026 (bản mẫu A6) bước 2 là ảnh chụp thật biển hiệu, không còn hình vẽ thang máy; lời bước 2 vẫn là đi thang máy.
+  ok('TrangDenBeeftown.astro: bước 2 vẫn nói đi thang máy lên tầng 3, ảnh của bước là biển hiệu chụp thật, không hình vẽ cầu thang hay lối khác',
+     /<Anh id="bien-hieu"(?:(?!<\/li>)[\s\S])*<h3>\{c\.b2TieuDe\}<\/h3>/.test(docSrc('components', 'TrangDenBeeftown.astro'))
+       && /b2TieuDe: \{ vi: 'Đi thang máy lên tầng\\u00a03'/.test(docSrc('components', 'TrangDenBeeftown.astro')));
   const bieuTuong = docSrc('components', 'BieuTuong.astro');
   ok("BieuTuong.astro: có biểu tượng 'thang-may' (nét vẽ khai trong NET)", /\|\s*'thang-may'/.test(bieuTuong) && /^\s*'thang-may':\s*'M[^']+',$/m.test(bieuTuong));
   for (const f of ['LenTang3.astro', 'ChanTrang.astro', 'KhoiMoDau.astro']) {
@@ -361,7 +364,7 @@ await nhom('7 · BẢN CÔNG BỐ TRONG /noi-bo TỚI ĐƯỢC MỌI CHỖ IN Đ
   const CONG_BO = 'Tầng 3, 63 Hồ Tùng Mậu, phường Thử, TP. Hồ Chí Minh';   // "phường Thử": tên giả, chỉ để thử
   const nd = { ...NEN, dia_chi_hien_thi: `  ${CONG_BO}  ` };
   ok('Hàm: có bản công bố → khối địa chỉ, chân trang, câu hỏi thường gặp in nguyên bản công bố', diaChi(nd) === CONG_BO, diaChi(nd));
-  ok('Hàm: có bản công bố → menu gọn in bản công bố sau chữ "Tầng 3"', diaChiSauTang(nd) === '63 Hồ Tùng Mậu, phường Thử, TP. Hồ Chí Minh', diaChiSauTang(nd));
+  ok('Hàm: có bản công bố → phần sau chữ "Tầng 3" (diaChiSauTang, gốc của dòng màn đầu) là bản công bố', diaChiSauTang(nd) === '63 Hồ Tùng Mậu, phường Thử, TP. Hồ Chí Minh', diaChiSauTang(nd));
   ok('Hàm: có bản công bố → màn đầu in bản công bố, bỏ vế phường', diaChiManDau(nd) === '63 Hồ Tùng Mậu, TP. Hồ Chí Minh', diaChiManDau(nd));
   ok('Hàm: có bản công bố → JSON-LD để cả dòng ở streetAddress',
      JSON.stringify(diaChiCoCauTruc(nd)) === JSON.stringify({ '@type': 'PostalAddress', streetAddress: CONG_BO, addressCountry: 'VN' }), JSON.stringify(diaChiCoCauTruc(nd)));
@@ -375,11 +378,12 @@ await nhom('7 · BẢN CÔNG BỐ TRONG /noi-bo TỚI ĐƯỢC MỌI CHỖ IN Đ
   ok('KhoiMoDau.astro (màn đầu): dòng địa chỉ in diaChiManDau(nd)',
      kmd.includes('const cumDc = cumDiaChi(diaChiManDau(nd));')
        && /<a class="kmd-dia-chi"[^\n]*<strong>\{t\.tang3\}<\/strong> · <span lang="vi">\{cumDc\.map\(/.test(kmd));
-  ok('DauTrang.astro (menu gọn): in diaChiSauTang(nd)', comp('DauTrang.astro').includes('<span lang="vi">{diaChiSauTang(nd)}</span>'));
+  // Menu gọn của đầu trang (từng in diaChiSauTang) bỏ ngày 07/12/2026: địa chỉ ở khối "Đến Beeftown" của chân trang.
+  ok('DauTrang.astro: không còn in địa chỉ (menu gọn đã bỏ), không đọc hằng địa chỉ', !/diaChi|DIA_CHI/.test(comp('DauTrang.astro')));
   const lt3 = comp('LenTang3.astro');
   ok('LenTang3.astro (khối địa chỉ, bản đầy đủ và bản gọn; nút sao chép): in diaChi(nd)',
      lt3.includes('const dc = diaChi(nd);') && (lt3.match(/<span lang="vi">\{cumDiaChi\(dc\)\.map\(/g) ?? []).length === 2 && lt3.includes('data-sao-chep={dc}'));
-  ok('ChanTrang.astro (chân trang): in diaChi(nd)', comp('ChanTrang.astro').includes('<p lang="vi">{cumDiaChi(diaChi(nd)).map('));
+  ok('ChanTrang.astro (chân trang, khối "Đến Beeftown"): in diaChi(nd)', comp('ChanTrang.astro').includes('<p class="ct-dc" lang="vi">{cumDiaChi(diaChi(nd)).map('));
   ok('CauHoi.astro (câu hỏi thường gặp): in diaChi(nd)', comp('CauHoi.astro').includes('const cumDc = cumDiaChi(diaChi(nd));'));
   const tdb = comp('TrangDenBeeftown.astro');
   ok('TrangDenBeeftown.astro (bước 1, "Địa chỉ đầy đủ"): in diaChi(nd)',

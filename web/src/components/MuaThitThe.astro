@@ -2,39 +2,35 @@
 /**
  * THẺ MỘT SẢN PHẨM CỦA TRANG MUA THỊT VỀ (TrangMuaThitVe.astro dựng)
  *
- * Khánh 03/11/2026 ("phức tạp quá, làm như El Gaucho"), xem tận trang El Gaucho cùng ngày: thẻ chỉ còn khung ảnh,
- * tên, nhãn bảo quản bằng chữ, giá "Từ …" (gói rẻ nhất còn đặt được — một gói thì nhãn gói và giá) và MỘT nút
- * "Chọn gói". Bấm nút mở hộp chọn (popover) của sản phẩm: mô tả, rồi từng gói một hàng — nhãn gói ("Gói
- * 200 g", quyết định 2 của Khánh 26/10/2026), giá gói đã công bố (giá chủ đã chốt, quyết định 1), ô chọn số gói —
- * và nút Xong. Không giá theo cân hay theo trăm gam (quyết định 3).
+ * Khánh 03/11/2026 ("phức tạp quá, làm như El Gaucho"): thẻ gọn, chọn số gói, không giá theo cân hay theo trăm gam
+ * (quyết định 3) — nhãn gói "Gói 150 g" (quyết định 2), giá gói đã công bố (quyết định 1).
  *
- *  · Ảnh: chưa có ảnh chụp thật của khay, nên thẻ dùng ảnh AI TẠM theo loại sản phẩm (Khánh quyết 10/11/2026, có
- *    nhãn "Ảnh minh họa"): kim chi → mua-kim-chi; thịt đông lạnh → mua-thit-dong-lanh; còn lại (thịt mát) →
- *    mua-thit-mat. Ảnh tả chung loại hàng, không phải đúng phần thịt của sản phẩm. Khung 4:3 từ 600px, 1:1 (128px)
- *    trên điện thoại. Có ảnh chụp thật thì thay ở đây và bỏ ngoại lệ ở đầu src/lib/anh.ts.
- *
- *  · Hộp chọn là <div popover> mở bằng popovertarget: chạy không cần JavaScript. Trình duyệt chưa biết popover thì
- *    hộp hiện thẳng trong thẻ (như thẻ cũ) — script của trang ẩn hai nút mở / đóng vô dụng ở đó. Hộp nằm TRONG form:
- *    ô chọn trong hộp đóng vẫn được gửi.
- *  · Ô số gói là <select> 0–10 thật, tên ô là khoaGoi (mã sản phẩm + số gam, chỉ ASCII): form POST chạy cả khi tắt
- *    JavaScript. Hai nút −/+ chỉ chạy nhờ script của trang nên ra trang với hidden; script hiện chúng. Nút −/+ không
- *    mang lớp .nut (phép đo .nut đòi đệm ngang 20px) — vuông 48px, viền --vien-o.
+ * HƯỚNG A (07/12/2026, giao diện làm lại): lưới hai cột trên điện thoại, thẻ dọc — khung ảnh 4:3, nhãn bảo quản bằng
+ * chữ, tên (h3), nhãn gói, giá, và cụm chọn ở chân thẻ (chân thẻ luôn sát đáy: các thẻ cùng hàng thẳng nhau).
+ *  · Ảnh: bảng ANH_GOI (src/lib/anh-goi.ts) — ba gói có ảnh chụp thật của phần thịt, mọi gói khác là khung trống
+ *    (brandmark đỏ 48px trên nền kem đậm, không chữ, aria-hidden, cùng cỡ ảnh). Không nhãn "Ảnh minh họa", không dòng nguồn.
+ *    Một ảnh tải ngay (uuTien: trang chọn ảnh gói đầu tiên), mọi ảnh khác lazy.
+ *  · MỘT CHẠM (gói một cỡ): nút "Chọn gói" (kim chi: "Chọn hộp") đặt số gói 1 rồi thành cụm −, số, + ngay trên thẻ
+ *    (0–10; số đọc lên nhẹ nhàng); về 0 thì nút quay lại. Không JavaScript: cùng nút đó mở hộp chi
+ *    tiết (popovertarget), nơi có ô chọn thật. Sản phẩm nhiều cỡ: nút mở hộp chi tiết, mỗi cỡ một ô chọn như trước.
+ *    Thẻ đã chọn có viền đỏ VÀ dòng chữ "Đã chọn: …" (không chỉ bằng màu).
+ *  · Hộp chi tiết là <div popover> mở bằng popovertarget (chạy không cần JavaScript): tên, nhãn bảo quản, gu, mô tả,
+ *    "Cách dùng", link sang phần thịt ở trang Các phần thịt bò (một dòng, kèm mũi tên), các hàng gói, "Đã chọn", Xong.
+ *    Mở bằng bấm tên (nút trong h3) hay bấm ảnh (script; khi tắt JavaScript bấm tên). Trình duyệt chưa biết popover
+ *    (Safari / iOS tới 16.x, Chrome dưới 114, Firefox dưới 125): hộp đứng gọn trong thẻ, lưới một cột, tên thành chữ
+ *    thường, không nút mở / đóng / Xong, không cụm −/+ của thẻ — @supports not selector(:popover-open) khi tắt JavaScript,
+ *    lớp .mtv-khong-popover (script gắn) khi có. Xem web/THIET-KE.md.
+ *  · Ô số gói là <select> 0–10 thật, tên ô là khoaGoi (mã sản phẩm + số gam, chỉ ASCII). Thẻ nằm NGOÀI thẻ <form>
+ *    (form của trang chỉ bọc phần đơn — xem TrangMuaThitVe.astro): ô chọn và ô ẩn gia_<khoa> gắn vào form bằng thuộc
+ *    tính form="…" (idForm) nên form POST gửi chúng cả khi tắt JavaScript, cả khi hộp đang đóng.
+ *  · Nút −/+ chỉ chạy nhờ script của trang nên ra trang với hidden. Không mang lớp .nut — vuông 48px, viền --vien-o.
  *  · Mỗi gói đặt được có ô ẩn gia_<khoa> mang giá khách đang thấy: database so với giá hiện tại khi ghi đơn (0113).
- *  · Gói "Tạm hết ở quầy": trong hộp, giá vẫn hiện, chữ tạm hết thay cụm chọn — không ô, không nút. Mọi gói của sản
- *    phẩm tạm hết, hay coOChon = false (trạng thái mọi gói tạm hết): thẻ ghi "Tạm hết ở quầy", không nút, không hộp.
- *  · "Đã chọn: 2 gói" (CHU_DON.daChon) trên thẻ và ở chân hộp: máy chủ dựng từ giỏ (lượt đặt bị từ chối thì giỏ
- *    chọn sẵn), script đổi khi khách chọn.
+ *  · Gói "Tạm hết ở quầy": trong hộp, giá vẫn hiện, chữ tạm hết thay cụm chọn. Mọi gói tạm hết, hay coOChon = false
+ *    (trạng thái mọi gói tạm hết): thẻ ghi "Tạm hết ở quầy", không nút, không hộp.
  *  · Số tiền chỉ qua dinhDangTien, chỉ trong phần tử có data-tien (bộ quét chữ cấm miễn đúng chỗ đó).
- *
- * MỘT KHUÔN THẺ (đợt 3 của đề xuất giao diện, Khánh duyệt 12/11/2026): gói đơn và sản phẩm nhiều cỡ cùng một chân
- * thẻ — dòng giá đậm (một gói: giá gói; nhiều cỡ: "Từ" + giá rẻ nhất), ngay dưới là cỡ gói ("Gói 200 g" hay
- * "3 cỡ gói"), nút ở mép phải; chân thẻ luôn sát đáy nên các thẻ cùng hàng thẳng nhau. Phần thịt đã gắn gu ở
- * /noi-bo/ban-le (0116, cùng dữ liệu khối "Chọn theo gu" của trang Thực đơn) có thêm dòng "Gu: …" dưới nhãn bảo
- * quản. Cách dùng (cach_dung của menu bán lẻ) nằm trong hộp chọn, dưới mô tả. Không giá theo 100 g: quán bán theo gói.
- * TÊN VÀ LINK (SEO 23/11/2026, lib/ten-phan-thit.ts): tên hiện là tên Việt (trang Việt) hay Hàn (trang Hàn) kèm tên khay trong
- * ngoặc — "Đầu thăn ngoại (Ribeye)"; dưới nhãn bảo quản có link nhỏ sang mục của phần thịt đó ở trang Các phần thịt bò. Chỉ đổi
- * cách hiện: đơn gửi quán mang khóa gói, tên trên đơn là tên database.
- * Kiểm thử: crm/test/test-cong-khai-mua-thit-ve.mjs, test-cong-khai-ten-phan-thit.mjs.
+ * TÊN VÀ LINK (SEO 23/11/2026, lib/ten-phan-thit.ts): tên hiện là tên Việt (trang Việt) hay Hàn (trang Hàn) kèm tên khay
+ * trong ngoặc. Chỉ đổi cách hiện: đơn gửi quán mang khóa gói, tên trên đơn là tên database.
+ * Kiểm thử: crm/test/test-cong-khai-mua-thit-ve.mjs, test-cong-khai-ten-phan-thit.mjs, test-cong-khai-anh.mjs.
  */
 import { dich } from '../lib/chu';
 import type { NgonNgu } from '../lib/noi-dung';
@@ -42,6 +38,7 @@ import { CHU_DON, SO_GOI_TOI_DA, dinhDangTien, nhanGoi, type SanPhamMua } from '
 import { TEN_GU, type Gu } from '../lib/chon-theo-gu';
 import { lienKetPhanThit, tenHienThi } from '../lib/ten-phan-thit';
 import { idNeoGoi } from '../lib/mua-thit-ve';
+import { anhGoi } from '../lib/anh-goi';
 import Anh from './Anh.astro';
 import BieuTuong from './BieuTuong.astro';
 
@@ -50,25 +47,28 @@ interface Props {
   ngonNgu: NgonNgu;
   gio: Map<string, number>;
   coOChon: boolean;
-  /** Gu của phần thịt (bo_tai_quay_theo_gu, 0116) — rỗng thì thẻ không có dòng gu. */
+  /** Gu của phần thịt (bo_tai_quay_theo_gu, 0116) — rỗng thì hộp chi tiết không có dòng gu. */
   gu?: readonly Gu[];
+  /** id của form đặt hàng: ô chọn và ô giá gắn vào form bằng thuộc tính form. */
+  idForm?: string;
+  /** Ảnh duy nhất của trang tải ngay (ảnh gói đầu tiên có ảnh). */
+  uuTien?: boolean;
 }
-const { sanPham, ngonNgu, gio, coOChon, gu = [] } = Astro.props;
+const { sanPham, ngonNgu, gio, coOChon, gu = [], idForm, uuTien = false } = Astro.props;
 
 const c = dich(ngonNgu, {
   bqMat: { vi: 'Thịt mát', en: 'Chilled', ko: '냉장' },
-  bqDong: { vi: 'Đông lạnh', en: 'Frozen', ko: '냉동' },
   bqGiu: { vi: 'Giữ lạnh', en: 'Keep cold', ko: '냉장 보관' },
   tamHet: { vi: 'Tạm hết ở quầy', en: 'Sold out at the counter for now', ko: '지금은 매장에 재고가 없어요' },
   tu: { vi: 'Từ', en: 'From', ko: '최저' },
   chonGoi: { vi: 'Chọn gói', en: 'Choose packs', ko: '팩 고르기' },
   chonHop: { vi: 'Chọn hộp', en: 'Choose boxes', ko: '통 고르기' },
-  // Cỡ gói dưới giá của sản phẩm nhiều cỡ (một cỡ: nhãn gói "Gói 200 g").
+  // Cỡ gói dưới tên của sản phẩm nhiều cỡ (một cỡ: nhãn gói "Gói 200 g").
   soCoGoi: { vi: (n: number) => `${n} cỡ gói`, en: (n: number) => `${n} pack sizes`, ko: (n: number) => `팩 크기 ${n}가지` },
   soCoHop: { vi: (n: number) => `${n} cỡ hộp`, en: (n: number) => `${n} box sizes`, ko: (n: number) => `통 크기 ${n}가지` },
   guLa: { vi: 'Gu:', en: 'Taste:', ko: '맛:' },
-  // Link nhỏ trên thẻ thịt sang mục của phần thịt đó ở trang Các phần thịt bò; tên phần thịt đã nằm trên thẻ, nên chữ ngắn
-  // (trình đọc màn hình đọc thêm tên ở phần ẩn của link, để các link cùng chữ không giống hệt nhau).
+  // Link trong hộp chi tiết sang mục của phần thịt đó ở trang Các phần thịt bò; tên phần thịt đã nằm trên hộp, nên chữ
+  // ngắn (trình đọc màn hình đọc thêm tên ở phần ẩn của link, để các link cùng chữ không giống hệt nhau).
   vePhan: { vi: 'Xem phần thịt này', en: 'About this cut', ko: '이 부위 알아보기' },
   // "Cách dùng" của menu bán lẻ nói cả cách nướng thịt lẫn cách ăn kim chi (Codex rà 12/11/2026).
   cachDung: { vi: 'Cách dùng:', en: 'How to use:', ko: '드시는 방법:' },
@@ -93,10 +93,13 @@ const c = dich(ngonNgu, {
 });
 
 const laKimChi = sanPham.loai === 'kim_chi';
-// Bề rộng ảnh: từ 1024px lưới gói chỉ còn cột trái (cạnh cột "Đơn của bạn"), hai hay ba cột — thẻ ≤ 300px; hai cột
-// từ 600px; ảnh nhỏ 128px trên điện thoại.
-const SIZES_ANH = '(min-width: 1024px) 300px, (min-width: 600px) calc(50vw - 76px), 128px';
-const nhanBaoQuan = sanPham.baoQuan === 'dong_lanh' ? c.bqDong : sanPham.baoQuan === 'giu_lanh' ? c.bqGiu : c.bqMat;
+// Bề rộng ảnh = bề rộng trong của thẻ (đo 07/12/2026; lề trang clamp(20px, 5vw, 40px), đệm thẻ 20px rồi 24px từ 600px,
+// viền 1px): hai cột trên điện thoại (khe 8px), ba cột từ 600px (khe 16px), từ 1024px ba cột ở cột trái cạnh cột "Đơn
+// của bạn" (ảnh 138px ở 1024px, tối đa ~204px từ 1280px).
+const SIZES_ANH = '(min-width: 1280px) 204px, (min-width: 1024px) calc(26vw - 128px), (min-width: 600px) calc(30vw - 60px), calc(50vw - 66px)';
+const idAnh = anhGoi(sanPham);
+// Trang chỉ có thịt mát và kim chi (luật giaoDuoc của lib/mua-thit-ve.ts bỏ hàng đông lạnh khỏi menu).
+const nhanBaoQuan = sanPham.baoQuan === 'giu_lanh' ? c.bqGiu : c.bqMat;
 const SO_CHON = Array.from({ length: SO_GOI_TOI_DA + 1 }, (_, i) => i);
 
 // Gói còn đặt được; giá "Từ" là gói rẻ nhất trong số đó (mọi gói tạm hết: gói rẻ nhất của sản phẩm).
@@ -112,48 +115,56 @@ const guThe = sanPham.loai === 'thit' ? gu : [];
 const daChonSo = coHop ? datDuoc.reduce((tong, g) => tong + (gio.get(g.khoa) ?? 0), 0) : 0;
 const daChon = CHU_DON.daChon[ngonNgu](sanPham.donVi === 'hop' ? 0 : daChonSo, sanPham.donVi === 'hop' ? daChonSo : 0);
 const idHop = `mtv-hop-${sanPham.ma}`;
+// Một chạm: chỉ sản phẩm một cỡ mà cỡ đó đặt được.
+const motCham = coHop && motGoi ? sanPham.goi[0] : null;
+const nhanMotCham = motCham ? nhanGoi(sanPham.donVi, motCham.soGam, ngonNgu) : '';
 // Tên chưa có bản dịch thì là tên tiếng Việt: trình đọc màn hình đọc đúng giọng. Tên gốc của database (sanPham.ten) quyết
 // định việc này, trước khi tenHienThi thêm tên Việt hay Hàn.
 const langTen = ngonNgu !== 'vi' && sanPham.ten === sanPham.tenVi ? 'vi' : undefined;
 // Tên hiện ra: trang Việt "Đầu thăn ngoại (Ribeye)", trang Hàn "꽃등심 (Ribeye)" khi bảng nhà có tên; tên gốc ở chỗ còn lại.
-// Chỉ đổi cách hiện — đơn gửi quán vẫn mang khóa gói và tên database (lib/ten-phan-thit.ts).
 const ten = tenHienThi(sanPham, ngonNgu);
 const lienKetPhan = lienKetPhanThit(sanPham, ngonNgu);
 // Tên đã đổi sang tiếng của trang (Việt trên trang Việt, Hàn trên trang Hàn) thì không còn là "tên tiếng Việt lạc giữa trang khác".
 const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
 ---
-<article class:list={['the', 'mtv-the', { 'mtv-the-kim-chi': laKimChi }]} id={idNeoGoi(sanPham.ma)} data-mtv-the={sanPham.ma}>
-  <div class="mtv-anh">
-    {laKimChi ? (
-      <Anh id="mua-kim-chi" ngonNgu={ngonNgu} khung="4x3" khungNho="1x1" thayBang="khay" sizes={SIZES_ANH} />
-    ) : sanPham.baoQuan === 'dong_lanh' ? (
-      <Anh id="mua-thit-dong-lanh" ngonNgu={ngonNgu} khung="4x3" khungNho="1x1" thayBang="khay" sizes={SIZES_ANH} />
+<article class:list={['the', 'mtv-the', { 'mtv-the-kim-chi': laKimChi, 'mtv-the-chon': daChonSo > 0 }]} id={idNeoGoi(sanPham.ma)} data-mtv-the={sanPham.ma}>
+  {/* Bấm ảnh mở hộp chỉ nhờ script: lớp mtv-anh-bam (con trỏ bàn tay) do script gắn khi trình duyệt biết popover —
+      tắt JavaScript hay trình duyệt cũ thì ảnh không giả làm chỗ bấm. */}
+  <div class="mtv-anh" data-mtv-mo-anh={coHop ? idHop : undefined}>
+    {idAnh ? (
+      <Anh id={idAnh} ngonNgu={ngonNgu} khung="4x3" sizes={SIZES_ANH} uuTien={uuTien} />
     ) : (
-      <Anh id="mua-thit-mat" ngonNgu={ngonNgu} khung="4x3" khungNho="1x1" thayBang="khay" sizes={SIZES_ANH} />
+      <div class="mtv-anh-trong" aria-hidden="true" data-mtv-anh-trong><img src="/thuong-hieu/dau-bo-do.svg" width="177" height="169" alt="" /></div>
     )}
   </div>
-  <div class="mtv-the-chu">
-    <h3 lang={langTenHienThi}>{ten}</h3>
-    <p class="nhan-mon mtv-bao-quan">{nhanBaoQuan}</p>
-    {guThe.length > 0 && (<p class="mtv-gu">{`${c.guLa} ${guThe.map(g => TEN_GU[g][ngonNgu]).join(' · ')}`}</p>)}
-    {lienKetPhan && (
-      <p class="mtv-ve-phan"><a class="lien-ket" href={lienKetPhan}>{c.vePhan}<span class="an-chu">: {ten}</span><BieuTuong ten="mui-ten" /></a></p>
-    )}
-  </div>
+  <p class="nhan-mon mtv-bao-quan">{nhanBaoQuan}</p>
+  <h3 lang={langTenHienThi}>
+    {coHop ? (<><button type="button" class="mtv-ten" popovertarget={idHop} data-mtv-mo-chi-tiet>{ten}</button><span class="mtv-ten-chu" data-mtv-ten={ten}></span></>) : ten}
+  </h3>
+  <p class="mtv-co-goi">{coGoi}</p>
+  <p class="mtv-gia-tu">{!motGoi && <><span>{c.tu}</span>{' '}</>}<span class="mtv-gia" data-tien>{dinhDangTien(goiGia.gia)}</span></p>
+  {/* Không gói nào đặt được (tạm hết, het_quay): không có hộp chi tiết, nên gu và link sang phần thịt nằm ngay trên thẻ. */}
+  {!coHop && guThe.length > 0 && (<p class="mtv-gu">{`${c.guLa} ${guThe.map(g => TEN_GU[g][ngonNgu]).join(' · ')}`}</p>)}
+  {!coHop && lienKetPhan && (
+    <p class="mtv-ve-phan"><a class="lien-ket" href={lienKetPhan}>{c.vePhan}<span class="an-chu">: {ten}</span><BieuTuong ten="mui-ten" /></a></p>
+  )}
 
   <div class="mtv-the-chan">
-    <div class="mtv-gia-khoi">
-      <p class="mtv-gia-tu">{!motGoi && <><span>{c.tu}</span>{' '}</>}<span class="mtv-gia" data-tien>{dinhDangTien(goiGia.gia)}</span></p>
-      <p class="mtv-co-goi">{coGoi}</p>
-    </div>
+    {coHop && (<p class="mtv-da-chon" data-mtv-da-chon hidden={daChonSo === 0}>{daChon}</p>)}
     {coHop ? (
-      <button type="button" class="nut nut-vien mtv-mo-hop" popovertarget={idHop} data-mtv-mo-hop>
+      <button type="button" class="nut nut-vien nut-nho mtv-mo-hop" popovertarget={idHop} data-mtv-mo-hop data-mtv-mot-cham={motCham?.khoa}>
         {sanPham.donVi === 'hop' ? c.chonHop : c.chonGoi}<span class="an-chu">: {ten}</span>
       </button>
     ) : (
       <p class="mtv-tam-het" data-mtv-tam-het>{c.tamHet}</p>
     )}
-    {coHop && (<p class="mtv-da-chon" data-mtv-da-chon hidden={daChonSo === 0}>{daChon}</p>)}
+    {motCham && (
+      <div class="mtv-buoc-the" data-mtv-buoc-the hidden>
+        <button type="button" class="mtv-buoc" data-mtv-buoc="-1" data-mtv-khoa={motCham.khoa}><BieuTuong ten="tru" /><span class="an-chu">{c.bot(nhanMotCham, ten)}</span></button>
+        <span class="mtv-so-the" aria-live="polite" data-mtv-so-the>{gio.get(motCham.khoa) ?? 0}</span>
+        <button type="button" class="mtv-buoc" data-mtv-buoc="1" data-mtv-khoa={motCham.khoa}><BieuTuong ten="cong" /><span class="an-chu">{c.them(nhanMotCham, ten)}</span></button>
+      </div>
+    )}
   </div>
 
   {coHop && (
@@ -167,8 +178,12 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
           <BieuTuong ten="dong" /><span>{c.dong}</span>
         </button>
       </div>
+      {guThe.length > 0 && (<p class="mtv-gu">{`${c.guLa} ${guThe.map(g => TEN_GU[g][ngonNgu]).join(' · ')}`}</p>)}
       {sanPham.moTa && <p class="mtv-mo-ta">{sanPham.moTa}</p>}
       {sanPham.cachDung && <p class="mtv-mo-ta mtv-cach-dung"><strong>{c.cachDung}</strong>{' '}{sanPham.cachDung}</p>}
+      {lienKetPhan && (
+        <p class="mtv-ve-phan"><a class="lien-ket" href={lienKetPhan}>{c.vePhan}<span class="an-chu">: {ten}</span><BieuTuong ten="mui-ten" /></a></p>
+      )}
 
       <div class="mtv-cac-goi">
         {sanPham.goi.map(goi => {
@@ -182,10 +197,10 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
                 <span class="mtv-tam-het" data-mtv-tam-het>{c.tamHet}</span>
               ) : (
                 <span class="mtv-chon">
-                  <input type="hidden" name={`gia_${goi.khoa}`} value={String(goi.gia)} />
+                  <input type="hidden" name={`gia_${goi.khoa}`} value={String(goi.gia)} form={idForm} />
                   <label class="an-chu" for={idO}>{c.soGoi(nhan, ten)}</label>
                   <button type="button" class="mtv-buoc" data-mtv-buoc="-1" hidden><BieuTuong ten="tru" /><span class="an-chu">{c.bot(nhan, ten)}</span></button>
-                  <select name={goi.khoa} id={idO} class="mtv-so">
+                  <select name={goi.khoa} id={idO} class="mtv-so" form={idForm}>
                     {SO_CHON.map(so => <option value={String(so)} selected={so === (gio.get(goi.khoa) ?? 0)}>{so}</option>)}
                   </select>
                   <button type="button" class="mtv-buoc" data-mtv-buoc="1" hidden><BieuTuong ten="cong" /><span class="an-chu">{c.them(nhan, ten)}</span></button>
@@ -211,63 +226,102 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
      không đặt lớp của body phía trước: Astro gắn phạm vi cho mọi bộ chọn, body không mang dấu phạm vi đó. */
   [hidden] { display: none !important; }
 
-  /* Thẻ shop kiểu El Gaucho. Điện thoại: tên bên trái, ảnh vuông 128px (--k-10, cùng cỡ ảnh nhỏ của hàng món gọn
-     trang Thực đơn) bên phải, giá và nút dòng dưới — 96px như lúc còn khung vẽ thì nhãn "Ảnh minh họa" (13px) tràn
-     ra ngoài ảnh. Từ 600px: ảnh trên, tên, rồi giá và nút ở đáy thẻ (thẻ cùng hàng cao bằng nhau, nút thẳng hàng). */
-  .mtv-the { display: grid; gap: var(--k-4); grid-template-columns: minmax(0, 1fr) var(--k-10); align-content: start; }
-  /* Neo #goi-<mã> (link "Xem các gói", link từ trang Các phần thịt bò, url của JSON-LD): đầu trang dính không che thẻ. */
+  /* Thẻ dọc của lưới hai cột: đệm thẻ như mọi .the (--dem-the: 20px, 24px từ 600px). Chân thẻ sát đáy: thẻ cùng
+     hàng có nút thẳng nhau. */
+  .mtv-the { display: flex; flex-direction: column; gap: var(--k-2); min-width: 0; }
+  /* Neo #goi-<mã> (link từ trang Các phần thịt bò, url của JSON-LD): đầu trang dính không che thẻ. */
   .mtv-the { scroll-margin-top: var(--cao-dau); }
-  .mtv-anh { grid-column: 2; grid-row: 1; }
-  .mtv-the-chu { grid-column: 1; grid-row: 1; min-width: 0; }
-  .mtv-the-chan { grid-column: 1 / -1; }
-  @media (min-width: 600px) {
-    .mtv-the { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
-    .mtv-anh, .mtv-the-chu, .mtv-the-chan { grid-column: 1; grid-row: auto; }
-    .mtv-the-chan { align-self: end; }
+  /* Thẻ đã chọn: viền đỏ dày hơn (vạch trong mép thẻ, không xô thẻ) cùng dòng chữ "Đã chọn: …". */
+  .mtv-the.mtv-the-chon { border-color: var(--nhan); outline: 1px solid var(--nhan); outline-offset: -2px; }
+  .mtv-anh-bam { cursor: pointer; }
+  /* Khung trống: cùng cỡ ảnh 4:3, nền kem đậm, brandmark đỏ 48px ở giữa (bản đỏ trên nền sáng, đúng màu, không mờ: logo
+     chỉ đặt bằng <img> — do-giao-dien.mjs, logoDungNen) — không chữ, aria-hidden. */
+  .mtv-anh-trong {
+    display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: var(--bo-anh); background: var(--kem-am-sau);
   }
-  .mtv-the h3 { margin: 0 0 var(--k-2); overflow-wrap: anywhere; }
-  /* Nhãn "Ảnh minh họa" của ảnh nhỏ: giữa, cách đáy 6px, đệm hẹp, xuống dòng được nhưng không ra ngoài khung
-     (như ảnh nhỏ của ThucDonNhomAnh). */
-  @media (max-width: 599px) {
-    .mtv-the .mtv-anh :global(.chu-thich-anh) {
-      left: 50%; right: auto; bottom: 6px; transform: translateX(-50%);
-      width: max-content; max-width: calc(100% - 8px); padding: 2px 4px; letter-spacing: 0;
-      white-space: normal; text-align: center;
-    }
+  .mtv-anh-trong img { display: block; width: 48px; height: auto; }
+  .mtv-the h3 { margin: 0; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+  /* Tên là nút mở hộp chi tiết: trông như chữ của tiêu đề, vùng chạm 48px. */
+  .mtv-ten {
+    font: inherit; color: inherit; text-align: left; display: block; width: 100%; min-height: 48px;
+    margin: 0; padding: 0; background: none; border: 0; border-radius: var(--bo); cursor: pointer;
   }
+  .mtv-ten:focus-visible { outline: 3px solid var(--vong-focus); outline-offset: 2px; }
+  @media (hover: hover) { .mtv-ten:hover { text-decoration: underline; text-underline-offset: 3px; } }
+  /* Tên dạng chữ trơn, chỉ hiện ở trình duyệt chưa biết popover (khi đó nút tên ẩn hẳn, vì không mở được gì): một span
+     rỗng trong h3, chữ là nội dung sinh (::after từ data-mtv-ten) của chính span đó — span hiện thì trình đọc màn hình đọc
+     tên như một phần của h3. Không chép tên thành chữ thật lần hai: textContent của h3 (công cụ đọc trang không CSS,
+     kiểm thử) phải còn đúng một tên. Ẩn / hiện chỉ bằng display, không dùng visibility: trang của phiên đã hết bị giấu
+     bằng visibility trên <html>, phần tử nào tự bật visibility trở lại sẽ lộ ra (crm test-noi-bo-dang-xuat cấm điều
+     đó ở mọi tệp của web). display: none cũng bỏ phần ẩn khỏi cây trợ năng, nên tên chỉ được đọc một lần. */
+  .mtv-ten-chu { display: none; }
+  .mtv-ten-chu::after { content: attr(data-mtv-ten); }
   .mtv-bao-quan { margin: 0; }
-  /* Link sang trang Các phần thịt bò: dưới tên, nhãn bảo quản và gu; vùng chạm 48px của .lien-ket. */
-  .mtv-ve-phan { margin: var(--k-2) 0 0; }
-
-  /* Dòng gu: chữ phụ, dưới nhãn bảo quản (chữ hoa đỏ) — hai dòng không cùng kiểu chữ để khỏi rối mắt. */
-  .mtv-gu { margin: var(--k-2) 0 0; font-size: var(--co-nho); line-height: 1.5; color: var(--chu-phu); overflow-wrap: anywhere; }
-
-  /* Chân thẻ — một khuôn cho mọi sản phẩm: khối giá trái (giá đậm, cỡ gói ngay dưới), nút phải; vạch mảnh ngăn với
-     phần tên. Hẹp quá thì nút xuống dòng. */
-  .mtv-the-chan {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--k-3);
-    padding-top: var(--k-3); border-top: 1px solid var(--vien);
-  }
-  .mtv-gia-khoi { min-width: 0; }
+  .mtv-co-goi { margin: 0; font-size: var(--co-nho); color: var(--chu-phu); }
   .mtv-gia-tu { margin: 0; font-weight: 600; }
   .mtv-gia { white-space: nowrap; font-weight: 700; color: var(--nhan); }
   .mtv-gia-tu .mtv-gia { font-size: var(--co-dan); font-weight: 800; }
-  .mtv-co-goi { margin: var(--k-1) 0 0; font-size: var(--co-nho); color: var(--chu-phu); }
-  .mtv-mo-hop { flex: none; }
-  /* "Đã chọn" đứng TRÊN hàng giá – nút: hàng đó vẫn sát đáy thẻ, thẳng với thẻ bên cạnh chưa chọn gì. */
-  .mtv-da-chon { flex-basis: 100%; order: -1; margin: 0; font-weight: 700; }
-  .mtv-tam-het { margin: 0; font-size: var(--co-nho); font-weight: 700; color: var(--chu-chinh); }
 
-  /* --- Hộp chọn gói (popover) -------------------------------------------------------------------
+  /* Chân thẻ: "Đã chọn" trên, rồi nút "Chọn gói" hay cụm −, số, + rộng hết thẻ. */
+  .mtv-the-chan { margin-top: auto; display: grid; gap: var(--k-2); }
+  /* Nút gọn của site (.nut-nho: đệm ngang 16px, chữ 15px — do-giao-dien.mjs cho phép): thẻ hai cột ở 390px hẹp. */
+  .mtv-mo-hop { width: 100%; }
+  .mtv-da-chon { margin: 0; font-size: var(--co-nho); font-weight: 700; }
+  .mtv-tam-het { margin: 0; font-size: var(--co-nho); font-weight: 700; color: var(--chu-chinh); }
+  .mtv-buoc-the { display: flex; align-items: center; justify-content: space-between; }
+  .mtv-so-the { min-width: 22px; text-align: center; font-weight: 800; font-size: var(--co-dan); font-variant-numeric: tabular-nums; }
+  /* Dưới 380px thẻ còn chưa tới 118px cho −, số, + trên một hàng: số lên dòng riêng, − và + bên dưới cách nhau
+     ≥ 8px. Ở 320px hàng nút mượn tối đa 4px đệm mỗi bên để đủ 104px (hai nút 48px, khe 8px). */
+  @media (max-width: 379px) {
+    .mtv-buoc-the {
+      display: grid; grid-template-columns: 48px 48px; justify-content: space-between; row-gap: var(--k-1);
+      margin-inline: min(0px, calc((100% - 104px) / 2));
+    }
+    .mtv-so-the { grid-column: 1 / -1; grid-row: 1; }
+  }
+
+  /* Gu và link sang trang Các phần thịt bò: trong hộp chi tiết. Link một dòng (chữ và mũi tên không tách). */
+  .mtv-gu { margin: var(--k-3) 0 0; font-size: var(--co-nho); line-height: 1.5; color: var(--chu-phu); overflow-wrap: anywhere; }
+  .mtv-ve-phan { margin: var(--k-3) 0 0; }
+  .mtv-ve-phan .lien-ket { white-space: nowrap; }
+
+  /* --- Hộp chi tiết (popover) -------------------------------------------------------------------
      Mọi quy tắc vị trí nằm dưới :popover-open: trình duyệt chưa biết popover bỏ cả quy tắc, hộp đứng thẳng trong
      thẻ. Điện thoại: tấm trượt từ đáy, rộng hết màn. Từ 600px: giữa màn, rộng tối đa 560px. */
-  /* grid-column: trình duyệt chưa biết popover dựng hộp thẳng trong lưới của thẻ — trải hết bề ngang (điện thoại:
-     không rơi vào cột ảnh 128px). Hộp đang mở nằm ở lớp trên cùng, quy tắc này không còn tác dụng. */
-  .mtv-hop { color: var(--chu-chinh); grid-column: 1 / -1; }
+  .mtv-hop { color: var(--chu-chinh); }
   /* Chưa biết popover, kể cả khi tắt JavaScript: nút mở / đóng (và nút chính Xong của mỗi hộp) vô dụng — ẩn bằng CSS. */
   @supports not selector(:popover-open) {
     [data-mtv-mo-hop], [data-mtv-dong-hop] { display: none !important; }
+    /* Hộp đứng gọn trong thẻ (lưới một cột: TrangMuaThitVe.astro). Cùng quy tắc với khối .mtv-khong-popover ngay dưới —
+       sửa một chỗ thì sửa cả hai. */
+    .mtv-hop {
+      display: block; position: static; inline-size: auto; block-size: auto; margin: 0; padding: 0;
+      border: 0; overflow: visible; background: none;
+    }
+    .mtv-hop-dau, .mtv-hop-chan .hang-nut, .mtv-co-goi, .mtv-gia-tu,
+    .mtv-the-chan [data-mtv-da-chon], [data-mtv-buoc-the] { display: none !important; }
+    .mtv-ten { display: none !important; }
+    .mtv-ten-chu { display: inline; }
   }
+  /* Gương của khối trên cho trình duyệt có JavaScript mà chưa có API popover: script gắn .mtv-khong-popover lên khối gốc
+     của trang khi coPopover = false (cũng là cách kiểm thử giả lập trình duyệt cũ: thu-day-du nhóm 12). Trong giả lập,
+     Chromium vẫn áp kiểu [popover] của nó (ẩn, fixed, viền, đệm), nên khối này đặt lại hết các thứ đó; trên trình duyệt cũ
+     thật thì vô hại. Hộp không mang width (không bao giờ thu hẹp hộp): inline-size: auto trả hộp về rộng hết thẻ.
+     Thứ thẻ hiện: ảnh, nhãn bảo quản, tên (chữ thường, không còn là nút — nút đó không mở được gì), rồi hộp: gu, mô tả,
+     cách dùng, link phần thịt, mỗi cỡ gói một hàng (nhãn, giá, −, ô số, +), "Đã chọn". Bỏ: tên và nhãn lặp ở đầu hộp,
+     dòng cỡ gói và giá "Từ" của thẻ (hàng gói đã có), cụm −, số, + của thẻ (mỗi cỡ gói chỉ một cụm chọn), nút Xong. */
+  :global(.mtv-khong-popover) .mtv-hop {
+    display: block; position: static; inline-size: auto; block-size: auto; margin: 0; padding: 0;
+    border: 0; overflow: visible; background: none;
+  }
+  /* Viết từng bộ chọn, không :is() — Safari 13 (đối tượng của lớp này) chưa biết :is(). Nút mở / đóng cũng ẩn ở đây:
+     script đặt hidden cho chúng, nhưng capNhat() bật lại nút "Chọn gói" của gói một cỡ khi số về 0. */
+  :global(.mtv-khong-popover) [data-mtv-mo-hop], :global(.mtv-khong-popover) [data-mtv-dong-hop],
+  :global(.mtv-khong-popover) .mtv-hop-dau, :global(.mtv-khong-popover) .mtv-hop-chan .hang-nut,
+  :global(.mtv-khong-popover) .mtv-co-goi, :global(.mtv-khong-popover) .mtv-gia-tu,
+  :global(.mtv-khong-popover) .mtv-the-chan [data-mtv-da-chon], :global(.mtv-khong-popover) [data-mtv-buoc-the] { display: none !important; }
+  :global(.mtv-khong-popover) .mtv-ten { display: none !important; }
+  :global(.mtv-khong-popover) .mtv-ten-chu { display: inline; }
   .mtv-hop:popover-open {
     position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; max-height: 85dvh;
     overflow-y: auto; overscroll-behavior: contain;
@@ -315,7 +369,7 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
     .mtv-goi .mtv-chon, .mtv-goi .mtv-tam-het { grid-column: auto; }
   }
 
-  .mtv-chon { display: inline-flex; align-items: center; gap: var(--k-1); }
+  .mtv-chon { display: inline-flex; align-items: center; gap: var(--k-2); }
   /* Ô số gói: như ô chọn của form (.o, cong-khai.css) nhưng hẹp 72px. Chữ 16px: iPhone không tự phóng to. */
   .mtv-so {
     width: 72px; min-height: 48px; padding: 11px 8px;
@@ -333,15 +387,19 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
     cursor: pointer; transition: background-color var(--nhanh);
   }
   .mtv-buoc :global(svg) { width: 24px; height: 24px; }
+  .mtv-buoc:focus-visible { outline: 3px solid var(--vong-focus); outline-offset: 2px; }
   .mtv-buoc:active, .mtv-dong:active { background: var(--kem-dam); }
   @media (hover: hover) { .mtv-buoc:hover, .mtv-dong:hover { background: var(--kem-dam); } }
+  @media (prefers-reduced-motion: reduce) { .mtv-buoc { transition: none; } }
 
-  /* Thanh giỏ (64px) dính đáy màn hình: Tab tới nút hay ô chọn thì chúng dừng trên thanh, không nằm dưới nó. */
-  .mtv-so, .mtv-buoc, .mtv-mo-hop { scroll-margin-bottom: calc(64px + var(--k-3)); }
+  /* Thanh "Xem đơn" và nút Đặt hàng dính đáy (64px), dưới 1080px đứng trên thanh điều hướng đáy (--cao-dhd): Tab tới
+     nút hay ô chọn thì chúng dừng trên các thanh, không nằm dưới chúng. */
+  .mtv-so, .mtv-buoc, .mtv-mo-hop, .mtv-ten { scroll-margin-bottom: calc(64px + var(--cao-dhd, 0px) + var(--k-3)); }
 
   /* Tương phản cao (Windows): giữ viền nút −/+ và viền hộp thấy được bằng màu hệ thống. */
   @media (forced-colors: active) {
     .mtv-buoc { border: 1px solid ButtonText; }
     .mtv-hop:popover-open { border: 1px solid CanvasText; }
+    .mtv-the.mtv-the-chon { outline-color: Highlight; }
   }
 </style>

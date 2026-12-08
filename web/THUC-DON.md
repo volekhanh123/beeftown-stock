@@ -22,7 +22,7 @@ Khánh chốt giá ngày 30/11/2026 (bảng giá John) trên FABi và menu QR. M
 
 | Nhóm | Món (mã trong database · mã FABi · giá) |
 |---|---|
-| Bộ sốt (gọi thêm, ở dải Bò tại quầy) | S02 ITEM-3G5K Rau cuốn 20.000 · S03 ITEM-G0Y4 Sốt phô mai 15.000 · S04 ITEM-W7OS Sốt Tare Nhật Bản 15.000 · S05 ITEM-JJST Sốt Ssamjang Hàn Quốc 15.000 · S06 ITEM-8XXA Dầu ớt cay 15.000 · S07 ITEM-F86Q Kimchi 25.000 |
+| Bộ sốt (gọi thêm, khối Bộ sốt riêng) | S02 ITEM-3G5K Rau cuốn 20.000 · S03 ITEM-G0Y4 Sốt phô mai 15.000 · S04 ITEM-W7OS Sốt Tare Nhật Bản 15.000 · S05 ITEM-JJST Sốt Ssamjang Hàn Quốc 15.000 · S06 ITEM-8XXA Dầu ớt cay 15.000 · S07 ITEM-F86Q Kimchi 25.000 |
 | Tartare & Salad | F03 ITEM-G9WM Tartare bò hoa tuyết 239.000 (món sống) · F01 ITEM-UOO7 Caesar Salad 89.000 · F24 ITEM-B122 Salad bò 109.000 |
 | Cơm | F04 ITEM-3VOW Cơm trứng cá phô mai 137.000 · F19 ITEM-BTVZ Cơm trộn bò sống cay 169.000 (món sống) · F05 ITEM-YT4E Cơm trộn Hàn Quốc 139.000 · F06 ITEM-W522 Cơm chiên kimchi bò 129.000 |
 | Mì Ý | F25 ITEM-LUKE Mì Ý sốt kem bò Bulgogi 127.000 · F09 ITEM-RF9L Mì Ý bò bằm sốt cà chua 133.000 · F26 ITEM-QIRW Mì Ý tôm sốt kem cà chua 135.000 |
@@ -50,9 +50,11 @@ Khánh chốt giá ngày 30/11/2026 (bảng giá John) trên FABi và menu QR. M
   tiếng Hàn xem). Món mới / đổi tên (17 tên món, 6 tên nhóm) và mọi mô tả tiếng Hàn để trống: **máy dịch điền**
   lần tới có người mở `/noi-bo` (luật bản dịch của 0036); trong lúc chờ, trang tiếng Hàn lùi về tiếng Anh.
   Sửa tay một tên ở `/noi-bo/thuc-don` (sửa tay thắng máy).
-- **Ảnh món:** chỉ món giữ mã của 0096 (cùng món) mới có ảnh minh họa của cuốn bản sáng (`ANH_CUA_MON` trong
-  `src/lib/anh.ts`): F03, F01, F04, F19, F05, F06, F09, F10, F11, F12, F13, D13, D01. Món mới và món đổi
-  công thức không có ảnh (thẻ món chỉ có chữ).
+- **Ảnh món** (07/12/2026): ảnh của menu quán, 24 mã trong `ANH_CUA_MON` (`src/lib/anh.ts`) — 18 món ăn
+  F01, F03, F04, F05, F06, F09, F10, F11, F12, F13, F19, F24–F30 và 6 món Bộ sốt S02–S07. 21 ảnh cắt từ menu in,
+  S02 lấy từ menu QR, F04 và F09 là ảnh quán chụp. Đồ uống và bò tại quầy không có ảnh; món mới chưa có trong
+  bảng thì ô món chỉ có chữ. Ảnh không gắn nhãn từng ảnh: trang in một dòng «Ảnh món là ảnh minh họa.» sau
+  nhóm cuối có ảnh (`THIET-KE.md` mục 7). Bốn ảnh chưa khớp hẳn món sau lần đổi tên 30/11: F28, F29, F27, F30.
 - **Món sống** F03, F19 có câu cảnh báo ba thứ tiếng ("Món có thịt bò sống…"). Bếp xác nhận món có trứng
   sống thì sửa câu ở `/noi-bo/thuc-don`.
 - **Mức cay** của toml đã ghi vào database (đã duyệt) nhưng trang chưa in mức cay.

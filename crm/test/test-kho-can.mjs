@@ -626,7 +626,7 @@ await nhom('GIÁ THEO 100 G (Beeftown Cân 2.17 — thông số 211 = 8, dòng h
 });
 
 // ===========================================================================
-await nhom('KHỐI LƯỢNG THEO GAM (Beeftown Cân 2.19 — thông số 212 = 4: đơn vị 1 thành gam, bì cột 7 theo gam)', async () => {
+await nhom('KHỐI LƯỢNG THEO GAM (Beeftown Cân 2.20 — thông số 212 = 4: đơn vị 1 thành gam, bì cột 7 theo gam)', async () => {
   const TSG = [`TMS\t${TS_DON_VI_KHOI_LUONG}\t4\t`];
   const TS100 = [`TMS\t${TS_DON_VI_GIA}\t8\t`];
   ok('Hằng: thông số 212, đơn vị kg "3"', TS_DON_VI_KHOI_LUONG === 212 && DON_VI_KG === '3');

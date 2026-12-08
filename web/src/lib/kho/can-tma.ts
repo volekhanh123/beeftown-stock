@@ -20,7 +20,7 @@
  *     "ECS<tab>VER<tab>100<tab>"; file cân tự lưu thì dòng đầu là "ECS…". Dòng
  *     đầu tiên khác rỗng là dòng đầu file.
  *   - Dòng PLU: cột 1 số PLU · 2 mã hàng (= ma_can) · 4 cách bán (1 cân ký,
- *     2 theo gói) · 5 đơn giá · 7 bì đặt sẵn (kg — COT_BI, Beeftown Cân 2.18; gam khi cân để khối lượng theo gam, 2.19) ·
+ *     2 theo gói) · 5 đơn giá · 7 bì đặt sẵn (kg — COT_BI, Beeftown Cân 2.18; gam khi cân để khối lượng theo gam, 2.20) ·
  *     15 tên · 64 mã tìm kiếm không dấu · 23–32 các
  *     ngày in trên tem (COT_NGAY; hạn dùng = cột 27 bật in + cột 32 số ngày,
  *     theo phần mềm TM-xA v3.10 của hãng). Cột khác giữ nguyên.
@@ -86,12 +86,12 @@ export const TS_DON_VI_GIA = 211;
 export const GIA_KG_TOI_DA_100G = GIA_TOI_DA * 10;
 
 /**
- * KHỐI LƯỢNG THEO GAM (Beeftown Cân 2.19) — chưa thử trên cân thật. Thông số 212 của cân ("System Weight Unit") = 4 thì
+ * KHỐI LƯỢNG THEO GAM (Beeftown Cân 2.20) — chưa thử trên cân thật. Thông số 212 của cân ("System Weight Unit") = 4 thì
  * cân hiện, in khối lượng bằng gam ("120 g" thay cho "0.120 kg"); mặc định 3 = kg. Đơn vị 1 của dòng PLU là "đơn vị cân
  * của hệ thống" nên khi 212 = 4 nó thành GAM — giá ghi cho 1 g. Vì vậy dưới 212 = 4 dòng hàng cân ký từ kho không bao giờ
  * ghi đơn vị 1: ghi 3 (kg, giá/kg), hay 8 (100 g) nếu 211 = 8 như cân của quán (khi đó dòng PLU không đổi gì). Đọc file:
  * dòng đơn vị 1 dưới 212 = 4 có giá cho 1 g → DongPlu.gia nhân 1000 (đồng / kg). Mã vạch: số lẻ khối lượng trong mã vạch
- * (208) tính theo đơn vị nào khi 212 = 4 thì chưa biết — thử một tem, quét ở FABi trước khi bán (README bản 2.19).
+ * (208) tính theo đơn vị nào khi 212 = 4 thì chưa biết — thử một tem, quét ở FABi trước khi bán (README bản 2.20).
  */
 export const TS_DON_VI_KHOI_LUONG = 212;
 /** Đơn vị kg (cột 4 của dòng PLU): giá/kg, không phụ thuộc thông số 212. */
@@ -109,7 +109,7 @@ export const HSD_TOI_DA = 999;
  * selection" khác 0) — khối lượng trên tem và trong mã vạch là thịt, không gồm khay. Ghi như phần mềm hãng
  * (`FormatDecimal`, dac-ta/plu-hsd.md): "mantissa,số-lẻ" dạng gọn — 20 g = 0,020 kg → "2,2"; 0 → "0,0". Chương trình
  * giữ bì theo GAM (số nguyên). Hàng cân có cờ 2 ở cột 65 thì cột 7 là TRỌNG LƯỢNG CỐ ĐỊNH, cờ 4 là bì theo %: không ghi bì
- * vào những dòng đó (lapKeHoach báo). 2.19: cân để khối lượng theo gam (thông số 212 = 4) thì cột 7 ghi, đọc theo gam
+ * vào những dòng đó (lapKeHoach báo). 2.20: cân để khối lượng theo gam (thông số 212 = 4) thì cột 7 ghi, đọc theo gam
  * (biVaoFileGam / biTuFileGam) — chưa thử trên cân thật.
  */
 export const COT_BI = 7;
@@ -232,16 +232,16 @@ export function biTuFile(tho: string | undefined): number | null {
 }
 
 /**
- * 2.19 — cân để khối lượng theo gam (thông số 212 = 4, FileCan.khoiLuongTheoGam): cột 7 đọc theo đơn vị cân của hệ thống,
+ * 2.20 — cân để khối lượng theo gam (thông số 212 = 4, FileCan.khoiLuongTheoGam): cột 7 đọc theo đơn vị cân của hệ thống,
  * tức GAM — 20 → "20,0", 0 → "0,0", 1500 → "1500,0". Suy ra từ việc giá đơn vị 1 và khối lượng trong mã vạch đều theo
  * đơn vị của hệ thống (dac-ta/spec-wizard.md mục 6, dac-ta/barcode-keys.md); CHƯA THỬ TRÊN CÂN THẬT — thử khay rỗng
- * (README bản 2.19). Ghi theo kg ("2,2") mà cân hiểu là gam thì bì chỉ còn 0,02 g: tem tính cả khay mà không ai thấy.
+ * (README bản 2.20). Ghi theo kg ("2,2") mà cân hiểu là gam thì bì chỉ còn 0,02 g: tem tính cả khay mà không ai thấy.
  */
 export function biVaoFileGam(g: number): string {
   return giaVaoFile(Math.max(0, Math.min(BI_TOI_DA_G, Math.round(g))), 0);
 }
 
-/** 2.19 — cột 7 khi cân để gam: "20,0" → 20, "2,2" (bì kg cũ, 0,02 g) → 0. Không đọc được → null. */
+/** 2.20 — cột 7 khi cân để gam: "20,0" → 20, "2,2" (bì kg cũ, 0,02 g) → 0. Không đọc được → null. */
 export function biTuFileGam(tho: string | undefined): number | null {
   const g = giaTuFile(tho, 0);
   return g === null ? null : Math.round(g);

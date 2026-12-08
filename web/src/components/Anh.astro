@@ -15,13 +15,16 @@
  *
  * Ảnh minh họa (ảnh AI): <figcaption> "Ảnh minh họa" nằm ngay trong khung, góc
  * dưới trái — component tự gắn, nơi dùng không quên được. Không đặt logo hay chữ
- * nào khác lên ảnh.
+ * nào khác lên ảnh. NGOẠI LỆ DUY NHẤT: nhanChung — trang Thực đơn ghi MỘT dòng chung
+ * "Ảnh món là ảnh minh họa." sau nhóm cuối có ảnh (Khánh 07/12/2026, THIET-KE.md mục 7)
+ * nên ảnh món ở đó không mang nhãn riêng; test-cong-khai-anh.mjs chỉ cho trang đó dùng.
  *
- * Ảnh tách nền (DANH_MUC_ANH[id].tachNen — ảnh món của trang Thực đơn): khung thêm lớp
- * .tach-nen — không nền chờ, không bo góc (món đặt thẳng lên nền của dải như trong cuốn
- * menu); nhãn nằm GIỮA, sát đáy khung (cong-khai.css: .anh.tach-nen .chu-thich-anh), trong dải
- * trống tao-co-anh.py chừa sẵn ở đáy khung — tức là ngay dưới món chứ không đè lên món. Ảnh nhỏ
- * của hàng món gọn (ThucDonNhomAnh, dưới 600px) đặt lại đệm của nhãn, vẫn giữa đáy khung.
+ * alt: mặc định là alt của DANH_MUC_ANH; ảnh món của trang Thực đơn truyền tên món lấy
+ * từ cơ sở dữ liệu, đúng ngôn ngữ của trang.
+ *
+ * Ảnh tách nền (DANH_MUC_ANH[id].tachNen — từ 07/12/2026 không ảnh nào dùng): khung thêm lớp
+ * .tach-nen — không nền chờ, không bo góc; nhãn nằm GIỮA, sát đáy khung (cong-khai.css:
+ * .anh.tach-nen .chu-thich-anh), trong dải trống tao-co-anh.py chừa sẵn ở đáy khung.
  *
  * Ảnh chưa dựng cỡ (anh-tao-san.ts chưa có) → KhungAnh `thayBang`, không bao giờ
  * là một thẻ <img> trỏ tới file không có.
@@ -38,24 +41,33 @@ interface Props {
   khung: string;
   /** Khung cho màn < 600px; mặc định như khung. */
   khungNho?: string;
+  /**
+   * Mốc (px) đổi từ khungNho sang khung; mặc định 600. Chỉ màn đầu trang chủ đặt 900 (dải 5:2 tới hết máy tính bảng,
+   * 07/12/2026): file ảnh tải về luôn đúng tỷ lệ khung đang hiện. Tỷ lệ của <figure> dưới mốc khác 600 do nơi dùng giữ.
+   */
+  mocNho?: number;
   /** Thuộc tính sizes của <img>, vd. '(min-width: 900px) 50vw, 100vw'. */
   sizes?: string;
   uuTien?: boolean;
   thayBang?: LoaiKhung;
   /** Dải đặt ảnh: quyết định màu nền chờ của khung (và nền của KhungAnh khi ảnh chưa dựng cỡ). */
   nenKhung?: 'kem' | 'toi' | 'do';
+  /** Alt thay cho alt của DANH_MUC_ANH (vd. tên món theo ngôn ngữ của trang). */
+  alt?: string;
+  /** Trang ghi một dòng "ảnh minh họa" chung cho mọi ảnh món: không gắn nhãn trên ảnh này (chỉ trang Thực đơn). */
+  nhanChung?: boolean;
   class?: string;
 }
 const {
-  id, ngonNgu, khung, khungNho = khung, sizes = '100vw', uuTien = false,
-  thayBang = 'ban-nuong', nenKhung = 'kem', class: lop,
+  id, ngonNgu, khung, khungNho = khung, mocNho = 600, sizes = '100vw', uuTien = false,
+  thayBang = 'ban-nuong', nenKhung = 'kem', alt, nhanChung = false, class: lop,
 } = Astro.props;
 
 const lon = coAnh(id, khung);
 const nho = coAnh(id, khungNho);
 const tiLe = (k: string) => k.replace('x', ' / ');
 const t = chu(ngonNgu);
-const minhHoa = DANH_MUC_ANH[id].minhHoa;
+const minhHoa = DANH_MUC_ANH[id].minhHoa && !nhanChung;
 const tachNen = DANH_MUC_ANH[id].tachNen === true;
 const doiKhung = khungNho !== khung && !!nho;
 const lopNen = tachNen ? 'tach-nen' : nenKhung === 'toi' ? 'tren-toi' : nenKhung === 'do' ? 'tren-do' : '';
@@ -67,8 +79,8 @@ const giua = lon ? lon.cac[Math.floor((lon.cac.length - 1) / 2)] : 0;
     <picture>
       {doiKhung && nho && (
         <>
-          <source media="(max-width: 599px)" type="image/avif" srcset={srcsetAnh(id, khungNho, 'avif')} sizes={sizes} width={nho.rong} height={nho.cao} />
-          <source media="(max-width: 599px)" type="image/webp" srcset={srcsetAnh(id, khungNho, 'webp')} sizes={sizes} width={nho.rong} height={nho.cao} />
+          <source media={`(max-width: ${mocNho - 1}px)`} type="image/avif" srcset={srcsetAnh(id, khungNho, 'avif')} sizes={sizes} width={nho.rong} height={nho.cao} />
+          <source media={`(max-width: ${mocNho - 1}px)`} type="image/webp" srcset={srcsetAnh(id, khungNho, 'webp')} sizes={sizes} width={nho.rong} height={nho.cao} />
         </>
       )}
       <source type="image/avif" srcset={srcsetAnh(id, khung, 'avif')} sizes={sizes} />
@@ -78,7 +90,7 @@ const giua = lon ? lon.cac[Math.floor((lon.cac.length - 1) / 2)] : 0;
         sizes={sizes}
         width={lon.rong}
         height={lon.cao}
-        alt={altAnh(id, ngonNgu)}
+        alt={alt ?? altAnh(id, ngonNgu)}
         loading={uuTien ? 'eager' : 'lazy'}
         decoding={uuTien ? 'sync' : 'async'}
         fetchpriority={uuTien ? 'high' : 'auto'}

@@ -177,6 +177,29 @@ export const CAU_DAT_BAN = {
 } as const satisfies Record<string, BaThuTieng>;
 
 /**
+ * NGUỒN KHÁCH (utm_source, utm_medium, utm_campaign). Link có gắn nguồn — ví dụ nút "Tìm bàn" của Google
+ * Business: ?utm_source=google&utm_medium=maps&utm_campaign=gbp — mở trang Đặt bàn; trang chép ba khóa từ địa chỉ
+ * vào ô ẩn của form (máy chủ dựng, nên chạy cả khi tắt JavaScript), và tao_dat_ban() ghi chúng vào dat_ban.utm_*.
+ * Khách không gõ ba ô này, ai cũng sửa được địa chỉ: chỉ giữ chữ trơn — bỏ ký tự điều khiển, cắt khoảng trắng hai
+ * đầu, tối đa 100 ký tự như database (0121). Ô ẩn in bằng Astro nên chữ "<b>" vẫn chỉ là chữ, không thành HTML.
+ */
+export const KHOA_NGUON = ['utm_source', 'utm_medium', 'utm_campaign'] as const;
+export type KhoaNguon = (typeof KHOA_NGUON)[number];
+export const NGUON_TOI_DA = 100;
+
+/** Một giá trị nguồn đã làm sạch; rỗng thì null. */
+export function chuNguon(giaTri: unknown): string | null {
+  const s = String(giaTri ?? '').replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim();
+  // Cắt theo ký tự (code point), không cắt đôi một emoji.
+  return [...s].slice(0, NGUON_TOI_DA).join('').trim() || null;
+}
+
+/** Ba khóa nguồn đọc từ địa chỉ trang, đã làm sạch; khóa trống thì giá trị null. */
+export function nguonTuDiaChi(url: URL): Record<KhoaNguon, string | null> {
+  return Object.fromEntries(KHOA_NGUON.map(k => [k, chuNguon(url.searchParams.get(k))])) as Record<KhoaNguon, string | null>;
+}
+
+/**
  * Gửi yêu cầu đặt bàn.
  *
  * "Thành công" ở đây nghĩa là DATABASE ĐÃ GHI, không hơn. Câu trả lời nói
@@ -218,9 +241,10 @@ export async function guiYeuCauDatBan(
     // người ta đồng ý nhận quảng cáo mới cho giữ bàn là ép buộc sự đồng ý,
     // và nó làm hỏng luôn giá trị của những người đã đồng ý thật lòng.
     p_dong_y: form.get('dong_y_nhan_tin') === 'co',
-    p_utm_source: String(form.get('utm_source') ?? '').trim() || null,
-    p_utm_medium: String(form.get('utm_medium') ?? '').trim() || null,
-    p_utm_campaign: String(form.get('utm_campaign') ?? '').trim() || null,
+    // Nguồn khách: ô ẩn của form (nguonTuDiaChi ở trên); làm sạch lại ở đây vì thân POST ai cũng tự viết được.
+    p_utm_source: chuNguon(form.get('utm_source')),
+    p_utm_medium: chuNguon(form.get('utm_medium')),
+    p_utm_campaign: chuNguon(form.get('utm_campaign')),
     p_trang_gioi_thieu: null,
     p_ip: ip,
   });

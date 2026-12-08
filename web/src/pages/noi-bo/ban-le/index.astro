@@ -23,7 +23,7 @@
 import NoiBo from '../../../layouts/NoiBo.astro';
 import {
   docDanhSach, docCaiDat, taoSanPham, chonChiNhanhBanLe, cauLoiDoc, cauCanhBao, giaGoi,
-  VAI_XEM_BAN_LE, VAI_SUA_BAN_LE, SO_O_GOI_KHAC, KIEU_SAN_PHAM, CANH_BAO_BAN_LE, TEN_LOAI_BAN_LE, TEN_BAO_QUAN, TRANG_THAI_BAN_LE,
+  VAI_XEM_BAN_LE, VAI_SUA_BAN_LE, SO_O_GOI_KHAC, KIEU_SAN_PHAM, CANH_BAO_BAN_LE, TEN_LOAI_BAN_LE, TEN_BAO_QUAN, TRANG_THAI_BAN_LE, GHI_CHU_DONG_LANH,
   type SanPhamBanLe, type ChiNhanhBanLe, type CaiDatBanLe, type KetQua,
 } from '../../../lib/ban-le-noi-bo';
 import { dichNB, nnCua } from '../../../lib/ngon-ngu-noi-bo';
@@ -234,6 +234,7 @@ const coGia = (sp: SanPhamBanLe) => sp.gia_de_chot.kg != null || Object.keys(sp.
           </span>
         </div>
         <p class="bl-phu">{TEN_LOAI_BAN_LE[sp.loai]?.[nn] ?? sp.loai} · {TEN_BAO_QUAN[sp.bao_quan]?.[nn] ?? sp.bao_quan}</p>
+        {sp.bao_quan === 'dong_lanh' && <p class="bl-phu" data-ghi-chu-dong-lanh>{GHI_CHU_DONG_LANH[nn]}</p>}
         <p class="bl-dong">{dongQuay(sp)}</p>
         {sp.goi.length > 0
           ? (

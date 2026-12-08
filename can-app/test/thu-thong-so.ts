@@ -114,17 +114,17 @@ export async function thuThongSo(ok: Ok): Promise<void> {
   ok('Danh mục thông số: không trùng số', new Set(ids).size === ids.length, ids.join());
   const suaDuoc = THONG_SO.filter(m => !m.chiXem).map(m => m.id).sort((a, b) => a - b);
   ok('Sửa được đúng 104, 105, 106, 265, 266, 250, 283, 22 (độ đậm in), 185–187 (in đơn vị sau số, 2.15), 211 (đơn vị của đơn giá, 2.17), '
-    + '68 (bì đặt sẵn, 2.18) và 212, 201, 200, 208 (khối lượng kg hay gam, 2.19)',
+    + '68 (bì đặt sẵn, 2.18) và 212, 201, 200, 208 (khối lượng kg hay gam, 2.20)',
     suaDuoc.join() === '22,68,104,105,106,185,186,187,200,201,208,211,212,250,265,266,283', suaDuoc.join());
   const m212 = THONG_SO.find(x => x.id === 212)!;
   const kem = (m: MucThongSo, gt: string) => JSON.stringify(m.luaChon!.find(l => l.gt === gt)?.kem ?? null);
-  ok('2.19: 212 "Đơn vị khối lượng" — chọn 3 kg / 4 gam (đúng TS_DON_VI_KHOI_LUONG của can-tma.ts); chọn gam kéo 201, 200, 208 về 0, '
+  ok('2.20: 212 "Đơn vị khối lượng" — chọn 3 kg / 4 gam (đúng TS_DON_VI_KHOI_LUONG của can-tma.ts); chọn gam kéo 201, 200, 208 về 0, '
     + 'chọn kg kéo về 3; lựa chọn gam có bước thử FABi và khay rỗng; chưa thử trên cân thật',
     m212.id === TS_DON_VI_KHOI_LUONG && m212.nhom === 'Khối lượng (kg hay gam)' && m212.kieu === 'chon' && m212.luaChon!.map(l => l.gt).join() === '3,4'
     && kem(m212, '4') === '{"200":"0","201":"0","208":"0"}' && kem(m212, '3') === '{"200":"3","201":"3","208":"3"}'
     && /FABi/.test(m212.luaChon![1].canhBao ?? '') && /khay rỗng/.test(m212.luaChon![1].canhBao ?? '') && /-20/.test(m212.luaChon![1].canhBao ?? '')
     && /Khối lượng \(g\)/.test(m212.moTa) && /chưa thử trên cân thật/i.test(m212.canhBao ?? ''), JSON.stringify(m212));
-  ok('2.19: 201 / 200 / 208 chỉ cho 3 (kg) hay 0 (gam), mọi giá trị "kem" của 212 đều là lựa chọn hợp lệ của mục đó (kiemThongSo nhận)',
+  ok('2.20: 201 / 200 / 208 chỉ cho 3 (kg) hay 0 (gam), mọi giá trị "kem" của 212 đều là lựa chọn hợp lệ của mục đó (kiemThongSo nhận)',
     [201, 200, 208].every(id => { const m = THONG_SO.find(x => x.id === id)!; return m.kieu === 'chon' && !m.chiXem && m.luaChon!.map(l => l.gt).join() === '3,0'; })
     && m212.luaChon!.every(l => Object.entries(l.kem ?? {}).every(([id, v]) => kiemThongSo(id, v) === v))
     && /00120/.test(THONG_SO.find(x => x.id === 208)!.moTa) && THONG_SO.find(x => x.id === 208)!.nhom === 'Mã vạch');

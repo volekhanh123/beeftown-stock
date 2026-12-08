@@ -16,9 +16,9 @@ con số cụ thể **khi con số đã được xác nhận**.
 - Chữ **"rẻ"** — thay bằng *hợp lý*, *xứng đáng*, *giá thật*. (Máy chỉ chặn "rẻ hơn"; chữ trơn "rẻ"
   thì người viết tự giữ.)
 - Tiếng lóng giới trẻ, chiêu câu tương tác, giọng fine dining xa cách.
-- Hứa mâm banchan đầy đủ kiểu Hàn — Beeftown tập trung vào bò. Không gọi là "Korean BBQ". (Hai ảnh
-  bữa ăn trên trang chủ có kim chi và mấy chén món phụ: đó là ảnh minh họa Khánh cho dùng, có nhãn
-  "Ảnh minh họa". Chữ thì vẫn giữ luật này — alt và câu chữ quanh ảnh không kể tên, không hứa món phụ
+- Hứa mâm banchan đầy đủ kiểu Hàn — Beeftown tập trung vào bò. Không gọi là "Korean BBQ". (Hai ảnh bữa
+  ăn `mon-an-chia-se`, `bua-an-cung-ban` có kim chi và mấy chén món phụ: ảnh minh họa Khánh cho dùng, nay
+  cả hai là ảnh dự phòng — `bua-an-cung-ban` từ 07/12/2026, `mon-an-chia-se` từ 08/12/2026. Chữ thì vẫn giữ luật này — alt và câu chữ quanh ảnh không kể tên, không hứa món phụ
   nào; `crm/test/test-cong-khai-anh.mjs` chặn alt có tên món phụ.)
 - Guideline 09/10/2026 (`THUONG-HIEU.md`) cấm thêm: **buffet, cao cấp, nướng Hàn**, grade khi chưa có
   chứng nhận, số ngày ủ khi chưa có hồ sơ, chữ về **than, lửa, khói**, số phần trăm khi chưa có phép
@@ -114,8 +114,8 @@ của trang Mua thịt về), ưu đãi, đếm ngược, số bàn, "Thịt chu
 - Nút / link tới trang đặt bàn: **"Đặt bàn" / "Book a table" / "테이블 예약"** (Khánh đổi từ "Hỏi bàn" /
   "Ask for a table" / "테이블 문의" ngày 23/11/2026) — không "Đặt bàn ngay", không "Book now". Tên nút đổi,
   sự thật thì không: câu kết quả vẫn là "đã nhận yêu cầu", nhà hàng gọi lại xác nhận.
-- Nhãn khay: tên phần cắt, giá mỗi 100g, trọng lượng, giá cuối (đã gồm VAT), ngày đóng gói. "Đã gồm
-  VAT" chỉ nói về giá trên nhãn khay, không bao giờ mở rộng thành cam kết cho cả hóa đơn.
+- Nhãn khay: tên phần cắt, giá mỗi 100g, trọng lượng, thành tiền (chưa gồm VAT), ngày đóng gói. Từ
+  05/12/2026 giá trên nhãn và thực đơn chưa gồm VAT, VAT cộng vào hóa đơn khi thanh toán; không ghi mức thuế.
 - Nhãn món chỉ có hai: **Món sống** (luôn kèm câu cảnh báo) và **Có cồn**. Không tự thêm nhãn chay, dị
   ứng, độ cay, khẩu phần, combo.
 - Pháp nhân ở chân trang (tên · mã số thuế, địa chỉ, điện thoại) giữ nguyên từng ký tự — kiểm thử trình
