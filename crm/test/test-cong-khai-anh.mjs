@@ -14,6 +14,9 @@
  * Ngoại lệ tạm, Khánh quyết ngày 10/11/2026 (ba ngày trước khai trương): quầy (bước 3 trang Đến Beeftown) và ảnh
  * sản phẩm trang Mua thịt về dùng ảnh AI tạm ChatGPT tạo cùng ngày qua cầu nối Codex — bốn id ANH_TAM —, có nhãn
  * "Ảnh minh họa", tới khi có ảnh chụp thật. Lối vào, thang máy vẫn là KhungAnh (ảnh AI làm khách đi tìm dễ lạc).
+ * Từ 07/12/2026 (trang Mua thịt về hướng A, chủ quán: ảnh thật, không nhãn trên ảnh): ba ảnh tạm mua-… của thẻ là ảnh
+ * dự phòng (mục du_phong, không dựng cỡ); thẻ dùng ảnh chụp thật của trang Các phần thịt bò theo bảng ANH_GOI
+ * (web/src/lib/anh-goi.ts) hay khung trống.
  *
  * File này đọc MÃ NGUỒN (không cần trình duyệt). Số đo trên trang đã dựng nằm ở
  * web/kiem-tra/do-giao-dien.mjs (phép đo anh, nhanKhay, trangChu, thucDon). Bất biến:
@@ -31,8 +34,8 @@
  *      <img> trỏ vào /anh/.
  *   5. Bốn quyết định của Khánh: hai dải tối còn nguyên; câu chính đúng từng chữ ở ba thứ tiếng;
  *      trang chủ đủ bảy khối theo thứ tự (khối thứ tám là chân trang của layout); hai ảnh bữa ăn ở
- *      đúng khối; lối vào, thang máy vẫn là KhungAnh; quầy và thẻ Mua thịt về chỉ dùng ảnh tạm của ANH_TAM
- *      (thẻ chọn ảnh theo loại sản phẩm).
+ *      đúng khối; lối vào, thang máy vẫn là KhungAnh; quầy chỉ dùng ảnh tạm quay-chon-bo; thẻ Mua thịt về chỉ
+ *      dùng ba ảnh chụp thật của bảng ANH_GOI, không ảnh minh họa nào.
  *   6. Thẻ "Cách đọc nhãn khay": năm trường theo thứ tự, chỉ tên trường — không giá trị mẫu, không
  *      mã vạch giả; không nghiêng, không bóng đổ, không mã màu viết thẳng (nền lấy từ bảng màu).
  *   7. Ảnh món của trang Thực đơn (từ 07/12/2026, Khánh: "Lấy các ảnh trong menu đi"): 24 ảnh mon-menu-…,
@@ -60,6 +63,7 @@ const SRC = join(WEB, 'src');
 const nap = f => import(pathToFileURL(join(SRC, 'lib', f)).href);
 const { DANH_MUC_ANH } = await nap('anh.ts');
 const { ANH_TAO_SAN } = await nap('anh-tao-san.ts');
+const { ANH_GOI } = await nap('anh-goi.ts');
 const { chu, NGON_NGU } = await nap('chu.ts');
 const { timChuoiCam } = await nap('chuoi-cam.js');
 
@@ -117,18 +121,19 @@ const ANH_QUAN = ['mat-tien'];
 // xác nhận) và không nói đây là ảnh của quán — theo các luật câu tả như ảnh món.
 const ANH_BEP = ['dau-trang-cat-bo'];
 // Ảnh đang đặt trên trang và khung của từng ảnh. Ảnh dự phòng (chưa đặt ở đâu nên không dựng): hero-vi-gas, bo-van-mo-can,
-// bua-an-cung-ban (rời trang chủ 07/12/2026), bo-xeo-vi, bo-cat-lat.
-const ANH_DU_PHONG = ['hero-vi-gas', 'bo-van-mo-can', 'bua-an-cung-ban', 'bo-xeo-vi', 'bo-cat-lat'];
+// bua-an-cung-ban (rời trang chủ 07/12/2026), bo-xeo-vi, bo-cat-lat (cùng đợt ảnh menu mới của trang Thực đơn, 07/12/2026),
+// mua-thit-mat, mua-thit-dong-lanh, mua-kim-chi (ảnh tạm cũ của thẻ Mua thịt về, chuyển sang đây ngày 07/12/2026).
+const ANH_DU_PHONG = ['hero-vi-gas', 'bo-van-mo-can', 'bua-an-cung-ban', 'bo-xeo-vi', 'bo-cat-lat',
+  'mua-thit-mat', 'mua-thit-dong-lanh', 'mua-kim-chi'];
 const ANH_DA_DAT = {
   // Màn đầu trang chủ: dải 5:2 dưới 600px, khung 4:5 từ 600px (CSS giữ dải 5:2 tới 899px).
   'dau-trang-cat-bo': ['5x2', '4x5'],
   'mon-an-chia-se': ['3x2', '4x3'],
   // Ảnh món của trang Thực đơn: một khung vuông 1x1 cho ô lưới, ảnh nhỏ hàng Bộ sốt và tấm chi tiết món.
   ...Object.fromEntries(ANH_MON.map(id => [id, ['1x1']])),
-  // Ảnh tạm 10/11/2026: quầy 4:3 (bước 3 Đến Beeftown); ảnh sản phẩm 4:3 từ 600px, 1:1 (128px) trên điện thoại.
+  // Ảnh tạm 10/11/2026: quầy 4:3 (bước 3 Đến Beeftown).
   'quay-chon-bo': ['4x3'],
-  'mua-thit-mat': ['4x3', '1x1'], 'mua-thit-dong-lanh': ['4x3', '1x1'], 'mua-kim-chi': ['4x3', '1x1'],
-  // Trang Các phần thịt bò (AnhPhanBo.astro): sáu ảnh thật 4:3.
+  // Trang Các phần thịt bò (AnhPhanBo.astro): sáu ảnh thật 4:3; ba trong số đó cũng ở thẻ Mua thịt về (ANH_GOI), cùng khung.
   ...Object.fromEntries(ANH_THAT.map(id => [id, ['4x3']])),
   // Mặt tiền (LenTang3 anhMatTien): dọc 4:5.
   'mat-tien': ['4x5'],
@@ -368,27 +373,39 @@ const goiAnh = congKhai.flatMap(f => choGoiAnh(doc(SRC, f)).map(g => ({ ...g, fi
 // idAnh = ANH_CUA_MON[mã món].
 const { ANH_CUA_MON } = await nap('anh.ts');
 const goiAnhChuThang = goiAnh.filter(g => !g.idDong && !g.khungDong);
-const goiAnhMon = goiAnh.filter(g => g.idDong || g.khungDong);
+// Thẻ Mua thịt về (07/12/2026): <Anh id={idAnh} khung="4x3" …> với idAnh = anhGoi(sanPham) — id lấy từ bảng ANH_GOI.
+const laAnhGoi = g => g.file === 'components/MuaThitThe.astro' && g.idDong === 'idAnh';
+const goiAnhGoi = goiAnh.filter(laAnhGoi);
+const goiAnhMon = goiAnh.filter(g => (g.idDong || g.khungDong) && !laAnhGoi(g));
+/** Mọi chỗ gọi, chỗ gọi của thẻ Mua thịt về mở thành từng id của ANH_GOI. */
+const goiAnhMo = goiAnh.flatMap(g => (laAnhGoi(g) ? Object.values(ANH_GOI).map(id => ({ ...g, id })) : [g]));
 
 await nhom('3 · ẢNH ĐÃ DỰNG KHỚP VỚI CHỖ DÙNG; KHÔNG ẢNH CHẾT, KHÔNG PNG GỐC', async () => {
   ok(`Trang công khai gọi <Anh> ở ${goiAnhChuThang.length} chỗ ghi id và khung bằng chữ thẳng (kiểm được)`,
      goiAnhChuThang.length >= 7 && goiAnhChuThang.every(g => g.id && g.khung), goiAnhChuThang.filter(g => !g.id || !g.khung).map(g => g.file).join(', '));
   // Chỗ gọi bằng biểu thức chỉ được là ảnh món của trang Thực đơn: ô lưới (ThucDonO.astro) và hàng Bộ sốt
   // (TrangThucDon.astro), id={idAnh} với const idAnh = ANH_CUA_MON[m.ma], khung "1x1" viết thẳng, alt={m.ten} (tên món
-  // của trang), nhanChung (dòng chung thay nhãn trên ảnh) — nhờ vậy khung của ảnh món đọc được từ ANH_CUA_MON.
+  // của trang), nhanChung (dòng chung thay nhãn trên ảnh) — nhờ vậy khung của ảnh món đọc được từ ANH_CUA_MON. Ngoại lệ
+  // duy nhất là thẻ Mua thịt về (kiểm ngay dưới).
   const FILE_ANH_MON = ['components/ThucDonO.astro', 'components/TrangThucDon.astro'];
-  ok(`Chỉ ThucDonO.astro và TrangThucDon.astro gọi <Anh> bằng biểu thức, đúng dạng id={idAnh} khung="1x1" alt={m.ten} nhanChung (${goiAnhMon.length} chỗ)`,
+  ok(`Ngoài thẻ Mua thịt về (kiểm ngay dưới), chỉ ThucDonO.astro và TrangThucDon.astro gọi <Anh> bằng biểu thức, đúng dạng id={idAnh} khung="1x1" alt={m.ten} nhanChung (${goiAnhMon.length} chỗ)`,
      goiAnhMon.length === 2 && JSON.stringify(goiAnhMon.map(g => g.file).sort()) === JSON.stringify(FILE_ANH_MON)
        && goiAnhMon.every(g => g.idDong === 'idAnh' && g.khung === '1x1' && !g.khungDong && !g.khungNho && !g.khungNhoDong
          && g.altDong === 'm.ten' && g.nhanChung)
        && FILE_ANH_MON.every(f => /const idAnh = ANH_CUA_MON\[m\.ma\];/.test(doc(SRC, f)) && /import \{ ANH_CUA_MON(?:, nhomGhiAnhMinhHoa)? \} from '\.\.\/lib\/anh'/.test(doc(SRC, f))),
      goiAnhMon.map(g => `${g.file}: id={${g.idDong}} khung=${g.khung} alt={${g.altDong}} ${g.nhanChung ? 'nhanChung' : ''}`).join(' | '));
+  ok('Chỗ gọi bằng biểu thức còn lại là MỘT chỗ của MuaThitThe.astro: id={idAnh} (idAnh = anhGoi(sanPham), bảng ANH_GOI), khung "4x3" chữ thẳng, không khung nhỏ, không hình thay',
+     goiAnh.filter(g => g.idDong || g.khungDong).length === goiAnhMon.length + goiAnhGoi.length
+       && goiAnhGoi.length === 1 && goiAnhGoi[0].khung === '4x3' && !goiAnhGoi[0].khungNho && !goiAnhGoi[0].khungNhoDong && !goiAnhGoi[0].thayBang
+       && /const idAnh = anhGoi\(sanPham\);/.test(doc(SRC, 'components', 'MuaThitThe.astro')),
+     goiAnhGoi.map(g => `${g.file}: id={${g.idDong}} khung=${g.khung} khungNho=${g.khungNho} thayBang=${g.thayBang}`).join(' | '));
   const nhanChungNgoai = goiAnh.filter(g => g.nhanChung && !FILE_ANH_MON.includes(g.file));
   ok('Chỉ ảnh món của trang Thực đơn bỏ nhãn trên ảnh (nhanChung) — mọi trang khác vẫn tự gắn "Ảnh minh họa"', nhanChungNgoai.length === 0,
      nhanChungNgoai.map(g => `${g.file}: ${g.id}`).join(' | '));
   const dung = new Set([
     ...goiAnhChuThang.flatMap(g => [`${g.id} ${g.khung}`, ...(g.khungNho ? [`${g.id} ${g.khungNho}`] : [])]),
     ...(goiAnhMon.length ? Object.values(ANH_CUA_MON).map(id => `${id} 1x1`) : []),
+    ...goiAnhGoi.flatMap(g => Object.values(ANH_GOI).map(id => `${id} ${g.khung}`)),
   ]);
   const daDung = new Set(Object.entries(ANH_TAO_SAN).flatMap(([id, k]) => Object.keys(k).map(ten => `${id} ${ten}`)));
   const chuaDung = [...dung].filter(d => !daDung.has(d));
@@ -456,13 +473,21 @@ await nhom('4 · NHÃN "ẢNH MINH HỌA": TỰ GẮN, ĐỦ BA THỨ TIẾNG, �
   ok('Anh.astro: ảnh ưu tiên tải ngay (eager, fetchpriority="high"), mọi ảnh khác lazy; luôn có width, height, alt',
      /loading=\{uuTien \? 'eager' : 'lazy'\}/.test(anh) && /fetchpriority=\{uuTien \? 'high' : 'auto'\}/.test(anh)
        && /width=\{lon\.rong\}/.test(anh) && /height=\{lon\.cao\}/.test(anh) && /alt=\{alt \?\? altAnh\(id, ngonNgu\)\}/.test(anh));
+  // Ba chỗ gọi ảnh ưu tiên, mỗi trang tối đa một ảnh tải ngay: trang chủ là ảnh thật dau-trang-cat-bo (07/12/2026,
+  // thay hero-vi-gas; luôn); trang Thực đơn là ảnh
+  // của ô món ĐẦU TIÊN có ảnh — ThucDonO nhận uuTien từ TrangThucDon, nơi chỉ đúng một mã món (monUuTien) được bật, hàng
+  // Bộ sốt không bao giờ tải ngay; thẻ Mua thịt về nhận uuTien từ trang, và trang chỉ bật cho sản phẩm đầu tiên có ảnh
+  // (maAnhDau) — đếm trên trang dựng: thu-day-du nhóm 12.
   const uuTien = goiAnh.filter(g => g.uuTien);
-  // Mỗi trang một ảnh tải ngay: trang chủ là ảnh thật dau-trang-cat-bo (07/12/2026, thay hero-vi-gas); trang Thực đơn là ảnh của ô món ĐẦU TIÊN có ảnh — ThucDonO nhận
-  // uuTien từ TrangThucDon, nơi chỉ đúng một mã món (monUuTien) được bật. Hàng Bộ sốt không bao giờ tải ngay.
+  const trangMua = doc(SRC, 'components', 'TrangMuaThitVe.astro');
   const tdNguon = doc(SRC, 'components', 'TrangThucDon.astro');
-  ok('Hai chỗ gọi ảnh ưu tiên (uuTien), mỗi trang một ảnh: dau-trang-cat-bo trong KhoiMoDau.astro; ô món ThucDonO.astro (uuTien={uuTien})',
-     uuTien.length === 2 && uuTien.some(g => g.id === 'dau-trang-cat-bo' && g.file === 'components/KhoiMoDau.astro')
-       && uuTien.some(g => g.file === 'components/ThucDonO.astro' && g.uuTienDong === 'uuTien'), uuTien.map(g => `${g.file}: ${g.id ?? g.idDong}`).join(' | '));
+  ok('Ba chỗ gọi ảnh ưu tiên (uuTien), mỗi trang tối đa một ảnh: dau-trang-cat-bo trong KhoiMoDau.astro (luôn); ô món ThucDonO.astro (uuTien={uuTien}); ảnh thẻ MuaThitThe.astro (uuTien={uuTien}, trang bật cho đúng một sản phẩm: sp.ma === maAnhDau)',
+     uuTien.length === 3 && uuTien.some(g => g.id === 'dau-trang-cat-bo' && g.file === 'components/KhoiMoDau.astro' && g.uuTienDong === null)
+       && uuTien.some(g => g.file === 'components/ThucDonO.astro' && g.uuTienDong === 'uuTien')
+       && uuTien.some(g => laAnhGoi(g) && g.uuTienDong === 'uuTien')
+       && /uuTien=\{sp\.ma === maAnhDau\}/.test(trangMua) && (trangMua.match(/uuTien=/g) ?? []).length === 1
+       && /const maAnhDau = menu\.nhom\.flatMap\(n => n\.sanPham\)\.find\(sp => anhGoi\(sp\)\)\?\.ma;/.test(trangMua),
+     uuTien.map(g => `${g.file}: ${g.id ?? g.idDong} uuTien=${g.uuTienDong ?? 'true'}`).join(' | '));
   ok('TrangThucDon.astro: chỉ món đầu tiên có ảnh được uuTien (monUuTien), hàng Bộ sốt không uuTien',
      tdNguon.includes('const monUuTien = td.monAn.flatMap(n => n.mon).find(m => !!ANH_CUA_MON[m.ma])?.ma ?? null;')
        && tdNguon.includes('<ThucDonO mon={m} ngonNgu={ngonNgu} uuTien={m.ma === monUuTien} />')
@@ -561,29 +586,34 @@ await nhom('5 · QUYẾT ĐỊNH CỦA KHÁNH (11/10/2026, 07/12/2026): THẺ B�
   ok('Đến Beeftown: ảnh duy nhất là ảnh tạm quay-chon-bo 4:3 trên dải đen, hình thay là quầy',
      anhDen.length === 1 && anhDen[0].id === 'quay-chon-bo' && anhDen[0].khung === '4x3' && anhDen[0].thayBang === 'quay'
        && /<Anh\b[^>]*id="quay-chon-bo"[^>]*nenKhung="toi"/.test(den), anhDen.map(g => `${g.id} ${g.khung} ${g.thayBang}`).join(' | '));
-  // Thẻ Mua thịt về: ba ảnh tạm theo loại sản phẩm — kim chi, thịt đông lạnh, còn lại thịt mát; hình thay là khay.
+  // Thẻ Mua thịt về (hướng A, 07/12/2026): ảnh chụp thật của trang Các phần thịt bò theo bảng ANH_GOI; gói khác là khung
+  // trống (div aria-hidden, không chữ). Không ảnh minh họa, không nhãn. Không bao giờ: phan-bo-diem-than (giấy phép đòi
+  // ghi tên, đã chỉnh bằng AI), phan-bo-loi-vai (ảnh đã lóc gân, gói còn gân), ba ảnh dự phòng mua-….
   const the = mauCua(doc(SRC, 'components', 'MuaThitThe.astro'));
   const anhThe = goiAnh.filter(g => g.file === 'components/MuaThitThe.astro');
-  ok('MuaThitThe.astro: ba ảnh tạm mua-kim-chi, mua-thit-dong-lanh, mua-thit-mat — khung 4:3, ảnh nhỏ 1:1, hình thay là khay',
-     JSON.stringify(anhThe.map(g => g.id)) === JSON.stringify(['mua-kim-chi', 'mua-thit-dong-lanh', 'mua-thit-mat'])
-       && anhThe.every(g => g.khung === '4x3' && g.khungNho === '1x1' && g.thayBang === 'khay') && !/<KhungAnh\b/.test(the),
-     anhThe.map(g => `${g.id} ${g.khung}/${g.khungNho} ${g.thayBang}`).join(' | '));
-  ok('MuaThitThe.astro: chọn ảnh theo loại — laKimChi → mua-kim-chi; baoQuan đông lạnh → mua-thit-dong-lanh; còn lại → mua-thit-mat',
-     /\{laKimChi \? \(\s*<Anh id="mua-kim-chi"[^>]*\/>\s*\) : sanPham\.baoQuan === 'dong_lanh' \? \(\s*<Anh id="mua-thit-dong-lanh"[^>]*\/>\s*\) : \(\s*<Anh id="mua-thit-mat"[^>]*\/>\s*\)\}/.test(the)
-       && /const laKimChi = sanPham\.loai === 'kim_chi';/.test(doc(SRC, 'components', 'MuaThitThe.astro')));
+  ok('MuaThitThe.astro: bảng ANH_GOI đúng ba dòng — ribeye with cap → phan-bo-dau-than-ngoai, galbisal → phan-bo-de-suon, la galbi → phan-bo-la-galbi',
+     JSON.stringify(ANH_GOI) === JSON.stringify({ 'ribeye with cap': 'phan-bo-dau-than-ngoai', 'galbisal': 'phan-bo-de-suon', 'la galbi': 'phan-bo-la-galbi' }),
+     JSON.stringify(ANH_GOI));
+  const CAM_O_THE = ['phan-bo-diem-than', 'phan-bo-loi-vai', ...ANH_DU_PHONG];
+  ok('MuaThitThe.astro: một chỗ <Anh> (id từ ANH_GOI, đều là ảnh chụp thật minhHoa: false nên không nhãn); không khi nào gọi diềm thăn, lõi vai hay ảnh dự phòng; không KhungAnh',
+     anhThe.length === 1 && laAnhGoi(anhThe[0]) && Object.values(ANH_GOI).every(id => ANH_THAT.includes(id) && DANH_MUC_ANH[id]?.minhHoa === false && !CAM_O_THE.includes(id))
+       && !/<KhungAnh\b/.test(the) && CAM_O_THE.every(id => !the.includes(id)), anhThe.map(g => `${g.idDong} ${g.khung}`).join(' | '));
+  ok('Thẻ Mua thịt về: không ảnh thì khung trống aria-hidden (div, không chữ, không hình thay của <Anh>; chỉ brandmark đỏ bằng <img> alt rỗng)',
+     /\{idAnh \? \(\s*<Anh id=\{idAnh\}[^>]*\/>\s*\) : \(\s*<div class="mtv-anh-trong" aria-hidden="true" data-mtv-anh-trong><img src="\/thuong-hieu\/dau-bo-do\.svg" width="177" height="169" alt="" \/><\/div>\s*\)\}/.test(the));
   const NOI_DUOC = {
     'components/TrangDenBeeftown.astro': ['quay-chon-bo'],
     // Màn đầu trang chủ (hướng A, 07/12/2026): ảnh thật của bếp, không phải ảnh AI.
     'components/KhoiMoDau.astro': ANH_BEP,
-    'components/MuaThitThe.astro': ['mua-kim-chi', 'mua-thit-dong-lanh', 'mua-thit-mat'],
+    // Thẻ Mua thịt về: ba ảnh CHỤP THẬT của bảng ANH_GOI (07/12/2026) — không ảnh AI nào.
+    'components/MuaThitThe.astro': Object.values(ANH_GOI),
     // Sáu ảnh CHỤP THẬT (không phải ảnh AI) của trang Các phần thịt bò — Khánh quyết 23/11/2026.
     'components/AnhPhanBo.astro': ANH_THAT,
     // Ảnh chụp thật mặt tiền (không phải ảnh AI) — khối Địa chỉ và lối lên, chỉ trang Đến Beeftown (anhMatTien).
     'components/LenTang3.astro': ANH_QUAN,
   };
-  const ngoaiHaiTrang = goiAnh.filter(g => !['BuaAnCungNhau', 'TrangThucDon', 'ThucDonO'].some(c => g.file === `components/${c}.astro`)
+  const ngoaiHaiTrang = goiAnhMo.filter(g => !['BuaAnCungNhau', 'TrangThucDon', 'ThucDonO'].some(c => g.file === `components/${c}.astro`)
     && !NOI_DUOC[g.file]?.includes(g.id));
-  ok('Ảnh minh họa chỉ nằm ở trang chủ, trang Thực đơn và bốn chỗ ảnh tạm (quầy của Đến Beeftown, thẻ Mua thịt về)', ngoaiHaiTrang.length === 0,
+  ok('Ảnh minh họa chỉ nằm ở trang chủ, trang Thực đơn và chỗ ảnh tạm quay-chon-bo (quầy của Đến Beeftown); thẻ Mua thịt về chỉ ảnh thật', ngoaiHaiTrang.length === 0,
      ngoaiHaiTrang.map(g => `${g.file}: ${g.id}`).join(' | '));
   // Quán đóng thịt bằng skin-pack trên khay đen (Khánh xác nhận 11/11/2026): ba ảnh tạm có thịt vẽ đúng như thế, alt
   // ba thứ tiếng nói skin-pack và khay đen — không còn "túi hút chân không" hay khay nhựa trong.
@@ -596,8 +626,9 @@ await nhom('5 · QUYẾT ĐỊNH CỦA KHÁNH (11/10/2026, 07/12/2026): THẺ B�
   const sai = ANH_CO_THIT.flatMap(id => NGON_NGU.filter(nn => !SKIN_PACK_KHAY_DEN[nn](DANH_MUC_ANH[id]?.alt?.[nn] ?? '')).map(nn => `${id} [${nn}]`));
   ok('Ảnh có thịt (quay-chon-bo, mua-thit-mat, mua-thit-dong-lanh): alt ba thứ tiếng nói skin-pack trên khay đen — như quán đóng (Khánh, 11/11/2026)',
      sai.length === 0, sai.join(', '));
-  ok('Ảnh tạm chỉ ở đúng chỗ của nó: quay-chon-bo chỉ ở Đến Beeftown, mua-… chỉ ở thẻ Mua thịt về',
-     goiAnh.filter(g => ANH_TAM.includes(g.id)).every(g => NOI_DUOC[g.file]?.includes(g.id)));
+  ok('Ảnh tạm chỉ ở đúng chỗ của nó: quay-chon-bo chỉ ở Đến Beeftown; ảnh dự phòng (mục du_phong, gồm ba ảnh mua-…) không trang nào gọi',
+     goiAnhMo.filter(g => ANH_TAM.includes(g.id)).every(g => NOI_DUOC[g.file]?.includes(g.id))
+       && goiAnhMo.every(g => !ANH_DU_PHONG.includes(g.id)), goiAnhMo.filter(g => ANH_DU_PHONG.includes(g.id)).map(g => `${g.file}: ${g.id}`).join(' | '));
   ok('Chỗ của ảnh AI khi chưa dựng cỡ không bao giờ là hình lối vào hay thang máy (thayBang chỉ khay / ban-nuong; quầy chỉ cho quay-chon-bo)',
      goiAnh.every(g => [null, 'khay', 'ban-nuong'].includes(g.thayBang) || (g.thayBang === 'quay' && g.id === 'quay-chon-bo')
        || (g.thayBang === 'loi-vao' && ANH_QUAN.includes(g.id))),

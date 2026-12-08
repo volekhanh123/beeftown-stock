@@ -14,11 +14,12 @@
  *        món đó — câu chữ và alt không kể tên, không hứa món phụ nào.
  *      - Không bao giờ dùng ảnh AI cho không gian quán, lối vào, thang máy hay mặt người —
  *        những chỗ đó dùng KhungAnh cho tới khi có ảnh chụp thật.
- *      - NGOẠI LỆ TẠM (Khánh quyết 10/11/2026, ba ngày trước khai trương): quầy và ảnh sản
- *        phẩm của trang Mua thịt về dùng ảnh AI tạm (bốn id quay-chon-bo, mua-…, ChatGPT tạo
- *        qua cầu nối Codex cùng ngày), vẫn có nhãn "Ảnh minh họa", cho tới khi có ảnh chụp
- *        thật. Lối vào và thang máy vẫn là KhungAnh: ảnh AI vẽ một cánh cửa, một thang máy
- *        không giống thật thì khách đi tìm dễ lạc.
+ *      - NGOẠI LỆ TẠM (Khánh quyết 10/11/2026, ba ngày trước khai trương): quầy dùng ảnh AI
+ *        tạm quay-chon-bo (ChatGPT tạo qua cầu nối Codex cùng ngày), vẫn có nhãn "Ảnh minh
+ *        họa", cho tới khi có ảnh chụp thật. Lối vào và thang máy vẫn là KhungAnh: ảnh AI vẽ
+ *        một cánh cửa, một thang máy không giống thật thì khách đi tìm dễ lạc. Ba ảnh tạm của
+ *        thẻ Mua thịt về (mua-…) là ảnh dự phòng từ 07/12/2026: thẻ dùng ảnh chụp thật của
+ *        trang Các phần thịt bò hay khung trống (lib/anh-goi.ts).
  *  · ẢNH THẬT (minhHoa: false) — ảnh chụp thật. Ảnh chụp tại Beeftown đầu tiên: mat-tien (mặt tiền
  *    63 Hồ Tùng Mậu, chụp 01/12/2026 — không người, không món), ở khối "Địa chỉ và lối lên" của trang Đến
  *    Beeftown, để khách nhận ra đúng chỗ; không nhãn, alt chỉ tả thứ nhìn thấy và KHÔNG ghi số tầng (dòng chữ
@@ -43,8 +44,9 @@
  * Cỡ ảnh do web/cong-cu/anh/tao-co-anh.py dựng sẵn vào public/anh/ (avif + webp,
  * nhiều bề rộng) và ghi danh sách vào anh-tao-san.ts. Id có trong DANH_MUC_ANH mà
  * chưa có trong anh-tao-san.ts thì component <Anh> hiện KhungAnh thay vào — trang
- * vẫn đủ, không có ảnh hỏng. (hero-vi-gas, bo-van-mo-can, bua-an-cung-ban, bo-xeo-vi và bo-cat-lat đang ở
- * trạng thái đó: ảnh dự phòng, chưa đặt ở trang nào nên chưa dựng cỡ — web/cong-cu/anh/danh-sach.json, mục "du_phong".)
+ * vẫn đủ, không có ảnh hỏng. (hero-vi-gas, bo-van-mo-can, bua-an-cung-ban, bo-xeo-vi, bo-cat-lat, mua-thit-mat,
+ * mua-thit-dong-lanh và mua-kim-chi đang ở trạng thái đó: ảnh dự phòng, chưa đặt ở trang nào nên chưa dựng cỡ —
+ * web/cong-cu/anh/danh-sach.json, mục "du_phong".)
  */
 import type { BaThuTieng } from './chu';
 import type { NgonNgu } from './noi-dung';
@@ -155,7 +157,7 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
       ko: '냉장 유리 진열대 안에 납작한 검은 트레이에 스킨팩으로 포장된 생 소고기가 줄지어 있고, 트레이마다 작은 흰 라벨이 붙어 있어요.',
     },
   },
-  // Ba ảnh sản phẩm: thẻ Mua thịt về chọn theo loại — kim chi, thịt đông lạnh, còn lại là thịt mát (MuaThitThe.astro).
+  // Ba ảnh dự phòng (từ 07/12/2026; trước đó là ảnh tạm của thẻ Mua thịt về): chưa đặt ở trang nào, chưa dựng cỡ.
   'mua-thit-mat': {
     minhHoa: true,
     alt: {

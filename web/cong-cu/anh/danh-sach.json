@@ -18,6 +18,8 @@
     "tài khoản ChatGPT của Khánh (Codex chạy trong phiên Claude Code trên cloud, Khánh đăng nhập bằng mã thiết bị); ảnh mẫu phong cách là bo-cat-lat.",
     "Khánh quyết cùng ngày: quầy và ảnh sản phẩm Mua thịt về dùng ảnh AI tạm tới khi có ảnh chụp thật; lối vào, thang máy vẫn là khung đồ họa.",
     "File PNG gốc nằm NGOÀI repo (thư mục tạm của phiên; bản gửi Khánh kèm PR).",
+    "Từ 07/12/2026 ba ảnh mua-thit-mat, mua-thit-dong-lanh, mua-kim-chi nằm ở mục 'du_phong': thẻ Mua thịt về dùng ảnh chụp thật của trang Các phần thịt bò",
+    "hay khung trống (bảng web/src/lib/anh-goi.ts), không dùng ảnh minh họa.",
     "nguon, đợt 4 (24 ảnh mon-menu-… của trang Thực đơn, 07/12/2026, Khánh: 'Lấy các ảnh trong menu đi'): 21 ảnh trong menu in (ảnh món cắt từ menu in",
     "ngày 26/11/2026, ô vuông 800 px nền giấy kem, cũng là ảnh trên menu QR), 1 ảnh trong menu QR (rau cuốn) và 2 ảnh quán chụp 24/10 (F04, F09).",
     "File gốc nằm NGOÀI repo, tên <id>.jpg. Một khung 1x1 cho cả ô lưới (160, 480) lẫn tấm chi tiết món (800, hiện trong khung 4:3).",
@@ -60,42 +62,6 @@
       "goc": "quay-chon-bo-4x3.png",
       "khung": {
         "4x3": { "fx": 0.5, "fy": 0.5, "rong": [480, 800] }
-      }
-    },
-    "mua-thit-mat": {
-      "mo_ta": "Một miếng bò sống (kiểu ribeye, vân mỡ vừa) đóng skin-pack trên khay đen phẳng, nhãn trắng không chữ, trên bàn gỗ sáng cạnh khăn vải kem — ảnh tạm của thẻ sản phẩm thịt mát trang Mua thịt về (MuaThitThe)",
-      "nguon": {
-        "cong_cu": "ChatGPT · gọi qua Codex CLI · 10/11/2026 (sửa skin-pack 11/11/2026)",
-        "da_chon": "bản hai (11/11/2026): sửa từ bản một (cùng bố cục), chỉ đổi cách đóng gói thành skin-pack thật (khay đen phẳng, màng ôm sát và dán xuống khay) — Khánh nhắc quán đóng skin-pack"
-      },
-      "goc": "mua-thit-mat-4x3.png",
-      "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 800] },
-        "1x1": { "fx": 0.49, "fy": 0.5, "rong": [200, 320] }
-      }
-    },
-    "mua-thit-dong-lanh": {
-      "mo_ta": "Những cuộn bò thái mỏng đông lạnh đóng skin-pack trên khay đen phẳng, màng phủ chút sương giá, nhãn trắng không chữ, trên bàn gỗ sáng — ảnh tạm của thẻ sản phẩm thịt đông lạnh trang Mua thịt về (MuaThitThe)",
-      "nguon": {
-        "cong_cu": "ChatGPT · gọi qua Codex CLI · 10/11/2026 (sửa skin-pack 11/11/2026)",
-        "da_chon": "bản hai (11/11/2026): sửa từ bản một, đổi túi hút chân không thành skin-pack trên khay đen phẳng — Khánh nhắc quán đóng skin-pack"
-      },
-      "goc": "mua-thit-dong-lanh-4x3.png",
-      "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 800] },
-        "1x1": { "fx": 0.48, "fy": 0.5, "rong": [200, 320] }
-      }
-    },
-    "mua-kim-chi": {
-      "mo_ta": "Kim chi cải thảo trong hộp nhựa trong, nắp đặt bên cạnh, đĩa sứ kem có vài miếng kim chi và đôi đũa inox, trên bàn gỗ sáng — ảnh tạm của thẻ kim chi trang Mua thịt về (MuaThitThe)",
-      "nguon": {
-        "cong_cu": "ChatGPT · gọi qua Codex CLI · 10/11/2026",
-        "da_chon": "lần tạo duy nhất"
-      },
-      "goc": "mua-kim-chi-4x3.png",
-      "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 800] },
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [200, 320] }
       }
     },
     "phan-bo-dau-than-ngoai": {
@@ -526,6 +492,42 @@
       "goc": "bo-cat-lat-3x2.png",
       "khung": {
         "3x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
+      }
+    },
+    "mua-thit-mat": {
+      "mo_ta": "Một miếng bò sống (kiểu ribeye, vân mỡ vừa) đóng skin-pack trên khay đen phẳng, nhãn trắng không chữ, trên bàn gỗ sáng cạnh khăn vải kem — ảnh tạm cũ của thẻ sản phẩm thịt mát trang Mua thịt về; từ 07/12/2026 là ảnh dự phòng, chưa đặt ở trang nào (thẻ dùng ảnh chụp thật hay khung trống: web/src/lib/anh-goi.ts)",
+      "nguon": {
+        "cong_cu": "ChatGPT · gọi qua Codex CLI · 10/11/2026 (sửa skin-pack 11/11/2026)",
+        "da_chon": "bản hai (11/11/2026): sửa từ bản một (cùng bố cục), chỉ đổi cách đóng gói thành skin-pack thật (khay đen phẳng, màng ôm sát và dán xuống khay) — Khánh nhắc quán đóng skin-pack"
+      },
+      "goc": "mua-thit-mat-4x3.png",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 800] },
+        "1x1": { "fx": 0.49, "fy": 0.5, "rong": [200, 320] }
+      }
+    },
+    "mua-thit-dong-lanh": {
+      "mo_ta": "Những cuộn bò thái mỏng đông lạnh đóng skin-pack trên khay đen phẳng, màng phủ chút sương giá, nhãn trắng không chữ, trên bàn gỗ sáng — ảnh tạm cũ của thẻ sản phẩm thịt đông lạnh trang Mua thịt về; từ 07/12/2026 là ảnh dự phòng, chưa đặt ở trang nào (quán không giao thịt đông lạnh)",
+      "nguon": {
+        "cong_cu": "ChatGPT · gọi qua Codex CLI · 10/11/2026 (sửa skin-pack 11/11/2026)",
+        "da_chon": "bản hai (11/11/2026): sửa từ bản một, đổi túi hút chân không thành skin-pack trên khay đen phẳng — Khánh nhắc quán đóng skin-pack"
+      },
+      "goc": "mua-thit-dong-lanh-4x3.png",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 800] },
+        "1x1": { "fx": 0.48, "fy": 0.5, "rong": [200, 320] }
+      }
+    },
+    "mua-kim-chi": {
+      "mo_ta": "Kim chi cải thảo trong hộp nhựa trong, nắp đặt bên cạnh, đĩa sứ kem có vài miếng kim chi và đôi đũa inox, trên bàn gỗ sáng — ảnh tạm cũ của thẻ kim chi trang Mua thịt về; từ 07/12/2026 là ảnh dự phòng, chưa đặt ở trang nào (thẻ kim chi là khung trống: web/src/lib/anh-goi.ts)",
+      "nguon": {
+        "cong_cu": "ChatGPT · gọi qua Codex CLI · 10/11/2026",
+        "da_chon": "lần tạo duy nhất"
+      },
+      "goc": "mua-kim-chi-4x3.png",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 800] },
+        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [200, 320] }
       }
     }
   }

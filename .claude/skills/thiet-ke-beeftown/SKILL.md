@@ -317,9 +317,9 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
   thì được, mặt người thì không**; hai ảnh bữa ăn có món phụ (`mon-an-chia-se`, `bua-an-cung-ban`) là
   hình minh họa — câu chữ và alt không kể tên, không hứa món phụ nào. **Không gian quán, lối vào,
   thang máy, mặt người: chỉ ảnh chụp thật** (cho tới khi có: `<KhungAnh>`). **Ngoại lệ tạm, Khánh quyết
-  10/11/2026**: quầy (bước 3 trang Đến Beeftown, `quay-chon-bo`) và ảnh sản phẩm trang Mua thịt về
-  (`mua-thit-mat`, `mua-thit-dong-lanh`, `mua-kim-chi`, chọn theo loại) là ảnh AI tạm có nhãn, tới khi có
-  ảnh chụp thật; từ 07/12/2026 màn đầu trang chủ dùng **ảnh bếp thật** `dau-trang-cat-bo` (ảnh AI `hero-vi-gas`,
+  10/11/2026**: quầy (bước 3 trang Đến Beeftown, `quay-chon-bo`) là ảnh AI tạm có nhãn, tới khi có
+  ảnh chụp thật. Thẻ Mua thịt về (07/12/2026): ba ảnh chụp thật của trang Các phần thịt bò theo bảng
+  `web/src/lib/anh-goi.ts`, gói khác khung trống — không ảnh minh họa (`mua-…` là ảnh dự phòng); từ 07/12/2026 màn đầu trang chủ dùng **ảnh bếp thật** `dau-trang-cat-bo` (ảnh AI `hero-vi-gas`,
   `quay-chon-bo` rời màn đầu) — không thêm ảnh AI cho quầy, khay ở chỗ nào khác. Không ảnh kho (Unsplash…). Không
   than, củi, khói giả trong ảnh.
 - **Trên ảnh không đặt gì khác**: không logo, không chữ chồng lên; khung

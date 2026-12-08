@@ -736,13 +736,17 @@ function doKhiDungYen(conChay = []) {
   }
   veCho(cuonDau);
   // Mỗi trang nhiều nhất một ảnh tải ngay; mọi ảnh khác lazy. Ảnh tải ngay phải có fetchpriority="high" và là ảnh màn
-  // đầu trang chủ hoặc ảnh của ô món ĐẦU TIÊN có ảnh của trang Thực đơn. (Ảnh của tấm chi tiết món chỉ có khi tấm mở.)
+  // đầu trang chủ, ảnh của ô món ĐẦU TIÊN có ảnh của trang Thực đơn, hoặc ảnh gói đầu tiên của trang Mua thịt về (hướng A,
+  // 07/12/2026: hàng gói đầu nằm trong màn đầu ở 390 × 844) — ảnh gói đó phải nằm trong màn đầu khi chưa cuộn. (Ảnh của
+  // tấm chi tiết món chỉ có khi tấm mở.)
   const taiNgay = khungAnh.filter(f => !f.closest('dialog')).map(f => f.querySelector('img')).filter(a => a && a.getAttribute('loading') !== 'lazy');
   if (taiNgay.length > 1) kq.anh.push(`${taiNgay.length} ảnh tải ngay — mỗi trang nhiều nhất một ảnh tải ngay`);
   const oCoAnhDau = document.querySelector('.tdo-co-anh');
   for (const a of taiNgay) {
     if (a.getAttribute('fetchpriority') !== 'high') kq.anh.push(`${a.getAttribute('src')}: tải ngay mà không có fetchpriority="high"`);
-    if (!a.closest('.kmd') && !(oCoAnhDau && oCoAnhDau.contains(a))) kq.anh.push(`${a.getAttribute('src')}: tải ngay nhưng không phải ảnh màn đầu trang chủ hay ô món đầu tiên của Thực đơn`);
+    const goiDau = a.closest('#chon-goi .mtv-anh') && a === document.querySelector('#chon-goi .mtv-anh img');
+    if (!a.closest('.kmd') && !(oCoAnhDau && oCoAnhDau.contains(a)) && !goiDau) kq.anh.push(`${a.getAttribute('src')}: tải ngay nhưng không phải ảnh màn đầu trang chủ, ô món đầu tiên của Thực đơn hay ảnh gói đầu của Mua thịt về`);
+    if (goiDau && a.getBoundingClientRect().top + scrollY >= innerHeight) kq.anh.push(`${a.getAttribute('src')}: ảnh gói đầu tải ngay mà nằm ngoài màn đầu`);
   }
   for (const a of khungAnh.map(f => f.querySelector('img')).filter(a => a && a.getAttribute('loading') === 'lazy')) {
     if (a.getAttribute('fetchpriority') === 'high') kq.anh.push(`${a.getAttribute('src')}: lazy mà lại fetchpriority="high"`);
