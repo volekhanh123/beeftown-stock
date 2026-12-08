@@ -338,6 +338,14 @@ await nhom('6 · KHỐI «CẢ BỮA, CHO CẢ BÀN»: Ô MÓN CÓ ẢNH VÀ GI�
      /\.bacn-mon \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(ba)
        && /@media \(min-width: 900px\)[\s\S]*\.bacn-mon \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/.test(ba)
        && /\.bacn-mon\.bon-o \{ grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); \}/.test(ba));
+  // Ô món là ô ảnh như ô trang Thực đơn (do-giao-dien.mjs mục 6): thẻ đệm 0, phần chữ đệm 12px rồi 16px từ 600px.
+  const csTd = doc('components', 'ThucDonO.astro');
+  ok('Ô món trang chủ đệm như ô trang Thực đơn: thẻ đệm 0, phần chữ --k-3 (12px), từ 600px --k-4 (16px)',
+     /\.bacn-o \{[^}]*padding: 0;/.test(ba)
+       && /\.bacn-o-chu \{[^}]*padding: var\(--k-3\);/.test(ba)
+       && /@media \(min-width: 600px\) \{ \.bacn-o-chu \{ padding: var\(--k-4\); \} \}/.test(ba)
+       && /\.tdo-chu \{[^}]*padding: var\(--k-3\);/.test(csTd)
+       && /@media \(min-width: 600px\) \{ \.tdo-chu \{ padding: var\(--k-4\); \} \}/.test(csTd));
 
   // Khoảng giữa khối tầng 3 và thẻ gấp «Cách đọc nhãn khay»: một khoảng đệm khối, không hai khoảng chồng nhau.
   ok('TrangRaMat: mục nhãn khay không đệm trên và dưới (padding-block: 0) — cách tầng 3 đúng một --muc-dem, sát khối câu hỏi',

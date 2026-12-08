@@ -448,10 +448,11 @@ function doKhiDungYen(conChay = []) {
     const ten = moTa(t).slice(0, 60);
     if (cs.boxShadow !== 'none') kq.the.push(`${ten} có bóng đổ ${cs.boxShadow}`);
     if (![TRANG, NEN_NHAT].includes(bo(mau(cs.backgroundColor)))) kq.the.push(`${ten} nền ${cs.backgroundColor}, cần trắng hoặc xám nhạt F4`);
-    // Ô món của lưới Thực đơn (.the.tdo, bản mẫu A 07/12/2026): ảnh vuông tràn mép trên, nên thẻ đệm 0 và phần chữ
-    // (.tdo-chu) đệm 12px dưới 600px, 16px từ 600px — ô hai cột ở màn 320px chỉ rộng ~132px. Thẻ khác: đệm 20 / 24px.
-    const laO = t.classList.contains('tdo');
-    const chuO = laO ? t.querySelector('.tdo-chu') : null;
+    // Ô món có ảnh — lưới Thực đơn (.the.tdo, bản mẫu A 07/12/2026) và ô món trang chủ (.the.bacn-o, 08/12/2026):
+    // ảnh vuông tràn mép trên, nên thẻ đệm 0 và phần chữ (.tdo-chu / .bacn-o-chu) đệm 12px dưới 600px, 16px từ 600px
+    // — ô hai cột ở màn 320px chỉ rộng ~132px. Thẻ khác: đệm 20 / 24px. Ô món thiếu phần chữ thì đo chính thẻ (hỏng).
+    const laO = t.classList.contains('tdo') || t.classList.contains('bacn-o');
+    const chuO = laO ? t.querySelector(':scope > .tdo-chu, :scope > .bacn-o-chu') : null;
     const csDem = chuO ? getComputedStyle(chuO) : cs;
     const mong = laO ? (DIEN_THOAI ? 12 : 16) : DIEN_THOAI ? 20 : 24;
     if (laO && (so(cs.paddingRight) > 0.5 || so(cs.paddingBottom) > 0.5)) kq.the.push(`${ten} (ô món) đệm ${cs.padding} — ảnh tràn mép nên thẻ đệm 0`);
