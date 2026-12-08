@@ -26,7 +26,8 @@
     "Ảnh minh họa: trang ghi 'Ảnh minh họa' trên ảnh (DANH_MUC_ANH.minhHoa = true); riêng trang Thực đơn ghi MỘT dòng chung sau nhóm cuối có ảnh",
     "(Khánh 07/12/2026), không nhãn trên từng ảnh món. Danh sách tài sản: web/THIET-KE.md, mục 7.",
     "Màn đầu trang chủ (07/12/2026): ảnh thật dau-trang-cat-bo (T10) thay hero-vi-gas; trang chủ bỏ dải Quầy chọn bò và dải Rủ cả nhà,",
-    "nên hero-vi-gas, bo-van-mo-can, bua-an-cung-ban chuyển sang 'du_phong' (file gốc vẫn ở ngoài repo, file đã dựng đã xóa)."
+    "nên hero-vi-gas, bo-van-mo-can, bua-an-cung-ban chuyển sang 'du_phong' (file gốc vẫn ở ngoài repo, file đã dựng đã xóa).",
+    "Khối Cả bữa của trang chủ đổi sang sáu ô món có ảnh và giá (08/12/2026): mon-an-chia-se chuyển sang 'du_phong' (file đã dựng đã xóa)."
   ],
   "anh": {
     "dau-trang-cat-bo": {
@@ -39,18 +40,6 @@
       "khung": {
         "5x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] },
         "4x5": { "fx": 0.5, "fy": 0.5, "rong": [480, 720, 1000] }
-      }
-    },
-    "mon-an-chia-se": {
-      "mo_ta": "Đĩa bò nướng cắt lát giữa bàn gỗ sáng, nhìn từ trên xuống; quanh là salad, cơm, canh, kim chi, hai chén rau trộn, hai chén sốt — khối Cả bữa của trang chủ (BuaAnCungNhau). Các món phụ là hình minh họa, trang không hứa món nào.",
-      "nguon": {
-        "cong_cu": "ChatGPT · gọi qua Codex CLI · 11/10/2026",
-        "da_chon": "lần tạo duy nhất"
-      },
-      "goc": "mon-an-chia-se-3x2.png",
-      "khung": {
-        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] },
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
       }
     },
     "quay-chon-bo": {
@@ -434,6 +423,18 @@
     }
   },
   "du_phong": {
+    "mon-an-chia-se": {
+      "mo_ta": "Đĩa bò nướng cắt lát giữa bàn gỗ sáng, nhìn từ trên xuống; quanh là salad, cơm, canh, kim chi, hai chén rau trộn, hai chén sốt — từng ở khối Cả bữa của trang chủ (BuaAnCungNhau) tới 08/12/2026, khi khối đó đổi sang sáu ô món có ảnh và giá. Các món phụ là hình minh họa, trang không hứa món nào.",
+      "nguon": {
+        "cong_cu": "ChatGPT · gọi qua Codex CLI · 11/10/2026",
+        "da_chon": "lần tạo duy nhất"
+      },
+      "goc": "mon-an-chia-se-3x2.png",
+      "khung": {
+        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] },
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
+      }
+    },
     "hero-vi-gas": {
       "mo_ta": "Bàn tay cầm kẹp đặt lát bò sống lên vỉ gas tròn viền thép giữa bàn gỗ sáng; đĩa bò sống, chén sốt, rau xà lách — màn đầu trang chủ (KhoiMoDau). Bản ngang và bản dọc cùng một cảnh: vỉ lưới thép, bàn tay từ bên trái; bản dọc tạo lại từ bản ngang làm ảnh mẫu.",
       "nguon": {

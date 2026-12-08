@@ -5,12 +5,14 @@ import { docNoiDung } from '../lib/noi-dung';
 import { docMuaThitVe, trangThaiMuaThit } from '../lib/mua-thit-ve';
 import { muaThitVeMo } from '../lib/dich-dat-hang';
 import { oMuaThitManDau } from '../lib/trang-chu';
+import { docThucDon } from '../lib/thuc-don';
 
-// Nội dung và menu Mua thịt về đọc song song (docMuaThitVe không bao giờ ném: lỗi → không ô Mua thịt về). Ô Mua thịt về
-// của màn đầu theo đúng công tắc và trạng thái trang Mua thịt về dùng (lib/trang-chu.ts). Sửa bản này thì sửa cả /en, /ko.
-const [noiDung, menuMuaThit] = await Promise.all([docNoiDung('vi'), docMuaThitVe('vi')]);
+// Nội dung, menu Mua thịt về và thực đơn đọc song song (docMuaThitVe, docThucDon không bao giờ ném: lỗi → không ô Mua
+// thịt về, không ô món). Ô Mua thịt về của màn đầu theo đúng công tắc và trạng thái trang Mua thịt về dùng
+// (lib/trang-chu.ts); sáu ô món theo lib/mon-trang-chu.ts. Sửa bản này thì sửa cả /en, /ko.
+const [noiDung, menuMuaThit, thucDon] = await Promise.all([docNoiDung('vi'), docMuaThitVe('vi'), docThucDon('vi')]);
 const oMuaThit = oMuaThitManDau(trangThaiMuaThit(muaThitVeMo(noiDung), menuMuaThit), menuMuaThit);
 ---
 <Trang ngonNgu="vi" noiDung={noiDung} duongDan="/">
-  <TrangRaMat ngonNgu="vi" noiDung={noiDung} oMuaThit={oMuaThit} />
+  <TrangRaMat ngonNgu="vi" noiDung={noiDung} oMuaThit={oMuaThit} thucDon={thucDon} />
 </Trang>

@@ -1,6 +1,6 @@
 /**
- * BEEFTOWN — TRANG CHỦ HƯỚNG A, PHẦN 1 (Khánh chọn ngày 07/12/2026)
- * ==================================================================
+ * BEEFTOWN — TRANG CHỦ HƯỚNG A, PHẦN 1 VÀ 2 (Khánh chọn ngày 07/12/2026)
+ * ========================================================================
  *
  *     node test/test-cong-khai-huong-a.mjs
  *
@@ -16,7 +16,12 @@
  *      «Gửi ngày, giờ, số người», GET y như trước (action, tên ô), đúng một nút gửi, không nút viền.
  *   4. Thứ tự trang, khối gấp đóng sẵn (Cách đọc nhãn khay, câu hỏi), khối Quầy chọn bò và Đi cùng nhóm đã bỏ, link
  *      «Xem các phần thịt bò» ở cuối khối ba bước, mục #tang-3.
- *   5. Ba trang chủ (vi, en, ko) đọc nội dung và menu Mua thịt về song song, cùng một công thức cho ô Mua thịt về.
+ *   5. Ba trang chủ (vi, en, ko) đọc nội dung, menu Mua thịt về và thực đơn song song, cùng một công thức cho ô Mua thịt
+ *      về, cùng thực đơn cho các ô món.
+ *   6. Khối «Cả bữa, cho cả bàn» (PHẦN 2, 08/12/2026): các ô món theo MỘT danh sách ứng viên (lib/mon-trang-chu.ts) —
+ *      tên, giá đúng thực đơn đã công bố; sáu, bốn hoặc không ô; không món sống, không đồ uống có cồn, không bốn ảnh
+ *      không khớp món, không quá hai món một nhóm; dòng «Ảnh món là ảnh minh họa.» theo hàm thuần, cùng hằng với trang
+ *      Thực đơn; mỗi ô một link tới nhóm của món; câu dẫn g03; ba danh sách nhóm món và câu luật rượu bia rời trang chủ.
  */
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -35,10 +40,12 @@ const { oMuaThitManDau, SO_GOI_DONG_PHU, SO_GAM_DONG_PHU } = await nap('lib', 't
 const { trangThaiMuaThit, nhomMuaThitVe, chiaNhom } = await nap('lib', 'mua-thit-ve.ts');
 const { muaThitVeMo } = await nap('lib', 'dich-dat-hang.ts');
 const { chu, NGON_NGU } = await nap('lib', 'chu.ts');
-const { DANH_MUC_ANH } = await nap('lib', 'anh.ts');
-const { menuMuaThitVe } = await import(pathToFileURL(join(GOC, 'kiem-tra', 'gia-supabase.mjs')).href);
+const { DANH_MUC_ANH, ANH_CUA_MON, GHI_ANH_MON_MINH_HOA, coAnh } = await nap('lib', 'anh.ts');
+const { nhomThucDon, idNhomThucDon, THUC_DON_RONG } = await nap('lib', 'thuc-don.ts');
+const { MON_UNG_VIEN_TRANG_CHU, ANH_KHONG_KHOP_MON, chonMonTrangChu, coGhiAnhMinhHoaTrangChu } = await nap('lib', 'mon-trang-chu.ts');
+const { menuMuaThitVe, thucDon: thucDonGia } = await import(pathToFileURL(join(GOC, 'kiem-tra', 'gia-supabase.mjs')).href);
 
-const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — TRANG CHỦ HƯỚNG A, PHẦN 1');
+const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — TRANG CHỦ HƯỚNG A, PHẦN 1 VÀ 2');
 const DAU_GACH = /[-–—]/;
 
 // ---------------------------------------------------------------------------
@@ -208,14 +215,141 @@ await nhom('4 · CẢ TRANG: THỨ TỰ, KHỐI GẤP, KHỐI ĐÃ BỎ, LINK C�
 });
 
 // ===========================================================================
-await nhom('5 · BA TRANG CHỦ (vi, en, ko): ĐỌC SONG SONG, CÙNG CÔNG THỨC Ô MUA THỊT VỀ', async () => {
+await nhom('5 · BA TRANG CHỦ (vi, en, ko): ĐỌC SONG SONG, CÙNG CÔNG THỨC Ô MUA THỊT VỀ, CÙNG THỰC ĐƠN', async () => {
+  // PHẦN 2 (08/12/2026): thực đơn đọc cùng lượt Promise.all (docThucDon không ném: lỗi → thực đơn rỗng, không ô món).
   for (const [nn, f] of [['vi', ['pages', 'index.astro']], ['en', ['pages', 'en', 'index.astro']], ['ko', ['pages', 'ko', 'index.astro']]]) {
     const s = doc(...f);
-    ok(`${f.join('/')}: nội dung và menu Mua thịt về đọc bằng Promise.all, ô Mua thịt về theo oMuaThitManDau, truyền vào TrangRaMat`,
-       s.includes(`const [noiDung, menuMuaThit] = await Promise.all([docNoiDung('${nn}'), docMuaThitVe('${nn}')]);`)
+    ok(`${f.join('/')}: nội dung, menu Mua thịt về và thực đơn đọc bằng MỘT Promise.all; ô Mua thịt về theo oMuaThitManDau; cả hai truyền vào TrangRaMat`,
+       s.includes(`const [noiDung, menuMuaThit, thucDon] = await Promise.all([docNoiDung('${nn}'), docMuaThitVe('${nn}'), docThucDon('${nn}')]);`)
+         && (s.match(/await /g) ?? []).length === 1
          && s.includes('const oMuaThit = oMuaThitManDau(trangThaiMuaThit(muaThitVeMo(noiDung), menuMuaThit), menuMuaThit);')
-         && /<TrangRaMat [^>]*oMuaThit=\{oMuaThit\} \/>/.test(s));
+         && /<TrangRaMat [^>]*oMuaThit=\{oMuaThit\} thucDon=\{thucDon\} \/>/.test(s));
   }
+  ok('TrangRaMat.astro: nhận thucDon, đưa cho BuaAnCungNhau (khối không còn đọc noiDung)',
+     /thucDon: ThucDon;/.test(doc('components', 'TrangRaMat.astro'))
+       && template(doc('components', 'TrangRaMat.astro')).includes('<BuaAnCungNhau ngonNgu={ngonNgu} thucDon={thucDon} />'));
 });
 
-process.exit(ketThuc('TRANG CHỦ HƯỚNG A, PHẦN 1'));
+// ===========================================================================
+// Thực đơn thử: ĐÚNG các dòng thuc_don_cong_khai() trả (gia-supabase.mjs, thucDon — crm/test/test-cong-khai-thuc-don.mjs
+// so từng dòng với database thật), gom bằng chính nhomThucDon của trang.
+const tdThu = (nn = 'vi', kichBan = 'day-du') => nhomThucDon(thucDonGia(kichBan, nn));
+/** Thực đơn thử bỏ bớt các mã món (món rút khỏi thực đơn). */
+const tdBo = (cacMa, nn = 'vi') => nhomThucDon(thucDonGia('day-du', nn).filter(d => !cacMa.includes(d.mon_ma)));
+/** Thực đơn thử sửa một dòng (vd. giá chưa duyệt → null, món thành món sống). */
+const tdSua = (ma, sua, nn = 'vi') => nhomThucDon(thucDonGia('day-du', nn).map(d => d.mon_ma === ma ? { ...d, ...sua } : d));
+const maO = td => chonMonTrangChu(td).map(o => o.mon.ma);
+
+await nhom('6 · KHỐI «CẢ BỮA, CHO CẢ BÀN»: Ô MÓN CÓ ẢNH VÀ GIÁ (lib/mon-trang-chu.ts, BuaAnCungNhau.astro)', async () => {
+  // Danh sách ứng viên: một file, có thứ tự, dài hơn sáu; ảnh quán chụp đứng đầu; không món sống, không bốn ảnh lệch.
+  const nguonDs = readFileSync(join(SRC, 'lib', 'mon-trang-chu.ts'), 'utf8');
+  ok('MON_UNG_VIEN_TRANG_CHU: một danh sách đóng băng, hơn sáu mã, không trùng, mã nào cũng có ảnh trong ANH_CUA_MON',
+     Object.isFrozen(MON_UNG_VIEN_TRANG_CHU) && MON_UNG_VIEN_TRANG_CHU.length > 6
+       && new Set(MON_UNG_VIEN_TRANG_CHU).size === MON_UNG_VIEN_TRANG_CHU.length
+       && MON_UNG_VIEN_TRANG_CHU.every(ma => !!ANH_CUA_MON[ma]), MON_UNG_VIEN_TRANG_CHU.join(' '));
+  ok('Hai ứng viên đầu là hai món có ảnh quán chụp (minhHoa false): F04 Cơm trứng cá phô mai, F09 Mì Ý bò bằm sốt cà chua',
+     JSON.stringify(MON_UNG_VIEN_TRANG_CHU.slice(0, 2)) === JSON.stringify(['F04', 'F09'])
+       && MON_UNG_VIEN_TRANG_CHU.slice(0, 2).every(ma => DANH_MUC_ANH[ANH_CUA_MON[ma]].minhHoa === false)
+       && MON_UNG_VIEN_TRANG_CHU.slice(2).every(ma => DANH_MUC_ANH[ANH_CUA_MON[ma]].minhHoa === true));
+  const monSong = tdThu().monAn.flatMap(n => n.mon).filter(m => m.laMonSong).map(m => m.ma);
+  ok(`Không món sống nào trong danh sách ứng viên (${monSong.join(', ')}: ô nhỏ không chứa nổi câu cảnh báo — luật Dòng món, THIET-KE.md)`,
+     monSong.length >= 2 && !MON_UNG_VIEN_TRANG_CHU.some(ma => monSong.includes(ma)), monSong.join(', '));
+  ok('ANH_KHONG_KHOP_MON: đúng bốn ảnh menu không còn khớp món (khoai tây, bánh gạo, canh mala, kem); không ứng viên nào dùng',
+     JSON.stringify([...ANH_KHONG_KHOP_MON].sort()) === JSON.stringify(['mon-menu-banh-gao', 'mon-menu-canh-mala', 'mon-menu-kem', 'mon-menu-khoai-tay'])
+       && !MON_UNG_VIEN_TRANG_CHU.some(ma => ANH_KHONG_KHOP_MON.has(ANH_CUA_MON[ma])));
+  ok('Danh sách ứng viên nằm ở MỘT chỗ: BuaAnCungNhau.astro không ghi mã món nào, chỉ gọi chonMonTrangChu(thucDon)',
+     !/\b[FSD]\d{2}\b/.test(doc('components', 'BuaAnCungNhau.astro').replace(/\/\*[\s\S]*?\*\//g, ''))
+       && /const cacO = chonMonTrangChu\(thucDon\);/.test(doc('components', 'BuaAnCungNhau.astro'))
+       && /export const MON_UNG_VIEN_TRANG_CHU/.test(nguonDs));
+
+  // Sáu ô với thực đơn đã công bố: đúng sáu ứng viên đầu, tên và giá bằng dữ liệu của chính thực đơn, ba thứ tiếng.
+  for (const nn of NGON_NGU) {
+    const td = tdThu(nn);
+    const cacO = chonMonTrangChu(td);
+    const monTd = new Map(td.monAn.flatMap(n => n.mon.map(m => [m.ma, { ...m, nhom: n.ma }])));
+    ok(`[${nn}] sáu ô: F04 F09 F10 F12 F05 F24; tên, giá, nhóm đúng như thực đơn (không chép, không tự viết)`,
+       JSON.stringify(cacO.map(o => o.mon.ma)) === JSON.stringify(['F04', 'F09', 'F10', 'F12', 'F05', 'F24'])
+         && cacO.every(o => o.mon === monTd.get(o.mon.ma) || (o.mon.ten === monTd.get(o.mon.ma).ten && o.mon.gia === monTd.get(o.mon.ma).gia))
+         && cacO.every(o => o.nhomMa === monTd.get(o.mon.ma).nhom && o.idAnh === ANH_CUA_MON[o.mon.ma] && o.mon.gia > 0),
+       cacO.map(o => `${o.mon.ma} ${o.mon.ten} ${o.mon.gia}`).join(' · '));
+  }
+  const sau = chonMonTrangChu(tdThu());
+  ok('Sáu ô: không món sống, không có cồn, không ảnh lệch, ảnh đã dựng cỡ 1x1, không quá hai món một nhóm',
+     sau.every(o => !o.mon.laMonSong && !o.mon.coCon && !ANH_KHONG_KHOP_MON.has(o.idAnh) && !!coAnh(o.idAnh, '1x1'))
+       && Math.max(...Object.values(Object.groupBy(sau, o => o.nhomMa)).map(a => a.length)) <= 2);
+
+  // Món rút khỏi thực đơn → ứng viên kế tiếp thế chỗ; điều kiện chặn từng món; luật hai món một nhóm.
+  ok('Rút F10 → F25 (ứng viên kế tiếp) thế chỗ, không sửa code', JSON.stringify(maO(tdBo(['F10']))) === JSON.stringify(['F04', 'F09', 'F12', 'F05', 'F24', 'F25']), maO(tdBo(['F10'])).join(' '));
+  ok('Món chưa có giá đã duyệt (gia null) không lên ô', !maO(tdSua('F04', { gia: null })).includes('F04'), maO(tdSua('F04', { gia: null })).join(' '));
+  ok('Món sống (la_mon_song, có câu cảnh báo) không lên ô', !maO(tdSua('F12', { la_mon_song: true, canh_bao: 'Món có thịt bò sống.' })).includes('F12'));
+  ok('Món có cồn không lên ô', !maO(tdSua('F05', { co_con: true })).includes('F05'));
+  ok('Không quá hai món một nhóm: chỉ còn ứng viên nhóm Cơm và Mì Ý (thiếu F10, F12, F24, F13, F11, F01) → bốn ô, hai Cơm hai Mì Ý',
+     JSON.stringify(maO(tdBo(['F10', 'F12', 'F24', 'F13', 'F11', 'F01']))) === JSON.stringify(['F04', 'F09', 'F05', 'F25']),
+     maO(tdBo(['F10', 'F12', 'F24', 'F13', 'F11', 'F01'])).join(' '));
+  ok('Ứng viên chỉ có ảnh lệch thì không lên ô (danh sách thử F28 F29 F27 F30 + bốn món hợp lệ → bốn ô hợp lệ)',
+     JSON.stringify(chonMonTrangChu(tdThu(), ['F28', 'F29', 'F27', 'F30', 'F04', 'F09', 'F10', 'F12']).map(o => o.mon.ma)) === JSON.stringify(['F04', 'F09', 'F10', 'F12']));
+  ok('Ứng viên không có ảnh, món không thuộc phần Món ăn (Bộ sốt, đồ uống) thì không lên ô',
+     chonMonTrangChu(tdThu(), ['X99', 'S03', 'D30', 'D13']).length === 0);
+
+  // Số ô: 6 · 4 (khi bốn hay năm món đủ điều kiện) · 0 (dưới bốn, thực đơn rỗng, đọc lỗi).
+  const ds = MON_UNG_VIEN_TRANG_CHU;
+  const conLai = n => tdBo(ds.slice(n));   // chỉ n ứng viên đầu còn trên thực đơn
+  ok('Năm món đủ điều kiện → bốn ô (không ô lẻ)', chonMonTrangChu(conLai(5)).length === 4, String(chonMonTrangChu(conLai(5)).length));
+  ok('Bốn món đủ điều kiện → bốn ô', chonMonTrangChu(conLai(4)).length === 4);
+  ok('Ba món đủ điều kiện → không ô nào', chonMonTrangChu(conLai(3)).length === 0);
+  ok('Thực đơn rỗng (công tắc tắt, đọc lỗi: THUC_DON_RONG; kịch bản rong) → không ô nào',
+     chonMonTrangChu(THUC_DON_RONG).length === 0 && chonMonTrangChu(tdThu('vi', 'rong')).length === 0);
+
+  // Dòng chung «Ảnh món là ảnh minh họa.»: hàm thuần, theo cờ minhHoa của ảnh đang hiện.
+  ok('coGhiAnhMinhHoaTrangChu: sáu ô (có ảnh menu) → có dòng', coGhiAnhMinhHoaTrangChu(sau) === true);
+  ok('coGhiAnhMinhHoaTrangChu: chỉ ảnh quán chụp (F04, F09) → không dòng; không ô nào → không dòng',
+     coGhiAnhMinhHoaTrangChu([{ idAnh: ANH_CUA_MON.F04 }, { idAnh: ANH_CUA_MON.F09 }]) === false && coGhiAnhMinhHoaTrangChu([]) === false);
+  ok('coGhiAnhMinhHoaTrangChu: một ảnh minh họa giữa các ảnh quán chụp → có dòng',
+     coGhiAnhMinhHoaTrangChu([{ idAnh: ANH_CUA_MON.F04 }, { idAnh: ANH_CUA_MON.F10 }]) === true);
+
+  // Markup của khối.
+  const ba = doc('components', 'BuaAnCungNhau.astro');
+  const tp = template(ba);
+  ok('Mỗi ô là MỘT link tới nhóm của món trên trang Thực đơn (idNhomThucDon); tên món là chữ của link, ảnh alt rỗng',
+     /<a class="the bacn-o" href=\{`\$\{urlThucDon\}#\$\{idNhomThucDon\(nhomMa\)\}`\} data-bacn-o=\{mon\.ma\}>/.test(tp)
+       && /<Anh id=\{idAnh\} ngonNgu=\{ngonNgu\} khung="1x1" sizes=\{SIZES\} alt="" nhanChung \/>/.test(tp)
+       && /<span class="bacn-o-ten">\{mon\.ten\}<\/span>/.test(tp)
+       && (tp.match(/<a\b/g) ?? []).length === 2 && !/<button|<dialog|<details/.test(tp)
+       && idNhomThucDon('com') === 'nhom-com' && /const idNhom = \(n: NhomMon\) => idNhomThucDon\(n\.ma\);/.test(doc('components', 'TrangThucDon.astro')));
+  ok('Giá chỉ trong <span data-tien>, theo dinhDangGia như trang Thực đơn; không giá thì không phần tử giá',
+     /\{mon\.gia !== null && <span class="bacn-o-gia"><span data-tien>\{dinhDangGia\(mon\.gia\)\}<\/span><\/span>\}/.test(tp));
+  ok('Dòng ảnh minh họa: GHI_ANH_MON_MINH_HOA[ngonNgu] (cùng hằng trang Thực đơn), chỉ khi coGhiAnhMinhHoaTrangChu',
+     /const ghiAnh = coGhiAnhMinhHoaTrangChu\(cacO\);/.test(ba)
+       && /\{ghiAnh && <p class="nho bacn-ghi-anh" data-bacn-ghi-anh>\{GHI_ANH_MON_MINH_HOA\[ngonNgu\]\}<\/p>\}/.test(tp)
+       && GHI_ANH_MON_MINH_HOA.vi === 'Ảnh món là ảnh minh họa.');
+  ok('Không ô nào thì không danh sách ô; nhãn, tiêu đề, câu dẫn và nút Xem thực đơn luôn còn',
+     /\{cacO\.length > 0 && \(\s*<ul class:list=\{\['bacn-mon'/.test(tp)
+       && /<p class="hieu">\{t\.hieu\}<\/p>/.test(tp) && /<h2 id="bacn-tieu-de">/.test(tp) && /<p class="dan">\{t\.dan\}<\/p>/.test(tp)
+       && /<a class="nut nut-chinh" href=\{urlThucDon\}>\{tChung\.xemMenu\}/.test(tp));
+  ok('Câu dẫn vi đúng nguyên văn g03 (bo_gach → dung); en, ko giữ như trước, không dấu gạch',
+     ba.includes("vi: 'Bên cạnh bò nướng, Beeftown có món ăn kiểu Hàn và kiểu Âu, có cả đồ uống để cả bàn cùng gọi, cùng chia.',")
+       && ba.includes("en: 'Alongside the grill, Beeftown has Korean and Western dishes and drinks for the whole table to order and share.',")
+       && !/Hàn – Âu/.test(ba) && !DAU_GACH.test(ba.match(/en: 'Alongside[^']*'/)?.[0] ?? '-'));
+  ok('Ba danh sách nhóm món (Món ăn, Đồ uống, Gọi thêm) và câu luật rượu bia rời trang chủ; không công tắc đồ uống có cồn',
+     !/bacn-nhom|MON_AN|DO_UONG|goiThem|luatRuou|setSot|hien_do_uong_co_con|nhomSalad/.test(ba)
+       && NGON_NGU.every(nn => chu(nn).setSot === undefined) && NGON_NGU.every(nn => typeof chu(nn).luatRuou === 'string'));
+  ok('Không ảnh minh họa cố định trong khối (mon-an-chia-se đã thành ảnh dự phòng)', !/<Anh id="/.test(tp) && !/mon-an-chia-se/.test(tp));
+  ok('Điện thoại hai cột ô món; từ 900px ba cột (bốn ô thì bốn cột: không ô lẻ)',
+     /\.bacn-mon \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/.test(ba)
+       && /@media \(min-width: 900px\)[\s\S]*\.bacn-mon \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/.test(ba)
+       && /\.bacn-mon\.bon-o \{ grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); \}/.test(ba));
+  // Ô món là ô ảnh như ô trang Thực đơn (do-giao-dien.mjs mục 6): thẻ đệm 0, phần chữ đệm 12px rồi 16px từ 600px.
+  const csTd = doc('components', 'ThucDonO.astro');
+  ok('Ô món trang chủ đệm như ô trang Thực đơn: thẻ đệm 0, phần chữ --k-3 (12px), từ 600px --k-4 (16px)',
+     /\.bacn-o \{[^}]*padding: 0;/.test(ba)
+       && /\.bacn-o-chu \{[^}]*padding: var\(--k-3\);/.test(ba)
+       && /@media \(min-width: 600px\) \{ \.bacn-o-chu \{ padding: var\(--k-4\); \} \}/.test(ba)
+       && /\.tdo-chu \{[^}]*padding: var\(--k-3\);/.test(csTd)
+       && /@media \(min-width: 600px\) \{ \.tdo-chu \{ padding: var\(--k-4\); \} \}/.test(csTd));
+
+  // Khoảng giữa khối tầng 3 và thẻ gấp «Cách đọc nhãn khay»: một khoảng đệm khối, không hai khoảng chồng nhau.
+  ok('TrangRaMat: mục nhãn khay không đệm trên và dưới (padding-block: 0) — cách tầng 3 đúng một --muc-dem, sát khối câu hỏi',
+     /\.tc-nhan-khay \{ padding-block: 0; \}/.test(doc('components', 'TrangRaMat.astro')));
+});
+
+process.exit(ketThuc('TRANG CHỦ HƯỚNG A, PHẦN 1 VÀ 2'));

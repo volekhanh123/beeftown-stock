@@ -10,7 +10,7 @@ Trang công khai của Beeftown. Astro 7 chạy trên Cloudflare Workers, đọc
 
 **Trang này phải đúng và đủ ngay cả khi chưa có database nào.**
 
-Chạy thử mà không cấu hình gì cả: trang chủ vẫn có logo, khẩu hiệu, descriptor, câu chính, ba bước, quầy chọn bò và cách đọc nhãn khay, cả bữa, đi cùng nhóm, khối tầng 3 với địa chỉ cố định và câu chỉ đường (lối vào riêng cạnh GS25, thang máy), câu hỏi thường gặp, dòng trạng thái; trang Thực đơn có phần Bò tại quầy và lời giới thiệu theo nhóm món; trang Đến Beeftown, Đặt bàn, Tuyển dụng đều đủ. Không số điện thoại giả, không ảnh kho, không nút dẫn đi đâu cả. Giao diện và lý do của nó: [`THIET-KE.md`](THIET-KE.md).
+Chạy thử mà không cấu hình gì cả: trang chủ vẫn có logo, khẩu hiệu, descriptor, câu chính, cả bữa (không có thực đơn thì không có ô món, chỉ câu dẫn và nút Xem thực đơn), ba bước, khối tầng 3 với địa chỉ cố định và câu chỉ đường (lối vào riêng cạnh GS25, thang máy), cách đọc nhãn khay, câu hỏi thường gặp, dòng trạng thái; trang Thực đơn có phần Bò tại quầy và lời giới thiệu theo nhóm món; trang Đến Beeftown, Đặt bàn, Tuyển dụng đều đủ. Không số điện thoại giả, không ảnh kho, không nút dẫn đi đâu cả. Giao diện và lý do của nó: [`THIET-KE.md`](THIET-KE.md).
 
 Đó **không phải** cách xử lý lỗi. Đó là trạng thái mặc định của thiết kế, và là phép thử của cả hệ thống.
 
@@ -119,7 +119,7 @@ web/
 │  │  ├─ DauTrang.astro · ChanTrang.astro       ← đầu trang trắng, logo phụ đỏ, nút ngôn ngữ, nút Gọi (dưới 1080px) / điều hướng + Đặt bàn (từ 1080px); chân trang đen (logo chính trắng, khối Đến Beeftown) + pháp nhân
 │  │  ├─ DieuHuongDay.astro                      ← thanh điều hướng đáy điện thoại (07/12/2026): Trang chủ · Thực đơn · Mua về · Đặt bàn · Đến quán
 │  │  ├─ TrangRaMat.astro  ← trang chủ, chỉ ghép các khối:
-│  │  │    KhoiMoDau · BaBuoc · QuayChonBo · BuaAnCungNhau · DiCungNhom · LenTang3 · CauHoi
+│  │  │    KhoiMoDau · BuaAnCungNhau (sáu ô món từ thực đơn, lib/mon-trang-chu.ts) · BaBuoc · LenTang3 · NhanKhay · CauHoi
 │  │  ├─ TrangThucDon.astro · TrangDenBeeftown.astro
 │  │  │    ThucDonChip (hàng nút nhóm) · ThucDonO (ô món) · ThucDonChiTiet (tấm chi tiết món) · ThucDonNhom (nhóm dạng danh sách)
 │  │  ├─ TrangDatBan.astro · TrangTuyenDung.astro · FormUngTuyen.astro · TrangVanBan.astro

@@ -87,7 +87,8 @@ await nhom('1 · BA ĐƯỜNG DẪN MUA THỊT VỀ: CHỈ SỐ TIỀN ĐÚNG D�
   ok('Trang Mua thịt về: "400.000 đ" trong JSON-LD vẫn bị báo',
      coLyDoGia(trang('<script type="application/ld+json">{"description":"Ribeye 400.000 đ"}</script>'), '/mua-thit-ve'));
 
-  for (const duong of ['/', '/den-beeftown', '/thuc-don-cu', '/en/menu/x', '/dat-ban', '/mua-thit-ve-cu', '/mua-thit-ve/them', '/en/buy-meat-2']) {
+  // '/' được miễn từ 08/12/2026 (ô món của trang chủ, nhóm 4); đường dẫn sát nó mà không phải trang chủ vẫn bị báo.
+  for (const duong of ['/en/x', '/ko-cu', '/den-beeftown', '/thuc-don-cu', '/en/menu/x', '/dat-ban', '/mua-thit-ve-cu', '/mua-thit-ve/them', '/en/buy-meat-2']) {
     ok(`Trang khác (${duong}): "400.000 đ" trong data-tien vẫn bị báo`, coLyDoGia(trang(giaGoi('400.000 đ')), duong));
   }
 
@@ -177,12 +178,16 @@ await nhom('3 · chuHienRa ĐỌC NHƯ TRƯỚC: TITLE, META, JSON-LD; BỎ SCRI
 });
 
 // ===========================================================================
-await nhom('4 · SÁU ĐƯỜNG DẪN MIỄN KHỚP CAP_DUONG_DAN (MUA THỊT VỀ, THỰC ĐƠN)', async () => {
-  const dong = ['/mua-thit-ve', '/thuc-don'].flatMap(goc => CAP_DUONG_DAN.find(d => d[0] === goc) ?? []);
-  ok('Sáu đường dẫn miễn khớp dòng /mua-thit-ve và /thuc-don của CAP_DUONG_DAN',
-     dong.length === 6 && JSON.stringify([...DUONG_DAN_HIEN_GIA]) === JSON.stringify(dong),
+// Trang chủ thêm ngày 08/12/2026: sáu ô món in giá đã duyệt (lib/mon-trang-chu.ts), cùng giá trang Thực đơn.
+await nhom('4 · CHÍN ĐƯỜNG DẪN MIỄN KHỚP CAP_DUONG_DAN (TRANG CHỦ, MUA THỊT VỀ, THỰC ĐƠN)', async () => {
+  const dong = ['/', '/mua-thit-ve', '/thuc-don'].flatMap(goc => CAP_DUONG_DAN.find(d => d[0] === goc) ?? []);
+  ok('Chín đường dẫn miễn khớp dòng /, /mua-thit-ve và /thuc-don của CAP_DUONG_DAN',
+     dong.length === 9 && JSON.stringify([...DUONG_DAN_HIEN_GIA]) === JSON.stringify(dong),
      `DUONG_DAN_HIEN_GIA ${JSON.stringify(DUONG_DAN_HIEN_GIA)} · CAP_DUONG_DAN ${JSON.stringify(dong)}`);
-  ok('Chỉ sáu đường dẫn được miễn, không trang nào khác', DUONG_DAN_HIEN_GIA.length === 6);
+  ok('Chỉ chín đường dẫn được miễn, không trang nào khác', DUONG_DAN_HIEN_GIA.length === 9);
+  ok('boTienDaChot bỏ giá đã duyệt trong data-tien của trang chủ (/, /en/, /ko), giữ số tiền ngoài data-tien',
+     ['/', '/en/', '/ko'].every(d => !/137\.000/.test(boTienDaChot('<span data-tien>137.000 đ</span>', d)))
+       && /199\.000 đ/.test(boTienDaChot('<p>Combo 199.000 đ</p><span data-tien>137.000 đ</span>', '/')));
   ok('DUONG_DAN_HIEN_GIA không sửa được lúc chạy (đóng băng)', Object.isFrozen(DUONG_DAN_HIEN_GIA));
 });
 

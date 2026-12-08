@@ -4,8 +4,9 @@
  * Hai loại ảnh, hai quy tắc:
  *
  *  · ẢNH MINH HỌA (minhHoa: true) — ảnh tạo bằng công cụ AI. Sáu ảnh do ChatGPT tạo ngày 11/10/2026
- *    (gọi qua Codex), Khánh cho đưa lên trang cùng ngày; từ 07/12/2026 chỉ còn mon-an-chia-se trên trang,
- *    năm ảnh kia là dự phòng (trang chủ đổi màn đầu sang ảnh thật, bỏ hai dải Quầy chọn bò, Rủ cả nhà). CHỈ dùng
+ *    (gọi qua Codex), Khánh cho đưa lên trang cùng ngày; từ 08/12/2026 không ảnh nào trong sáu ảnh đó còn trên
+ *    trang — tất cả là dự phòng (07/12 trang chủ đổi màn đầu sang ảnh thật, bỏ hai dải Quầy chọn bò, Rủ cả nhà;
+ *    08/12 khối Cả bữa đổi sang sáu ô món có ảnh và giá, lib/mon-trang-chu.ts). CHỈ dùng
  *    cho không khí món và bữa ăn: bò trên vỉ gas, vân thịt, lát bò, sốt chấm, bàn ăn
  *    chung. Trên trang LUÔN có dòng "Ảnh minh họa" (component <Anh> tự gắn).
  *      - Bàn tay người trong ảnh thì được; MẶT NGƯỜI thì không.
@@ -44,9 +45,9 @@
  * Cỡ ảnh do web/cong-cu/anh/tao-co-anh.py dựng sẵn vào public/anh/ (avif + webp,
  * nhiều bề rộng) và ghi danh sách vào anh-tao-san.ts. Id có trong DANH_MUC_ANH mà
  * chưa có trong anh-tao-san.ts thì component <Anh> hiện KhungAnh thay vào — trang
- * vẫn đủ, không có ảnh hỏng. (hero-vi-gas, bo-van-mo-can, bua-an-cung-ban, bo-xeo-vi, bo-cat-lat, mua-thit-mat,
- * mua-thit-dong-lanh và mua-kim-chi đang ở trạng thái đó: ảnh dự phòng, chưa đặt ở trang nào nên chưa dựng cỡ —
- * web/cong-cu/anh/danh-sach.json, mục "du_phong".)
+ * vẫn đủ, không có ảnh hỏng. (hero-vi-gas, bo-van-mo-can, mon-an-chia-se, bua-an-cung-ban, bo-xeo-vi, bo-cat-lat,
+ * mua-thit-mat, mua-thit-dong-lanh và mua-kim-chi đang ở trạng thái đó: ảnh dự phòng, chưa đặt ở trang nào nên chưa
+ * dựng cỡ — web/cong-cu/anh/danh-sach.json, mục "du_phong".)
  */
 import type { BaThuTieng } from './chu';
 import type { NgonNgu } from './noi-dung';
@@ -384,6 +385,17 @@ export const ANH_CUA_MON: Readonly<Record<string, IdAnh>> = {
   S06: 'mon-menu-dau-ot',
   S07: 'mon-menu-kimchi',
 };
+
+/**
+ * Dòng chung thay cho nhãn trên từng ảnh món — bản A của "ghi-chu-anh-minh-hoa" (lời văn giao diện, vòng 4; Khánh
+ * chọn "Giữ một dòng nhỏ" 07/12/2026). MỘT hằng cho trang Thực đơn (sau nhóm cuối có ảnh, nhomGhiAnhMinhHoa) và trang
+ * chủ (dưới các ô món, coGhiAnhMinhHoaTrangChu của lib/mon-trang-chu.ts).
+ */
+export const GHI_ANH_MON_MINH_HOA: Readonly<BaThuTieng> = Object.freeze({
+  vi: 'Ảnh món là ảnh minh họa.',
+  en: 'Dish photos are for illustration.',
+  ko: '요리 사진은 연출 이미지예요.',
+});
 
 /**
  * Nhóm mang dòng chung "Ảnh món là ảnh minh họa." của trang Thực đơn (THIET-KE.md mục 7): mã của nhóm CUỐI có
