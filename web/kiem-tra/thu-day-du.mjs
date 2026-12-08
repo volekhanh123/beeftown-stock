@@ -81,6 +81,7 @@
  *       (mua-thit-dat-loi) → câu lỗi đúng thứ tiếng, giỏ và ô liên hệ điền lại. Mất mạng (mua-thit-dat-dut) → "không
  *       chắc", không form. Thanh giỏ dính đáy khi có gói. mua-thit-het-quay, -loi / -dut / -treo (trả lời trong 6 giây),
  *       chưa mở (rong, day-du, mua-thit-rong, -lech): không form, không giá. mua-thit-khong-zalo: vẫn mở (0113).
+ *       mua-thit-het-quay × vi/en/ko × 320 → 768px: không cuộn ngang, link sang phần thịt trên thẻ nằm trong thẻ.
  *       Hóa đơn đỏ (0125, vi/en/ko): bốn ô ẩn tới khi chọn "Cần xuất hóa đơn đỏ" (CSS — cả khi tắt JavaScript), hàng ô
  *       đánh dấu cao ≥ 48px; chọn mà để trống → ba câu lỗi sát ô, không gọi database; đủ → p_hoa_don đã chuẩn hóa; gõ
  *       dở rồi bỏ chọn → không p_hoa_don; database từ chối → ô được chọn lại, chữ đã gõ điền lại, địa chỉ trang sạch.
@@ -2796,6 +2797,24 @@ try {
          JSON.stringify(the) === JSON.stringify(theMong(menuCua('mua-thit-het-quay', nn), nn, false, 'mua-thit-het-quay'))
            && await p.locator('#dat-hang').count() === 0 && (await p.locator('main').innerText()).includes(HET_QUAY[nn]));
       await c.close();
+    }
+    // Gói hết thì link sang phần thịt nằm ngay trên thẻ (thẻ hẹp): chữ phải xuống dòng trong thẻ, không đẩy trang cuộn
+    // ngang (lỗi gặp 08/12/2026: 48px ở 320, 13px ở 390 bản tiếng Việt).
+    for (const nn of NGON_NGU) {
+      for (const rong of [320, 360, 390, 600, 768]) {
+        const { c, p } = await mo(duongMua(nn), { rong });
+        await p.evaluate(() => document.fonts.ready);
+        const tran = await tranNgang(p);
+        const link = await p.locator('.mtv-the > .mtv-ve-phan a').evaluateAll(as => as.map(a => {
+          const the = a.closest('.mtv-the'), s = getComputedStyle(the);
+          const mep = the.getBoundingClientRect().right - parseFloat(s.paddingRight) - parseFloat(s.borderRightWidth);
+          const qua = Math.max(a.getBoundingClientRect().right, a.querySelector('svg').getBoundingClientRect().right) - mep;
+          return { ma: the.dataset.mtvThe, qua: Math.round(qua * 10) / 10, cao: Math.round(a.getBoundingClientRect().height) };
+        }));
+        ok(`mua-thit-het-quay ${duongMua(nn)} ${rong}px: không cuộn ngang; link sang phần thịt trên thẻ nằm trong thẻ (cả mũi tên), cao ≥ 48px`,
+           tran <= 0 && link.length > 0 && link.every(l => l.qua <= 0.5 && l.cao >= 48), `tràn ${tran}px · ${JSON.stringify(link)}`);
+        await c.close();
+      }
     }
 
     // ---- Đọc menu lỗi / mất mạng / treo ----------------------------------------------------------------------------

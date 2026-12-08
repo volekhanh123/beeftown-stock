@@ -284,6 +284,9 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
   .mtv-gu { margin: var(--k-3) 0 0; font-size: var(--co-nho); line-height: 1.5; color: var(--chu-phu); overflow-wrap: anywhere; }
   .mtv-ve-phan { margin: var(--k-3) 0 0; }
   .mtv-ve-phan .lien-ket { white-space: nowrap; }
+  /* Trừ link nằm ngay trên thẻ (gói tạm hết): thẻ hai cột hẹp hơn dòng chữ, nên chữ xuống dòng trong thẻ, mũi tên đứng
+     cạnh khối chữ. */
+  .mtv-the > .mtv-ve-phan .lien-ket { white-space: normal; }
 
   /* --- Hộp chi tiết (popover) -------------------------------------------------------------------
      Mọi quy tắc vị trí nằm dưới :popover-open: trình duyệt chưa biết popover bỏ cả quy tắc, hộp đứng thẳng trong
