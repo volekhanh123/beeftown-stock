@@ -55,10 +55,11 @@ export const CAM = [
 /**
  * NGOẠI LỆ DUY NHẤT của mẫu "Giá tiền" ở trên: khoảng chi tiêu mỗi người của cả bữa, Khánh nói 24/11/2026 ("giá:
  * 300.000–500.000 đ/người"). Đúng khoảng đó, ở các cách viết vi ("300.000–500.000 đ"), en ("300,000–500,000 VND"),
- * ko ("300,000–500,000동") — dùng cho trang Đến Beeftown (hỏi đáp) và priceRange của JSON-LD. Mọi con số khác, kể cả
+ * ko ("300,000–500,000동") — dùng cho trang Đến Beeftown (hỏi đáp) và priceRange của JSON-LD. Từ 07/12/2026 câu hỏi đáp
+ * tiếng Việt viết "300.000 đến 500.000 đ" (bỏ gạch ngang), nên chữ "đến" giữa đúng hai con số đó cũng được. Mọi con số khác, kể cả
  * "300.000–600.000 đ" hay một giá món, vẫn bị chặn. Bỏ khoảng này khỏi đoạn chữ TRƯỚC khi so mẫu.
  */
-export const KHOANG_GIA_DA_DUYET = /300[.,]000\s?[–\-~]\s?500[.,]000\s?(?:đ|vnđ|vnd|₫|동)/gi;
+export const KHOANG_GIA_DA_DUYET = /300[.,]000(?:\s?[–\-~]\s?|\sđến\s)500[.,]000\s?(?:đ|vnđ|vnd|₫|동)/gi;
 
 /**
  * Tìm mọi mẫu cấm trong một đoạn chữ. Trả về mảng rỗng nếu sạch.

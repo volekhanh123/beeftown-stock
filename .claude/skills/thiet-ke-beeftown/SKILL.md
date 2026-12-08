@@ -159,8 +159,9 @@ than.
 **Phần của mỗi màu** (Khánh quyết 25/10/2026; nền kem và đầu trang trắng 07/12/2026): nền kem ấm; trắng ở đầu trang,
 thanh điều hướng đáy và thẻ; đen ở chân trang và dải tối
 giữ từ 11/10/2026 (trang chủ hướng A 07/12/2026 không còn dải tối hay dải đỏ nào; "Bò tại quầy" ở Thực
-đơn là thẻ trắng trên nền kem từ 07/12/2026); đỏ cho nút, nhãn, giá. Dải đỏ đang chạy ở trang Đến
-Beeftown giữ như trước — Khánh xem ảnh chụp. Đừng đổi bề mặt của một khối để "cho đúng guideline".
+đơn và ba bước tới bàn ở Đến Beeftown là thẻ trắng trên nền kem từ 07/12/2026); đỏ cho nút, nhãn, giá. Dải đỏ
+đang chạy ở trang Đến Beeftown giữ như trước — Khánh xem ảnh chụp. Đừng đổi bề mặt của một khối để "cho đúng
+guideline".
 
 ### Màu theo bề mặt (trang công khai)
 
@@ -296,9 +297,11 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
 
 ## Ảnh, logo
 
-- **Ảnh chụp thật tại Beeftown** (`mat-tien`, mặt tiền 63 Hồ Tùng Mậu, 01/12/2026): `minhHoa: false`, không nhãn, chỉ ở khối
-  "Địa chỉ và lối lên" của trang Đến Beeftown (`LenTang3` `anhMatTien`). Alt gọi tên Beeftown và GS25 nhưng **không số tầng**
-  (biển ghi tầng khác "tầng 3" của chữ công khai). Danh sách và ngân sách: `web/THIET-KE.md` mục 7, "Ảnh chụp thật tại Beeftown".
+- **Ảnh chụp thật tại Beeftown** (`mat-tien`, `tu-ben-kia-duong`, `bien-hieu`, 01/12/2026): `minhHoa: false`, không nhãn, chỉ ở
+  trang Đến Beeftown — `mat-tien` ở khối "Địa chỉ và lối lên" (`LenTang3` `anhMatTien`), hai ảnh kia ở bước 1 và 2 của ba bước
+  tới bàn (07/12/2026; thẻ trắng trên nền kem, bước 3 chỉ có chữ cho tới khi chụp được quầy thật, không khung chờ). Alt gọi tên
+  Beeftown, GS25 khi ảnh thấy nó, **không số tầng** (biển ghi tầng khác "tầng 3" của chữ công khai); ảnh không để đọc được số
+  điện thoại của nơi khác. Danh sách và ngân sách: `web/THIET-KE.md` mục 7, "Ảnh chụp thật tại Beeftown".
 - **Ảnh thật của người khác** (giấy phép cho dùng lại) chỉ có ở trang Các phần thịt bò (`/phan-thit-bo`, Khánh quyết
   23/11/2026): `minhHoa: false`, **không** nhãn "Ảnh minh họa", alt không nói đây là ảnh của quán, tên người chụp ghi ở cuối
   trang (CC BY 2.0: kèm giấy phép, trang gốc, việc đã chỉnh), không in tên trang ảnh kho. Nguồn: `web/cong-cu/anh/NGUON-ANH-PHAN-BO.md`.
@@ -317,10 +320,11 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
   thì được, mặt người thì không**; hai ảnh bữa ăn có món phụ (`mon-an-chia-se`, `bua-an-cung-ban`) là
   hình minh họa — câu chữ và alt không kể tên, không hứa món phụ nào. **Không gian quán, lối vào,
   thang máy, mặt người: chỉ ảnh chụp thật** (cho tới khi có: `<KhungAnh>`). **Ngoại lệ tạm, Khánh quyết
-  10/11/2026**: quầy (bước 3 trang Đến Beeftown, `quay-chon-bo`) là ảnh AI tạm có nhãn, tới khi có
-  ảnh chụp thật. Thẻ Mua thịt về (07/12/2026): ba ảnh chụp thật của trang Các phần thịt bò theo bảng
-  `web/src/lib/anh-goi.ts`, gói khác khung trống — không ảnh minh họa (`mua-…` là ảnh dự phòng); từ 07/12/2026 màn đầu trang chủ dùng **ảnh bếp thật** `dau-trang-cat-bo` (ảnh AI `hero-vi-gas`,
-  `quay-chon-bo` rời màn đầu) — không thêm ảnh AI cho quầy, khay ở chỗ nào khác. Không ảnh kho (Unsplash…). Không
+  10/11/2026**: quầy và ảnh sản phẩm Mua thịt về được dùng ảnh AI tạm có nhãn, tới khi có ảnh chụp thật. Từ
+  07/12/2026 không trang nào dùng bốn ảnh tạm đó: `quay-chon-bo` là **ảnh dự phòng** (rời màn đầu trang chủ và bước 3
+  trang Đến Beeftown); thẻ Mua thịt về dùng ba ảnh chụp thật của trang Các phần thịt bò theo bảng
+  `web/src/lib/anh-goi.ts`, gói khác khung trống (`mua-…` là ảnh dự phòng); màn đầu trang chủ dùng
+  **ảnh bếp thật** `dau-trang-cat-bo` — không thêm ảnh AI cho quầy, khay ở chỗ nào khác. Không ảnh kho (Unsplash…). Không
   than, củi, khói giả trong ảnh.
 - **Trên ảnh không đặt gì khác**: không logo, không chữ chồng lên; khung
   ảnh bo 6px, không bóng đổ, không viền. Ảnh nào đã dựng cỡ thì phải có chỗ dùng — không để file ảnh
@@ -422,7 +426,7 @@ Danh sách tự rà:
 - [ ] Montserrat, đúng độ đậm; không chữ < 13px (trừ dòng hoa nhỏ 12px); ô nhập 16px.
 - [ ] Nút, link, biểu tượng, ảnh dùng component có sẵn; không emoji; không `<img>` trỏ file chưa có.
 - [ ] Ảnh AI có nhãn "Ảnh minh họa" (trang Thực đơn: đúng một dòng chung cho ảnh món), không cho thấy không gian, lối vào, thang máy, mặt người (quầy,
-      khay: chỉ bốn ảnh tạm 10/11/2026 ở đúng chỗ của chúng); không logo hay chữ đặt lên ảnh; alt tả
+      khay: chỉ ảnh tạm 10/11/2026 ở đúng chỗ của chúng); không logo hay chữ đặt lên ảnh; alt tả
       đúng thứ nhìn thấy, đủ vi / en / ko.
 - [ ] Không tràn ngang ở 360px; vùng chạm ≥ 48px; focus thấy rõ trên mọi bề mặt.
 - [ ] Câu chữ đúng sự thật, đủ thứ tiếng, không chữ cấm, không claim chưa xác nhận; địa điểm chỉ là

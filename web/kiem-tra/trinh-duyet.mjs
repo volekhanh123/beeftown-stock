@@ -2191,10 +2191,10 @@ try {
       'dau-trang-cat-bo': ['5x2', '5x2', '4x5'],
       // mon-an-chia-se (khối Cả bữa) rời trang chủ 08/12/2026: khối đó là ô món, ảnh món chỉ hiện khi đã công bố món —
       // đo ở thu-day-du.mjs nhóm 20 (Supabase giả); bản build không database ở đây không có ô món nào.
-      // Ảnh minh họa bước 3 (quầy) của trang Đến Beeftown: 4:3 ở mọi cỡ màn.
-      'quay-chon-bo': ['4x3', '4x3', '4x3'],
       // Ảnh chụp thật mặt tiền (Đến Beeftown, khối Địa chỉ và lối lên): dọc 4:5 ở mọi cỡ màn.
       'mat-tien': ['4x5', '4x5', '4x5'],
+      // Hai ảnh chụp thật của "Ba bước tới bàn" (Đến Beeftown, 07/12/2026): 4:3 ở mọi cỡ màn.
+      'tu-ben-kia-duong': ['4x3', '4x3', '4x3'], 'bien-hieu': ['4x3', '4x3', '4x3'],
     };
     for (const [rong, cao] of [[390, 844], [768, 1024], [1440, 900]]) {
       // Trang Thực đơn (bản mẫu A, 07/12/2026) chỉ có ảnh món, và ảnh món chỉ hiện khi đã công bố món: đo ở
