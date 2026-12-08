@@ -594,7 +594,7 @@ export async function thuCapNhat(ok: Ok): Promise<void> {
         const ketQua = path.join(thuMuc, 'BeeftownCan.chay-thu.json');
         const moiTruong = { ...process.env, APPDATA: path.join(thuMuc, 'appdata'), HOME: thuMuc, USERPROFILE: thuMuc };
         const batDau = Date.now();
-        const r = Bun.spawnSync([process.execPath, path.join(import.meta.dir, '..', 'src', 'main.ts'), '--khong-mo'],
+        const r = Bun.spawnSync([process.execPath, '--preload', path.join(import.meta.dir, 'chan-mang-that.ts'), path.join(import.meta.dir, '..', 'src', 'main.ts'), '--khong-mo'],
           { env: { ...moiTruong, BEEFTOWN_CAN_THU_CHAY: ketQua }, timeout: 30_000 });
         const ghi = fs.existsSync(ketQua) ? JSON.parse(fs.readFileSync(ketQua, 'utf8')) as { phienBan?: string } : null;
         const phienBanMain = /const PHIEN_BAN = '([\d.]+)'/.exec(main)?.[1];
@@ -602,7 +602,7 @@ export async function thuCapNhat(ok: Ok): Promise<void> {
           r.exitCode === 0 && ghi?.phienBan === phienBanMain && !fs.existsSync(path.join(thuMuc, 'appdata', 'BeeftownCan', 'dang-chay.json'))
           && !/Mở: http/.test(r.stdout.toString()) && Date.now() - batDau < 30_000, `${r.exitCode} ${JSON.stringify(ghi)} ${r.stderr.toString().slice(0, 200)}`);
         const sai = path.join(thuMuc, 'khac.json');
-        const r2 = Bun.spawnSync([process.execPath, path.join(import.meta.dir, '..', 'src', 'main.ts'), '--khong-mo'],
+        const r2 = Bun.spawnSync([process.execPath, '--preload', path.join(import.meta.dir, 'chan-mang-that.ts'), path.join(import.meta.dir, '..', 'src', 'main.ts'), '--khong-mo'],
           { env: { ...moiTruong, BEEFTOWN_CAN_THU_CHAY: sai }, timeout: 30_000 });
         ok('2.6.1: BEEFTOWN_CAN_THU_CHAY trỏ tới file không đúng đuôi .chay-thu.json → không ghi gì, thoát mã 2, không mở máy chủ',
           r2.exitCode === 2 && !fs.existsSync(sai) && !/Mở: http/.test(r2.stdout.toString()), String(r2.exitCode));
