@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beeftown Đồng bộ cân</title>
+<!-- 2.19 — trang của chương trình một nút (mot-nut.ts, may-chu-mot-nut.ts). Cố ý chỉ có: đăng nhập, ba bước, một nút. -->
+<style>
+  :root {
+    --do: #B23A2C; --do-dam: #8E2B20; --kem: #FBF4E1; --than: #1E160E; --da: #B8A98C; --vach: #E4D8BC; --trang: #FFFFFF;
+    --xanh: #1F7A4C; --xanh-nen: #E9F5EE; --do-nen: #FDECEA; --vang: #F2A900; --vang-nen: #FFF5DC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--kem); color: var(--than); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  header { background: var(--than); color: var(--kem); padding: 14px 22px; }
+  header b { font-size: 18px; letter-spacing: .06em; color: var(--vang); }
+  main { max-width: 520px; margin: 0 auto; padding: 22px 18px 30px; }
+  .the { background: var(--trang); border: 1px solid var(--vach); border-radius: 14px; padding: 20px 22px; margin-bottom: 16px; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  ol { margin: 0; padding-left: 22px; }
+  ol li { margin: 6px 0; }
+  kbd { font: 600 14px "Segoe UI", system-ui, sans-serif; background: var(--kem); border: 1px solid var(--da); border-radius: 5px; padding: 0 6px; }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+  input { width: 100%; padding: 10px 12px; font: inherit; border: 1px solid var(--da); border-radius: 8px; }
+  button { font: inherit; font-weight: 700; border-radius: 10px; cursor: pointer; border: 0; }
+  button:disabled { opacity: .55; cursor: wait; }
+  #nut-dong-bo, #nut-dang-nhap { width: 100%; background: var(--do); color: #fff; padding: 16px; font-size: 20px; margin-top: 16px; }
+  #nut-dang-nhap { font-size: 17px; padding: 12px; }
+  #nut-dong-bo:hover:not(:disabled), #nut-dang-nhap:hover:not(:disabled) { background: var(--do-dam); }
+  .bao { border-radius: 12px; padding: 14px 16px; margin-top: 16px; border: 1px solid var(--vach); }
+  #bao-chung .bao { margin: 0 0 16px; }
+  .bao.dang { background: var(--vang-nen); border-color: var(--vang); }
+  .bao.xong { background: var(--xanh-nen); border-color: var(--xanh); }
+  .bao.luu-y { background: var(--vang-nen); border-color: var(--vang); }
+  .bao.loi { background: var(--do-nen); border-color: var(--do); }
+  .bao b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .bao p { margin: 6px 0 0; }
+  .bao ul.ds { margin: 4px 0 0; padding-left: 20px; font-size: 14px; }
+  details { margin-top: 8px; font-size: 13px; color: #6A5D45; }
+  details pre { white-space: pre-wrap; font: 12px/1.4 Consolas, monospace; margin: 6px 0 0; }
+  .vong { display: inline-block; width: 14px; height: 14px; border: 3px solid var(--vang); border-top-color: transparent; border-radius: 50%;
+          animation: quay 1s linear infinite; vertical-align: -2px; margin-right: 8px; }
+  @keyframes quay { to { transform: rotate(360deg); } }
+  .meo { font-size: 14px; color: #6A5D45; margin-top: 12px; }
+  footer { font-size: 13px; color: #6A5D45; text-align: center; }
+  footer a { color: var(--do); cursor: pointer; text-decoration: underline; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header><b>BEEFTOWN</b> &nbsp;Đồng bộ cân</header>
+<main>
+  <div id="bao-chung"></div>
+
+  <section class="the" id="khung-dang-nhap" hidden>
+    <h1>Đăng nhập kho Beeftown</h1>
+    <div>Dùng tài khoản kho Beeftown của bạn. Chỉ cần đăng nhập một lần, máy này sẽ nhớ.</div>
+    <form id="form-dang-nhap">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="username" required>
+      <label for="mat-khau">Mật khẩu</label>
+      <input id="mat-khau" name="matKhau" type="password" autocomplete="current-password" required>
+      <button id="nut-dang-nhap" type="submit">Đăng nhập</button>
+    </form>
+  </section>
+
+  <section class="the" id="khung-dong-bo" hidden>
+    <h1>Đưa giá kho xuống cân</h1>
+    <ol>
+      <li>Cắm dây cân vào máy tính.</li>
+      <li>Trên cân bấm <kbd>Prog</kbd> → <kbd>4</kbd> → <kbd>3</kbd> và để cân đứng ở màn hình đó.</li>
+      <li>Bấm nút dưới đây, chờ tới khi báo xong.</li>
+    </ol>
+    <button id="nut-dong-bo" type="button">Đồng bộ cân</button>
+    <div id="ket-qua"></div>
+    <div class="meo">Mỗi ngày bấm Đồng bộ một lần trước giờ bán để giá và hạn dùng trên tem luôn đúng.</div>
+  </section>
+
+  <footer id="chan" hidden>
+    <span id="ten-nguoi"></span> · <a id="nut-dang-xuat">Đăng xuất</a><br>
+    <span id="phien-ban"></span>
+  </footer>
+</main>
+<script>
+  const MA = new URLSearchParams(location.search).get('t') || '';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  /** Gọi chương trình; hỏng thì ném Error kèm chiTiet (câu gốc cho người làm chương trình). */
+  async function goi(duong, than) {
+    const r = await fetch(duong + '?t=' + MA, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(than || {}) });
+    if (!r.ok) throw new Error('Chương trình không trả lời (mã ' + r.status + '). Đóng rồi mở lại chương trình.');
+    const j = await r.json();
+    if (!j.ok) { const e = new Error(j.loi || 'Có lỗi.'); e.chiTiet = j.chiTiet || null; throw e; }
+    return j;
+  }
+  const bao = (noi, loai, html) => { noi.innerHTML = html ? `<div class="bao ${loai}">${html}</div>` : ''; };
+  const chiTiet = (ct) => (ct ? `<details><summary>Chi tiết (gửi cho người làm chương trình)</summary><pre>${esc(ct)}</pre></details>` : '');
+
+  // Nhịp: cho chương trình biết cửa sổ còn mở; đóng cửa sổ thì chương trình tự tắt (chờ lần đồng bộ đang chạy xong).
+  setInterval(() => { fetch('/api/nhip?t=' + MA, { method: 'POST' }).catch(() => {}); }, 20000);
+  addEventListener('pagehide', () => { navigator.sendBeacon('/api/dong?t=' + MA); });
+
+  const CAU_BUOC = {
+    'kho': 'Đang đọc kho Beeftown…',
+    'tim-day': 'Đang tìm cân ở đầu dây…',
+    'doc-can': 'Đang đọc dữ liệu trong cân (khoảng 1 phút, đừng bấm gì trên cân)…',
+    'gui': 'Đang gửi xuống cân rồi đọc lại để kiểm…',
+  };
+  const ngayNgan = (n) => (n ? n.slice(8, 10) + '/' + n.slice(5, 7) : '');
+
+  function hienKetQua(kq) {
+    const them = [];
+    const khongGui = kq.khongGui || [];
+    if (khongGui.length) {
+      const ds = khongGui.slice(0, 8).map((h) => `<li>${esc(h.ten)}: ${esc(h.lyDo)}</li>`).join('')
+        + (khongGui.length > 8 ? `<li>và ${khongGui.length - 8} hàng khác</li>` : '');
+      them.push(`<p>${khongGui.length} hàng kho không đưa lên cân được, nhờ quản lý sửa:</p><ul class="ds">${ds}</ul>`);
+    }
+    if (kq.conLai && kq.conLai.length) {
+      const ten = kq.conLai.slice(0, 6).map((h) => esc(h.ten)).join(', ') + (kq.conLai.length > 6 ? `, và ${kq.conLai.length - 6} hàng khác` : '');
+      them.push(`<p>Trên cân còn ${kq.conLai.length} hàng không có trong kho: ${ten}. Qua dây không xoá được hàng; nhờ quản lý gỡ bằng Beeftown Cân nếu cần.</p>`);
+    }
+    if (kq.ngayHsd) them.push(`<p>Hạn dùng trên tem tính cho ngày ${ngayNgan(kq.ngayHsd)}.</p>`);
+    them.push('<p><b style="display:inline;font-size:inherit">Xong thì trên cân bấm <kbd>Sale</kbd> để về màn hình bán hàng.</b></p>');
+    const tot = kq.xacNhan && !khongGui.length;
+    bao($('ket-qua'), tot ? 'xong' : 'luu-y', `<b>${kq.xacNhan && (kq.soHangGui || tot) ? '✓ ' : ''}${esc(kq.cau)}</b>${them.join('')}`);
+  }
+  const hienLoi = (cau, ct) => bao($('ket-qua'), 'loi', `<b>Chưa xong</b><p>${esc(cau)}</p>${chiTiet(ct)}`);
+
+  // ---- đang chạy: hỏi bước mỗi giây, đếm giây ---------------------------------
+  let hoiBuoc = null;
+  function batDauCho(batDau) {
+    const t0 = batDau ? Date.parse(batDau) : Date.now();
+    $('nut-dong-bo').disabled = true;
+    $('nut-dong-bo').textContent = 'Đang đồng bộ…';
+    let buoc = 'kho';
+    const ve = () => bao($('ket-qua'), 'dang', `<span class="vong"></span>${esc(CAU_BUOC[buoc] || 'Đang làm…')} <span>(${Math.max(0, Math.round((Date.now() - t0) / 1000))} giây)</span>`);
+    ve();
+    clearInterval(hoiBuoc);
+    hoiBuoc = setInterval(async () => {
+      try { const t = await goi('/api/tien-do'); if (t.buoc) buoc = t.buoc; } catch { /* lần sau */ }
+      ve();
+    }, 1000);
+  }
+  function thoiCho() {
+    clearInterval(hoiBuoc); hoiBuoc = null;
+    $('nut-dong-bo').disabled = false;
+    $('nut-dong-bo').textContent = 'Đồng bộ cân';
+  }
+
+  $('nut-dong-bo').addEventListener('click', async () => {
+    batDauCho(null);
+    try { hienKetQua(await goi('/api/dong-bo')); }
+    catch (e) { hienLoi(e.message, e.chiTiet); }
+    finally { thoiCho(); }
+  });
+
+  // Trang mở lại (tải lại) giữa lúc đang đồng bộ: chờ lần đó xong rồi hiện kết quả của nó.
+  async function choLanDangChay(batDau) {
+    batDauCho(batDau);
+    for (;;) {
+      await new Promise((r) => setTimeout(r, 1000));
+      let t;
+      try { t = await goi('/api/tien-do'); } catch { continue; }
+      if (!t.dangChay) {
+        thoiCho();
+        if (t.cuoi) { if (t.cuoi.ok) hienKetQua(t.cuoi.kq); else hienLoi(t.cuoi.loi, t.cuoi.chiTiet); }
+        else bao($('ket-qua'), '', '');
+        return;
+      }
+    }
+  }
+
+  async function taiTrangThai() {
+    let s;
+    try { s = await goi('/api/trang-thai'); }
+    catch (e) { bao($('bao-chung'), 'loi', `<b>Chưa mở được</b><p>${esc(e.message)}</p>`); return; }
+    $('phien-ban').textContent = 'Beeftown Đồng bộ cân ' + s.phienBan;
+    bao($('bao-chung'), '', '');
+    if (!s.nguoi) {
+      $('khung-dang-nhap').hidden = false; $('khung-dong-bo').hidden = true; $('chan').hidden = true;
+      if (s.loiKho) bao($('bao-chung'), 'loi', `<b>Chưa đọc được kho</b><p>${esc(s.loiKho)}</p>`);
+      return;
+    }
+    $('khung-dang-nhap').hidden = true; $('khung-dong-bo').hidden = false; $('chan').hidden = false;
+    $('ten-nguoi').textContent = s.nguoi.hoTen + (s.nguoi.chiNhanh ? ' · ' + s.nguoi.chiNhanh : '');
+    if (s.dongBo && s.dongBo.dangChay) choLanDangChay(s.dongBo.batDau);
+  }
+
+  $('form-dang-nhap').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const f = ev.target;
+    $('nut-dang-nhap').disabled = true;
+    try {
+      await goi('/api/dang-nhap', { email: f.email.value, matKhau: f.matKhau.value });
+      f.matKhau.value = '';
+      await taiTrangThai();
+    } catch (e) {
+      bao($('bao-chung'), 'loi', `<b>Chưa đăng nhập được</b><p>${esc(e.message)}</p>`);
+    } finally { $('nut-dang-nhap').disabled = false; }
+  });
+
+  $('nut-dang-xuat').addEventListener('click', async () => {
+    try { await goi('/api/dang-xuat'); bao($('ket-qua'), '', ''); await taiTrangThai(); }
+    catch (e) { bao($('bao-chung'), 'loi', `<b>Chưa đăng xuất được</b><p>${esc(e.message)}</p>`); }
+  });
+
+  taiTrangThai();
+</script>
+</body>
+</html>

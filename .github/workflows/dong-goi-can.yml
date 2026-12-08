@@ -4,7 +4,9 @@
 #     danh-muc-can.ts, gio-vn.ts, câu tiếng Anh…), ảnh biểu tượng dong-goi.ts đọc: kiểm thử (2.11: cả giao diện trong
 #     Chromium, test/thu-trinh-duyet.ts) → đóng gói → artifact
 #     "BeeftownCan-<phiên bản>" (PHIEN_BAN trong can-app/src/main.ts). Phiên bản chưa có Release thì tạo Release
-#     "Beeftown Cân <phiên bản>" kèm file zip — Release giữ mãi.
+#     "Beeftown Cân <phiên bản>" kèm file zip — Release giữ mãi. 2.19: cùng lượt đóng gói thêm BeeftownDongBoCan.exe
+#     (chương trình một nút, src/mot-nut.ts) — artifact có cả hai file, Release thêm BeeftownDongBoCan-<phiên bản>.zip;
+#     nút Cập nhật / kho beeftown-can-ban-cai vẫn chỉ BeeftownCan.exe.
 #   · PR đụng cùng những chỗ đó: chỉ đóng gói thử, bắt lỗi đóng gói trước khi gộp (kiểm thử Beeftown Cân đã chạy
 #     ở kiem-thu.yml). KHÔNG tải file lên.
 #   · Chạy tay: Actions → Đóng gói Beeftown Cân → Run workflow. Gõ số PR (ví dụ 31) để lấy bản thử của PR
@@ -144,21 +146,28 @@ jobs:
         if: github.event_name != 'pull_request' && hashFiles('can-app/test/thu-trinh-duyet.ts') != ''
         working-directory: can-app
         run: npx bun test/thu-trinh-duyet.ts
-      - name: Đóng gói BeeftownCan.exe (Bun tự tải bộ chạy cho Windows)
+      - name: Đóng gói BeeftownCan.exe, BeeftownDongBoCan.exe (Bun tự tải bộ chạy cho Windows)
         working-directory: can-app
         run: npx bun scripts/dong-goi.ts
       - name: Kiểm file đóng gói
         id: file
         working-directory: can-app/dist
         run: |
-          LOAI=$(file -b BeeftownCan.exe)
-          echo "BeeftownCan.exe: $LOAI"
-          # Phải là file chạy Windows 64-bit dạng cửa sổ: sai --target thì ra file Linux, Windows không mở được;
-          # thiếu --windows-hide-console thì máy quầy hiện thêm một cửa sổ chữ đen.
-          case "$LOAI" in
-            *PE32+*GUI*x86-64*) ;;
-            *) echo "::error::BeeftownCan.exe không phải file chạy Windows 64-bit dạng cửa sổ: $LOAI"; exit 1 ;;
-          esac
+          # 2.19: thêm BeeftownDongBoCan.exe (chương trình một nút). Bản thử PR mở trước 2.19 chưa có file này — chỉ kiểm khi có.
+          for EXE in BeeftownCan.exe BeeftownDongBoCan.exe; do
+            if [ "$EXE" = BeeftownDongBoCan.exe ] && [ ! -f "$EXE" ]; then
+              echo "::warning::Mã này chưa có chương trình một nút (Beeftown Cân 2.19) — chỉ có BeeftownCan.exe."
+              continue
+            fi
+            LOAI=$(file -b "$EXE")
+            echo "$EXE: $LOAI"
+            # Phải là file chạy Windows 64-bit dạng cửa sổ: sai --target thì ra file Linux, Windows không mở được;
+            # thiếu --windows-hide-console thì máy quầy hiện thêm một cửa sổ chữ đen.
+            case "$LOAI" in
+              *PE32+*GUI*x86-64*) ;;
+              *) echo "::error::$EXE không phải file chạy Windows 64-bit dạng cửa sổ: $LOAI"; exit 1 ;;
+            esac
+          done
           BYTE=$(stat -c %s BeeftownCan.exe)
           {
             # Số kiểu Việt, và MB theo cách Windows đếm (1 MB = 1024 × 1024 byte) để khớp với máy quầy.
@@ -172,7 +181,10 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.ten.outputs.ten }}
-          path: can-app/dist/BeeftownCan.exe
+          # Hai file nằm ngay gốc artifact (thư mục chung là dist/); bản thử PR mở trước 2.19 chỉ có BeeftownCan.exe.
+          path: |
+            can-app/dist/BeeftownCan.exe
+            can-app/dist/BeeftownDongBoCan.exe
           if-no-files-found: error
           overwrite: true   # bấm "Re-run" một lượt đã tải lên thì thay file của chính lượt đó
           # Bản chính thức chỉ còn một (job phat-hanh xoá bản cũ), nên giữ lâu cũng không tốn thêm.
@@ -207,7 +219,7 @@ jobs:
                 echo "## 🧪 Beeftown Cân $PHIEN_BAN — BẢN THỬ của nhánh $NHANH"
               fi
               echo
-              echo "**[⬇ Tải $TEN]($LINK)** — file zip, giải nén ra \`BeeftownCan.exe\`. Hoặc kéo xuống mục **Artifacts** cuối trang."
+              echo "**[⬇ Tải $TEN]($LINK)** — file zip, giải nén ra \`BeeftownCan.exe\` (và từ 2.19 \`BeeftownDongBoCan.exe\`, chương trình một nút). Hoặc kéo xuống mục **Artifacts** cuối trang."
               echo
               echo "| | |"
               echo "|---|---|"
@@ -274,6 +286,13 @@ jobs:
         working-directory: ra
         run: |
           zip -9 -q "$TEN.zip" BeeftownCan.exe
+          TEP=("$TEN.zip")
+          # 2.19 — chương trình một nút, zip riêng (người nhận chỉ cần file này): BeeftownDongBoCan-<phiên bản>.zip.
+          TEN_MOT_NUT="BeeftownDongBoCan-$PHIEN_BAN"
+          if [ -f BeeftownDongBoCan.exe ]; then
+            zip -9 -q "$TEN_MOT_NUT.zip" BeeftownDongBoCan.exe
+            TEP+=("$TEN_MOT_NUT.zip")
+          fi
           {
             echo "Beeftown Cân **$PHIEN_BAN**, đóng gói tự động từ main (commit ${GITHUB_SHA:0:7})."
             echo
@@ -282,10 +301,17 @@ jobs:
             echo "*Windows protected your PC* → **More info** → **Run anyway**."
             echo
             echo "SHA-256 của BeeftownCan.exe: \`$(sha256sum BeeftownCan.exe | cut -d' ' -f1)\`"
+            if [ -f BeeftownDongBoCan.exe ]; then
+              echo
+              echo "**Beeftown Đồng bộ cân** (chương trình một nút, đưa cho người khác dùng): bấm **$TEN_MOT_NUT.zip** → giải nén →"
+              echo "mở \`BeeftownDongBoCan.exe\`, đăng nhập kho một lần, cắm dây cân, trên cân bấm Prog → 4 → 3 rồi bấm **Đồng bộ cân**."
+              echo
+              echo "SHA-256 của BeeftownDongBoCan.exe: \`$(sha256sum BeeftownDongBoCan.exe | cut -d' ' -f1)\`"
+            fi
           } > ghi-chu.md
-          LINK=$(gh release create "can-v$PHIEN_BAN" "$TEN.zip" --target "$GITHUB_SHA" \
+          LINK=$(gh release create "can-v$PHIEN_BAN" "${TEP[@]}" --target "$GITHUB_SHA" \
                    --title "Beeftown Cân $PHIEN_BAN" --notes-file ghi-chu.md)
-          echo "📦 Đã tạo Release [Beeftown Cân $PHIEN_BAN]($LINK) kèm $TEN.zip — giữ mãi." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "📦 Đã tạo Release [Beeftown Cân $PHIEN_BAN]($LINK) kèm ${TEP[*]} — giữ mãi." | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Bản cài công khai cho nút "Cập nhật" trong chương trình
         # Chương trình ở quán tự hỏi và tải từ kho công khai này (can-app/src/cap-nhat.ts, REPO_BAN_CAI — test-quy-trinh
         # kiểm hai chỗ trùng nhau). File .exe lấy từ Release riêng ở trên (vừa tạo, hoặc đã có khi chạy bù), đúng từng

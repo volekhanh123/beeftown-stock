@@ -67,7 +67,8 @@ GitHub tự đóng gói chương trình mỗi khi main có thay đổi cho Beeft
 1. Trang repo trên GitHub → cột bên phải, mục **Releases** → bấm bản mới nhất, ví dụ **Beeftown Cân 2.0.0**.
 2. Mục **Assets** → bấm file zip mang số phiên bản, ví dụ **BeeftownCan-2.0.0.zip**. Không bấm "Source code" — đó là mã nguồn, không chạy được.
 
-Release chỉ có thêm khi số phiên bản tăng.
+Release chỉ có thêm khi số phiên bản tăng. Từ 2.19 mỗi Release có thêm **BeeftownDongBoCan-2.19.0.zip**: chương trình
+một nút "Beeftown Đồng bộ cân" để đưa cho người khác (mục "Bản 2.19" bên dưới). Tab Actions: file tải về có cả hai `.exe`.
 
 **Bản mới nhất trên main — tab Actions** (có cả những sửa đổi chưa lên số phiên bản):
 
@@ -199,6 +200,45 @@ Trước khi thử: **đóng TM-xA** trên mọi máy; quầy vắng; có sẵn 
     (chưa gửi): ô Cân có khung đỏ; gửi (hay tự gửi) → số ngày giảm 1, HSD trên tem vẫn đúng hạn của lô.
 
 Ghi lại bước nào được / không được (và câu báo nguyên văn) để sửa `CAN-TMA.md` mục "đã thử / chưa thử".
+
+## Bản 2.19 — Beeftown Đồng bộ cân: chương trình một nút
+
+Khánh 08/12/2026: muốn một chương trình "siêu đơn giản" để đưa cho người khác — cắm dây RS232, bấm một nút là cân khớp kho,
+"có ít điều chỉnh hơn để họ khỏi rối". Beeftown Cân giữ nguyên; đây là file thứ hai, **`BeeftownDongBoCan.exe`**
+(`src/mot-nut.ts`, `src/may-chu-mot-nut.ts`, `src/mot-nut.html`), đóng gói cùng lượt, cùng số phiên bản.
+
+Màn hình chỉ có: đăng nhập kho (một lần, máy nhớ), ba bước (cắm dây; trên cân bấm `Prog → 4 → 3`; bấm nút) và nút
+**Đồng bộ cân**. Không thẻ, không cài đặt, không tem, không thông số. Mọi vai kho bấm được (như tự gửi: giá chỉ theo kho).
+
+Một lần bấm (`UngDung.dongBoMotNut`, chừng 1 phút):
+1. **Đọc kho** trước. Mất mạng thì dừng ngay: "Không đọc được kho Beeftown… Chưa đụng tới cân."
+2. **Tìm dây**: hỏi Windows các cổng COM, bỏ Bluetooth / modem / hồng ngoại, thử cổng dây USB (CH340, Prolific, FTDI…) trước,
+   cổng lần trước tìm được trước nữa; 9600 bit/giây. Không khoá theo mã máy cân (cắm sang cân khác vẫn được).
+3. **Đọc cả cân** qua dây (như "Đọc cân" của Beeftown Cân) — kế hoạch theo đúng cân lúc này, không theo lần gửi trước, nên giá
+   ai đó sửa trên bàn phím cân cũng được sửa lại. File cân lưu ở `%APPDATA%\BeeftownDongBoCan\du-lieu` (không ở Tài liệu, không
+   đụng thư mục của Beeftown Cân).
+4. **Gửi** hàng thêm / sửa (giá, tên, HSD theo lô, bật / tắt in HSD theo kho; bì khay đang trên cân giữ nguyên như tự gửi),
+   rồi **đọc lại** — chỉ báo "Xong"
+   khi cân đọc lại khớp kho. Đã khớp thì không gửi gì. Hàng trên cân không có trong kho: để nguyên, kể tên ra. Hàng kho
+   không đưa lên cân được (chưa có giá; giá quá 999.999 đ/kg khi cân chưa đặt giá theo 100 g; mã cân dài quá…): kể tên kèm lý
+   do, khung vàng, không bao giờ báo xanh "đã khớp".
+
+Câu lỗi ngắn, có nút "Chi tiết" cho người làm: chưa thấy dây, cân không trả lời (chưa vào `Prog → 4 → 3`), cổng đang bị chương
+trình khác dùng (Beeftown Cân, phần mềm hãng), cân thôi nghe giữa chừng, đọc lại thấy cân chưa nhận (bấm lại), chưa đọc lại
+được (bấm lại để kiểm). Đóng cửa sổ giữa lúc đồng bộ: chương trình chờ xong mới tắt. Không tự cập nhật — bản mới thì chép
+`.exe` mới đè lên.
+
+**Chưa thử trên cân thật:** cả đường đọc cả cân và ghi PLU qua cầu nối dây (PowerShell ↔ cổng COM) của chương trình này; tìm
+cổng tự động trên máy quầy (tên cổng của dây USB RS232 của quán); thời gian một lần bấm. Kiểm thử chỉ chạy với cân giả trên
+`127.0.0.1` (`test/thu-mot-nut.ts`).
+
+**Thử ở quán (2.19)** — lúc vắng khách, đóng Beeftown Cân trước (nó giữ cổng COM):
+1. Tải `BeeftownDongBoCan-2.19.0.zip` ở Releases, giải nén, nháy đúp `BeeftownDongBoCan.exe`; đăng nhập kho.
+2. Cắm dây RS232 vào cân và máy tính. Trên cân bấm `Prog` → `4` → `3` (màn chờ dây).
+3. Bấm **Đồng bộ cân**, chờ. Đúng: "Xong: đã gửi …, cân đọc lại khớp kho" (hay "Cân đã khớp kho"). Chụp màn hình kết quả.
+4. Bấm **Sale** trên cân, gọi một hàng vừa đổi giá, in một tem xem giá / tên / HSD.
+5. Bấm **Đồng bộ cân** lần nữa: phải ra "Cân đã khớp kho, không cần gửi gì".
+6. Hỏng: bấm **Chi tiết**, chụp cả câu lỗi và phần chi tiết gửi Claude. Cân vẫn bán được như cũ (chương trình không xoá hàng).
 
 ## Bản 2.18 — bì khay đặt sẵn: cân tự trừ khay, tem chỉ còn thịt
 
