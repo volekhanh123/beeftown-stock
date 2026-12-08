@@ -195,11 +195,14 @@ await nhom('4 · LINK Ở CHÂN TRANG (CỘT THÔNG TIN) VÀ Ở TRANG CHỦ (D�
   ok('ChanTrang.astro: cột Thông tin có /phan-thit-bo (t.phanThitBo) đứng đầu, rồi Tuyển dụng, Xóa dữ liệu — link dựng bằng duongDanTuongUng nên đủ ba thứ tiếng',
      JSON.stringify(href) === JSON.stringify(['/phan-thit-bo:phanThitBo', '/tuyen-dung:tuyenDung', '/xoa-du-lieu:xoaDuLieu']), href.join(' | '));
 
-  const qcb = doc('components', 'QuayChonBo.astro');
-  ok('QuayChonBo.astro: link .lien-ket tới trang Các phần thịt bò (duongDanTuongUng, đủ ba thứ tiếng), chữ "Xem các phần thịt bò" / "See the beef cuts" / "소고기 부위 보기", đứng sau đoạn nhân viên quầy',
-     /xemPhanBo: \{ vi: 'Xem các phần thịt bò', en: 'See the beef cuts', ko: '소고기 부위 보기' \}/.test(qcb)
-       && /<p>\{t\.doan2\}<\/p>\s*<p><a class="lien-ket" href=\{duongDanTuongUng\('\/phan-thit-bo', ngonNgu\)\}>\{t\.xemPhanBo\}<BieuTuong ten="mui-ten" \/><\/a><\/p>/.test(qcb));
-  ok('Trang chủ dùng QuayChonBo (TrangRaMat.astro) — link nằm ở trang chủ cả ba thứ tiếng', doc('components', 'TrangRaMat.astro').includes('<QuayChonBo ngonNgu={ngonNgu} />'));
+  // Hướng A (07/12/2026): khối Quầy chọn bò rời trang chủ; link "Xem các phần thịt bò" chuyển xuống cuối khối ba bước.
+  const bb = doc('components', 'BaBuoc.astro');
+  ok('BaBuoc.astro: link .lien-ket tới trang Các phần thịt bò (duongDanTuongUng, đủ ba thứ tiếng), chữ "Xem các phần thịt bò" / "See the beef cuts" / "소고기 부위 보기", đứng sau danh sách ba bước',
+     /xemPhanBo: \{ vi: 'Xem các phần thịt bò', en: 'See the beef cuts', ko: '소고기 부위 보기' \}/.test(bb)
+       && /<\/ol>\s*<p class="bb-phan-bo"><a class="lien-ket" href=\{duongDanTuongUng\('\/phan-thit-bo', ngonNgu\)\}>\{t\.xemPhanBo\}<BieuTuong ten="mui-ten" \/><\/a><\/p>/.test(bb));
+  const trm = doc('components', 'TrangRaMat.astro');
+  ok('Trang chủ dùng BaBuoc (TrangRaMat.astro), không còn QuayChonBo — link nằm ở trang chủ cả ba thứ tiếng',
+     trm.includes('<BaBuoc ngonNgu={ngonNgu} />') && !trm.includes('QuayChonBo'));
   ok('Trang Các phần thịt bò nằm trong CAP_DUONG_DAN (link chân trang không bao giờ dẫn tới 404)', duongDanTuongUng('/phan-thit-bo', 'en') !== '/en/phan-thit-bo');
 });
 

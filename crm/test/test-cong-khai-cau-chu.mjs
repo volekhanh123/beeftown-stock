@@ -283,8 +283,8 @@ await nhom('7 · ĐỊA ĐIỂM: CHỈ NÓI ĐỊA ĐIỂM HIỆN TẠI, CHỈ N
   const tatCa = [...DOC].flatMap(([f, d]) => cauCua(d).map(c => ({ ...c, file: ten(f) })));
   const { chu, NGON_NGU, PHAP_NHAN } = modChu;
   for (const nn of NGON_NGU) for (const [k, s] of Object.entries(chu(nn))) tatCa.push({ file: 'lib/chu.ts', dong: k, nn, s });
-  ok(`Đọc được ${tatCa.length} câu khách đọc (component, trang, chu.ts): có câu của trang Đến Beeftown, của khối Đi cùng nhóm, và thẻ mô tả của trang`,
-     tatCa.length >= 600 && tatCa.some(c => c.file.endsWith('TrangDenBeeftown.astro')) && tatCa.some(c => c.file.endsWith('DiCungNhom.astro'))
+  ok(`Đọc được ${tatCa.length} câu khách đọc (component, trang, chu.ts): có câu của trang Đến Beeftown, của khối ba bước trang chủ, và thẻ mô tả của trang`,
+     tatCa.length >= 600 && tatCa.some(c => c.file.endsWith('TrangDenBeeftown.astro')) && tatCa.some(c => c.file.endsWith('BaBuoc.astro') && c.s === 'Xem các phần thịt bò')
        && tatCa.some(c => c.file === 'lib/chu.ts') && tatCa.some(c => c.file === 'pages/den-beeftown.astro' && c.s.includes('63 Hồ Tùng Mậu')),
      `${tatCa.length} câu`);
   ok('Dòng địa chỉ pháp nhân không nằm trong chữ được quét (nó là hằng PHAP_NHAN, in riêng ở chân trang)',

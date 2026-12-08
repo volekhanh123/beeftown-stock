@@ -138,9 +138,9 @@ const VI = {
   // 12/11/2026 (thay câu "Chọn phần bò bạn thích…" của brief 06/10/2026). Hai câu: KhoiMoDau.astro in mỗi câu
   // một dòng, câu sau màu nhấn. \u00a0: "rành bò", "giá trước" không bị tách hai dòng ở màn hẹp.
   cauChinh: 'Không cần rành\u00a0bò. Chọn theo gu, thấy giá\u00a0trước.',
-  gioiThieu:
-    'Bò được cắt và đóng khay sẵn tại quầy, giá ghi trên nhãn từng khay. Nhân viên quầy ' +
-    'gợi ý phần hợp gu, rồi cả bàn cùng nướng trên vỉ gas đặt tại bàn.',
+  // Dòng dẫn dưới h1 ở màn đầu (KhoiMoDau.astro). Hướng A 07/12/2026: lời văn giao diện đã duyệt (noi_bat → dau_trang_chu
+  // → A → dong). Thẻ mô tả của trang KHÔNG đọc chuỗi này (moTaNgan / mo_ta_og).
+  gioiThieu: 'Chọn khay bò cắt sẵn ở quầy, xem giá trên nhãn, nhờ nhân viên gợi ý rồi cả bàn cùng nướng tại bàn.',
   // Đoạn giới thiệu nhà hàng (SEO 24/11/2026): nói Beeftown là gì và ở đâu bằng chữ người đọc thấy; 40–60 từ ở cả ba thứ tiếng
   // (crm/test/test-cong-khai-seo-chung.mjs), chỉ dựng từ dữ kiện đã có trên trang. KhoiMoDau.astro in nó DƯỚI hàng địa điểm,
   // không trên ảnh: đoạn dài ở màn đầu đẩy ảnh tải ngay xuống dưới màn hình đầu 360 × 740px (do-giao-dien.mjs). "{diaChi}"
@@ -148,12 +148,16 @@ const VI = {
   gioiThieuNhaHang:
     'Beeftown là nhà hàng bò nướng tại bàn ở {diaChi}. Bạn chọn khay bò đã cắt sẵn tại quầy, xem giá trên nhãn từng khay, ' +
     'rồi cả bàn cùng nướng trên bếp ga đặt trên bàn. Nhân viên quầy gợi ý phần hợp gu nếu bạn cần.',
-  // Màn đầu: thanh đặt bàn nhanh (ngày, số người → trang Đặt bàn) và chú thích hai ảnh Pick → Grill.
+  // Màn đầu: thanh đặt bàn nhanh (ngày, số người → trang Đặt bàn).
   hoiBanNhanh: 'Đặt bàn nhanh',
   ngayDen: 'Ngày đến',
   soNguoi: 'Số người',
-  anhQuay: 'Chọn khay tại quầy',
-  anhNuong: 'Nướng tại bàn',
+  // Hướng A 07/12/2026 (lời văn giao diện đã duyệt, chu_moi → … → A): dòng phụ của hai ô lối tắt và dòng mở dải đặt bàn
+  // nhanh. Ô Mua thịt về: bản A chỉ khi dữ liệu nói đúng năm gói bò 150 g, còn lại bản B (lib/trang-chu.ts).
+  phuThucDon: 'Bò, món ăn và đồ uống',
+  phuMuaThitNamGoi: '5 gói bò, mỗi gói 150 g',
+  phuMuaThitChung: 'Gói bò cho bữa ăn ở nhà',
+  phuDatBan: 'Gửi ngày, giờ, số người',
   // Nút gọi trên đầu trang điện thoại (DauTrang.astro) — chỉ khi hotline đã công bố.
   goi: 'Gọi',
 
@@ -317,9 +321,7 @@ const EN: Bo = {
   diaChiNgan: '63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City',
   moTaNgan: 'Pick beef at the counter, then cook it on a gas grill at your table. Beeftown is on Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City.',
   cauChinh: 'No need to be a beef expert. Pick what you like, see the price first.',
-  gioiThieu:
-    'Our beef is cut and packed in trays at the counter, with the price on each tray\u2019s label. Our counter ' +
-    'staff suggest cuts to suit your taste, then everyone grills together on the gas grill at your table.',
+  gioiThieu: 'Pick a tray of precut beef at the counter, check the price on its label, ask our staff for a suggestion, then grill it together at your table.',
   gioiThieuNhaHang:
     'Beeftown is a beef restaurant with tabletop grilling on Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City. ' +
     'Choose trays of pre-cut beef at the counter, check each tray\u2019s price label, then grill together on the gas grill ' +
@@ -327,8 +329,10 @@ const EN: Bo = {
   hoiBanNhanh: 'Quick table booking',
   ngayDen: 'Date',
   soNguoi: 'Guests',
-  anhQuay: 'Pick a tray at the counter',
-  anhNuong: 'Grill it at your table',
+  phuThucDon: 'Beef, dishes and drinks',
+  phuMuaThitNamGoi: '5 beef packs, 150 g each',
+  phuMuaThitChung: 'Beef packs for a meal at home',
+  phuDatBan: 'Send the date, time and number of guests',
   goi: 'Call',
 
   moCuaTu: 'Open since',
@@ -438,9 +442,7 @@ const KO: Bo = {
   moTaNgan: '호치민시 구 1군 Hồ Tùng Mậu 63, 3층에 있는 소고기 구이 전문점이에요. 정육 코너에서 고기를 고르고 테이블에서 가스 그릴로 함께 구워 먹어요.',
   // \u00a0: "함께 온 사람들과" (định ngữ + danh từ) không bị tách hai dòng.
   cauChinh: '소고기를 잘 몰라도 괜찮아요. 취향대로 고르고, 가격은 먼저\u00a0확인하세요.',
-  gioiThieu:
-    '소고기는 정육 코너에서 손질해 트레이에 담아 두고, 각 트레이의 라벨에 가격을 표시해요. ' +
-    '직원이 취향에 맞는 부위를 추천해 드려요. 고른 소고기는 테이블에 있는 가스 그릴에서 다 함께 직접 구워 드시면 돼요.',
+  gioiThieu: '정육 코너에서 미리 썰어 둔 소고기 트레이를 고르고, 라벨에서 가격을 확인하고, 직원 추천을 받아 테이블에서 다 함께 구워요.',
   gioiThieuNhaHang:
     'Beeftown은 호치민시 구 1군 Hồ Tùng Mậu 63, 3층에 있는 테이블에서 굽는 소고기 전문점이에요. ' +
     '정육 코너에서 미리 썰어 트레이에 담아 놓은 소고기를 고르고, 각 트레이 라벨에 적힌 가격을 확인한 뒤 ' +
@@ -448,8 +450,10 @@ const KO: Bo = {
   hoiBanNhanh: '빠른 테이블 예약',
   ngayDen: '방문 날짜',
   soNguoi: '인원',
-  anhQuay: '카운터에서 트레이 고르기',
-  anhNuong: '테이블에서 굽기',
+  phuThucDon: '소고기, 식사, 음료',
+  phuMuaThitNamGoi: '소고기 5팩, 팩당 150g',
+  phuMuaThitChung: '집에서 즐기는 소고기 팩',
+  phuDatBan: '날짜, 시간, 인원을 보내 주세요',
   goi: '전화',
 
   moCuaTu: '오픈일',

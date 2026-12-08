@@ -10,21 +10,13 @@ export interface CoAnh {
 }
 
 export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>>>> = {
-  'hero-vi-gas': {
-    '4x3': { rong: 1254, cao: 940, cac: [640, 960, 1254], mau: '#A37D61' },
-    '4x5': { rong: 1121, cao: 1401, cac: [480, 720, 1121], mau: '#98725B' },
-  },
-  'bo-van-mo-can': {
-    '4x5': { rong: 1121, cao: 1401, cac: [480, 800, 1121], mau: '#CB9886' },
-    '1x1': { rong: 1122, cao: 1122, cac: [480, 800, 1122], mau: '#C89183' },
+  'dau-trang-cat-bo': {
+    '5x2': { rong: 1200, cao: 480, cac: [480, 800, 1200], mau: '#A27177' },
+    '4x5': { rong: 1000, cao: 1250, cac: [480, 720, 1000], mau: '#AB6E76' },
   },
   'mon-an-chia-se': {
     '3x2': { rong: 1200, cao: 800, cac: [480, 800, 1200], mau: '#AE885F' },
     '4x3': { rong: 1200, cao: 900, cac: [480, 800, 1200], mau: '#AD875D' },
-  },
-  'bua-an-cung-ban': {
-    '3x2': { rong: 1200, cao: 800, cac: [480, 800, 1200], mau: '#A27D5B' },
-    '4x3': { rong: 1200, cao: 900, cac: [480, 800, 1200], mau: '#A37D59' },
   },
   'quay-chon-bo': {
     '4x3': { rong: 800, cao: 600, cac: [480, 800], mau: '#905942' },

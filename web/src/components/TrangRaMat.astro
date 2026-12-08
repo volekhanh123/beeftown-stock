@@ -5,39 +5,50 @@
  * Trang này phải ĐÚNG và ĐỦ ngay cả khi mọi công tắc đều tắt. Đó là phép thử
  * của cả thiết kế, không phải một trường hợp biên.
  *
- * Với database trống, trang hiện: câu chính, tagline, descriptor, cách ăn ở
- * Beeftown, quầy chọn bò và cách đọc nhãn khay, các nhóm món, lời mời đi nhóm,
- * đường lên tầng 3 và câu hỏi thường gặp — toàn là dữ kiện đã xác nhận (brief
- * 06/10/2026). Không số điện thoại giả, không ảnh kho, không nút dẫn đi đâu cả.
+ * Với database trống, trang hiện: ảnh thật màn đầu, địa chỉ và câu chỉ đường, câu chính, ô lối tắt Thực đơn,
+ * các nhóm món, cách ăn ở Beeftown, đường lên tầng 3, cách đọc nhãn khay (gấp) và câu hỏi thường gặp — toàn là
+ * dữ kiện đã xác nhận. Không số điện thoại giả, không ảnh kho, không nút dẫn đi đâu cả.
  *
- * Mỗi dữ kiện được bật lên sẽ THÊM vào trang (Facebook, Maps, hotline, ngày mở,
- * form hỏi bàn), không bao giờ trừ đi phần nền. Các công tắc hien_ba_buoc,
- * hien_quay_thit, hien_tiec_nhom vẫn chưa dùng: ba khối tương ứng là phần nền.
+ * Mỗi dữ kiện được bật lên sẽ THÊM vào trang (Facebook, Maps, hotline, ngày mở, form hỏi bàn, ô Mua thịt về khi
+ * trang đó nhận đơn), không bao giờ trừ đi phần nền. Các công tắc hien_ba_buoc, hien_quay_thit, hien_tiec_nhom vẫn
+ * chưa dùng.
  *
- * Nhịp trang (bảng 22/10/2026): trắng (màn đầu, dải tagline đỏ) → trắng (ba bước) → ĐEN
- * (quầy, thịt sáng lên) → xám nhạt (cả bữa) → ĐỎ (đi nhóm) → trắng (tầng 3) → trắng (câu
- * hỏi) → chân trang đen.
+ * Nhịp trang (hướng A, Khánh chọn 07/12/2026 — bản mẫu A1): kem (màn đầu: ảnh thật T10, lối tắt, đặt bàn nhanh) →
+ * kem đậm (cả bữa: các nhóm món) → kem (ba bước, kết bằng link Các phần thịt bò) → kem (tầng 3) → kem (cách đọc
+ * nhãn khay, gấp) → kem (câu hỏi, gấp) → chân trang. Hai dải rời trang chủ ngày 07/12/2026: dải tối "Quầy chọn bò"
+ * và dải đỏ "Đi đông người" (bản mẫu Khánh duyệt không có; THIET-KE.md ghi chỗ từng câu còn đọc được).
  *
  * Tuyển dụng chuyển xuống dải gọn ở chân trang — có mặt ở MỌI trang công khai.
  */
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
+import type { DongPhuMuaThit } from '../lib/trang-chu';
 import KhoiMoDau from './KhoiMoDau.astro';
 import BaBuoc from './BaBuoc.astro';
-import QuayChonBo from './QuayChonBo.astro';
 import BuaAnCungNhau from './BuaAnCungNhau.astro';
-import DiCungNhom from './DiCungNhom.astro';
 import LenTang3 from './LenTang3.astro';
+import NhanKhay from './NhanKhay.astro';
 import CauHoi from './CauHoi.astro';
 
-interface Props { ngonNgu: NgonNgu; noiDung: NoiDung; }
-const { ngonNgu, noiDung } = Astro.props;
+interface Props {
+  ngonNgu: NgonNgu;
+  noiDung: NoiDung;
+  /** Ô Mua thịt về của màn đầu (lib/trang-chu.ts → oMuaThitManDau, ba file pages/ tính). */
+  oMuaThit: DongPhuMuaThit | null;
+}
+const { ngonNgu, noiDung, oMuaThit } = Astro.props;
 ---
-<KhoiMoDau ngonNgu={ngonNgu} noiDung={noiDung} />
-<BaBuoc ngonNgu={ngonNgu} />
-<QuayChonBo ngonNgu={ngonNgu} />
+<KhoiMoDau ngonNgu={ngonNgu} noiDung={noiDung} oMuaThit={oMuaThit} />
 <BuaAnCungNhau ngonNgu={ngonNgu} noiDung={noiDung} />
-<DiCungNhom ngonNgu={ngonNgu} noiDung={noiDung} />
+<BaBuoc ngonNgu={ngonNgu} />
 <section class="muc be-kem" id="tang-3">
   <div class="khung"><LenTang3 ngonNgu={ngonNgu} noiDung={noiDung} /></div>
 </section>
+<section class="muc be-kem tc-nhan-khay">
+  <div class="khung"><NhanKhay ngonNgu={ngonNgu} gap /></div>
+</section>
 <CauHoi ngonNgu={ngonNgu} noiDung={noiDung} />
+
+<style>
+  /* Thẻ gấp đứng sát khối câu hỏi bên dưới: hai hàng gấp liền nhịp, không hai khoảng đệm đầy đủ chồng lên nhau. */
+  .tc-nhan-khay { padding-bottom: 0; }
+</style>
