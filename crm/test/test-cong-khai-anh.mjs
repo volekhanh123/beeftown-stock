@@ -10,13 +10,15 @@
  *   3. Dùng cả hai ảnh bữa ăn có món phụ và bàn tay người (mon-an-chia-se, bua-an-cung-ban).
  *      Bàn tay thì được, mặt người thì không.
  *   4. Giữ nguyên câu chính của trang chủ.
- * Vẫn như cũ: ảnh AI không dùng cho không gian, lối vào, thang máy — đó là KhungAnh.
- * Ngoại lệ tạm, Khánh quyết ngày 10/11/2026 (ba ngày trước khai trương): quầy (bước 3 trang Đến Beeftown) và ảnh
- * sản phẩm trang Mua thịt về dùng ảnh AI tạm ChatGPT tạo cùng ngày qua cầu nối Codex — bốn id ANH_TAM —, có nhãn
- * "Ảnh minh họa", tới khi có ảnh chụp thật. Lối vào, thang máy vẫn là KhungAnh (ảnh AI làm khách đi tìm dễ lạc).
- * Từ 07/12/2026 (trang Mua thịt về hướng A, chủ quán: ảnh thật, không nhãn trên ảnh): ba ảnh tạm mua-… của thẻ là ảnh
- * dự phòng (mục du_phong, không dựng cỡ); thẻ dùng ảnh chụp thật của trang Các phần thịt bò theo bảng ANH_GOI
- * (web/src/lib/anh-goi.ts) hay khung trống.
+ * Vẫn như cũ: ảnh AI không dùng cho không gian, lối vào, thang máy — đó là KhungAnh. Riêng trang Đến Beeftown từ 07/12/2026
+ * (bản mẫu A6) không còn KhungAnh: bước 1, 2 của "Ba bước tới bàn" là ảnh chụp thật của quán, bước 3 chỉ có chữ, không ảnh AI
+ * nào trên trang. Ảnh chụp thật lối vào và thang máy vẫn cần.
+ * Ngoại lệ tạm, Khánh quyết ngày 10/11/2026 (ba ngày trước khai trương): quầy và ảnh sản phẩm trang Mua thịt về được
+ * dùng ảnh AI tạm ChatGPT tạo cùng ngày qua cầu nối Codex — bốn id ANH_TAM —, có nhãn "Ảnh minh họa", tới khi có ảnh
+ * chụp thật. Lối vào, thang máy không bao giờ là ảnh AI (ảnh AI làm khách đi tìm dễ lạc).
+ * Từ 07/12/2026 cả bốn là ảnh dự phòng (mục du_phong, không dựng cỡ): ảnh quầy quay-chon-bo không trang nào dùng; thẻ
+ * Mua thịt về (hướng A, chủ quán: ảnh thật, không nhãn trên ảnh) dùng ảnh chụp thật của trang Các phần thịt bò theo bảng
+ * ANH_GOI (web/src/lib/anh-goi.ts) hay khung trống.
  *
  * File này đọc MÃ NGUỒN (không cần trình duyệt). Số đo trên trang đã dựng nằm ở
  * web/kiem-tra/do-giao-dien.mjs (phép đo anh, nhanKhay, trangChu, thucDon). Bất biến:
@@ -34,8 +36,8 @@
  *      <img> trỏ vào /anh/.
  *   5. Bốn quyết định của Khánh: hai dải tối còn nguyên; câu chính đúng từng chữ ở ba thứ tiếng;
  *      trang chủ đủ bảy khối theo thứ tự (khối thứ tám là chân trang của layout); hai ảnh bữa ăn ở
- *      đúng khối; lối vào, thang máy vẫn là KhungAnh; quầy chỉ dùng ảnh tạm quay-chon-bo; thẻ Mua thịt về chỉ
- *      dùng ba ảnh chụp thật của bảng ANH_GOI, không ảnh minh họa nào.
+ *      đúng khối; Đến Beeftown chỉ có ảnh chụp thật; thẻ Mua thịt về chỉ dùng ba ảnh chụp thật của bảng ANH_GOI,
+ *      không ảnh minh họa nào; ảnh quầy tạm không nơi nào gọi.
  *   6. Thẻ "Cách đọc nhãn khay": năm trường theo thứ tự, chỉ tên trường — không giá trị mẫu, không
  *      mã vạch giả; không nghiêng, không bóng đổ, không mã màu viết thẳng (nền lấy từ bảng màu).
  *   7. Ảnh món của trang Thực đơn (từ 07/12/2026, Khánh: "Lấy các ảnh trong menu đi"): 24 ảnh mon-menu-…,
@@ -114,31 +116,34 @@ const DA_CHINH_AI = ['phan-bo-diem-than'];
 // 04/12/2026: bỏ phan-bo-ba-chi cùng mục Ba chỉ bò (quán không còn bán); lõi vai bò nguyên gân chưa có ảnh (KhungAnh khay).
 const ANH_THAT = ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai',
   'phan-bo-la-galbi'];
-// Ảnh CHỤP THẬT TẠI BEEFTOWN (của chính quán): mặt tiền 63 Hồ Tùng Mậu, 01/12/2026 — khối Địa chỉ và lối lên của trang Đến
-// Beeftown. minhHoa: false; alt được nói đây là Beeftown và có số nhà, nhưng KHÔNG ghi số tầng (dòng chữ nhỏ trên biển ghi
-// tầng khác với "tầng 3" của mọi chữ công khai).
-const ANH_QUAN = ['mat-tien'];
+// Ảnh CHỤP THẬT TẠI BEEFTOWN (của chính quán), 63 Hồ Tùng Mậu, 01/12/2026: mat-tien (khối Địa chỉ và lối lên của trang Đến
+// Beeftown); tu-ben-kia-duong và bien-hieu (bước 1 và 2 của "Ba bước tới bàn", 07/12/2026). minhHoa: false; alt được nói đây là
+// Beeftown và có số nhà, nhưng KHÔNG ghi số tầng (dòng chữ nhỏ trên biển ghi tầng khác với "tầng 3" của mọi chữ công khai).
+// bien-hieu chụp hai tầng treo biển, không thấy GS25 nên alt của nó không nói GS25.
+const ANH_QUAN = ['mat-tien', 'tu-ben-kia-duong', 'bien-hieu'];
+const ANH_KHONG_THAY_GS25 = ['bien-hieu'];
 // Ảnh CHỤP THẬT TRONG BẾP BEEFTOWN (bếp gửi, ảnh T10 của bộ ảnh thật đã chọn): màn đầu trang chủ từ 07/12/2026 (hướng A).
 // minhHoa: false, không nhãn; alt đã duyệt tả cảnh (dao cắt lát khối bò trên thớt đỏ), KHÔNG gọi tên phần thịt (bếp chưa
 // xác nhận) và không nói đây là ảnh của quán — theo các luật câu tả như ảnh món.
 const ANH_BEP = ['dau-trang-cat-bo'];
 // Ảnh đang đặt trên trang và khung của từng ảnh. Ảnh dự phòng (chưa đặt ở đâu nên không dựng): mon-an-chia-se (rời
 // trang chủ 08/12/2026, khối Cả bữa đổi sang ô món), hero-vi-gas, bo-van-mo-can, bua-an-cung-ban (rời trang chủ
-// 07/12/2026), bo-xeo-vi, bo-cat-lat (cùng đợt ảnh menu mới của trang Thực đơn, 07/12/2026), mua-thit-mat,
-// mua-thit-dong-lanh, mua-kim-chi (ảnh tạm cũ của thẻ Mua thịt về, chuyển sang đây ngày 07/12/2026).
-const ANH_DU_PHONG = ['mon-an-chia-se', 'hero-vi-gas', 'bo-van-mo-can', 'bua-an-cung-ban', 'bo-xeo-vi', 'bo-cat-lat',
-  'mua-thit-mat', 'mua-thit-dong-lanh', 'mua-kim-chi'];
+// 07/12/2026), quay-chon-bo (rời màn đầu trang chủ và bước 3 Đến Beeftown 07/12/2026), bo-xeo-vi, bo-cat-lat (cùng đợt
+// ảnh menu mới của trang Thực đơn, 07/12/2026), mua-thit-mat, mua-thit-dong-lanh, mua-kim-chi (ảnh tạm cũ của thẻ
+// Mua thịt về, chuyển sang đây ngày 07/12/2026).
+const ANH_DU_PHONG = ['mon-an-chia-se', 'hero-vi-gas', 'bo-van-mo-can', 'bua-an-cung-ban', 'quay-chon-bo', 'bo-xeo-vi',
+  'bo-cat-lat', 'mua-thit-mat', 'mua-thit-dong-lanh', 'mua-kim-chi'];
 const ANH_DA_DAT = {
   // Màn đầu trang chủ: dải 5:2 dưới 600px, khung 4:5 từ 600px (CSS giữ dải 5:2 tới 899px).
   'dau-trang-cat-bo': ['5x2', '4x5'],
   // Ảnh món của trang Thực đơn: một khung vuông 1x1 cho ô lưới, ảnh nhỏ hàng Bộ sốt và tấm chi tiết món.
   ...Object.fromEntries(ANH_MON.map(id => [id, ['1x1']])),
-  // Ảnh tạm 10/11/2026: quầy 4:3 (bước 3 Đến Beeftown).
-  'quay-chon-bo': ['4x3'],
   // Trang Các phần thịt bò (AnhPhanBo.astro): sáu ảnh thật 4:3; ba trong số đó cũng ở thẻ Mua thịt về (ANH_GOI), cùng khung.
   ...Object.fromEntries(ANH_THAT.map(id => [id, ['4x3']])),
   // Mặt tiền (LenTang3 anhMatTien): dọc 4:5.
   'mat-tien': ['4x5'],
+  // Hai ảnh của "Ba bước tới bàn" (trang Đến Beeftown, 07/12/2026): 4:3.
+  'tu-ben-kia-duong': ['4x3'], 'bien-hieu': ['4x3'],
 };
 // Cỡ thật của các file gốc (để ngoài repo) — chép tay từ file. Bảy PNG của ChatGPT; 24 ảnh món của trang Thực đơn
 // (ô vuông 800 px cắt từ menu in / menu QR; hai ảnh quán chụp 2000 × 1500).
@@ -158,10 +163,12 @@ const CO_GOC = {
   'phan-bo-la-galbi-4x3.jpg': [1137, 853],
   // Ảnh chụp mặt tiền 01/12/2026, nguyên cỡ (dọc 3:4).
   'mat-tien-3x4.jpg': [1500, 2000],
+  // Hai ảnh chụp 01/12/2026: nhìn từ bên kia đường (vùng 4:3 cắt sẵn từ file 2000 × 1235), biển hiệu nguyên cỡ.
+  'tu-ben-kia-duong-4x3.jpg': [1288, 966], 'bien-hieu-4x3.jpg': [2000, 1500],
 };
 
 // ===========================================================================
-await nhom('1 · DANH MỤC ẢNH: ĐÚNG 42 ID, CỜ MINH HỌA, ALT BA THỨ TIẾNG TẢ ĐÚNG ẢNH', async () => {
+await nhom('1 · DANH MỤC ẢNH: ĐÚNG 44 ID, CỜ MINH HỌA, ALT BA THỨ TIẾNG TẢ ĐÚNG ẢNH', async () => {
   const idKhai = (doc(SRC, 'lib', 'anh.ts').match(/export\s+type\s+IdAnh\s*=\s*([^;]+);/)?.[1].match(/'([^']+)'/g) ?? []).map(s => s.slice(1, -1));
   const mong = [...ANH_AI, ...ANH_THAT, ...ANH_QUAN, ...ANH_BEP, ...ANH_MON_QUAN_CHUP].sort();
   ok(`IdAnh khai đúng ${mong.length} id: ${mong.join(', ')}`, JSON.stringify([...idKhai].sort()) === JSON.stringify(mong), idKhai.join(', '));
@@ -212,9 +219,10 @@ await nhom('1 · DANH MỤC ẢNH: ĐÚNG 42 ID, CỜ MINH HỌA, ALT BA THỨ T
       ok(`${ten}: không còn chữ của bộ ảnh cũ (vỉ gang, hương thảo, muối hạt, đĩa đá, bốn chén sốt)`, !CHU_ANH_CU.test(a), a.match(CHU_ANH_CU)?.[0]);
       ok(`${ten}: không chữ cấm`, timChuoiCam(a).length === 0, timChuoiCam(a).map(c => c.tim_thay).join(' | '));
       if (ANH_QUAN.includes(id)) {
-        // Ảnh của chính quán: gọi đúng Beeftown và GS25 (điều khách dùng để nhận ra tòa nhà); không số tầng nào.
-        ok(`${ten}: ảnh của quán — alt gọi tên Beeftown và GS25, không ghi số tầng`,
-           /Beeftown/.test(a) && /GS25/.test(a) && !SO_TANG[nn].test(a), a.match(SO_TANG[nn])?.[0]);
+        // Ảnh của chính quán: gọi đúng Beeftown, và GS25 khi trong ảnh thấy GS25 (điều khách dùng để nhận ra chỗ); không số tầng nào.
+        const thayGs25 = !ANH_KHONG_THAY_GS25.includes(id);
+        ok(`${ten}: ảnh của quán — alt gọi tên Beeftown, ${thayGs25 ? 'và GS25' : 'không nói GS25 (ảnh không thấy GS25)'}, không ghi số tầng`,
+           /Beeftown/.test(a) && /GS25/.test(a) === thayGs25 && !SO_TANG[nn].test(a), a);
         continue;
       }
       ok(`${ten}: tả món — không nói đây là ảnh của quán`, !NOI_LA_CUA_QUAN.test(a), a.match(NOI_LA_CUA_QUAN)?.[0]);
@@ -230,6 +238,11 @@ await nhom('1 · DANH MỤC ẢNH: ĐÚNG 42 ID, CỜ MINH HỌA, ALT BA THỨ T
        !CHU_VIET.test(boTenDuong(mt.alt?.en)) && /[가-힣]/.test(mt.alt?.ko ?? '') && /요\.$/.test(mt.alt?.ko ?? '') && !CHU_VIET.test(boTenDuong(mt.alt?.ko)),
        `${mt.alt?.en} · ${mt.alt?.ko}`);
   }
+  // Alt tiếng Việt của hai ảnh bước 1 và 2: lời đã duyệt, chép từng chữ (07/12/2026).
+  for (const [id, loi] of [
+    ['tu-ben-kia-duong', 'Mặt tiền số 63 Hồ Tùng Mậu nhìn từ bên kia đường, biển đỏ Beeftown ở trên cùng, cửa hàng GS25 ở tầng trệt.'],
+    ['bien-hieu', 'Biển đỏ Beeftown và biển Nhà hàng bò nướng ở hai tầng trên cùng, nhìn từ dưới đường.'],
+  ]) ok(`${id}: alt tiếng Việt đúng từng chữ`, DANH_MUC_ANH[id]?.alt?.vi === loi, DANH_MUC_ANH[id]?.alt?.vi);
   // Ảnh màn đầu trang chủ: alt tiếng Việt đúng từng chữ lời văn đã duyệt (vòng 2, alt-anh-dau-trang, bản A).
   ok('dau-trang-cat-bo: alt tiếng Việt đúng lời đã duyệt «Cận cảnh dao cắt lát khối thịt bò tươi có vân mỡ trên thớt đỏ.»',
      DANH_MUC_ANH['dau-trang-cat-bo']?.alt?.vi === 'Cận cảnh dao cắt lát khối thịt bò tươi có vân mỡ trên thớt đỏ.', DANH_MUC_ANH['dau-trang-cat-bo']?.alt?.vi);
@@ -600,15 +613,21 @@ await nhom('5 · QUYẾT ĐỊNH CỦA KHÁNH (11/10/2026, 07/12/2026): THẺ B�
      anhTrangThucDon.length > 0 && anhTrangThucDon.every(g => g.idDong === 'idAnh' && !g.id),
      anhTrangThucDon.map(g => `${g.file}: ${g.id ?? `{${g.idDong}}`}`).join(' | '));
 
-  // Lối vào và thang máy vẫn là khung đồ họa: ảnh AI vẽ một cánh cửa, một thang máy không giống thật thì khách đi
-  // tìm dễ lạc. Quầy (bước 3) là ảnh tạm quay-chon-bo — Khánh quyết 10/11/2026, tới khi có ảnh quầy chụp thật.
+  // Đến Beeftown, "Ba bước tới bàn" (bản mẫu A6, 07/12/2026): bước 1 và 2 là ảnh chụp thật của quán, bước 3 chỉ có chữ — tới khi
+  // có ảnh quầy chụp thật. Không ảnh AI, không hình vẽ giữ chỗ nào trên trang.
   const den = mauCua(doc(SRC, 'components', 'TrangDenBeeftown.astro'));
   const anhDen = goiAnh.filter(g => g.file === 'components/TrangDenBeeftown.astro');
-  ok('Đến Beeftown: lối vào, thang máy vẫn là <KhungAnh>; không còn KhungAnh quầy',
-     ['loi-vao', 'thang-may'].every(l => new RegExp(`<KhungAnh\\b[^>]*loai="${l}"`).test(den)) && !/<KhungAnh\b[^>]*loai="quay"/.test(den));
-  ok('Đến Beeftown: ảnh duy nhất là ảnh tạm quay-chon-bo 4:3 trên dải đen, hình thay là quầy',
-     anhDen.length === 1 && anhDen[0].id === 'quay-chon-bo' && anhDen[0].khung === '4x3' && anhDen[0].thayBang === 'quay'
-       && /<Anh\b[^>]*id="quay-chon-bo"[^>]*nenKhung="toi"/.test(den), anhDen.map(g => `${g.id} ${g.khung} ${g.thayBang}`).join(' | '));
+  const buocDen = den.match(/<li class="db-muc the">[\s\S]*?<\/li>/g) ?? [];
+  ok('Đến Beeftown: đúng ba bước, mỗi bước một thẻ trắng li.db-muc.the', buocDen.length === 3, `${buocDen.length} thẻ`);
+  ok('Đến Beeftown: bước 1 là ảnh tu-ben-kia-duong, bước 2 là ảnh bien-hieu — 4:3, lazy, hình thay lối vào; không ảnh nào khác',
+     JSON.stringify(anhDen.map(g => g.id)) === '["tu-ben-kia-duong","bien-hieu"]' && anhDen.every(g => g.khung === '4x3' && !g.uuTien && g.thayBang === 'loi-vao')
+       && /<Anh id="tu-ben-kia-duong"/.test(buocDen[0] ?? '') && /<Anh id="bien-hieu"/.test(buocDen[1] ?? ''), anhDen.map(g => `${g.id} ${g.khung} ${g.thayBang}`).join(' | '));
+  ok('Đến Beeftown: bước 3 chỉ có chữ — không ảnh, không hình giữ chỗ, không khung trống',
+     !!buocDen[2] && buocDen[2].includes('{c.b3TieuDe}') && !/<(?:Anh|KhungAnh|img|picture|figure|svg)\b|db-anh/.test(buocDen[2]), buocDen[2] ?? 'không thấy bước 3');
+  ok('Đến Beeftown: không còn KhungAnh nào trên trang, không ảnh AI nào (mọi <Anh> minhHoa: false)',
+     !/<KhungAnh\b/.test(den) && anhDen.length > 0 && anhDen.every(g => DANH_MUC_ANH[g.id]?.minhHoa === false) && !den.includes('anhMinhHoa'));
+  ok('Đến Beeftown: ba bước đứng trên nền kem sáng của trang (section.muc.be-kem.db-buoc), không còn dải đen',
+     /<section class="muc be-kem db-buoc"/.test(den) && !/\bbe-toi\b/.test(den));
   // Thẻ Mua thịt về (hướng A, 07/12/2026): ảnh chụp thật của trang Các phần thịt bò theo bảng ANH_GOI; gói khác là khung
   // trống (div aria-hidden, không chữ). Không ảnh minh họa, không nhãn. Không bao giờ: phan-bo-diem-than (giấy phép đòi
   // ghi tên, đã chỉnh bằng AI), phan-bo-loi-vai (ảnh đã lóc gân, gói còn gân), ba ảnh dự phòng mua-….
@@ -624,7 +643,8 @@ await nhom('5 · QUYẾT ĐỊNH CỦA KHÁNH (11/10/2026, 07/12/2026): THẺ B�
   ok('Thẻ Mua thịt về: không ảnh thì khung trống aria-hidden (div, không chữ, không hình thay của <Anh>; chỉ brandmark đỏ bằng <img> alt rỗng)',
      /\{idAnh \? \(\s*<Anh id=\{idAnh\}[^>]*\/>\s*\) : \(\s*<div class="mtv-anh-trong" aria-hidden="true" data-mtv-anh-trong><img src="\/thuong-hieu\/dau-bo-do\.svg" width="177" height="169" alt="" \/><\/div>\s*\)\}/.test(the));
   const NOI_DUOC = {
-    'components/TrangDenBeeftown.astro': ['quay-chon-bo'],
+    // Hai ảnh CHỤP THẬT của "Ba bước tới bàn" (07/12/2026) — không ảnh AI nào ở trang này.
+    'components/TrangDenBeeftown.astro': ['tu-ben-kia-duong', 'bien-hieu'],
     // Màn đầu trang chủ (hướng A, 07/12/2026): ảnh thật của bếp, không phải ảnh AI.
     'components/KhoiMoDau.astro': ANH_BEP,
     // Thẻ Mua thịt về: ba ảnh CHỤP THẬT của bảng ANH_GOI (07/12/2026) — không ảnh AI nào.
@@ -634,11 +654,11 @@ await nhom('5 · QUYẾT ĐỊNH CỦA KHÁNH (11/10/2026, 07/12/2026): THẺ B�
     // Sáu ảnh CHỤP THẬT (không phải ảnh AI) của trang Các phần thịt bò — Khánh quyết 23/11/2026.
     'components/AnhPhanBo.astro': ANH_THAT,
     // Ảnh chụp thật mặt tiền (không phải ảnh AI) — khối Địa chỉ và lối lên, chỉ trang Đến Beeftown (anhMatTien).
-    'components/LenTang3.astro': ANH_QUAN,
+    'components/LenTang3.astro': ['mat-tien'],
   };
   const ngoaiHaiTrang = goiAnhMo.filter(g => !['BuaAnCungNhau', 'TrangThucDon', 'ThucDonO'].some(c => g.file === `components/${c}.astro`)
     && !NOI_DUOC[g.file]?.includes(g.id));
-  ok('Ảnh minh họa chỉ nằm ở trang chủ, trang Thực đơn và chỗ ảnh tạm quay-chon-bo (quầy của Đến Beeftown); thẻ Mua thịt về chỉ ảnh thật', ngoaiHaiTrang.length === 0,
+  ok('Ảnh nào cũng ở đúng chỗ: ảnh minh họa chỉ ở trang chủ và Thực đơn; Đến Beeftown và thẻ Mua thịt về chỉ ảnh chụp thật', ngoaiHaiTrang.length === 0,
      ngoaiHaiTrang.map(g => `${g.file}: ${g.id}`).join(' | '));
   // Quán đóng thịt bằng skin-pack trên khay đen (Khánh xác nhận 11/11/2026): ba ảnh tạm có thịt vẽ đúng như thế, alt
   // ba thứ tiếng nói skin-pack và khay đen — không còn "túi hút chân không" hay khay nhựa trong.
@@ -651,9 +671,15 @@ await nhom('5 · QUYẾT ĐỊNH CỦA KHÁNH (11/10/2026, 07/12/2026): THẺ B�
   const sai = ANH_CO_THIT.flatMap(id => NGON_NGU.filter(nn => !SKIN_PACK_KHAY_DEN[nn](DANH_MUC_ANH[id]?.alt?.[nn] ?? '')).map(nn => `${id} [${nn}]`));
   ok('Ảnh có thịt (quay-chon-bo, mua-thit-mat, mua-thit-dong-lanh): alt ba thứ tiếng nói skin-pack trên khay đen — như quán đóng (Khánh, 11/11/2026)',
      sai.length === 0, sai.join(', '));
-  ok('Ảnh tạm chỉ ở đúng chỗ của nó: quay-chon-bo chỉ ở Đến Beeftown; ảnh dự phòng (mục du_phong, gồm ba ảnh mua-…) không trang nào gọi',
+  ok('Ảnh tạm và ảnh dự phòng (mục du_phong: quay-chon-bo, ba ảnh mua-…) không trang nào gọi',
      goiAnhMo.filter(g => ANH_TAM.includes(g.id)).every(g => NOI_DUOC[g.file]?.includes(g.id))
        && goiAnhMo.every(g => !ANH_DU_PHONG.includes(g.id)), goiAnhMo.filter(g => ANH_DU_PHONG.includes(g.id)).map(g => `${g.file}: ${g.id}`).join(' | '));
+  // Ảnh quầy tạm rời cả hai chỗ (07/12/2026): dự phòng, không nơi nào gọi, không còn file đã dựng.
+  const quayConDung = readdirSync(join(WEB, 'public', 'anh')).filter(f => f.startsWith('quay-chon-bo-'));
+  ok('quay-chon-bo là ảnh dự phòng: không component nào gọi, nằm ở "du_phong" của danh-sach.json, không còn file đã dựng và không còn dòng trong anh-tao-san.ts',
+     !goiAnh.some(g => g.id === 'quay-chon-bo') && !!danhSach.du_phong?.['quay-chon-bo'] && !danhSach.anh?.['quay-chon-bo']
+       && quayConDung.length === 0 && !doc(SRC, 'lib', 'anh-tao-san.ts').includes("'quay-chon-bo'"),
+     [...goiAnh.filter(g => g.id === 'quay-chon-bo').map(g => g.file), ...quayConDung].join(', '));
   ok('Chỗ của ảnh AI khi chưa dựng cỡ không bao giờ là hình lối vào hay thang máy (thayBang chỉ khay / ban-nuong; quầy chỉ cho quay-chon-bo)',
      goiAnh.every(g => [null, 'khay', 'ban-nuong'].includes(g.thayBang) || (g.thayBang === 'quay' && g.id === 'quay-chon-bo')
        || (g.thayBang === 'loi-vao' && ANH_QUAN.includes(g.id))),

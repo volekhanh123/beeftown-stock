@@ -42,6 +42,9 @@
  *      câu hỏi thường gặp, bước 1 của trang Đến Beeftown, menu gọn, JSON-LD; màn đầu trang
  *      chủ in bản đó và bỏ vế phường; dòng pháp nhân không đổi. Về lại kịch bản chưa công
  *      bố địa chỉ thì trang in lại địa chỉ cố định.
+ *      7c — trang Đến Beeftown (07/12/2026) ở day-du, gio-cong-bo, rong, dat-ban-dong × vi/en/ko: bước 1, 2 có ảnh chụp
+ *      thật, bước 3 chỉ chữ, không ảnh minh họa; hỏi đáp gập sẵn đúng bộ câu của từng trạng thái, mở được cả khi tắt
+ *      JavaScript; ba bước trên nền sáng; tiêu đề, mô tả, dữ liệu cấu trúc giữ nguyên.
  *   8. Form hỏi bàn (day-du) và form nộp hồ sơ (tuyen-dung-mo) ở 390 và 1440 px: ô một
  *      dòng (kể cả ô ngày) cao đúng 48px, ô nhiều dòng ≥ 48px, chữ 16px, nền trắng, viền
  *      #767676; nhãn 14–16px đặt trên ô, không placeholder; thẻ form nền xám nhạt #F4F4F4;
@@ -959,6 +962,123 @@ try {
       ok(`gio-khong-trua ${d}: không nhóm "Buổi trưa", không giờ trưa nào; giờ tối vẫn đủ (17:30…20:00)`,
          g.trua === 0 && g.toi === 1 && g.gio.length > 0 && g.gio.every(x => x >= '17:00') && g.gio[0] === '17:30', JSON.stringify(g));
     }
+  });
+
+  // =========================================================================
+  // Đến Beeftown theo bản mẫu A6 (07/12/2026): "Ba bước tới bàn" ra khỏi dải đen, bước 1 và 2 là ảnh chụp thật, bước 3 chỉ
+  // có chữ; hỏi đáp gập sẵn. Bộ câu hỏi và điều kiện hiện từng câu giữ như trang chữ-hiện-sẵn trước đó.
+  await nhom('7c · ĐẾN BEEFTOWN: ẢNH THẬT Ở BƯỚC 1 VÀ 2, BƯỚC 3 CHỈ CHỮ, KHÔNG ẢNH MINH HỌA, HỎI ĐÁP GẬP SẴN ĐÚNG BỘ CÂU', async () => {
+    const ALT_VI = [
+      'Mặt tiền số 63 Hồ Tùng Mậu nhìn từ bên kia đường, biển đỏ Beeftown ở trên cùng, cửa hàng GS25 ở tầng trệt.',
+      'Biển đỏ Beeftown và biển Nhà hàng bò nướng ở hai tầng trên cùng, nhìn từ dưới đường.',
+    ];
+    const CAU = { gio: 'Beeftown mở cửa mấy giờ?', gia: 'Ăn ở Beeftown khoảng bao nhiêu tiền?', len: 'Lên Beeftown bằng lối nào?',
+      xe: 'Gửi xe ở đâu?', dat: 'Đặt bàn thế nào?', dau: 'Beeftown này ở đâu?' };
+    const BO_CAU = { 'day-du': ['gia', 'len', 'xe', 'dat', 'dau'], 'gio-cong-bo': ['gio', 'gia', 'len', 'xe', 'dat', 'dau'],
+      rong: ['gia', 'len', 'xe', 'dau'], 'dat-ban-dong': ['gia', 'len', 'xe', 'dat', 'dau'] };
+    const doc7c = () => page.evaluate(() => {
+      const gon = e => (e?.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const hd = document.querySelector('main .db-hoi-dap');
+      return {
+        cau: [...hd.querySelectorAll('.cau-hoi > details > summary')].map(gon),
+        dap: [...hd.querySelectorAll('.cau-hoi .tra-loi')].map(gon),
+        mo: hd.querySelectorAll('details[open]').length,
+        hien: [...hd.querySelectorAll('.tra-loi')].filter(e => e.checkVisibility()).length,
+        thapNhat: Math.min(...[...hd.querySelectorAll('summary')].map(e => e.getBoundingClientRect().height)),
+        giuCho: document.querySelectorAll('main figcaption, main .chu-thich-anh, main .khung-anh').length,
+        chuMain: document.querySelector('main').textContent,
+        buoc: [...document.querySelectorAll('main .db-ds > li')].map(li => ({
+          the: li.classList.contains('the'),
+          hinh: li.querySelectorAll('img, picture, figure, svg').length,
+          anh: [...li.querySelectorAll('img')].map(i => ({ alt: i.alt, tai: i.loading, nguon: i.getAttribute('src'),
+            rong: i.getAttribute('width'), cao: i.getAttribute('height') })),
+        })),
+      };
+    });
+
+    for (const [kb, bo] of Object.entries(BO_CAU)) {
+      mayGia.datKichBan(kb);
+      for (const nn of NGON_NGU) {
+        const duong = duongDanTuongUng('/den-beeftown', nn);
+        await page.goto(goc + duong, { waitUntil: 'load' });
+        const h = await doc7c();
+        const tot = [
+          ok(`${kb} ${duong}: hỏi đáp đúng ${bo.length} câu như trước${nn === 'vi' ? ', đúng chữ và thứ tự' : ''}`,
+             nn === 'vi' ? JSON.stringify(h.cau) === JSON.stringify(bo.map(k => CAU[k])) : h.cau.length === bo.length, JSON.stringify(h.cau)),
+          ok(`${kb} ${duong}: câu hỏi đóng sẵn — không câu trả lời nào đang hiện; mỗi hàng bấm cao ≥ 56px`,
+             h.cau.length > 0 && h.mo === 0 && h.hien === 0 && h.thapNhat >= 55.5, `mở ${h.mo}, hiện ${h.hien}, hàng thấp nhất ${h.thapNhat}px`),
+          ok(`${kb} ${duong}: không ảnh minh họa, không nhãn "${chu(nn).anhMinhHoa}", không hình giữ chỗ nào trên trang`,
+             h.giuCho === 0 && !h.chuMain.includes(chu(nn).anhMinhHoa), `${h.giuCho} nhãn / hình giữ chỗ`),
+        ];
+        if (kb === 'day-du') {
+          const [b1, b2, b3] = h.buoc;
+          tot.push(
+            ok(`${duong}: ba bước là ba thẻ; bước 1, 2 mỗi bước một ảnh chụp thật (tải lười, giữ chỗ bằng width/height)`,
+               h.buoc.length === 3 && h.buoc.every(b => b.the) && [b1, b2].every(b => b.anh.length === 1 && b.anh[0].tai === 'lazy' && +b.anh[0].rong > 0 && +b.anh[0].cao > 0)
+                 && b1.anh[0].nguon.startsWith('/anh/tu-ben-kia-duong-4x3-') && b2.anh[0].nguon.startsWith('/anh/bien-hieu-4x3-'), JSON.stringify(h.buoc)),
+            ok(`${duong}: bước 3 chỉ có chữ`, !!b3 && b3.hinh === 0, JSON.stringify(b3)),
+            ok(`${duong}: alt hai ảnh ${nn === 'vi' ? 'đúng từng chữ đã duyệt' : 'có chữ, khác nhau, không gạch ngang'}`,
+               nn === 'vi' ? JSON.stringify([b1?.anh[0]?.alt, b2?.anh[0]?.alt]) === JSON.stringify(ALT_VI)
+                 : [b1, b2].every(b => (b?.anh[0]?.alt ?? '').length > 30 && !/[–—-]/.test(b.anh[0].alt)) && b1.anh[0].alt !== b2.anh[0].alt,
+               `${b1?.anh[0]?.alt} · ${b2?.anh[0]?.alt}`),
+          );
+        }
+        if (nn === 'vi' && kb !== 'rong') {
+          const dat = h.dap[bo.indexOf('dat')] ?? '';
+          const mong = kb === 'dat-ban-dong'
+            ? 'Bạn báo cho Beeftown ngày, giờ và số người. Nhà hàng kiểm tra rồi liên hệ để xác nhận — bàn chỉ được giữ sau khi nhà hàng xác nhận với bạn.'
+            : 'Bạn gửi yêu cầu ở trang Đặt bàn. Nhà hàng kiểm tra tình trạng bàn rồi liên hệ để xác nhận. Bàn chỉ được giữ sau khi nhà hàng xác nhận với bạn.';
+          tot.push(ok(`${kb} ${duong}: câu trả lời đặt bàn đúng bản của trạng thái form, vẫn kèm dòng hotline`, dat.startsWith(mong) && dat.includes('Cần hỏi nhanh? Gọi hotline:'), dat));
+        }
+        if (nn === 'vi') tot.push(ok(`${kb} ${duong}: câu giá "Khoảng 300.000 đến 500.000 đ/người."`, h.dap[bo.indexOf('gia')] === 'Khoảng 300.000 đến 500.000 đ/người.', h.dap[bo.indexOf('gia')]));
+        if (tot.includes(false)) await chupLoi(`den-beeftown-${kb}-${nn}`);
+      }
+    }
+
+    mayGia.datKichBan('day-du');
+    await page.goto(goc + '/den-beeftown', { waitUntil: 'load' });
+    // Mở bằng chuột và bằng bàn phím: <details> của trình duyệt, không cần mã.
+    const cauDau = page.locator('main .db-hoi-dap summary').first();
+    await cauDau.click();
+    const moChuot = await page.locator('main .db-hoi-dap details[open] .tra-loi').first().isVisible();
+    await cauDau.press('Enter');
+    const dongPhim = await page.locator('main .db-hoi-dap details[open]').count() === 0;
+    ok('/den-beeftown: câu hỏi mở bằng bấm, đóng lại bằng phím Enter', moChuot && dongPhim, `mở ${moChuot}, đóng ${dongPhim}`);
+    const khongJs = await trinhDuyet.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const trangKhongJs = await khongJs.newPage();
+    await trangKhongJs.goto(goc + '/den-beeftown', { waitUntil: 'load' });
+    await trangKhongJs.locator('main .db-hoi-dap summary').first().click();
+    ok('/den-beeftown khi tắt JavaScript: vẫn mở được câu hỏi', await trangKhongJs.locator('main .db-hoi-dap details[open] .tra-loi').first().isVisible());
+    await khongJs.close();
+
+    // Ba bước trên nền sáng: nền kem của trang, thẻ trắng, mọi chữ ≥ 4,5 : 1.
+    const mauBuoc = await page.evaluate(() => {
+      const so = s => s.match(/[\d.]+/g).slice(0, 3).map(Number);
+      const doSang = m => { const [r, g, b] = m.map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const khoi = document.querySelector('main .db-buoc');
+      const chu = [...khoi.querySelectorAll('.hieu, h2, h3, p, .db-so')].map(e => {
+        const nen = getComputedStyle(e.closest('.the') ?? khoi).backgroundColor;
+        const [a, b] = [doSang(so(getComputedStyle(e).color)), doSang(so(nen))].sort((x, y) => y - x);
+        return { chu: e.textContent.trim().slice(0, 20), tp: (a + 0.05) / (b + 0.05) };
+      });
+      return { nen: getComputedStyle(khoi).backgroundColor, the: [...khoi.querySelectorAll('.db-muc')].map(e => getComputedStyle(e).backgroundColor), chu };
+    });
+    ok('/den-beeftown: ba bước trên nền kem rgb(250, 244, 234), thẻ trắng', mauBuoc.nen === 'rgb(250, 244, 234)' && mauBuoc.the.length === 3 && mauBuoc.the.every(m => m === 'rgb(255, 255, 255)'), `${mauBuoc.nen} · ${mauBuoc.the.join(' ')}`);
+    ok('/den-beeftown: chữ của khối ba bước đạt tương phản ≥ 4,5 : 1', mauBuoc.chu.length >= 11 && mauBuoc.chu.every(c => c.tp >= 4.5),
+       mauBuoc.chu.filter(c => c.tp < 4.5).map(c => `${c.chu} ${c.tp.toFixed(2)}`).join(' | ') || `${mauBuoc.chu.length} đoạn chữ`);
+
+    // Tiêu đề trang, mô tả và dữ liệu cấu trúc không đổi theo đợt này; hỏi đáp không được chép vào dữ liệu cấu trúc.
+    const seo = await page.evaluate(() => ({
+      title: document.title,
+      moTa: document.querySelector('meta[name="description"]')?.content,
+      chinhTac: document.querySelector('link[rel="canonical"]')?.href,
+      ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => s.textContent).join('\n'),
+    }));
+    ok('/den-beeftown: tiêu đề, mô tả, canonical giữ nguyên; dữ liệu cấu trúc không có FAQPage / Question',
+       seo.title === 'Đường đến Beeftown — 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM'
+         && seo.moTa === 'Beeftown ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM. Lối vào riêng ngay cạnh GS25, đi thang máy lên tầng 3.'
+         && seo.chinhTac === 'https://beeftown.vn/den-beeftown' && seo.ld.includes('"Restaurant"') && !/FAQPage|"Question"/.test(seo.ld),
+       JSON.stringify({ ...seo, ld: seo.ld.length }));
   });
 
   await nhom('8 · THÀNH PHẦN CỦA FORM Ở 390 VÀ 1440 PX: Ô NHẬP, Ô CHỌN GIỜ, THẺ, CÂU LỖI', async () => {

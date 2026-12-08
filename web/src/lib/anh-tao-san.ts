@@ -14,9 +14,6 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
     '5x2': { rong: 1200, cao: 480, cac: [480, 800, 1200], mau: '#A27177' },
     '4x5': { rong: 1000, cao: 1250, cac: [480, 720, 1000], mau: '#AB6E76' },
   },
-  'quay-chon-bo': {
-    '4x3': { rong: 800, cao: 600, cac: [480, 800], mau: '#905942' },
-  },
   'phan-bo-dau-than-ngoai': {
     '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#B2826A' },
   },
@@ -109,5 +106,11 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
   },
   'mon-menu-kimchi': {
     '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#AF8A72' },
+  },
+  'tu-ben-kia-duong': {
+    '4x3': { rong: 960, cao: 720, cac: [400, 640, 960], mau: '#6F6D6A' },
+  },
+  'bien-hieu': {
+    '4x3': { rong: 960, cao: 720, cac: [400, 640, 960], mau: '#6D6E69' },
   },
 };

@@ -27,7 +27,8 @@
     "(Khánh 07/12/2026), không nhãn trên từng ảnh món. Danh sách tài sản: web/THIET-KE.md, mục 7.",
     "Màn đầu trang chủ (07/12/2026): ảnh thật dau-trang-cat-bo (T10) thay hero-vi-gas; trang chủ bỏ dải Quầy chọn bò và dải Rủ cả nhà,",
     "nên hero-vi-gas, bo-van-mo-can, bua-an-cung-ban chuyển sang 'du_phong' (file gốc vẫn ở ngoài repo, file đã dựng đã xóa).",
-    "Khối Cả bữa của trang chủ đổi sang sáu ô món có ảnh và giá (08/12/2026): mon-an-chia-se chuyển sang 'du_phong' (file đã dựng đã xóa)."
+    "Khối Cả bữa của trang chủ đổi sang sáu ô món có ảnh và giá (08/12/2026): mon-an-chia-se chuyển sang 'du_phong' (file đã dựng đã xóa).",
+    "Trang Đến Beeftown (07/12/2026): bước 3 chỉ còn chữ, nên quay-chon-bo cũng chuyển sang 'du_phong' (file đã dựng đã xóa)."
   ],
   "anh": {
     "dau-trang-cat-bo": {
@@ -40,17 +41,6 @@
       "khung": {
         "5x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] },
         "4x5": { "fx": 0.5, "fy": 0.5, "rong": [480, 720, 1000] }
-      }
-    },
-    "quay-chon-bo": {
-      "mo_ta": "Tủ kính mát bày các phần bò sống đóng skin-pack trên khay đen phẳng (quán đóng skin-pack, khay đen), mỗi khay một nhãn trắng không chữ — ảnh tạm cho bước 3 'Ghé quầy chọn bò' của trang Đến Beeftown (TrangDenBeeftown), tới khi có ảnh quầy chụp thật",
-      "nguon": {
-        "cong_cu": "ChatGPT · gọi qua Codex CLI · 10/11/2026 (sửa khay đen, skin-pack 11/11/2026)",
-        "da_chon": "bản bốn (11/11/2026): sửa từ bản ba (cùng bố cục), chỉ đổi cách đóng gói thành skin-pack thật (khay đen phẳng, màng ôm sát và dán xuống khay) — Khánh nhắc quán đóng skin-pack. Bản ba: đổi khay nhựa trong thành khay đen (Khánh xác nhận khay thật màu đen). Bản hai: sửa từ bản một, chỉ đổi vân mỡ cho vừa như bò Úc nuôi hạt — bản một vân mỡ dày kiểu wagyu, đẹp hơn thịt quán bán, đã bỏ"
-      },
-      "goc": "quay-chon-bo-4x3.png",
-      "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [480, 800] }
       }
     },
     "phan-bo-dau-than-ngoai": {
@@ -420,6 +410,30 @@
       "khung": {
         "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
       }
+    },
+    "tu-ben-kia-duong": {
+      "mo_ta": "63 Hồ Tùng Mậu nhìn từ bên kia đường: biển đỏ Beeftown trên cùng, GS25 ở tầng trệt — bước 1 của \"Ba bước tới bàn\", trang Đến Beeftown (TrangDenBeeftown). Ảnh chụp thật của quán, không người, không món.",
+      "nguon": {
+        "cong_cu": "Ảnh chụp thật tại 63 Hồ Tùng Mậu, 01/12/2026 (file 2000 × 1235 ngoài repo: Claude outputs/UI_Beeftown_2026-12-07/2_AnhThat/chon/mat-tien-nhin-tu-duong__MT03.jpg — cắt vùng x 713, y 170, 1288 × 966 thành tu-ben-kia-duong-4x3.jpg trước khi chạy script)",
+        "da_chon": "vùng 4:3 giữ biển Beeftown ở trên và biển GS25 ở đáy; bỏ biển cho thuê văn phòng, ban công nhà bên và màn hình quảng cáo có số điện thoại của nơi khác; không qua công cụ tạo ảnh"
+      },
+      "goc": "tu-ben-kia-duong-4x3.jpg",
+      "chat_luong": { "avif": 45, "webp": 62 },
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640, 960] }
+      }
+    },
+    "bien-hieu": {
+      "mo_ta": "Hai biển đỏ của Beeftown ở hai tầng trên cùng, nhìn từ dưới đường — bước 2 của \"Ba bước tới bàn\", trang Đến Beeftown (TrangDenBeeftown). Ảnh chụp thật của quán, không người, không món.",
+      "nguon": {
+        "cong_cu": "Ảnh chụp thật tại 63 Hồ Tùng Mậu, 01/12/2026 (file 2000 × 1500 ngoài repo: Claude outputs/UI_Beeftown_2026-12-07/2_AnhThat/chon/bien-hieu-den-beeftown__MT02.jpg — chép thành bien-hieu-4x3.jpg trước khi chạy script)",
+        "da_chon": "giữ nguyên khung 4:3; bề rộng lớn nhất 960 px: dòng chữ pháp lý nhỏ trên biển không đọc được; không qua công cụ tạo ảnh"
+      },
+      "goc": "bien-hieu-4x3.jpg",
+      "chat_luong": { "avif": 45, "webp": 62 },
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640, 960] }
+      }
     }
   },
   "du_phong": {
@@ -471,6 +485,17 @@
       "khung": {
         "3x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] },
         "4x3": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
+      }
+    },
+    "quay-chon-bo": {
+      "mo_ta": "Tủ kính mát bày các phần bò sống đóng skin-pack trên khay đen phẳng (quán đóng skin-pack, khay đen), mỗi khay một nhãn trắng không chữ — ảnh tạm của quầy, dự phòng từ 07/12/2026: màn đầu trang chủ và bước 3 trang Đến Beeftown đều bỏ, không trang nào dùng",
+      "nguon": {
+        "cong_cu": "ChatGPT · gọi qua Codex CLI · 10/11/2026 (sửa khay đen, skin-pack 11/11/2026)",
+        "da_chon": "bản bốn (11/11/2026): sửa từ bản ba (cùng bố cục), chỉ đổi cách đóng gói thành skin-pack thật (khay đen phẳng, màng ôm sát và dán xuống khay) — Khánh nhắc quán đóng skin-pack. Bản ba: đổi khay nhựa trong thành khay đen (Khánh xác nhận khay thật màu đen). Bản hai: sửa từ bản một, chỉ đổi vân mỡ cho vừa như bò Úc nuôi hạt — bản một vân mỡ dày kiểu wagyu, đẹp hơn thịt quán bán, đã bỏ"
+      },
+      "goc": "quay-chon-bo-4x3.png",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [480, 800] }
       }
     },
     "bo-xeo-vi": {

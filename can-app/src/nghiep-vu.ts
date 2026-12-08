@@ -156,6 +156,19 @@ export function duongDanMacDinh(): DuongDan {
   };
 }
 
+/**
+ * 2.19 — thư mục của Beeftown Đồng bộ cân (mot-nut.ts, chương trình một nút đưa cho người khác dùng): %APPDATA%\BeeftownDongBoCan
+ * giữ cấu hình, phiên đăng nhập, và (thư mục con du-lieu) dữ liệu vừa đọc từ cân. Người dùng không mở các file này nên không
+ * đặt ở Tài liệu. Riêng hẳn Beeftown Cân: hai chương trình trên cùng máy không đè file của nhau. BEEFTOWN_CAN_DU_LIEU (kiểm
+ * thử) đặt thẳng thư mục dữ liệu như duongDanMacDinh.
+ */
+export function duongDanMotNut(): DuongDan {
+  const appData = process.env.APPDATA;
+  const cauHinh = appData ? path.join(appData, 'BeeftownDongBoCan') : path.join(os.homedir(), '.beeftown-dong-bo-can');
+  const duLieu = process.env.BEEFTOWN_CAN_DU_LIEU?.trim();
+  return { cauHinh, duLieu: duLieu ? path.resolve(duLieu) : path.join(cauHinh, 'du-lieu') };
+}
+
 export interface CauHinh {
   ipCan: string;
   congCan: number;
@@ -967,6 +980,43 @@ export interface KetQuaGui {
 export type CachGui = 'hai-chieu' | 'mot-chieu' | 'day';
 /** Tên đường gửi trong câu báo. */
 export const tenCachGui = (c: CachGui) => (c === 'day' ? 'dây RS232' : c === 'hai-chieu' ? 'cổng hai chiều' : 'cổng 33571');
+
+// ---- 2.19: Beeftown Đồng bộ cân — một nút (mot-nut.ts, UngDung.dongBoMotNut) — CHƯA THỬ TRÊN CÂN THẬT ----------------
+/** Bước đang làm của một lần đồng bộ một nút — trang hiện câu theo bước. */
+export type BuocDongBo = 'kho' | 'tim-day' | 'doc-can' | 'gui';
+
+/** Tốc độ dây của chương trình một nút: cân để mặc định 9600 (thông số 41); cân của quán trả lời ở tốc độ này (19/10/2026). */
+export const BAUD_MOT_NUT = 9600;
+
+/** Cổng COM chắc chắn không phải dây cân (Bluetooth, modem, hồng ngoại): chương trình một nút không thử. */
+const KHONG_PHAI_DAY_CAN = /bluetooth|modem|infrared|hồng ngoại/i;
+
+export interface KetQuaDongBo {
+  /** Cổng COM cân trả lời. */
+  com: string;
+  /** Hàng mới, hàng đổi (giá, tên, HSD, ô mã) của kho so với cân lúc vừa đọc. 0 cả hai: cân đã khớp, không gửi gì. */
+  them: number;
+  sua: number;
+  soHangGui: number;
+  /** Cân đọc lại khớp (luôn true khi không cần gửi). false: đã gửi mà chưa đọc lại được — bấm lần nữa để kiểm. */
+  xacNhan: boolean;
+  /** Hàng đang trên cân mà kho không có: dây chỉ thêm / sửa được, hàng này vẫn nằm trên cân. */
+  conLai: { so: number; ten: string }[];
+  /**
+   * Hàng kho không đưa lên cân được (lapKeHoach: 'bo_qua', hay 'giu' kèm lý do — chưa có giá, giá vượt mức cân hiện được
+   * khi cân chưa đặt giá theo 100 g, mã cân dài quá…) kèm lý do. Có hàng thế này thì không báo xanh "đã khớp".
+   */
+  khongGui: { ten: string; lyDo: string }[];
+  /** Ngày tính HSD trên tem (giờ VN, 'YYYY-MM-DD') khi có hàng in HSD; null: không hàng nào in HSD. */
+  ngayHsd: string | null;
+  cau: string;
+  giay: number;
+}
+
+/** Lỗi của chương trình một nút: câu ngắn cho người dùng; chiTiet (câu gốc) cho người làm chương trình — trang để trong "Chi tiết". */
+export class LoiDongBo extends LoiCan {
+  constructor(cau: string, readonly chiTiet: string | null = null) { super(cau); }
+}
 
 /**
  * 2.7 — kết quả gửi thông số / chữ cài đặt / phím / mẫu tem (guiCaiDat). xacNhan: đọc lại qua cổng hai chiều thấy cân có
@@ -4442,6 +4492,144 @@ export class UngDung {
       this.nhoComThu(com, baud);
       return { com, baud, gio };
     });
+  }
+
+  // ---- 2.19: Beeftown Đồng bộ cân — một nút (mot-nut.ts) — CHƯA THỬ TRÊN CÂN THẬT -------------------------------------
+  /**
+   * Một nút làm cả việc, không cài đặt gì (chương trình đưa cho người khác dùng). Mọi vai kho được bấm, như tự gửi. Thứ tự:
+   *   1. đọc kho trước: chưa đăng nhập, mất mạng thì báo ngay, chưa đụng cân;
+   *   2. tìm cân ở đầu dây (timDayCan): thử từng cổng COM, cổng nào cân trả lời thì dùng cổng đó;
+   *   3. đọc CẢ dữ liệu trên cân ngay trên kết nối đó (khoảng 40 giây ở 9600 bit/giây) → file gốc mới (ghiNhanFileTuCan):
+   *      kế hoạch theo đúng thứ đang trên cân, không theo file cũ trên máy — cắm sang cân khác, hay ai đó vừa sửa trên cân,
+   *      vẫn đúng. Cân trả 0 hàng hay 0 thông số → không tin, không gửi gì (như docTuCanQuaWifi);
+   *   4. kế hoạch như tự gửi: giữ bì khay đang trên cân (ganBiKhay); nhưng gửi cả bật / tắt in HSD (người bấm nút, như Gửi
+   *      xuống cân). Hàng trên cân không còn trong kho: dây chỉ thêm / sửa nên hàng đó vẫn nằm trên cân — nói ra (conLai);
+   *   5. không có hàng thêm / sửa → "đã khớp", không gửi gì; có → guiKeHoach: chỉ các hàng thêm / sửa qua dây, rồi đọc lại
+   *      để kiểm; chỉ ghi nhận khi đọc lại khớp.
+   * Không giữ kết nối, không tự gửi, không chạy nền. `bao`: bước đang làm (trang hiện câu theo bước).
+   */
+  dongBoMotNut(bao: (b: BuocDongBo) => void = () => {}): Promise<KetQuaDongBo> {
+    return this.motLuc(async () => {
+      const bd = this.bayGio();
+      bao('kho');
+      let kho: KhoChoCan;
+      try { kho = await this.docKhoChoCan(true); }
+      catch (e) {
+        // Câu của docKhoChoCan nói "việc với cân qua WiFi vẫn chạy" — không đúng ở đây. Chưa đăng nhập, lỗi khác: giữ câu gốc.
+        if (!/mạng|internet|không trả lời/i.test(cauLoi(e))) throw e;
+        throw new LoiDongBo('Không đọc được kho Beeftown (mạng internet chậm hay mất). Chưa đụng tới cân. Kiểm tra internet rồi bấm '
+          + 'Đồng bộ lại.', cauLoi(e));
+      }
+      bao('tim-day');
+      const { kn, com } = await this.timDayCan();
+      bao('doc-can');
+      let du: Uint8Array;
+      try { du = (await docFileTuKetNoi(kn)).du; }
+      catch (e) { throw this.loiDayMotNut(e, 'đọc dữ liệu trong cân'); }
+      finally { kn.dong(); }
+      const f = docFileCan(du);
+      const soTms = f.dong.filter(d => d.startsWith('TMS\t')).length;
+      if (!f.plu.length || !soTms) {
+        throw new LoiDongBo(`Đọc qua dây được ${f.plu.length} hàng, ${soTms} thông số: không tin được là cân trống nên chưa gửi gì. `
+          + 'Bấm Đồng bộ lại; vẫn vậy thì nhờ quản lý dùng Beeftown Cân (nạp bằng USB).');
+      }
+      this.ghiNhanFileTuCan(du);
+      const p = await this.dung(false, true, kho);
+      const { them, sua } = p.kh.dem;
+      // Hàng kho bị bỏ qua (chưa có giá, giá quá mức cân hiện được…): không kể ra thì người bấm tưởng cân đã khớp kho.
+      const khongGui = p.kh.dong.filter(d => d.loai === 'bo_qua' || (d.loai === 'giu' && d.lyDo))
+        .map(d => ({ ten: d.ten, lyDo: d.lyDo ?? '' }));
+      const ketQua = (k: { soHangGui: number; xacNhan: boolean; cau: string }): KetQuaDongBo => ({
+        com, them, sua, ...k, conLai: p.conLai.map(h => ({ so: h.so, ten: h.ten })), khongGui,
+        ngayHsd: p.moi.plu.some(x => x.hsd !== null) ? p.ngayHsd : null, giay: Math.round((this.bayGio() - bd) / 1000),
+      });
+      if (them + sua === 0) {
+        this.ghiNhanHsdKhop(p.kh, p.ngayHsd);
+        return ketQua({ soHangGui: 0, xacNhan: true, cau: khongGui.length
+          ? `Không có gì gửi được: ${khongGui.length} hàng kho không đưa lên cân được (xem dưới), các hàng khác đã khớp kho.`
+          : 'Cân đã khớp kho, không cần gửi gì.' });
+      }
+      bao('gui');
+      let k: KetQuaGui;
+      try { k = await this.guiKeHoach(p, false, true); }
+      catch (e) {
+        if (this.chuaXacNhan()?.loai === 'lech') {
+          throw new LoiDongBo('Đã gửi xuống cân nhưng đọc lại thấy cân chưa nhận đủ. Để cân đứng yên ở màn hình Prog → 4 → 3 '
+            + '(không ai bấm cân) rồi bấm Đồng bộ lại.', cauLoi(e));
+        }
+        throw this.loiDayMotNut(e, 'gửi xuống cân');
+      }
+      const phan = [them ? `${them} hàng mới` : '', sua ? `${sua} hàng đổi` : ''].filter(Boolean).join(', ');
+      return ketQua({
+        soHangGui: k.soHangGui, xacNhan: k.xacNhan,
+        cau: k.xacNhan ? `Xong: đã gửi ${phan}, cân đọc lại khớp kho.`
+          : `Đã gửi ${phan} nhưng chưa đọc lại được cân để kiểm. Để cân ở màn hình Prog → 4 → 3 rồi bấm Đồng bộ lần nữa để kiểm.`,
+      });
+    });
+  }
+
+  /**
+   * 2.19 — tìm cân ở đầu dây cho chương trình một nút: thử từng cổng COM (cổng lần trước trước; bỏ Bluetooth, modem) ở
+   * BAUD_MOT_NUT, bắt tay như hãng. Quên mã máy cân lần trước (cắm sang cân khác vẫn được: dongBoMotNut đọc lại cả cân trước
+   * khi gửi); cân trả lời ở cổng nào thì lưu cổng đó làm đường chính cùng mã máy cân này (các lần nối sau trong cùng lần đồng
+   * bộ phải đúng cân này — kiemMayHaiChieu) và trả kết nối đang mở. Không cổng nào được → LoiDongBo nói đúng chuyện: chưa cắm
+   * dây, cổng bận, cân trả lời lạ (sai tốc độ), hay cân không ở Prog → 4 → 3.
+   */
+  private async timDayCan(): Promise<{ kn: KetNoiCan; com: string }> {
+    let ds: CongCom[];
+    try { ds = await dsCongCom(this.phu.chayPs); }
+    catch (e) { throw new LoiDongBo('Không đọc được danh sách cổng của máy tính. Rút dây ra cắm lại rồi bấm Đồng bộ lại.', cauLoi(e)); }
+    const thu = ds.filter(c => !KHONG_PHAI_DAY_CAN.test(c.moTa));
+    if (!thu.length) {
+      throw new LoiDongBo('Máy tính chưa thấy dây cân. Cắm dây USB RS232 vào máy tính, chờ vài giây rồi bấm Đồng bộ lại.',
+        ds.length ? `Cổng có trên máy (không phải dây cân): ${ds.map(c => c.moTa).join('; ')}` : null);
+    }
+    // Cổng lần trước trước, rồi dây chuyển USB (CH340, Prolific, FTDI, CP210x…), rồi cổng còn lại (COM1 trên bo mạch).
+    const nho = this.cauHinh().com;
+    const hang = (c: CongCom) => (c.ten === nho ? 0 : /usb|ch34|prolific|ftdi|cp21|pl23/i.test(c.moTa) ? 1 : 2);
+    thu.sort((a, b) => hang(a) - hang(b));
+    const ch = { ...this.cauHinh() };
+    delete ch.macHaiChieu;
+    ghiJson(this.fileCauHinh, ch, this.phu.vietByte);
+    const hong: { com: string; e: unknown }[] = [];
+    for (const c of thu) {
+      try {
+        const kn = await moKetNoiDay(c.ten, BAUD_MOT_NUT, this.phu.tuyHaiChieu ?? {}, this.phu.moCauNoi);
+        this.ghiThem({ duongCan: 'day', com: c.ten, baud: BAUD_MOT_NUT, ...(kn.thongTin.mac ? { macHaiChieu: kn.thongTin.mac } : {}) });
+        return { kn, com: c.ten };
+      } catch (e) { hong.push({ com: c.ten, e }); }
+    }
+    const chiTiet = hong.map(h => `${h.com}: ${cauLoi(h.e)}`).join('\n');
+    const ds2 = (l: typeof hong) => l.map(h => h.com).join(', ');
+    const ban = hong.filter(h => h.e instanceof LoiDay && /đang bị chương trình khác dùng/.test(h.e.message));
+    if (ban.length) {
+      throw new LoiDongBo(`Cổng ${ds2(ban)} đang bị chương trình khác dùng (Beeftown Cân, phần mềm cân của hãng…). `
+        + 'Tắt chương trình đó rồi bấm Đồng bộ lại.', chiTiet);
+    }
+    const la = hong.filter(h => h.e instanceof LoiGiaoThuc && h.e.loai !== 'khong-noi');
+    if (la.length) {
+      throw new LoiDongBo(`Có thiết bị trả lời ở ${ds2(la)} nhưng không đọc được câu trả lời. Trên cân bấm lại Prog → 4 → 3 rồi bấm `
+        + 'Đồng bộ lại; vẫn vậy thì kiểm tốc độ dây của cân: Prog → 1 → 2, thông số 41 phải là 5 (9600).', chiTiet);
+    }
+    throw new LoiDongBo(`Cân không trả lời qua dây (đã thử ${ds2(hong)}). Trên cân bấm Prog → 4 → 3 và để cân ở màn hình đó, `
+      + 'rồi bấm Đồng bộ lại. Vẫn vậy: rút dây ra cắm lại cho chặt ở hai đầu.', chiTiet);
+  }
+
+  /** 2.19 — lỗi của dây giữa lúc đồng bộ một nút → câu ngắn kèm cách làm; câu gốc vào chiTiet. Lỗi khác giữ nguyên. */
+  private loiDayMotNut(e: unknown, viec: string): Error {
+    if (e instanceof LoiDongBo) return e;
+    if (e instanceof LoiKhacMay) {
+      return new LoiDongBo(`Dây vừa được cắm sang cân khác lúc ${viec}. Chưa ghi nhận gì; bấm Đồng bộ lại.`, cauLoi(e));
+    }
+    if (e instanceof LoiKhongNoi || (e instanceof LoiGiaoThuc && e.loai === 'khong-noi')) {
+      return new LoiDongBo(`Cân thôi nghe dây lúc ${viec} (có ai bấm cân, hay cân đã rời màn hình Prog → 4 → 3). `
+        + 'Trên cân bấm lại Prog → 4 → 3, để cân đứng yên rồi bấm Đồng bộ lại.', cauLoi(e));
+    }
+    if (e instanceof LoiGiaoThuc || e instanceof LoiDay) {
+      return new LoiDongBo(`Dây trục trặc lúc ${viec}. Cắm chặt dây ở hai đầu, để cân ở màn hình Prog → 4 → 3 rồi bấm Đồng bộ lại.`,
+        cauLoi(e));
+    }
+    return e instanceof Error ? e : new LoiCan(cauLoi(e));
   }
 }
 
