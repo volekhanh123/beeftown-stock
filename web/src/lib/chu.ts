@@ -187,7 +187,6 @@ const VI = {
   nhomNuocSuoi: 'Nước suối',
   nhomSignature: 'Signature',
   nhomBia: 'Bia',
-  setSot: 'Sốt và rau cuốn cho phần nướng (gọi riêng)',
   // Luật quảng cáo rượu bia: in kèm MỌI chỗ nhắc tới đồ uống có cồn.
   luatRuou: 'Beeftown không phục vụ đồ uống có cồn cho người dưới 18 tuổi.',
   khamPhaThucDon: 'Khám phá thực đơn',
@@ -356,7 +355,6 @@ const EN: Bo = {
   nhomNuocSuoi: 'Water',
   nhomSignature: 'Signature drinks',
   nhomBia: 'Beer',
-  setSot: 'Sauces and wrap greens for the grill (ordered separately)',
   luatRuou: 'Beeftown does not serve alcohol to anyone under 18.',
   khamPhaThucDon: 'Explore the menu',
   datBan: 'Book a table',
@@ -477,7 +475,6 @@ const KO: Bo = {
   nhomNuocSuoi: '생수',
   nhomSignature: '시그니처 드링크',
   nhomBia: '맥주',
-  setSot: '구이용 소스와 쌈 채소 (별도 주문)',
   luatRuou: 'Beeftown은 만 18세 미만에게 주류를 제공하지 않아요.',
   khamPhaThucDon: '메뉴 둘러보기',
   datBan: '테이블 예약',

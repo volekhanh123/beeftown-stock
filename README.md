@@ -358,7 +358,7 @@ Kiểm thử: `crm/test/test-sao-luu.mjs` (chính hai script, với `supabase` v
 
 - [ ] Mỗi câu trên trang, Khánh nói được nó lấy từ đâu. Câu nào không nói được thì xóa.
 - [ ] Tìm trong trang: giá, ngày, giờ, số điện thoại, và các từ *phòng riêng, Wagyu, than, rẻ, số một, duy nhất*. **Có một kết quả là fail.** Làm cả ở `/en` và `/ko` — bản dịch máy đã qua bộ lọc chữ cấm, nhưng mắt người vẫn là lần kiểm cuối.
-- [ ] Không ảnh nào là ảnh kho. Ảnh chụp thì Khánh nói được ai chụp và chụp khi nào; ảnh tạo bằng AI thì có nhãn "Ảnh minh họa" ngay trên ảnh và không cho thấy quầy, khay, không gian quán, lối vào, thang máy hay mặt người — trừ các ảnh tạm 10/11/2026 (ảnh sản phẩm Mua thịt về), thay ngay khi có ảnh chụp thật.
+- [ ] Không ảnh nào là ảnh kho. Ảnh chụp thì Khánh nói được ai chụp và chụp khi nào; ảnh tạo bằng AI thì có nhãn "Ảnh minh họa" ngay trên ảnh và không cho thấy quầy, khay, không gian quán, lối vào, thang máy hay mặt người — bốn ảnh tạm 10/11/2026 từ 07/12/2026 là ảnh dự phòng, không trang nào dùng.
 
 **Trước khi bật form đặt bàn**
 

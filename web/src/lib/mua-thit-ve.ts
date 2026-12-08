@@ -221,7 +221,7 @@ export type TrangThaiTrang = 'chua_mo' | 'loi' | 'mo' | 'het_quay';
 /**
  * NEO CỦA MỘT GÓI: id của thẻ sản phẩm trên trang Mua thịt về (MuaThitThe.astro), `goi-<mã sản phẩm>`. Mã sản phẩm của
  * 0099 chỉ có chữ thường không dấu, số, gạch nối (MA_SAN_PHAM) nên là id hợp lệ và ổn định — không đổi khi chủ đổi tên,
- * giá hay thứ tự. Ba nơi dùng cùng hàm này: id của thẻ, link "Xem các gói" ở đầu trang, và `url` trong JSON-LD.
+ * giá hay thứ tự. Hai nơi dùng cùng hàm này: id của thẻ và `url` trong JSON-LD (link từ trang Các phần thịt bò tới đó).
  */
 export function idNeoGoi(maSanPham: string): string {
   return `goi-${maSanPham}`;

@@ -364,8 +364,9 @@ try {
     const nhan = page.locator('form[data-hoi-ban] label:has(input[name="gio"]:not([disabled]))').first();
     if (await nhan.count()) await nhan.click();
     else await page.locator('form[data-hoi-ban] input[name="gio"]:not([disabled])').first().check({ force: true });
-    const soKhach = page.locator('form[data-hoi-ban] select[name="so_khach"]');
-    if (await soKhach.count()) await soKhach.selectOption('2');
+    // Số người: chip radio (bố cục 07/12/2026) — bấm chip 2 như khách.
+    const soKhach = page.locator('form[data-hoi-ban] label:has(input[name="so_khach"][value="2"])');
+    if (await soKhach.count()) await soKhach.click();
     await page.fill('form[data-hoi-ban] [name="ho_ten"]', KHACH.ho_ten);
     await page.fill('form[data-hoi-ban] [name="sdt"]', KHACH.sdt);
   }
@@ -416,9 +417,9 @@ try {
       const totHoiNhanh = [
         ok(`${trangChu}: hỏi bàn nhanh → ${duongDanTuongUng('/dat-ban', nn)}?ngay=${ngayChon}&so_khach=4#hb-gio`,
            diaChi.searchParams.get('ngay') === ngayChon && diaChi.searchParams.get('so_khach') === '4' && diaChi.hash === '#hb-gio', page.url()),
-        ok(`${trangChu}: trang Đặt bàn mở đúng ngày đã chọn và ô số người chọn sẵn 4`,
+        ok(`${trangChu}: trang Đặt bàn mở đúng ngày đã chọn và chip số người 4 chọn sẵn`,
            await page.locator('form[data-doi-ngay] input[name="ngay"]').getAttribute('value') === ngayChon
-             && await page.locator('form[data-hoi-ban] select[name="so_khach"]').inputValue() === '4'),
+             && await page.locator('form[data-hoi-ban] input[name="so_khach"]:checked').getAttribute('value').catch(() => null) === '4'),
       ];
       if (totHoiNhanh.includes(false)) await chupLoi(`hoi-nhanh${trangChu}`);
 
@@ -616,6 +617,8 @@ try {
       ok(`đổi ngày ${hoiBan}: trang mở ở hôm nay (điều kiện của phép thử)`,
          await page.locator('form[data-hoi-ban] input[type="hidden"][name="ngay"]').inputValue() === homNay);
       const ngayMoi = congNgay(homNay, 1);
+      // Ô lịch ẩn khi ngày là hôm nay (ba nút ngày): "Ngày khác" mở nó, rồi đổi ngày bằng nút "Xem ngày này" như trước.
+      await page.locator('[data-ngay-nhanh="khac"]').click();
       await page.fill('form[data-doi-ngay] input[name="ngay"]', ngayMoi);
       const sau = page.waitForNavigation({ waitUntil: 'load', timeout: 30000 });
       await page.locator('form[data-doi-ngay] [type="submit"]').click();
@@ -1097,13 +1100,18 @@ try {
         await page.goto(goc + hoiBan, { waitUntil: 'load' });
         const nhan = `${hoiBan} · ${rong}px`;
         const tot = await doTheoQuyTac(nhan);
+        // Ô lịch nằm sau nút "Ngày khác", dịp và ghi chú trong phần "Thông tin thêm" (bố cục 07/12/2026): mở cả hai như
+        // khách rồi mới đo đủ năm ô.
+        if (await page.locator('[data-ngay-nhanh="khac"]').count()) await page.locator('[data-ngay-nhanh="khac"]').click();
+        if (await page.locator('details.hb-them:not([open]) > summary').count()) await page.locator('details.hb-them > summary').click();
         const o = await page.evaluate(doO, 'form[data-hoi-ban], form[data-doi-ngay]');
         tot.push(ok(`${nhan}: ${o.soO} ô nhập, ô chọn — ô một dòng (kể cả ô ngày) cao đúng 48px, chữ 16px, nền trắng, viền 1px #767676`,
           o.soO >= 5 && o.coNgay && o.oSai.length === 0, `${o.coNgay ? '' : 'không thấy ô ngày · '}${o.oSai.slice(0, 4).join(' | ')}`));
         tot.push(ok(`${nhan}: mỗi ô có nhãn 14–16px đặt trên ô, không ô nào dùng placeholder thay nhãn`,
           o.nhanSai.length === 0, o.nhanSai.slice(0, 4).join(' | ')));
+        // Thẻ form là thẻ .the của khung trang: trắng trên nền kem (07/12/2026; trước đó xám nhạt #F4F4F4).
         const nenThe = await page.locator('.hb-the').first().evaluate(el => getComputedStyle(el).backgroundColor);
-        tot.push(ok(`${nhan}: thẻ form nền xám nhạt #F4F4F4`, nenThe === MAU.nenNhat, nenThe));
+        tot.push(ok(`${nhan}: thẻ form nền trắng (thẻ .the của khung trang), không còn xám nhạt #F4F4F4`, nenThe === MAU.trang, nenThe));
 
         const chip = page.locator('form[data-hoi-ban] .hb-chip-o:has(input:not([disabled]))').first();
         const doChip = () => chip.locator('span').evaluate(sp => {
@@ -1806,8 +1814,9 @@ try {
       so: await p.locator('header .dt-nav li').count() + await p.locator('header a.dt-hoi-ban').count(),
       coMua: await p.locator(`header nav a[href="${duongMua(nn)}"]`).count() > 0,
     });
-    // Thẻ gọn kiểu El Gaucho (Khánh 03/11/2026): trên thẻ chỉ tên, giá "Từ …" (một gói: nhãn gói và giá), nút "Chọn gói"
-    // hay chữ tạm hết; hàng gói, giá từng gói, ô chọn nằm trong hộp chọn (popover, đóng khi mới vào trang).
+    // Thẻ hướng A (07/12/2026): ảnh hay khung trống, tên (nút mở hộp chi tiết), "N cỡ gói" hay nhãn của gói duy nhất,
+    // giá "Từ …" (một gói: giá), rồi nút "Chọn gói" hay chữ tạm hết; hàng gói, giá từng gói, ô chọn, gu, cách dùng, link
+    // sang phần thịt nằm trong hộp chi tiết (popover, đóng khi mới vào trang).
     const docThe = p => p.evaluate(() => [...document.querySelectorAll('#chon-goi article')].map(a => {
       const nut = a.querySelector('[data-mtv-mo-hop]');
       const hop = a.querySelector('[data-mtv-hop]');
@@ -1823,7 +1832,7 @@ try {
         gia: [...a.querySelectorAll('.mtv-goi .mtv-gia[data-tien]')].map(e => e.textContent.trim()),
         tamHet: [...a.querySelectorAll('.mtv-goi [data-mtv-tam-het]')].map(e => e.textContent.trim()),
         o: [...a.querySelectorAll('select.mtv-so')].map(e => e.name),
-        coGoi: (a.querySelector('.mtv-the-chan .mtv-co-goi')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        coGoi: (a.querySelector(':scope > .mtv-co-goi')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
         gu: a.querySelector('.mtv-gu')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
         cachDung: a.querySelector('[data-mtv-hop] .mtv-cach-dung')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
       };
@@ -1851,10 +1860,13 @@ try {
         cachDung: coHop && sp.cachDung ? `${CACH_DUNG[nn]} ${sp.cachDung}` : null,
       };
     });
-    /** Mở hộp chọn của thẻ có gói `khoa` (nút "Chọn gói"), làm `viec(hop)` trong hộp, rồi bấm Xong. */
+    /** Mở hộp chi tiết của thẻ có gói `khoa`, làm `viec(hop)` trong hộp, rồi bấm Xong. Sản phẩm nhiều cỡ: nút "Chọn gói".
+     *  Sản phẩm một cỡ (hướng A): nút đó là một chạm (đặt 1 gói), nên mở bằng tên — cũng là popovertarget, chạy cả khi
+     *  tắt JavaScript. */
     const trongHop = async (p, khoa, viec) => {
       const the = p.locator('#chon-goi article', { has: p.locator(`select.mtv-so[name="${khoa}"]`) });
-      await the.locator('[data-mtv-mo-hop]').click();
+      const nutChon = the.locator('[data-mtv-mo-hop]:not([data-mtv-mot-cham])');
+      await (await nutChon.count() ? nutChon : the.locator('[data-mtv-mo-chi-tiet]')).click();
       const hop = the.locator('[data-mtv-hop]');
       await hop.locator(`select.mtv-so[name="${khoa}"]`).waitFor({ state: 'visible', timeout: 5000 });
       await viec(hop);
@@ -1878,6 +1890,22 @@ try {
       await p.waitForLoadState('networkidle').catch(() => {});
     };
     const goiDat = () => mayGia.nhatKy().filter(x => x.ham === 'tao_don_mua_thit');
+    /** Dòng "Đơn của bạn": chữ của dòng rồi tiền — không đọc cụm −, số, + của dòng (hướng A), đọc số đó riêng ở docSoDong. */
+    const docDong = p => p.locator('[data-mtv-dong-don] li').evaluateAll(ls => ls.map(li =>
+      [li.querySelector('.mtv-dong-chu'), li.querySelector(':scope > [data-tien]')].map(e => e?.textContent ?? '').join('').replace(/\s+/g, ' ').trim()));
+    const docSoDong = p => p.locator('[data-mtv-dong-don] li .mtv-so-dong').allInnerTexts();
+    /** Chạy trong trang (napMotDongLink đặt vào window): chữ của link trên một dòng, mũi tên (svg) cùng dòng với chữ. Link có
+     *  thể cao 48px (vùng chạm) nên không đo chiều cao link mà đo từng dòng của chữ. */
+    function motDongLink(a) {
+      const t = a && [...a.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+      if (!t) return false;
+      const r = document.createRange(); r.selectNodeContents(t);
+      const k = [...r.getClientRects()];
+      const svg = a.querySelector('svg')?.getBoundingClientRect();
+      const giua = svg ? svg.top + svg.height / 2 : k[0].top;
+      return new Set(k.map(x => Math.round(x.top))).size === 1 && giua >= k[0].top - 4 && giua <= k[0].bottom + 4;
+    }
+    const napMotDongLink = p => p.evaluate(`window.motDongLink = ${motDongLink}`);
 
     // ---- mua-thit-mo: danh sách gói, ô giao hàng, không Zalo, không nhận tại quầy, bề rộng ----------------------
     mayGia.datKichBan('mua-thit-mo');
@@ -1894,7 +1922,9 @@ try {
             ok(`${nhan}: HTTP 200, một h1, không lỗi JavaScript`, r?.status() === 200 && await p.locator('h1').count() === 1 && !loiJs.length,
                `HTTP ${r?.status()} ${loiJs.slice(0, 2).join(' | ')}`),
             ok(`${nhan}: thẻ gọn đúng nhóm (tên, "Từ" + giá rẻ nhất, nút "Chọn gói", hộp đóng); trong hộp đúng nhãn gói, giá trong [data-tien], gói tạm hết có giá không ô chọn`,
-               JSON.stringify(the) === JSON.stringify(theMong(menu, nn, true, 'mua-thit-mo')), JSON.stringify(the).slice(0, 400)),
+               JSON.stringify(the) === JSON.stringify(theMong(menu, nn, true, 'mua-thit-mo')),
+               (() => { const m = theMong(menu, nn, true, 'mua-thit-mo'); const i = the.findIndex((t, j) => JSON.stringify(t) !== JSON.stringify(m[j]));
+                        return i < 0 ? `${the.length} thẻ, cần ${m.length}` : `thẻ ${i}: thấy ${JSON.stringify(the[i])} · cần ${JSON.stringify(m[i])}`; })()),
             ok(`${nhan}: ô họ tên, số điện thoại, địa chỉ, ghi chú hiện và có nhãn; nút "${DAT_HANG[nn]}"`,
                (await Promise.all(['ho_ten', 'sdt', 'dia_chi', 'ghi_chu'].map(async ten => {
                  const o = p.locator(`form[data-mtv-form] [name="${ten}"]`);
@@ -1932,42 +1962,45 @@ try {
           const phuGio = motDong(await p.locator('.mtv-ba-dieu li').nth(2).locator('.mtv-dieu-phu').innerText().catch(() => ''));
           tot.push(ok(`${nhan}: dải ba điều — ${BA_DIEU[nn].join(' · ')}; dòng phụ thứ ba là giờ giao đã công bố`,
                       JSON.stringify(dieu) === JSON.stringify(BA_DIEU[nn]) && phuGio === motDong(GIO_NHAN_THU[nn]), `${JSON.stringify(dieu)} · ${phuGio}`));
-          // SEO 24/11/2026 · màn đầu: dòng giao hàng (khu vực, giờ, hẹn giờ — chữ của trang Giao hàng) kèm link, nút "Xem các gói"
-          // nhảy tới thẻ đầu (từ 390px nằm trong màn đầu không cuộn); JSON-LD: mọi Product / Offer có sku và url có neo có thật
-          // trong trang. Máy thử chưa cài VNPay nên trang không in "Giá gói đã gồm phí giao" → không shippingDetails. Chép tay.
+          // Hướng A (07/12/2026) · màn đầu: đầu trang chỉ tiêu đề, câu dẫn (và dòng giá khi có) — không nút "Xem các gói",
+          // không dòng tóm tắt giao hàng. Ở 390 × 844 hàng gói đầu (hai thẻ, cả nút) nằm trên thanh điều hướng đáy khi chưa
+          // cuộn. Link "Chi tiết giao hàng" là một dòng riêng dưới dải ba điều. JSON-LD: mọi Product / Offer có sku và url có
+          // neo có thật trong trang; máy thử chưa cài VNPay nên trang không in "Giá gói đã gồm phí giao" → không
+          // shippingDetails. Chép tay.
+          await napMotDongLink(p);
           const seoMua = await p.evaluate(() => {
-            const a = document.querySelector('[data-mtv-xem-goi]');
-            const r = a?.getBoundingClientRect();
-            const tom = document.querySelector('[data-mtv-giao-tom]');
+            const dau = document.querySelector('.mtv-dau');
+            const the = [...document.querySelectorAll('#chon-goi article')].slice(0, 2).map(a => a.getBoundingClientRect());
+            const day = document.querySelector('.dieu-huong-day');
+            const tom = document.querySelector('.mtv-chi-tiet-giao');
             const khoi = [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent)).find(j => j['@graph']?.some(x => x['@type'] === 'Product'));
             const sp = khoi?.['@graph'].filter(x => x['@type'] === 'Product') ?? [];
             const offers = sp.flatMap(x => x.offers.map(o => ({ x, o })));
             return {
-              chuLink: a?.textContent.trim(), href: a?.getAttribute('href'), dauThe: document.querySelector('#chon-goi article')?.id,
-              // Vị trí trên TRANG (cộng scrollY): các bước trước đã bấm "Chọn gói" nên trang có thể đã cuộn.
-              trongManDau: !!r && r.top + scrollY >= 0 && r.bottom + scrollY <= innerHeight,
+              dauKhongNut: !!dau && dau.querySelectorAll('a, button').length === 0,
+              dauThe: document.querySelector('#chon-goi article')?.id,
+              // Vị trí trên TRANG (cộng scrollY): các bước trước đã mở hộp chi tiết nên trang có thể đã cuộn. Đáy hàng đầu so
+              // với đỉnh thanh điều hướng đáy (thanh dính đáy màn hình; không có thanh thì đáy màn hình).
+              dayHangDau: Math.round(Math.max(...the.map(k => k.bottom)) + scrollY),
+              dinhThanhDay: Math.round(day && day.checkVisibility() ? day.getBoundingClientRect().top : innerHeight),
               giaoTom: tom?.textContent.replace(/\s+/g, ' ').trim(), linkGiao: tom?.querySelector('a')?.getAttribute('href'),
+              giaoMotDong: window.motDongLink(tom?.querySelector('a')),
               nSp: sp.length, nOffer: offers.length,
               neoDu: offers.length > 0 && sp.every(x => x.sku && document.getElementById(String(x.url).split('#')[1] ?? '#')) && offers.every(({ x, o }) => o.sku && o.url === x.url),
               coVanChuyen: JSON.stringify(khoi ?? {}).includes('shippingDetails'), doiTra: offers.every(({ o }) => o.hasMerchantReturnPolicy?.returnPolicyCategory === 'https://schema.org/MerchantReturnNotPermitted'),
             };
           });
-          const SEO_MUA = {
-            xem: ba('Xem các gói', 'See the packs', '팩 보기'),
-            tom: ba('Giao tới nội thành TP.HCM trong giờ làm việc của quán. Quán gọi hẹn giờ giao. Chi tiết giao hàng',
-                    'We deliver to central Ho Chi Minh City during our working hours. We call to arrange a delivery time. Delivery details',
-                    '매장 영업시간 중에 호치민시 시내로 배달해요. 매장에서 전화로 배달 시간을 함께 정해요. 배달 안내 보기'),
-          };
-          tot.push(ok(`${nhan}: nút "${SEO_MUA.xem[nn]}" nhảy tới thẻ đầu${rong < 600 ? ', nằm trong màn đầu không cuộn' : ''}; dòng giao hàng đúng chữ, link ${duongDanTuongUng('/giao-hang', nn)}`,
-                      seoMua.chuLink === SEO_MUA.xem[nn] && seoMua.href === `#${seoMua.dauThe}` && /^goi-/.test(seoMua.dauThe ?? '')
-                        && (rong >= 600 || seoMua.trongManDau) && seoMua.giaoTom === SEO_MUA.tom[nn] && seoMua.linkGiao === duongDanTuongUng('/giao-hang', nn),
+          const CHI_TIET_GIAO = ba('Chi tiết giao hàng', 'Delivery details', '배달 안내 보기');
+          tot.push(ok(`${nhan}: đầu trang không nút, không link${rong < 600 ? `; hàng gói đầu nằm trọn trên thanh điều hướng đáy khi chưa cuộn (đáy ${seoMua.dayHangDau}px, thanh ${seoMua.dinhThanhDay}px)` : ''}; thẻ đầu có neo goi-…; dòng "${CHI_TIET_GIAO[nn]}" một dòng, link ${duongDanTuongUng('/giao-hang', nn)}`,
+                      seoMua.dauKhongNut && /^goi-/.test(seoMua.dauThe ?? '') && (rong >= 600 || seoMua.dayHangDau <= seoMua.dinhThanhDay)
+                        && seoMua.giaoTom === CHI_TIET_GIAO[nn] && seoMua.linkGiao === duongDanTuongUng('/giao-hang', nn) && seoMua.giaoMotDong,
                       JSON.stringify(seoMua)));
           tot.push(ok(`${nhan}: JSON-LD — mọi Product và Offer có sku, url có neo có thật trong trang; đổi trả có; chưa cài VNPay thì không phí giao`,
                       seoMua.nSp === menu.length && seoMua.nOffer === menu.reduce((n, sp) => n + sp.goi.length, 0) && seoMua.neoDu && seoMua.doiTra && !seoMua.coVanChuyen,
                       JSON.stringify(seoMua)));
           // Khánh giao 16/11/2026 · câu cạnh nút Đặt hàng: "Xem Quyền riêng tư, Điều khoản, Đổi trả và hoàn tiền." — ba link
           // đúng thứ tiếng, chữ liền (không dính ở chỗ ghép). Chép tay, không đọc lib/chinh-sach.ts.
-          const cauCs = p.locator('.mtv-don [data-chinh-sach]');
+          const cauCs = p.locator('.mtv-dien [data-chinh-sach]');
           const linkCs = await cauCs.locator('a').evaluateAll(as => as.map(a => [a.getAttribute('href'), a.textContent.trim()]));
           const chuCs = motDong(await cauCs.innerText().catch(() => ''));
           tot.push(ok(`${nhan}: câu cạnh nút Đặt hàng kết bằng "${CAU_CHINH_SACH[nn].duoi}", ba link ${LINK_DAT_HANG[nn].map(l => l[0]).join(', ')}`,
@@ -1989,22 +2022,27 @@ try {
                         && JSON.stringify(nhanLoc) === '["false","false","true"]' && tranLoc <= 0 && sauTatCa.length === menu.length,
                       JSON.stringify({ chuLoc, sauLoc, nhanLoc, tranLoc, sauTatCa: sauTatCa.length })));
           if (rong === 1440) {
-            // Đợt 3 · từ 1024px: cột "Đơn của bạn" bên phải lưới gói, dính dưới đầu trang khi cuộn qua lưới gói, nút Đặt
-            // hàng trong màn hình; chọn gói rồi về đầu trang — thanh giỏ không hiện (cột đơn đã luôn trên màn hình).
+            // Hướng A · từ 1024px: cột "Đơn của bạn" bên phải lưới gói, dính dưới đầu trang khi cuộn qua lưới gói; chọn gói
+            // rồi về đầu trang — thanh "Xem đơn" không hiện (cột đơn đã luôn trên màn hình). Ô giao hàng và nút Đặt hàng ở
+            // cột trái dưới lưới gói: cuộn tới ô giao hàng đầu tiên thì nút Đặt hàng (dính đáy) đã trong màn hình.
             await chonSo(p, 'kim-chi-cai-thao_500', '1');
             await p.locator('#chon-goi .mtv-nhom').last().scrollIntoViewIfNeeded();
             await cho(250);
             const caoDau = await p.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cao-dau')));
             const cot = await p.locator('[data-mtv-don]').boundingBox();
             const luoi = await p.locator('#chon-goi').boundingBox();
-            const nut = await p.locator('[data-mtv-nut-dat]').boundingBox();
             await p.evaluate(() => window.scrollTo(0, 0));
             await cho(250);
             const thanhDau = await p.locator('[data-mtv-thanh]').isVisible();
-            tot.push(ok(`${nhan}: cột "Đơn của bạn" bên phải lưới gói, dính dưới đầu trang (${caoDau}px) khi cuộn, nút Đặt hàng trong màn hình; thanh giỏ không hiện`,
-                        !!cot && !!luoi && !!nut && cot.x >= luoi.x + luoi.width && Math.abs(cot.y - (caoDau + 16)) <= 1
+            await p.locator('form[data-mtv-form] [name="ho_ten"]').scrollIntoViewIfNeeded();
+            await cho(250);
+            const oDau = await p.locator('form[data-mtv-form] [name="ho_ten"]').boundingBox();
+            const nut = await p.locator('[data-mtv-nut-dat]').boundingBox();
+            tot.push(ok(`${nhan}: cột "Đơn của bạn" bên phải lưới gói, dính dưới đầu trang (${caoDau}px) khi cuộn; thanh "Xem đơn" không hiện; cuộn tới ô họ tên thì nút Đặt hàng ở cột trái, trong màn hình`,
+                        !!cot && !!luoi && !!nut && !!oDau && cot.x >= luoi.x + luoi.width && Math.abs(cot.y - (caoDau + 16)) <= 1
+                          && nut.x + nut.width <= cot.x && oDau.y >= 0 && oDau.y + oDau.height <= 900
                           && nut.y >= 0 && nut.y + nut.height <= 900 + 0.5 && !thanhDau,
-                        JSON.stringify({ cot, luoi, nut, caoDau, thanhDau })));
+                        JSON.stringify({ cot, luoi, nut, oDau, caoDau, thanhDau })));
           }
           // Chữ cấm trên trang đã dựng: bỏ đúng số tiền đã chốt trong [data-tien] (chu-hien-ra.mjs), phần còn lại sạch.
           const cam = timChuoiCam(chuHienRa(boTienDaChot(await p.content(), duongMua(nn))));
@@ -2047,13 +2085,363 @@ try {
              lucDiChuot.startsWith('true ') && lucDiChuot !== 'true rgb(255, 255, 255)' && giuaChung.length === 0,
              `lúc di chuột: ${lucDiChuot} · ${giuaChung.slice(0, 3).join(' | ')}`),
           ok(`${nhan}: nền nút đứng yên ở rgb(253, 253, 253) — phép đo vẫn báo ở nenTrongBang và nut (chờ không làm cùn phép kiểm)`,
-             nenDungYen.some(x => x.startsWith('[nenTrongBang] rgb(253, 253, 253) ở <button.nut.nut-vien.mtv-mo-hop>'))
-               && nenDungYen.some(x => x.startsWith('[nut] <button.nut.nut-vien.mtv-mo-hop>') && x.includes('nền rgb(253, 253, 253)')),
+             nenDungYen.some(x => x.startsWith('[nenTrongBang] rgb(253, 253, 253) ở <button.nut.nut-vien.nut-nho.mtv-mo-hop>'))
+               && nenDungYen.some(x => x.startsWith('[nut] <button.nut.nut-vien.nut-nho.mtv-mo-hop>') && x.includes('nền rgb(253, 253, 253)')),
              nenDungYen.slice(0, 3).join(' | ')),
         ];
         if (tot.includes(false)) await chupP(p, 'phep-do-cho-dung-yen');
       } finally {
         await c.close();
+      }
+    }
+
+    // ---- Hướng A (07/12/2026): một chạm, "Xem đơn", nút Đặt hàng trong tầm mắt, hộp chi tiết, ảnh gói ---------------
+    // Gói một cỡ (Lõi vai bò 400 g): bấm "Chọn gói" là 1 gói — nút thành −, số, +; thẻ viền đậm cùng "Đã chọn"; dòng đơn
+    // và thanh "Xem đơn" khớp; về 0 thì nút trở lại. Gói nhiều cỡ (Đầu thăn ngoại còn nắp) mở hộp chi tiết, không đặt số.
+    // Thanh chỉ một nút "Xem đơn"; chỉ nút gửi mới mang chữ "Đặt hàng". Bấm "Xem đơn" xong nút Đặt hàng đã trong màn hình,
+    // và còn trong màn hình khi từng ô giao hàng đang trên màn hình. Ảnh: bảng ảnh gói chép tay (lib/anh-goi.ts), khung
+    // trống cho mọi gói khác, không nhãn ảnh, không ảnh cấm, đúng một ảnh tải ngay.
+    {
+      const XEM_DON = ba('Xem đơn', 'View order', '주문 보기');
+      const ANH_GOI_THU = { 'ribeye with cap': 'phan-bo-dau-than-ngoai', galbisal: 'phan-bo-de-suon', 'la galbi': 'phan-bo-la-galbi' };
+      const ANH_CAM = /phan-bo-diem-than|phan-bo-loi-vai|mua-thit-mat|mua-thit-dong-lanh|mua-kim-chi/;
+      const chuanTen = t => t.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+      for (const nn of NGON_NGU) {
+        mayGia.datKichBan('mua-thit-mo');
+        const menu = menuCua('mua-thit-mo', nn);
+        const { c, p, loiJs } = await mo(duongMua(nn));
+        const nhan = `hướng A ${duongMua(nn)} · 390 × 844`;
+        try {
+          const anh = await p.evaluate(() => ({
+            the: [...document.querySelectorAll('#chon-goi article')].map(a => {
+              const img = a.querySelector('.mtv-anh figure.anh img');
+              return { ma: a.dataset.mtvThe, anh: img ? (img.getAttribute('src').match(/\/([a-z0-9-]+)-4x3-\d+\.\w+$/)?.[1] ?? img.getAttribute('src')) : null,
+                       trong: !!a.querySelector('.mtv-anh [data-mtv-anh-trong]'), tai: img?.getAttribute('loading') ?? null };
+            }),
+            taiNgay: document.querySelectorAll('img[loading="eager"]').length,
+            nhanAnh: document.querySelectorAll('#chon-goi figcaption, #chon-goi .chu-thich-anh').length,
+            nguon: [...document.querySelectorAll('#chon-goi img, #chon-goi source')].map(e => `${e.getAttribute('src') ?? ''} ${e.getAttribute('srcset') ?? ''}`).join(' '),
+          }));
+          const sp = chiaNhom(menu).flatMap(n => n.sanPham);
+          const anhMong = sp.map(x => (x.loai === 'thit' ? ANH_GOI_THU[chuanTen(x.tenVi)] ?? null : null));
+          const dauAnh = anhMong.findIndex(Boolean);
+          const anhDung = anh.the.length === sp.length && anh.the.every((t, i) => t.ma === sp[i].ma && t.anh === anhMong[i] && t.trong === !anhMong[i]
+            && (t.anh ? t.tai === (i === dauAnh ? 'eager' : 'lazy') : t.tai === null));
+          const tot = [
+            ok(`${nhan}: ảnh gói đúng bảng (${Object.values(ANH_GOI_THU).join(', ')}), khung trống cho mọi gói khác, không nhãn ảnh, không ảnh cấm, đúng một ảnh tải ngay (ảnh đầu của lưới)`,
+               dauAnh >= 0 && anhDung && anh.taiNgay === 1 && anh.nhanAnh === 0 && !ANH_CAM.test(anh.nguon), JSON.stringify({ the: anh.the, taiNgay: anh.taiNgay, nhanAnh: anh.nhanAnh })),
+          ];
+
+          // Một chạm.
+          const theMot = p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="top-blade_400"]') });
+          const nutMot = theMot.locator('[data-mtv-mot-cham]');
+          const docMot = async () => ({
+            nut: await nutMot.isVisible(),
+            buoc: await theMot.locator('[data-mtv-buoc-the]').isVisible(),
+            so: motDong(await theMot.locator('[data-mtv-so-the]').innerText().catch(() => '')),
+            chon: await theMot.evaluate(a => a.classList.contains('mtv-the-chon')),
+            daChon: await theMot.locator('.mtv-the-chan [data-mtv-da-chon]').isVisible() ? motDong(await theMot.locator('.mtv-the-chan [data-mtv-da-chon]').innerText()) : null,
+            hop: await theMot.locator('[data-mtv-hop]').isVisible(),
+            o: await p.locator('select.mtv-so[name="top-blade_400"]').inputValue(),
+            dong: await docDong(p),
+            soDong: await docSoDong(p),
+            conTro: await p.evaluate(() => document.activeElement?.dataset?.mtvBuoc ?? document.activeElement?.tagName ?? null),
+          });
+          await nutMot.click();
+          await cho(200);
+          const sauMot = await docMot();
+          const donMot = tinhDon(docGio([['top-blade_400', '1']], menu).gio, menu);
+          tot.push(ok(`${nhan}: một chạm (gói một cỡ) — 1 gói, nút thành −, 1, + (con trỏ sang +), thẻ viền đậm cùng "${CHU_DON.daChon[nn](1, 0)}", dòng đơn đúng, hộp không mở`,
+            !sauMot.nut && sauMot.buoc && sauMot.so === '1' && sauMot.chon && sauMot.daChon === CHU_DON.daChon[nn](1, 0) && !sauMot.hop && sauMot.o === '1'
+              && sauMot.conTro === '1' && JSON.stringify(sauMot.dong) === JSON.stringify(dongMong(donMot, nn)) && JSON.stringify(sauMot.soDong) === '["1"]', JSON.stringify(sauMot)));
+          await p.evaluate(() => window.scrollTo(0, 0));
+          await cho(250);
+          const thanh = await p.evaluate(() => {
+            const t = document.querySelector('[data-mtv-thanh]');
+            return { hien: !!t?.checkVisibility(), chu: t?.querySelector('[data-mtv-thanh-chu]')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
+                     nut: [...(t?.querySelectorAll('a, button, input') ?? [])].map(n => n.textContent.trim()) };
+          });
+          const datHangLa = await p.evaluate(chu => [...document.querySelectorAll('a, button, input[type="submit"], [role="button"]')]
+            .filter(n => (n.textContent || n.value || '').includes(chu))
+            .map(n => `${n.tagName.toLowerCase()}:${n.getAttribute('type') ?? ''}:${n.form ? n.form.id : ''}`), DAT_HANG[nn]);
+          tot.push(ok(`${nhan}: thanh dính đáy hiện (1 gói, tạm tính ${dinhDangTien(donMot.tamTinh)}) với đúng một nút "${XEM_DON[nn]}"; chỉ nút gửi mang chữ "${DAT_HANG[nn]}"`,
+            thanh.hien && thanh.chu.includes(dinhDangTien(donMot.tamTinh)) && JSON.stringify(thanh.nut) === JSON.stringify([XEM_DON[nn]])
+              && datHangLa.length >= 1 && datHangLa.every(x => x === 'button:submit:mtv-dat'), JSON.stringify({ thanh, datHangLa })));
+
+          // Về 0: bấm − của thẻ → nút "Chọn gói" trở lại (con trỏ về nút), thẻ hết viền đậm, đơn trống.
+          await theMot.locator('[data-mtv-buoc-the] [data-mtv-buoc="-1"]').click();
+          await cho(200);
+          const veKhong = await docMot();
+          const conTroNut = await nutMot.evaluate(n => n === document.activeElement);
+          tot.push(ok(`${nhan}: bấm − tới 0 — nút "Chọn gói" trở lại (con trỏ trên nút), thẻ hết viền đậm, không "Đã chọn", không dòng đơn`,
+            veKhong.nut && !veKhong.buoc && !veKhong.chon && veKhong.daChon === null && veKhong.o === '0' && veKhong.dong.length === 0 && conTroNut,
+            JSON.stringify({ veKhong, conTroNut })));
+
+          // Một chạm rồi "Xem đơn": đơn vào tầm mắt, nút Đặt hàng trong màn hình không cần cuộn thêm, thanh ẩn.
+          await nutMot.click();
+          await cho(200);
+          await p.evaluate(() => window.scrollTo(0, 0));
+          await cho(250);
+          await p.locator('[data-mtv-thanh] [data-mtv-xem-don]').click();
+          await cho(600);
+          const sauXem = await p.evaluate(() => {
+            const n = document.querySelector('[data-mtv-nut-dat]')?.getBoundingClientRect();
+            const day = document.querySelector('.dieu-huong-day');
+            const dinh = day && day.checkVisibility() ? day.getBoundingClientRect().top : innerHeight;
+            return { nut: n && [Math.round(n.top), Math.round(n.bottom)], dinh: Math.round(dinh), thanh: !!document.querySelector('[data-mtv-thanh]')?.checkVisibility(),
+                     conTro: document.activeElement?.id || document.activeElement?.tagName };
+          });
+          tot.push(ok(`${nhan}: một chạm + "${XEM_DON[nn]}" — nút ${DAT_HANG[nn]} trong màn hình không cần cuộn, thanh ẩn, con trỏ ở tiêu đề đơn`,
+            !!sauXem.nut && sauXem.nut[0] >= 0 && sauXem.nut[1] <= sauXem.dinh + 0.5 && !sauXem.thanh && sauXem.conTro === 'mtv-don-cua-ban',
+            JSON.stringify(sauXem)));
+
+          // Từng ô giao hàng đang giữa màn hình: nút Đặt hàng (dính đáy) cũng trong màn hình, không che ô đó.
+          const oNhin = [];
+          for (const ten of ['ho_ten', 'sdt', 'dia_chi', 'ghi_chu']) {
+            const o = p.locator(`form[data-mtv-form] [name="${ten}"]`);
+            await o.evaluate(e => e.scrollIntoView({ block: 'center' }));
+            await cho(150);
+            oNhin.push(await p.evaluate(ten => {
+              const k = document.querySelector(`form[data-mtv-form] [name="${ten}"]`).getBoundingClientRect();
+              const n = document.querySelector('[data-mtv-nut-dat]').getBoundingClientRect();
+              const day = document.querySelector('.dieu-huong-day');
+              const dinh = day && day.checkVisibility() ? day.getBoundingClientRect().top : innerHeight;
+              return { ten, o: [Math.round(k.top), Math.round(k.bottom)], nut: [Math.round(n.top), Math.round(n.bottom)], dinh: Math.round(dinh) };
+            }, ten));
+          }
+          tot.push(ok(`${nhan}: ô họ tên, số điện thoại, địa chỉ, ghi chú — ô nào đang trên màn hình thì nút ${DAT_HANG[nn]} cũng trong màn hình, không che ô`,
+            oNhin.every(x => x.nut[0] >= 0 && x.nut[1] <= x.dinh + 0.5 && x.o[1] <= x.nut[0] + 0.5 && x.o[0] >= 0), JSON.stringify(oNhin)));
+
+          // Gói nhiều cỡ: "Chọn gói" mở hộp chi tiết, không đặt số; Esc đóng, con trỏ về nút. Bấm ảnh cũng mở hộp; Xong đóng,
+          // con trỏ về tên.
+          await p.evaluate(() => window.scrollTo(0, 0));
+          const theNhieu = p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="ribeye-cap_200"]') });
+          const nutNhieu = theNhieu.locator('[data-mtv-mo-hop]');
+          await nutNhieu.click();
+          await theNhieu.locator('[data-mtv-hop]:popover-open').waitFor({ timeout: 5000 }).catch(() => {});
+          const moNhieu = { hop: await theNhieu.locator('[data-mtv-hop]').isVisible(), o: await p.locator('select.mtv-so[name="ribeye-cap_200"]').inputValue(),
+                            chon: await theNhieu.evaluate(a => a.classList.contains('mtv-the-chon')) };
+          await p.keyboard.press('Escape');
+          await cho(200);
+          const veNut = await nutNhieu.evaluate(n => n === document.activeElement);
+          await theNhieu.locator('[data-mtv-mo-anh]').click();
+          await theNhieu.locator('[data-mtv-hop]:popover-open').waitFor({ timeout: 5000 }).catch(() => {});
+          const moAnh = await theNhieu.locator('[data-mtv-hop]').isVisible();
+          await theNhieu.locator('[data-mtv-hop] .nut-chinh[data-mtv-dong-hop]').click();
+          await cho(200);
+          const veTen = await theNhieu.locator('[data-mtv-mo-chi-tiet]').evaluate(n => n === document.activeElement);
+          tot.push(ok(`${nhan}: gói nhiều cỡ — "Chọn gói" mở hộp chi tiết, không đặt số; Esc đóng, con trỏ về nút; bấm ảnh mở hộp, Xong đóng, con trỏ về tên`,
+            moNhieu.hop && moNhieu.o === '0' && !moNhieu.chon && veNut && moAnh && veTen, JSON.stringify({ moNhieu, veNut, moAnh, veTen })));
+          tot.push(ok(`${nhan}: không lỗi JavaScript`, !loiJs.length, loiJs.slice(0, 2).join(' | ')));
+          if (tot.includes(false)) await chupP(p, `huong-a-${nn}`);
+        } finally {
+          await c.close();
+        }
+      }
+
+      // Bề rộng 320, 360, 390: hai cột thẻ, không tràn ngang (kể cả khi hộp chi tiết mở và khi thẻ đang có −, số, +);
+      // "Xem phần thịt này" trong hộp nằm trên một dòng; − và + của thẻ nằm trong thẻ, cách nhau ít nhất 8px.
+      mayGia.datKichBan('mua-thit-mo');
+      for (const rong of [320, 360, 390]) {
+        const { c, p } = await mo(duongMua('vi'), { rong, cao: 780 });
+        const nhan = `hướng A ${duongMua('vi')} · ${rong}px`;
+        try {
+          const cot = await p.evaluate(() => getComputedStyle(document.querySelector('.mtv-luoi-the')).gridTemplateColumns.split(' ').length);
+          const tranDau = await tranNgang(p);
+          const theNhieu = p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="ribeye-cap_200"]') });
+          await theNhieu.locator('[data-mtv-mo-hop]').click();
+          await theNhieu.locator('[data-mtv-hop]:popover-open').waitFor({ timeout: 5000 }).catch(() => {});
+          await napMotDongLink(p);
+          const vePhan = await p.evaluate(() => window.motDongLink(document.querySelector('[data-mtv-hop]:popover-open .mtv-ve-phan a')));
+          const tranHop = await tranNgang(p);
+          await p.keyboard.press('Escape');
+          const theMot = p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="top-blade_400"]') });
+          await theMot.locator('[data-mtv-mot-cham]').click();
+          await cho(200);
+          const buoc = await theMot.evaluate(a => {
+            const k = a.getBoundingClientRect();
+            const [tru, cong] = [...a.querySelectorAll('[data-mtv-buoc-the] [data-mtv-buoc]')].map(b => b.getBoundingClientRect());
+            return { trong: [tru, cong].every(b => b.left >= k.left && b.right <= k.right && b.width >= 47.5 && b.height >= 47.5),
+                     cach: Math.round(Math.max(cong.left - tru.right, cong.top - tru.bottom)) };
+          });
+          const tranBuoc = await tranNgang(p);
+          ok(`${nhan}: hai cột thẻ, không tràn ngang (lúc đầu, hộp chi tiết mở, thẻ đang có −/+); "Xem phần thịt này" một dòng; − và + 48px trong thẻ, cách ≥ 8px`,
+             cot === 2 && tranDau <= 0 && tranHop <= 0 && tranBuoc <= 0 && vePhan && buoc.trong && buoc.cach >= 8,
+             JSON.stringify({ cot, tranDau, tranHop, tranBuoc, vePhan, buoc }));
+        } finally {
+          await c.close();
+        }
+      }
+
+      // Điện thoại xoay ngang 844 × 390: thanh "Xem đơn" gọn một hàng — giữa đầu trang và thanh còn ≥ 200px trang; cuộn
+      // tới ô giao hàng thì giữa đầu trang và nút Đặt hàng cũng còn ≥ 200px.
+      {
+        const { c, p } = await mo(duongMua('vi'), { rong: 844, cao: 390 });
+        try {
+          const theMot = p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="top-blade_400"]') });
+          await theMot.locator('[data-mtv-mot-cham]').click();
+          await cho(200);
+          await p.evaluate(() => window.scrollTo(0, 400));
+          await cho(250);
+          const khe = sel => p.evaluate(sel => {
+            const dau = document.querySelector('header').getBoundingClientRect();
+            const duoi = document.querySelector(sel)?.getBoundingClientRect();
+            return duoi && duoi.height ? Math.round(duoi.top - Math.max(0, dau.bottom)) : null;
+          }, sel);
+          const kheThanh = await khe('[data-mtv-thanh]');
+          await p.locator('form[data-mtv-form] [name="ho_ten"]').evaluate(e => e.scrollIntoView({ block: 'center' }));
+          await cho(250);
+          const kheNut = await khe('[data-mtv-nut-dat]');
+          ok(`hướng A ${duongMua('vi')} · 844 × 390: giữa đầu trang và thanh "Xem đơn" ≥ 200px trang; giữa đầu trang và nút Đặt hàng (khi ô giao hàng trên màn hình) ≥ 200px`,
+             kheThanh >= 200 && kheNut >= 200, JSON.stringify({ kheThanh, kheNut }));
+        } finally {
+          await c.close();
+        }
+      }
+
+      // Trình duyệt chưa biết popover (Safari / iOS tới 16.x, Chrome dưới 114, Firefox dưới 125): giả lập bằng cách xóa API
+      // popover khỏi HTMLElement.prototype trước khi trang chạy. Chromium vẫn áp kiểu [popover] của nó (ẩn, fixed, viền,
+      // đệm) — trang phải tự đặt lại bằng lớp script gắn khi coPopover = false (gương của @supports not selector(:popover-open)
+      // khi tắt JavaScript). Mong đợi: lưới một cột, hộp đứng gọn trong thẻ, không tên / nhãn bảo quản lặp, không nút chết, không
+      // con trỏ bàn tay trên ảnh, mỗi cỡ gói đúng một cụm chọn trong thẻ, không tràn ngang; chọn 1 thì gói có đúng một cụm −/+,
+      // dòng đơn và thanh "Xem đơn" khớp; đơn gửi được. Ba bề rộng 390, 360, 320.
+      const BO_POPOVER = () => { for (const k of ['popover', 'showPopover', 'hidePopover', 'togglePopover']) delete HTMLElement.prototype[k]; };
+      const moKhongPopover = async (rong, cao = 844) => {
+        const c = await trinhDuyet.newContext({ viewport: { width: rong, height: cao } });
+        await c.addInitScript(BO_POPOVER);
+        const p = await c.newPage();
+        const loiJs = [];
+        p.on('pageerror', e => loiJs.push(e.message));
+        await p.goto(goc + duongMua('vi'), { waitUntil: 'load', timeout: 60000 });
+        return { c, p, loiJs };
+      };
+      /** Chạy trong trang: đo thẻ khi chưa biết popover. */
+      const doKhongPopover = () => {
+        const thay = e => !!e && e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+        const tuongTac = 'a[href], button, select, input, textarea, label, summary';
+        const cacThe = [...document.querySelectorAll('#chon-goi article')];
+        const saiThe = [];
+        for (const a of cacThe) {
+          const k = a.getBoundingClientRect();
+          const ma = a.dataset.mtvThe;
+          // Không gì rộng hơn thẻ.
+          const tran = [...a.querySelectorAll('*')].filter(thay).filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < k.left - 0.5 || r.right > k.right + 0.5); });
+          if (tran.length) saiThe.push(`${ma}: ${tran.length} phần tử tràn thẻ (${tran[0].tagName}.${tran[0].className})`);
+          // Tên và nhãn bảo quản đúng một lần.
+          const ten = [...a.querySelectorAll('h3, .mtv-hop-ten')].filter(thay).length;
+          const bq = [...a.querySelectorAll('.mtv-bao-quan')].filter(thay).length;
+          if (ten !== 1 || bq !== 1) saiThe.push(`${ma}: tên ${ten} lần, nhãn bảo quản ${bq} lần`);
+          // Không nút chết: mọi thứ thấy được mang popovertarget, mọi nút không phải −/+ hay lọc nhóm, mọi chỗ có con trỏ bàn
+          // tay mà không nằm trong một phần tử tương tác.
+          const chet = [...a.querySelectorAll('*')].filter(thay).filter(e =>
+            e.hasAttribute('popovertarget') || (e.tagName === 'BUTTON' && !e.hasAttribute('data-mtv-buoc'))
+              || (getComputedStyle(e).cursor === 'pointer' && !e.closest(tuongTac)));
+          if (chet.length) saiThe.push(`${ma}: ${chet.length} chỗ bấm không làm gì (${chet[0].tagName}.${chet[0].className})`);
+          // Mỗi cỡ gói đặt được: ô chọn thấy được, nằm trong hộp của thẻ, hộp nằm trong thẻ; đúng một cụm chọn (một ô, một +).
+          for (const o of a.querySelectorAll('select.mtv-so')) {
+            const hop = o.closest('[data-mtv-hop]');
+            const r = o.getBoundingClientRect();
+            const h = hop?.getBoundingClientRect();
+            const cong = [...a.querySelectorAll('[data-mtv-buoc="1"]')].filter(thay).filter(b => (b.dataset.mtvKhoa ?? b.parentElement?.querySelector('select')?.name) === o.name).length;
+            if (!thay(o) || !h || r.left < h.left - 0.5 || r.right > h.right + 0.5 || h.left < k.left - 0.5 || h.right > k.right + 0.5 || cong !== 1)
+              saiThe.push(`${o.name}: ô ${thay(o) ? 'thấy' : 'ẩn'}, ${cong} nút +, ô ${Math.round(r.left)}–${Math.round(r.right)}, hộp ${h ? `${Math.round(h.left)}–${Math.round(h.right)}` : 'không'}, thẻ ${Math.round(k.left)}–${Math.round(k.right)}`);
+          }
+        }
+        return { soThe: cacThe.length, cot: getComputedStyle(document.querySelector('.mtv-luoi-the')).gridTemplateColumns.split(' ').length,
+                 tran: document.documentElement.scrollWidth - document.documentElement.clientWidth, saiThe };
+      };
+      for (const rong of [390, 360, 320]) {
+        mayGia.datKichBan('mua-thit-mo');
+        const menu = menuCua('mua-thit-mo', 'vi');
+        const { c, p, loiJs } = await moKhongPopover(rong);
+        const nhan = `chưa biết popover ${duongMua('vi')} · ${rong} × 844`;
+        try {
+          const dau = await p.evaluate(doKhongPopover);
+          ok(`${nhan}: lưới một cột, không tràn ngang, mỗi thẻ: tên và nhãn bảo quản một lần, không chỗ bấm chết, không gì rộng hơn thẻ, mỗi cỡ gói một cụm chọn trong hộp của thẻ`,
+             dau.soThe > 0 && dau.cot === 1 && dau.tran <= 0 && dau.saiThe.length === 0, JSON.stringify({ ...dau, saiThe: dau.saiThe.slice(0, 6) }));
+          // Tên của thẻ (nút tên ẩn ở đây) hiện thành chữ và tới được trình đọc màn hình như tên của h3 — nội dung sinh
+          // ::after của span .mtv-ten-chu, span đó đang hiện. textContent của h3 vẫn đúng một tên (không chép lần hai).
+          const tenThe = await p.locator('#chon-goi article').evaluateAll(as => as.map(a => {
+            const h = a.querySelector('h3');
+            return { ten: (a.querySelector('.mtv-hop-ten') ?? h)?.textContent?.trim() ?? '', cao: h?.getBoundingClientRect().height ?? 0, chu: h?.textContent?.trim() ?? '' };
+          }));
+          const saiTen = [];
+          for (const t of tenThe) {
+            const so = await p.getByRole('heading', { level: 3, name: t.ten, exact: true }).count();
+            if (!t.ten || so !== 1 || t.cao < 16 || t.chu !== t.ten) saiTen.push({ ...t, so });
+          }
+          ok(`${nhan}: tên mỗi thẻ hiện thành chữ và là tên của h3 cho trình đọc màn hình (đúng một tiêu đề mỗi tên); textContent của h3 đúng một tên`,
+             tenThe.length > 0 && saiTen.length === 0, `${tenThe.length} thẻ · sai: ${JSON.stringify(saiTen.slice(0, 4))}`);
+          const theMot = p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="top-blade_400"]') });
+          // Ô chọn không thấy được thì chọn không được: ghi lại là hỏng, không làm đổ cả nhóm.
+          const chonDuoc = await p.locator('select.mtv-so[name="top-blade_400"]').selectOption('1', { timeout: 5000 }).then(() => true).catch(() => false);
+          await cho(250);
+          const sau = await p.evaluate(doKhongPopover);
+          const motCum = await theMot.evaluate(a => [...a.querySelectorAll('[data-mtv-buoc="1"], select.mtv-so')]
+            .filter(e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).length);
+          const { gio } = docGio([['top-blade_400', '1']], menu);
+          const don = tinhDon(gio, menu);
+          const dongTrang = await docDong(p);
+          await p.evaluate(() => window.scrollTo(0, 0));
+          await cho(300);
+          const thanh = { hien: await p.locator('[data-mtv-thanh]').isVisible(), chu: motDong(await p.locator('[data-mtv-thanh-chu]').innerText().catch(() => '')) };
+          ok(`${nhan}: chọn 1 gói một cỡ — đúng một cụm (một ô, một +) trên thẻ, vẫn không tràn, dòng đơn đúng lib, thanh "Xem đơn" hiện đúng tạm tính`,
+             chonDuoc && motCum === 2 && sau.tran <= 0 && sau.saiThe.length === 0 && JSON.stringify(dongTrang) === JSON.stringify(dongMong(don, 'vi'))
+               && thanh.hien && thanh.chu.includes(CHU_DON.dem.vi(don.soGoi, don.soHop)) && thanh.chu.includes(dinhDangTien(don.tamTinh)),
+             JSON.stringify({ chonDuoc, motCum, tran: sau.tran, saiThe: sau.saiThe.slice(0, 4), dongTrang, thanh }));
+          if (chonDuoc) {
+            await dien(p);
+            await datVaCho(p);
+          }
+          const goi = goiDat();
+          ok(`${nhan}: đơn gửi được — tao_don_mua_thit đúng một lần, đúng giỏ, trang "đã nhận"; không lỗi JavaScript`,
+             goi.length === 1 && JSON.stringify(goi[0].thamSo.p_gio) === JSON.stringify({ 'top-blade_400': 1 })
+               && await p.locator('[data-ket-qua="da-nhan"]').count() === 1 && !loiJs.length,
+             `${JSON.stringify(goi)} · ${loiJs.slice(0, 2).join(' | ')}`);
+          if (dau.saiThe.length || sau.saiThe.length) await chupP(p, `khong-popover-${rong}`);
+        } finally {
+          await c.close();
+        }
+      }
+
+      // Con trỏ không nằm dưới dải nút Đặt hàng dính đáy: 390 × 844, một gói đã chọn, ô hóa đơn đỏ mở; Tab từ ô giao hàng
+      // đầu tiên tới link chính sách cuối — mỗi chỗ dừng không giao với dải nút Đặt hàng, không giao với thanh điều hướng đáy.
+      {
+        mayGia.datKichBan('mua-thit-mo');
+        const { c, p } = await mo(duongMua('vi'));
+        try {
+          await p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="top-blade_400"]') }).locator('[data-mtv-mot-cham]').click();
+          await cho(200);
+          await p.locator('#mtv-xuat-hoa-don').check();
+          const cuoi = await p.locator('.mtv-dien [data-chinh-sach] a').last().evaluate(a => a.getAttribute('href'));
+          // Bắt đầu từ nút + của dòng đơn (chỗ dừng ngay trước ô họ tên), Tab sang ô họ tên.
+          await p.locator('[data-mtv-dong-don] [data-mtv-buoc="1"]').first().focus();
+          const dung = [];
+          for (let i = 0; i < 30; i++) {
+            await p.keyboard.press('Tab');
+            await cho(120);
+            const x = await p.evaluate(() => {
+              const e = document.activeElement;
+              const r = e.getBoundingClientRect();
+              const dai = document.querySelector('.mtv-nut-dat').getBoundingClientRect();
+              const day = document.querySelector('.dieu-huong-day');
+              const d = day && day.checkVisibility() ? day.getBoundingClientRect() : null;
+              const giao = b => !!b && r.top < b.bottom && r.bottom > b.top && r.left < b.right && r.right > b.left;
+              return { ten: e.id || e.getAttribute('name') || e.getAttribute('href') || e.tagName, trongDien: !!e.closest('[data-mtv-dien]'),
+                       href: e.getAttribute('href'), o: [Math.round(r.top), Math.round(r.bottom)], dai: [Math.round(dai.top), Math.round(dai.bottom)],
+                       sai: r.top < 0 || giao(dai) || giao(d) };
+            });
+            if (!x.trongDien) break;
+            dung.push(x);
+            if (x.href === cuoi) break;
+          }
+          const sai = dung.filter(x => x.sai);
+          ok(`hướng A ${duongMua('vi')} · 390 × 844: Tab từ ô họ tên tới link chính sách cuối (ô hóa đơn đỏ mở) — mỗi chỗ dừng nằm trọn trên dải nút Đặt hàng và thanh điều hướng đáy`,
+             dung.length >= 10 && dung[0].ten === 'mtv-ho-ten' && dung[dung.length - 1].href === cuoi && sai.length === 0,
+             `${dung.length} chỗ dừng · sai: ${JSON.stringify(sai.slice(0, 4))}`);
+        } finally {
+          await c.close();
+        }
       }
     }
 
@@ -2104,7 +2492,7 @@ try {
         await chonSo(p, 'kim-chi-cai-thao_500', '1');
         const { gio } = docGio([['ribeye-cap_200', '2'], ['kim-chi-cai-thao_500', '1']], menu);
         const don = tinhDon(gio, menu);
-        const dongTrang = (await p.locator('[data-mtv-dong-don] li').allInnerTexts()).map(motDong);
+        const dongTrang = await docDong(p);
         const tamTinh = motDong(await p.locator('[data-mtv-tam-tinh]').innerText());
         await p.evaluate(() => window.scrollTo(0, 0));
         await cho(200);
@@ -2189,6 +2577,14 @@ try {
       ok('Tắt JavaScript: không nút lọc nhóm, mọi thẻ cùng hiện', !locKhongJs && theKhongJs, JSON.stringify({ locKhongJs, theKhongJs }));
       await chonSo(p, 'top-blade_400', '2').catch(() => {});
       await trongHop(p, 'top-blade_400', async hop => { buocHien = await hop.locator('[data-mtv-buoc]').first().isVisible(); }).catch(() => {});
+      // Hướng A: không script thì nút "Chọn gói" của gói một cỡ vẫn là popovertarget — mở hộp chi tiết, số không đổi.
+      const theMotKhongJs = p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="top-blade_400"]') });
+      await theMotKhongJs.locator('[data-mtv-mot-cham]').click().catch(() => {});
+      const motChamKhongJs = { hop: await theMotKhongJs.locator('[data-mtv-hop]').isVisible(), buocThe: await theMotKhongJs.locator('[data-mtv-buoc-the]').isVisible(),
+                               o: await p.locator('select.mtv-so[name="top-blade_400"]').inputValue() };
+      await p.keyboard.press('Escape');
+      ok('Tắt JavaScript: nút "Chọn gói" của gói một cỡ mở hộp chi tiết (popovertarget), số giữ nguyên, cụm −/+ của thẻ không hiện',
+         motChamKhongJs.hop && !motChamKhongJs.buocThe && motChamKhongJs.o === '2', JSON.stringify(motChamKhongJs));
       await dien(p);
       await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), nutDat(p).click()]);
       const ts = goiDat()[0]?.thamSo ?? {};
@@ -3201,7 +3597,8 @@ try {
       const bong = () => p.locator('.tlt-cua-trang .tlt-bong').allInnerTexts();
       ok('Hai tin chào hiện ngay, đúng chữ, không nhắc AI', JSON.stringify((await bong()).map(motDong)) === JSON.stringify(LOI_CHAO));
       const kieuBong = await p.evaluate(() => { const s = getComputedStyle(document.querySelector('.tlt-cua-trang .tlt-bong')); return `${s.backgroundColor} ${s.borderTopWidth} ${s.borderTopLeftRadius}`; });
-      ok('Bong bóng do script dựng vẫn nhận CSS của khung: nền xám nhạt F4, viền 1px, góc 4px', kieuBong === 'rgb(244, 244, 244) 1px 4px', kieuBong);
+      // Hướng A (07/12/2026): bong bóng Trang dùng token kem --kem-am (#FAF4EA) trên khung trắng, không còn xám F4.
+      ok('Bong bóng do script dựng vẫn nhận CSS của khung: nền kem FAF4EA, viền 1px, góc 4px', kieuBong === 'rgb(250, 244, 234) 1px 4px', kieuBong);
       const caoDau = await p.locator('[data-tlt-ai-dong]').evaluate(e => Math.round(e.getBoundingClientRect().height));
       const caoNut = await p.locator('[data-tlt-ai]').evaluate(e => Math.round(e.getBoundingClientRect().height));
       ok('Dòng trợ lý ảo vừa hai dòng ở 390px, chỗ bấm cao ít nhất 24px (nút Đóng là biểu tượng vuông 48px, có nhãn ẩn)', caoDau <= 40 && caoNut >= 24
@@ -3403,6 +3800,17 @@ try {
           tieuDiem: document.activeElement?.id ?? '',
         };
       }),
+      /** Đặt ngày bằng ô lịch như khách: ô lịch đang ẩn (hôm nay, ngày mai) thì bấm "Ngày khác" trước. */
+      datNgay: async n => {
+        if (!(await p.locator('#hb-ngay').isVisible())) await p.locator('[data-ngay-nhanh="khac"]').click();
+        await p.fill('#hb-ngay', n);
+      },
+      /** Mở phần "Thông tin thêm" (dịp, ghi chú, ô nhận tin) nếu đang đóng. */
+      moThem: async () => {
+        if (await p.locator('details.hb-them:not([open]) > summary').count()) await p.locator('details.hb-them > summary').click();
+      },
+      /** Bấm chip số người. */
+      chonSoKhach: so => p.locator(`form[data-hoi-ban] label:has(input[name="so_khach"][value="${so}"])`).click(),
       chonGio: async gio => {
         const nhan = p.locator(`form[data-hoi-ban] label:has(input[name="gio"][value="${gio}"])`);
         if (await nhan.count()) await nhan.click();
@@ -3454,12 +3862,15 @@ try {
       try {
         await p.goto(goc + hoiBan, { waitUntil: 'load' });
         await hb.chonGio('11:00:00');
-        await p.selectOption('form[data-hoi-ban] select[name="so_khach"]', '4');
+        await hb.chonSoKhach('4');
+        await hb.moThem();
         for (const ten of ['ho_ten', 'sdt', 'dip', 'ghi_chu']) await p.fill(`form[data-hoi-ban] [name="${ten}"]`, CHU[ten]);
         await p.check('form[data-hoi-ban] #hb-dong-y');
         p.on('request', r => { if (r.isNavigationRequest() && r.frame() === p.mainFrame()) taiTrang.push(r.url()); });
 
-        // (a) Gõ ngày mai bằng bàn phím vào ô ngày, như khách — không bấm "Xem ngày này".
+        // (a) Gõ ngày mai bằng bàn phím vào ô ngày, như khách — không bấm "Xem ngày này". Ô lịch nằm sau nút "Ngày khác"
+        // (bố cục 07/12/2026): bấm nút đó, con trỏ vào ô lịch.
+        await p.locator('[data-ngay-nhanh="khac"]').click();
         await p.locator('#hb-ngay').focus();
         await p.keyboard.type(go(ngayMai), { delay: 120 });
         const daDoi = await hb.choNgay(ngayMai);
@@ -3478,7 +3889,7 @@ try {
         ];
 
         // (b) Ngày hết chỗ: khung giờ nói hết chỗ, các ô vẫn còn, bấm gửi không đi đâu.
-        await p.fill('#hb-ngay', ngayKia);
+        await hb.datNgay(ngayKia);
         const daDoiKia = await hb.choNgay(ngayKia);
         const demTruoc = mayGia.dem().tao_dat_ban ?? 0;
         await p.locator('form[data-hoi-ban] [type="submit"]').click();
@@ -3492,12 +3903,12 @@ try {
         );
 
         // (c) Mất mạng đúng lúc tải khung giờ của ngày mới: ô ngày đã là ngày khác, khung giờ còn của ngày cũ.
-        await p.fill('#hb-ngay', ngayMai);
+        await hb.datNgay(ngayMai);
         await hb.choNgay(ngayMai);
         await hb.chonGio('18:00:00');
         const chanTai = u => u.pathname === hoiBan && u.searchParams.get('ngay') === ngayBa;
         await p.route(chanTai, r => r.abort('internetdisconnected'));
-        await p.fill('#hb-ngay', ngayBa);
+        await hb.datNgay(ngayBa);
         await cho(1500);
         await p.locator('form[data-hoi-ban] [type="submit"]').click();
         await cho(600);
@@ -3529,7 +3940,7 @@ try {
         // (d) Trang mở ở ngày hết chỗ (không có form gửi): chọn ngày khác → form hiện, gửi được, đúng ngày.
         await p.goto(`${goc}${hoiBan}?ngay=${ngayKia}`, { waitUntil: 'load' });
         const khongForm = await p.locator('form[data-hoi-ban]').count() === 0 && await p.locator('.hb-het-cho').count() === 1;
-        await p.fill('#hb-ngay', ngayMai);
+        await hb.datNgay(ngayMai);
         const coForm = await hb.choNgay(ngayMai);
         const d = await hb.o();
         await hb.chonGio('19:00:00');
@@ -3590,7 +4001,7 @@ try {
         // (e·c) Bản nháp ngày Y, đổi tại chỗ sang Z (địa chỉ thành ?ngay=Z), tải lại trang → Z đứng yên.
         const coLoiC = await taoNhapY();
         await hb.choNgay(ngayY);
-        await p.fill('#hb-ngay', ngayZ);
+        await hb.datNgay(ngayZ);
         const daDoiZ = await hb.choNgay(ngayZ);
         await p.reload({ waitUntil: 'load' });
         await cho(1500);
@@ -3616,7 +4027,7 @@ try {
         });
         for (const [ten, gt] of [['trống', ''], [`quá ngày cuối (${congNgay(toiDa, 1)})`, congNgay(toiDa, 1)]]) {
           const demT = mayGia.dem().tao_dat_ban ?? 0;
-          await p.fill('#hb-ngay', gt);
+          await hb.datNgay(gt);
           await cho(800);
           await p.locator('form[data-hoi-ban] [type="submit"]').click();
           await cho(400);
@@ -3625,7 +4036,7 @@ try {
             (mayGia.dem().tao_dat_ban ?? 0) === demT && f.cau === CAU_DAT_BAN.thieuNgay[nn] && f.sai === 'true' && f.moTa && f.tieuDiem === 'hb-ngay',
             JSON.stringify(f)));
         }
-        await p.fill('#hb-ngay', ngayZ);
+        await hb.datNgay(ngayZ);
         await cho(800);
         const fHet = await loiNgay();
         tot.push(ok(`${hoiBan}: ô ngày hợp lệ lại (${ngayZ}) → câu "chọn ngày" tắt, hết aria-invalid`,
@@ -3702,7 +4113,7 @@ try {
       let { c, p, hb } = await moi();
       try {
         await p.goto(`${goc}${hoiBan}?${QS}`, { waitUntil: 'load' });
-        await p.fill('#hb-ngay', ngayMai);
+        await hb.datNgay(ngayMai);
         const daDoi = await hb.choNgay(ngayMai);
         const diaChiSauDoi = p.url();
         await dien(p, hb);
@@ -3740,7 +4151,7 @@ try {
       ({ c, p, hb } = await moi({ javaScriptEnabled: false }));
       try {
         await p.goto(`${goc}${hoiBan}?${QS}`, { waitUntil: 'load' });
-        await p.fill('#hb-ngay', ngayMai);
+        await hb.datNgay(ngayMai);
         await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), p.locator('form[data-doi-ngay] [type="submit"]').click()]);
         const diaChi = p.url();
         await dien(p, hb);
@@ -3821,13 +4232,19 @@ try {
   // =========================================================================
   // Trang chủ hướng A (Khánh chọn 07/12/2026), phần 1: màn đầu đủ đường tới ba việc khách hay làm. Ô «Mua thịt về»
   // theo đúng công tắc và trạng thái trang Mua thịt về (lib/trang-chu.ts); dòng phụ «5 gói bò, mỗi gói 150 g» chỉ khi
-  // dữ liệu có đúng năm gói bò 150 g (kịch bản mua-thit-nam-goi). Ảnh đầu là ảnh thật duy nhất tải ngay; bốn ảnh minh
-  // họa cũ không còn trên trang chủ; thẻ đọc nhãn khay và câu hỏi gấp sẵn, mở được bằng bàn phím.
+  // dữ liệu có đúng năm gói bò 150 g (kịch bản mua-thit-nam-goi). Ảnh đầu là ảnh thật duy nhất tải ngay; năm ảnh minh
+  // họa cũ không còn trên trang chủ; thẻ đọc nhãn khay và câu hỏi gấp sẵn, mở được bằng bàn phím. Phần 2 (08/12/2026):
+  // khối Cả bữa có sáu ô món — tên, giá đúng thực đơn đã công bố của database giả (MON_MAU), mỗi ô một link tới nhóm
+  // của món ở trang Thực đơn, dòng «Ảnh món là ảnh minh họa.»; thực đơn rỗng (kịch bản rong) → không ô, không dòng.
   await nhom('20 · TRANG CHỦ HƯỚNG A: Ô LỐI TẮT THEO DỮ LIỆU MUA THỊT VỀ, DẢI ĐẶT BÀN MỘT NÚT, MỘT ẢNH TẢI NGAY, THẺ GẤP, MÀN ĐẦU 390 PX', async () => {
     // Ô Mua thịt về mong đợi theo kịch bản (chép tay từ gia-supabase.mjs: công tắc hien_mua_thit_ve và menu của kịch bản).
     const O_MUA = { rong: null, 'day-du': null, 'dat-ban-dong': null, 'mua-thit-mo': 'chung', 'mua-thit-nam-goi': 'nam_goi_150',
       'mua-thit-het-quay': null, 'mua-thit-loi': null };
-    const ANH_DA_BO = ['hero-vi-gas', 'quay-chon-bo', 'bo-van-mo-can', 'bua-an-cung-ban'];
+    const ANH_DA_BO = ['hero-vi-gas', 'quay-chon-bo', 'bo-van-mo-can', 'bua-an-cung-ban', 'mon-an-chia-se'];
+    // Sáu ô món mong đợi khi thực đơn đã công bố: chép tay sáu ứng viên đầu của lib/mon-trang-chu.ts (đều có trong
+    // MON_MAU, có giá, có ảnh, không món sống) — tên, giá, nhóm đọc từ MON_MAU của database giả, không từ trang.
+    const O_MON = ['F04', 'F09', 'F10', 'F12', 'F05', 'F24'].map(ma => MON_MAU.find(m => m.ma === ma));
+    const GHI_ANH = { vi: 'Ảnh món là ảnh minh họa.', en: 'Dish photos are for illustration.', ko: '요리 사진은 연출 이미지예요.' };
     await page.setViewportSize({ width: 390, height: 844 });
     try {
       for (const [kichBan, oMong] of Object.entries(O_MUA)) {
@@ -3863,6 +4280,21 @@ try {
               jsonLd: [...document.querySelectorAll('script[type="application/ld+json"]')].every(s => { try { JSON.parse(s.textContent); return true; } catch { return false; } }),
               coQcbDcn: !!document.querySelector('.qcb, .dcn'),
               rongTrang: document.documentElement.scrollWidth, khung: innerWidth,
+              bacn: (() => {
+                const b = document.querySelector('main section.bacn');
+                return b && {
+                  o: [...b.querySelectorAll('.bacn-mon > li')].map(li => ({
+                    soLink: li.querySelectorAll('a').length, href: li.querySelector('a')?.getAttribute('href') ?? '',
+                    ten: chu(li.querySelector('.bacn-o-ten')), gia: chu(li.querySelector('[data-tien]')),
+                    tenDoc: chu(li.querySelector('a')), alt: li.querySelector('img')?.getAttribute('alt'),
+                    lazy: li.querySelector('img')?.getAttribute('loading') === 'lazy',
+                  })),
+                  ghi: [...b.querySelectorAll('[data-bacn-ghi-anh]')].map(chu),
+                  nhanAnh: b.querySelectorAll('figcaption').length,
+                  du: !!b.querySelector('.hieu') && !!b.querySelector('h2') && !!b.querySelector('.dan') && !!b.querySelector('a.nut'),
+                  danhSachNhom: !!b.querySelector('.bacn-nhom, .bacn-luat'),
+                };
+              })(),
             };
           });
           const oMongDoi = [{ href: duongDanTuongUng('/thuc-don', nn), ten: t.xemMenu, phu: t.phuThucDon },
@@ -3881,6 +4313,17 @@ try {
                kq.taiNgay.length === 1 && /\/anh\/dau-trang-cat-bo-5x2-/.test(kq.taiNgay[0]), kq.taiNgay.join(' | ')),
             ok(`${nhan}: không ảnh nào của ${ANH_DA_BO.join(', ')}; không khối Quầy chọn bò, Đi cùng nhóm`,
                !ANH_DA_BO.some(id => kq.moiAnh.includes(`/anh/${id}-`)) && !kq.coQcbDcn),
+            (() => {
+              const b = kq.bacn;
+              const coMenu = kichBan !== 'rong';
+              const mong = coMenu ? O_MON.map(m => ({ ten: m.ten[nn], gia: dinhDangGia(m.gia).replace(/\s+/g, ' '), href: `${duongDanTuongUng('/thuc-don', nn)}#nhom-${m.nhom}` })) : [];
+              const thay = (b?.o ?? []).map(o => ({ ten: o.ten, gia: o.gia, href: o.href }));
+              return ok(`${nhan}: khối Cả bữa ${coMenu ? 'sáu ô món đúng tên, giá, link nhóm của thực đơn; dòng ảnh minh họa' : 'không ô món, không dòng ảnh minh họa (thực đơn rỗng)'}; đủ nhãn, tiêu đề, câu dẫn, nút; không danh sách nhóm món`,
+                !!b && b.du && !b.danhSachNhom && b.nhanAnh === 0 && JSON.stringify(thay) === JSON.stringify(mong)
+                  && b.o.every(o => o.soLink === 1 && o.alt === '' && o.lazy && o.tenDoc === `${o.ten} ${o.gia}`)
+                  && JSON.stringify(b.ghi) === JSON.stringify(coMenu ? [GHI_ANH[nn]] : []),
+                JSON.stringify(b));
+            })(),
             ok(`${nhan}: thẻ mô tả có chữ`, kq.moTa.trim().length > 50, kq.moTa),
           ];
           page.off('pageerror', ngheLoi);
@@ -3936,6 +4379,581 @@ try {
       await page.setViewportSize({ width: 390, height: 844 });
       mayGia.datKichBan('day-du');
     }
+  });
+
+  // =========================================================================
+  // Bố cục trang Đặt bàn (U9b, 07/12/2026): form đứng đầu, ba nút chọn ngày nhanh, chip số người, phần không bắt buộc gập
+  // trong một <details>. Chữ mới: bản A của vong_4 (4_LoiVan) cho tiếng Việt; tiếng Anh, tiếng Hàn viết trơn, không gạch ngang.
+  const CHU_DB = {
+    homNay: { vi: 'Hôm nay', en: 'Today', ko: '오늘' },
+    ngayMai: { vi: 'Ngày mai', en: 'Tomorrow', ko: '내일' },
+    ngayKhac: { vi: 'Ngày khác', en: 'Another day', ko: '다른 날짜' },
+    them: { vi: 'Thông tin thêm (không bắt buộc)', en: 'More details (optional)', ko: '추가 정보 (선택)' },
+    dangLay: { vi: 'Đang lấy khung giờ của ngày bạn chọn.', en: 'Getting the times for the day you chose.', ko: '선택하신 날짜의 시간대를 불러오고 있어요.' },
+    loiDoiNgay: {
+      vi: 'Bạn vừa đổi ngày. Vui lòng chọn khung giờ của ngày mới.',
+      en: 'You just changed the date. Please choose a time for the new date.',
+      ko: '날짜를 바꾸셨어요. 새 날짜의 시간대를 선택해 주세요.',
+    },
+  };
+  /** Ba nút ngày, ô lịch, câu nhắc ngày (chạy TRONG trang). */
+  const docChonNgay = () => {
+    const hien = el => !!el && el.checkVisibility() && el.getBoundingClientRect().height > 0;
+    const chon = [...document.querySelectorAll('[data-ngay-nhanh]')];
+    const danh = chon.filter(a => a.getAttribute('aria-current') === 'date');
+    const dau = a => getComputedStyle(a, '::after').content;
+    return {
+      chu: chon.map(a => a.textContent.trim()),
+      danhDau: danh.map(a => a.textContent.trim()),
+      // Nút đang chọn có dấu ✓ (::after), hai nút kia không: phân biệt được không cần nhìn màu.
+      khongChiMau: danh.length === 1 && !['none', 'normal'].includes(dau(danh[0])) && chon.filter(a => !danh.includes(a)).every(a => ['none', 'normal'].includes(dau(a))),
+      lich: hien(document.querySelector('#hb-ngay')),
+      nutXem: hien(document.querySelector('form[data-doi-ngay] button[type="submit"]')),
+      oNgay: document.querySelector('#hb-ngay')?.value ?? null,
+      nhac: hien(document.querySelector('[data-ngay-truoc]')),
+    };
+  };
+  /** Vị trí trên trang (tính từ đầu trang) và trong khung nhìn của các phần màn đầu (chạy TRONG trang). */
+  const doManDau = () => {
+    const k = sel => document.querySelector(sel)?.getBoundingClientRect() ?? null;
+    const chip = [...document.querySelectorAll('form[data-hoi-ban] [data-cac-khung] .hb-chip-o')].map(e => e.getBoundingClientRect());
+    const hang1 = chip.length ? chip.filter(r => Math.abs(r.top - chip[0].top) < 2) : [];
+    const day = k('nav.dieu-huong-day');
+    const nut = k('form[data-hoi-ban] button[type="submit"]');
+    return {
+      dayNav: day && getComputedStyle(document.querySelector('nav.dieu-huong-day')).display !== 'none' ? day.top : innerHeight,
+      h1: k('main h1')?.bottom ?? null, dan: k('main p.dan')?.bottom ?? null, tieuDe: k('.hb-form .hb-tieu-de-the')?.bottom ?? null,
+      chonNgay: Math.max(...[...document.querySelectorAll('[data-ngay-nhanh]')].map(a => a.getBoundingClientRect().bottom), -1),
+      hang1: hang1.length ? Math.max(...hang1.map(r => r.bottom)) : null, soCot: hang1.length,
+      nutGui: nut ? Math.round(nut.bottom + scrollY) : null,
+      caoTrang: document.documentElement.scrollHeight,
+    };
+  };
+
+  await nhom('21 · BỐ CỤC ĐẶT BÀN: FORM LÊN ĐẦU, BA NÚT NGÀY, CHIP SỐ NGƯỜI, PHẦN KHÔNG BẮT BUỘC GẬP LẠI, CÂU TRẠNG THÁI, MÀN ĐẦU', async () => {
+    const homNay = homNayVn();
+    const ngayMai = congNgay(homNay, 1), ngayKia = congNgay(homNay, 2), ngayBa = congNgay(homNay, 3);
+    const LICH = { [ngayMai]: ['18:00:00', '19:00:00'], [ngayKia]: [], [ngayBa]: ['17:30:00', '20:00:00'] };
+    const moi = async (tuyChon = {}) => {
+      const c = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 }, ...tuyChon });
+      const p = await c.newPage();
+      p.setDefaultTimeout(8000);
+      const loiJs = [];
+      p.on('pageerror', e => loiJs.push(e.message));
+      return { c, p, hb: hoiBanTrong(p), loiJs };
+    };
+    const nhapGia = (p, o) => p.evaluate(([k, o]) => sessionStorage.setItem(k, JSON.stringify({
+      luc: Date.now(), ngay: '', gio: '', so_khach: '2', ho_ten: '', sdt: '', dip: '', ghi_chu: '',
+      utm_source: '', utm_medium: '', utm_campaign: '', ...o })), [KHOA_LUU, o]);
+    // Mỗi phần chạy riêng: một phần hỏng (thiếu phần tử ở mã cũ) không chặn các phần sau.
+    const phan = async (ten, fn) => { try { await fn(); } catch (e) { ok(`${ten}: chạy được đến cuối`, false, e.message.split('\n')[0]); } };
+
+    // (a) Thứ tự: thẻ form (hay thẻ kết quả, thẻ "chưa mở") đứng trước ba bước và khối tầng 3 — trong mã và trên màn hình.
+    await phan('(a) thứ tự', async () => {
+      const { c, p } = await moi();
+      try {
+        const thuTu = () => p.evaluate(() => {
+          const chinh = document.querySelector('.hb-form, .hb-da-nhan, .hb-chua-mo');
+          const ben = document.querySelector('.hb-ben');
+          if (!chinh || !ben) return null;
+          const a = chinh.getBoundingClientRect(), b = ben.getBoundingClientRect();
+          return {
+            truocTrongMa: !!(chinh.compareDocumentPosition(ben) & Node.DOCUMENT_POSITION_FOLLOWING),
+            lt3SauBuoc: !!ben.querySelector('.hb-buoc') && !!ben.querySelector('.lt3, .lt3-gon')
+              && !!(ben.querySelector('.hb-buoc').compareDocumentPosition(ben.querySelector('.lt3, .lt3-gon')) & Node.DOCUMENT_POSITION_FOLLOWING),
+            aTren: a.top, bTren: b.top, aTrai: a.left, bTrai: b.left,
+            order: [...document.querySelectorAll('main *')].filter(e => getComputedStyle(e).order !== '0').length,
+          };
+        });
+        for (const [kb, ten] of [['day-du', 'form'], ['dat-ban-dong', 'thẻ "chưa mở"']]) {
+          mayGia.datKichBan(kb);
+          for (const rong of [390, 1440]) {
+            await p.setViewportSize({ width: rong, height: rong === 390 ? 844 : 900 });
+            await p.goto(goc + '/dat-ban', { waitUntil: 'load' });
+            const t = await thuTu();
+            ok(`/dat-ban ${rong}px: ${ten} đứng trước "Đặt bàn diễn ra thế nào" và khối tầng 3, trong mã và trên màn hình${rong === 1440 ? ' (form cột trái)' : ''}; không CSS order`,
+               !!t && t.truocTrongMa && t.lt3SauBuoc && t.order === 0
+                 && (rong === 390 ? t.aTren < t.bTren : t.aTrai < t.bTrai && Math.abs(t.aTren - t.bTren) < 2), JSON.stringify(t));
+          }
+        }
+        mayGia.datKichBan('day-du');
+      } finally {
+        await c.close();
+      }
+    });
+
+    // (b) Ba nút ngày: đúng chữ; mỗi nút đưa khung giờ của ngày đó; yêu cầu gửi đi mang ngày đó; chữ đã gõ ở lại; đúng một nút
+    // được đánh dấu (aria-current="date" và dấu ✓); ô lịch chỉ hiện khi "Ngày khác".
+    await phan('(b) ba nút ngày', async () => { for (const nn of NGON_NGU) {
+      const hoiBan = duongDanTuongUng('/dat-ban', nn);
+      const chuNut = [CHU_DB.homNay[nn], CHU_DB.ngayMai[nn], CHU_DB.ngayKhac[nn]];
+      mayGia.datKichBan('day-du', { lich: LICH });
+      const { c, p, hb, loiJs } = await moi();
+      try {
+        await p.goto(goc + hoiBan, { waitUntil: 'load' });
+        const s0 = await p.evaluate(docChonNgay);
+        const tot = [ok(`${hoiBan}: ba nút ngày "${chuNut.join('", "')}"; mở trang trơn → "${chuNut[0]}" được đánh dấu (không chỉ bằng màu), ô lịch ẩn`,
+          JSON.stringify(s0.chu) === JSON.stringify(chuNut) && JSON.stringify(s0.danhDau) === JSON.stringify([chuNut[0]]) && s0.khongChiMau && !s0.lich,
+          JSON.stringify(s0))];
+        const bam = async i => { if (await p.locator('[data-ngay-nhanh]').nth(i).count()) await p.locator('[data-ngay-nhanh]').nth(i).click(); };
+        await p.fill('form[data-hoi-ban] [name="ho_ten"]', KHACH.ho_ten);
+        await p.fill('form[data-hoi-ban] [name="sdt"]', KHACH.sdt);
+
+        // Ngày mai.
+        await bam(1);
+        const daMai = await hb.choNgay(ngayMai);
+        const sMai = await p.evaluate(docChonNgay), oMai = await hb.o();
+        tot.push(ok(`${hoiBan}: bấm "${chuNut[1]}" → khung giờ của ${ngayMai} (18:00, 19:00), "${chuNut[1]}" được đánh dấu, ô lịch ẩn, họ tên và số điện thoại vẫn nguyên`,
+          daMai && JSON.stringify(oMai.gio) === JSON.stringify(LICH[ngayMai]) && JSON.stringify(sMai.danhDau) === JSON.stringify([chuNut[1]])
+            && sMai.khongChiMau && !sMai.lich && oMai.ho_ten === KHACH.ho_ten && oMai.sdt === KHACH.sdt, JSON.stringify({ sMai, oMai })));
+        if (oMai.gio.includes('19:00:00')) { await hb.chonGio('19:00:00'); await hb.gui(); }
+        const tsMai = goiDatBanCuoi();
+        tot.push(ok(`${hoiBan}: "${chuNut[1]}" → yêu cầu gửi tới database mang ngày ${ngayMai}, giờ 19:00`,
+          tsMai?.p_ngay === ngayMai && tsMai?.p_gio === '19:00:00', JSON.stringify(tsMai)));
+
+        // Hôm nay (từ trang đang ở ngày mai).
+        await p.goto(`${goc}${hoiBan}?ngay=${ngayMai}`, { waitUntil: 'load' });
+        const sQ = await p.evaluate(docChonNgay);
+        tot.push(ok(`${hoiBan}?ngay=${ngayMai} → "${chuNut[1]}" được đánh dấu, ô lịch ẩn`,
+          JSON.stringify(sQ.danhDau) === JSON.stringify([chuNut[1]]) && !sQ.lich, JSON.stringify(sQ)));
+        await p.fill('form[data-hoi-ban] [name="ho_ten"]', KHACH.ho_ten);
+        await bam(0);
+        const daNay = await hb.choNgay(homNay);
+        const sNay = await p.evaluate(docChonNgay), oNay = await hb.o();
+        tot.push(ok(`${hoiBan}: bấm "${chuNut[0]}" → khung giờ của hôm nay (11:00 trở đi), "${chuNut[0]}" được đánh dấu, ô lịch ẩn, họ tên vẫn nguyên`,
+          daNay && oNay.gio[0] === '11:00:00' && JSON.stringify(sNay.danhDau) === JSON.stringify([chuNut[0]]) && !sNay.lich && oNay.ho_ten === KHACH.ho_ten,
+          JSON.stringify({ sNay, oNay })));
+        await p.fill('form[data-hoi-ban] [name="sdt"]', KHACH.sdt);
+        if (oNay.gio.includes('18:30:00')) { await hb.chonGio('18:30:00'); await hb.gui(); }
+        const tsNay = goiDatBanCuoi();
+        tot.push(ok(`${hoiBan}: "${chuNut[0]}" → yêu cầu mang ngày ${homNay}, giờ 18:30`, tsNay?.p_ngay === homNay && tsNay?.p_gio === '18:30:00', JSON.stringify(tsNay)));
+
+        // Ngày khác: ô lịch hiện (con trỏ vào ô), chọn ngày thứ ba → khung giờ của ngày đó, "Ngày khác" được đánh dấu.
+        await p.goto(goc + hoiBan, { waitUntil: 'load' });
+        await p.fill('form[data-hoi-ban] [name="ho_ten"]', KHACH.ho_ten);
+        await p.fill('form[data-hoi-ban] [name="sdt"]', KHACH.sdt);
+        await bam(2);
+        const sMo = await p.evaluate(docChonNgay);
+        const tieuDiem = await p.evaluate(() => document.activeElement?.id ?? '');
+        tot.push(ok(`${hoiBan}: bấm "${chuNut[2]}" → ô lịch và nút "Xem ngày này" hiện, con trỏ vào ô lịch; ngày chưa đổi nên "${chuNut[0]}" vẫn được đánh dấu`,
+          sMo.lich && sMo.nutXem && tieuDiem === 'hb-ngay' && JSON.stringify(sMo.danhDau) === JSON.stringify([chuNut[0]]), JSON.stringify({ sMo, tieuDiem })));
+        if (sMo.lich) await p.fill('#hb-ngay', ngayBa);
+        const daBa = await hb.choNgay(ngayBa);
+        const sBa = await p.evaluate(docChonNgay), oBa = await hb.o();
+        tot.push(ok(`${hoiBan}: chọn ${ngayBa} trên ô lịch → khung giờ của ngày đó (17:30, 20:00), "${chuNut[2]}" được đánh dấu, ô lịch vẫn hiện và ghi ${ngayBa}`,
+          daBa && JSON.stringify(oBa.gio) === JSON.stringify(LICH[ngayBa]) && JSON.stringify(sBa.danhDau) === JSON.stringify([chuNut[2]])
+            && sBa.khongChiMau && sBa.lich && sBa.oNgay === ngayBa && oBa.ho_ten === KHACH.ho_ten, JSON.stringify({ sBa, oBa })));
+        if (oBa.gio.includes('20:00:00')) { await hb.chonGio('20:00:00'); await hb.gui(); }
+        const tsBa = goiDatBanCuoi();
+        tot.push(ok(`${hoiBan}: "${chuNut[2]}" → yêu cầu mang ngày ${ngayBa}, giờ 20:00`, tsBa?.p_ngay === ngayBa && tsBa?.p_gio === '20:00:00', JSON.stringify(tsBa)));
+
+        // Ngày trên địa chỉ không phải hôm nay hay ngày mai → "Ngày khác" được đánh dấu, ô lịch hiện, ghi đúng ngày đó.
+        await p.goto(`${goc}${hoiBan}?ngay=${ngayBa}`, { waitUntil: 'load' });
+        const sDc = await p.evaluate(docChonNgay);
+        tot.push(ok(`${hoiBan}?ngay=${ngayBa} → "${chuNut[2]}" được đánh dấu, ô lịch hiện, ghi ${ngayBa}`,
+          JSON.stringify(sDc.danhDau) === JSON.stringify([chuNut[2]]) && sDc.lich && sDc.oNgay === ngayBa, JSON.stringify(sDc)));
+
+        // Bản nháp 15 phút (trang lỗi, đường dẫn trơn): ngày của bản nháp quay lại → nút đánh dấu theo ngày đó; câu nhắc "ở ô
+        // trên, bấm Xem ngày này" chỉ hiện khi ô lịch và nút đó đang hiện.
+        for (const [ngayNhap, i, coLich] of [[ngayBa, 2, true], [ngayMai, 1, false]]) {
+          await p.goto(goc + hoiBan, { waitUntil: 'load' });
+          await nhapGia(p, { ngay: ngayNhap, ho_ten: KHACH.ho_ten });
+          await p.route(u => new URL(u).pathname === hoiBan && new URL(u).searchParams.get('ngay') === ngayNhap,
+            async r => { await cho(2500); await r.continue().catch(() => {}); });
+          await p.goto(goc + hoiBan, { waitUntil: 'load' });
+          const sNhap = await p.evaluate(docChonNgay);
+          await p.unrouteAll({ behavior: 'wait' });
+          tot.push(ok(`${hoiBan}: bản nháp mang ngày ${ngayNhap} → "${chuNut[i]}" được đánh dấu, ô lịch ${coLich ? 'hiện' : 'ẩn'}; câu nhắc "ở ô trên" ${coLich ? 'hiện cùng ô lịch' : 'không hiện'}`,
+            JSON.stringify(sNhap.danhDau) === JSON.stringify([chuNut[i]]) && sNhap.lich === coLich && sNhap.nhac === (coLich && sNhap.nutXem)
+              && (!sNhap.nhac || sNhap.lich), JSON.stringify(sNhap)));
+          await hb.choNgay(ngayNhap);
+          await p.evaluate(k => sessionStorage.removeItem(k), KHOA_LUU);
+        }
+        tot.push(ok(`${hoiBan}: không lỗi JavaScript`, !loiJs.length, loiJs.slice(0, 3).join(' | ')));
+        if (tot.includes(false)) await p.screenshot({ path: join(ANH_LOI, `bo-cuc-ngay-${nn}.png`), fullPage: true }).catch(() => {});
+      } finally {
+        await c.close();
+      }
+    } });
+
+    // (c) Tắt JavaScript: "Hôm nay", "Ngày mai" là link mang ngày, số người và nguồn của địa chỉ, tới #hb-gio; ô lịch luôn tới được.
+    await phan('(c) tắt JavaScript', async () => {
+      mayGia.datKichBan('day-du', { lich: LICH });
+      const { c, p, hb } = await moi({ javaScriptEnabled: false });
+      try {
+        const QS = 'so_khach=4&utm_source=google&utm_medium=maps&utm_campaign=gbp';
+        await p.goto(`${goc}/dat-ban?${QS}`, { waitUntil: 'load' });
+        const s = await p.evaluate(docChonNgay);
+        const link = await p.evaluate(() => [...document.querySelectorAll('[data-ngay-nhanh]')].map(a => a.getAttribute('href')));
+        const dung = (h, n) => {
+          if (!h) return false;
+          const u = new URL(h, 'http://x');
+          return u.pathname === '/dat-ban' && u.searchParams.get('ngay') === n && u.searchParams.get('so_khach') === '4' && u.hash === '#hb-gio'
+            && u.searchParams.get('utm_source') === 'google' && u.searchParams.get('utm_medium') === 'maps' && u.searchParams.get('utm_campaign') === 'gbp';
+        };
+        ok('/dat-ban tắt JavaScript: "Hôm nay", "Ngày mai" dẫn tới ngày đó, giữ so_khach=4 và ba khóa utm, tới #hb-gio; ô lịch và "Xem ngày này" hiện sẵn',
+           dung(link[0], homNay) && dung(link[1], ngayMai) && s.lich && s.nutXem, JSON.stringify({ link, s }));
+        if (await p.locator('[data-ngay-nhanh]').nth(1).count()) {
+          await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), p.locator('[data-ngay-nhanh]').nth(1).click()]);
+        }
+        const u = new URL(p.url());
+        const o = await hb.o();
+        const s2 = await p.evaluate(docChonNgay);
+        ok(`/dat-ban tắt JavaScript: bấm "Ngày mai" → trang ngày ${ngayMai} (#hb-gio), khung 18:00, 19:00, 4 người chọn sẵn, "Ngày mai" được đánh dấu`,
+           u.searchParams.get('ngay') === ngayMai && u.hash === '#hb-gio' && JSON.stringify(o.gio) === JSON.stringify(LICH[ngayMai])
+             && o.so_khach === '4' && JSON.stringify(s2.danhDau) === JSON.stringify([CHU_DB.ngayMai.vi]), JSON.stringify({ url: p.url(), o, s2 }));
+        const them = await p.evaluate(() => document.querySelector('details.hb-them')?.open ?? null);
+        await hb.chonGio('18:00:00');
+        await p.fill('form[data-hoi-ban] [name="ho_ten"]', KHACH.ho_ten);
+        await p.fill('form[data-hoi-ban] [name="sdt"]', KHACH.sdt);
+        if (await p.locator('details.hb-them > summary').count()) await p.locator('details.hb-them > summary').click();
+        await p.fill('form[data-hoi-ban] [name="dip"]', 'Sinh nhật thử');
+        await hb.gui();
+        const ts = goiDatBanCuoi();
+        ok('/dat-ban tắt JavaScript: phần "Thông tin thêm" đóng sẵn, mở bằng summary không cần script; yêu cầu mang ngày mai, 4 người, dịp đã gõ, nguồn',
+           them === false && ts?.p_ngay === ngayMai && ts?.p_so_khach === 4 && ts?.p_dip === 'Sinh nhật thử' && ts?.p_utm_source === 'google', JSON.stringify(ts));
+      } finally {
+        await c.close();
+      }
+    });
+
+    // (d) Chip số người: radio tên so_khach, mặc định 2, ?so_khach=4 chọn sẵn 4, luật bản nháp như cũ, gửi đúng số đã bấm.
+    await phan('(d) chip số người', async () => {
+      mayGia.datKichBan('day-du');
+      const { c, p, hb } = await moi();
+      try {
+        const soKhach = () => p.evaluate(() => ({
+          loai: [...document.querySelectorAll('form[data-hoi-ban] [name="so_khach"]')].map(e => `${e.tagName.toLowerCase()}:${e.type}`),
+          gt: [...document.querySelectorAll('form[data-hoi-ban] input[type="radio"][name="so_khach"]')].map(e => e.value),
+          chon: document.querySelector('form[data-hoi-ban] input[name="so_khach"]:checked')?.value ?? null,
+        }));
+        await p.goto(goc + '/dat-ban', { waitUntil: 'load' });
+        const a = await soKhach();
+        ok('/dat-ban: số người là 8 chip radio tên so_khach (1 đến 8), mặc định chọn 2',
+           a.loai.length === 8 && a.loai.every(x => x === 'input:radio') && a.gt.join() === '1,2,3,4,5,6,7,8' && a.chon === '2', JSON.stringify(a));
+        await p.goto(goc + '/dat-ban?so_khach=4', { waitUntil: 'load' });
+        const b = await soKhach();
+        await nhapGia(p, { so_khach: '6', ngay: homNay });
+        await p.goto(goc + '/dat-ban?so_khach=4', { waitUntil: 'load' });
+        const d = await soKhach();
+        await p.goto(goc + '/dat-ban?so_khach=abc', { waitUntil: 'load' });
+        const e = await soKhach();
+        ok('/dat-ban: ?so_khach=4 → chip 4 chọn sẵn; bản nháp 6 + ?so_khach=4 → 4 (số trên địa chỉ thắng); bản nháp 6 + ?so_khach=abc → 6',
+           b.chon === '4' && d.chon === '4' && e.chon === '6', JSON.stringify({ b: b.chon, d: d.chon, e: e.chon }));
+        await p.evaluate(k => sessionStorage.removeItem(k), KHOA_LUU);
+        await p.goto(goc + '/dat-ban', { waitUntil: 'load' });
+        const nhan5 = p.locator('form[data-hoi-ban] label:has(input[name="so_khach"][value="5"])');
+        if (await nhan5.count()) await nhan5.click();
+        await hb.chonGio('18:00:00');
+        await p.fill('form[data-hoi-ban] [name="ho_ten"]', KHACH.ho_ten);
+        await p.fill('form[data-hoi-ban] [name="sdt"]', KHACH.sdt);
+        await hb.gui();
+        ok('/dat-ban: bấm chip 5 → yêu cầu gửi tới database mang 5 người', goiDatBanCuoi()?.p_so_khach === 5, JSON.stringify(goiDatBanCuoi()));
+
+        // Lưới chip: 4 cột từ 360px, 3 cột dưới 360px; mỗi chip cao ≥ 48px, cách nhau ≥ 8px — cả giờ lẫn số người.
+        for (const [rong, cot] of [[390, 4], [360, 4], [340, 3]]) {
+          await p.setViewportSize({ width: rong, height: 844 });
+          await p.goto(goc + '/dat-ban', { waitUntil: 'load' });
+          const l = await p.evaluate(() => [...document.querySelectorAll('form[data-hoi-ban] .hb-chip')].map(g => {
+            const r = [...g.children].map(e => e.getBoundingClientRect());
+            const hang1 = r.filter(x => Math.abs(x.top - r[0].top) < 2);
+            const ngang = hang1.slice(1).map((x, i) => x.left - hang1[i].right);
+            const doc = r.filter(x => x.top > r[0].top + 2).map(x => x.top - r[0].bottom);
+            return { cot: hang1.length, so: r.length, thap: Math.min(...r.map(x => x.height)), cachNgang: Math.min(...ngang, 99), cachDoc: doc.length ? Math.min(...doc) : 99 };
+          }));
+          ok(`/dat-ban ${rong}px: ${l.length} lưới chip (giờ trưa, giờ tối, số người) — ${cot} cột, chip cao ≥ 48px, cách nhau ≥ 8px; không tràn ngang`,
+             l.length === 3 && l.every(g => g.cot === Math.min(cot, g.so) && g.thap >= 47.5 && g.cachNgang >= 7.5 && g.cachDoc >= 7.5)
+               && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), JSON.stringify(l));
+        }
+      } finally {
+        await c.close();
+      }
+    });
+
+    // (e) Phần không bắt buộc: một <details>, đóng sẵn, mở khi bản nháp mang dịp hay ghi chú; ô nhận tin không gửi từ phần đang
+    // đóng; ba ô gửi đúng tên cũ; summary và hàng ô nhận tin cao ≥ 48px, cả hàng là vùng bấm.
+    await phan('(e) phần gập', async () => {
+      mayGia.datKichBan('day-du');
+      const { c, p, hb } = await moi();
+      try {
+        const docThem = () => p.evaluate(() => {
+          const d = [...document.querySelectorAll('form[data-hoi-ban] details')];
+          const s = d[0]?.querySelector(':scope > summary');
+          const hang = document.querySelector('#hb-dong-y')?.closest('label');
+          return {
+            so: d.length, mo: d[0]?.open ?? null, chu: s?.textContent.trim() ?? null,
+            caoTom: s?.getBoundingClientRect().height ?? 0,
+            ben: ['dip', 'ghi_chu', 'dong_y_nhan_tin'].every(n => !!d[0]?.querySelector(`[name="${n}"]`)),
+            caoHang: hang?.getBoundingClientRect().height ?? 0,
+            dongY: document.querySelector('#hb-dong-y')?.checked ?? null, batBuoc: document.querySelector('#hb-dong-y')?.required ?? null,
+            tieuDiem: document.activeElement === s,
+          };
+        });
+        await p.goto(goc + '/dat-ban', { waitUntil: 'load' });
+        const a = await docThem();
+        ok(`/dat-ban: đúng một <details> "${CHU_DB.them.vi}" chứa dịp, ghi chú, ô nhận tin; đóng sẵn; ô nhận tin không bắt buộc, không đánh dấu sẵn`,
+           a.so === 1 && a.chu === CHU_DB.them.vi && a.mo === false && a.ben && a.dongY === false && a.batBuoc === false, JSON.stringify(a));
+        if (a.so) await p.locator('details.hb-them > summary').click();
+        const b = await docThem();
+        ok('/dat-ban: summary cao ≥ 48px; hàng ô nhận tin (cả hàng là <label>) cao ≥ 48px', b.caoTom >= 47.5 && b.caoHang >= 47.5, JSON.stringify(b));
+        // Bấm vào mép phải của hàng (không phải ô vuông): ô nhận tin đổi.
+        const hang = p.locator('label:has(#hb-dong-y)');
+        if (await hang.count()) {
+          await hang.scrollIntoViewIfNeeded();
+          const k = await hang.boundingBox();
+          await p.mouse.click(k.x + k.width - 6, k.y + k.height / 2);
+        }
+        ok('/dat-ban: bấm mép phải của hàng ô nhận tin → ô được đánh dấu (nhãn phủ cả hàng)', (await docThem()).dongY === true);
+
+        for (const [ten, o] of [['dịp', { dip: 'Sinh nhật thử' }], ['ghi chú', { ghi_chu: 'Ngồi gần cửa sổ' }]]) {
+          await nhapGia(p, { ...o, ngay: homNay });
+          await p.goto(goc + '/dat-ban', { waitUntil: 'load' });
+          const d = await docThem();
+          ok(`/dat-ban: bản nháp mang ${ten} → phần "Thông tin thêm" mở sẵn`, d.mo === true, JSON.stringify(d));
+          await p.evaluate(k => sessionStorage.removeItem(k), KHOA_LUU);
+        }
+
+        // Ô nhận tin đã đánh dấu, khách đóng phần gập rồi bấm gửi: không gửi, phần gập mở ra, con trỏ về summary. Bấm lại thì gửi.
+        await p.goto(goc + '/dat-ban', { waitUntil: 'load' });
+        await hb.chonGio('18:00:00');
+        await p.fill('form[data-hoi-ban] [name="ho_ten"]', KHACH.ho_ten);
+        await p.fill('form[data-hoi-ban] [name="sdt"]', KHACH.sdt);
+        if (await p.locator('details.hb-them > summary').count()) await p.locator('details.hb-them > summary').click();
+        await p.fill('form[data-hoi-ban] [name="dip"]', 'Kỷ niệm thử');
+        await p.fill('form[data-hoi-ban] [name="ghi_chu"]', 'Có trẻ nhỏ');
+        await p.check('#hb-dong-y');
+        if (await p.locator('details.hb-them > summary').count()) await p.locator('details.hb-them > summary').click();
+        const demTruoc = mayGia.dem().tao_dat_ban ?? 0;
+        const dongTruoc = (await docThem()).mo === false;
+        await p.locator('form[data-hoi-ban] [type="submit"]').click();
+        await cho(500);
+        const e = await docThem();
+        ok('/dat-ban: ô nhận tin đánh dấu trong phần đang đóng → bấm gửi không gọi database, phần gập mở ra, con trỏ về summary',
+           dongTruoc && (mayGia.dem().tao_dat_ban ?? 0) === demTruoc && e.mo === true && e.tieuDiem, JSON.stringify({ dongTruoc, e }));
+        if ((mayGia.dem().tao_dat_ban ?? 0) === demTruoc) await hb.gui();
+        const ts = goiDatBanCuoi();
+        ok('/dat-ban: bấm gửi lần nữa → yêu cầu mang dịp, ghi chú, đồng ý nhận tin (dip, ghi_chu, dong_y_nhan_tin như cũ)',
+           (mayGia.dem().tao_dat_ban ?? 0) === demTruoc + 1 && ts?.p_dip === 'Kỷ niệm thử' && ts?.p_ghi_chu === 'Có trẻ nhỏ' && ts?.p_dong_y === true,
+           JSON.stringify(ts));
+      } finally {
+        await c.close();
+      }
+    });
+
+    // (f) Hai câu trạng thái: "Đang lấy khung giờ…" chỉ trong lúc tải khung giờ của ngày mới; "Bạn vừa đổi ngày…" là câu lỗi của ô
+    // giờ khi bấm gửi lúc chưa chọn giờ sau khi đổi ngày làm mất giờ đã chọn — thay câu "chọn khung giờ" chung, không hiện cả hai.
+    await phan('(f) hai câu trạng thái', async () => { for (const nn of NGON_NGU) {
+      const hoiBan = duongDanTuongUng('/dat-ban', nn);
+      mayGia.datKichBan('day-du', { lich: LICH });
+      const { c, p, hb } = await moi();
+      try {
+        const trangThai = () => p.evaluate(() => [...document.querySelectorAll('main [role="status"]')].map(e => e.textContent.trim()).filter(Boolean));
+        const cauLoiGio = () => p.evaluate(() => { const e = document.querySelector('#loi-gio'); return e && !e.hidden ? e.textContent.trim() : null; });
+        await p.goto(goc + hoiBan, { waitUntil: 'load' });
+        const luc0 = await trangThai();
+        await p.route(u => new URL(u).pathname === hoiBan && new URL(u).searchParams.get('ngay') === ngayMai,
+          async r => { await cho(2000); await r.continue().catch(() => {}); });
+        await hb.chonGio('17:30:00'); // hôm nay có 17:30, ngày mai (LICH) chỉ có 18:00 và 19:00: đổi ngày làm mất giờ đã chọn
+        await p.fill('form[data-hoi-ban] [name="ho_ten"]', KHACH.ho_ten);
+        await p.fill('form[data-hoi-ban] [name="sdt"]', KHACH.sdt);
+        if (await p.locator('[data-ngay-nhanh]').nth(1).count()) await p.locator('[data-ngay-nhanh]').nth(1).click();
+        await cho(700);
+        const dangTai = await trangThai();
+        await hb.choNgay(ngayMai);
+        await cho(200);
+        const sau = await trangThai();
+        await p.unrouteAll({ behavior: 'wait' });
+        ok(`${hoiBan}: câu "${CHU_DB.dangLay[nn]}" chỉ hiện trong lúc tải khung giờ của ngày mới (không có lúc mở trang, mất khi tải xong)`,
+           luc0.length === 0 && JSON.stringify(dangTai) === JSON.stringify([CHU_DB.dangLay[nn]]) && sau.length === 0, JSON.stringify({ luc0, dangTai, sau }));
+        const demTruoc = mayGia.dem().tao_dat_ban ?? 0;
+        await p.locator('form[data-hoi-ban] [type="submit"]').click();
+        await cho(400);
+        const loi1 = await cauLoiGio();
+        const chuTrangMoi = await p.locator('main').innerText();
+        ok(`${hoiBan}: đổi ngày làm mất giờ đã chọn, bấm gửi → không gửi; câu lỗi ô giờ là "${CHU_DB.loiDoiNgay[nn]}", không kèm "${CAU_DAT_BAN.thieuGio[nn]}"`,
+           (mayGia.dem().tao_dat_ban ?? 0) === demTruoc && loi1 === CHU_DB.loiDoiNgay[nn]
+           // Câu tiếng Hàn mới chứa nguyên câu cũ ("새 날짜의 시간대를 선택해 주세요."): bỏ câu mới ra rồi mới tìm câu cũ.
+           && !chuTrangMoi.split(CHU_DB.loiDoiNgay[nn]).join('').includes(CAU_DAT_BAN.thieuGio[nn]), String(loi1));
+        await p.goto(goc + hoiBan, { waitUntil: 'load' });
+        await p.fill('form[data-hoi-ban] [name="ho_ten"]', KHACH.ho_ten);
+        await p.fill('form[data-hoi-ban] [name="sdt"]', KHACH.sdt);
+        await p.locator('form[data-hoi-ban] [type="submit"]').click();
+        await cho(400);
+        const loi2 = await cauLoiGio();
+        ok(`${hoiBan}: không đổi ngày, bấm gửi lúc chưa chọn giờ → câu cũ "${CAU_DAT_BAN.thieuGio[nn]}", không phải câu "vừa đổi ngày"`,
+           loi2 === CAU_DAT_BAN.thieuGio[nn], String(loi2));
+      } finally {
+        await c.close();
+      }
+    } });
+
+    // (g) Màn đầu và số đo ở 390 × 844 và 360 × 740, ba thứ tiếng, ca tối thôi và đủ hai ca: tiêu đề, đoạn dẫn, tiêu đề thẻ,
+    // ba nút ngày và cả hàng chip giờ đầu tiên nằm trên thanh điều hướng đáy (390 × 844); nút gửi (phần gập đóng) trong 1.688px.
+    await phan('(g) màn đầu', async () => {
+      const { c, p } = await moi();
+      try {
+        for (const kb of ['gio-khong-trua', 'day-du']) {
+          mayGia.datKichBan(kb);
+          for (const [rong, cao] of [[390, 844], [360, 740]]) {
+            await p.setViewportSize({ width: rong, height: cao });
+            for (const nn of NGON_NGU) {
+              const hoiBan = duongDanTuongUng('/dat-ban', nn);
+              await p.goto(goc + hoiBan, { waitUntil: 'load' });
+              const d = await p.evaluate(doManDau);
+              console.log(`      · đo ${kb} ${rong}×${cao} ${hoiBan}: hàng chip giờ đầu đáy ${d.hang1?.toFixed(0)} (thanh đáy ${d.dayNav.toFixed(0)}), nút gửi đáy ${d.nutGui}, trang cao ${d.caoTrang}`);
+              if (rong === 390) {
+                ok(`${kb} ${hoiBan} 390×844: tiêu đề, đoạn dẫn, tiêu đề thẻ, ba nút ngày, cả hàng chip giờ đầu nằm trên thanh điều hướng đáy`,
+                   [d.h1, d.dan, d.tieuDe, d.chonNgay, d.hang1].every(x => typeof x === 'number' && x > 0 && x <= d.dayNav + 0.5), JSON.stringify(d));
+              }
+              if (rong === 390 && nn === 'vi') {
+                ok(`${kb} ${hoiBan} 390×844: nút "Gửi yêu cầu" (phần gập đóng) kết thúc trong 1.688px (hai màn hình)`, d.nutGui !== null && d.nutGui <= 1688, JSON.stringify(d));
+              }
+            }
+          }
+        }
+        mayGia.datKichBan('day-du');
+      } finally {
+        await c.close();
+      }
+    });
+
+    // (h) Không mặt xám nhạt #F4F4F4 (--kem-sau) nào trên trang, ở mọi trạng thái: form, hết chỗ, lỗi, chưa mở, không chắc, đã nhận.
+    await phan('(h) không #F4F4F4', async () => {
+      const { c, p, hb } = await moi();
+      try {
+        const xam = () => p.evaluate(() => [...document.querySelectorAll('main, main *')]
+          .filter(e => getComputedStyle(e).backgroundColor === 'rgb(244, 244, 244)').map(e => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`));
+        const dien = async () => {
+          await hb.chonGio('18:00:00');
+          await p.fill('form[data-hoi-ban] [name="ho_ten"]', KHACH.ho_ten);
+          await p.fill('form[data-hoi-ban] [name="sdt"]', KHACH.sdt);
+        };
+        const sai = {};
+        mayGia.datKichBan('day-du', { lich: LICH });
+        await p.goto(goc + '/dat-ban', { waitUntil: 'load' });
+        sai.form = await xam();
+        await p.goto(`${goc}/dat-ban?ngay=${ngayKia}`, { waitUntil: 'load' });
+        sai.hetCho = await xam();
+        mayGia.datKichBan('dat-ban-500');
+        await p.goto(goc + '/dat-ban', { waitUntil: 'load' });
+        await dien(); await hb.gui();
+        sai.loi = (await p.locator('[data-ket-qua="loi"]').count()) ? await xam() : ['không thấy khung lỗi'];
+        mayGia.datKichBan('dat-ban-dong');
+        await p.goto(goc + '/dat-ban', { waitUntil: 'load' });
+        sai.chuaMo = (await p.locator('.hb-chua-mo').count()) ? await xam() : ['không thấy thẻ chưa mở'];
+        mayGia.datKichBan('dat-ban-dut');
+        await p.goto(goc + '/dat-ban', { waitUntil: 'load' });
+        if (await p.locator('form[data-hoi-ban]').count()) { await dien(); await hb.gui(); }
+        sai.khongChac = (await p.locator('[data-ket-qua="khong-chac"]').count()) ? await xam() : ['không thấy khung không chắc'];
+        mayGia.datKichBan('day-du');
+        await p.goto(goc + '/dat-ban', { waitUntil: 'load' });
+        await dien(); await hb.gui();
+        sai.daNhan = (await p.locator('[data-ket-qua="da-nhan"]').count()) ? await xam() : ['không thấy thẻ đã nhận'];
+        ok('/dat-ban: không phần nào nền #F4F4F4 ở form, hết chỗ, lỗi, chưa mở, không chắc, đã nhận',
+           Object.values(sai).every(x => x.length === 0), JSON.stringify(sai));
+      } finally {
+        await c.close();
+        mayGia.datKichBan('day-du');
+      }
+    });
+
+    // (i) Lỗi có từ #247: lượt gửi trước bị lỗi máy chủ, trang về đường dẫn trơn (hôm nay) đúng lúc hôm nay hết chỗ — trang
+    // chưa có form gửi. Bản nháp mang một ngày khác còn giờ: script tự tải ngày đó và dựng form tại chỗ. Form đó phải được
+    // điền lại bản nháp như lúc mở trang: họ tên, số điện thoại, số người, dịp, ghi chú, nguồn, giờ (đúng ngày), phần gập mở.
+    await phan('(i) bản nháp vào form dựng tại chỗ', async () => { for (const nn of NGON_NGU) {
+      const hoiBan = duongDanTuongUng('/dat-ban', nn);
+      mayGia.datKichBan('day-du', { lich: { ...LICH, [homNay]: [] } });
+      const { c, p, hb, loiJs } = await moi();
+      try {
+        await p.goto(goc + hoiBan, { waitUntil: 'load' });
+        const hetChoLucMo = await p.locator('form[data-hoi-ban]').count() === 0;
+        await nhapGia(p, {
+          ngay: ngayBa, gio: '17:30:00', so_khach: '6', ho_ten: KHACH.ho_ten, sdt: KHACH.sdt, dip: 'Sinh nhật thử', ghi_chu: 'Ngồi gần cửa sổ',
+          utm_source: 'thu-nhap', utm_medium: 'thu-kenh', utm_campaign: 'thu-dot',
+        });
+        await p.goto(goc + hoiBan, { waitUntil: 'load' });
+        const daTai = await hb.choNgay(ngayBa);
+        await cho(300);
+        const o = await p.evaluate(() => {
+          const f = document.querySelector('form[data-hoi-ban]');
+          const gt = ten => f?.elements.namedItem(ten)?.value ?? null;
+          return {
+            ho_ten: gt('ho_ten'), sdt: gt('sdt'), so_khach: f?.querySelector('input[name="so_khach"]:checked')?.value ?? null,
+            dip: gt('dip'), ghi_chu: gt('ghi_chu'), gio: f?.querySelector('input[name="gio"]:checked')?.value ?? null,
+            utm: [gt('utm_source'), gt('utm_medium'), gt('utm_campaign')], mo: f?.querySelector('details.hb-them')?.open ?? null,
+          };
+        });
+        ok(`${hoiBan}: hôm nay hết chỗ, bản nháp ngày ${ngayBa} → khung giờ tự tải; form dựng tại chỗ có lại họ tên, số điện thoại, 6 người, dịp, ghi chú, nguồn, giờ 17:30; phần gập mở`,
+           hetChoLucMo && daTai && o.ho_ten === KHACH.ho_ten && o.sdt === KHACH.sdt && o.so_khach === '6' && o.dip === 'Sinh nhật thử'
+           && o.ghi_chu === 'Ngồi gần cửa sổ' && o.gio === '17:30:00' && o.utm.join('|') === 'thu-nhap|thu-kenh|thu-dot' && o.mo === true,
+           JSON.stringify({ hetChoLucMo, daTai, o }));
+        const demTruoc = mayGia.dem().tao_dat_ban ?? 0;
+        if (o.ho_ten) await hb.gui();
+        const ts = goiDatBanCuoi();
+        ok(`${hoiBan}: bấm gửi → yêu cầu tới database giả mang đúng ngày ${ngayBa}, 17:30, 6 người, họ tên, số điện thoại, dịp, ghi chú, nguồn`,
+           (mayGia.dem().tao_dat_ban ?? 0) === demTruoc + 1 && ts?.p_ngay === ngayBa && ts?.p_gio === '17:30:00' && ts?.p_so_khach === 6
+           && ts?.p_ho_ten === KHACH.ho_ten && ts?.p_sdt === KHACH.sdt && ts?.p_dip === 'Sinh nhật thử' && ts?.p_ghi_chu === 'Ngồi gần cửa sổ'
+           && ts?.p_utm_source === 'thu-nhap' && ts?.p_utm_medium === 'thu-kenh' && ts?.p_utm_campaign === 'thu-dot', JSON.stringify(ts));
+        ok(`${hoiBan}: không lỗi JavaScript (bản nháp vào form dựng tại chỗ)`, loiJs.length === 0, loiJs.join(' | '));
+      } finally {
+        await c.close();
+        mayGia.datKichBan('day-du');
+      }
+    } });
+
+    // (j) Nhãn ba nút ngày: tiếng Việt ở 390 và 360 px mỗi nút đúng một dòng chữ, cao ≥ 48px, cách nhau 8px, dấu ✓ không đè
+    // chữ; ở 320 px và tiếng Anh / Hàn được xuống dòng nhưng không cắt chữ; không tràn ngang.
+    await phan('(j) nhãn nút ngày một dòng', async () => {
+      const { c, p } = await moi();
+      try {
+        const doNut = () => p.evaluate(() => {
+          const nut = [...document.querySelectorAll('[data-ngay-nhanh]')];
+          return {
+            tran: document.documentElement.scrollWidth > innerWidth + 0.5,
+            nut: nut.map(a => {
+              const k = a.getBoundingClientRect();
+              const r = document.createRange(); r.selectNodeContents(a);
+              const dong = [...r.getClientRects()];
+              const chu = r.getBoundingClientRect();
+              const dau = getComputedStyle(a, '::after');
+              const coDau = dau.content !== 'none' && dau.content !== 'normal';
+              // Hộp của dấu ✓ (absolute, góc trên bên phải; line-height 1): từ top, right, width, cỡ chữ đã tính của ::after.
+              const hop = coDau ? {
+                phai: k.right - parseFloat(dau.right || '0'), trai: k.right - parseFloat(dau.right || '0') - parseFloat(dau.width || '0'),
+                tren: k.top + parseFloat(dau.top || '0'), duoi: k.top + parseFloat(dau.top || '0') + parseFloat(dau.fontSize || '0'),
+              } : null;
+              return {
+                chu: a.textContent.trim(), cao: Math.round(k.height * 10) / 10, trai: k.left, phai: k.right, tren: k.top, day: k.bottom,
+                soDong: new Set(dong.map(x => Math.round(x.top))).size, cat: a.scrollWidth > a.clientWidth + 0.5,
+                deDau: !!hop && dong.some(x => x.right > hop.trai + 0.5 && x.left < hop.phai - 0.5 && x.top < hop.duoi - 0.5 && x.bottom > hop.tren + 0.5),
+              };
+            }),
+          };
+        });
+        for (const [rong, cao] of [[390, 844], [360, 740], [320, 640]]) {
+          await p.setViewportSize({ width: rong, height: cao });
+          for (const nn of NGON_NGU) {
+            const hoiBan = duongDanTuongUng('/dat-ban', nn);
+            for (const ngay of [homNay, ngayMai, ngayBa]) {
+              await p.goto(`${goc}${hoiBan}?ngay=${ngay}`, { waitUntil: 'load' });
+              const d = await doNut();
+              // Khe giữa hai nút cạnh nhau: ngang nếu cùng hàng, dọc nếu nút sau xuống hàng mới (dưới 360px: hai cột).
+              const khe = d.nut.slice(1).map((x, i) => Math.round((Math.abs(x.tren - d.nut[i].tren) < 1 ? x.trai - d.nut[i].phai : x.tren - d.nut[i].day) * 10) / 10);
+              const chung = d.nut.length === 3 && !d.tran && d.nut.every(x => x.cao >= 47.5 && !x.cat && !x.deDau) && khe.every(k => k >= 7.5);
+              if (nn === 'vi' && rong >= 360) {
+                ok(`${hoiBan}?ngay=${ngay} ${rong}px: ba nút ngày mỗi nút một dòng chữ, cao ≥ 48px, cách 8px, dấu ✓ không đè chữ, không tràn ngang`,
+                   chung && d.nut.every(x => x.soDong === 1), JSON.stringify({ khe, ...d }));
+              } else {
+                ok(`${hoiBan}?ngay=${ngay} ${rong}px: ba nút ngày không cắt chữ, cao ≥ 48px, cách 8px, dấu ✓ không đè chữ, không tràn ngang`,
+                   chung, JSON.stringify({ khe, ...d }));
+              }
+            }
+          }
+        }
+      } finally {
+        await c.close();
+      }
+    });
   });
 
   // =========================================================================

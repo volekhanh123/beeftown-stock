@@ -30,8 +30,8 @@
  */
 import { chu, dich, duongDanTuongUng } from '../lib/chu';
 import { jsonTrongScript } from '../lib/trang-cong-khai';
-import { CAU_NHOM, NHAN_MON, dinhDangGia, thucDonJsonLd, type NhomMon, type ThucDon } from '../lib/thuc-don';
-import { ANH_CUA_MON, nhomGhiAnhMinhHoa } from '../lib/anh';
+import { CAU_NHOM, NHAN_MON, dinhDangGia, idNhomThucDon, thucDonJsonLd, type NhomMon, type ThucDon } from '../lib/thuc-don';
+import { ANH_CUA_MON, GHI_ANH_MON_MINH_HOA, nhomGhiAnhMinhHoa } from '../lib/anh';
 import { dinhDangNgay, type NgonNgu, type NoiDung } from '../lib/noi-dung';
 import Anh from './Anh.astro';
 import BieuTuong from './BieuTuong.astro';
@@ -63,12 +63,6 @@ const c = dich(ngonNgu, {
   tabQuay: { vi: 'Bò tại quầy', en: 'Beef counter', ko: '정육 코너' },
   tabMon: { vi: 'Món ăn', en: 'Dishes', ko: '요리' },
   tabUong: { vi: 'Đồ uống', en: 'Drinks', ko: '음료' },
-  // Bản A của "ghi-chu-anh-minh-hoa" (lời văn giao diện, vòng 4): một dòng thay cho nhãn trên từng ảnh món.
-  ghiAnh: {
-    vi: 'Ảnh món là ảnh minh họa.',
-    en: 'Dish photos are for illustration.',
-    ko: '요리 사진은 연출 이미지예요.',
-  },
 
   // --- Bò tại quầy -------------------------------------------------------------
   // Hai vế của tiêu đề xuống dòng ở dấu phẩy, không gãy giữa một vế.
@@ -152,7 +146,8 @@ const ngayCapNhat = td.capNhatNgay ? dinhDangNgay(td.capNhatNgay, ngonNgu) : nul
 const nhomBo = td.boTaiQuay.filter(n => n.loai === 'thit_bo');
 const nhomSot = td.boTaiQuay.filter(n => n.loai !== 'thit_bo');
 
-const idNhom = (n: NhomMon) => `nhom-${n.ma.replace(/[^a-z0-9-]/gi, '-')}`;
+// Neo của từng nhóm: idNhomThucDon (lib/thuc-don.ts) — các ô món của trang chủ dẫn tới đúng neo này.
+const idNhom = (n: NhomMon) => idNhomThucDon(n.ma);
 // Ảnh ưu tiên của trang: ảnh của ô món đầu tiên có ảnh (một ảnh duy nhất tải ngay).
 const monUuTien = td.monAn.flatMap(n => n.mon).find(m => !!ANH_CUA_MON[m.ma])?.ma ?? null;
 // Dòng "ảnh minh họa" đứng ngay sau nhóm cuối có ảnh (món ăn rồi Bộ sốt), chỉ khi có ít nhất một ảnh minh họa;
@@ -205,7 +200,7 @@ const jsonThucDon = thucDonJsonLd(td, ngonNgu, gocTrang ? gocTrang + duongDanTuo
           <ul class="td-luoi" role="list" data-td-nhom={n.ten}>
             {n.mon.map(m => <ThucDonO mon={m} ngonNgu={ngonNgu} uuTien={m.ma === monUuTien} />)}
           </ul>
-          {n.ma === nhomGhiAnh && <p class="nho td-ghi-anh" data-td-ghi-anh>{c.ghiAnh}</p>}
+          {n.ma === nhomGhiAnh && <p class="nho td-ghi-anh" data-td-ghi-anh>{GHI_ANH_MON_MINH_HOA[ngonNgu]}</p>}
         </div>
       </section>
     );
@@ -255,7 +250,7 @@ const jsonThucDon = thucDonJsonLd(td, ngonNgu, gocTrang ? gocTrang + duongDanTuo
             );
           })}
         </ul>
-        {n.ma === nhomGhiAnh && <p class="nho td-ghi-anh" data-td-ghi-anh>{c.ghiAnh}</p>}
+        {n.ma === nhomGhiAnh && <p class="nho td-ghi-anh" data-td-ghi-anh>{GHI_ANH_MON_MINH_HOA[ngonNgu]}</p>}
       </div>
     </section>
   ))}

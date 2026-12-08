@@ -122,7 +122,7 @@ Beeftown Cân chạy không mạng nên khai màu ngay trong `can-app/src/giao-d
 | `--kem-am` | `#FAF4EA` | kem ấm (07/12/2026) | Nền trang (`--nen` của `.ck`, `.be-kem`) | — (không khai ở `:root`) |
 | `--kem-am-sau` | `#EFE5D3` | kem đậm (07/12/2026) | Dải phụ (`.be-kem-sau`, `.be-kem-dam`, `.muc-sang`) | — (không khai ở `:root`) |
 | `--kem` | `#FFFFFF` | trắng (tên biến cũ) | Thẻ `.the` trên mọi bề mặt; đầu trang và thanh điều hướng đáy (`.be-trang`); ô nhập; chữ trên đen và đỏ; vòng focus trên nền tối | Thẻ, thanh, menu thả, ô nhập (`--nb-the`); chữ trên đầu trang đen và trên nút đỏ |
-| `--kem-sau` | `#F4F4F4` | xám nhạt, màu pha | Thẻ form của Đặt bàn (`.hb-the`, tới PR của trang đó) | Nền trang (`--nb-nen`); đầu bảng, dòng tổng |
+| `--kem-sau` | `#F4F4F4` | xám nhạt, màu pha | Không còn trên trang công khai (thẻ form Đặt bàn là `.the` trắng từ 07/12/2026) | Nền trang (`--nb-nen`); đầu bảng, dòng tổng |
 | `--kem-dam` | `#E2E2E2` | xám vạch, màu pha | Nền khi di chuột; nền chờ khung ảnh; nhãn xám | Nút phụ, menu thả khi di chuột; nhãn "lưu ý"; rãnh thanh tiến độ; thẻ đã chọn của `NhanHangChon` |
 | `--do` | `#BD0000` | đỏ | Nút chính, nhãn, giá, dải đỏ, chữ nhấn trên nền sáng | Nút chính, số báo việc, "làm ngay"; ô đánh dấu đã chọn |
 | `--do-dam` | `#8F0000` | đỏ đậm, màu pha | Nút khi di chuột / đang gửi; câu lỗi dưới ô | Nút khi di chuột; câu lỗi |
@@ -320,9 +320,10 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
   thì được, mặt người thì không**; hai ảnh bữa ăn có món phụ (`mon-an-chia-se`, `bua-an-cung-ban`) là
   hình minh họa — câu chữ và alt không kể tên, không hứa món phụ nào. **Không gian quán, lối vào,
   thang máy, mặt người: chỉ ảnh chụp thật** (cho tới khi có: `<KhungAnh>`). **Ngoại lệ tạm, Khánh quyết
-  10/11/2026**: ảnh sản phẩm trang Mua thịt về (`mua-thit-mat`, `mua-thit-dong-lanh`, `mua-kim-chi`, chọn theo
-  loại) là ảnh AI tạm có nhãn, tới khi có ảnh chụp thật; ảnh quầy tạm `quay-chon-bo` là **ảnh dự phòng** từ
-  07/12/2026 (rời màn đầu trang chủ và bước 3 trang Đến Beeftown, không trang nào dùng); màn đầu trang chủ dùng
+  10/11/2026**: quầy và ảnh sản phẩm Mua thịt về được dùng ảnh AI tạm có nhãn, tới khi có ảnh chụp thật. Từ
+  07/12/2026 không trang nào dùng bốn ảnh tạm đó: `quay-chon-bo` là **ảnh dự phòng** (rời màn đầu trang chủ và bước 3
+  trang Đến Beeftown); thẻ Mua thịt về dùng ba ảnh chụp thật của trang Các phần thịt bò theo bảng
+  `web/src/lib/anh-goi.ts`, gói khác khung trống (`mua-…` là ảnh dự phòng); màn đầu trang chủ dùng
   **ảnh bếp thật** `dau-trang-cat-bo` — không thêm ảnh AI cho quầy, khay ở chỗ nào khác. Không ảnh kho (Unsplash…). Không
   than, củi, khói giả trong ảnh.
 - **Trên ảnh không đặt gì khác**: không logo, không chữ chồng lên; khung

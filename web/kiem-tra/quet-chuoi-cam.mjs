@@ -56,8 +56,8 @@ import { chuHienRa, boTienDaChot } from './chu-hien-ra.mjs';
 // -----------------------------------------------------------------------------
 // chuHienRa: bỏ script, style, chú thích; giữ tiêu đề, thẻ meta, JSON-LD.
 // boTienDaChot: chỗ miễn duy nhất của luật "không số tiền nào" — số tiền đúng
-// dạng "400.000 đ" trong phần tử data-tien, chỉ trên ba đường dẫn Mua thịt về
-// (giá gói chủ đã chốt, migration 0101). Mọi số tiền khác vẫn bị báo. Hai hàm
+// dạng "400.000 đ" trong phần tử data-tien, chỉ trên các đường dẫn DUONG_DAN_HIEN_GIA
+// (trang chủ, Mua thịt về, Thực đơn: giá đã chốt). Mọi số tiền khác vẫn bị báo. Hai hàm
 // nằm riêng vì file này tự chạy main() khi nạp — kiểm thử của chúng
 // (crm/test/test-cong-khai-quet-gia.mjs) phải nạp được mà không bật máy chủ.
 // -----------------------------------------------------------------------------
@@ -133,7 +133,7 @@ async function main() {
         continue;
       }
 
-      // Trang Mua thịt về: số tiền đã chốt trong data-tien được bỏ trước khi quét (chu-hien-ra.mjs).
+      // Trang chủ, Mua thịt về, Thực đơn: số tiền đã chốt trong data-tien được bỏ trước khi quét (chu-hien-ra.mjs).
       const thay = timChuoiCam(chuHienRa(boTienDaChot(html, duong)));
       if (thay.length === 0) {
         console.log(`  ✓ ${duong.padEnd(18)} sạch`);

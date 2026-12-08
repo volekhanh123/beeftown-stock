@@ -14,22 +14,6 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
     '5x2': { rong: 1200, cao: 480, cac: [480, 800, 1200], mau: '#A27177' },
     '4x5': { rong: 1000, cao: 1250, cac: [480, 720, 1000], mau: '#AB6E76' },
   },
-  'mon-an-chia-se': {
-    '3x2': { rong: 1200, cao: 800, cac: [480, 800, 1200], mau: '#AE885F' },
-    '4x3': { rong: 1200, cao: 900, cac: [480, 800, 1200], mau: '#AD875D' },
-  },
-  'mua-thit-mat': {
-    '4x3': { rong: 800, cao: 600, cac: [400, 800], mau: '#B37F56' },
-    '1x1': { rong: 320, cao: 320, cac: [200, 320], mau: '#A9744E' },
-  },
-  'mua-thit-dong-lanh': {
-    '4x3': { rong: 800, cao: 600, cac: [400, 800], mau: '#C58A5D' },
-    '1x1': { rong: 320, cao: 320, cac: [200, 320], mau: '#C0845C' },
-  },
-  'mua-kim-chi': {
-    '4x3': { rong: 800, cao: 600, cac: [400, 800], mau: '#CB9266' },
-    '1x1': { rong: 320, cao: 320, cac: [200, 320], mau: '#C78B5E' },
-  },
   'phan-bo-dau-than-ngoai': {
     '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#B2826A' },
   },
