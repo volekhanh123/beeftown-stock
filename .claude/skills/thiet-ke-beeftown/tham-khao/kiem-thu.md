@@ -35,7 +35,7 @@ Cần `npm ci` ở `web/` trước — bộ quét chữ dính đọc template b�
 | `test-mua-thit-dat-hang-web.mjs` | Gửi đơn mua thịt (`dat-hang-mua-thit.ts`, `luotDatHang`): đọc form kiểu Việt, chặn sớm câu ba thứ tiếng · supabase-js thật trên fetch hỏng (mất mạng, 502, thân cắt, thân rỗng) → "không chắc", không bao giờ "đã nhận" · database từ chối → "chưa ghi" đúng thứ tiếng · địa chỉ chuyển hướng không mang dữ liệu khách |
 | `test-mua-thit-ve.mjs` | Database của Mua thịt về (migration 0101): hàm công khai `mua_thit_ve_cong_khai` (11 cột, giá gói là giá đã chốt), `zalo_oa_url` chỉ chủ và chỉ nhận `https://zalo.me/…`, công tắc hiệu lực trong `noi_dung_cong_khai`; nhóm 9 so `la_link_zalo_oa()` với `laLinkZaloOa()` của web trên một bảng mẫu |
 | `test-cong-khai-quet-gia.mjs` | Bộ quét chữ cấm chỉ miễn số tiền dạng "400.000 đ" trong phần tử `data-tien` trên chín đường dẫn `DUONG_DAN_HIEN_GIA` — trang chủ (ô món, từ 08/12/2026), Mua thịt về, Thực đơn (`chu-hien-ra.mjs`, khớp dòng của `CAP_DUONG_DAN`); số tiền ngoài `data-tien`, ở trang khác, hay dạng khác vẫn bị báo |
-| `test-cong-khai-huong-a.mjs` | **Trang chủ hướng A, phần 1 và 2** — ô Mua thịt về của màn đầu theo dữ liệu, chữ mới đúng lời văn đã duyệt, màn đầu một ảnh tải ngay, thứ tự khối, khối gấp; **khối Cả bữa**: danh sách ứng viên một file (`lib/mon-trang-chu.ts`), sáu ô đúng tên, giá của thực đơn thử ba thứ tiếng, luật chọn (giá, ảnh, không có cồn, không món sống, không ảnh lệch, hai món một nhóm), 6 / 4 / 0 ô, dòng ảnh minh họa theo hàm thuần, mỗi ô một link tới nhóm, g03, danh sách nhóm món và câu luật rượu đã rời trang chủ |
+| `test-cong-khai-huong-a.mjs` | **Trang chủ hướng A, phần 1 và 2** — ô Mua thịt về của màn đầu theo dữ liệu, chữ mới đúng lời văn đã duyệt, màn đầu một ảnh tải ngay, thứ tự khối, khối gấp; **khối Cả bữa**: danh sách ứng viên một file (`lib/mon-trang-chu.ts`), sáu ô đúng tên, giá của thực đơn thử ba thứ tiếng, luật chọn (giá, ảnh, không có cồn, không món sống, không ảnh lệch, hai món một nhóm), 6 / 4 / 0 ô, dòng ảnh minh họa theo hàm thuần, mỗi ô một link tới nhóm, g03, danh sách nhóm món và câu luật rượu đã rời trang chủ; **khối Mua thịt về** (U6c, nhóm 7): chỉ khi trang đó nhận đơn, ô gói có ảnh thật 3 / 2 / 0 (dưới hai), gói tạm hết và gói đông lạnh không lên ô, giá và cỡ như thẻ, mỗi câu theo đúng điều kiện trang Mua thịt về (VNPay, chữ giờ giao của chủ, `coDongGia`), chữ bản A và chữ dùng lại, không chữ đông lạnh, mỗi ô một link `#goi-<mã>` |
 | `test-cong-khai-thuc-don.mjs` | Chỉ hai nhãn món (Món sống, Có cồn); nhóm "xem giá tại quầy" không bao giờ có giá; giá định dạng `125.000 đ`; migration 0129 ra đúng 33 món, đúng giá, không soju / lẩu; JSON-LD `Menu` |
 | `test-cong-khai-mat-mang.mjs` | Mất mạng: câu "KHÔNG CHẮC … đừng gửi lại", không bao giờ "CHƯA được ghi nhận" |
 | `test-chuoi-cam.mjs` | Bộ lọc chữ cấm bắt được cả chữ tổ hợp, khoảng trắng ẩn, số toàn khổ; không bắt nhầm "Nướng bằng vỉ gas", "Than phiền…", tagline "Pick it, grill it, love it!" |
@@ -101,7 +101,10 @@ là điện thoại rộng nhất, nơi lề `--le` đã lớn hơn 20px):
     nghiêng, không bóng, nền trắng hoặc `#F4F4F4`, viền 1–2px, rộng ≥ 640px trên máy tính, tên trường
     ≥ 16px đậm, logo chính đỏ `logo-ngang-do.svg` ≥ 160px đúng tỷ lệ.
   - `trangChu` (hướng A, 07/12/2026): sáu khối đúng thứ tự (màn đầu → cả bữa → ba bước → tầng 3 → cách đọc
-    nhãn khay → câu hỏi), nền kem ấm, cả bữa `.be-kem-dam`; không còn `.qcb`, `.dcn`; câu chính đúng từng
+    nhãn khay → câu hỏi), bảy khi có khối Mua thịt về `.mtt` (sau ba bước, trước tầng 3, nền kem; ô gói cao
+    ≥ 48px, cách nhau ≥ 8px, ảnh 4:3 ≥ 104px cách mép trái và mép trên như nhau 8 đến 16px, ảnh alt rỗng, đúng một link chữ `.lien-ket`,
+    không chữ trên ảnh),
+    nền kem ấm, cả bữa `.be-kem-dam`; không còn `.qcb`, `.dcn`; câu chính đúng từng
     chữ; màn đầu đúng một ảnh (`dau-trang-cat-bo`, tải ngay, trong màn hình đầu), không chữ, không logo,
     không gì đè lên ảnh; dưới 900px ảnh là dải 5:2 trên cùng rồi địa điểm → câu chính → dòng dẫn → ô lối
     tắt → nút / dải đặt bàn; từ 900px ảnh 4:5 cột trái, chữ cột phải cùng thứ tự; ô lối tắt 1 hay 2 ô, mỗi
