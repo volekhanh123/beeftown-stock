@@ -1,0 +1,131 @@
+---
+/**
+ * TRANG CHỦ — KHỐI «MUA THỊT VỀ» (U6c, 08/12/2026; bản mẫu A1: sau ba bước, trước tầng 3)
+ * =========================================================================================
+ * Chỉ dựng khi trang Mua thịt về đang nhận đơn (TrangRaMat.astro: muaThit khác null; lib/trang-chu.ts →
+ * khoiMuaThitTrangChu, cùng công tắc và trạng thái với ô Mua thịt về của màn đầu).
+ *
+ * Chữ (lời văn giao diện, noi_bat → khoi_mua_thit_trang_chu, bản A; vong_2 → mua-thit-mot-dong, bản A):
+ *   · nhãn, tiêu đề, dòng giá: cùng chữ trang Mua thịt về (TrangMuaThitVe.astro: hieu, h1, dongGia) ở cả ba thứ tiếng;
+ *   · «Quán gọi hẹn giờ giao sau khi bạn trả tiền.»: vế sau của dòng bản A, chỉ khi trang Mua thịt về in cùng điều đó
+ *     (coCauGoi). Vế đầu của dòng bản A (khu vực và giờ giao) trang Mua thịt về không in, nên khối này không in;
+ *   · «Xem các gói»: link chữ gạch chân của khung (.lien-ket, như «Xem các phần thịt bò»), không khung nút.
+ *
+ * Ô gói: tối đa ba gói có ảnh chụp thật (bảng ANH_GOI), mỗi ô MỘT link tới thẻ gói đó trên trang Mua thịt về
+ * (#goi-<mã>). Tên, cỡ gói, giá in y như thẻ (MuaThitThe.astro: tenHienThi, nhanGoi hay «N cỡ gói» / «N cỡ hộp», «Từ» khi nhiều cỡ,
+ * dinhDangTien trong data-tien). Ảnh alt rỗng: tên gói đã là chữ của link. Không ảnh nào tải ngay (ảnh tải ngay duy
+ * nhất của trang chủ ở màn đầu); không chữ trên ảnh.
+ */
+import type { NgonNgu } from '../lib/noi-dung';
+import { dich, duongDanTuongUng } from '../lib/chu';
+import { dinhDangTien, nhanGoi } from '../lib/don-mua-thit';
+import { idNeoGoi } from '../lib/mua-thit-ve';
+import { tenHienThi } from '../lib/ten-phan-thit';
+import type { KhoiMuaThitTrangChu } from '../lib/trang-chu';
+import Anh from './Anh.astro';
+import BieuTuong from './BieuTuong.astro';
+
+interface Props {
+  ngonNgu: NgonNgu;
+  khoi: KhoiMuaThitTrangChu;
+}
+const { ngonNgu, khoi } = Astro.props;
+
+const t = dich(ngonNgu, {
+  // Ba chuỗi dưới: y như trang Mua thịt về (TrangMuaThitVe.astro hieu, h1, dongGia).
+  hieu: { vi: 'Mua thịt về', en: 'Take home', ko: '포장 구매' },
+  tieuDe: { vi: 'Thịt bò Beeftown, giao tận nơi', en: 'Beeftown beef, delivered to you', ko: 'Beeftown 소고기, 집까지 배달해 드려요' },
+  dongGia: { vi: 'Giá gói đã gồm phí giao, chưa gồm VAT.', en: 'Pack prices include delivery, not VAT.', ko: '팩 가격에 배달비는 포함되고 VAT는 포함되지 않아요.' },
+  // vi: bản A đã duyệt. en, ko: ghép hai chuỗi dải ba điều của trang Mua thịt về (dieuGoiVnpay + dieuGoiVnpayPhu).
+  cauGoi: { vi: 'Quán gọi hẹn giờ giao sau khi bạn trả tiền.', en: 'We call to arrange a delivery time after you pay.', ko: '결제하신 뒤 매장에서 전화로 배달 시간을 함께 정해요.' },
+  xemGoi: { vi: 'Xem các gói', en: 'See the packs', ko: '팩 보기' },
+  // Ba chuỗi dưới: y như thẻ gói (MuaThitThe.astro tu, soCoGoi, soCoHop).
+  tu: { vi: 'Từ', en: 'From', ko: '최저' },
+  soCoGoi: { vi: (n: number) => `${n} cỡ gói`, en: (n: number) => `${n} pack sizes`, ko: (n: number) => `팩 크기 ${n}가지` },
+  soCoHop: { vi: (n: number) => `${n} cỡ hộp`, en: (n: number) => `${n} box sizes`, ko: (n: number) => `통 크기 ${n}가지` },
+});
+const urlMua = duongDanTuongUng('/mua-thit-ve', ngonNgu);
+// Ảnh ô gói: 104px dưới 600px, 128px từ 600px (CSS dưới).
+const SIZES = '(min-width: 600px) 128px, 104px';
+---
+<section class="muc be-kem mtt" aria-labelledby="mtt-tieu-de" data-mtt>
+  <div class:list={['khung', 'mtt-luoi', { 'khong-goi': khoi.oGoi.length === 0 }]}>
+    <div class="mtt-mo">
+      <p class="hieu">{t.hieu}</p>
+      <h2 id="mtt-tieu-de">{t.tieuDe}</h2>
+      {khoi.coCauGoi && <p class="dan" data-mtt-cau-goi>{t.cauGoi}</p>}
+      {khoi.coDongGia && <p class="nho mtt-dong-gia" data-mtt-dong-gia>{t.dongGia}</p>}
+    </div>
+    {khoi.oGoi.length > 0 && (
+      <ul class="mtt-goi" role="list" data-mtt-goi>
+        {khoi.oGoi.map(({ sanPham, idAnh, goiGia, motGoi }) => {
+          // Tên chưa có bản dịch là tên tiếng Việt: lang="vi" như thẻ gói (MuaThitThe.astro).
+          const ten = tenHienThi(sanPham, ngonNgu);
+          const lang = ngonNgu !== 'vi' && sanPham.ten === sanPham.tenVi && ten === sanPham.ten ? 'vi' : undefined;
+          const co = motGoi ? nhanGoi(sanPham.donVi, goiGia.soGam, ngonNgu)
+            : sanPham.donVi === 'hop' ? t.soCoHop(sanPham.goi.length) : t.soCoGoi(sanPham.goi.length);
+          return (
+            <li>
+              <a class="the mtt-o" href={`${urlMua}#${idNeoGoi(sanPham.ma)}`} data-mtt-o={sanPham.ma}>
+                <Anh id={idAnh} ngonNgu={ngonNgu} khung="4x3" sizes={SIZES} alt="" />
+                <span class="mtt-o-chu">
+                  <span class="mtt-o-ten" lang={lang}>{ten}</span>{' '}
+                  <span class="mtt-o-co">{co}</span>{' '}
+                  <span class="mtt-o-gia">{!motGoi && <>{t.tu}{' '}</>}<span data-tien>{dinhDangTien(goiGia.gia)}</span></span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+    <p class="mtt-xem"><a class="lien-ket" href={urlMua}>{t.xemGoi}<BieuTuong ten="mui-ten" /></a></p>
+  </div>
+</section>
+
+<style>
+  /* Điện thoại một cột: lời mở → ô gói → link Xem các gói. */
+  .mtt-luoi {
+    display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--k-5);
+    grid-template-areas: "mo" "goi" "xem";
+  }
+  .mtt-luoi.khong-goi { grid-template-areas: "mo" "xem"; }
+  .mtt-mo { grid-area: mo; }
+  .mtt-mo .dan { margin: 0; }
+  .mtt-dong-gia { margin: var(--k-2) 0 0; color: var(--chu-phu); }
+  .mtt-goi { grid-area: goi; }
+  .mtt-xem { grid-area: xem; margin: calc(-1 * var(--k-3)) 0 0; }
+
+  /* Ô gói (bản mẫu A1): thẻ trắng, ảnh 4:3 đặt trong ô cách mép trái và mép trên 12px (16px từ 600px), chữ bên
+     phải: tên, cỡ gói, giá đỏ. Thẻ không đệm; khoảng quanh ảnh là lề của ảnh, phần chữ đệm như ô món. */
+  .mtt-goi {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--k-3); max-width: 560px;
+  }
+  .mtt-goi li { display: flex; min-width: 0; }
+  .mtt-o {
+    display: flex; flex: 1; min-width: 0; min-height: 48px;
+    padding: 0; overflow: clip; text-decoration: none; color: var(--chu-chinh);
+  }
+  .mtt-o :global(.anh) { flex: 0 0 104px; width: 104px; align-self: flex-start; margin: var(--k-3) 0 var(--k-3) var(--k-3); }
+  .mtt-o-chu { display: flex; flex-direction: column; justify-content: center; gap: var(--k-1); flex: 1; min-width: 0; padding: var(--k-3); }
+  @media (min-width: 600px) { .mtt-o-chu { padding: var(--k-4); } }
+  @media (min-width: 600px) { .mtt-o :global(.anh) { flex-basis: 128px; width: 128px; margin: var(--k-4) 0 var(--k-4) var(--k-4); } }
+  .mtt-o-ten { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .mtt-o-co { color: var(--chu-phu); }
+  .mtt-o-gia { font-weight: 700; color: var(--nhan); white-space: nowrap; }
+  .mtt-o:focus-visible { outline: 3px solid var(--vong-focus); outline-offset: 3px; }
+  .mtt-o:active { border-color: var(--chu-chinh); }
+  @media (hover: hover) { .mtt-o:hover { border-color: var(--chu-chinh); } .mtt-o:hover .mtt-o-ten { text-decoration: underline; } }
+  @media (forced-colors: active) { .mtt-o:focus-visible { outline-color: Highlight; } }
+
+  @media (min-width: 900px) {
+    /* Lời mở và link bên trái; ô gói bên phải, như khối Cả bữa. */
+    .mtt-luoi {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: var(--k-8);
+      grid-template-rows: auto 1fr; grid-template-areas: "mo goi" "xem goi";
+    }
+    .mtt-luoi.khong-goi { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "mo" "xem"; }
+    .mtt-xem { margin: 0; align-self: start; }
+  }
+</style>

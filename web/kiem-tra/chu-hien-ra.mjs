@@ -26,7 +26,8 @@
 /**
  * Chín đường dẫn được in giá đã chốt — chép tay dòng /, /mua-thit-ve và /thuc-don của CAP_DUONG_DAN
  * (web/src/lib/chu.ts). Trang Thực đơn: giá món đã duyệt (0129); bò tại quầy vẫn không giá — đó là luật của trang,
- * không của bộ quét. Trang chủ: giá đã duyệt của các ô món (lib/mon-trang-chu.ts), cùng giá trang Thực đơn in.
+ * không của bộ quét. Trang chủ: giá đã duyệt của các ô món (lib/mon-trang-chu.ts), cùng giá trang Thực đơn in, và
+ * giá các ô gói của khối Mua thịt về (lib/trang-chu.ts, U6c), cùng giá thẻ gói trang Mua thịt về in.
  */
 export const DUONG_DAN_HIEN_GIA = Object.freeze([
   '/', '/en', '/ko',

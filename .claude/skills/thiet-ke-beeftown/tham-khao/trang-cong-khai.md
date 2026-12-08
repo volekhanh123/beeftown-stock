@@ -27,7 +27,9 @@ Trang chủ (`TrangRaMat.astro`, hướng A — Khánh chọn 07/12/2026): kem (
 địa chỉ và câu chỉ đường, h1 như trước, dòng dẫn, hai ô lối tắt Thực đơn / Mua thịt về — ô sau chỉ khi trang
 Mua thịt về nhận đơn, `lib/trang-chu.ts` — rồi dải đặt bàn nhanh một nút khi form mở) → kem đậm (cả bữa,
 `.be-kem-dam`: sáu ô món có ảnh và giá theo `lib/mon-trang-chu.ts`, dòng «Ảnh món là ảnh minh họa.», nút
-«Xem thực đơn»; không danh sách nhóm món từ 08/12/2026) → kem (ba bước, kết thúc bằng link «Xem các phần thịt bò») → kem (tầng 3, `#tang-3`) → kem
+«Xem thực đơn»; không danh sách nhóm món từ 08/12/2026) → kem (ba bước, kết thúc bằng link «Xem các phần thịt bò») → kem
+(mua thịt về, `MuaThitTrangChu`, chỉ khi trang Mua thịt về nhận đơn: tối đa ba ô gói có ảnh thật, mỗi ô một link tới
+`#goi-<mã>`, mỗi câu chỉ khi trang đó in cùng điều, link chữ «Xem các gói»; U6c 08/12/2026) → kem (tầng 3, `#tang-3`) → kem
 (cách đọc nhãn khay, thẻ gấp) → kem (câu hỏi, gấp) → chân trang **đen**. Dải đen "Quầy chọn bò" và dải đỏ
 "Đi đông người" rời trang chủ ngày 07/12/2026 (bản mẫu Khánh duyệt không có); câu nào rời trang và còn đọc
 ở đâu: `web/THIET-KE.md` mục 1, "Câu rời trang chủ". Bảng từng khối, ảnh và bố cục điện thoại / máy tính:

@@ -23,7 +23,7 @@ import { taoKhoGia } from './kho-gia.ts';
 type Ok = (ten: string, dieuKien: boolean, chiTiet?: string) => void;
 interface TroGiup { fileCan: (dong: string[]) => Uint8Array; plu: (so: number, ma: string, gia: string, ten: string) => string }
 
-const SRC = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src');
+const SRC = path.join(import.meta.dir, '..', 'src');
 const GOC_REPO = path.join(SRC, '..', '..');
 const loiCua = async (f: () => Promise<unknown>) => { try { await f(); return ''; } catch (e) { return (e as Error).message; } };
 const nghi = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
@@ -468,7 +468,9 @@ async function thuDaGuiVaLoi(ok: Ok, h: TroGiup, ddMoi: () => { cauHinh: string;
       fs.writeFileSync(path.join(dg2, ten), coWifi(goc));
       fs.utimesSync(path.join(dg2, ten), new Date(bay - tuoi * ngay), new Date(bay - tuoi * ngay));
     }
-    fs.symlinkSync(path.join(dg2, 'khong-co.TMS'), path.join(dg2, 'gay.TMS'));
+    // Windows chưa bật Developer Mode / không chạy quyền quản trị: không tạo được liên kết (EPERM) — phần file hỏng chỉ thử trên CI.
+    try { fs.symlinkSync(path.join(dg2, 'khong-co.TMS'), path.join(dg2, 'gay.TMS')); }
+    catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EPERM' || process.platform !== 'win32') throw e; }
     const u2 = new UngDung(dd2, { mang: [], mac: async () => null });
     const loi2 = await loiCua(() => lamSach(u2));
     const con = fs.readdirSync(dg2).sort();
