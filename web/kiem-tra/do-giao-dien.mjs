@@ -451,8 +451,9 @@ function doKhiDungYen(conChay = []) {
     // Ô món có ảnh — lưới Thực đơn (.the.tdo, bản mẫu A 07/12/2026) và ô món trang chủ (.the.bacn-o, 08/12/2026):
     // ảnh vuông tràn mép trên, nên thẻ đệm 0 và phần chữ (.tdo-chu / .bacn-o-chu) đệm 12px dưới 600px, 16px từ 600px
     // — ô hai cột ở màn 320px chỉ rộng ~132px. Thẻ khác: đệm 20 / 24px. Ô món thiếu phần chữ thì đo chính thẻ (hỏng).
-    const laO = t.classList.contains('tdo') || t.classList.contains('bacn-o');
-    const chuO = laO ? t.querySelector(':scope > .tdo-chu, :scope > .bacn-o-chu') : null;
+    // Ô gói của khối Mua thịt về trang chủ (.the.mtt-o, U6c 08/12/2026): ảnh 4:3 tràn mép trái, cùng luật ô ảnh.
+    const laO = t.classList.contains('tdo') || t.classList.contains('bacn-o') || t.classList.contains('mtt-o');
+    const chuO = laO ? t.querySelector(':scope > .tdo-chu, :scope > .bacn-o-chu, :scope > .mtt-o-chu') : null;
     const csDem = chuO ? getComputedStyle(chuO) : cs;
     const mong = laO ? (DIEN_THOAI ? 12 : 16) : DIEN_THOAI ? 20 : 24;
     if (laO && (so(cs.paddingRight) > 0.5 || so(cs.paddingBottom) > 0.5)) kq.the.push(`${ten} (ô món) đệm ${cs.padding} — ảnh tràn mép nên thẻ đệm 0`);
@@ -646,8 +647,10 @@ function doKhiDungYen(conChay = []) {
     const laAnhMon = ANH_MON_MENU.test(a.getAttribute('src') ?? '');
     // Ô món của trang chủ (a.bacn-o, 08/12/2026): tên món đã là chữ của link — ảnh alt RỖNG để trình đọc màn hình đọc
     // tên một lần; alt có chữ ở đó là đọc hai lần.
+    // Ô gói của khối Mua thịt về trang chủ (a.mtt-o, U6c 08/12/2026): cùng luật, tên gói đã là chữ của link.
     const trongOTrangChu = laAnhMon && !!a.closest('a.bacn-o')?.querySelector('.bacn-o-ten')?.textContent.trim();
-    if (trongOTrangChu) { if (a.getAttribute('alt') !== '') kq.anh.push(`${ten}: ảnh trong ô món của trang chủ phải alt="" (tên món đã là chữ của link)`); }
+    const trongOGoi = /\/anh\/phan-bo-/.test(a.getAttribute('src') ?? '') && !!a.closest('a.mtt-o')?.querySelector('.mtt-o-ten')?.textContent.trim();
+    if (trongOTrangChu || trongOGoi) { if (a.getAttribute('alt') !== '') kq.anh.push(`${ten}: ảnh trong ô ${trongOGoi ? 'gói' : 'món'} của trang chủ phải alt="" (tên đã là chữ của link)`); }
     else if ((a.getAttribute('alt') ?? '').trim().length < (laAnhMon ? 2 : 20)) kq.anh.push(`${ten}: alt quá ngắn hoặc rỗng${laAnhMon ? ' (ảnh món: alt là tên món)' : ''}`);
     if (ANH_THAT.test(a.getAttribute('src') ?? '') || laAnhMon) {
       if (f.querySelector('figcaption.chu-thich-anh')) {
@@ -817,7 +820,11 @@ function doKhiDungYen(conChay = []) {
     const sai = c => kq.trangChu.push(c);
     // Sáu khối theo thứ tự hướng A; nền theo bảng 22/10/2026 và hai nền kem ấm 07/12/2026: khối sáng kem ấm FAF4EA,
     // "Cả bữa" (.be-kem-dam) kem sâu EFE5D3. Không còn dải đen (Quầy chọn bò) hay dải đỏ (Đi cùng nhóm).
+    // Khối «Mua thịt về» (U6c, 08/12/2026, bản mẫu A1: sau ba bước, trước tầng 3, nền kem như hai khối đó) chỉ có khi
+    // trang Mua thịt về nhận đơn (thu-day-du.mjs nhóm 20 kiểm khi nào): có thì đúng chỗ, đúng nền, và main thêm một khối.
+    const coMtt = !!document.querySelector('main section.mtt');
     const KHOI = [['màn đầu', '.kmd', KEM_AM], ['cả bữa', '.bacn', KEM_AM_SAU], ['ba bước', '#trai-nghiem', KEM_AM],
+      ...(coMtt ? [['mua thịt về', '.mtt', KEM_AM]] : []),
       ['tầng 3', '#tang-3', KEM_AM], ['cách đọc nhãn khay', '.tc-nhan-khay', KEM_AM], ['câu hỏi', '.ch', KEM_AM], ['chân trang', 'footer', null]];
     let truoc = -Infinity;
     for (const [ten, chon, nen] of KHOI) {
@@ -829,7 +836,34 @@ function doKhiDungYen(conChay = []) {
       if (nen && bo(mau(getComputedStyle(el).backgroundColor)) !== nen) sai(`khối ${ten} nền ${getComputedStyle(el).backgroundColor}, cần rgb(${nen})`);
     }
     const soKhoi = [...document.querySelectorAll('main > section')].length;
-    if (soKhoi !== 6) sai(`main có ${soKhoi} khối, cần đúng 6 (sau đó là chân trang)`);
+    const soKhoiMong = coMtt ? 7 : 6;
+    if (soKhoi !== soKhoiMong) sai(`main có ${soKhoi} khối, cần đúng ${soKhoiMong}${coMtt ? ' (có khối Mua thịt về)' : ''} (sau đó là chân trang)`);
+    if (coMtt) {
+      // Khối Mua thịt về: ô gói là link cả ô cao ≥ 48px, cách nhau ≥ 8px; ảnh 4:3 rộng ≥ 104px (bản mẫu A1: ảnh 104px
+      // đặt trong ô, cách mép trái và mép trên như nhau, 8 đến 16px), nằm trọn trong ô; «Xem các gói» là link chữ gạch
+      // chân của khung (.lien-ket), không khung nút; không chữ trên ảnh.
+      const mtt = document.querySelector('main section.mtt');
+      const cacO = [...mtt.querySelectorAll('.mtt-goi > li > a.mtt-o')].filter(hien);
+      cacO.forEach((a, i) => {
+        const k = a.getBoundingClientRect();
+        if (k.height < 48 - 0.5) sai(`ô gói ${i + 1} cao ${k.height.toFixed(1)}px — vùng chạm cần ≥ 48px`);
+        const img = a.querySelector('img');
+        const ki = img?.getBoundingClientRect();
+        const le = ki ? [ki.left - k.left, ki.top - k.top] : [];
+        if (!ki || ki.width < 104 - 0.5 || Math.abs(ki.width / ki.height - 4 / 3) > 0.03 || Math.abs(le[0] - le[1]) > 1.5
+          || le.some(x => x < 8 || x > 17.5) || ki.bottom > k.bottom - 7.5) {
+          sai(`ô gói ${i + 1}: ảnh phải 4:3, rộng ≥ 104px, cách mép trái và mép trên như nhau 8 đến 16px, nằm trọn trong ô (${ki ? `trái ${le[0].toFixed(1)}, trên ${le[1].toFixed(1)}, dưới ${(k.bottom - ki.bottom).toFixed(1)}, ${ki.width.toFixed(1)} × ${ki.height.toFixed(1)}px` : 'không ảnh'})`);
+        }
+        const sau = cacO[i + 1]?.getBoundingClientRect();
+        if (sau) {
+          const khe = Math.max(sau.top - k.bottom, sau.left - k.right);
+          if (khe < 8 - 0.5) sai(`ô gói ${i + 1} và ${i + 2} cách ${khe.toFixed(1)}px — cần ≥ 8px`);
+        }
+      });
+      const xem = [...mtt.querySelectorAll('a:not(.mtt-o)')].filter(hien);
+      if (xem.length !== 1 || !xem[0].classList.contains('lien-ket') || xem[0].classList.contains('nut')) sai(`khối Mua thịt về: cần đúng một link chữ .lien-ket («Xem các gói»), thấy ${xem.map(moTa).join(' · ')}`);
+      if (mtt.querySelector('figcaption, .chu-thich-anh')) sai('khối Mua thịt về: có chữ trên ảnh gói (chủ quán: không ghi chú trên ảnh)');
+    }
     if (document.querySelector('main .qcb, main .dcn')) sai('còn khối Quầy chọn bò (.qcb) hay Đi cùng nhóm (.dcn) — hướng A đã bỏ');
 
     // Màn đầu: ảnh → địa điểm → h1 → dòng dẫn → ô lối tắt → dải đặt bàn nhanh (hay hai nút) → hàng thông tin.

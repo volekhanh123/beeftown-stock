@@ -22,6 +22,12 @@
  *      tên, giá đúng thực đơn đã công bố; sáu, bốn hoặc không ô; không món sống, không đồ uống có cồn, không bốn ảnh
  *      không khớp món, không quá hai món một nhóm; dòng «Ảnh món là ảnh minh họa.» theo hàm thuần, cùng hằng với trang
  *      Thực đơn; mỗi ô một link tới nhóm của món; câu dẫn g03; ba danh sách nhóm món và câu luật rượu bia rời trang chủ.
+ *   7. Khối «Mua thịt về» (U6c, 08/12/2026; bản mẫu A1, giữa ba bước và tầng 3): chỉ khi trang Mua thịt về nhận đơn
+ *      (cùng công tắc, cùng trạng thái 'mo'). Ô gói: chỉ gói có ảnh thật trong anh-goi.ts, theo thứ tự trang Mua thịt
+ *      về, tối đa ba; dưới hai thì không ô. Tên, cỡ gói, giá như thẻ của trang đó; mỗi ô một link tới neo #goi-<mã>.
+ *      Mỗi câu chỉ khi trang Mua thịt về in cùng điều đó: «Quán gọi hẹn giờ giao sau khi bạn trả tiền.» khi trả trước
+ *      qua VNPay và chủ chưa công bố chữ giờ giao riêng; dòng giá khi trang in dòng giá (coDongGia). Câu khu vực và giờ
+ *      giao («nội thành TP.HCM», «trong giờ làm việc của quán») trang Mua thịt về không in → bỏ. Không chữ đông lạnh.
  */
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -36,8 +42,10 @@ const co = (...p) => existsSync(join(SRC, ...p));
 /** Phần template của một file .astro (sau dấu --- thứ hai): khai báo trong frontmatter không tính là "in ra". */
 const template = s => s.slice(s.indexOf('---', 3) + 3);
 
-const { oMuaThitManDau, SO_GOI_DONG_PHU, SO_GAM_DONG_PHU } = await nap('lib', 'trang-chu.ts');
-const { trangThaiMuaThit, nhomMuaThitVe, chiaNhom } = await nap('lib', 'mua-thit-ve.ts');
+const { oMuaThitManDau, SO_GOI_DONG_PHU, SO_GAM_DONG_PHU, chonGoiTrangChu, khoiMuaThitTrangChu, SO_O_GOI_TOI_DA, SO_O_GOI_TOI_THIEU } = await nap('lib', 'trang-chu.ts');
+const { trangThaiMuaThit, nhomMuaThitVe, chiaNhom, idNeoGoi } = await nap('lib', 'mua-thit-ve.ts');
+const { ANH_GOI, anhGoi } = await nap('lib', 'anh-goi.ts');
+const { CHO_TRONG } = await nap('lib', 'cho-trong.ts');
 const { muaThitVeMo } = await nap('lib', 'dich-dat-hang.ts');
 const { chu, NGON_NGU } = await nap('lib', 'chu.ts');
 const { DANH_MUC_ANH, ANH_CUA_MON, GHI_ANH_MON_MINH_HOA, coAnh } = await nap('lib', 'anh.ts');
@@ -191,9 +199,9 @@ await nhom('3 · MÀN ĐẦU: MỘT ẢNH TẢI NGAY, HAI Ô LỐI TẮT, DẢI 
 await nhom('4 · CẢ TRANG: THỨ TỰ, KHỐI GẤP, KHỐI ĐÃ BỎ, LINK CÁC PHẦN THỊT BÒ', async () => {
   const trm = doc('components', 'TrangRaMat.astro');
   const tp = template(trm);
-  const thuTu = [...tp.matchAll(/<(KhoiMoDau|BuaAnCungNhau|BaBuoc|LenTang3|NhanKhay|CauHoi|QuayChonBo|DiCungNhom)\b/g)].map(m => m[1]);
-  ok('TrangRaMat.astro: KhoiMoDau → BuaAnCungNhau → BaBuoc → LenTang3 → NhanKhay → CauHoi',
-     thuTu.join(' ') === 'KhoiMoDau BuaAnCungNhau BaBuoc LenTang3 NhanKhay CauHoi', thuTu.join(' '));
+  const thuTu = [...tp.matchAll(/<(KhoiMoDau|BuaAnCungNhau|BaBuoc|MuaThitTrangChu|LenTang3|NhanKhay|CauHoi|QuayChonBo|DiCungNhom)\b/g)].map(m => m[1]);
+  ok('TrangRaMat.astro: KhoiMoDau → BuaAnCungNhau → BaBuoc → MuaThitTrangChu (bản mẫu A1: sau ba bước, trước tầng 3) → LenTang3 → NhanKhay → CauHoi',
+     thuTu.join(' ') === 'KhoiMoDau BuaAnCungNhau BaBuoc MuaThitTrangChu LenTang3 NhanKhay CauHoi', thuTu.join(' '));
   ok('Màn đầu nhận oMuaThit từ trang', tp.includes('<KhoiMoDau ngonNgu={ngonNgu} noiDung={noiDung} oMuaThit={oMuaThit} />'));
   ok('Mục #tang-3 bọc LenTang3', /<section class="muc be-kem" id="tang-3"[^>]*>[\s\S]*?<LenTang3 [\s\S]*?<\/section>/.test(tp));
   ok('Khối Quầy chọn bò và Đi cùng nhóm đã xóa (không file, không import)',
@@ -220,11 +228,23 @@ await nhom('5 · BA TRANG CHỦ (vi, en, ko): ĐỌC SONG SONG, CÙNG CÔNG TH�
   for (const [nn, f] of [['vi', ['pages', 'index.astro']], ['en', ['pages', 'en', 'index.astro']], ['ko', ['pages', 'ko', 'index.astro']]]) {
     const s = doc(...f);
     ok(`${f.join('/')}: nội dung, menu Mua thịt về và thực đơn đọc bằng MỘT Promise.all; ô Mua thịt về theo oMuaThitManDau; cả hai truyền vào TrangRaMat`,
-       s.includes(`const [noiDung, menuMuaThit, thucDon] = await Promise.all([docNoiDung('${nn}'), docMuaThitVe('${nn}'), docThucDon('${nn}')]);`)
+       s.includes(`const [noiDung, menuMuaThit, thucDon, vnpay] = await Promise.all([docNoiDung('${nn}'), docMuaThitVe('${nn}'), docThucDon('${nn}'), vnpayChoTrang(Astro, '${nn}')]);`)
          && (s.match(/await /g) ?? []).length === 1
-         && s.includes('const oMuaThit = oMuaThitManDau(trangThaiMuaThit(muaThitVeMo(noiDung), menuMuaThit), menuMuaThit);')
+         && s.includes('const trangThai = trangThaiMuaThit(muaThitVeMo(noiDung), menuMuaThit);')
+         && s.includes('const oMuaThit = oMuaThitManDau(trangThai, menuMuaThit);')
          && /<TrangRaMat [^>]*oMuaThit=\{oMuaThit\} thucDon=\{thucDon\} \/>/.test(s));
+    // Khối Mua thịt về (U6c): cùng trạng thái với ô màn đầu; traVnpay đúng như trang Mua thịt về tính (vnpay !== null);
+    // chữ giờ giao của chủ (mua_thit_gio_nhan) đúng ô trang đó đọc.
+    const trangMua = doc(...(nn === 'vi' ? ['pages', 'mua-thit-ve.astro'] : ['pages', nn, 'buy-meat.astro']));
+    ok(`${f.join('/')}: khối Mua thịt về = khoiMuaThitTrangChu(trangThai, menuMuaThit, vnpay !== null, noiDung.mua_thit_gio_nhan), truyền vào TrangRaMat; trang Mua thịt về cùng thứ tiếng tính traVnpay y như vậy`,
+       s.includes('const muaThit = khoiMuaThitTrangChu(trangThai, menuMuaThit, vnpay !== null, noiDung.mua_thit_gio_nhan);')
+         && /<TrangRaMat [^>]*muaThit=\{muaThit\}[^>]*\/>/.test(s)
+         && trangMua.includes(`vnpayChoTrang(Astro, '${nn}')`) && /traVnpay=\{vnpay !== null\}/.test(trangMua)
+         && /const gioGiao = coChu\(nd\.mua_thit_gio_nhan\);/.test(doc('components', 'TrangMuaThitVe.astro')));
   }
+  ok('TrangRaMat.astro: nhận muaThit, dựng MuaThitTrangChu chỉ khi khác null (trang Mua thịt về không nhận đơn → không khối)',
+     /muaThit: KhoiMuaThitTrangChu \| null;/.test(doc('components', 'TrangRaMat.astro'))
+       && template(doc('components', 'TrangRaMat.astro')).includes('{muaThit && <MuaThitTrangChu ngonNgu={ngonNgu} khoi={muaThit} />}'));
   ok('TrangRaMat.astro: nhận thucDon, đưa cho BuaAnCungNhau (khối không còn đọc noiDung)',
      /thucDon: ThucDon;/.test(doc('components', 'TrangRaMat.astro'))
        && template(doc('components', 'TrangRaMat.astro')).includes('<BuaAnCungNhau ngonNgu={ngonNgu} thucDon={thucDon} />'));
@@ -350,6 +370,142 @@ await nhom('6 · KHỐI «CẢ BỮA, CHO CẢ BÀN»: Ô MÓN CÓ ẢNH VÀ GI�
   // Khoảng giữa khối tầng 3 và thẻ gấp «Cách đọc nhãn khay»: một khoảng đệm khối, không hai khoảng chồng nhau.
   ok('TrangRaMat: mục nhãn khay không đệm trên và dưới (padding-block: 0) — cách tầng 3 đúng một --muc-dem, sát khối câu hỏi',
      /\.tc-nhan-khay \{ padding-block: 0; \}/.test(doc('components', 'TrangRaMat.astro')));
+});
+
+// ===========================================================================
+// Khối Mua thịt về (U6c, 08/12/2026). Menu dựng tay với tên tiếng Việt của database (tenVi): ba khóa của ANH_GOI có ảnh
+// thật, các tên khác (Diềm thăn bò, Lõi vai bò, kim chi) là khung trống trên trang Mua thịt về, không lên trang chủ.
+const goiTen = (tenVi, goi = [[150]], { loai = 'thit', baoQuan = 'mat' } = {}) => ({ ...sp(loai, goi), tenVi, ten: tenVi, baoQuan });
+const maCua = cacO => cacO.map(o => o.sanPham.tenVi).join(' · ');
+const DONG_BANG_CHU = /đông lạnh|cấp đông|rã đông|ngăn đá|frozen|냉동/i;
+
+await nhom('7 · KHỐI «MUA THỊT VỀ»: KHI NÀO HIỆN, Ô GÓI CÓ ẢNH THẬT, MỖI CÂU THEO ĐÚNG ĐIỀU KIỆN CỦA TRANG MUA THỊT VỀ (lib/trang-chu.ts, MuaThitTrangChu.astro)', async () => {
+  ok(`Hằng: tối đa ${SO_O_GOI_TOI_DA} ô, dưới ${SO_O_GOI_TOI_THIEU} thì không ô`, SO_O_GOI_TOI_DA === 3 && SO_O_GOI_TOI_THIEU === 2);
+  ok('ANH_GOI vẫn đúng ba gói có ảnh thật (Ribeye with Cap, Galbisal, LA Galbi), đều là ảnh phan-bo-*',
+     JSON.stringify(Object.keys(ANH_GOI).sort()) === JSON.stringify(['galbisal', 'la galbi', 'ribeye with cap'])
+       && Object.values(ANH_GOI).every(id => /^phan-bo-/.test(id)), JSON.stringify(ANH_GOI));
+
+  // Năm gói như quầy bán từ 04/12/2026 (#250): ba có ảnh thật → ba ô, theo thứ tự trang Mua thịt về.
+  const nam = [goiTen('Ribeye with Cap'), goiTen('Chimasal'), goiTen('Galbisal'), goiTen('Top Blade'), goiTen('LA Galbi'), goiTen('Kim chi cải thảo', [[500]], { loai: 'kim_chi', baoQuan: 'giu_lanh' })];
+  const c5 = chonGoiTrangChu(menu(nam));
+  ok('Năm gói bò, ba gói có ảnh thật → ba ô: Ribeye with Cap · Galbisal · LA Galbi (thứ tự trang), ảnh đúng ANH_GOI',
+     maCua(c5) === 'Ribeye with Cap · Galbisal · LA Galbi' && c5.every(o => o.idAnh === anhGoi(o.sanPham)), maCua(c5));
+  // Bốn gói có ảnh (hai sản phẩm cùng tên Galbisal) → ba ô đầu.
+  const bon = [goiTen('Galbisal'), goiTen('Ribeye with Cap'), goiTen('Galbisal'), goiTen('LA Galbi')];
+  ok('Bốn gói có ảnh → đúng ba ô, ba gói đầu theo thứ tự trang', JSON.stringify(chonGoiTrangChu(menu(bon)).map(o => o.sanPham.ma)) === JSON.stringify(bon.slice(0, 3).map(s => s.ma)));
+  ok('Hai gói có ảnh (Ribeye with Cap, LA Galbi) + gói không ảnh → hai ô',
+     maCua(chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('Top Blade'), goiTen('LA Galbi')]))) === 'Ribeye with Cap · LA Galbi');
+  ok('Một gói có ảnh + bốn gói không ảnh → không ô (dưới hai)',
+     chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('Chimasal'), goiTen('Top Blade'), goiTen('Thăn ngoại'), goiTen('Ba chỉ bò Mỹ')])).length === 0);
+  ok('Không gói nào có ảnh thật → không ô (trang chủ không dùng khung brandmark)',
+     chonGoiTrangChu(menu([goiTen('Chimasal'), goiTen('Top Blade'), goiTen('Thăn ngoại')])).length === 0);
+  ok('Kim chi không bao giờ lên ô (anhGoi chỉ cho thịt), kể cả khi tên trùng khóa ảnh',
+     chonGoiTrangChu(menu([goiTen('Galbisal', [[150]], { loai: 'kim_chi' }), goiTen('LA Galbi', [[150]], { loai: 'kim_chi' })])).length === 0);
+  ok('Gói có ảnh mà mọi cỡ tạm hết ở quầy không lên ô (Ribeye hết → Galbisal, LA Galbi)',
+     maCua(chonGoiTrangChu(menu([goiTen('Ribeye with Cap', [[150, true]]), goiTen('Galbisal'), goiTen('LA Galbi')]))) === 'Galbisal · LA Galbi');
+  ok('Hai gói có ảnh, một tạm hết → còn một → không ô', chonGoiTrangChu(menu([goiTen('Ribeye with Cap', [[150, true]]), goiTen('LA Galbi')])).length === 0);
+  ok('Sản phẩm đông lạnh (bao_quan dong_lanh) dù tên có ảnh không lên ô: trang Mua thịt về cũng không liệt kê (chiaNhom/giaoDuoc)',
+     maCua(chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('LA Galbi', [[150]], { baoQuan: 'dong_lanh' }), goiTen('Galbisal')]))) === 'Ribeye with Cap · Galbisal');
+
+  // Giá và cỡ gói: như thẻ trang Mua thịt về (MuaThitThe.astro: gói rẻ nhất còn đặt được; một cỡ → nhãn gói, nhiều cỡ → «Từ»).
+  const nhieu = goiTen('Ribeye with Cap', [[200], [400]]);
+  nhieu.goi[0].gia = 400000; nhieu.goi[1].gia = 800000;
+  const mot = goiTen('LA Galbi', [[150]]);
+  mot.goi[0].gia = 330000;
+  const hetRe = goiTen('Galbisal', [[200, true], [400]]);
+  hetRe.goi[0].gia = 100000; hetRe.goi[1].gia = 500000;
+  const g = chonGoiTrangChu(menu([nhieu, mot, hetRe]));
+  ok('Ô gói mang gói giá như thẻ: một cỡ → motGoi, gói đó; nhiều cỡ → gói rẻ nhất còn đặt được (bỏ cỡ tạm hết)',
+     g.length === 3 && g[0].motGoi === false && g[0].goiGia.gia === 400000 && g[1].motGoi === true && g[1].goiGia.soGam === 150 && g[1].goiGia.gia === 330000
+       && g[2].goiGia.gia === 500000 && g[2].motGoi === false, JSON.stringify(g.map(o => [o.sanPham.tenVi, o.motGoi, o.goiGia])));
+
+  // Khi nào có khối: cùng công tắc, cùng trạng thái trang Mua thịt về.
+  const k = (nd, m, traVnpay = true, gio = null) => khoiMuaThitTrangChu(trangThaiMuaThit(muaThitVeMo(nd), m), m, traVnpay, gio);
+  ok('Trang Mua thịt về đóng → không khối (null), dù menu có ba gói có ảnh', k(DONG, menu(nam)) === null && k({}, menu(nam)) === null);
+  ok('Đọc menu lỗi → không khối', k(MO, menu(nam, 'loi')) === null && k(MO, menu([], 'loi')) === null);
+  ok('Menu rỗng / chưa nối database → không khối', k(MO, menu([])) === null && k(MO, menu([], 'chua_noi')) === null);
+  ok('Mọi gói tạm hết (het_quay) → không khối', k(MO, menu(nam.map(s => ({ ...s, goi: s.goi.map(x => ({ ...x, tamHet: true })) })))) === null);
+  const moKhoi = k(MO, menu(nam));
+  ok('Trang nhận đơn → có khối, ô gói = chonGoiTrangChu của cùng menu', !!moKhoi && maCua(moKhoi.oGoi) === 'Ribeye with Cap · Galbisal · LA Galbi');
+  ok('Trang nhận đơn mà dưới hai gói có ảnh → vẫn có khối, không ô', (() => { const x = k(MO, menu([goiTen('Ribeye with Cap'), goiTen('Top Blade')])); return !!x && x.oGoi.length === 0; })());
+  ok('Khối và ô màn đầu luôn cùng có hoặc cùng không (cùng trạng thái): bảy menu thử',
+     [[DONG, nam], [MO, nam], [MO, []], [MO, [goiTen('Top Blade')]], [MO, nam.map(s => ({ ...s, goi: s.goi.map(x => ({ ...x, tamHet: true })) }))], [{}, nam], [MO, bon]]
+       .every(([nd, s]) => (o(nd, menu(s)) === null) === (k(nd, menu(s)) === null)));
+
+  // Mỗi câu theo đúng điều kiện trang Mua thịt về in cùng điều đó (TrangMuaThitVe.astro).
+  ok('Câu «Quán gọi hẹn giờ giao sau khi bạn trả tiền.»: chỉ khi trả trước qua VNPay và chủ chưa công bố chữ giờ giao (như dải ba điều: dieuGoiVnpay + dieuGoiVnpayPhu)',
+     k(MO, menu(nam), true, null).coCauGoi === true && k(MO, menu(nam), true, '  ').coCauGoi === true
+       && k(MO, menu(nam), false, null).coCauGoi === false && k(MO, menu(nam), true, 'Giao từ 10:30 đến 21:00.').coCauGoi === false);
+  const vatChua = /chưa gồm VAT/.test(CHO_TRONG.VAT.vi);
+  ok(`Dòng giá «Giá gói đã gồm phí giao, chưa gồm VAT.»: đúng coDongGia của trang (traVnpay và CHO_TRONG.VAT nói chưa gồm VAT; hôm nay ${vatChua})`,
+     k(MO, menu(nam), true).coDongGia === vatChua && k(MO, menu(nam), false).coDongGia === false
+       && /const coDongGia = traVnpay && \/chưa gồm VAT\/\.test\(CHO_TRONG\.VAT\.vi\);/.test(doc('components', 'TrangMuaThitVe.astro')));
+  ok('Trang Mua thịt về không in khu vực giao (VUNG_GIAO) hay «trong giờ làm việc của quán» (GIO_GIAO) → khối trang chủ cũng không',
+     !/VUNG_GIAO|GIO_GIAO|nội thành|giờ làm việc/.test(template(doc('components', 'TrangMuaThitVe.astro')) + doc('components', 'MuaThitThe.astro')));
+
+  // Kịch bản giả, qua đúng bộ đọc của trang, ba thứ tiếng.
+  for (const nn of NGON_NGU) {
+    const m = kb => { const s = nhomMuaThitVe(menuMuaThitVe(kb, nn)); return menu(s); };
+    ok(`[${nn}] kịch bản mua-thit-nam-goi → hai ô: ribeye-cap, la-galbi (dữ liệu giả có hai gói có ảnh)`,
+       JSON.stringify(chonGoiTrangChu(m('mua-thit-nam-goi')).map(o => o.sanPham.ma)) === '["ribeye-cap","la-galbi"]');
+    ok(`[${nn}] kịch bản mua-thit-mo → hai ô, nhiều cỡ gói (motGoi false ở Ribeye with Cap)`,
+       (() => { const x = chonGoiTrangChu(m('mua-thit-mo')); return x.length === 2 && x[0].motGoi === false && x[1].motGoi === true; })());
+  }
+
+  // Chữ và markup của khối.
+  ok('Có file MuaThitTrangChu.astro', co('components', 'MuaThitTrangChu.astro'));
+  const mt = co('components', 'MuaThitTrangChu.astro') ? doc('components', 'MuaThitTrangChu.astro') : '';
+  const tpm = template(mt);
+  const tmv = doc('components', 'TrangMuaThitVe.astro');
+  const mtThe = doc('components', 'MuaThitThe.astro');
+  const chuoi = (src, k) => { const m = new RegExp(`\\n  ${k}: \\{(?:\\n    |\\s)vi: '([^']*)',(?:\\n    |\\s)en: '([^']*)',(?:\\n    |\\s)ko: '([^']*)'`).exec(src); return m ? { vi: m[1], en: m[2], ko: m[3] } : null; };
+  const J = x => JSON.stringify(x);
+  ok('Chữ vi bản A nguyên văn: nhãn «Mua thịt về», tiêu đề «Thịt bò Beeftown, giao tận nơi», câu «Quán gọi hẹn giờ giao sau khi bạn trả tiền.», link «Xem các gói»',
+     chuoi(mt, 'hieu')?.vi === 'Mua thịt về' && chuoi(mt, 'tieuDe')?.vi === 'Thịt bò Beeftown, giao tận nơi'
+       && chuoi(mt, 'cauGoi')?.vi === 'Quán gọi hẹn giờ giao sau khi bạn trả tiền.' && chuoi(mt, 'xemGoi')?.vi === 'Xem các gói',
+     J(['hieu', 'tieuDe', 'cauGoi', 'xemGoi'].map(x => chuoi(mt, x))));
+  ok('Dùng lại chữ trang Mua thịt về ở cả ba thứ tiếng: nhãn = hieu, tiêu đề = h1, dòng giá = dongGia (vong_2 mua-thit-mot-dong bản A)',
+     J(chuoi(mt, 'hieu')) === J(chuoi(tmv, 'hieu')) && J(chuoi(mt, 'tieuDe')) === J(chuoi(tmv, 'h1')) && J(chuoi(mt, 'dongGia')) === J(chuoi(tmv, 'dongGia'))
+       && chuoi(tmv, 'dongGia')?.vi === 'Giá gói đã gồm phí giao, chưa gồm VAT.');
+  ok('Dùng lại chữ thẻ gói (MuaThitThe.astro): «Từ» và «N cỡ gói» y như thẻ',
+     J(chuoi(mt, 'tu')) === J(chuoi(mtThe, 'tu')) && /soCoGoi: \{ vi: \(n: number\) => `\$\{n\} cỡ gói`, en: \(n: number\) => `\$\{n\} pack sizes`, ko: \(n: number\) => `팩 크기 \$\{n\}가지` \}/.test(mt));
+  ok('Chữ en, ko mới (cauGoi, xemGoi) có, khác bản vi, không dấu gạch',
+     ['cauGoi', 'xemGoi'].every(x => { const c = chuoi(mt, x); return c && ['en', 'ko'].every(n => c[n].trim() && c[n] !== c.vi && !DAU_GACH.test(c[n])); }),
+     J(['cauGoi', 'xemGoi'].map(x => chuoi(mt, x))));
+  ok('Không câu khu vực / giờ làm việc (trang Mua thịt về không in), không bản B hay C của lời văn',
+     !/nội thành|giờ làm việc|VUNG_GIAO|GIO_GIAO|Ở nhà cũng có bò|Chọn gói thịt|Chọn bò theo gói|Xem gói và giá/.test(mt));
+  ok('Không chữ đông lạnh nào (đông lạnh, cấp đông, rã đông, ngăn đá, frozen, 냉동) trong khối và lib/trang-chu.ts',
+     !DONG_BANG_CHU.test(mt.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')) && !DONG_BANG_CHU.test(doc('lib', 'trang-chu.ts').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
+
+  ok('Câu gọi hẹn và dòng giá chỉ theo cờ của khối; nhãn, tiêu đề, link Xem các gói luôn có',
+     /<p class="hieu">\{t\.hieu\}<\/p>/.test(tpm) && /<h2 id="mtt-tieu-de">\{t\.tieuDe\}<\/h2>/.test(tpm)
+       && /\{khoi\.coCauGoi && <p class="dan" data-mtt-cau-goi>\{t\.cauGoi\}<\/p>\}/.test(tpm)
+       && /\{khoi\.coDongGia && <p class="nho mtt-dong-gia" data-mtt-dong-gia>\{t\.dongGia\}<\/p>\}/.test(tpm)
+       && /<p class="mtt-xem"><a class="lien-ket" href=\{urlMua\}>\{t\.xemGoi\}<BieuTuong ten="mui-ten" \/><\/a><\/p>/.test(tpm));
+  ok('«Xem các gói» là link chữ gạch chân của khung (lien-ket, như «Xem các phần thịt bò»), không nút có khung',
+     !/class="nut|nut-chinh|nut-vien|<button/.test(tpm));
+  ok('Mỗi ô gói là MỘT link tới neo #goi-<mã> của trang Mua thịt về đúng thứ tiếng (idNeoGoi); ảnh alt rỗng, không tải ngay',
+     /const urlMua = duongDanTuongUng\('\/mua-thit-ve', ngonNgu\);/.test(mt)
+       && /<a class="the mtt-o" href=\{`\$\{urlMua\}#\$\{idNeoGoi\(sanPham\.ma\)\}`\} data-mtt-o=\{sanPham\.ma\}>/.test(tpm)
+       && /<Anh id=\{idAnh\} ngonNgu=\{ngonNgu\} khung="4x3" sizes=\{SIZES\} alt="" \/>/.test(tpm)
+       && (tpm.match(/<a\b/g) ?? []).length === 2 && !/uuTien|<dialog|<details|popover/.test(tpm) && idNeoGoi('ribeye-cap') === 'goi-ribeye-cap');
+  ok('Ô gói: tên (tenHienThi như thẻ), cỡ gói, giá trong <span data-tien> qua dinhDangTien; «Từ» chỉ khi nhiều cỡ',
+     /<span class="mtt-o-ten" lang=\{lang\}>\{ten\}<\/span>/.test(tpm) && /<span class="mtt-o-co">\{co\}<\/span>/.test(tpm)
+       && /<span class="mtt-o-gia">\{!motGoi && <>\{t\.tu\}\{' '\}<\/>\}<span data-tien>\{dinhDangTien\(goiGia\.gia\)\}<\/span><\/span>/.test(tpm)
+       && /tenHienThi\(sanPham, ngonNgu\)/.test(mt) && /nhanGoi\(sanPham\.donVi, goiGia\.soGam, ngonNgu\)/.test(mt));
+  ok('Không ô nào thì không danh sách ô', /\{khoi\.oGoi\.length > 0 && \(\s*<ul class="mtt-goi" role="list" data-mtt-goi>/.test(tpm));
+  ok('Không chữ trên ảnh, không dòng nguồn ảnh, không nút «Chọn gói»', !/figcaption|nguon|nguồn|chonGoi|Chọn gói/.test(tpm));
+  ok('Mục nền kem như ba bước và tầng 3 (bản mẫu A1 không đổi nền), có aria-labelledby',
+     /<section class="muc be-kem mtt" aria-labelledby="mtt-tieu-de" data-mtt>/.test(tpm));
+  // Kiểu: ô ảnh như ô món (do-giao-dien.mjs mục 6): thẻ đệm 0, phần chữ 12px rồi 16px; vòng focus; chạm ≥ 48px.
+  ok('Ô gói: thẻ đệm 0, phần chữ --k-3 rồi --k-4 từ 600px; vòng focus --vong-focus; cao ít nhất 48px',
+     /\.mtt-o \{[^}]*padding: 0;/.test(mt) && /\.mtt-o-chu \{[^}]*padding: var\(--k-3\);/.test(mt)
+       && /@media \(min-width: 600px\) \{ \.mtt-o-chu \{ padding: var\(--k-4\); \} \}/.test(mt)
+       && /\.mtt-o:focus-visible \{ outline: 3px solid var\(--vong-focus\); outline-offset: 3px; \}/.test(mt)
+       && /\.mtt-o \{[^}]*min-height: 48px;/.test(mt));
+  const HOME = ['KhoiMoDau', 'BuaAnCungNhau', 'BaBuoc', 'MuaThitTrangChu', 'LenTang3', 'NhanKhay', 'CauHoi', 'TrangRaMat'].filter(f => co('components', `${f}.astro`));
+  const uu = HOME.flatMap(f => [...template(doc('components', `${f}.astro`)).matchAll(/\buuTien\b/g)].map(() => f));
+  ok('Cả trang chủ (kể cả khối Mua thịt về) vẫn đúng MỘT chỗ uuTien, ở màn đầu', uu.length === 1 && uu[0] === 'KhoiMoDau', uu.join(', '));
 });
 
 process.exit(ketThuc('TRANG CHỦ HƯỚNG A, PHẦN 1 VÀ 2'));
