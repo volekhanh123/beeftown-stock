@@ -219,7 +219,9 @@ Một lần bấm (`UngDung.dongBoMotNut`, chừng 1 phút):
    đụng thư mục của Beeftown Cân).
 4. **Gửi** hàng thêm / sửa (giá, tên, HSD theo lô, bật / tắt in HSD theo kho; bì khay đang trên cân giữ nguyên như tự gửi),
    rồi **đọc lại** — chỉ báo "Xong"
-   khi cân đọc lại khớp kho. Đã khớp thì không gửi gì. Hàng trên cân không có trong kho: để nguyên, kể tên ra.
+   khi cân đọc lại khớp kho. Đã khớp thì không gửi gì. Hàng trên cân không có trong kho: để nguyên, kể tên ra. Hàng kho
+   không đưa lên cân được (chưa có giá; giá quá 999.999 đ/kg khi cân chưa đặt giá theo 100 g; mã cân dài quá…): kể tên kèm lý
+   do, khung vàng, không bao giờ báo xanh "đã khớp".
 
 Câu lỗi ngắn, có nút "Chi tiết" cho người làm: chưa thấy dây, cân không trả lời (chưa vào `Prog → 4 → 3`), cổng đang bị chương
 trình khác dùng (Beeftown Cân, phần mềm hãng), cân thôi nghe giữa chừng, đọc lại thấy cân chưa nhận (bấm lại), chưa đọc lại

@@ -155,8 +155,33 @@ export async function thuMotNut(ok: Ok, h: TroGiup): Promise<void> {
         moCauNoi: cauNoi(canNv).mo, chayPs: ps.chay,
       });
       const kqNv = await udNv.dongBoMotNut();
-      ok('NV quầy bấm được (mọi vai kho, như tự gửi — giá chỉ theo kho)', kqNv.xacNhan && pluCua(canNv, 1).includes('\t850,0\t'), JSON.stringify(kqNv));
+      ok('NV quầy bấm được (mọi vai kho, như tự gửi — giá chỉ theo kho)', kqNv.xacNhan && pluCua(canNv, 1).includes('\t850,0\t')
+        && kqNv.khongGui.length === 0, JSON.stringify(kqNv));
       udNv.dongNen();
+
+      // Hàng kho không đưa lên cân được (8/12: thử giao diện với giá thịt thật 2.490.000 đ/kg trên cân chưa đặt giá theo
+      // 100 g → mọi hàng bị bỏ qua mà màn hình báo xanh "đã khớp kho").
+      const canBq = await canMoi();
+      let dmBq: DanhMucKho = { mauMaVach: '2XCCCCCWWWWWK', matHang: [
+        { ...hang('LOI-VAI', '10001', 'Lõi vai bò Mỹ', 0), gia_ban_kg: null }, hang('DE-SUON', '10002', 'Dẻ sườn bò', 1390000),
+      ] };
+      const udBq = new UngDung(ddMoi(), {
+        danhMuc: async () => dmBq, mang: [], mac: async () => null, tuyHaiChieu: NHANH, choXacNhanMs: [0],
+        moCauNoi: cauNoi(canBq).mo, chayPs: ps.chay,
+      });
+      const kqBq = await udBq.dongBoMotNut();
+      ok('Mọi hàng kho bị bỏ qua (chưa có giá; giá quá 999.999 đ khi cân chưa đặt giá theo 100 g) → KHÔNG báo "đã khớp kho": '
+        + '"Không có gì gửi được: 2 hàng…", kể tên + lý do từng hàng, không ghi gì xuống cân',
+        kqBq.them + kqBq.sua === 0 && /^Không có gì gửi được: 2 hàng kho không đưa lên cân được/.test(kqBq.cau)
+        && kqBq.khongGui.length === 2 && kqBq.khongGui.some(h => h.ten === 'Lõi vai bò Mỹ' && /Chưa có giá/.test(h.lyDo))
+        && kqBq.khongGui.some(h => h.ten === 'Dẻ sườn bò' && /999\.999/.test(h.lyDo)) && canBq.khoi.length === 0
+        && pluCua(canBq, 1).includes('\t845,0\t'), JSON.stringify(kqBq));
+      dmBq = { ...dmBq, matHang: [hang('LOI-VAI', '10001', 'Lõi vai bò Mỹ', 850000), dmBq.matHang[1]] };
+      const kqBq2 = await udBq.dongBoMotNut();
+      ok('Gửi được phần còn lại → "Xong: đã gửi 1 hàng đổi", vẫn kể hàng không đưa lên cân được',
+        kqBq2.xacNhan && kqBq2.sua === 1 && kqBq2.them === 0 && kqBq2.khongGui.length === 1 && kqBq2.khongGui[0].ten === 'Dẻ sườn bò'
+        && pluCua(canBq, 1).includes('\t850,0\t') && /^Xong: đã gửi 1 hàng đổi/.test(kqBq2.cau), JSON.stringify(kqBq2));
+      udBq.dongNen();
     }
 
     console.log('6n2 · 2.19 — một nút: câu lỗi ngắn, kèm chi tiết; không ghi nhận gì khi chưa xong');

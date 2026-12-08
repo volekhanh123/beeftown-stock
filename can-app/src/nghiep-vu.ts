@@ -1002,6 +1002,11 @@ export interface KetQuaDongBo {
   xacNhan: boolean;
   /** Hàng đang trên cân mà kho không có: dây chỉ thêm / sửa được, hàng này vẫn nằm trên cân. */
   conLai: { so: number; ten: string }[];
+  /**
+   * Hàng kho không đưa lên cân được (lapKeHoach: 'bo_qua', hay 'giu' kèm lý do — chưa có giá, giá vượt mức cân hiện được
+   * khi cân chưa đặt giá theo 100 g, mã cân dài quá…) kèm lý do. Có hàng thế này thì không báo xanh "đã khớp".
+   */
+  khongGui: { ten: string; lyDo: string }[];
   /** Ngày tính HSD trên tem (giờ VN, 'YYYY-MM-DD') khi có hàng in HSD; null: không hàng nào in HSD. */
   ngayHsd: string | null;
   cau: string;
@@ -4531,13 +4536,18 @@ export class UngDung {
       this.ghiNhanFileTuCan(du);
       const p = await this.dung(false, true, kho);
       const { them, sua } = p.kh.dem;
+      // Hàng kho bị bỏ qua (chưa có giá, giá quá mức cân hiện được…): không kể ra thì người bấm tưởng cân đã khớp kho.
+      const khongGui = p.kh.dong.filter(d => d.loai === 'bo_qua' || (d.loai === 'giu' && d.lyDo))
+        .map(d => ({ ten: d.ten, lyDo: d.lyDo ?? '' }));
       const ketQua = (k: { soHangGui: number; xacNhan: boolean; cau: string }): KetQuaDongBo => ({
-        com, them, sua, ...k, conLai: p.conLai.map(h => ({ so: h.so, ten: h.ten })),
+        com, them, sua, ...k, conLai: p.conLai.map(h => ({ so: h.so, ten: h.ten })), khongGui,
         ngayHsd: p.moi.plu.some(x => x.hsd !== null) ? p.ngayHsd : null, giay: Math.round((this.bayGio() - bd) / 1000),
       });
       if (them + sua === 0) {
         this.ghiNhanHsdKhop(p.kh, p.ngayHsd);
-        return ketQua({ soHangGui: 0, xacNhan: true, cau: 'Cân đã khớp kho, không cần gửi gì.' });
+        return ketQua({ soHangGui: 0, xacNhan: true, cau: khongGui.length
+          ? `Không có gì gửi được: ${khongGui.length} hàng kho không đưa lên cân được (xem dưới), các hàng khác đã khớp kho.`
+          : 'Cân đã khớp kho, không cần gửi gì.' });
       }
       bao('gui');
       let k: KetQuaGui;
