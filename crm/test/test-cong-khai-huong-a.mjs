@@ -469,6 +469,10 @@ await nhom('7 · KHỐI «MUA THỊT VỀ»: KHI NÀO HIỆN, Ô GÓI CÓ ẢNH 
        && chuoi(tmv, 'dongGia')?.vi === 'Giá gói đã gồm phí giao, chưa gồm VAT.');
   ok('Dùng lại chữ thẻ gói (MuaThitThe.astro): «Từ» và «N cỡ gói» y như thẻ',
      J(chuoi(mt, 'tu')) === J(chuoi(mtThe, 'tu')) && /soCoGoi: \{ vi: \(n: number\) => `\$\{n\} cỡ gói`, en: \(n: number\) => `\$\{n\} pack sizes`, ko: \(n: number\) => `팩 크기 \$\{n\}가지` \}/.test(mt));
+  ok('Sản phẩm đơn vị hộp nhiều cỡ: «N cỡ hộp» y như thẻ gói (cùng chuỗi soCoHop, cùng phép chọn theo donVi)',
+     /soCoHop: \{ vi: \(n: number\) => `\$\{n\} cỡ hộp`, en: \(n: number\) => `\$\{n\} box sizes`, ko: \(n: number\) => `통 크기 \$\{n\}가지` \}/.test(mt)
+       && /soCoHop: \{ vi: \(n: number\) => `\$\{n\} cỡ hộp`/.test(mtThe)
+       && /sanPham\.donVi === 'hop' \? t\.soCoHop\(sanPham\.goi\.length\) : t\.soCoGoi\(sanPham\.goi\.length\)/.test(mt));
   ok('Chữ en, ko mới (cauGoi, xemGoi) có, khác bản vi, không dấu gạch',
      ['cauGoi', 'xemGoi'].every(x => { const c = chuoi(mt, x); return c && ['en', 'ko'].every(n => c[n].trim() && c[n] !== c.vi && !DAU_GACH.test(c[n])); }),
      J(['cauGoi', 'xemGoi'].map(x => chuoi(mt, x))));

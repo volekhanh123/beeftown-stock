@@ -12,7 +12,7 @@
  *   · «Xem các gói»: link chữ gạch chân của khung (.lien-ket, như «Xem các phần thịt bò»), không khung nút.
  *
  * Ô gói: tối đa ba gói có ảnh chụp thật (bảng ANH_GOI), mỗi ô MỘT link tới thẻ gói đó trên trang Mua thịt về
- * (#goi-<mã>). Tên, cỡ gói, giá in y như thẻ (MuaThitThe.astro: tenHienThi, nhanGoi hay «N cỡ gói», «Từ» khi nhiều cỡ,
+ * (#goi-<mã>). Tên, cỡ gói, giá in y như thẻ (MuaThitThe.astro: tenHienThi, nhanGoi hay «N cỡ gói» / «N cỡ hộp», «Từ» khi nhiều cỡ,
  * dinhDangTien trong data-tien). Ảnh alt rỗng: tên gói đã là chữ của link. Không ảnh nào tải ngay (ảnh tải ngay duy
  * nhất của trang chủ ở màn đầu); không chữ trên ảnh.
  */
@@ -39,9 +39,10 @@ const t = dich(ngonNgu, {
   // vi: bản A đã duyệt. en, ko: ghép hai chuỗi dải ba điều của trang Mua thịt về (dieuGoiVnpay + dieuGoiVnpayPhu).
   cauGoi: { vi: 'Quán gọi hẹn giờ giao sau khi bạn trả tiền.', en: 'We call to arrange a delivery time after you pay.', ko: '결제하신 뒤 매장에서 전화로 배달 시간을 함께 정해요.' },
   xemGoi: { vi: 'Xem các gói', en: 'See the packs', ko: '팩 보기' },
-  // Hai chuỗi dưới: y như thẻ gói (MuaThitThe.astro tu, soCoGoi).
+  // Ba chuỗi dưới: y như thẻ gói (MuaThitThe.astro tu, soCoGoi, soCoHop).
   tu: { vi: 'Từ', en: 'From', ko: '최저' },
   soCoGoi: { vi: (n: number) => `${n} cỡ gói`, en: (n: number) => `${n} pack sizes`, ko: (n: number) => `팩 크기 ${n}가지` },
+  soCoHop: { vi: (n: number) => `${n} cỡ hộp`, en: (n: number) => `${n} box sizes`, ko: (n: number) => `통 크기 ${n}가지` },
 });
 const urlMua = duongDanTuongUng('/mua-thit-ve', ngonNgu);
 // Ảnh ô gói: 104px dưới 600px, 128px từ 600px (CSS dưới).
@@ -61,7 +62,8 @@ const SIZES = '(min-width: 600px) 128px, 104px';
           // Tên chưa có bản dịch là tên tiếng Việt: lang="vi" như thẻ gói (MuaThitThe.astro).
           const ten = tenHienThi(sanPham, ngonNgu);
           const lang = ngonNgu !== 'vi' && sanPham.ten === sanPham.tenVi && ten === sanPham.ten ? 'vi' : undefined;
-          const co = motGoi ? nhanGoi(sanPham.donVi, goiGia.soGam, ngonNgu) : t.soCoGoi(sanPham.goi.length);
+          const co = motGoi ? nhanGoi(sanPham.donVi, goiGia.soGam, ngonNgu)
+            : sanPham.donVi === 'hop' ? t.soCoHop(sanPham.goi.length) : t.soCoGoi(sanPham.goi.length);
           return (
             <li>
               <a class="the mtt-o" href={`${urlMua}#${idNeoGoi(sanPham.ma)}`} data-mtt-o={sanPham.ma}>
