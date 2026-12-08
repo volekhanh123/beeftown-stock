@@ -502,3 +502,10 @@ html:has(body.ck) { --cao-dhd: 0px; }
 .ck .mo-dau-trang { position: relative; overflow: clip; padding-block: var(--k-8) var(--k-7); }
 .ck .mo-dau-trang h1 { max-width: 20ch; }
 .ck .mo-dau-trang .dan { margin-top: var(--k-5); }
+/* Điện thoại (08/12/2026): đệm 24px trên, 16px dưới (từ 600px: 64 / 48px) và dòng cuối không cộng thêm lề, để nội
+   dung đầu tiên (ảnh món, ngày đặt bàn, gói thịt) vào màn hình đầu. 32 / 24px chưa đủ: hàng ảnh món đầu của Thực
+   đơn bản tiếng Anh vẫn bị thanh điều hướng đáy che ở 390 × 844. */
+@media (max-width: 599.98px) {
+  .ck .mo-dau-trang { padding-block: var(--k-5) var(--k-4); }
+  .ck .mo-dau-trang .khung > :last-child { margin-bottom: 0; }
+}
