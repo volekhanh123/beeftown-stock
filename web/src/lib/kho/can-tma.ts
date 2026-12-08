@@ -20,7 +20,7 @@
  *     "ECS<tab>VER<tab>100<tab>"; file cân tự lưu thì dòng đầu là "ECS…". Dòng
  *     đầu tiên khác rỗng là dòng đầu file.
  *   - Dòng PLU: cột 1 số PLU · 2 mã hàng (= ma_can) · 4 cách bán (1 cân ký,
- *     2 theo gói) · 5 đơn giá · 7 bì đặt sẵn (kg — COT_BI, Beeftown Cân 2.18) ·
+ *     2 theo gói) · 5 đơn giá · 7 bì đặt sẵn (kg — COT_BI, Beeftown Cân 2.18; gam khi cân để khối lượng theo gam, 2.20) ·
  *     15 tên · 64 mã tìm kiếm không dấu · 23–32 các
  *     ngày in trên tem (COT_NGAY; hạn dùng = cột 27 bật in + cột 32 số ngày,
  *     theo phần mềm TM-xA v3.10 của hãng). Cột khác giữ nguyên.
@@ -84,6 +84,18 @@ export const DON_VI_100G = '8';
 export const TS_DON_VI_GIA = 211;
 /** Giá/kg cao nhất đưa lên cân khi giá theo 100 g: ô đơn giá 6 chữ số, giá 100 g × 10. */
 export const GIA_KG_TOI_DA_100G = GIA_TOI_DA * 10;
+
+/**
+ * KHỐI LƯỢNG THEO GAM (Beeftown Cân 2.20) — chưa thử trên cân thật. Thông số 212 của cân ("System Weight Unit") = 4 thì
+ * cân hiện, in khối lượng bằng gam ("120 g" thay cho "0.120 kg"); mặc định 3 = kg. Đơn vị 1 của dòng PLU là "đơn vị cân
+ * của hệ thống" nên khi 212 = 4 nó thành GAM — giá ghi cho 1 g. Vì vậy dưới 212 = 4 dòng hàng cân ký từ kho không bao giờ
+ * ghi đơn vị 1: ghi 3 (kg, giá/kg), hay 8 (100 g) nếu 211 = 8 như cân của quán (khi đó dòng PLU không đổi gì). Đọc file:
+ * dòng đơn vị 1 dưới 212 = 4 có giá cho 1 g → DongPlu.gia nhân 1000 (đồng / kg). Mã vạch: số lẻ khối lượng trong mã vạch
+ * (208) tính theo đơn vị nào khi 212 = 4 thì chưa biết — thử một tem, quét ở FABi trước khi bán (README bản 2.20).
+ */
+export const TS_DON_VI_KHOI_LUONG = 212;
+/** Đơn vị kg (cột 4 của dòng PLU): giá/kg, không phụ thuộc thông số 212. */
+export const DON_VI_KG = '3';
 export const TEN_TOI_DA = 40;          // dài hơn thì cắt bớt khi đưa lên cân
 export const TEN_DAI = 24;             // dài hơn dễ bị cắt khi in trên tem
 export const CO_FILE_TOI_DA = 5_000_000;
@@ -97,7 +109,8 @@ export const HSD_TOI_DA = 999;
  * selection" khác 0) — khối lượng trên tem và trong mã vạch là thịt, không gồm khay. Ghi như phần mềm hãng
  * (`FormatDecimal`, dac-ta/plu-hsd.md): "mantissa,số-lẻ" dạng gọn — 20 g = 0,020 kg → "2,2"; 0 → "0,0". Chương trình
  * giữ bì theo GAM (số nguyên). Hàng cân có cờ 2 ở cột 65 thì cột 7 là TRỌNG LƯỢNG CỐ ĐỊNH, cờ 4 là bì theo %: không ghi bì
- * vào những dòng đó (lapKeHoach báo).
+ * vào những dòng đó (lapKeHoach báo). 2.20: cân để khối lượng theo gam (thông số 212 = 4) thì cột 7 ghi, đọc theo gam
+ * (biVaoFileGam / biTuFileGam) — chưa thử trên cân thật.
  */
 export const COT_BI = 7;
 /** Bì lớn nhất cân nhận: 9,999 kg. */
@@ -218,6 +231,22 @@ export function biTuFile(tho: string | undefined): number | null {
   return kg1000 === null ? null : Math.round(kg1000);
 }
 
+/**
+ * 2.20 — cân để khối lượng theo gam (thông số 212 = 4, FileCan.khoiLuongTheoGam): cột 7 đọc theo đơn vị cân của hệ thống,
+ * tức GAM — 20 → "20,0", 0 → "0,0", 1500 → "1500,0". Suy ra từ việc giá đơn vị 1 và khối lượng trong mã vạch đều theo
+ * đơn vị của hệ thống (dac-ta/spec-wizard.md mục 6, dac-ta/barcode-keys.md); CHƯA THỬ TRÊN CÂN THẬT — thử khay rỗng
+ * (README bản 2.20). Ghi theo kg ("2,2") mà cân hiểu là gam thì bì chỉ còn 0,02 g: tem tính cả khay mà không ai thấy.
+ */
+export function biVaoFileGam(g: number): string {
+  return giaVaoFile(Math.max(0, Math.min(BI_TOI_DA_G, Math.round(g))), 0);
+}
+
+/** 2.20 — cột 7 khi cân để gam: "20,0" → 20, "2,2" (bì kg cũ, 0,02 g) → 0. Không đọc được → null. */
+export function biTuFileGam(tho: string | undefined): number | null {
+  const g = giaTuFile(tho, 0);
+  return g === null ? null : Math.round(g);
+}
+
 /** Dòng PLU (cột đã tách) có cờ trọng lượng cố định / bì theo % — cột 7 không phải bì khay, không ghi đè. */
 export function coBiKhac(cot: string[]): boolean {
   const t = (cot[COT_CO] ?? '').trim();
@@ -323,6 +352,8 @@ export interface FileCan {
   plu: DongPlu[];
   /** Thông số 211 = 8: cân để đơn giá theo 100 g — dòng hàng từ kho ghi đơn vị 8, giá 100 g (xem DON_VI_100G). */
   giaTheo100g: boolean;
+  /** Thông số 212 = 4: cân hiện, in khối lượng bằng gam — đơn vị 1 thành gam (xem TS_DON_VI_KHOI_LUONG). */
+  khoiLuongTheoGam: boolean;
 }
 
 export function docFileCan(u8: Uint8Array): FileCan {
@@ -375,6 +406,7 @@ export function docFileCan(u8: Uint8Array): FileCan {
   const soLe = (v: string | undefined) => (v !== undefined && /^\d$/.test(v) ? parseInt(v, 10) : null);
   const soLeGia = soLe(spec[202]) ?? soLe(spec[203]) ?? 3;
   const giaTheo100g = /^\s*0*8\s*$/.test(spec[TS_DON_VI_GIA] ?? '');
+  const khoiLuongTheoGam = /^\s*0*4\s*$/.test(spec[TS_DON_VI_KHOI_LUONG] ?? '');
 
   const plu: DongPlu[] = [];
   for (let i = phan.PLU.dau + 1; i < phan.PLU.cuoi; i++) {
@@ -387,13 +419,13 @@ export function docFileCan(u8: Uint8Array): FileCan {
       so: parseInt(cot[COT.SO], 10) || 0,
       ma: chuanMa(cot[COT.MA]),
       cachBan,
-      gia: gia !== null && cachBan === DON_VI_100G ? gia * 10 : gia,
+      gia: gia === null ? null : cachBan === DON_VI_100G ? gia * 10 : cachBan === '1' && khoiLuongTheoGam ? gia * 1000 : gia,
       ten: docChu(cot[COT.TEN]),
       hsd: dongHsd(cot),
-      bi: biTuFile(cot[COT_BI]),
+      bi: khoiLuongTheoGam ? biTuFileGam(cot[COT_BI]) : biTuFile(cot[COT_BI]),
     });
   }
-  return { coBom, xuongDong, dong, phan, soLeGia, phienBan: dau[2] ?? '', plu, giaTheo100g };
+  return { coBom, xuongDong, dong, phan, soLeGia, phienBan: dau[2] ?? '', plu, giaTheo100g, khoiLuongTheoGam };
 }
 
 /**
@@ -730,7 +762,8 @@ export function dongPluRieng(file: FileCan, h: { so: number; ma: string; ten: st
   const c = cotMoi(file);
   c[COT.SO] = String(h.so);
   c[COT.MA] = chuanMa(h.ma);
-  c[COT.CACH_BAN] = '1';
+  // Đơn vị 1 theo thông số 212: dưới 212 = 4 (gam) nó là giá cho 1 g — ghi 3 (kg) để giá vẫn là giá/kg.
+  c[COT.CACH_BAN] = file.khoiLuongTheoGam ? DON_VI_KG : '1';
   c[COT.GIA] = giaVaoFile(Math.max(0, Math.round(h.gia)), file.soLeGia);
   c[COT.TEN] = ghiChu(sachTen(h.ten));
   if (c.length > COT.TIM_KIEM) c[COT.TIM_KIEM] = maTimKiem(h.ten);
@@ -738,9 +771,12 @@ export function dongPluRieng(file: FileCan, h: { so: number; ma: string; ten: st
   return c.join('\t');
 }
 
-/** Đơn vị (cột 4) của dòng hàng cân ký từ kho: 8 (100 g) khi cân để giá theo 100 g, không thì 1 (cân ký, giá/kg). */
+/**
+ * Đơn vị (cột 4) của dòng hàng cân ký từ kho: 8 (100 g) khi cân để giá theo 100 g; không thì 1 (đơn vị cân của hệ thống,
+ * giá/kg) — trừ khi cân để khối lượng theo gam (212 = 4): đơn vị 1 lúc đó là gam nên ghi 3 (kg, giá/kg).
+ */
 function donViCanKy(file: FileCan): string {
-  return file.giaTheo100g ? DON_VI_100G : '1';
+  return file.giaTheo100g ? DON_VI_100G : file.khoiLuongTheoGam ? DON_VI_KG : '1';
 }
 
 function dongPlu(d: DongKeHoach, file: FileCan): string | null {
@@ -766,7 +802,7 @@ function dongPlu(d: DongKeHoach, file: FileCan): string | null {
   if (d.hsd !== undefined && (!goc || goc.hsd !== d.hsd)) datHsd(c, d.hsd);
   // Bì khay (2.18): chỉ khi hàng quản bì (d.bi — lapKeHoach đã bỏ dòng có cờ trọng lượng cố định / bì %) và khác trên cân;
   // cùng số thì giữ nguyên byte cũ ("20,3" vẫn là "20,3"). Đổi giá, tên, HSD mà không đổi bì: cột 7 chép từ dòng gốc.
-  if (d.bi !== undefined && c.length > COT_BI && (!goc || goc.bi !== d.bi)) c[COT_BI] = biVaoFile(d.bi);
+  if (d.bi !== undefined && c.length > COT_BI && (!goc || goc.bi !== d.bi)) c[COT_BI] = file.khoiLuongTheoGam ? biVaoFileGam(d.bi) : biVaoFile(d.bi);
   return c.join('\t');
 }
 

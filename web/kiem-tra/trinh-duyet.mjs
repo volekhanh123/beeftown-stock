@@ -104,8 +104,8 @@
  *      đang mở. Có JavaScript: Esc đóng và trả tiêu điểm, bấm ra ngoài thì đóng, Tab ra khỏi link cuối thì đóng. Bấm
  *      một thứ tiếng khác thì tới trang đó, nút ghi mã mới.
  *  14. Trang Các phần thịt bò gọn một nửa (07/12/2026, bản mẫu A4), ba thứ tiếng: mọi khối chữ của trang trước khi gọn
- *      (kiem-tra/chu-phan-thit-bo.json) còn nguyên, trừ hai chữ của hình con bò đã bỏ; cao tối đa 8.700 px ở 390 px
- *      (en 8.800) khi mọi thứ gập; hàng chip «Các phần thịt bò» đúng các phần, đúng thứ tự, link #pb-<id>; mỗi thẻ hiện
+ *      (kiem-tra/chu-phan-thit-bo.json) còn nguyên, trừ hai chữ của hình con bò đã bỏ; cao tối đa 8.668 px ở 390 px
+ *      (en 8.768) khi mọi thứ gập; hàng chip «Các phần thịt bò» đúng các phần, đúng thứ tự, link #pb-<id>; mỗi thẻ hiện
  *      sẵn ảnh, tên, tên gọi khác, "Cảm giác khi ăn", "Hợp với ai" và gập phần còn lại dưới «Xem thêm» / «Thu gọn»
  *      (Enter, phím cách); bảng so sánh gập, mở hết không tràn ngang ở 320 và 390 px. Bấm từng chip ở 390 × 844,
  *      844 × 390 và 1440 × 900: hàng chip dính dưới đầu trang (màn thấp: mép trên), tên phần thịt hiện giữa hàng chip
@@ -2671,8 +2671,9 @@ try {
     const NHAN_HIEN = { vi: ['Cảm giác khi ăn', 'Hợp với ai'], en: ['Flavour and texture', 'Who it suits'], ko: ['먹었을 때 느낌', '추천 대상'] };
     const NHAN_GAP = { vi: ['Nằm ở đâu', 'Ăn ra sao', 'Cách nướng'], en: ['Where it comes from', 'Flavour and texture', 'How to grill'], ko: ['위치', '맛과 식감', '굽는 법'] };
     // Chiều cao tối đa ở 390 px khi mọi thứ gập (không database, như CI). Trang trước khi gọn: vi 16.845, en 17.438,
-    // ko 16.033 px trên khung trang 07/12/2026 (17.375 px trên trang thật hôm đó).
-    const CAO_TOI_DA = { vi: 8700, en: 8800, ko: 8700 };
+    // ko 16.033 px trên khung trang 07/12/2026 (17.375 px trên trang thật hôm đó). 08/12/2026 đầu trang trên điện thoại
+    // gọn lại 32 px: đo vi 8.588, en 8.664, ko 8.233 px, trần hạ đúng 32 px.
+    const CAO_TOI_DA = { vi: 8668, en: 8768, ko: 8668 };
     const SO_CAU_HOI = 8;
     const chuan = s => s.replace(/\s+/g, ' ').trim();
     const motTrang = page => page.evaluate(() => {

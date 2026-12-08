@@ -134,6 +134,9 @@
  *       thịt về» (U6c) chỉ khi trang đó nhận đơn, giữa ba bước và tầng 3: hai ô gói có ảnh thật, tên / cỡ / giá y như
  *       thẻ trang Mua thịt về, link tới #goi-<mã> có thật; không câu gọi hẹn, không dòng giá khi chưa có VNPay (như trang
  *       đó); không chữ đông lạnh trên trang chủ. Bấm ô gói → đúng thẻ gói.
+ *  22. Đầu trang trên điện thoại (08/12/2026): mọi trang dùng .mo-dau-trang × 320 → 599px đệm 24px trên, 16px dưới,
+ *       dòng cuối không lề dưới; 600 → 1440px đệm như trước (Các phần thịt bò, Mua thịt về có trị riêng); màn đầu trang
+ *       chủ không đổi; 390 × 844 hàng ảnh món đầu của Thực đơn nằm trọn trên thanh điều hướng đáy (vi/en/ko).
  *
  * Hỏng thì ảnh chụp nằm ở kiem-tra/anh-loi/day-du/ (CI tải lên cùng artifact của
  * trinh-duyet.mjs).
@@ -5034,6 +5037,96 @@ try {
         await c.close();
       }
     });
+  });
+
+  // =========================================================================
+  // Đầu trang trên điện thoại (U10, 08/12/2026): dưới 600px đầu trang con đệm 24px trên, 16px dưới và dòng cuối không
+  // cộng thêm lề dưới; từ 600px y như trước. Số chép tay. Đo trên main 3196e23 ở 390 × 844: ảnh món đầu của Thực đơn
+  // nằm 672–837px (en 700–865px), thanh điều hướng đáy ở 780px.
+  await nhom('22 · ĐẦU TRANG TRÊN ĐIỆN THOẠI: ĐỆM 24 / 16px DƯỚI 600px, TỪ 600px NHƯ CŨ; HÀNG ẢNH MÓN ĐẦU NẰM TRỌN MÀN ĐẦU', async () => {
+    // Đệm trên / dưới từ 600px (dưới 900px và từ 900px) — trị số của main trước U10, không đổi.
+    const CHUNG = { vua: '64px 48px', rong: '64px 48px' };
+    const TRANG_DAU = [
+      { ten: 'Thực đơn', duong: '/thuc-don', kb: 'day-du', tu600: CHUNG },
+      { ten: 'Thực đơn (en)', duong: '/en/menu', kb: 'day-du', tu600: CHUNG },
+      { ten: 'Thực đơn (ko)', duong: '/ko/menu', kb: 'day-du', tu600: CHUNG },
+      { ten: 'Đặt bàn', duong: '/dat-ban', kb: 'day-du', tu600: CHUNG },
+      { ten: 'Đến Beeftown', duong: '/den-beeftown', kb: 'day-du', tu600: CHUNG },
+      { ten: 'Đến Beeftown, chưa công bố gì', duong: '/den-beeftown', kb: 'rong', tu600: CHUNG },
+      { ten: 'Mua thịt về, đang nhận đơn', duong: '/mua-thit-ve', kb: 'mua-thit-nam-goi', tu600: { vua: '64px 16px', rong: '64px 16px' } },
+      // Hết quầy: link «Xem phần thịt này: …» của một thẻ gói đã tràn ngang sẵn (13px ở 390px, 48px ở 320px, đo trên main
+      // 3196e23) — không thuộc đầu trang, nên ở trạng thái này chỉ đo tràn ngang của chính đầu trang.
+      { ten: 'Mua thịt về, hết quầy', duong: '/mua-thit-ve', kb: 'mua-thit-het-quay', tu600: { vua: '64px 16px', rong: '64px 16px' }, chiDoTranDau: true },
+      { ten: 'Mua thịt về, chưa mở', duong: '/mua-thit-ve', kb: 'rong', tu600: CHUNG },
+      { ten: 'Kết quả VNPay', duong: '/mua-thit-ve/ket-qua', kb: 'mua-thit-nam-goi', tu600: CHUNG },
+      { ten: 'Các phần thịt bò', duong: '/phan-thit-bo', kb: 'day-du', tu600: { vua: '48px 24px', rong: '64px 32px' } },
+      { ten: 'Tuyển dụng', duong: '/tuyen-dung', kb: 'day-du', tu600: CHUNG },
+      { ten: 'Điều khoản', duong: '/dieu-khoan', kb: 'day-du', tu600: CHUNG },
+      { ten: 'Trang không có', duong: '/khong-co-trang-nay', kb: 'day-du', tu600: CHUNG },
+    ];
+    const docDau = () => {
+      const dau = document.querySelector('main .mo-dau-trang, main .kmd .kmd-luoi');
+      if (!dau) return null;
+      const cs = getComputedStyle(dau);
+      const khung = dau.querySelector(':scope > .khung, :scope > .khung-hep');
+      const cuoi = khung?.lastElementChild;
+      return {
+        dem: `${cs.paddingTop} ${cs.paddingBottom}`,
+        leCuoi: cuoi ? getComputedStyle(cuoi).marginBottom : null,
+        tran: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        tranDau: Math.max(...[...dau.querySelectorAll('*')].map(e => Math.round(e.getBoundingClientRect().right - document.documentElement.clientWidth))),
+      };
+    };
+    const c = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 } });
+    const p = await c.newPage();
+    try {
+      for (const t of TRANG_DAU) {
+        mayGia.datKichBan(t.kb);
+        await p.goto(goc + t.duong, { waitUntil: 'load' });
+        const nho = [], lon = [];
+        for (const rong of [320, 360, 390, 599, 600, 768, 899, 900, 1440]) {
+          await p.setViewportSize({ width: rong, height: rong < 600 ? 844 : 900 });
+          const d = await p.evaluate(docDau);
+          if (rong < 600) nho.push({ rong, ...d });
+          else lon.push({ rong, mong: rong < 900 ? t.tu600.vua : t.tu600.rong, ...d });
+        }
+        ok(`${t.ten} ${t.duong} · dưới 600px (320, 360, 390, 599): đầu trang đệm 24px trên, 16px dưới, dòng cuối không lề dưới, không tràn ngang`,
+           nho.every(d => d.dem === '24px 16px' && d.leCuoi === '0px' && (t.chiDoTranDau ? d.tranDau <= 0 : d.tran <= 0)), JSON.stringify(nho));
+        ok(`${t.ten} ${t.duong} · từ 600px (600, 768, 899, 900, 1440): đệm đầu trang như trước (${t.tu600.vua}; từ 900px ${t.tu600.rong})`,
+           lon.every(d => d.dem === d.mong), JSON.stringify(lon));
+      }
+
+      // Trang chủ: màn đầu là KhoiMoDau (đệm trên 12px — không có dải trống như đầu trang con), không đổi.
+      mayGia.datKichBan('day-du');
+      await p.goto(goc + '/', { waitUntil: 'load' });
+      const chu_ = [];
+      for (const [rong, mong] of [[390, '12px 48px'], [599, '12px 48px'], [600, '12px 48px'], [899, '12px 48px'], [900, '48px 48px'], [1440, '48px 48px']]) {
+        await p.setViewportSize({ width: rong, height: rong < 600 ? 844 : 900 });
+        chu_.push({ rong, mong, ...await p.evaluate(docDau) });
+      }
+      ok('Trang chủ /: đệm màn đầu như trước (12px trên, 48px dưới; từ 900px 48px)', chu_.every(d => d.dem === d.mong), JSON.stringify(chu_));
+
+      // Màn đầu 390 × 844: hàng ảnh món đầu của Thực đơn nằm trọn trên thanh điều hướng đáy, chưa cuộn.
+      await p.setViewportSize({ width: 390, height: 844 });
+      for (const nn of NGON_NGU) {
+        const duong = duongDanTuongUng('/thuc-don', nn);
+        await p.goto(goc + duong, { waitUntil: 'load' });
+        await p.evaluate(() => document.fonts.ready);
+        const d = await p.evaluate(() => {
+          const anh = [...document.querySelectorAll('.td-luoi img')].map(a => a.getBoundingClientRect());
+          const hang = anh.filter(r => Math.abs(r.top - anh[0]?.top) < 2);
+          return {
+            soAnh: hang.length, day: Math.round(Math.max(...hang.map(r => r.bottom))),
+            thanh: Math.round(document.querySelector('nav.dieu-huong-day').getBoundingClientRect().top),
+          };
+        });
+        ok(`${duong} · 390 × 844: hàng ảnh món đầu (2 ảnh) nằm trọn trên thanh điều hướng đáy khi chưa cuộn (đáy ảnh ${d.day}px, thanh ${d.thanh}px)`,
+           d.soAnh === 2 && d.day <= d.thanh, JSON.stringify(d));
+      }
+    } finally {
+      await c.close();
+      mayGia.datKichBan('day-du');
+    }
   });
 
   // =========================================================================

@@ -19,6 +19,7 @@ import {
   soChuSoMa, tenFileCan, sangBase64, tuBase64, LoiFileCan, GIA_TOI_DA,
 } from '../../web/src/lib/kho/can-tma.ts';
 import { DON_VI_100G, GIA_KG_TOI_DA_100G, TS_DON_VI_GIA } from '../../web/src/lib/kho/can-tma.ts';
+import { COT_BI, DON_VI_KG, TS_DON_VI_KHOI_LUONG, biTuFileGam, biVaoFileGam } from '../../web/src/lib/kho/can-tma.ts';
 import { COT_NGAY, HSD_TOI_DA, dongHsd, datHsd } from '../../web/src/lib/kho/can-tma.ts';
 import { MA_CAN_TRONG, MA_CAN_THU, MA_CAN_DANH_RIENG, PLU_RIENG_TOI_DA, TEN_PLU_TRONG, dongPluRieng } from '../../web/src/lib/kho/can-tma.ts';
 
@@ -622,6 +623,75 @@ await nhom('GIÁ THEO 100 G (Beeftown Cân 2.17 — thông số 211 = 8, dòng h
      && ve.plu.find(p => p.ma === '10001')?.gia === 845000, JSON.stringify(ve.plu.map(p => [p.ma, p.cachBan, p.cot[5]])));
   ok('Cân theo kg (không có 211): file ra y như trước — hàng theo gói không bị đụng, dòng cân ký đơn vị 1',
      docFileCan(ghiFileCan(fKg, lapKeHoach(fKg, DANH_MUC, TUY), TUY)).plu.filter(p => p.ma !== '').every(p => p.cachBan === '1'));
+});
+
+// ===========================================================================
+await nhom('KHỐI LƯỢNG THEO GAM (Beeftown Cân 2.20 — thông số 212 = 4: đơn vị 1 thành gam, bì cột 7 theo gam)', async () => {
+  const TSG = [`TMS\t${TS_DON_VI_KHOI_LUONG}\t4\t`];
+  const TS100 = [`TMS\t${TS_DON_VI_GIA}\t8\t`];
+  ok('Hằng: thông số 212, đơn vị kg "3"', TS_DON_VI_KHOI_LUONG === 212 && DON_VI_KG === '3');
+  ok('Đọc thông số 212: không có / 3 → kg; 4 (kể cả " 04 ") → gam',
+     !docFileCan(taoFile({ dongPlu: HANG_BEEFTOWN })).khoiLuongTheoGam
+     && !docFileCan(taoFile({ dongPlu: [], themTms: ['TMS\t212\t3\t'] })).khoiLuongTheoGam
+     && docFileCan(taoFile({ dongPlu: [], themTms: TSG })).khoiLuongTheoGam
+     && docFileCan(taoFile({ dongPlu: [], themTms: ['TMS\t212\t 04 \t'] })).khoiLuongTheoGam);
+
+  // Cân để gam, giá theo kg (không có 211 = 8): dòng đơn vị 1 lúc này là giá cho 1 g.
+  const fG = docFileCan(taoFile({ dongPlu: HANG_BEEFTOWN, themTms: TSG }));
+  ok('Dòng đơn vị 1 "845,0" dưới 212 = 4 là 845.000 đ cho 1 g → đọc ra 845.000.000 đ/kg (không lẫn với giá kho)',
+     fG.plu.find(p => p.ma === '10001')?.gia === 845000000, String(fG.plu.find(p => p.ma === '10001')?.gia));
+  const khG = lapKeHoach(fG, DANH_MUC, TUY);
+  const suaG = khG.dong.filter(d => ['10001', '10002', '10003', '10005'].includes(d.maCan));
+  ok('Vừa đổi sang gam: bốn hàng khớp kho đều "sửa" (đổi đơn vị 1 → 3), giá kế hoạch là giá/kg của kho',
+     suaG.length === 4 && suaG.every(d => d.loai === 'sua') && suaG.find(d => d.maCan === '10001')?.gia === 845000,
+     JSON.stringify(suaG.map(d => [d.maCan, d.loai, d.gia])));
+  const raG = docFileCan(ghiFileCan(fG, khG, TUY));
+  ok('Sau khi ghi: mọi hàng cân ký từ kho đơn vị 3 (kg), giá "845,0" = 845.000 đ/kg; không dòng nào còn đơn vị 1',
+     raG.plu.filter(p => p.ma !== '').every(p => p.cachBan === DON_VI_KG)
+     && raG.plu.find(p => p.ma === '10001')?.cot[5] === '845,0' && raG.plu.find(p => p.ma === '10001')?.gia === 845000,
+     JSON.stringify(raG.plu.map(p => [p.ma, p.cachBan, p.cot[5], p.gia])));
+  ok('Gửi lần hai dưới gam: bốn hàng cũ "giữ" (không ghi lại mãi)',
+     lapKeHoach(raG, DANH_MUC, TUY).dong.filter(d => ['10001', '10002', '10003', '10005'].includes(d.maCan)).every(d => d.loai === 'giu'));
+  ok('Hàng thử Chẩn đoán WiFi dưới gam: đơn vị 3 (kg), không phải 1 (giá cho 1 g)',
+     dongPluRieng(fG, { so: 9999, ma: MA_CAN_THU, ten: 'THU WIFI', gia: 1000 }).split('\t')[4] === DON_VI_KG
+     && dongPluRieng(docFileCan(taoFile({ dongPlu: HANG_BEEFTOWN })), { so: 9999, ma: MA_CAN_THU, ten: 'THU WIFI', gia: 1000 }).split('\t')[4] === '1');
+
+  // Như cân của quán: giá theo 100 g (211 = 8) rồi đổi sang gam — dòng PLU không đổi gì.
+  // Dòng như Beeftown Cân 2.17 đã gửi lên cân của quán: đơn vị 8, giá 100 g (DongPlu.tho là chuỗi byte — không đưa lại vào taoFile).
+  const HANG_100 = [
+    plu(1, '10001', '8', '845,1', 'Lõi vai bò Mỹ', 'loivaibomy'),
+    plu(2, '10002', '8', '876,1', 'Sườn bò Hàn Quốc', 'suonbohanquoc'),
+    plu(3, '10003', '8', '695,1', 'Gầu bò', 'gaubo'),
+    plu(5, '10005', '8', '516,1', 'Ba chỉ bò cuộn', 'bachibocuon'),
+  ];
+  const f100G = docFileCan(taoFile({ dongPlu: HANG_100, themTms: [...TS100, ...TSG] }));
+  ok('Cân của quán (211 = 8, dòng đơn vị 8) chuyển sang gam: kế hoạch không đổi dòng nào ở bốn hàng — giá theo 100 g giữ nguyên',
+     f100G.giaTheo100g && f100G.khoiLuongTheoGam
+     && lapKeHoach(f100G, DANH_MUC, TUY).dong.filter(d => ['10001', '10002', '10003', '10005'].includes(d.maCan)).every(d => d.loai === 'giu')
+     && f100G.plu.filter(p => p.ma !== '').every(p => p.cachBan === DON_VI_100G),
+     JSON.stringify(lapKeHoach(f100G, DANH_MUC, TUY).dong.map(d => [d.maCan, d.loai])));
+
+  // Bì khay theo gam: cột 7 "20,0"; bì kg cũ "2,2" đọc ra 0 g → ghi lại.
+  ok('biVaoFileGam: 20 → "20,0", 0 → "0,0", 1.500 → "1500,0", ngoài khoảng kẹp 0…9.999; biTuFileGam: "20,0" → 20, "2,2" → 0, rác → null',
+     biVaoFileGam(20) === '20,0' && biVaoFileGam(0) === '0,0' && biVaoFileGam(1500) === '1500,0' && biVaoFileGam(-3) === '0,0'
+     && biVaoFileGam(12345) === '9999,0' && biTuFileGam('20,0') === 20 && biTuFileGam('2,2') === 0 && biTuFileGam('abc') === null);
+  const dmBi = DANH_MUC.slice(0, 4).map(h => ({ ...h, bi_khay_g: 20 }));
+  const datBi = (dong, bi) => dong.map(d => { const c = d.split('\t'); c[COT_BI] = bi; return c.join('\t'); });
+  const dongBiKg = datBi(HANG_100, '2,2');
+  const fBiKg = docFileCan(taoFile({ dongPlu: dongBiKg, themTms: [...TS100, ...TSG] }));
+  const khBi = lapKeHoach(fBiKg, dmBi, TUY);
+  const raBi = docFileCan(ghiFileCan(fBiKg, khBi, TUY));
+  ok('Đổi sang gam khi cột 7 còn bì kg "2,2": đọc ra 0 g, bốn hàng "sửa" bì 0 → 20, ghi cột 7 "20,0"; giá đơn vị 8 giữ nguyên byte',
+     fBiKg.plu.filter(p => p.ma).every(p => p.bi === 0)
+     && khBi.dong.filter(d => ['10001', '10002', '10003', '10005'].includes(d.maCan)).every(d => d.loai === 'sua' && d.bi === 20 && d.biCu === 0)
+     && raBi.plu.filter(p => p.ma).every(p => p.cot[COT_BI] === '20,0' && p.bi === 20)
+     && raBi.plu.find(p => p.ma === '10001')?.cot[5] === '845,1',
+     JSON.stringify(raBi.plu.map(p => [p.ma, p.cot[COT_BI], p.bi])));
+  ok('Gửi lần hai: bì "20,0" dưới gam = 20 g bằng kho → "giữ"',
+     lapKeHoach(raBi, dmBi, TUY).dong.filter(d => ['10001', '10002', '10003', '10005'].includes(d.maCan)).every(d => d.loai === 'giu'));
+  const fBiVeKg = docFileCan(taoFile({ dongPlu: datBi(HANG_100, '20,0'), themTms: TS100 }));
+  ok('Quay lại kg: cột 7 "20,0" đọc là 20 kg → "sửa", ghi lại "2,2" (20 g)',
+     docFileCan(ghiFileCan(fBiVeKg, lapKeHoach(fBiVeKg, dmBi, TUY), TUY)).plu.filter(p => p.ma).every(p => p.cot[COT_BI] === '2,2' && p.bi === 20));
 });
 
 process.exit(ketThuc('ĐỒNG BỘ CÂN'));

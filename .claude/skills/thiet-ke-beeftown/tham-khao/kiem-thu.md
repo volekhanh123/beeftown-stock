@@ -184,7 +184,9 @@ của `do-giao-dien.mjs` (kịch bản `day-du` có món mang nhãn Món sống 
 (kịch bản `tuyen-dung-mo` của `gia-supabase.mjs` trả hai tin mẫu) — ô một dòng (kể cả ô ngày) cao
 đúng 48px, ô nhiều dòng ≥ 48px, chữ 16px, nền trắng, viền 1px `#767676`; nhãn 14–16px nằm trên ô, không `placeholder` (form hỏi bàn: mở "Ngày khác" và phần "Thông tin thêm" trước khi đo); thẻ form nền
 trắng (`.the`, 07/12/2026; trước đó `#F4F4F4`); ô giờ chưa chọn nền trắng, đang chọn nền đỏ chữ trắng; gửi thiếu thì hai câu lỗi màu
-`#8F0000`, tiêu điểm vào ô sai đầu tiên. **Nhóm 21 — bố cục Đặt bàn** (07/12/2026): thẻ form đứng trước ba bước và khối tầng 3 trong mã
+`#8F0000`, tiêu điểm vào ô sai đầu tiên. **Nhóm 22 — đầu trang trên điện thoại** (08/12/2026): mọi trang dùng `.mo-dau-trang`
+đệm 24 / 16px ở 320 → 599px và như trước từ 600px; màn đầu trang chủ không đổi; ở 390 × 844 hàng ảnh món đầu của Thực đơn nằm
+trên thanh điều hướng đáy (ba thứ tiếng). **Nhóm 21 — bố cục Đặt bàn** (07/12/2026): thẻ form đứng trước ba bước và khối tầng 3 trong mã
 và trên màn hình (390 và 1440px, không CSS `order`); ba nút ngày (chữ đúng, khung giờ và ngày gửi tới database của từng nút,
 chữ đã gõ ở lại, đúng một nút `aria-current="date"` có dấu ✓, ô lịch chỉ hiện khi "Ngày khác"; `?ngay=`, bản nháp, câu nhắc chỉ
 hiện cùng ô lịch); tắt JavaScript (link giữ `so_khach`, utm, `#hb-gio`); chip số người (mặc định, `?so_khach=4`, luật bản nháp,
