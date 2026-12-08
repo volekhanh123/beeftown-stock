@@ -92,10 +92,11 @@ const veGap = lh.hotline ? CHU_TRO_LY.veGapGoi[nn](lh.hotline) : CHU_TRO_LY.veGa
 <style>
   [hidden] { display: none !important; }
 
-  /* Thẻ mời: dưới dải ba điều, trên lưới gói. Nút viền — nút chính của trang là Đặt hàng. */
+  /* Thẻ mời: dưới lưới gói và dải ba điều (hướng A, 07/12/2026). Nút viền — nút chính của trang là Đặt hàng. Mặt nền là
+     token của khung trang (kem đậm, kem), không còn xám. */
   .tlt-moi {
     display: grid; grid-template-columns: auto 1fr; gap: var(--k-3) var(--k-4); align-items: start;
-    margin-top: var(--k-6); padding: var(--dem-the); background: var(--kem-sau); border: 1px solid var(--vach);
+    margin-top: var(--k-6); padding: var(--dem-the); background: var(--kem-am-sau); border: 1px solid var(--vach);
     border-radius: var(--bo-anh); max-width: 760px;
   }
   .tlt-moi-nut { grid-column: 1 / -1; justify-self: start; }
@@ -143,7 +144,7 @@ const veGap = lh.hotline ? CHU_TRO_LY.veGapGoi[nn](lh.hotline) : CHU_TRO_LY.veGa
   }
   .tlt-ai-nut:focus-visible { outline: 2px solid var(--kem); outline-offset: 2px; }
   .tlt-ve {
-    flex: none; padding: var(--k-3) var(--k-4); background: var(--kem-sau); border-bottom: 1px solid var(--vach);
+    flex: none; padding: var(--k-3) var(--k-4); background: var(--kem-am-sau); border-bottom: 1px solid var(--vach);
     font-size: var(--co-nho); line-height: 20px; color: var(--than);
   }
   .tlt-ve ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: var(--k-1); }
@@ -164,7 +165,7 @@ const veGap = lh.hotline ? CHU_TRO_LY.veGapGoi[nn](lh.hotline) : CHU_TRO_LY.veGa
     max-width: 85%; margin: 0; padding: 10px 14px; border-radius: var(--bo); white-space: pre-line; overflow-wrap: anywhere;
     font-size: var(--co-than); line-height: 24px;
   }
-  .tlt-tin :global(.tlt-cua-trang .tlt-bong) { background: var(--kem-sau); border: 1px solid var(--vach); color: var(--than); }
+  .tlt-tin :global(.tlt-cua-trang .tlt-bong) { background: var(--kem-am); border: 1px solid var(--vach); color: var(--than); }
   .tlt-tin :global(.tlt-cua-khach .tlt-bong) { background: var(--than); color: var(--kem); }
   .tlt-tin :global(.tlt-cua-khach + .tlt-cua-trang), .tlt-tin :global(.tlt-cua-trang + .tlt-cua-khach) { margin-top: var(--k-2); }
   /* Tin nhân viên: nhãn tên riêng ở đầu mỗi chuỗi tin, viền đậm — khách luôn biết đây là người, không phải Trang. */
@@ -453,8 +454,9 @@ const veGap = lh.hotline ? CHU_TRO_LY.veGapGoi[nn](lh.hotline) : CHU_TRO_LY.veGa
     function choVaoDon(gio: Map<string, number>, dem: string) {
       if (!formDat) return;
       for (const [khoa, n] of gio) {
-        const s = formDat.querySelector<HTMLSelectElement>(`select[name="${CSS.escape(khoa)}"]`);
-        if (s) s.value = String(n);
+        // Ô chọn nằm trong thẻ gói, gắn vào form bằng thuộc tính form (TrangMuaThitVe.astro): tìm qua form.elements.
+        const s = formDat.elements.namedItem(khoa);
+        if (s instanceof HTMLSelectElement) s.value = String(n);
       }
       formDat.dispatchEvent(new Event('change', { bubbles: true }));
       heThong(CHU_TRO_LY.daChoVaoDon[nn](dem));

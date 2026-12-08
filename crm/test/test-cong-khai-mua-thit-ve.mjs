@@ -179,7 +179,10 @@ await nhom('0 · HAI COMPONENT CÓ MẶT, NHẬN ĐÚNG PROPS', async () => {
   ok('Có TrangMuaThitVe.astro và MuaThitThe.astro', !!TRANG.nguon && !!THE.nguon);
   ok('TrangMuaThitVe nhận { ngonNgu, noiDung, menu, trangThai, ketQua, thamSo, duongDan, traVnpay (0115, mặc định tắt), theoGu (đợt 3, mặc định rỗng) }',
      /const \{ ngonNgu: nn, noiDung: nd, menu, trangThai, ketQua, thamSo, duongDan, traVnpay = false, theoGu = \[\] \} = Astro\.props;/.test(TRANG.dau));
-  ok('MuaThitThe nhận { sanPham, ngonNgu, gio, coOChon, gu (đợt 3, mặc định rỗng) }', /const \{ sanPham, ngonNgu, gio, coOChon, gu = \[\] \} = Astro\.props;/.test(THE.dau));
+  // Hướng A (07/12/2026): idForm gắn ô chọn vào form đặt hàng (form="…") vì lưới gói nằm ngoài thẻ <form>; uuTien
+  // cho đúng một ảnh tải ngay (ảnh đầu tiên của trang, nhóm 13).
+  ok('MuaThitThe nhận { sanPham, ngonNgu, gio, coOChon, gu (đợt 3, mặc định rỗng), idForm, uuTien (mặc định tắt) }',
+     /const \{ sanPham, ngonNgu, gio, coOChon, gu = \[\], idForm, uuTien = false \} = Astro\.props;/.test(THE.dau));
   ok('Đơn tính bằng hàm của don-mua-thit.ts: docGio(thamSo, menu.sanPham) → tinhDon(gio, menu.sanPham, boTamHet)',
      /docGio\(thamSo, menu\.sanPham\)/.test(TRANG.dau) && /tinhDon\(gio, menu\.sanPham, boTamHet\)/.test(TRANG.dau));
 });
@@ -216,7 +219,16 @@ await nhom('1 · FORM POST THẬT, CHỈ KHI MỞ; MÃ CHỐNG GỬI HAI LẦN',
 // ===========================================================================
 await nhom('2 · THỨ CHẠY NHỜ JAVASCRIPT RA TRANG VỚI hidden; [hidden] THẮNG .nut', async () => {
   const buoc = THE.khuon.match(/<button type="button" class="mtv-buoc"[^>]*>/g) ?? [];
-  ok('Hai nút −/+ ra trang với hidden', buoc.length === 2 && buoc.every(b => /\shidden(?=[\s>])/.test(b)), buoc.join(' | '));
+  // Hướng A (07/12/2026): hai nút −/+ của hàng gói trong hộp tự mang hidden; cụm −, số, + trên thẻ của sản phẩm một
+  // cỡ (nút mang data-mtv-khoa) nằm trong khối [data-mtv-buoc-the] ra trang với hidden.
+  const buocHop = buoc.filter(b => !/data-mtv-khoa/.test(b));
+  const buocThe = buoc.filter(b => /data-mtv-khoa/.test(b));
+  ok('Hai nút −/+ của hàng gói ra trang với hidden; cụm −, số, + trên thẻ (hai nút data-mtv-khoa) nằm trong khối ra trang với hidden',
+     buocHop.length === 2 && buocHop.every(b => /\shidden(?=[\s>])/.test(b))
+       && buocThe.length === 2 && /\shidden(?=[\s>])/.test(theMo(THE.khuon, 'data-mtv-buoc-the'))
+       && chiTrongKhoi(THE.khuon, '{motCham && (', 'data-mtv-khoa={motCham.khoa}'), buoc.join(' | '));
+  ok('Nút một chạm (data-mtv-mot-cham) là nút mở hộp thật (popovertarget): tắt JavaScript vẫn mở hộp có ô chọn',
+     /popovertarget=\{idHop\}/.test(theMo(THE.khuon, 'data-mtv-mot-cham')) && /data-mtv-mot-cham=\{motCham\?\.khoa\}/.test(THE.khuon));
   ok('Thanh giỏ ra trang với hidden', /\shidden(?=[\s>])/.test(theMo(TRANG.khuon, 'data-mtv-thanh')), theMo(TRANG.khuon, 'data-mtv-thanh'));
   ok('Mỗi component có [hidden] { display: none !important; }', HAI.every(([, f]) => /\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/.test(f.style)));
   ok('Nút −/+ không mang lớp .nut (phép đo .nut đòi đệm ngang 20px)', buoc.every(b => !/\bnut\b/.test(b.replace(/mtv-buoc/g, ''))));
@@ -246,8 +258,8 @@ await nhom('4 · SỐ TIỀN: CHỈ QUA dinhDangTien, CHỈ TRONG data-tien', as
   ok('Script: số tiền chỉ in qua một hàm oTien tạo <span data-tien> (dataset.tien)',
      tienScript.length === 1 && /dinhDangTien\(/.test(oTien) && /dataset\.tien = ''/.test(oTien), `${tienScript.length} lời gọi`);
   ok('Giá gói: span.mtv-gia[data-tien] = dinhDangTien(goi.gia)', /<span class="mtv-gia" data-tien>\{dinhDangTien\(goi\.gia\)\}<\/span>/.test(THE.khuon));
-  ok('Giá khách đã thấy: ô ẩn name={`gia_${goi.khoa}`} value={String(goi.gia)} cạnh ô chọn (database so khi ghi đơn, 0113)',
-     /<input type="hidden" name=\{`gia_\$\{goi\.khoa\}`\} value=\{String\(goi\.gia\)\} \/>/.test(THE.khuon)
+  ok('Giá khách đã thấy: ô ẩn name={`gia_${goi.khoa}`} value={String(goi.gia)} cạnh ô chọn, gắn vào form đặt hàng (form={idForm}; database so khi ghi đơn, 0113)',
+     /<input type="hidden" name=\{`gia_\$\{goi\.khoa\}`\} value=\{String\(goi\.gia\)\} form=\{idForm\} \/>/.test(THE.khuon)
        && chiTrongKhoi(THE.khuon, '{coHop && (', 'name={`gia_'));
 });
 
@@ -278,17 +290,24 @@ await nhom('5 · Ô GIAO HÀNG, QUYỀN RIÊNG TƯ, KHÔNG <img>, VÙNG THÔNG B
        && /duongDanTuongUng\('\/quyen-rieng-tu', nn\)/.test(TRANG.dau)
        && /duongDanTuongUng\(CHINH_SACH\.dieuKhoan\.duong, nn\)/.test(TRANG.dau) && /duongDanTuongUng\(CHINH_SACH\.doiTra\.duong, nn\)/.test(TRANG.dau)
        && ['vi', 'en', 'ko'].every(nn => (cauCua('dongY')?.[nn]?.[0] ?? '').length > 20 && (cauCua('dongYVnpay')?.[nn]?.[0] ?? '').length > 20));
-  // Ảnh tạm 10/11/2026 (Khánh quyết; ảnh, nhãn "Ảnh minh họa", chỗ dùng: test-cong-khai-anh.mjs nhóm 5): thẻ chọn
-  // một trong ba ảnh theo loại sản phẩm qua <Anh>, hình thay khi chưa dựng cỡ vẫn là khay; trang không tự đặt ảnh.
-  ok('Không <img>; ảnh của thẻ chỉ qua <Anh> (ba ảnh tạm mua-…, khung 4:3 / 1:1, hình thay là khay); trang không đặt ảnh',
-     HAI.every(([, f]) => !/<img\b/.test(f.khuon)) && !/<Anh\b|<KhungAnh\b/.test(TRANG.khuon) && !/<KhungAnh\b/.test(THE.khuon)
-       && (THE.khuon.match(/<Anh id="mua-[a-z-]+" ngonNgu=\{ngonNgu\} khung="4x3" khungNho="1x1" thayBang="khay" sizes=\{SIZES_ANH\} \/>/g) ?? []).length === 3);
+  // Hướng A (07/12/2026; bảng ảnh: src/lib/anh-goi.ts, nhóm 13 dưới đây, test-cong-khai-anh.mjs nhóm 5): thẻ có MỘT
+  // <Anh> lấy id từ bảng anhGoi, khung 4:3, uuTien do trang chọn; gói không có ảnh thật thì khung trống aria-hidden
+  // (không KhungAnh, không nhãn, không chữ) — trong đó chỉ brandmark đỏ đặt bằng <img> (logo không làm nền / mặt nạ:
+  // do-giao-dien.mjs, logoDungNen); trang không tự đặt ảnh.
+  ok('<img> duy nhất là brandmark đỏ trong khung trống (alt rỗng); ảnh của thẻ chỉ qua một <Anh id={idAnh}> (bảng anhGoi, khung 4:3, uuTien) hay khung trống aria-hidden; trang không đặt ảnh',
+     !/<img\b/.test(TRANG.khuon) && (THE.khuon.match(/<img\b/g) ?? []).length === 1 && !/<Anh\b|<KhungAnh\b/.test(TRANG.khuon) && !/<KhungAnh\b/.test(THE.khuon)
+       && (THE.khuon.match(/<Anh\b/g) ?? []).length === 1
+       && /<Anh id=\{idAnh\} ngonNgu=\{ngonNgu\} khung="4x3" sizes=\{SIZES_ANH\} uuTien=\{uuTien\} \/>/.test(THE.khuon)
+       && /const idAnh = anhGoi\(sanPham\);/.test(THE.dau)
+       && /<div class="mtv-anh-trong" aria-hidden="true" data-mtv-anh-trong><img src="\/thuong-hieu\/dau-bo-do\.svg" width="177" height="169" alt="" \/><\/div>/.test(THE.khuon)
+       && !/url\([^)]*thuong-hieu/.test(THE.style));
   const live = HAI.reduce((s, [, f]) => s + dem(f.nguon, /aria-live/), 0);
-  ok('Đúng một aria-live (tạm tính, có mẩu ẩn đọc sau mỗi lần −/+) và một role="status" (câu giỏ rỗng)',
-     live === 1 && /aria-live="polite"/.test(theMo(TRANG.khuon, 'data-mtv-tam-tinh')) && /data-mtv-vua-doi/.test(TRANG.khuon)
+  ok('Đúng hai aria-live — tạm tính (có mẩu ẩn đọc sau mỗi lần −/+) và số gói trên thẻ (polite) — và một role="status" (câu giỏ rỗng)',
+     live === 2 && /aria-live="polite"/.test(theMo(TRANG.khuon, 'data-mtv-tam-tinh')) && /data-mtv-vua-doi/.test(TRANG.khuon)
+       && /aria-live="polite"/.test(theMo(THE.khuon, 'data-mtv-so-the'))
        && /role="status"/.test(theMo(TRANG.khuon, 'data-mtv-bao')));
-  ok('Ô số gói là <select name={goi.khoa}> 0–SO_GOI_TOI_DA, chọn sẵn theo giỏ; nhãn ẩn đọc tên gói và tên sản phẩm',
-     /<select name=\{goi\.khoa\} id=\{[^}]+\} class="mtv-so">/.test(THE.khuon) && /SO_GOI_TOI_DA/.test(THE.dau)
+  ok('Ô số gói là <select name={goi.khoa}> 0–SO_GOI_TOI_DA gắn vào form đặt hàng (form={idForm}), chọn sẵn theo giỏ; nhãn ẩn đọc tên gói và tên sản phẩm',
+     /<select name=\{goi\.khoa\} id=\{[^}]+\} class="mtv-so" form=\{idForm\}>/.test(THE.khuon) && /SO_GOI_TOI_DA/.test(THE.dau)
        && /selected=\{so === \(gio\.get\(goi\.khoa\) \?\? 0\)\}/.test(THE.khuon) && /<label class="an-chu" for=\{/.test(THE.khuon));
 });
 
@@ -337,7 +356,8 @@ await nhom('7 · KẾT QUẢ LƯỢT ĐẶT: ĐÃ NHẬN, KHÔNG CHẮC, CHƯA G
 // ===========================================================================
 await nhom('8 · CSS: TIỀN TỐ mtv-, DI CHUỘT, THANH GIỎ', async () => {
   const lopLa = HAI.flatMap(([ten, f]) => {
-    const trongCss = [...boChuThichCss(f.style).matchAll(/\.(-?[a-z][\w-]*)/g)].map(m => m[1]).filter(l => !/^\d/.test(l));
+    // url(…) là đường dẫn file (khung trống của thẻ: dấu đầu bò .svg), không phải bộ chọn — bỏ trước khi đọc tên lớp.
+    const trongCss = [...boChuThichCss(f.style).replace(/url\([^)]*\)/g, 'url()').matchAll(/\.(-?[a-z][\w-]*)/g)].map(m => m[1]).filter(l => !/^\d/.test(l));
     const trongThe = [...f.khuon.matchAll(/\sclass="([^"]+)"/g)].flatMap(m => m[1].split(/\s+/));
     return [...trongCss, ...trongThe].filter(l => l && !l.startsWith('mtv-') && !LOP_CHUNG.has(l)).map(l => `${ten}: .${l}`);
   });
@@ -350,20 +370,27 @@ await nhom('8 · CSS: TIỀN TỐ mtv-, DI CHUỘT, THANH GIỎ', async () => {
   const thanh = /\.mtv-thanh\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
   // Từ 07/12/2026 thanh giỏ đứng ngay TRÊN thanh điều hướng đáy (DieuHuongDay.astro): bottom là --cao-dhd — chiều cao
   // thanh đó dưới 1080px, 0 ở máy tính và màn thấp (cong-khai.css).
-  ok('Thanh giỏ: sticky ngay trên thanh điều hướng đáy (bottom: var(--cao-dhd, 0px)), z-index dưới 40, ẩn ở @media (max-height: 500px)',
+  // Hướng A (07/12/2026): màn thấp (điện thoại xoay ngang) không còn giấu thanh — thanh và nút Đặt hàng dính gọn một
+  // hàng (bỏ min-height, đệm dọc --k-1) để giữa hai thanh vẫn thấy trang (thu-day-du đo ≥ 200px ở 844×390).
+  const thap = /@media\s*\(max-height:\s*500px\)\s*\{([\s\S]*?\})\s*\}/.exec(css)?.[1] ?? '';
+  ok('Thanh giỏ: sticky ngay trên thanh điều hướng đáy (bottom: var(--cao-dhd, 0px)), z-index dưới 40; ở @media (max-height: 500px) thanh và nút Đặt hàng gọn một hàng, không bị giấu',
      /position:\s*sticky/.test(thanh) && /bottom:\s*var\(--cao-dhd,\s*0px\)/.test(thanh) && Number(/z-index:\s*(\d+)/.exec(thanh)?.[1] ?? NaN) < 40
-       && /@media\s*\(max-height:\s*500px\)\s*\{[^{}]*\.mtv-thanh\s*\{[^}]*display:\s*none/.test(css), thanh);
-  // Đợt 3: từ 1024px lưới gói chỉ còn cột trái (cột "Đơn của bạn" dính bên phải) — số cột đo theo phần gói.
-  const danhSach = /\.mtv-danh-sach\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
-  ok('Lưới gói: 2 cột từ 600px, 3 cột khi phần gói rộng từ 760px (container query trên .mtv-danh-sach)',
-     /@media\s*\(min-width:\s*600px\)\s*\{\s*\.mtv-luoi-the\s*\{\s*grid-template-columns:\s*repeat\(2/.test(css)
-       && /@container\s*\(min-width:\s*760px\)\s*\{\s*\.mtv-luoi-the\s*\{\s*grid-template-columns:\s*repeat\(3/.test(css)
-       && /container-type:\s*inline-size/.test(danhSach), danhSach);
+       && /\.mtv-thanh\s*\{[^}]*min-height:\s*0;[^}]*padding-block:\s*var\(--k-1\)/.test(thap)
+       && /\.mtv-nut-dat\s*\{[^}]*padding-block:\s*var\(--k-1\)/.test(thap) && !/display:\s*none/.test(thap), thap || thanh);
+  // Hướng A: hai cột trên điện thoại, kể cả màn 320px (hàng thẻ đầu nằm trọn màn đầu — thu-day-du đo); ba cột từ 600px.
+  ok('Lưới gói: 2 cột mặc định (cả màn 320px), 3 cột từ 600px',
+     /\.mtv-luoi-the\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/.test(css)
+       && /@media\s*\(min-width:\s*600px\)\s*\{\s*\.mtv-luoi-the\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/.test(css)
+       && !/@container/.test(css), (/\.mtv-luoi-the\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''));
   const tu1024 = /@media\s*\(min-width:\s*1024px\)\s*\{([\s\S]*?\})\s*\}/.exec(css)?.[1] ?? '';
   const cotDon = /\.mtv-co-don \.mtv-don\s*\{([^}]*)\}/.exec(tu1024)?.[1] ?? '';
-  ok('Từ 1024px (và chỉ khi có cột đơn — trạng thái mo): hai cột, cột đơn trải hai hàng, dính dưới đầu trang, cao hơn màn hình thì cuộn bên trong',
+  // Hướng A: form mang display: contents — cột đơn và khối điền đứng thẳng trong lưới bố cục; cột trái xếp lưới gói,
+  // khối trước đặt (ba điều, Trang), khối điền; cột đơn trải cả ba hàng.
+  ok('Từ 1024px (và chỉ khi có cột đơn — trạng thái mo): hai cột; lưới gói, ba điều và khối điền ở cột 1; cột đơn trải ba hàng, dính dưới đầu trang, cao hơn màn hình thì cuộn bên trong; form display: contents',
      /\.mtv-co-don\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) clamp\(/.test(tu1024)
-       && /grid-column:\s*2/.test(cotDon) && /grid-row:\s*1 \/ span 2/.test(cotDon)
+       && /\.mtv-co-don \.mtv-danh-sach, \.mtv-co-don \.mtv-truoc-dat, \.mtv-co-don \.mtv-dien\s*\{\s*grid-column:\s*1;\s*\}/.test(tu1024)
+       && /\.mtv-form\s*\{\s*display:\s*contents;\s*\}/.test(css)
+       && /grid-column:\s*2/.test(cotDon) && /grid-row:\s*1 \/ span 3/.test(cotDon)
        && /position:\s*sticky/.test(cotDon) && /top:\s*calc\(var\(--cao-dau\)/.test(cotDon)
        && /max-height:\s*calc\(100dvh - var\(--cao-dau\)/.test(cotDon) && /overflow-y:\s*auto/.test(cotDon)
        && /\{ 'mtv-co-don': trangThai === 'mo' \}/.test(TRANG.khuon), cotDon);
@@ -419,20 +446,27 @@ await nhom('10 · THẺ GỌN KIỂU EL GAUCHO, HỘP CHỌN GÓI (popover)', as
        && /id=\{`\$\{idHop\}-ten`\}/.test(hop));
   ok('coHop = coOChon VÀ còn ít nhất một gói đặt được', /const coHop = coOChon && datDuoc\.length > 0;/.test(THE.dau)
      && /const datDuoc = sanPham\.goi\.filter\(g => !g\.tamHet\);/.test(THE.dau));
-  ok('Mọi ô chọn số gói, nút −/+ và ô giá ẩn đều nằm trong hộp (thẻ chỉ còn tên, giá "Từ", một nút)',
-     ['<select ', 'data-mtv-buoc', 'name={`gia_'].every(t => chiTrongKhoi(k, '{coHop && (', t) && hop.includes(t)));
+  // Hướng A (07/12/2026): ô chọn thật và ô giá ẩn chỉ trong hộp (gửi được cả khi tắt JavaScript); ngoài hộp chỉ còn
+  // cụm −, số, + của gói một cỡ — nút của cụm không phải ô của form, chỉ đổi ô chọn trong hộp.
+  const buocNgoaiHop = [...k.matchAll(/data-mtv-buoc=/g)].map(m => m.index).filter(i => !(i > k.indexOf(hop) && i < k.indexOf(hop) + hop.length));
+  const cumThe = khoi(k, '{motCham && (');
+  ok('Mọi ô chọn số gói và ô giá ẩn đều nằm trong hộp; nút −/+ ngoài hộp chỉ là hai nút của cụm gói một cỡ (motCham) trên thẻ',
+     ['<select ', 'name={`gia_'].every(t => chiTrongKhoi(k, '{coHop && (', t) && hop.includes(t)) && hop.includes('data-mtv-buoc')
+       && buocNgoaiHop.length === 2 && dem(cumThe, /data-mtv-buoc=/) === 2 && !/<select|name=/.test(cumThe), cumThe.slice(0, 200));
   const moHop = k.match(/<button[^>]*data-mtv-mo-hop[^>]*>/g) ?? [];
-  ok('Thẻ có đúng một nút mở hộp: popovertarget={idHop}, nút viền (không thêm nút chính vào trang), chữ "Chọn gói" / "Chọn hộp"',
-     moHop.length === 1 && /popovertarget=\{idHop\}/.test(moHop[0]) && /class="nut nut-vien mtv-mo-hop"/.test(moHop[0])
+  ok('Thẻ có đúng một nút mở hộp: popovertarget={idHop}, nút viền gọn của site (.nut-nho, đệm 16px mà do-giao-dien cho phép; không thêm nút chính vào trang), rộng hết thẻ, chữ "Chọn gói" / "Chọn hộp"',
+     moHop.length === 1 && /popovertarget=\{idHop\}/.test(moHop[0]) && /class="nut nut-vien nut-nho mtv-mo-hop"/.test(moHop[0])
+       && /\.mtv-mo-hop \{ width: 100%; \}/.test(boChuThichCss(THE.style)) && !/\.mtv-mo-hop[^{]*\{[^}]*padding/.test(boChuThichCss(THE.style))
        && !/popovertargetaction/.test(moHop[0]) && /\{sanPham\.donVi === 'hop' \? c\.chonHop : c\.chonGoi\}/.test(k), moHop.join(' | '));
   const dongHop = k.match(/<button[^>]*data-mtv-dong-hop[^>]*>/g) ?? [];
   ok('Hai nút đóng hộp (Đóng ở đầu, Xong ở chân) chạy không cần JavaScript: popovertarget + popovertargetaction="hide"',
      dongHop.length === 2 && dongHop.every(b => /popovertarget=\{idHop\} popovertargetaction="hide"/.test(b)), dongHop.join(' | '));
   ok('Nút Đóng có chữ cạnh biểu tượng (không chỉ dấu ×); chân hộp đúng một nút chính',
      /<BieuTuong ten="dong" \/><span>\{c\.dong\}<\/span>/.test(hop) && (hop.match(/nut-chinh/g) ?? []).length === 1);
-  ok('Giá "Từ …": gói rẻ nhất còn đặt được (mọi gói tạm hết: rẻ nhất của sản phẩm); chữ "Từ" chỉ khi nhiều cỡ; số tiền trong data-tien; cỡ gói ngay dưới giá (một cỡ: nhãn gói; nhiều cỡ: số cỡ)',
+  // Hướng A (07/12/2026, brief U8 mục 3): thẻ đọc tên, nhãn gói, giá rồi nút — cỡ gói ngay TRÊN giá.
+  ok('Giá "Từ …": gói rẻ nhất còn đặt được (mọi gói tạm hết: rẻ nhất của sản phẩm); chữ "Từ" chỉ khi nhiều cỡ; số tiền trong data-tien; cỡ gói ngay trên giá (một cỡ: nhãn gói; nhiều cỡ: số cỡ)',
      /const goiGia = \(datDuoc\.length \? datDuoc : sanPham\.goi\)\.reduce\(\(a, b\) => \(b\.gia < a\.gia \? b : a\)\);/.test(THE.dau)
-       && /<p class="mtv-gia-tu">\{!motGoi && <><span>\{c\.tu\}<\/span>\{' '\}<\/>\}<span class="mtv-gia" data-tien>\{dinhDangTien\(goiGia\.gia\)\}<\/span><\/p>\s*<p class="mtv-co-goi">\{coGoi\}<\/p>/.test(k)
+       && /<\/h3>\s*<p class="mtv-co-goi">\{coGoi\}<\/p>\s*<p class="mtv-gia-tu">\{!motGoi && <><span>\{c\.tu\}<\/span>\{' '\}<\/>\}<span class="mtv-gia" data-tien>\{dinhDangTien\(goiGia\.gia\)\}<\/span><\/p>/.test(k)
        && /const coGoi = motGoi \? nhanGoi\(sanPham\.donVi, goiGia\.soGam, ngonNgu\)\s*: sanPham\.donVi === 'hop' \? c\.soCoHop\(sanPham\.goi\.length\) : c\.soCoGoi\(sanPham\.goi\.length\);/.test(THE.dau));
   ok('Sản phẩm không còn gói đặt được: thẻ ghi "Tạm hết ở quầy" thay nút, không hộp',
      /\{coHop \? \([\s\S]*?data-mtv-mo-hop[\s\S]*?\) : \(\s*<p class="mtv-tam-het" data-mtv-tam-het>\{c\.tamHet\}<\/p>\s*\)\}/.test(k));
@@ -447,14 +481,49 @@ await nhom('10 · THẺ GỌN KIỂU EL GAUCHO, HỘP CHỌN GÓI (popover)', as
   ok('Không tự giấu hộp bằng display: none (trình duyệt biết popover tự giấu hộp đóng)',
      !quyTac.some(q => /\.mtv-hop\b(?!-)/.test(q.chon) && !/:popover-open|::backdrop/.test(q.chon) && /display:\s*none/.test(q.than)));
   const s = TRANG.script;
-  ok('Script: chưa biết popover → ẩn nút mở / đóng; biết → mở hộp thì con trỏ vào ô chọn đầu của hộp',
-     /if \(!Object\.prototype\.hasOwnProperty\.call\(HTMLElement\.prototype, 'popover'\)\) \{\s*form\.querySelectorAll<HTMLElement>\('\[data-mtv-mo-hop\], \[data-mtv-dong-hop\]'\)\.forEach\(nut => \{ nut\.hidden = true; \}\);/.test(s)
+  // Hướng A (07/12/2026): lưới gói nằm ngoài <form> (ô chọn gắn bằng form="…"), nên script tìm nút trong khối gốc
+  // [data-mtv-goc] của trang, không trong form.
+  ok('Script: chưa biết popover → ẩn nút mở / đóng (tìm trong khối gốc của trang); biết → mở hộp thì con trỏ vào ô chọn đầu của hộp',
+     /const coPopover = Object\.prototype\.hasOwnProperty\.call\(HTMLElement\.prototype, 'popover'\);\s*if \(!coPopover\) \{\s*goc\.querySelectorAll<HTMLElement>\('\[data-mtv-mo-hop\], \[data-mtv-dong-hop\]'\)\.forEach\(nut => \{ nut\.hidden = true; \}\);/.test(s)
+       && /const goc = form\.closest<HTMLElement>\('\[data-mtv-goc\]'\) \?\? document\.body;/.test(s)
        && /newState === 'open'\) \{ hop\.querySelector<HTMLSelectElement>\('select\.mtv-so'\)\?\.focus\(\); return; \}/.test(s));
-  ok('Đóng hộp bằng bấm ra ngoài: con trỏ về nút "Chọn gói" của hộp (khi con trỏ đang trong hộp hay rơi về body)',
-     /if \(!conTro \|\| conTro === document\.body \|\| hop\.contains\(conTro\)\) \{\s*form\.querySelector<HTMLElement>\(`\[data-mtv-mo-hop\]\[popovertarget="\$\{CSS\.escape\(hop\.id\)\}"\]`\)\?\.focus\(\);/.test(s));
-  ok('Chưa biết popover, kể cả tắt JavaScript: CSS ẩn nút mở / đóng / Xong (@supports not selector(:popover-open)); hộp đứng trong thẻ trải hết bề ngang (grid-column: 1 / -1)',
+  // Hướng A: hộp mở từ ba chỗ (ảnh, tên, nút "Chọn gói") — đóng thì con trỏ về đúng chỗ đã mở; chỗ đó vừa ẩn (gói một
+  // cỡ đã chọn: nút thành cụm −, số, +) thì về nút tên.
+  ok('Đóng hộp bằng bấm ra ngoài: con trỏ về đúng chỗ đã mở hộp (ghi lúc bấm popovertarget), chỗ đó đã ẩn thì về nút tên (khi con trỏ đang trong hộp hay rơi về body)',
+     /if \(nut && id && nut\.getAttribute\('popovertargetaction'\) !== 'hide'\) moTu\.set\(id, nut\);/.test(s)
+       && /if \(!conTro \|\| conTro === document\.body \|\| hop\.contains\(conTro\)\) \{\s*const tu = moTu\.get\(hop\.id\);\s*const ve = tu && !tu\.closest\('\[hidden\]'\) && tu\.offsetParent !== null \? tu\s*: goc\.querySelector<HTMLElement>\(`\[data-mtv-mo-chi-tiet\]\[popovertarget="\$\{CSS\.escape\(hop\.id\)\}"\]`\);\s*ve\?\.focus\(\);/.test(s));
+  // Hướng A: thẻ là cột flex (MuaThitThe .mtv-the) — hộp đứng trong thẻ tự trải hết bề ngang thẻ, không cần grid-column.
+  ok('Chưa biết popover, kể cả tắt JavaScript: CSS ẩn nút mở / đóng / Xong (@supports not selector(:popover-open)); hộp đứng trong thẻ (cột flex) trải hết bề ngang',
      /@supports not selector\(:popover-open\)\s*\{\s*\[data-mtv-mo-hop\], \[data-mtv-dong-hop\] \{ display: none !important; \}/.test(css)
-       && quyTac.some(q => q.chon === '.mtv-hop' && /grid-column:\s*1 \/ -1/.test(q.than)));
+       && quyTac.some(q => q.chon === '.mtv-the' && /display:\s*flex/.test(q.than) && /flex-direction:\s*column/.test(q.than))
+       && !quyTac.some(q => /\.mtv-hop\b(?!-)/.test(q.chon) && !/:popover-open/.test(q.chon) && /\bwidth:|align-self|max-width/.test(q.than)));
+  // Trình duyệt chưa biết popover (lead rà PR #250, 07/12/2026): cùng bố cục ở hai chỗ — @supports (tắt JavaScript) và
+  // lớp .mtv-khong-popover script gắn (có JavaScript; cũng là cách thu-day-du giả lập). Hai khối phải giống nhau.
+  const KHAI_KP = ['display: block; position: static; inline-size: auto; block-size: auto; margin: 0; padding: 0;', 'border: 0; overflow: visible; background: none;'];
+  const khoiSup = (css.match(/@supports not selector\(:popover-open\)\s*\{([\s\S]*?)\n  \}/) ?? [])[1] ?? '';
+  const motDongCss = x => x.replace(/\s+/g, ' ');
+  ok('Chưa biết popover: hộp đứng gọn trong thẻ (đặt lại kiểu [popover] của trình duyệt), ẩn tên / nhãn lặp, cỡ gói và giá "Từ" của thẻ, cụm −/+ của thẻ, Xong; nút tên ẩn, span .mtv-ten-chu trong h3 hiện tên bằng ::after từ data-mtv-ten (chỉ bằng display, không visibility) — giống hệt ở @supports và ở .mtv-khong-popover',
+     KHAI_KP.every(k => motDongCss(khoiSup).includes(k)) && /\.mtv-hop-dau, \.mtv-hop-chan \.hang-nut, \.mtv-co-goi, \.mtv-gia-tu,\s*\.mtv-the-chan \[data-mtv-da-chon\], \[data-mtv-buoc-the\] \{ display: none !important; \}/.test(khoiSup)
+       && /\.mtv-ten \{ display: none !important; \}/.test(khoiSup) && /\.mtv-ten-chu \{ display: inline; \}/.test(khoiSup)
+       && /\n\s*\.mtv-ten-chu \{ display: none; \}/.test(css.slice(0, css.indexOf('@supports not selector(:popover-open)'))) && !/visibility/.test(css)
+       && /<button type="button" class="mtv-ten" popovertarget=\{idHop\} data-mtv-mo-chi-tiet>\{ten\}<\/button><span class="mtv-ten-chu" data-mtv-ten=\{ten\}><\/span>/.test(THE.khuon)
+       && /\n\s*\.mtv-ten-chu::after \{ content: attr\(data-mtv-ten\); \}/.test(css)
+       && KHAI_KP.every(k => motDongCss((css.match(/:global\(\.mtv-khong-popover\) \.mtv-hop \{([^}]*)\}/) ?? [])[1] ?? '').includes(k))
+       && ['[data-mtv-mo-hop]', '[data-mtv-dong-hop]', '.mtv-hop-dau', '.mtv-hop-chan .hang-nut', '.mtv-co-goi', '.mtv-gia-tu', '.mtv-the-chan [data-mtv-da-chon]', '[data-mtv-buoc-the]']
+            .every(x => css.includes(`:global(.mtv-khong-popover) ${x}`))
+       && /:global\(\.mtv-khong-popover\) \.mtv-ten \{ display: none !important; \}/.test(css)
+       && /:global\(\.mtv-khong-popover\) \.mtv-ten-chu \{ display: inline; \}/.test(css)
+       && !/:is\(/.test(css.slice(css.indexOf(':global(.mtv-khong-popover)'))));
+  const cssTrang = boChuThichCss(TRANG.style);
+  ok('Chưa biết popover: lưới gói một cột, hai cột từ 600px (@supports và .mtv-khong-popover); script gắn lớp, bỏ role hộp thoại; con trỏ bàn tay của ảnh chỉ do script gắn khi biết popover',
+     /@supports not selector\(:popover-open\) \{ \.mtv-luoi-the \{ grid-template-columns: minmax\(0, 1fr\); \} \}\s*\.mtv-khong-popover \.mtv-luoi-the \{ grid-template-columns: minmax\(0, 1fr\); \}/.test(cssTrang)
+       && /@media \(min-width: 600px\) \{\s*@supports not selector\(:popover-open\) \{ \.mtv-luoi-the \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \} \}\s*\.mtv-khong-popover \.mtv-luoi-the \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}\s*\}/.test(cssTrang)
+       && /goc\.classList\.add\('mtv-khong-popover'\);\s*goc\.querySelectorAll<HTMLElement>\('\[data-mtv-hop\]'\)\.forEach\(hop => \{ hop\.removeAttribute\('role'\); hop\.removeAttribute\('aria-labelledby'\); \}\);/.test(s)
+       && /\} else \{\s*\/\/[^\n]*\n\s*goc\.querySelectorAll<HTMLElement>\('\[data-mtv-mo-anh\]'\)\.forEach\(anh => anh\.classList\.add\('mtv-anh-bam'\)\);/.test(s)
+       && !/mtv-anh-bam/.test(THE.khuon.replace(/\{\/\*[\s\S]*?\*\/\}/g, '')) && /<div class="mtv-anh" data-mtv-mo-anh=\{coHop \? idHop : undefined\}>/.test(THE.khuon));
+  ok('Khối điền: mọi ô, link, nút có scroll-margin-bottom bằng dải nút Đặt hàng (48px + 2 × 12px + 1px) cộng thanh điều hướng đáy và 12px; script đẩy cả ô cao (con trỏ vào ô) lên trên dải',
+     /form\.addEventListener\('focusin', e => \{[\s\S]*?const day = daiDat\.getBoundingClientRect\(\)\.top - 12;[\s\S]*?if \(r\.bottom > day && can > 0\) window\.scrollBy\(0, can\);/.test(s)
+       && /\.mtv-dien input, \.mtv-dien textarea, \.mtv-dien select, \.mtv-dien a, \.mtv-dien button \{\s*scroll-margin-bottom: calc\(48px \+ 2 \* var\(--k-3\) \+ 1px \+ var\(--cao-dhd, 0px\) \+ var\(--k-3\)\);\s*\}/.test(cssTrang));
   ok('Script: "Đã chọn" của từng sản phẩm tính từ chính đơn (tinhDon), cùng CHU_DON.daChon với máy chủ',
      /const so = don\.dong\.filter\(d => d\.sanPham\.ma === sp\.ma\)\.reduce\(\(tong, d\) => tong \+ d\.soLuong, 0\);/.test(s)
        && /CHU_DON\.daChon\[nn\]/.test(s) && /CSS\.escape\(sp\.ma\)/.test(s));
@@ -465,8 +534,13 @@ await nhom('10 · THẺ GỌN KIỂU EL GAUCHO, HỘP CHỌN GÓI (popover)', as
 await nhom('11 · ĐỢT 3: KHUÔN THẺ, GU, BA ĐIỀU, LỌC NHÓM, CỘT ĐƠN', async () => {
   const k = THE.khuon;
   const chan = /<div class="mtv-the-chan">[\s\S]*?\n {2}<\/div>/.exec(k)?.[0] ?? '';
-  ok('Chân thẻ một khuôn: khối giá (giá, cỡ gói) rồi nút "Chọn gói" hay chữ tạm hết — mọi sản phẩm cùng một nhánh dựng',
-     /<div class="mtv-gia-khoi">\s*<p class="mtv-gia-tu">[\s\S]*?<p class="mtv-co-goi">\{coGoi\}<\/p>\s*<\/div>\s*\{coHop \? \(/.test(chan), chan.slice(0, 300));
+  // Hướng A (07/12/2026): cỡ gói và giá đứng ngay trên chân thẻ; chân thẻ dồn xuống đáy (margin-top: auto) để nút của
+  // hai thẻ cạnh nhau thẳng hàng; trong chân: "Đã chọn", nút "Chọn gói" hay chữ tạm hết, rồi cụm −, số, + (gói một cỡ).
+  // Giữa giá và chân chỉ có gu và link sang phần thịt khi KHÔNG có hộp chi tiết (tạm hết): có hộp thì hai dòng đó ở trong hộp.
+  ok('Chân thẻ một khuôn: cỡ gói và giá ngay trước chân (tạm hết thì gu và link phần thịt chen giữa, chỉ khi !coHop); chân dồn đáy, có "Đã chọn", rồi nút "Chọn gói" hay chữ tạm hết, rồi cụm −/+ của gói một cỡ — mọi sản phẩm cùng một nhánh dựng',
+     /<p class="mtv-co-goi">\{coGoi\}<\/p>\s*<p class="mtv-gia-tu">.*<\/p>\n(?:\s*\{\/\*[^\n]*\*\/\}\n)?\s*\{!coHop && guThe\.length > 0 && \(<p class="mtv-gu">[^\n]*\n\s*\{!coHop && lienKetPhan && \(\n\s*<p class="mtv-ve-phan">[^\n]*\n\s*\)\}\n\s*<div class="mtv-the-chan">/.test(k)
+       && /^<div class="mtv-the-chan">\s*\{coHop && \(<p class="mtv-da-chon"[^]*?\{coHop \? \([\s\S]*?\) : \([\s\S]*?\)\}\s*\{motCham && \(/.test(chan)
+       && /\.mtv-the-chan\s*\{[^}]*margin-top:\s*auto/.test(boChuThichCss(THE.style)), chan.slice(0, 300));
   ok('Thẻ không có giá theo 100 g (quán bán theo gói — quyết định 3 của Khánh 26/10/2026)',
      !/100\s?g|\/\s?100|soGam\s*\/|\* 100/.test(k + THE.dau.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
   ok('Dòng gu: chỉ phần thịt có gu, đúng tên ba thứ tiếng của TEN_GU, theo thứ tự đã nhận; không gu thì không dòng',
@@ -478,7 +552,7 @@ await nhom('11 · ĐỢT 3: KHUÔN THẺ, GU, BA ĐIỀU, LỌC NHÓM, CỘT Đ�
      chiTrongKhoi(k, '{coHop && (', 'sanPham.cachDung') && /\{sanPham\.cachDung && <p class="mtv-mo-ta mtv-cach-dung"><strong>\{c\.cachDung\}<\/strong>\{' '\}\{sanPham\.cachDung\}<\/p>\}/.test(hop));
   ok('Trang chuyền gu theo mã sản phẩm từ theoGu (bo_tai_quay_theo_gu) cho từng thẻ',
      /const guTheoMa = new Map<string, readonly Gu\[\]>\(theoGu\.map\(p => \[p\.ma, p\.gu\]\)\);/.test(TRANG.dau)
-       && /<MuaThitThe sanPham=\{sp\} ngonNgu=\{nn\} gio=\{gio\} coOChon=\{trangThai === 'mo'\} gu=\{guTheoMa\.get\(sp\.ma\)\} \/>/.test(TRANG.khuon));
+       && /<MuaThitThe sanPham=\{sp\} ngonNgu=\{nn\} gio=\{gio\} coOChon=\{trangThai === 'mo'\} gu=\{guTheoMa\.get\(sp\.ma\)\}\s+idForm=\{ID_FORM\} uuTien=\{sp\.ma === maAnhDau\} \/>/.test(TRANG.khuon));
 
   // Ba điều: chữ theo cách trả tiền; dòng phụ là chữ chủ đã công bố khi có.
   const baDieu = /const baDieu[\s\S]*?\n {4}\];/.exec(TRANG.dau)?.[0] ?? '';
@@ -520,12 +594,18 @@ await nhom('11 · ĐỢT 3: KHUÔN THẺ, GU, BA ĐIỀU, LỌC NHÓM, CỘT Đ�
      /<div class="mtv-nhom" data-nhom=\{n\.loai\}>/.test(TRANG.khuon));
 
   // Cột đơn và thanh giỏ.
-  ok('Cột "Đơn của bạn" là <aside data-mtv-don>, cùng nhánh trạng thái mo; thanh giỏ ẩn khi ô giao hàng HAY cột đơn trên màn hình',
-     chiTrongKhoi(TRANG.khuon, "{trangThai === 'mo' && (", 'data-mtv-don>')
-       && /querySelectorAll<HTMLElement>\('\[data-mtv-dat-hang\], \[data-mtv-don\]'\)/.test(s)
+  // Hướng A (07/12/2026): đơn nằm trong dòng trang (không tấm trượt). Thanh "Xem đơn" ẩn khi khối điền — từ ô giao
+  // hàng đầu tới câu đồng ý và nút Đặt hàng dính đáy — trên màn hình: lúc đó nút gửi thật đã trong tầm mắt.
+  ok('Cột "Đơn của bạn" là <aside data-mtv-don> trong form, cùng nhánh trạng thái mo; thanh giỏ ẩn khi khối điền [data-mtv-dien] trên màn hình',
+     chiTrongKhoi(TRANG.khuon, "{trangThai === 'mo' && (", 'data-mtv-don>') && chiTrongKhoi(TRANG.khuon, "{trangThai === 'mo' && (", 'data-mtv-dien>')
+       && /const khoiDat = \[\.\.\.form\.querySelectorAll<HTMLElement>\('\[data-mtv-dien\]'\)\];/.test(s)
        && /khoiDatDangHien = dangHien\.size > 0;/.test(s) && /for \(const k of khoiDat\) quan\.observe\(k\);/.test(s));
-  ok('DOM theo thứ tự đọc: lưới gói → ô giao hàng → cột đơn (điện thoại một cột đúng thứ tự đó)',
-     TRANG.khuon.indexOf('id="chon-goi"') < TRANG.khuon.indexOf('id="dat-hang"') && TRANG.khuon.indexOf('id="dat-hang"') < TRANG.khuon.indexOf('data-mtv-don>'));
+  const vt = t => TRANG.khuon.indexOf(t);
+  const thuTu = ['id="chon-goi"', 'class="mtv-truoc-dat"', 'data-mtv-don>', 'id="dat-hang"', 'class="mtv-hoa-don"', 'class="mtv-chot"', 'data-chinh-sach', 'data-mtv-nut-dat', 'data-mtv-thanh'];
+  ok('DOM theo thứ tự đọc: lưới gói → ba điều, Trang → cột đơn → ô giao hàng → hóa đơn → điều kiện → câu đồng ý → nút Đặt hàng → thanh "Xem đơn" (điện thoại một cột đúng thứ tự đó)',
+     thuTu.every(t => vt(t) > 0) && thuTu.every((t, i) => i === 0 || vt(thuTu[i - 1]) < vt(t)), thuTu.map(vt).join(' < '));
+  ok('Nút Đặt hàng là con trực tiếp cuối của khối điền (khối chứa nó khi dính đáy) và đứng sau câu đồng ý',
+     /<p class="mtv-ghi" data-chinh-sach>[^\n]*<\/p>\s*<\/div>\s*<div class="hang-nut mtv-nut-dat">\s*<button class="nut nut-chinh" type="submit" data-mtv-nut-dat>\{c\.datHang\}<\/button>\s*<\/div>\s*<\/div>\s*<\/form>/.test(TRANG.khuon));
 });
 
 // ===========================================================================
@@ -533,10 +613,12 @@ await nhom('11 · ĐỢT 3: KHUÔN THẺ, GU, BA ĐIỀU, LỌC NHÓM, CỘT Đ�
 // database trên cùng một bảng chữ: test-mua-thit-hoa-don.mjs.
 await nhom('12 · HÓA ĐƠN ĐỎ (0125): Ô ĐÁNH DẤU, BỐN Ô, CHẠY KHÔNG CẦN JAVASCRIPT', async () => {
   const k = TRANG.khuon;
-  const hd = /<div class="mtv-hoa-don">[\s\S]*?\n {14}<\/div>(?=\n {12}<\/section>)/.exec(k)?.[0] ?? '';
-  ok('Khối hóa đơn nằm trong khối Giao hàng (#dat-hang, chỉ khi trạng thái mo), sau ô Ghi chú, ngay trước khi khối đóng',
+  // Hướng A (07/12/2026): khối Giao hàng nằm trong khối điền (.mtv-dien) nên thụt sâu thêm hai mức; cột đơn đứng
+  // trước khối Giao hàng, điều kiện (.mtv-chot) sau.
+  const hd = /<div class="mtv-hoa-don">[\s\S]*?\n {16}<\/div>(?=\n {14}<\/section>)/.exec(k)?.[0] ?? '';
+  ok('Khối hóa đơn nằm trong khối Giao hàng (#dat-hang, chỉ khi trạng thái mo), sau ô Ghi chú, ngay trước khi khối đóng, trước điều kiện',
      !!hd && chiTrongKhoi(k, "{trangThai === 'mo' && (", 'class="mtv-hoa-don"') && k.indexOf('name="ghi_chu"') < k.indexOf('class="mtv-hoa-don"')
-       && k.indexOf('id="dat-hang"') < k.indexOf('class="mtv-hoa-don"') && k.indexOf('class="mtv-hoa-don"') < k.indexOf('data-mtv-don>'), hd.slice(0, 200));
+       && k.indexOf('id="dat-hang"') < k.indexOf('class="mtv-hoa-don"') && k.indexOf('class="mtv-hoa-don"') < k.indexOf('class="mtv-chot"'), hd.slice(0, 200));
   ok('Ô đánh dấu là con đầu của .mtv-hoa-don, nhãn ngay sau, rồi tới .mtv-hoa-don-o — cùng cha, để CSS input:checked ~ chạm tới bốn ô',
      /^<div class="mtv-hoa-don">\s*<input type="checkbox" id="mtv-xuat-hoa-don" name="xuat_hoa_don" value="co" aria-controls="mtv-hoa-don-o" \/>\s*<label for="mtv-xuat-hoa-don" class="mtv-hoa-don-chon">\{c\.canHoaDon\}<\/label>\s*<div class="mtv-hoa-don-o" id="mtv-hoa-don-o">/.test(hd));
   const css = boChuThichCss(TRANG.style);
@@ -593,6 +675,109 @@ await nhom('12 · HÓA ĐƠN ĐỎ (0125): Ô ĐÁNH DẤU, BỐN Ô, CHẠY KH�
      /if \(oXuatHoaDon\?\.checked\) \{\s*d\.xuat_hoa_don = true;/.test(s)
        && /if \(daLuu\?\.xuat_hoa_don && oXuatHoaDon\) \{\s*oXuatHoaDon\.checked = true;[\s\S]*?&& !o\.value\) o\.value = daLuu\[ten\] \?\? '';/.test(s));
   ok('Script không tự đặt required / pattern lên ô (lỗi chỉ qua câu sát ô)', !/\.required\s*=|setAttribute\('(?:required|pattern)'/.test(s));
+});
+
+// ===========================================================================
+// Hướng A (07/12/2026, chủ quán duyệt hướng A; brief U8): đầu trang gọn, lưới hai cột, chọn gói một chạm, ảnh thật
+// theo một bảng, thanh "Xem đơn", nút Đặt hàng luôn trong tầm mắt khi đang điền. Trang dựng thật (màn đầu, một chạm,
+// tắt JavaScript, nút gửi trong màn hình): web/kiem-tra/thu-day-du.mjs nhóm 12.
+await nhom('13 · HƯỚNG A: ĐẦU TRANG, ẢNH THEO BẢNG, MỘT CHẠM, "XEM ĐƠN", NÚT ĐẶT HÀNG', async () => {
+  const k = TRANG.khuon;
+  const vi = khoa => cauCua(khoa)?.vi?.[0] ?? '';
+  const ba = khoa => ['vi', 'en', 'ko'].map(nn => cauCua(khoa)?.[nn]?.[0] ?? '');
+
+  // Ba câu mới duy nhất của trang (brief U8 mục 11), đúng từng chữ; không gạch nối, không chữ cấm.
+  ok('Ba câu mới đúng chữ: «Bạn trả trước qua VNPay.», «Giá gói đã gồm phí giao, chưa gồm VAT.», «Xem đơn» — đủ en, ko; không gạch nối, không chữ cấm',
+     vi('danVnpay') === 'Bạn trả trước qua VNPay.' && vi('dongGia') === 'Giá gói đã gồm phí giao, chưa gồm VAT.' && vi('xemDon') === 'Xem đơn'
+       && ['danVnpay', 'dongGia', 'xemDon'].every(x => ba(x).every(s => s.length > 1 && !/[-–—]/.test(s) && timChuoiCam(s).length === 0)),
+     ['danVnpay', 'dongGia', 'xemDon'].map(x => ba(x).join(' / ')).join(' | '));
+  ok('Đoạn dẫn: câu cũ, thêm «Bạn trả trước qua VNPay.» chỉ khi traVnpay, câu kim chi giữ điều kiện của nó',
+     /<p class="dan">\{\[c\.dan, traVnpay \? c\.danVnpay : null, coKimChi \? c\.coKimChi : null\]\.filter\(Boolean\)\.join\(' '\)\}<\/p>/.test(k)
+       && /Chọn gói, điền địa chỉ giao rồi bấm Đặt hàng\./.test(vi('dan')));
+  ok('Dòng giá chỉ khi dữ liệu của trang nói cả hai điều: có VNPay (giá gói đã gồm phí giao) VÀ dòng VAT công bố "chưa gồm VAT"',
+     /const coDongGia = traVnpay && \/chưa gồm VAT\/\.test\(CHO_TRONG\.VAT\.vi\);/.test(TRANG.dau)
+       && /\{coDongGia && \(<p class="mtv-dong-gia" data-mtv-dong-gia>\{c\.dongGia\}<\/p>\)\}/.test(k));
+  const dau = /<section class="mo-dau-trang be-kem mtv-dau"[\s\S]*?<\/section>/.exec(k)?.[0] ?? '';
+  ok('Đầu trang mở / tạm hết: h1, đoạn dẫn, dòng giá — không nút "Xem các gói", không câu giao hàng tóm tắt, không link nào',
+     !!dau && /<h1 id="mtv-tieu-de">\{c\.h1\}<\/h1>/.test(dau) && !/<a\b|<button\b|c\.xemGoi|c\.giaoTom|nut/.test(dau)
+       && cauCua('xemGoi') === null && cauCua('giaoTom') === null, dau.slice(0, 300));
+  ok('Link "chi tiết giao hàng" đứng riêng một dòng, dưới ba điều (ngoài đầu trang)',
+     /<\/ul>\s*<p class="mtv-chi-tiet-giao"><a class="lien-ket" href=\{duongGiaoHang\}>\{c\.chiTietGiao\}<BieuTuong ten="mui-ten" \/><\/a><\/p>/.test(k));
+  ok('Khối mời của Trang đứng sau lưới gói và ba điều, trước đơn (cùng điều kiện như cũ: TroLyTrang tự quyết)',
+     k.indexOf('class="mtv-ba-dieu"') < k.indexOf('<TroLyTrang ') && k.indexOf('</section>', k.indexOf('id="chon-goi"')) < k.indexOf('<TroLyTrang ')
+       && k.indexOf('<TroLyTrang ') < k.indexOf('data-mtv-don>')
+       && /<TroLyTrang ngonNgu=\{nn\} noiDung=\{nd\} trangThai=\{trangThai\} traVnpay=\{traVnpay\} \/>/.test(k));
+
+  // Ảnh theo bảng: ba gói có ảnh thật, gói khác khung trống; không ảnh minh họa, không nhãn ảnh.
+  const { anhGoi, ANH_GOI } = await import(pathToFileURL(join(GOC, 'web', 'src', 'lib', 'anh-goi.ts')).href);
+  const sp = (tenVi, loai = 'thit') => ({ tenVi, loai });
+  ok('anhGoi: Ribeye with Cap → đầu thăn ngoại, Galbisal → dẻ sườn, LA Galbi → LA Galbi (khớp trọn tên, không phân biệt hoa thường, dấu cách thừa)',
+     anhGoi(sp('Ribeye with Cap')) === 'phan-bo-dau-than-ngoai' && anhGoi(sp('  ribeye  WITH cap ')) === 'phan-bo-dau-than-ngoai'
+       && anhGoi(sp('Galbisal')) === 'phan-bo-de-suon' && anhGoi(sp('LA Galbi')) === 'phan-bo-la-galbi');
+  ok('anhGoi: mọi gói khác là khung trống (null) — Ribeye trơn, diềm thăn, lõi vai, tên lạ, kim chi (kể cả trùng tên thịt)',
+     [sp('Ribeye'), sp('Chuck Flap'), sp('Diềm thăn bò'), sp('Lõi vai bò'), sp('Chuck Eye Roll'), sp('Ribeye with Cap', 'kim_chi'), sp('Kim chi cải thảo', 'kim_chi')]
+       .every(x => anhGoi(x) === null));
+  ok('Bảng ảnh không bao giờ trỏ tới diềm thăn, lõi vai hay ảnh minh họa mua-…; hai component không nhắc tới chúng',
+     Object.values(ANH_GOI).every(id => !/phan-bo-diem-than|phan-bo-loi-vai|^mua-/.test(id))
+       && HAI.every(([, f]) => !/phan-bo-diem-than|phan-bo-loi-vai|mua-thit-mat|mua-thit-dong-lanh|mua-kim-chi/.test(f.khuon + f.dau.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''))));
+  const tatCaChu = [...CHU_TRANG.cau, ...CHU_THE.cau].map(c => c.s);
+  ok('Không nhãn "Ảnh minh họa" / "Ảnh tham khảo" (cả en, ko) và không dòng nguồn ảnh trong hai component',
+     !tatCaChu.some(s => /Ảnh minh họa|Ảnh tham khảo|Illustrative image|Reference image|연출 이미지|참고 이미지|Nguồn ảnh|Photo:/i.test(s))
+       && !HAI.some(([, f]) => /anhMinhHoa|chu-thich-anh/.test(f.khuon)));
+  ok('Đúng một ảnh tải ngay mỗi trang: trang tính maAnhDau (sản phẩm đầu tiên có ảnh trong bảng) và chỉ thẻ đó nhận uuTien',
+     /const maAnhDau = menu\.nhom\.flatMap\(n => n\.sanPham\)\.find\(sp => anhGoi\(sp\)\)\?\.ma;/.test(TRANG.dau)
+       && dem(k, /uuTien=/) === 1 && /uuTien=\{sp\.ma === maAnhDau\}/.test(k) && /uuTien = false/.test(THE.dau));
+  ok('sizes của ảnh thẻ khớp bề rộng trong của thẻ đo được (đệm thẻ 20 / 24px): 204px từ 1280px, cột trái từ 1024px, một phần ba từ 600px, một nửa trên điện thoại',
+     /const SIZES_ANH = '\(min-width: 1280px\) 204px, \(min-width: 1024px\) calc\(26vw - 128px\), \(min-width: 600px\) calc\(30vw - 60px\), calc\(50vw - 66px\)';/.test(THE.dau));
+  ok('Bấm ảnh của thẻ mở hộp chi tiết (như bấm tên); con trỏ đóng hộp về nút tên',
+     /data-mtv-mo-anh=\{coHop \? idHop : undefined\}/.test(THE.khuon)
+       && /const anh = dich\?\.closest<HTMLElement>\('\[data-mtv-mo-anh\]'\);\s*if \(anh && coPopover\) \{[\s\S]*?if \(hop && ten\) \{ moTu\.set\(hop\.id, ten\); hop\.showPopover\(\); \}/.test(TRANG.script));
+
+  // Một chạm.
+  ok('Một chạm chỉ cho sản phẩm MỘT cỡ còn đặt được: motCham = coHop && motGoi ? gói đó : null; nhiều cỡ thì nút mở hộp chi tiết',
+     /const motCham = coHop && motGoi \? sanPham\.goi\[0\] : null;/.test(THE.dau) && /data-mtv-mot-cham=\{motCham\?\.khoa\}/.test(THE.khuon));
+  const s = TRANG.script;
+  ok('Script một chạm: chặn mở hộp (preventDefault), đặt ô chọn thật lên ít nhất 1 qua datSo (phát change), con trỏ sang nút + của thẻ',
+     /const motCham = dich\?\.closest<HTMLElement>\('\[data-mtv-mot-cham\]'\);\s*if \(motCham\) \{\s*const o = oChon\(motCham\.dataset\.mtvMotCham \?\? ''\);\s*if \(!o\) return;\s*e\.preventDefault\(\);\s*datSo\(o, Math\.max\(1, Number\(o\.value\) \|\| 0\)\);\s*motCham\.closest\('\[data-mtv-the\]'\)\?\.querySelector<HTMLElement>\('\[data-mtv-buoc-the\] \[data-mtv-buoc="1"\]'\)\?\.focus\(\);/.test(s));
+  ok('Thẻ, dòng đơn và thanh cùng đọc MỘT đơn (tinhDon từ FormData của form): nút một chạm ẩn khi đã chọn, cụm −, số, + hiện với đúng số; viền thẻ chọn',
+     /for \(const \[ten, giaTri\] of new FormData\(form\)\)/.test(s) && /motCham\.hidden = so > 0;\s*cum\.hidden = so === 0;/.test(s)
+       && /soThe\.textContent = String\(so\)/.test(s) && /the\.classList\.toggle\('mtv-the-chon', so > 0\)/.test(s)
+       && /thanhChu\?\.replaceChildren\(\.\.\.\(rong \? \[\] : \[`\$\{dem\} · \$\{CHU_DON\.tamTinh\[nn\]\}: `, oTien\(don\.tamTinh\)\]\)\)/.test(s));
+  ok('Dòng đơn có cùng cụm −, số, + như thẻ (nút chép từ hàng gói, mang data-mtv-khoa); về 0 bằng nút − của thẻ thì con trỏ về nút một chạm',
+     /const bot = nutCua\(d\.goi\.khoa, '-1'\);\s*const them = nutCua\(d\.goi\.khoa, '1'\);/.test(s) && /so\.className = 'mtv-so-dong';/.test(s)
+       && /nut\.dataset\.mtvKhoa = khoa;/.test(s)
+       && /if \(cumThe && moi <= 0\) cumThe\.closest\('\[data-mtv-the\]'\)\?\.querySelector<HTMLElement>\('\[data-mtv-mot-cham\]'\)\?\.focus\(\);/.test(s));
+  const cssThe = boChuThichCss(THE.style);
+  ok('Nút −/+ (thẻ, hộp, dòng đơn) vùng chạm 48px; thẻ đã chọn có viền (không chỉ màu chữ) cùng dòng "Đã chọn"',
+     /\.mtv-buoc\s*\{[^}]*min-width:\s*48px[^}]*min-height:\s*48px|\.mtv-buoc\s*\{[^}]*width:\s*48px[^}]*height:\s*48px/.test(cssThe)
+       && /\.mtv-the\.mtv-the-chon\s*\{[^}]*border-color:\s*var\(--nhan\)[^}]*outline:/.test(cssThe), (/\.mtv-buoc\s*\{([^}]*)\}/.exec(cssThe)?.[1] ?? ''));
+  // Đệm thẻ là đệm của khung (.the: --dem-the 20px, 24px từ 600px — do-giao-dien.mjs đo): thẻ gói không đặt lại. Thẻ hẹp
+  // (dưới 380px) không đủ 118px cho −, số, + một hàng: số lên dòng riêng, hai nút 48px bên dưới, khe ≥ 8px.
+  const hepThe = /@media \(max-width: 379px\)\s*\{([\s\S]*?)\n  \}/.exec(cssThe)?.[1] ?? '';
+  ok('Thẻ gói giữ đệm của khung (không đặt lại --dem-the); dưới 380px số của thẻ lên dòng riêng, − và + 48px bên dưới (104px, mượn đệm khi thiếu)',
+     !/--dem-the\s*:/.test(cssThe)
+       && /\.mtv-buoc-the\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*48px 48px;[^}]*justify-content:\s*space-between;[^}]*margin-inline:\s*min\(0px, calc\(\(100% - 104px\) \/ 2\)\)/.test(hepThe)
+       && /\.mtv-so-the\s*\{\s*grid-column:\s*1 \/ -1;\s*grid-row:\s*1;\s*\}/.test(hepThe), hepThe.trim().slice(0, 200));
+
+  // Thanh "Xem đơn" và chữ "Đặt hàng".
+  const thanh = khoi(k, "{trangThai === 'mo' && (\n        <div class=\"mtv-thanh");
+  ok('Thanh giỏ có ĐÚNG một nút: link «Xem đơn» tới tiêu đề "Đơn của bạn" (chạy cả khi tắt JavaScript)',
+     /<a class="nut nut-chinh" href="#mtv-don-cua-ban" data-mtv-xem-don>\{c\.xemDon\}<\/a>/.test(thanh) && dem(thanh, /<a\b|<button\b/) === 1 && /<h2 id="mtv-don-cua-ban" tabindex="-1">/.test(k), thanh.slice(0, 300));
+  ok('Chỉ nút gửi được nói «Đặt hàng»: c.datHang có đúng một chỗ, là chữ của <button type="submit">; không chữ khác trên trang bằng "Đặt hàng"',
+     dem(TRANG.khuon + THE.khuon, /c\.datHang\b/) === 1 && /<button class="nut nut-chinh" type="submit" data-mtv-nut-dat>\{c\.datHang\}<\/button>/.test(k)
+       && [...CHU_TRANG.bang, ...CHU_THE.bang].filter(([x, v]) => x !== 'datHang' && v.vi.some(c => /^Đặt hàng$/i.test(c.trim()))).length === 0);
+  ok('Bấm «Xem đơn»: đưa tiêu đề "Đơn của bạn" vào tầm mắt (giảm chuyển động thì nhảy thẳng) và đặt con trỏ ở đó',
+     /if \(dich\?\.closest\('\[data-mtv-xem-don\]'\) && tieuDeDon\) \{\s*e\.preventDefault\(\);\s*const nhe = window\.matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches;\s*tieuDeDon\.scrollIntoView\(\{ block: 'start', behavior: nhe \? 'auto' : 'smooth' \}\);\s*tieuDeDon\.focus\(\{ preventScroll: true \}\);/.test(s));
+  const css = boChuThichCss(TRANG.style);
+  ok('Nút Đặt hàng dính đáy ngay trên thanh điều hướng đáy (sticky, bottom: var(--cao-dhd, 0px)), z-index dưới thanh giỏ, có nền và vạch trên',
+     /\.mtv-nut-dat\s*\{[^}]*position:\s*sticky;[^}]*bottom:\s*var\(--cao-dhd,\s*0px\);[^}]*z-index:\s*20;[^}]*background:\s*var\(--nen\);[^}]*border-top:/.test(css));
+  ok('Đơn trong dòng trang, không tấm trượt: không position: fixed, không popover, không <dialog> quanh form đặt hàng',
+     !/\.mtv-(?:don|dien|form|giao)\b[^{]*\{[^}]*position:\s*fixed/.test(css) && !/<dialog\b/.test(k) && !/popover/.test(theMo(k, 'data-mtv-form')));
+
+  // Không chữ nào gọi hàng là đông lạnh (Khánh 07/12/2026: LA Galbi là thịt mát; quán không giao thịt đông lạnh).
+  const dong = tatCaChu.filter(c => /đông lạnh|cấp đông|rã đông|ngăn đá|frozen|냉동/i.test(c));
+  ok('Không chữ nào của hai component nói đông lạnh, cấp đông, rã đông, ngăn đá (vi, en, ko)', dong.length === 0, dong.join(' | '));
+  ok('Thẻ không còn nhánh bảo quản đông lạnh (bqDong) hay ảnh theo baoQuan', !/bqDong|dong_lanh/.test(THE.nguon.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
 });
 
 process.exit(ketThuc('TRANG MUA THỊT VỀ: HAI COMPONENT'));
