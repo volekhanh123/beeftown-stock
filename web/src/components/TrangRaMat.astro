@@ -10,23 +10,26 @@
  * khay (gấp) và câu hỏi thường gặp — toàn là dữ kiện đã xác nhận. Không số điện thoại giả, không ảnh kho, không nút
  * dẫn đi đâu cả.
  *
- * Mỗi dữ kiện được bật lên sẽ THÊM vào trang (Facebook, Maps, hotline, ngày mở, form hỏi bàn, ô Mua thịt về khi
- * trang đó nhận đơn, sáu ô món khi thực đơn đã công bố — lib/mon-trang-chu.ts), không bao giờ trừ đi phần nền. Các công tắc hien_ba_buoc, hien_quay_thit, hien_tiec_nhom vẫn
+ * Mỗi dữ kiện được bật lên sẽ THÊM vào trang (Facebook, Maps, hotline, ngày mở, form hỏi bàn, ô Mua thịt về và khối
+ * Mua thịt về khi trang đó nhận đơn, sáu ô món khi thực đơn đã công bố — lib/mon-trang-chu.ts), không bao giờ trừ đi
+ * phần nền. Các công tắc hien_ba_buoc, hien_quay_thit, hien_tiec_nhom vẫn
  * chưa dùng.
  *
  * Nhịp trang (hướng A, Khánh chọn 07/12/2026 — bản mẫu A1): kem (màn đầu: ảnh thật T10, lối tắt, đặt bàn nhanh) →
  * kem đậm (cả bữa: sáu ô món có ảnh và giá, nút Xem thực đơn) → kem (ba bước, kết bằng link Các phần thịt bò) → kem
+ * (mua thịt về, chỉ khi trang đó nhận đơn: tối đa ba ô gói có ảnh thật, link Xem các gói; U6c 08/12/2026) → kem
  * (tầng 3) → kem (cách đọc nhãn khay, gấp) → kem (câu hỏi, gấp) → chân trang. Hai dải rời trang chủ ngày 07/12/2026: dải tối "Quầy chọn bò"
  * và dải đỏ "Đi đông người" (bản mẫu Khánh duyệt không có; THIET-KE.md ghi chỗ từng câu còn đọc được).
  *
  * Tuyển dụng chuyển xuống dải gọn ở chân trang — có mặt ở MỌI trang công khai.
  */
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
-import type { DongPhuMuaThit } from '../lib/trang-chu';
+import type { DongPhuMuaThit, KhoiMuaThitTrangChu } from '../lib/trang-chu';
 import type { ThucDon } from '../lib/thuc-don';
 import KhoiMoDau from './KhoiMoDau.astro';
 import BaBuoc from './BaBuoc.astro';
 import BuaAnCungNhau from './BuaAnCungNhau.astro';
+import MuaThitTrangChu from './MuaThitTrangChu.astro';
 import LenTang3 from './LenTang3.astro';
 import NhanKhay from './NhanKhay.astro';
 import CauHoi from './CauHoi.astro';
@@ -38,12 +41,15 @@ interface Props {
   oMuaThit: DongPhuMuaThit | null;
   /** Thực đơn đã công bố (docThucDon, ba file pages/ đọc) — các ô món của khối Cả bữa. */
   thucDon: ThucDon;
+  /** Khối Mua thịt về (lib/trang-chu.ts → khoiMuaThitTrangChu, ba file pages/ tính): null = không khối. */
+  muaThit: KhoiMuaThitTrangChu | null;
 }
-const { ngonNgu, noiDung, oMuaThit, thucDon } = Astro.props;
+const { ngonNgu, noiDung, oMuaThit, thucDon, muaThit } = Astro.props;
 ---
 <KhoiMoDau ngonNgu={ngonNgu} noiDung={noiDung} oMuaThit={oMuaThit} />
 <BuaAnCungNhau ngonNgu={ngonNgu} thucDon={thucDon} />
 <BaBuoc ngonNgu={ngonNgu} />
+{muaThit && <MuaThitTrangChu ngonNgu={ngonNgu} khoi={muaThit} />}
 <section class="muc be-kem" id="tang-3">
   <div class="khung"><LenTang3 ngonNgu={ngonNgu} noiDung={noiDung} /></div>
 </section>
