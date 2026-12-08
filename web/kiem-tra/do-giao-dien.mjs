@@ -167,7 +167,7 @@ function doKhiDungYen(conChay = []) {
   const CHAM = [
     '.nut', 'nav a', 'footer a', '.doi-ngon-ngu', 'summary', '.lien-ket', '.dt-logo', '.kmd-dia-chi', '[role="tab"]',
     'button', 'select', 'textarea', 'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"])',
-    '.hb-chip-o', '.o-chon', '.hb-dong-y',
+    '.hb-chip-o', '.hb-chon-ngay', '.o-chon', '.hb-dong-y',
   ].join(', ');
   // Nút / link "phủ cả thẻ" (::after tuyệt đối, inset 0 — vd. nút mở tấm chi tiết của ô món ThucDonO): vùng chạm là
   // cả khối chứa ::after (offsetParent), không phải hộp chữ của nút.
