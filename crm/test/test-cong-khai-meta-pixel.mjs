@@ -217,7 +217,7 @@ await nhom('2 · GẮN Ở ĐÂU: CHỈ TRANG.ASTRO, TRỪ 404; MỌI LỜI GỌ
   const datBan = doc('web/src/components/TrangDatBan.astro');
   ok('TrangDatBan.astro: data-ma chỉ nằm trên thẻ "đã nhận", trong nhánh {daNhanYeuCau && ketQua && (…)}',
      (datBan.match(/data-ma=/g) ?? []).length === 1
-       && /\{daNhanYeuCau && ketQua && \(\s*<div class="hb-the hb-da-nhan" data-ket-qua="da-nhan" data-ma=\{ketQua\.ma\}/.test(datBan)
+       && /\{daNhanYeuCau && ketQua && \(\s*<div class="the hb-the hb-da-nhan" data-ket-qua="da-nhan" data-ma=\{ketQua\.ma\}/.test(datBan)
        && /const daNhanYeuCau = ketQua\?\.ok === true;/.test(datBan));
   ok('TrangDatBan.astro: Lead chỉ khi khung kết quả là "da-nhan" và có mã, một lần cho mỗi mã',
      /if \(khungKetQua\?\.dataset\.ketQua === 'da-nhan' && khungKetQua\.dataset\.ma\) guiSuKienMotLan\('Lead', khungKetQua\.dataset\.ma\);/.test(datBan));
