@@ -312,7 +312,8 @@ const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw
   .pb-gap[open] > summary .pb-thu { display: inline; }
 
   /* --- Mở đầu ---------------------------------------------------------------- */
-  .pb-mo-dau { padding-block: var(--k-7) var(--k-5); }
+  /* Dưới 600px: đệm chung của .mo-dau-trang (cong-khai.css). */
+  @media (min-width: 600px) { .pb-mo-dau { padding-block: var(--k-7) var(--k-5); } }
   @media (min-width: 900px) { .pb-mo-dau { padding-block: var(--k-8) var(--k-6); } }
   .pb-mo-dau .dan { margin-bottom: 0; }
   .pb-quay { margin: var(--k-3) 0 0; max-width: 62ch; color: var(--chu-phu); }

@@ -1077,8 +1077,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
   .mtv-hang-nut-dau { margin-top: var(--k-6); }
   /* Đầu trang gọn (hướng A): h1, đoạn dẫn, một dòng giá — không dòng hiệu (thanh điều hướng đáy đã ghi "Mua về"), để
      cả hàng gói đầu tiên vào màn hình đầu 390×844 kể cả khi đoạn dẫn có câu VNPay. */
-  .mtv-dau { padding-bottom: var(--k-4); }
-  @media (max-width: 599px) { .mtv-dau { padding-top: var(--k-5); } }
+  .mtv-dau { padding-bottom: var(--k-4); }   /* dưới 600px: đệm chung của .mo-dau-trang (cong-khai.css) */
   .mtv-dau .dan { margin: var(--k-3) 0 0; }
   .mtv-dong-gia { margin: var(--k-2) 0 0; font-size: var(--co-nho); font-weight: 700; }
   .mtv-cua-hang { padding-top: 0; }

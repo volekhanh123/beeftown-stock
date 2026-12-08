@@ -43,7 +43,9 @@ mở bằng dải ảnh. Nút của một khối nằm ngay sau đoạn giải t
 
 Trang con (Thực đơn, Mua thịt về, Đến Beeftown, Đặt bàn, Tuyển dụng):
 
-1. `section.mo-dau-trang.be-kem` — `.khung > p.hieu + h1 + p.dan` — không hình trang trí.
+1. `section.mo-dau-trang.be-kem` — `.khung > p.hieu + h1 + p.dan` — không hình trang trí. Đệm trên / dưới: 24 / 16px dưới
+   600px (08/12/2026, dòng cuối không cộng lề), 64 / 48px từ 600px — đặt ở `cong-khai.css`, trang riêng không ghi đè
+   trị số của điện thoại.
 2. Các khối `section.muc.be-*` xen kẽ bề mặt — không hai dải đen hay hai dải đỏ liền nhau.
 3. Khối kêu gọi cuối: `section.muc.be-do` với `p.hieu`, `h2`, `p.dan`, `.hang-nut` — dải đỏ phẳng.
    Ngoại lệ có chủ đích: Mua thịt về không có khối `be-do` cuối — trang có một hành động chính (gửi đơn),
