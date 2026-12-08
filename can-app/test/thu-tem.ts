@@ -13,6 +13,7 @@ import {
   TEN_CONG_TY_TREN_TEM, TRUONG_BAN, TRUONG_HANG, XOAY,
   docTem, dongBmp, goiYHsd, kemLogo, khoiLogo, khungThat, mauBeeftown, suaTem, temDungLogo, xemTem, type DaTat, type SuaO, type ThayDoiTem,
   LOAI_FILE_MAU, MAU_BEEFTOWN, apMauTem, docMauTemFile, xuatMauTem, NHAN_DON_GIA_100G, NHAN_DON_GIA_KG, mauBeeftownTheoCan,
+  NHAN_KHOI_LUONG_G, NHAN_KHOI_LUONG_KG,
 } from '../src/tem.ts';
 import { LOGO_TEM } from '../src/logo-tem.ts';
 import { kiemDongBmp, kiemKhoiGhi } from '../src/giao-thuc.ts';
@@ -290,8 +291,8 @@ function thuGia100g(ok: Ok): void {
     NHAN_DON_GIA_KG === 'Đơn giá (đ/kg)' && MAU_BEEFTOWN.o.some(o => o.chu === NHAN_DON_GIA_KG) && NHAN_DON_GIA_100G === 'Giá (đ/100g)'
     && [...NHAN_DON_GIA_100G].length * CO_CHU[0].rong <= 154);
   ok('mauBeeftownTheoCan: cân theo kg → đúng MAU_BEEFTOWN; theo 100 g → chỉ đổi nhãn đơn giá, mọi ô khác như cũ',
-    mauBeeftownTheoCan({ giaTheo100g: false }) === MAU_BEEFTOWN && (() => {
-      const m = mauBeeftownTheoCan({ giaTheo100g: true });
+    mauBeeftownTheoCan({ giaTheo100g: false, khoiLuongTheoGam: false }) === MAU_BEEFTOWN && (() => {
+      const m = mauBeeftownTheoCan({ giaTheo100g: true, khoiLuongTheoGam: false });
       return m.o.length === MAU_BEEFTOWN.o.length && m.o.filter((o, i) => JSON.stringify(o) !== JSON.stringify(MAU_BEEFTOWN.o[i])).length === 1
         && m.o.some(o => o.chu === NHAN_DON_GIA_100G) && !m.o.some(o => o.chu === NHAN_DON_GIA_KG);
     })());
@@ -311,6 +312,24 @@ function thuGia100g(ok: Ok): void {
   ok('Tem theo mẫu (giá theo kg) rồi đổi 211 = 8: mẫu Beeftown có thay đổi — thêm nhãn "Giá (đ/100g)", tắt nhãn "Đơn giá (đ/kg)"',
     mauBeeftown(kgDaAp.du, kgDaAp.daTat).thay === null && lai.thay !== null && lai.thay.them.some(o => o.chu === NHAN_DON_GIA_100G)
     && lai.thay.tat.length === 1, JSON.stringify(lai.thay));
+
+  // 2.20 — khối lượng theo gam (thông số 212 = 4): nhãn "Khối lượng (g)".
+  ok('2.20: nhãn khối lượng theo kg "Khối lượng (kg)" (đúng ô của MAU_BEEFTOWN), theo gam "Khối lượng (g)" — vừa ô 154 chấm',
+    NHAN_KHOI_LUONG_KG === 'Khối lượng (kg)' && MAU_BEEFTOWN.o.some(o => o.chu === NHAN_KHOI_LUONG_KG) && NHAN_KHOI_LUONG_G === 'Khối lượng (g)'
+    && [...NHAN_KHOI_LUONG_G].length * CO_CHU[0].rong <= 154);
+  const mG = mauBeeftownTheoCan({ giaTheo100g: false, khoiLuongTheoGam: true });
+  const mCa = mauBeeftownTheoCan({ giaTheo100g: true, khoiLuongTheoGam: true });
+  const khac = (m: typeof MAU_BEEFTOWN) => m.o.filter((o, i) => JSON.stringify(o) !== JSON.stringify(MAU_BEEFTOWN.o[i])).length;
+  ok('mauBeeftownTheoCan: theo gam → chỉ đổi nhãn khối lượng; gam + 100 g (như cân quán) → đổi đúng hai nhãn, mọi ô khác như cũ',
+    khac(mG) === 1 && mG.o.some(o => o.chu === NHAN_KHOI_LUONG_G) && !mG.o.some(o => o.chu === NHAN_KHOI_LUONG_KG)
+    && mG.o.some(o => o.chu === NHAN_DON_GIA_KG)
+    && khac(mCa) === 2 && mCa.o.some(o => o.chu === NHAN_KHOI_LUONG_G) && mCa.o.some(o => o.chu === NHAN_DON_GIA_100G)
+    && mCa.o.length === MAU_BEEFTOWN.o.length);
+  const sangGam = tuChuoiByte(docFileCan(daAp.du).dong.join('\r\n').replace('TMS\t202\t3\t', 'TMS\t202\t3\t\r\nTMS\t212\t4\t'));
+  const laiG = mauBeeftown(sangGam, daAp.daTat);
+  ok('Tem đã theo mẫu (giá 100 g) rồi đổi 212 = 4: mẫu Beeftown có thay đổi — thêm "Khối lượng (g)", tắt "Khối lượng (kg)"; áp xong không còn gì đổi',
+    docFileCan(sangGam).khoiLuongTheoGam && laiG.thay !== null && laiG.thay.them.some(o => o.chu === NHAN_KHOI_LUONG_G) && laiG.thay.tat.length === 1
+    && (() => { const ap = suaTem(sangGam, daAp.daTat, laiG.thay!); return mauBeeftown(ap.du, ap.daTat).thay === null; })(), JSON.stringify(laiG.thay));
 }
 
 function thuFileMau(ok: Ok): void {
