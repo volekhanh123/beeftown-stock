@@ -53,7 +53,74 @@ export class LoiDay extends Error {}
 /** Chạy một đoạn PowerShell, trả những gì nó in ra — kiểm thử thay bằng hàm giả. */
 export type ChayPs = (lenh: string, bien: Record<string, string>, choMs: number) => Promise<string>;
 
-export const chayPowerShell: ChayPs = (lenh, bien, choMs) => new Promise((xong, hong) => {
+// ---- 2.20.1: Windows thả cổng COM chậm ------------------------------------------------------------------------------
+/*
+ * Thấy ở quán 09/12/2026 (Beeftown Đồng bộ cân 2.20.0, dây Prolific PL2303GT ở COM9): đọc cân qua dây xong, bước gửi báo
+ * "Cổng COM9 đang bị chương trình khác dùng", bấm lại lần nào cũng vậy. Không có chương trình nào khác: cầu nối của bước
+ * đọc vừa được đóng (kn.dong() chỉ đóng stdin, không chờ) còn giữ cổng chừng 0,4 giây nữa (đẩy nốt byte, nghỉ 300 ms,
+ * Close, thoát), còn cầu nối của bước gửi đã mở cổng sau chừng 0,25 giây. Thử lại đúng nhịp đó trên COM9 thật (chỉ mở /
+ * đóng, không gửi byte): 3 / 3 lần bận. Nên:
+ *   1. mỗi cổng nhớ tiến trình cầu nối gần nhất (nhoCauNoi); mở cổng — cầu nối hay kịch bản — thì chờ tiến trình đó thoát
+ *      trước (choThaCong, tối đa CHO_THA_CONG_MS; cầu nối không tự thoát thì kn.dong() dừng nó sau 2 giây);
+ *   2. Windows vẫn báo bận (driver chưa thả, chương trình khác vừa đóng) thì thử lại mỗi NHIP_THU_LAI_CONG_MS, thêm tối
+ *      đa SO_LAN_THU_LAI_CONG lần (chừng 3 giây), rồi mới báo bận. Bận lúc mở cổng (UnauthorizedAccess) là chưa gửi byte
+ *      nào, nên thử lại không gửi chồng.
+ */
+export const CHO_THA_CONG_MS = 5000;
+export const NHIP_THU_LAI_CONG_MS = 250;
+export const SO_LAN_THU_LAI_CONG = 12;
+
+/** Kiểm thử rút ngắn các mốc chờ. */
+export interface TuyChonCong { choThaMs?: number; nhipMs?: number; soLanThu?: number }
+
+/** Cổng COM → lúc tiến trình cầu nối gần nhất trên cổng đó thoát (Windows trả cổng). */
+const cauNoiCuaCong = new Map<string, Promise<void>>();
+
+/** Nhớ tiến trình cầu nối vừa chạy trên `com`: lần mở cổng sau chờ nó thoát (choThaCong). */
+export function nhoCauNoi(com: string, con: ChildProcess): void {
+  const thoat = new Promise<void>((xong) => {
+    if (con.exitCode !== null || con.signalCode !== null) { xong(); return; }
+    con.once('close', () => xong());
+    con.once('error', () => xong());
+  });
+  cauNoiCuaCong.set(com, thoat);
+  void thoat.then(() => { if (cauNoiCuaCong.get(com) === thoat) cauNoiCuaCong.delete(com); });
+}
+
+/** Chờ cầu nối trước trên `com` thả cổng, tối đa `choMs` (quá thì đi tiếp: Windows còn báo bận thì thử lại). */
+export async function choThaCong(com: string, choMs = CHO_THA_CONG_MS): Promise<void> {
+  const thoat = cauNoiCuaCong.get(com);
+  if (!thoat) return;
+  let hen: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([thoat, new Promise<void>((xong) => { hen = setTimeout(xong, choMs); })]);
+  clearTimeout(hen);
+}
+
+/** Lỗi "cổng đang bị chương trình khác dùng" (docKetQua đổi từ UnauthorizedAccess). */
+export const laCongBan = (e: unknown): boolean => e instanceof LoiDay && /đang bị chương trình khác dùng/.test(e.message);
+
+const ngu = (ms: number) => new Promise<void>((xong) => setTimeout(xong, ms));
+
+/**
+ * Bọc một cách chạy kịch bản PowerShell: kịch bản trên một cổng (biến BT_COM) chờ cầu nối trước thả cổng, và chạy lại khi
+ * PowerShell báo cổng bận (dòng LOI UnauthorizedAccess, lúc mở cổng, chưa ghi gì). Kịch bản không có BT_COM: chạy thẳng.
+ */
+export function choCongRoiChay(chay: ChayPs, tuy: TuyChonCong = {}): ChayPs {
+  return async (lenh, bien, choMs) => {
+    const com = bien.BT_COM;
+    if (!com) return chay(lenh, bien, choMs);
+    await choThaCong(com, tuy.choThaMs);
+    const soLan = tuy.soLanThu ?? SO_LAN_THU_LAI_CONG;
+    for (let lan = 0; ; lan++) {
+      const ra = await chay(lenh, bien, choMs);
+      if (!/^\uFEFF?LOI\tUnauthorizedAccess/m.test(ra) || lan >= soLan) return ra;
+      await ngu(tuy.nhipMs ?? NHIP_THU_LAI_CONG_MS);
+    }
+  };
+}
+
+/** PowerShell thật, chạy một lần (chayPowerShell bọc thêm chờ cổng). */
+export const chayPowerShellMotLan: ChayPs = (lenh, bien, choMs) => new Promise((xong, hong) => {
   if (process.platform !== 'win32') { hong(new LoiDay('Dây RS232 chỉ dùng được trên máy Windows.')); return; }
   const ma = Buffer.from(lenh, 'utf16le').toString('base64');
   execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', ma],
@@ -65,6 +132,9 @@ export const chayPowerShell: ChayPs = (lenh, bien, choMs) => new Promise((xong, 
       else hong(new LoiDay(`Không chạy được PowerShell: ${loi?.message ?? 'không rõ lỗi'}`));
     });
 });
+
+/** PowerShell thật: kịch bản trên cổng COM chờ cổng rảnh (2.20.1, choCongRoiChay); lệnh khác (cập nhật…) chạy thẳng. */
+export const chayPowerShell: ChayPs = choCongRoiChay(chayPowerShellMotLan);
 
 /** Khung chung cho mọi đoạn lệnh. */
 export const khung = (than: string) => String.raw`$ErrorActionPreference = 'Stop'
@@ -451,13 +521,30 @@ export function moCauNoiTienTrinh(com: string, tao: () => ChildProcess, choMs = 
   });
 }
 
-/** Cầu nối thật: PowerShell có sẵn trong Windows chạy LENH_CAU_NOI. */
+/**
+ * 2.20.1 — mở cầu nối như moCauNoiTienTrinh, nhưng trước hết chờ cầu nối trước trên cùng cổng thoát (choThaCong), nhớ
+ * tiến trình mới (nhoCauNoi), và mở lại khi Windows còn báo cổng bận (laCongBan) — xem "Windows thả cổng COM chậm" ở trên.
+ */
+export async function moCauNoiChoCong(com: string, tao: () => ChildProcess, tuy: TuyChonCong = {}, choMoMs = CHO_MO_CONG_MS): Promise<Duplex> {
+  await choThaCong(com, tuy.choThaMs);
+  const soLan = tuy.soLanThu ?? SO_LAN_THU_LAI_CONG;
+  for (let lan = 0; ; lan++) {
+    try {
+      return await moCauNoiTienTrinh(com, () => { const con = tao(); nhoCauNoi(com, con); return con; }, choMoMs);
+    } catch (e) {
+      if (!laCongBan(e) || lan >= soLan) throw e;
+      await ngu(tuy.nhipMs ?? NHIP_THU_LAI_CONG_MS);
+    }
+  }
+}
+
+/** Cầu nối thật: PowerShell có sẵn trong Windows chạy LENH_CAU_NOI (2.20.1: chờ cổng rảnh — moCauNoiChoCong). */
 export const moCauNoiPowerShell: MoCauNoi = (com, baud) => {
   kiemCom(com, baud);
   if (process.platform !== 'win32') return Promise.reject(new LoiDay('Dây RS232 chỉ dùng được trên máy Windows.'));
   const ma = Buffer.from(LENH_CAU_NOI, 'utf16le').toString('base64');
   const choKhoi = String(Math.max(CHO_XAC_NHAN_MS, giayDay(256, baud) * 2000));
-  return moCauNoiTienTrinh(com, () => spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', ma],
+  return moCauNoiChoCong(com, () => spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', ma],
     { env: { ...process.env, BT_COM: com, BT_BAUD: String(baud), BT_CHO_KHOI: choKhoi }, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] }));
 };
 

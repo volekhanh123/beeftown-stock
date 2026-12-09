@@ -9,7 +9,9 @@
  *   - máy chủ nhỏ: mã bí mật, trang, trạng thái, một lần đồng bộ mỗi lúc, bước đang làm, câu lỗi kèm chi tiết;
  *   - src/mot-nut.ts chạy thật (thư mục tạm, kho 127.0.0.1:1): thư mục riêng, đóng cửa sổ thì tắt — KHÔNG bấm Đồng bộ ở đây
  *     (tiến trình con dùng PowerShell thật, có thể mở cổng COM thật của máy);
- *   - đóng gói, workflow, tài liệu.
+ *   - đóng gói, workflow, tài liệu;
+ *   - 2.20.1: cả lần bấm qua cầu nối giả giữ cổng như Windows (tiến trình thật, file khoá) — cách mở của 2.20.0 báo cổng bận
+ *     ở bước gửi như ở quán 09/12, moCauNoiChoCong thì xong.
  *
  *     cd can-app && npx bun test/thu-mot-nut.ts
  *
@@ -22,7 +24,8 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { Duplex } from 'node:stream';
 import type { TuyChonKetNoi } from '../src/giao-thuc.ts';
-import { LoiDay, type ChayPs, type MoCauNoi } from '../src/day-rs232.ts';
+import { LoiDay, moCauNoiChoCong, moCauNoiTienTrinh, type ChayPs, type MoCauNoi } from '../src/day-rs232.ts';
+import { CAU_NOI_KHOA, chayBun, choThaKhoa } from './thu-day-chinh.ts';
 import {
   BAUD_MOT_NUT, LoiDongBo, UngDung, duongDanMotNut, quyenCuaVai, type BuocDongBo, type DanhMucKho, type NguoiDung,
 } from '../src/nghiep-vu.ts';
@@ -391,6 +394,34 @@ export async function thuMotNut(ok: Ok, h: TroGiup): Promise<void> {
       ok('README: mục "Bản 2.19" (chương trình một nút, chưa thử đọc / ghi qua dây trên cân thật, cách thử ở quán)',
         /## Bản 2\.19 — Beeftown Đồng bộ cân/.test(rd) && /Thử ở quán \(2\.19\)/.test(rd) && rd.includes('BeeftownDongBoCan.exe'));
       ok('Bản đồ can-app/CLAUDE.md có ba file mới', ['src/mot-nut.ts', 'src/may-chu-mot-nut.ts', 'src/mot-nut.html'].every(f => doc('CLAUDE.md').includes(f)));
+    }
+
+    console.log('6n6 · 2.20.1 — một nút qua cầu nối giữ cổng như Windows (thấy ở quán 09/12: đọc xong, gửi báo cổng bận)');
+    {
+      // Cầu nối giả là tiến trình thật giữ "cổng" bằng file khoá: đóng xong còn giữ cổng 1 giây như cầu nối PowerShell thật.
+      const khoa = path.join(tam, 'khoa-COM3');
+      const taoCau = (can: CanGia, com: string) => chayBun(CAU_NOI_KHOA, { KHOA: khoa, COM: com, CONG: String(can.cong), THA_MS: '1000' });
+      const ud = (moCauNoi: MoCauNoi) => new UngDung(ddMoi(), {
+        danhMuc: async () => DM(), mang: [], mac: async () => null, tuyHaiChieu: NHANH, choXacNhanMs: [0],
+        moCauNoi, chayPs: ps.chay, gui: async () => { throw new Error('không được gửi qua 33571'); },
+      });
+      comMay = [['COM3', 'Prolific PL2303GT USB Serial COM Port (COM3)']];
+
+      const canCu = await canMoi();
+      const eCu = await loiCua(() => ud(async (com) => moCauNoiTienTrinh(com, taoCau(canCu, com))).dongBoMotNut());
+      ok('HỒI QUY 09/12 (cách mở cổng của 2.20.0): đọc cân xong, bước gửi báo "Cổng COM3 đang bị chương trình khác dùng", chưa ghi gì xuống cân',
+        !!eCu && /Cổng COM3 đang bị chương trình khác dùng/.test(eCu.message) && canCu.khoi.length === 0
+        && canCu.yeuCau.includes('UPL\tPLU\t'), eCu?.message);
+      ok('… cổng được thả sau đó', await choThaKhoa(khoa));
+
+      const canMoiCau = await canMoi();
+      const t0 = Date.now();
+      const kq = await ud(async (com) => moCauNoiChoCong(com, taoCau(canMoiCau, com))).dongBoMotNut();
+      ok('2.20.1: cùng cầu nối giữ cổng đó → chờ cổng được thả giữa đọc, gửi và đọc lại; gửi 1 mới, 1 đổi, cân đọc lại khớp',
+        kq.xacNhan && kq.them === 1 && kq.sua === 1 && /Xong: đã gửi 1 hàng mới, 1 hàng đổi, cân đọc lại khớp kho/.test(kq.cau)
+        && canMoiCau.du.phan.PLU.some(d => d.includes('\t10002\t')), `${JSON.stringify(kq)} · ${Date.now() - t0} ms`);
+      ok('… cổng được thả sau khi xong', await choThaKhoa(khoa));
+      comMay = COM_MAY;
     }
   } finally {
     for (const c of cacCan) await c.dong();
