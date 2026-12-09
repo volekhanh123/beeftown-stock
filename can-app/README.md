@@ -201,6 +201,27 @@ Trước khi thử: **đóng TM-xA** trên mọi máy; quầy vắng; có sẵn 
 
 Ghi lại bước nào được / không được (và câu báo nguyên văn) để sửa `CAN-TMA.md` mục "đã thử / chưa thử".
 
+## Bản 2.20.1 — sửa: cổng COM báo bận ngay sau khi đọc cân
+
+Thấy ở quán 09/12/2026: Beeftown Đồng bộ cân 2.20.0 đọc được cân qua dây (Prolific PL2303GT, COM9), sang bước gửi thì báo
+"Cổng COM9 đang bị chương trình khác dùng", bấm lại lần nào cũng vậy. Không có chương trình nào khác mở cổng: chính chương
+trình vừa đóng cổng sau bước đọc, Windows còn giữ cổng chừng 0,4 giây nữa, mà bước gửi đã mở lại sau chừng 0,25 giây.
+Thử lại đúng nhịp đó trên COM9 thật (chỉ mở / đóng cổng, không gửi byte nào): 3 / 3 lần bận. Lần lỗi chưa ghi gì xuống cân.
+
+Từ 2.20.1 (`src/day-rs232.ts`, mục "Windows thả cổng COM chậm"):
+
+- Mỗi cổng COM nhớ lần mở gần nhất của chương trình; mở cổng lần sau thì **chờ lần trước thả hẳn cổng** (tối đa 5 giây).
+- Windows vẫn báo cổng bận thì **thử lại** mỗi 0,25 giây, chừng 3 giây, rồi mới báo "đang bị chương trình khác dùng".
+  Bận lúc mở cổng là chưa gửi byte nào, nên thử lại không gửi chồng.
+- Áp cho mọi việc qua dây của cả hai chương trình: Beeftown Đồng bộ cân (đọc → gửi → đọc lại) và Beeftown Cân khi dùng dây
+  làm đường chính (gửi rồi đọc lại để kiểm, Kiểm tra dây). Đường WiFi không đổi.
+
+Kiểm thử: `test/thu-day-chinh.ts` 6m5 và `test/thu-mot-nut.ts` 6n6 dùng cầu nối giả là tiến trình thật giữ "cổng" bằng
+file khoá như Windows (đóng xong còn giữ thêm một lúc). Cách mở của 2.20.0 báo bận đúng như ở quán; 2.20.1 thì xong.
+
+**Thử ở quán (2.20.1):** cắm dây, trên cân bấm `Prog → 4 → 3`, mở Beeftown Đồng bộ cân 2.20.1, bấm **Đồng bộ cân**. Phải ra
+"Xong: đã gửi …, cân đọc lại khớp kho" hay "Cân đã khớp kho". Rồi gọi thử một hàng vừa gửi trên cân, in một tem.
+
 ## Bản 2.20 — cân hiện và in khối lượng theo gam
 
 Khánh 04/12/2026: "thay vì là 0.12 kí thành 12x gram", cả trên màn cân lẫn trên tem. Cân TM-A có thông số 212 "System
