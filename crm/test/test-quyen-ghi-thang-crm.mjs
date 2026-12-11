@@ -298,6 +298,11 @@ await nhom('8 · CỔNG — mọi hàm definer authenticated gọi được ph�
     tro_ly_ds_cuoc: 'tu_kiem_vai', tro_ly_xem_cuoc: 'tu_kiem_vai', tro_ly_nhan_cuoc: 'tu_kiem_vai',
     tro_ly_tra_cuoc: 'tu_kiem_vai', tro_ly_nv_gui: 'tu_kiem_vai', tro_ly_nv_dang_go: 'tu_kiem_vai',
     tro_ly_dang_truc: 'tu_kiem_vai',
+    // 0133 — thông báo đặt bàn trên điện thoại: chủ; quản lý, thu ngân, marketing đang làm (tập của crm_cn_duoc); máy của
+    // chính mình. Người không được nhận: trả {} — thủ kho, quầy, kế toán, đã nghỉ, không nhan_su
+    // (test-dat-ban-thong-bao-day.mjs nhóm 1).
+    dat_ban_push_cua_toi: 'tu_kiem_vai', dat_ban_push_dang_ky: 'tu_kiem_vai', dat_ban_push_huy: 'tu_kiem_vai',
+    dat_ban_push_thu: 'tu_kiem_vai',
     // 0126 — policy đọc nhật ký tro_ly_luot: chỉ trả lời CHÍNH người gọi có được đọc cuộc đó không (chủ mọi cuộc, quản lý
     // cuộc chi nhánh mình); test-tro-ly-trang.mjs nhóm 11, test-quyen-doc-crm.mjs.
     tro_ly_luot_duoc_doc: 'policy',

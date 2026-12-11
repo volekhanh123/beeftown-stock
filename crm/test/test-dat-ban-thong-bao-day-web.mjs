@@ -134,6 +134,9 @@ await nhom('4 · LỆNH POST /noi-bo/dat-ban/thong-bao — không ném lỗi, ki
   c = client({ data: { ok: false, ly_do: 'quyen' }, error: null });
   kq = await xuLyThongBao(fd({ lam: 'dang_ky', may }), c);
   ok('Database từ chối vai: ly_do quyen đi nguyên', !kq.ok && kq.ly_do === 'quyen');
+  c = client({ data: {}, error: null });
+  kq = await xuLyThongBao(fd({ lam: 'dang_ky', may }), c);
+  ok('Database trả {} (người không được nhận) → quyen', !kq.ok && kq.ly_do === 'quyen');
   c = client({ data: { ok: false, ly_do: '<script>' }, error: null });
   kq = await xuLyThongBao(fd({ lam: 'dang_ky', may }), c);
   ok('ly_do lạ từ database → loi (không trả chữ lạ về trang)', kq.ly_do === 'loi');
@@ -217,13 +220,24 @@ await nhom('5 · SERVICE WORKER /dat-ban-sw.js — chạy trong máy ảo', asyn
   };
   cuaSo = [];
   ok('Bấm tin, chưa cửa sổ nào: mở đúng trang trên beeftown.vn', await bam(tin.url) && mo.at(-1) === `https://beeftown.vn${tin.url}`, mo.at(-1));
-  let toi = null, sang = 0;
-  cuaSo = [{ url: 'https://beeftown.vn/noi-bo/kho', focus: async () => { sang++; }, navigate: async u => { toi = u; return null; } }];
+  let toi = null, sang = 0, moTruoc = mo.length;
+  cuaSo = [{ url: 'https://beeftown.vn/noi-bo/dat-ban?loc=hom_nay', focus: async () => { sang++; }, navigate: async u => { toi = u; return null; } }];
   await bam(tin.url);
-  ok('Bấm tin, đang mở một trang nội bộ: chuyển cửa sổ đó tới đúng yêu cầu và đưa lên', toi === `https://beeftown.vn${tin.url}` && sang === 1);
-  cuaSo = [{ url: 'https://beeftown.vn/noi-bo', focus: async () => { sang++; }, navigate: async () => { throw new TypeError('không điều khiển'); } }];
+  ok('Bấm tin, đang mở màn Đặt bàn: chuyển cửa sổ đó tới đúng yêu cầu và đưa lên', toi === `https://beeftown.vn${tin.url}` && sang === 1
+    && mo.length === moTruoc);
+  // Rà soát 11/12: cửa sổ đầu tiên cùng web có thể là trang công khai (service worker không điều khiển → navigate hỏng)
+  // hay màn kho đang nhập dở — không được đưa nhầm lên, không được chuyển trang đang làm.
+  toi = null; moTruoc = mo.length;
+  cuaSo = [{ url: 'https://beeftown.vn/', focus: async () => { sang++; }, navigate: async () => { throw new TypeError('không điều khiển'); } },
+           { url: 'https://beeftown.vn/noi-bo/kho/kiem-ke', focus: async () => { sang++; }, navigate: async u => { toi = u; return null; } }];
   await bam(tin.url);
-  ok('Cửa sổ không cho chuyển: vẫn đưa lên, không vỡ', sang === 2);
+  ok('Đang mở trang công khai và màn kho: KHÔNG đụng hai cửa sổ đó, mở cửa sổ mới tới đúng yêu cầu',
+    toi === null && sang === 1 && mo.length === moTruoc + 1 && mo.at(-1) === `https://beeftown.vn${tin.url}`, `${toi} ${sang} ${mo.at(-1)}`);
+  moTruoc = mo.length;
+  cuaSo = [{ url: 'https://beeftown.vn/noi-bo/dat-ban', focus: async () => { sang++; }, navigate: async () => { throw new TypeError('không điều khiển'); } }];
+  await bam(tin.url);
+  ok('Màn Đặt bàn không cho chuyển: mở cửa sổ mới tới đúng yêu cầu, không vỡ', sang === 1 && mo.length === moTruoc + 1
+    && mo.at(-1) === `https://beeftown.vn${tin.url}`);
   const truoc = mo.length;
   cuaSo = [];
   await bam('https://evil.example.com');
@@ -244,6 +258,16 @@ await nhom('6 · MANIFEST, HEADER, TRANG ĐẶT BÀN', async () => {
     && trang.includes('apple-touch-icon') && trang.includes('apple-mobile-web-app-capable'));
   ok('Mỗi dòng có id dat-ban-<mã> — khớp đường dẫn #dat-ban-<mã> của tin đẩy', trang.includes('id={`dat-ban-${d.ma_dat_ban}`}')
     && XL.soanDay({ id: 'x', loai: 'moi', ma: 'BT-7Q2K', ngay: '2026-12-11', gio: '19:00', so_khach: 2 }, '2026-12-11', 0).url.endsWith('#dat-ban-BT-7Q2K'));
+  // Rà soát 11/12: CSS có phạm vi của Astro không tới phần tử script dựng lúc chạy — ô hiện cỡ chữ mặc định.
+  const kieu = trang.slice(trang.indexOf('<style>'), trang.indexOf('</style>'));
+  const truot = [...kieu.matchAll(/\.tb-day\s+([^{,]+)/g)].map(m => m[1].trim()).filter(x => !x.startsWith(':global('));
+  ok('CSS của ô thông báo (phần tử script dựng) đều :global', kieu.includes('.tb-day :global(h2)') && truot.length === 0, truot.join(' | '));
+  // Rà soát 11/12: câu đúng sự thật (CLAUDE.md mục 5, 7) — gửi thử chỉ là đã nhận yêu cầu; "Đã tắt" chỉ khi máy thật sự thôi nhận.
+  ok('Gửi thử: câu nói "đã nhận yêu cầu", không nói "đã gửi"', /daThu:\s*\{ vi: 'Đã nhận yêu cầu/.test(trang) && !/'Đã gửi/.test(trang));
+  const thanTat = trang.slice(trang.indexOf('async function tat('), trang.indexOf('function veO('));
+  ok('Tắt: chỉ báo "Đã tắt" khi trình duyệt hủy được hoặc database xóa được máy, không thì báo chưa tắt được',
+    /if \(huyMay \|\| kq\.ok\)/.test(thanTat) && thanTat.indexOf('nhoTat(true)') > thanTat.indexOf('if (huyMay')
+    && /C\.tatHong/.test(thanTat), thanTat.slice(0, 120));
   ok('Đăng ký service worker đúng file, đúng phạm vi', trang.includes(`register('/dat-ban-sw.js', { scope: '/noi-bo/' })`));
   ok('Script dựng chữ bằng textContent, không gán innerHTML', !/\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML/.test(trang.split('<script>')[1] ?? ''));
   const dung = new Set([...(trang.split('<script>')[1] ?? '').matchAll(/\bC\.(\w+)/g)].map(m => m[1]));

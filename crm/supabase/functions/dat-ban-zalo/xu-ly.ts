@@ -255,6 +255,18 @@ export function soanDay(v: Viec, homNay: string, luc: number): TinDay {
   return { title, body, url: `/noi-bo/dat-ban?loc=cho${ma ? `#dat-ban-${ma}` : ''}`, tag: `dat-ban-${ma || v.id}` };
 }
 
+/**
+ * Dịch vụ đẩy giữ tin bao lâu khi máy tắt / mất mạng (giây). Tin cũ là tin sai ("Còn 30 phút tới giờ hẹn" hiện sau giờ
+ * hẹn), nên giữ ngắn: tin mới, nhắc 15 phút 30 phút; nhắc giờ hẹn tới giờ hẹn thôi (ít nhất 60 giây). Rà soát 11/12/2026.
+ */
+export function ttlDay(v: Viec, luc: number): number {
+  if (v.loai !== 'nhac_hen') return 1800;
+  const con = Math.round((Date.parse(v.hen_luc) - luc) / 1000);
+  return Number.isFinite(con) ? Math.min(1800, Math.max(60, con)) : 60;
+}
+/** Tin thử: 10 phút — quá thì không còn ai đứng chờ. */
+const TTL_THU = 600;
+
 /** Tin thử (nút "Gửi thử" ở /noi-bo/dat-ban) — không dữ liệu khách. */
 export const TIN_THU: TinDay = {
   title: '🔔 Thông báo thử',
@@ -303,9 +315,9 @@ async function chuanBiKhoa(goi: GoiRpc): Promise<{ khoa: KhoaVapid | null; loi: 
 }
 
 /** Đẩy một tin tới danh sách máy, ghi kết quả từng máy. Trả số máy nhận và mã HTTP từng máy. */
-async function dayToiMay(goi: GoiRpc, f: typeof fetch, may: MayNhan[], tin: TinDay, khoa: KhoaVapid) {
+async function dayToiMay(goi: GoiRpc, f: typeof fetch, may: MayNhan[], tin: TinDay, khoa: KhoaVapid, ttlGiay: number) {
   const now = Date.now();
-  const ma = await Promise.all(may.map(m => dayMot(f, m, tin, khoa, now)));
+  const ma = await Promise.all(may.map(m => dayMot(f, m, tin, khoa, now, undefined, ttlGiay)));
   const g = await goi('dat_ban_push_ghi_may', { p_ket_qua: may.map((m, i) => ({ endpoint: m.endpoint, ma: ma[i] })) });
   if (g.error) console.error('[dat-ban-zalo] ghi kết quả máy hỏng:', g.error.message);
   return { toi: ma.filter(x => x >= 200 && x < 300).length, ma };
@@ -372,7 +384,7 @@ export async function chayLuot(pt: PhuThuoc): Promise<KetQuaLuot> {
     const thu = await goi('dat_ban_push_lay_thu', {});
     const may = Array.isArray(thu.data) ? thu.data as MayNhan[] : [];
     if (thu.error) console.error('[dat-ban-zalo] lấy tin thử hỏng:', thu.error.message);
-    if (may.length) daThu = (await dayToiMay(goi, f, may, TIN_THU, day.khoa)).toi;
+    if (may.length) daThu = (await dayToiMay(goi, f, may, TIN_THU, day.khoa, TTL_THU)).toi;
   }
 
   for (const v of d.viec) {
@@ -394,7 +406,7 @@ export async function chayLuot(pt: PhuThuoc): Promise<KetQuaLuot> {
           kq = { ok: false, maTin: null, loi: `Đọc máy nhận: ${ds.error?.message ?? 'dữ liệu lạ'}`, thuLai: true, loiLuot: true };
         } else {
           const may = ds.data as MayNhan[];
-          const { toi, ma } = await dayToiMay(goi, f, may, soanDay(v, d.hom_nay, luc), day.khoa);
+          const { toi, ma } = await dayToiMay(goi, f, may, soanDay(v, d.hom_nay, luc), day.khoa, ttlDay(v, luc));
           if (toi > 0) kq = { ok: true, maTin: `push ${toi}/${may.length}`, loi: null, thuLai: true, loiLuot: false };
           else if (may.length === 0 || ma.every(x => x === 404 || x === 410)) {
             // Không còn máy nào: nơi nhận vừa tự tắt (dat_ban_push_ghi_may), lượt sau tin này thành bo_qua.

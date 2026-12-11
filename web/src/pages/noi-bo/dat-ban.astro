@@ -151,6 +151,7 @@ try {
 const oDay = await henODay;
 const cauDay = dichNB(nn, {
   tieuDe:         { vi: 'Thông báo trên điện thoại', en: 'Phone notifications' },
+  tenApp:         { vi: 'Đặt bàn', en: 'Bookings' },
   chuaSanSang:    { vi: 'Thông báo chưa sẵn sàng', en: 'Notifications are not ready yet' },
   chuaSanSang2:   { vi: 'Hệ thống báo đặt bàn chưa chạy lần nào. Báo người quản trị kỹ thuật (web/README.md, mục "Thông báo đặt bàn trên điện thoại").',
                     en: 'The booking alert system has not run yet. Tell the technical admin (web/README.md, "Booking notifications on phones").' },
@@ -193,10 +194,12 @@ const cauDay = dichNB(nn, {
                     en: 'Xiaomi, Oppo, Vivo, Realme: open Settings, Apps, Chrome, allow Notifications and turn off battery saving for Chrome so alerts are not delayed.' },
   nutThu:         { vi: 'Gửi thử 1 thông báo', en: 'Send a test notification' },
   dangThu:        { vi: 'Đang gửi…', en: 'Sending…' },
-  daThu:          { vi: 'Đã gửi, thông báo tới trong vài giây (chậm nhất 1 phút)', en: 'Sent: it arrives within seconds (at most 1 minute)' },
+  daThu:          { vi: 'Đã nhận yêu cầu: thông báo thử sẽ tới trong khoảng 1 phút. Không thấy thì bấm Tắt rồi Bật lại.',
+                    en: 'Request received: the test notification should arrive within about a minute. If not, turn off and on again.' },
   thuHong:        { vi: 'Chưa gửi được, bấm Tắt rồi Bật lại', en: 'Could not send: turn off, then on again' },
   nutTat:         { vi: 'Tắt trên máy này', en: 'Turn off on this device' },
   daTat:          { vi: 'Đã tắt thông báo trên máy này', en: 'Notifications are off for this device' },
+  tatHong:        { vi: 'Chưa tắt được thông báo', en: 'Could not turn off notifications' },
   nutBatLai:      { vi: 'Bật lại', en: 'Turn on again' },
   loi:            { vi: 'Chưa bật được thông báo', en: 'Could not turn on notifications' },
   loi2:           { vi: 'Thử lại. Mất mạng hay phiên đăng nhập đã hết thì tải lại trang.',
@@ -218,7 +221,7 @@ const BO_LOC = [
     <link rel="apple-touch-icon" href="/kho/bieu-tuong-180.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content={nn === 'en' ? 'Bookings' : 'Đặt bàn'} />
+    <meta name="apple-mobile-web-app-title" content={cauDay.tenApp} />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   </Fragment>
   <h1>{t.h1}</h1>
@@ -300,11 +303,12 @@ const BO_LOC = [
 </NoiBo>
 
 <style>
-  .tb-day h2 { font-size: 1rem; margin: 0 0 .4rem; }
-  .tb-day p, .tb-day ol { margin: 0 0 .6rem; font-size: .9rem; }
-  .tb-day ol { padding-left: 1.25rem; }
-  .tb-day li { margin-bottom: .35rem; }
-  .tb-day .nb-dong-nut { margin-top: .25rem; }
+  /* Chữ trong ô do script dựng lúc chạy — không mang dấu data-astro-cid của trang, nên phải :global (rà soát 11/12). */
+  .tb-day :global(h2) { font-size: 1rem; margin: 0 0 .4rem; }
+  .tb-day :global(p), .tb-day :global(ol) { margin: 0 0 .6rem; font-size: .9rem; }
+  .tb-day :global(ol) { padding-left: 1.25rem; }
+  .tb-day :global(li) { margin-bottom: .35rem; }
+  .tb-day :global(.nb-dong-nut) { margin-top: .25rem; }
   /* Bấm thông báo mở #dat-ban-<mã>: dòng đó nổi lên. */
   .nb-dong:target { outline: 3px solid var(--do); outline-offset: 2px; scroll-margin-top: 5rem; }
 </style>
@@ -432,14 +436,21 @@ const BO_LOC = [
           b.textContent = kq.ok ? C.daThu : C.thuHong;
           b.disabled = false;
         } },
-        { chu: C.nutTat, phu: true, lam: async b => {
-          b.disabled = true;
-          nhoTat(true);
-          await s.unsubscribe().catch(() => false);
-          await gui('huy', { endpoint: s.endpoint });
-          ve(C.daTat, [], [{ chu: C.nutBatLai, lam: bat }]);
-        } },
+        { chu: C.nutTat, phu: true, lam: b => void tat(b, s) },
       ]);
+    }
+
+    // Chỉ báo "Đã tắt" khi máy thật sự thôi nhận: trình duyệt hủy đăng ký (dịch vụ đẩy trả 410, hàm tự xóa máy) hoặc
+    // database đã xóa máy. Cả hai hỏng (mất mạng): báo chưa tắt được, cho bấm lại (rà soát 11/12).
+    async function tat(b: HTMLButtonElement, s: PushSubscription) {
+      b.disabled = true;
+      const huyMay = await s.unsubscribe().catch(() => false);
+      const kq = await gui('huy', { endpoint: s.endpoint });
+      if (huyMay || kq.ok) {
+        nhoTat(true);
+        return ve(C.daTat, [], [{ chu: C.nutBatLai, lam: bat }]);
+      }
+      ve(C.tatHong, [C.loi2], [{ chu: C.nutThuLai, lam: b2 => void tat(b2, s) }]);
     }
 
     function veO(trangThai: ReturnType<typeof chonO>) {

@@ -25,17 +25,20 @@ self.addEventListener('push', function (e) {
   }));
 });
 
+// Bấm tin: chỉ dùng lại cửa sổ đang ở màn Đặt bàn (chuyển tới đúng yêu cầu rồi đưa lên). Không đụng trang công khai
+// (service worker không điều khiển, chuyển trang hỏng) hay màn kho đang nhập dở: không có màn Đặt bàn thì mở cửa sổ mới.
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var url = new URL(diaChi(e.notification.data && e.notification.data.url), self.location.origin).href;
+  function moMoi() { return self.clients.openWindow(url); }
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
     for (var i = 0; i < cs.length; i++) {
-      var c = cs[i];
-      if (new URL(c.url).origin === self.location.origin && 'focus' in c) {
-        return (c.navigate ? c.navigate(url).catch(function () { return c; }) : Promise.resolve(c))
-          .then(function (w) { return (w || c).focus(); });
+      var c = cs[i], u = new URL(c.url);
+      if (u.origin === self.location.origin && u.pathname.replace(/\/+$/, '') === '/noi-bo/dat-ban'
+          && c.navigate && 'focus' in c) {
+        return c.navigate(url).then(function (w) { return (w || c).focus(); }, moMoi);
       }
     }
-    return self.clients.openWindow(url);
+    return moMoi();
   }));
 });

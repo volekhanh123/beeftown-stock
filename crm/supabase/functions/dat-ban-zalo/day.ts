@@ -118,11 +118,11 @@ export interface MayNhan { endpoint: string; p256dh: string; auth: string }
 export interface TinDay { title: string; body: string; url: string; tag: string }
 
 /**
- * Đẩy một tin tới một máy. Trả mã HTTP của dịch vụ đẩy (201 = đã nhận; 404 / 410 = máy đã hủy đăng ký), 0 = không tới
+ * Đẩy một tin tới một máy. ttlGiay: dịch vụ đẩy giữ tin bao lâu khi máy không nhận được (xu-ly.ts, ttlDay). Trả mã HTTP của dịch vụ đẩy (201 = đã nhận; 404 / 410 = máy đã hủy đăng ký), 0 = không tới
  * được (mạng, hết giờ, địa chỉ lạ). Không bao giờ ném lỗi.
  */
 export async function dayMot(f: typeof fetch, may: MayNhan, tin: TinDay, khoa: KhoaVapid, now: number,
-  hetGioMs = 8_000): Promise<number> {
+  hetGioMs = 8_000, ttlGiay = 1800): Promise<number> {
   if (!diaChiDayHopLe(may.endpoint)) return 0;
   try {
     const than = await maHoaPush(enc.encode(JSON.stringify(tin)), tuB64u(may.p256dh), tuB64u(may.auth));
@@ -130,7 +130,7 @@ export async function dayMot(f: typeof fetch, may: MayNhan, tin: TinDay, khoa: K
       method: 'POST',
       headers: {
         Authorization: await vapid(may.endpoint, khoa, now), 'Content-Encoding': 'aes128gcm',
-        'Content-Type': 'application/octet-stream', TTL: '21600', Urgency: 'high',
+        'Content-Type': 'application/octet-stream', TTL: String(Math.max(0, Math.round(ttlGiay))), Urgency: 'high',
       },
       body: than,
       signal: AbortSignal.timeout(hetGioMs),

@@ -165,6 +165,8 @@ const LY_DO: readonly LyDo[] = ['quyen', 'chua_khoa', 'sai_may', 'chua_dang_ky',
 function docKetQua(data: unknown, error: { message: string } | null): TraLoiThongBao {
   if (error) return { ok: false, ly_do: 'loi' };
   const d = data as { ok?: unknown; ly_do?: unknown; so_may?: unknown } | null;
+  // {} = người không được nhận (hàm database trả rỗng như mọi hàm definer khác).
+  if (d && typeof d === 'object' && Object.keys(d).length === 0) return { ok: false, ly_do: 'quyen' };
   if (d?.ok === true) return typeof d.so_may === 'number' ? { ok: true, so_may: d.so_may } : { ok: true };
   return { ok: false, ly_do: LY_DO.includes(d?.ly_do as LyDo) ? d!.ly_do as LyDo : 'loi' };
 }

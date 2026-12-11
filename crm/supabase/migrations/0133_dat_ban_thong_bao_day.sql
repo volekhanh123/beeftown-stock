@@ -169,7 +169,7 @@ declare
   v_ns nhan_su := dat_ban_push_nguoi();
 begin
   if v_ns.id is null then
-    return jsonb_build_object('duoc', false);
+    return '{}'::jsonb;   -- không được nhận: rỗng, như hàm definer khác (test-noi-bo-hoc-vien.mjs)
   end if;
   return jsonb_build_object(
     'duoc', true,
@@ -192,10 +192,11 @@ security definer
 set search_path = public
 as $$
 declare
-  v_ns nhan_su := dat_ban_push_nguoi();
+  v_ns  nhan_su := dat_ban_push_nguoi();
+  v_dem integer;
 begin
   if v_ns.id is null then
-    return jsonb_build_object('ok', false, 'ly_do', 'quyen');
+    return '{}'::jsonb;   -- không được nhận: rỗng, như hàm definer khác (test-noi-bo-hoc-vien.mjs)
   end if;
   if not exists (select 1 from dat_ban_push_khoa where id = 1) then
     return jsonb_build_object('ok', false, 'ly_do', 'chua_khoa');
@@ -207,12 +208,18 @@ begin
     return jsonb_build_object('ok', false, 'ly_do', 'sai_may');
   end if;
 
-  -- Máy dùng chung đổi người: máy thuộc người bật gần nhất.
+  -- Máy dùng chung đổi người: máy thuộc người bật gần nhất — nhưng chỉ khi đúng là đăng ký đó của trình duyệt (cùng
+  -- khóa máy). Người khác biết địa chỉ mà gửi khóa khác thì không chiếm được máy (tin sẽ không giải mã được). Rà soát 11/12.
   insert into dat_ban_push_may as m (endpoint, nhan_su_id, p256dh, auth, ua)
   values (p_endpoint, v_ns.id, p_p256dh, p_auth, left(nullif(btrim(p_ua), ''), 200))
   on conflict (endpoint) do update
      set nhan_su_id = excluded.nhan_su_id, p256dh = excluded.p256dh, auth = excluded.auth, ua = excluded.ua,
-         dang_ky_luc = now(), loi_lan = 0, loi_cuoi = null;
+         dang_ky_luc = now(), loi_lan = 0, loi_cuoi = null
+   where m.nhan_su_id = excluded.nhan_su_id or (m.p256dh = excluded.p256dh and m.auth = excluded.auth);
+  get diagnostics v_dem = row_count;
+  if v_dem = 0 then
+    return jsonb_build_object('ok', false, 'ly_do', 'sai_may');
+  end if;
 
   -- Mỗi người tối đa 5 máy gần nhất.
   delete from dat_ban_push_may
@@ -236,7 +243,7 @@ end;
 $$;
 
 comment on function dat_ban_push_dang_ky(text, text, text, text) is
-  'Màn /noi-bo/dat-ban (0133): máy này nhận thông báo đặt bàn của người đang đăng nhập (chỉ vai đọc được đặt bàn). Chỉ nhận địa chỉ dịch vụ đẩy thật; mỗi người 5 máy gần nhất; bật nơi nhận kênh push của chi nhánh. Lỗi trả ly_do: quyen, chua_khoa, sai_may.';
+  'Màn /noi-bo/dat-ban (0133): máy này nhận thông báo đặt bàn của người đang đăng nhập (chỉ vai đọc được đặt bàn). Chỉ nhận địa chỉ dịch vụ đẩy thật; máy của người khác chỉ đổi chủ khi cùng khóa máy; mỗi người 5 máy gần nhất; bật nơi nhận kênh push của chi nhánh. Không được nhận: {}. Lỗi trả ly_do: chua_khoa, sai_may.';
 
 -- Tắt thông báo trên máy này (chỉ máy của chính mình).
 create or replace function dat_ban_push_huy(p_endpoint text)
@@ -251,7 +258,7 @@ declare
   v_dem integer;
 begin
   if v_ns.id is null then
-    return jsonb_build_object('ok', false, 'ly_do', 'quyen');
+    return '{}'::jsonb;   -- không được nhận: rỗng, như hàm definer khác (test-noi-bo-hoc-vien.mjs)
   end if;
   delete from dat_ban_push_may where endpoint = p_endpoint and nhan_su_id = v_ns.id;
   get diagnostics v_dem = row_count;
@@ -276,7 +283,7 @@ declare
   v_dem integer;
 begin
   if v_ns.id is null then
-    return jsonb_build_object('ok', false, 'ly_do', 'quyen');
+    return '{}'::jsonb;   -- không được nhận: rỗng, như hàm definer khác (test-noi-bo-hoc-vien.mjs)
   end if;
   update dat_ban_push_may set thu_luc = now() where endpoint = p_endpoint and nhan_su_id = v_ns.id;
   get diagnostics v_dem = row_count;

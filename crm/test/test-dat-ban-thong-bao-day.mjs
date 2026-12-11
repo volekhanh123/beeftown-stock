@@ -35,7 +35,7 @@ const GOC = join(__dirname, '..', '..');
 const nap = (...duong) => import(pathToFileURL(join(GOC, ...duong)).href);
 const XL = await nap('crm', 'supabase', 'functions', 'dat-ban-zalo', 'xu-ly.ts');
 const DAY = await nap('crm', 'supabase', 'functions', 'dat-ban-zalo', 'day.ts');
-const { chayLuot, xuLyYeuCau, soanDay, laPush, TIN_THU } = XL;
+const { chayLuot, xuLyYeuCau, soanDay, ttlDay, laPush, TIN_THU } = XL;
 const { b64u, tuB64u, maHoaPush, docKhoaVapid, taoKhoaVapid, vapid, diaChiDayHopLe, NGUOI_GUI_VAPID } = DAY;
 
 const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — BÁO ĐẶT BÀN BẰNG THÔNG BÁO ĐẨY (0133)');
@@ -279,9 +279,14 @@ await nhom('1 · QUYỀN — hàm nhân viên chỉ vai đọc được đặt b
     [UID.nghiViec, 'người đã nghỉ', false], [crypto.randomUUID(), 'tài khoản không có nhân sự', false],
   ]) {
     const c = await nv(uid, 'dat_ban_push_cua_toi');
-    const r = await dangKy(uid, await taoMay());
-    ok(`${ten}: ${duoc ? 'được' : 'không được'} bật thông báo`, c.duoc === duoc && r.ok === duoc
-      && (duoc || r.ly_do === 'quyen'), JSON.stringify({ c, r }));
+    const may = await taoMay();
+    const r = await dangKy(uid, may);
+    // Không được nhận: cả bốn hàm trả {} — rỗng như mọi hàm definer khác (test-noi-bo-hoc-vien.mjs quét điều này).
+    const rong = x => x && typeof x === 'object' && Object.keys(x).length === 0;
+    const h = duoc ? null : [await nv(uid, 'dat_ban_push_huy', may.endpoint), await nv(uid, 'dat_ban_push_thu', may.endpoint)];
+    ok(`${ten}: ${duoc ? 'được' : 'không được'} bật thông báo`, duoc
+      ? c.duoc === true && r.ok === true
+      : rong(c) && rong(r) && h.every(rong), JSON.stringify({ c, r, h }));
   }
   await donSach();
 });
@@ -305,8 +310,15 @@ await nhom('2 · ĐĂNG KÝ MÁY — một dòng mỗi máy, 5 máy mỗi ngư�
   n = await nhomPush();
   ok('Chủ bật: nơi nhận cho cả Q1 và Q7', n.map(x => x.ma).join() === 'q1,q7' && n.every(x => x.dang_nhan), JSON.stringify(n.map(x => x.ma)));
 
-  // Máy dùng chung: người bật sau nhận.
-  await dangKy(UID.thuNganA, m1);
+  // Rà soát 11/12: biết địa chỉ máy của người khác mà gửi khóa khác → không chiếm được (tin sẽ không giải mã được).
+  const lay = await nv(UID.thuNganA, 'dat_ban_push_dang_ky', m1b.endpoint, (await taoMay()).p256dh, m1b.auth, 'X');
+  const conCua = await mayCua(UID.qlA);
+  ok('Người khác gửi địa chỉ máy của quản lý với khóa khác: sai_may, máy vẫn của quản lý, khóa giữ nguyên',
+    lay.ok === false && lay.ly_do === 'sai_may' && conCua.length === 1 && conCua[0].p256dh === m1b.p256dh
+    && (await mayCua(UID.thuNganA)).length === 0, JSON.stringify({ lay, conCua }));
+
+  // Máy dùng chung: người bật sau nhận (cùng trình duyệt = cùng đăng ký, cùng khóa).
+  await dangKy(UID.thuNganA, m1b);
   ok('Máy dùng chung: thu ngân bật trên máy của quản lý → máy thuộc thu ngân', (await mayCua(UID.qlA)).length === 0
     && (await mayCua(UID.thuNganA)).length === 1);
 
@@ -401,7 +413,7 @@ await nhom('3 · GỬI — tin đẩy tới mọi máy của chi nhánh, giải 
     JSON.stringify(t));
   const chu = JSON.stringify(dv.nhan.map(x => x.tin));
   ok('Tin KHÔNG có tên, số điện thoại, ghi chú của khách', !/Trần|Bí Mật|0987654321|987654321|riêng tư/.test(chu), chu);
-  ok('Mọi tin: VAPID đúng, TTL 6 giờ, Urgency high, aes128gcm', dv.nhan.every(x => x.vapid.ok && x.headers.TTL === '21600'
+  ok('Mọi tin: VAPID đúng, TTL 30 phút, Urgency high, aes128gcm', dv.nhan.every(x => x.vapid.ok && x.headers.TTL === '1800'
     && x.headers.Urgency === 'high' && x.headers['Content-Encoding'] === 'aes128gcm'));
   const [dong] = await tin();
   ok('Dòng tin: da_gui, ghi số máy nhận', dong.ket_qua === 'da_gui' && dong.ma_tin_zalo === 'push 2/2', JSON.stringify(dong));
@@ -499,7 +511,7 @@ await nhom('4 · MẤT MẠNG — dịch vụ đẩy hỏng từng kiểu', asyn
   ok('Quản lý nghỉ việc (máy còn đăng ký): không nhận tin, nơi nhận Q1 tắt', dv.nhan.length === 0 && n[0].dang_nhan === false
     && kq.ok === true, JSON.stringify({ kq, n }));
   const c = await nv(UID.qlA, 'dat_ban_push_cua_toi');
-  ok('Người nghỉ: màn đặt bàn báo không được nhận', c.duoc === false);
+  ok('Người nghỉ: màn đặt bàn không hiện ô (hàm trả {})', c.duoc !== true && Object.keys(c).length === 0, JSON.stringify(c));
 
   // Đổi chi nhánh: thôi nhận Q1.
   await donSach();
@@ -586,6 +598,12 @@ await nhom('6 · PHẦN XỬ LÝ — chữ tin đẩy, webhook không đụng n�
   ok('Không tên, số, dịp, ghi chú trong tin đẩy', !/Nguyễn|0901234567|Sinh nhật|Gọi trước/.test(JSON.stringify([s, ngai])));
   const xau = soanDay({ ...v, loai: 'moi', ma: 'A&B#<x>' }, '2026-12-11', 0);
   ok('Mã lạ được mã hóa trong đường dẫn', xau.url === '/noi-bo/dat-ban?loc=cho#dat-ban-A%26B%23%3Cx%3E', xau.url);
+  // Rà soát 11/12: máy tắt lâu không được nhận tin cũ đã sai ("Còn 30 phút…" tới sau giờ hẹn) — dịch vụ đẩy giữ tin ngắn.
+  const luc = Date.parse('2026-12-11T11:15:00Z');
+  ok('TTL tin mới, nhắc 15 phút: 30 phút', ttlDay({ ...v, loai: 'moi' }, luc) === 1800 && ttlDay({ ...v, loai: 'nhac_15' }, luc) === 1800);
+  ok('TTL nhắc giờ hẹn: tới giờ hẹn thôi (45 phút còn lại → tối đa 30 phút; 10 phút còn lại → 10 phút; quá giờ → 60 giây)',
+    ttlDay(v, luc) === 1800 && ttlDay(v, Date.parse('2026-12-11T11:50:00Z')) === 600
+    && ttlDay(v, Date.parse('2026-12-11T12:30:00Z')) === 60 && ttlDay({ ...v, hen_luc: 'không phải ngày' }, luc) === 60);
   ok('laPush: chỉ tiền tố web-push.', laPush('web-push.abc') && !laPush('nhom.web-push.') && !laPush(null));
 
   // Webhook Zalo: lệnh "bật" từ một "chat" tên web-push.… không đụng nơi nhận push.
