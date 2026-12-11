@@ -12,7 +12,7 @@
  *   · không phải món sống: luật của repo (THIET-KE.md, "Dòng món") là món sống luôn có nhãn Món sống VÀ câu cảnh báo
  *     của chính món đó; một ô nhỏ chỉ có ảnh, tên, giá không chứa nổi câu cảnh báo, nên trang chủ không đưa món sống
  *     (F03 Tartare bò hoa tuyết, F19 Cơm trộn bò sống cay không có trong danh sách, và hàm vẫn chặn lần nữa);
- *   · ảnh của món không nằm trong ANH_KHONG_KHOP_MON (ba ảnh menu không còn khớp món, THIET-KE.md mục 7);
+ *   · ảnh của món không nằm trong ANH_KHONG_KHOP_MON (hai ảnh menu không còn khớp món, THIET-KE.md mục 7);
  *   · nhóm của món chưa có đủ hai món được chọn (không quá hai món một nhóm).
  * Số ô: sáu khi đủ sáu món; bốn khi chỉ bốn hay năm món đủ điều kiện (không ô lẻ trên lưới hai cột); dưới bốn món,
  * thực đơn rỗng hay đọc lỗi thì không ô nào (khối vẫn còn nhãn, tiêu đề, câu dẫn và nút Xem thực đơn).
@@ -42,12 +42,12 @@ export const MON_UNG_VIEN_TRANG_CHU: readonly string[] = Object.freeze([
 ]);
 
 /**
- * Ba ảnh menu không còn khớp hẳn món từ lần đổi tên món 30/11/2026 (THIET-KE.md mục 7): Bánh gạo phô mai, Canh đậu
- * phụ mala, Kem. Trang Thực đơn vẫn dùng (ảnh trong menu của quán); trang chủ thì không. Khoai tây chiên kimchi bò rời
- * danh sách này ngày 12/12/2026: ảnh của món đã là ảnh quán chụp đúng món (11/12/2026).
+ * Hai ảnh menu không còn khớp hẳn món từ lần đổi tên món 30/11/2026 (THIET-KE.md mục 7): Canh đậu phụ mala, Kem.
+ * Trang Thực đơn vẫn dùng (ảnh trong menu của quán); trang chủ thì không. Rời danh sách ngày 12/12/2026: Khoai tây
+ * chiên kimchi bò (ảnh quán chụp đúng món 11/12/2026) và Bánh gạo phô mai (khung hình cắt từ video quán quay món).
  */
 export const ANH_KHONG_KHOP_MON: ReadonlySet<IdAnh> = new Set<IdAnh>([
-  'mon-menu-banh-gao', 'mon-menu-canh-mala', 'mon-menu-kem',
+  'mon-menu-canh-mala', 'mon-menu-kem',
 ]);
 
 const TOI_DA_MOT_NHOM = 2;

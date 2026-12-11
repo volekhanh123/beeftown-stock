@@ -346,11 +346,11 @@
       }
     },
     "mon-menu-banh-gao": {
-      "mo_ta": "Bánh gạo phô mai (F29): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Bánh gạo phô mai (F29): khung hình cắt từ video quán quay món; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-10-24_BanhGaoPhoMai_Clip03.mp4): khung hình ở khoảng giây 0,6 của video quay món thật ngày 24/10/2026 (bánh đã rắc bột, rưới sốt, chưa cắt), cắt vuông 1080 × 1080 thành mon-menu-banh-gao.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "khung hình lấy bằng ffmpeg từ video quay tại quán, không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 12/12/2026: \"Có video thì cắt\"; thay ảnh trong menu in (ảnh Injeolmi cũ không còn khớp món)"
       },
       "goc": "mon-menu-banh-gao.jpg",
       "khung": {

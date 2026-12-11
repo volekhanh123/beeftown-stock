@@ -1444,10 +1444,10 @@ try {
     const khoiCua = m => KHOI_CUA_NHOM[m.nhom] ?? `nhom-${m.nhom}`;
     // Dòng chung thay nhãn trên từng ảnh món (Khánh 07/12/2026) — chép tay.
     const GHI_ANH = { vi: 'Ảnh món là ảnh minh họa.', en: 'Dish photos are for illustration.', ko: '요리 사진은 연출 이미지예요.' };
-    // Mười ba ảnh quán chụp (12/12/2026) là ảnh thật: chỉ chúng thì không cần dòng chung.
+    // Mười ba ảnh quán chụp và khung hình video bánh gạo (12/12/2026) là ảnh thật: chỉ chúng thì không cần dòng chung.
     const ANH_THAT_CUA_QUAN = ['mon-menu-tartare', 'mon-menu-caesar', 'mon-menu-salad-bo', 'mon-menu-com-trung-ca', 'mon-menu-com-tron-han',
       'mon-menu-com-chien', 'mon-menu-mi-y-bulgogi', 'mon-menu-mi-y-bo-bam', 'mon-menu-mien-xao', 'mon-menu-mi-lanh', 'mon-menu-canh-kimchi',
-      'mon-menu-canh-tuong-dau', 'mon-menu-khoai-tay'];
+      'mon-menu-canh-tuong-dau', 'mon-menu-khoai-tay', 'mon-menu-banh-gao'];
 
     /** Cuộn hết trang cho ảnh lazy tải xong, về đầu; trả về mọi thứ cần đo của trang Thực đơn. */
     const docTrang = p => p.evaluate(async () => {

@@ -90,7 +90,7 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
     '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#ECE6D9' },
   },
   'mon-menu-banh-gao': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#E1D1BE' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#6B6153' },
   },
   'mon-menu-rau-cuon': {
     '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#AFB58E' },

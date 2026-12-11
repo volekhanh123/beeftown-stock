@@ -268,7 +268,7 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
     alt: { vi: 'Kem', en: 'Ice Cream', ko: 'Ice Cream' },
   },
   'mon-menu-banh-gao': {
-    minhHoa: true,
+    minhHoa: false,
     alt: { vi: 'Bánh gạo phô mai', en: 'Cheesy Rice Cake', ko: 'Cheesy Rice Cake' },
   },
   'mon-menu-rau-cuon': {

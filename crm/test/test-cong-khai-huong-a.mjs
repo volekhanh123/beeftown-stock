@@ -261,7 +261,7 @@ const tdSua = (ma, sua, nn = 'vi') => nhomThucDon(thucDonGia('day-du', nn).map(d
 const maO = td => chonMonTrangChu(td).map(o => o.mon.ma);
 
 await nhom('6 · KHỐI «CẢ BỮA, CHO CẢ BÀN»: Ô MÓN CÓ ẢNH VÀ GIÁ (lib/mon-trang-chu.ts, BuaAnCungNhau.astro)', async () => {
-  // Danh sách ứng viên: một file, có thứ tự, dài hơn sáu; ảnh quán chụp đứng đầu; không món sống, không ba ảnh lệch.
+  // Danh sách ứng viên: một file, có thứ tự, dài hơn sáu; ảnh quán chụp đứng đầu; không món sống, không ảnh lệch.
   const nguonDs = readFileSync(join(SRC, 'lib', 'mon-trang-chu.ts'), 'utf8');
   ok('MON_UNG_VIEN_TRANG_CHU: một danh sách đóng băng, hơn sáu mã, không trùng, mã nào cũng có ảnh trong ANH_CUA_MON',
      Object.isFrozen(MON_UNG_VIEN_TRANG_CHU) && MON_UNG_VIEN_TRANG_CHU.length > 6
@@ -274,9 +274,9 @@ await nhom('6 · KHỐI «CẢ BỮA, CHO CẢ BÀN»: Ô MÓN CÓ ẢNH VÀ GI�
   const monSong = tdThu().monAn.flatMap(n => n.mon).filter(m => m.laMonSong).map(m => m.ma);
   ok(`Không món sống nào trong danh sách ứng viên (${monSong.join(', ')}: ô nhỏ không chứa nổi câu cảnh báo — luật Dòng món, THIET-KE.md)`,
      monSong.length >= 2 && !MON_UNG_VIEN_TRANG_CHU.some(ma => monSong.includes(ma)), monSong.join(', '));
-  ok('ANH_KHONG_KHOP_MON: đúng ba ảnh menu không còn khớp món (bánh gạo, canh mala, kem; khoai tây có ảnh quán chụp đúng món từ 12/12/2026); không ứng viên nào dùng',
-     JSON.stringify([...ANH_KHONG_KHOP_MON].sort()) === JSON.stringify(['mon-menu-banh-gao', 'mon-menu-canh-mala', 'mon-menu-kem'])
-       && DANH_MUC_ANH['mon-menu-khoai-tay']?.minhHoa === false
+  ok('ANH_KHONG_KHOP_MON: đúng hai ảnh menu không còn khớp món (canh mala, kem; từ 12/12/2026 khoai tây có ảnh quán chụp đúng món, bánh gạo có khung hình video đúng món); không ứng viên nào dùng',
+     JSON.stringify([...ANH_KHONG_KHOP_MON].sort()) === JSON.stringify(['mon-menu-canh-mala', 'mon-menu-kem'])
+       && DANH_MUC_ANH['mon-menu-khoai-tay']?.minhHoa === false && DANH_MUC_ANH['mon-menu-banh-gao']?.minhHoa === false
        && !MON_UNG_VIEN_TRANG_CHU.some(ma => ANH_KHONG_KHOP_MON.has(ANH_CUA_MON[ma])));
   ok('Danh sách ứng viên nằm ở MỘT chỗ: BuaAnCungNhau.astro không ghi mã món nào, chỉ gọi chonMonTrangChu(thucDon)',
      !/\b[FSD]\d{2}\b/.test(doc('components', 'BuaAnCungNhau.astro').replace(/\/\*[\s\S]*?\*\//g, ''))
@@ -307,8 +307,8 @@ await nhom('6 · KHỐI «CẢ BỮA, CHO CẢ BÀN»: Ô MÓN CÓ ẢNH VÀ GI�
   ok('Không quá hai món một nhóm: chỉ còn ứng viên nhóm Cơm và Mì Ý (thiếu F10, F12, F24, F13, F11, F01) → bốn ô, hai Cơm hai Mì Ý',
      JSON.stringify(maO(tdBo(['F10', 'F12', 'F24', 'F13', 'F11', 'F01']))) === JSON.stringify(['F04', 'F09', 'F05', 'F25']),
      maO(tdBo(['F10', 'F12', 'F24', 'F13', 'F11', 'F01'])).join(' '));
-  ok('Ứng viên chỉ có ảnh lệch thì không lên ô (danh sách thử F29 F27 F30 + bốn món hợp lệ → bốn ô hợp lệ)',
-     JSON.stringify(chonMonTrangChu(tdThu(), ['F29', 'F27', 'F30', 'F04', 'F09', 'F10', 'F12']).map(o => o.mon.ma)) === JSON.stringify(['F04', 'F09', 'F10', 'F12']));
+  ok('Ứng viên chỉ có ảnh lệch thì không lên ô (danh sách thử F27 F30 + bốn món hợp lệ → bốn ô hợp lệ)',
+     JSON.stringify(chonMonTrangChu(tdThu(), ['F27', 'F30', 'F04', 'F09', 'F10', 'F12']).map(o => o.mon.ma)) === JSON.stringify(['F04', 'F09', 'F10', 'F12']));
   ok('Ứng viên không có ảnh, món không thuộc phần Món ăn (Bộ sốt, đồ uống) thì không lên ô',
      chonMonTrangChu(tdThu(), ['X99', 'S03', 'D30', 'D13']).length === 0);
 
