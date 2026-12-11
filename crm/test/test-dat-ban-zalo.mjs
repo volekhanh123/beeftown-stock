@@ -20,7 +20,7 @@
  *   6. ton-kho — không áp dụng: không đụng kho.
  *   7. cau-chu — không câu raise mới; tin nhóm chỉ tiếng Việt (nhóm nhân viên Việt; màn nội bộ vẫn hai thứ tiếng).
  *   8. migration — 0132 chạy sau 0126 (suc_khoe_so_lieu), 0069 (nguoi_tao), 0047 (zalo_luc_hen).
- *   9. dich-vu-ngoai — đèn "Báo đặt bàn qua Zalo": số liệu suc_khoe_so_lieu() ở đây, màu và câu ở test-suc-khoe-web.mjs.
+ *   9. dich-vu-ngoai — đèn "Báo đặt bàn cho nhân viên": số liệu suc_khoe_so_lieu() ở đây, màu và câu ở test-suc-khoe-web.mjs.
  */
 
 import { join, dirname } from 'node:path';
@@ -702,8 +702,20 @@ await nhom('9 · EDGE FUNCTION TRÊN DATABASE THẬT (Zalo giả)', async () => 
   ok('Kết quả trả về không chứa token', !JSON.stringify(kq).includes('AbCdEfGh'));
 
   // Thiếu token, thiếu database, database hỏng.
-  kq = await chayLuot(pt(zalo(), { token: '' }));
-  ok('Thiếu token: lượt báo lỗi, ghi nhịp tim kèm lỗi', kq.ok === false && (await cauHinh()).loi_cuoi === 'Chưa đặt bí mật DAT_BAN_ZALO_BOT_TOKEN');
+  // 0133: thiếu token chỉ là lỗi khi có tin Zalo chờ gửi (quán chỉ dùng thông báo đẩy thì lượt vẫn chạy).
+  await donSach();
+  z = zalo();
+  kq = await chayLuot(pt(z, { token: '' }));
+  ok('Thiếu token, không nhóm Zalo nào: lượt vẫn chạy, không báo lỗi, không gọi Zalo',
+    kq.ok === true && z.goi.length === 0 && (await cauHinh()).loi_cuoi === null, JSON.stringify(kq));
+  await nhomCu();
+  await datBan();
+  z = zalo();
+  kq = await chayLuot(pt(z, { token: '' }));
+  const [thieu] = await tin();
+  ok('Thiếu token, có tin Zalo chờ: lượt báo lỗi, ghi nhịp tim kèm lỗi, tin chờ thử lại, không gọi Zalo',
+    kq.ok === false && (await cauHinh()).loi_cuoi === 'Chưa đặt bí mật DAT_BAN_ZALO_BOT_TOKEN' && z.goi.length === 0
+    && thieu?.ket_qua === 'loi' && thieu.thu_lai_luc !== null, JSON.stringify({ kq, thieu }));
   kq = await chayLuot(pt(zalo(), { rpc: null }));
   ok('Thiếu khóa database: ok false, không ném', kq.ok === false && /khóa database/.test(kq.loi_luot));
   let ghiNhip = null;
@@ -747,8 +759,10 @@ await nhom('9 · EDGE FUNCTION TRÊN DATABASE THẬT (Zalo giả)', async () => 
   res = await xuLyYeuCau(yc({ viec: 'gui' }), pt(zalo()));
   const jb = await res.json();
   ok('POST {"viec":"gui"} → chạy một lượt, 200', res.status === 200 && jb.ok === true, JSON.stringify(jb));
+  await db.query(`update dat_ban_zalo_tin set thu_lai_luc = now() - interval '1 second' where ket_qua = 'loi'`);
+  if (!(await tin(`t.ket_qua = 'loi'`)).length) await datBan();
   res = await xuLyYeuCau(yc({ viec: 'gui' }), pt(zalo(), { token: '' }));
-  ok('Thiếu token → 503', res.status === 503);
+  ok('Thiếu token, có tin Zalo chờ → 503', res.status === 503);
 
   const su = (text, { nguoi = 'chu.zalo', chat = 'nhom.moi', loaiChat = 'GROUP', ten = 'Khánh', bot = false, ev = 'message.text.received', boc = false } = {}) => {
     const e = { event_name: ev, message: { message_id: 'm', date: 1, message_type: 'CHAT_MESSAGE',

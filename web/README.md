@@ -615,7 +615,7 @@ Việc chạy nền đọc đúng số liệu của bảng sức khỏe 5 phút 
 | Tình huống | Làm gì |
 |---|---|
 | Đèn đỏ hai lượt liền (≥ 4 phút) | Báo. Đỏ một lượt rồi tự hết → không báo |
-| Ban đêm 22:00–07:00 | Chỉ đèn **hệ thống** (Bộ gửi Zalo, Bot Messenger, iPOS, Sổ kho, Máy dịch, Sao lưu dữ liệu, Báo đặt bàn qua Zalo, không đọc được số liệu) báo ngay. Đèn **khách** (Đặt bàn, Hồ sơ, Tin Zalo, Dọn dữ liệu cá nhân) giữ lại; lượt đầu sau 07:00 gửi gộp nếu vẫn đỏ |
+| Ban đêm 22:00–07:00 | Chỉ đèn **hệ thống** (Bộ gửi Zalo, Bot Messenger, iPOS, Sổ kho, Máy dịch, Sao lưu dữ liệu, Báo đặt bàn cho nhân viên, không đọc được số liệu) báo ngay. Đèn **khách** (Đặt bàn, Hồ sơ, Tin Zalo, Dọn dữ liệu cá nhân) giữ lại; lượt đầu sau 07:00 gửi gộp nếu vẫn đỏ |
 | Hết đỏ | Chờ 15 phút liền mới đóng sự cố; đỏ lại trong 15 phút vẫn là sự cố cũ, không báo lại; đỏ lại sau khi đã hết đỏ đủ 15 phút là lần hỏng mới, được báo như thường (kể cả khi tin hết đỏ của lần trước đang giữ tới 07:00). Sự cố đã báo → "đã ổn lại" / "hết đỏ, còn cần xem hôm nay" / "đã tắt"; chi nhánh ngừng hoạt động → đóng im lặng. Ban đêm, đèn hệ thống chỉ báo hết đỏ ngay khi tin báo đỏ của nó cũng đến trong đêm đó (người nhận đã biết); còn lại — đèn khách, đèn đã báo đỏ từ trước 22:00 như Sao lưu ổn lại lúc 3 giờ sáng — đợi 07:00 |
 | Một đèn đỏ đi đỏ lại | Tối đa 5 tin "mới đỏ" mỗi đèn từ 8 giờ sáng tới 8 giờ sáng hôm sau; tin thứ 5 nói rõ sẽ không nhắn riêng nữa tới bản tóm tắt |
 | 8 giờ sáng mỗi ngày | Tóm tắt, **kể cả khi mọi đèn Ổn** — không thấy tin sáng nghĩa là chính việc báo động đang hỏng. Lỡ 8 giờ thì gửi bù tới 22:00 |
@@ -879,7 +879,14 @@ Kiểm thử: `node crm/test/test-messenger.mjs` (database) và `node crm/test/t
 
 ---
 
-## Báo đặt bàn vào nhóm Zalo nhân viên (bot "Beeftown Đặt bàn", 0132)
+## Báo đặt bàn cho nhân viên
+
+Hai đường, chạy cùng một Edge Function `dat-ban-zalo`, cùng luật gửi (tin mới, nhắc 15 phút, nhắc trước giờ hẹn), dùng một
+hay cả hai: **nhóm Zalo nhân viên** (bot "Beeftown Đặt bàn", 0132 — mục ngay dưới) và **thông báo trên điện thoại**
+(Web Push như Hộp lead của Green Speed, 0133 — mục "Thông báo đặt bàn trên điện thoại"). Đèn "Báo đặt bàn cho nhân viên"
+trên bảng sức khỏe đếm chung cả hai.
+
+### Báo đặt bàn vào nhóm Zalo nhân viên (bot "Beeftown Đặt bàn", 0132)
 
 Khánh 11/12/2026: trước đó không đường nào báo cho nhân viên khi khách gửi yêu cầu đặt bàn — phải tự mở `/noi-bo/dat-ban`.
 Nay một bot Zalo **riêng** (Zalo Bot Platform, không đụng bot dịch `zalo-translate`) báo vào nhóm Zalo nhân viên:
@@ -909,18 +916,18 @@ cũng không làm cạn hạn mức tin của tháng. Chưa cài `DAT_BAN_ZALO_C
 chủ quán lấy mã). Thêm người được bật / tắt sau này: người đó nhắn riêng cho bot, mã của họ hiện ở Edge Functions →
 `dat-ban-zalo` → Logs (dòng "bỏ qua tin của mã Zalo …"), rồi thêm vào `DAT_BAN_ZALO_CHU`.
 
-**Đèn "Báo đặt bàn qua Zalo"** (bảng sức khỏe, khối Toàn thương hiệu; báo động xếp nhóm hệ thống): đỏ khi hàm quá 10 phút
-không chạy hay một yêu cầu quá 10 phút chưa tới nhóm; vàng khi lượt gần nhất lỗi, tin bị từ chối hẳn, hay bot chạy mà
-chưa nhóm nào nhận.
+**Đèn "Báo đặt bàn cho nhân viên"** (bảng sức khỏe, khối Toàn thương hiệu; báo động xếp nhóm hệ thống): đỏ khi hàm quá
+10 phút không chạy hay một yêu cầu quá 10 phút chưa tới nơi nhận nào (nhóm Zalo, điện thoại); vàng khi lượt gần nhất
+lỗi, tin bị Zalo từ chối hẳn, hay hàm chạy mà chưa nơi nào nhận.
 
-### Đưa lên chạy thật — việc của Khánh, theo thứ tự (sau khi PR được gộp)
+#### Đưa bot Zalo lên chạy thật — việc của Khánh, theo thứ tự (sau khi PR được gộp)
 
 1. Chạy `crm/supabase/migrations/0132_dat_ban_bao_zalo.sql` ở SQL Editor (cả file một lần), rồi `npm run doi-chieu` báo KHỚP.
 2. Tạo bot: trong Zalo mở mini app **Zalo Bot Creator** → Tạo bot → tên **Beeftown Đặt bàn** → chép token (chỉ dán vào bước 3,
    không gửi qua chat hay ghi vào repo).
 3. Supabase → Edge Functions → Secrets: `DAT_BAN_ZALO_BOT_TOKEN` = token bước 2.
-4. Deploy hàm `dat-ban-zalo` với **verify_jwt = false** (webhook của Zalo không mang khóa Supabase): hai file `index.ts`,
-   `xu-ly.ts`, entrypoint `index.ts`. Hàm đọc database bằng khóa service_role Supabase tự cấp.
+4. Deploy hàm `dat-ban-zalo` với **verify_jwt = false** (webhook của Zalo không mang khóa Supabase): ba file `index.ts`,
+   `xu-ly.ts`, `day.ts` (từ 0133), entrypoint `index.ts`. Hàm đọc database bằng khóa service_role Supabase tự cấp.
 5. Lịch chạy mỗi phút — SQL Editor (bật hai extension trước, hoặc Dashboard → Integrations → Cron):
    ```sql
    create extension if not exists pg_cron;
@@ -937,18 +944,18 @@ chưa nhóm nào nhận.
    ```
    Một đến hai phút sau, SQL Editor: `select lan_chay_cuoi, loi_cuoi, bot_ten, webhook_url from dat_ban_zalo_cau_hinh;`
    phải có giờ chạy vừa xong, `loi_cuoi` trống, `bot_ten` = Beeftown Đặt bàn — hàm chạy, token đúng, webhook đã đặt (web
-   bản mới thì đèn "Báo đặt bàn qua Zalo" vàng "chưa nhóm nào nhận tin"). Có lỗi: Edge Functions → `dat-ban-zalo` → Logs.
+   bản mới thì đèn "Báo đặt bàn cho nhân viên" vàng "chưa nơi nào nhận tin"). Có lỗi: Edge Functions → `dat-ban-zalo` → Logs.
 6. Nhắn riêng cho bot một câu bất kỳ từ Zalo của Khánh → bot trả "Mã Zalo của …: …". Đặt bí mật `DAT_BAN_ZALO_CHU` = mã đó
    (nhiều người: cách nhau dấu phẩy).
 7. Thêm bot vào nhóm Zalo nhân viên: trong Zalo Bot Creator chọn bot → mời vào nhóm; **trưởng nhóm** bấm link mời (nhóm của
    bot Zalo còn đang thử nghiệm).
 8. Trong nhóm: tag bot, gõ `bật` → bot trả "✅ Từ giờ nhóm này nhận tin đặt bàn mới…". Tag bot, gõ `thử` → xem tin mẫu.
 9. Thử thật: gửi một yêu cầu đặt bàn trên beeftown.vn → trong khoảng 1 phút nhóm có tin 🔔; bấm "Đã gọi xác nhận" rồi hủy
-   yêu cầu thử. Web bản mới: đèn xanh "1 nhóm Zalo đang nhận tin".
+   yêu cầu thử. Web bản mới: đèn xanh "1 nơi đang nhận tin".
 
 **Nếu Zalo không cho bot tự gửi vào nhóm** (tài liệu Zalo không nói rõ bot có tự nhắn vào nhóm khi không ai tag hay không;
-nhóm còn là tính năng thử nghiệm): tin hỏng với mã 422 hiện ở log và đèn vàng. Khi đó làm phương án dự phòng như hộp lead
-của Green Speed: Web Push cho điện thoại nhân viên (PWA trên màn hình chính, iOS 16.4 trở lên).
+nhóm còn là tính năng thử nghiệm): tin hỏng với mã 422 hiện ở log và đèn vàng. Khi đó tag bot gõ `tắt` và dùng thông báo
+trên điện thoại (mục dưới) — chạy được cả khi không có bot.
 
 **Tạm dừng:** tag bot gõ `tắt` (một nhóm), hay `select cron.unschedule('dat-ban-zalo');` (cả hệ thống — đèn đỏ sau 10 phút
 nếu còn nhóm đang nhận). **Đổi bot:** đổi `DAT_BAN_ZALO_BOT_TOKEN`; lượt kế tiếp tự kiểm bot và đặt webhook cho bot mới
@@ -963,6 +970,57 @@ Chi phí: Edge Function khoảng 43.200 lượt gọi mỗi tháng (trong hạn 
 cụ thể chưa công bố — hết hạn mức thì Zalo trả 429, tin thử lại tới khi gửi được hay qua giờ hẹn).
 
 Kiểm thử: `crm/test/test-dat-ban-zalo.mjs` (database và Edge Function với Zalo giả), `test-suc-khoe-web.mjs` nhóm 20 (đèn).
+
+### Thông báo đặt bàn trên điện thoại (Web Push, 0133)
+
+Khánh 11/12/2026: "cần làm cả như cái hộp lead bên gsnoibo ấy… ở đây cũng có thể tạo shortcut điện thoại để làm vậy".
+Nhân viên thêm `/noi-bo/dat-ban` ra màn hình chính, bấm **Bật thông báo**; khách gửi yêu cầu đặt bàn (website, Messenger) là
+điện thoại báo như tin nhắn, kể cả lúc tắt màn hình. Bấm vào thông báo mở đúng yêu cầu ở màn Đặt bàn (dòng đó viền đỏ).
+Cùng ba loại tin và cùng giờ với nhóm Zalo (tin mới; nhắc 15 phút 08:00–23:00; nhắc trước giờ hẹn). Không cần bot Zalo.
+
+**Ai nhận:** người có vai đọc được đặt bàn — chủ (mọi chi nhánh), quản lý, thu ngân, marketing (chi nhánh của mình); kiểm lại
+ở mỗi lần gửi (nghỉ việc, đổi vai, đổi chi nhánh là thôi nhận ngay). Mỗi người tối đa 5 máy. Thủ kho, nhân viên quầy, kế toán
+không thấy ô này.
+
+**Tin không ghi tên, số điện thoại, ghi chú của khách** (thông báo hiện trên màn hình khóa, ai cầm máy cũng đọc được): chỉ
+"🔔 Đặt bàn mới · 4 khách", ngày giờ hẹn; bấm vào (phải đăng nhập) mới thấy tên, số. Giống Hộp lead của gsnoibo. Muốn
+hiện tên, số ngay trên thông báo thì đổi `soanDay` trong `crm/supabase/functions/dat-ban-zalo/xu-ly.ts` (một chỗ).
+
+**Chạy thế nào.** Mỗi chi nhánh có máy bật thông báo là một "nơi nhận" kênh push trong `dat_ban_zalo_nhom`
+(`chat_id = 'web-push.<id chi nhánh>'`), nên hàng đợi, thử lại, nhắc của 0132 dùng nguyên. Lượt gửi mỗi phút thấy nơi nhận
+đó thì mã hóa tin (RFC 8291) và ký (VAPID) gửi tới dịch vụ đẩy của từng máy (Google cho Android / Chrome, Apple cho
+iPhone); một máy nhận là tin đã gửi. Máy đã gỡ app / tắt thông báo (dịch vụ trả 404 / 410) tự bị xóa; chi nhánh hết máy
+thì nơi nhận tự tắt. Khóa VAPID do hàm tự tạo ở lượt đầu, cất trong database (bảng chỉ service_role đọc; bản sao lưu
+hằng đêm đã mã hóa) — không có bí mật nào phải đặt. Xóa dòng `dat_ban_push_khoa` = đổi khóa: mọi máy phải bấm Bật lại.
+
+**Trên điện thoại** (ô "Thông báo trên điện thoại" ở đầu màn Đặt bàn tự chỉ đúng bước cho từng máy):
+
+| Máy | Làm một lần |
+|---|---|
+| iPhone (iOS 16.4 trở lên) | Mở `beeftown.vn/noi-bo/dat-ban` bằng **Safari** (không mở trong Zalo) → ⋯ → Chia sẻ → **Thêm vào MH chính** → mở biểu tượng **Đặt bàn** → **đăng nhập lại** (app có phiên riêng) → **Bật thông báo** → Cho phép |
+| Android | Chrome → đăng nhập → **Bật thông báo** → Cho phép (nút **Cài app Đặt bàn** nếu muốn có biểu tượng). Xiaomi, Oppo, Vivo, Realme: cho Chrome hiện thông báo và tắt tiết kiệm pin cho Chrome |
+| Máy tính ở quầy | Chrome / Edge → Bật thông báo (máy phải bật, trình duyệt mở) |
+
+Bấm **Gửi thử 1 thông báo** để kiểm: tin thử tới trong vài giây (web nhắc hàm chạy ngay; chậm nhất lượt mỗi phút).
+**Tắt trên máy này** để thôi nhận.
+
+#### Đưa thông báo điện thoại lên chạy thật — việc của Khánh, theo thứ tự (sau khi PR được gộp)
+
+1. Chạy `crm/supabase/migrations/0133_dat_ban_thong_bao_day.sql` ở SQL Editor (cả file một lần; 0132 phải chạy trước),
+   rồi `npm run doi-chieu` báo KHỚP.
+2. Deploy hàm `dat-ban-zalo` bản mới (ba file `index.ts`, `xu-ly.ts`, `day.ts`; verify_jwt = false) và tạo lịch chạy mỗi
+   phút nếu chưa có (bước 4–5 của mục bot Zalo; không cần token: chưa có bot thì kênh Zalo không chạy, kênh điện thoại vẫn
+   chạy). Lượt đầu tự tạo khóa: SQL Editor `select cong_khai is not null from dat_ban_push_khoa;` phải ra `true`.
+3. Deploy web (`npm run deploy`).
+4. Trên điện thoại của mình: làm theo bảng trên, bấm Gửi thử → máy báo "🔔 Thông báo thử". Gửi một yêu cầu đặt bàn thử
+   trên beeftown.vn → trong khoảng 1 phút máy báo; bấm vào mở đúng yêu cầu; bấm "Đã gọi xác nhận" rồi hủy yêu cầu thử.
+   Đèn "Báo đặt bàn cho nhân viên" xanh.
+
+Chi phí: không thêm — dịch vụ đẩy của Google, Apple miễn phí; cùng lượt gọi hàm mỗi phút của bot Zalo.
+
+Kiểm thử: `crm/test/test-dat-ban-thong-bao-day.mjs` (database, Edge Function với dịch vụ đẩy giả giải mã tin như điện
+thoại thật, số mẫu RFC 8291), `crm/test/test-dat-ban-thong-bao-day-web.mjs` (ô Thông báo theo từng máy, service worker
+chạy trong máy ảo, manifest).
 
 ## Cấu hình
 
@@ -1029,7 +1087,7 @@ trang chủ · **thực đơn** · mua thịt về · **đến Beeftown** · **�
 
 | Phần | Vì sao chưa |
 |---|---|
-| Email báo về khi có hồ sơ mới | Yêu cầu đặt bàn đã báo vào nhóm Zalo nhân viên (0132, mục "Báo đặt bàn vào nhóm Zalo nhân viên"). Hồ sơ ứng tuyển thì chưa: **việc quan trọng nhất còn lại.** Rủi ro lớn nhất không phải hệ thống hỏng mà là hồ sơ nằm im không ai mở. Cần một dịch vụ gửi mail và một hộp thư có người đọc. |
+| Email báo về khi có hồ sơ mới | Yêu cầu đặt bàn đã báo vào nhóm Zalo nhân viên và điện thoại nhân viên (0132, 0133, mục "Báo đặt bàn cho nhân viên"). Hồ sơ ứng tuyển thì chưa: **việc quan trọng nhất còn lại.** Rủi ro lớn nhất không phải hệ thống hỏng mà là hồ sơ nằm im không ai mở. Cần một dịch vụ gửi mail và một hộp thư có người đọc. |
 | Màn hình chọn ảnh | Ô ảnh trong `/noi-bo` đang nhận mã dòng `tep_anh` gõ tay. Tải ảnh làm trong Supabase Studio. |
 | Duyệt giá thực đơn | **Xong ở migration `0129`** (thực đơn chốt 01/12/2026, bảng giá John 30/11): 33 món công khai đã công bố, giá đã duyệt = giá FABi; 25 món cũ thu hồi (lẩu, món tắt trên FABi, ba soju — soju không bao giờ lên web). Quy tắc số tiền: luật trong `src/lib/chuoi-cam.js` giữ nguyên, giá chỉ in trong `data-tien` và bộ quét miễn đúng chỗ đó trên ba đường dẫn Thực đơn (`kiem-tra/chu-hien-ra.mjs`), nên `npm run quet` vẫn xanh. Còn chờ Khánh: chạy 0129, deploy, bật `hien_thuc_don` và `hien_do_uong_co_con` ([`THUC-DON.md`](THUC-DON.md)); bếp chốt mô tả cho ba món đổi tên; người đọc tiếng Hàn xem tên máy dịch của món mới |
 | Ảnh món, ảnh quầy, ảnh đường lên | Trang chủ: ảnh bếp thật ở màn đầu và ảnh món ở sáu ô món; trang Đến Beeftown có ba ảnh chụp thật; ảnh món của trang Thực đơn là 24 ảnh của menu quán (22 minh họa với một dòng chung, 2 ảnh quán chụp); quầy, khay, lối vào, thang máy vẫn là khung đồ họa. Ảnh thật cần chụp theo brief ở `THIET-KE.md`, mục 8 |
