@@ -89,9 +89,10 @@ const mauCua = nguon => nguon.replace(/^---[\s\S]*?\n---/, '').replace(/<style[^
 const ANH_CHATGPT = ['hero-vi-gas', 'bo-van-mo-can', 'bo-cat-lat', 'mon-an-chia-se', 'bua-an-cung-ban', 'bo-xeo-vi'];
 // Ảnh món của trang Thực đơn (07/12/2026, Khánh: "Lấy các ảnh trong menu đi", "Có thể ưu tiên ảnh thật nếu có
 // angle tốt"): mã món → id. Từ 12/12/2026 (Khánh: "Bạn bắt đầu replace các ảnh trong thư viện vào nhé"): 13 ảnh quán chụp
-// 11/12/2026 lấy từ thư viện ảnh của quán (F04, F09 thay ảnh quán chụp 24/10/2026), 1 khung hình cắt từ video quán quay món
-// (F29, Khánh 12/12/2026: "Có video thì cắt"), 9 ảnh trong menu in (ảnh món cắt từ menu in 26/11/2026), 1 ảnh trong menu QR
-// (S02). Đồ uống không có ảnh.
+// 11/12/2026 lấy từ thư viện ảnh của quán (F04, F09 thay ảnh quán chụp 24/10/2026; F27 thêm sau lời "ChatGPT vẽ món thiếu"),
+// 1 khung hình cắt từ video quán quay món (F29, Khánh 12/12/2026: "Có video thì cắt"), 9 ảnh ChatGPT vẽ theo ảnh món trong
+// menu in / menu QR và kiểu ảnh quán chụp (Khánh 12/12/2026: "ChatGPT vẽ món thiếu"). Ảnh quán cân màu bằng code cùng ngày.
+// Đồ uống không có ảnh.
 const MON_ANH = {
   F03: 'mon-menu-tartare', F01: 'mon-menu-caesar', F24: 'mon-menu-salad-bo', F04: 'mon-menu-com-trung-ca',
   F19: 'mon-menu-com-tron-bo-song', F05: 'mon-menu-com-tron-han', F06: 'mon-menu-com-chien', F25: 'mon-menu-mi-y-bulgogi',
@@ -103,11 +104,11 @@ const MON_ANH = {
 const ANH_MON = Object.values(MON_ANH);
 const ANH_MON_QUAN_CHUP = ['mon-menu-tartare', 'mon-menu-caesar', 'mon-menu-salad-bo', 'mon-menu-com-trung-ca', 'mon-menu-com-tron-han',
   'mon-menu-com-chien', 'mon-menu-mi-y-bulgogi', 'mon-menu-mi-y-bo-bam', 'mon-menu-mien-xao', 'mon-menu-mi-lanh', 'mon-menu-canh-kimchi',
-  'mon-menu-canh-tuong-dau', 'mon-menu-khoai-tay'];   // ảnh thật của quán → minhHoa: false
+  'mon-menu-canh-tuong-dau', 'mon-menu-khoai-tay', 'mon-menu-canh-mala'];   // ảnh thật của quán → minhHoa: false
 const ANH_MON_CAT_VIDEO = ['mon-menu-banh-gao'];   // khung hình cắt từ video quán quay món → minhHoa: false
 const ANH_MON_THAT = [...ANH_MON_QUAN_CHUP, ...ANH_MON_CAT_VIDEO];
-const ANH_MON_QR = ['mon-menu-rau-cuon'];
-const ANH_MON_MINH_HOA = ANH_MON.filter(id => !ANH_MON_THAT.includes(id));
+const ANH_MON_MINH_HOA = ANH_MON.filter(id => !ANH_MON_THAT.includes(id));   // 9 ảnh ChatGPT vẽ (12/12/2026)
+const ANH_MON_QR = ['mon-menu-rau-cuon'];   // món mới lúc đó chỉ có trên menu QR: ChatGPT vẽ theo ảnh menu QR
 // Ảnh cũ đã bỏ ngày 07/12/2026: không id nào, không file nào trong web/public/anh còn mang các tiền tố này.
 const TIEN_TO_DA_BO = /^(?:mon-(?!menu-|an-chia-se)|uong-|sot-cham)/;
 // Bốn ảnh tạm ChatGPT tạo ngày 10/11/2026 (qua cầu nối Codex): quầy và ba ảnh sản phẩm trang Mua thịt về. Ba ảnh có thịt
@@ -155,15 +156,15 @@ const ANH_DA_DAT = {
   'tu-ben-kia-duong': ['4x3'], 'bien-hieu': ['4x3'], 'quay-tu-thit': ['4x3'],
 };
 // Cỡ thật của các file gốc (để ngoài repo) — chép tay từ file. Bảy PNG của ChatGPT; 24 ảnh món của trang Thực đơn
-// (ô vuông 800 px cắt từ menu in / menu QR; 13 ảnh quán chụp cắt vuông 1600 px, riêng mì Ý bulgogi 1599 × 1600; khung
-// hình video của bánh gạo vuông 1080 px).
+// (14 ảnh quán chụp cắt vuông 1600 px, riêng mì Ý bulgogi 1599 × 1600; khung hình video của bánh gạo vuông 1080 px;
+// 9 ảnh ChatGPT vẽ vuông 1024 px).
 const CO_GOC = {
   // Ảnh thật T10 của bếp, bản 1500 × 2000 trong bộ ảnh thật đã chọn (tên gốc theo id: <id>.jpg).
   'dau-trang-cat-bo.jpg': [1500, 2000],
   'hero-vi-gas-16x9.png': [1672, 941], 'hero-vi-gas-4x5.png': [1122, 1402], 'bo-van-mo-can-4x5.png': [1122, 1402],
   'bo-cat-lat-3x2.png': [1536, 1024], 'bo-xeo-vi-4x3.png': [1448, 1086],
   'mon-an-chia-se-3x2.png': [1536, 1024], 'bua-an-cung-ban-3x2.png': [1536, 1024],
-  ...Object.fromEntries(ANH_MON.map(id => [`${id}.jpg`, ANH_MON_CAT_VIDEO.includes(id) ? [1080, 1080] : !ANH_MON_QUAN_CHUP.includes(id) ? [800, 800]
+  ...Object.fromEntries(ANH_MON.map(id => [`${id}.jpg`, ANH_MON_CAT_VIDEO.includes(id) ? [1080, 1080] : !ANH_MON_QUAN_CHUP.includes(id) ? [1024, 1024]
     : id === 'mon-menu-mi-y-bulgogi' ? [1599, 1600] : [1600, 1600]])),
   // Bốn PNG của ChatGPT: kim chi ngày 10/11/2026; quầy, thịt mát, thịt đông lạnh bản skin-pack ngày 11/11/2026 (cùng cỡ).
   'quay-chon-bo-4x3.png': [1448, 1086], 'mua-thit-mat-4x3.png': [1448, 1086], 'mua-thit-dong-lanh-4x3.png': [1448, 1086],
@@ -334,16 +335,16 @@ await nhom('2 · danh-sach.json: NGUỒN ĐÚNG SỰ THẬT, KHÔNG PHÓNG TO �
       const daChon = mt.nguon?.da_chon ?? '';
       ok(ANH_MON_QUAN_CHUP.includes(id) ? `${id}: nguồn ghi thư viện ảnh của quán (ảnh 11/12/2026), Khánh 12/12/2026 "Bạn bắt đầu replace các ảnh trong thư viện vào nhé"`
         : ANH_MON_CAT_VIDEO.includes(id) ? `${id}: nguồn ghi video trong thư viện ảnh của quán, khung hình lấy bằng ffmpeg, Khánh 12/12/2026 "Có video thì cắt"`
-        : ANH_MON_QR.includes(id) ? `${id}: nguồn ghi ảnh trong menu QR của quán, Khánh "Lấy các ảnh trong menu đi"`
-        : `${id}: nguồn ghi ảnh trong menu in 26/11/2026, Khánh "Lấy các ảnh trong menu đi"`,
+        : `${id}: nguồn ghi ChatGPT vẽ 12/12/2026 theo ảnh món trong ${ANH_MON_QR.includes(id) ? 'menu QR' : 'menu in'}, ảnh minh họa, Khánh "ChatGPT vẽ món thiếu"`,
          (ANH_MON_QUAN_CHUP.includes(id) ? /^Thư viện ảnh của quán \(Google Drive Beeftown_Footage\/03_MonAn\/2026-12-11_\w+\.jpg\)/.test(tu)
              && /Bạn bắt đầu replace các ảnh trong thư viện vào nhé/.test(daChon) && /12\/12\/2026/.test(daChon)
            : ANH_MON_CAT_VIDEO.includes(id) ? /^Thư viện ảnh của quán \(Google Drive Beeftown_Footage\/03_MonAn\/\d{4}-\d{2}-\d{2}_\w+_Clip\d+\.mp4\): khung hình/.test(tu)
              && /ffmpeg/.test(mt.nguon?.cong_cu ?? '') && /không qua công cụ tạo ảnh/.test(mt.nguon?.cong_cu ?? '')
              && /Có video thì cắt/.test(daChon) && /12\/12\/2026/.test(daChon)
-           : ANH_MON_QR.includes(id) ? /^Ảnh trong menu QR/.test(tu) && /Lấy các ảnh trong menu đi/.test(daChon)
-           : /^Ảnh trong menu in/.test(tu) && /26\/11\/2026/.test(tu) && /Lấy các ảnh trong menu đi/.test(daChon))
-           && (ANH_MON_THAT.includes(id) || /07\/12\/2026/.test(daChon)) && !/ChatGPT|Codex/.test(nguon), JSON.stringify(mt.nguon));
+           : new RegExp(`^ChatGPT vẽ ngày 12/12/2026 \\(cầu nối Codex[^)]*\\): món và chén bát theo ảnh món trong ${ANH_MON_QR.includes(id) ? 'menu QR' : 'menu in'} của quán`).test(tu)
+             && /^ChatGPT/.test(mt.nguon?.cong_cu ?? '') && /ảnh minh họa/.test(mt.nguon?.cong_cu ?? '')
+             && /ChatGPT vẽ món thiếu/.test(daChon) && /12\/12\/2026/.test(daChon))
+           && (ANH_MON_THAT.includes(id) ? !/ChatGPT|Codex/.test(nguon) : /ChatGPT/.test(nguon)), JSON.stringify(mt.nguon));
       ok(`${id}: mô tả gọi đúng tên và mã món ${ma} (${DANH_MUC_ANH[id]?.alt?.vi})`,
          typeof mt.mo_ta === 'string' && mt.mo_ta.startsWith(`${DANH_MUC_ANH[id]?.alt?.vi} (${ma}):`), mt.mo_ta);
     } else {

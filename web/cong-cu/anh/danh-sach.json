@@ -145,7 +145,7 @@
       "mo_ta": "Tartare bò hoa tuyết (F03): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
         "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_TartareBoHoaTuyet_Anh02.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-tartare.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
         "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-tartare.jpg",
@@ -157,7 +157,7 @@
       "mo_ta": "Caesar Salad (F01): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
         "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CaesarSalad_Anh04.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-caesar.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
         "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-caesar.jpg",
@@ -169,7 +169,7 @@
       "mo_ta": "Salad bò (F24): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
         "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_SaladBo_Anh05.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-salad-bo.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
         "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-salad-bo.jpg",
@@ -181,7 +181,7 @@
       "mo_ta": "Cơm trứng cá phô mai (F04): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
         "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_ComTrungCaPhoMai_Anh04.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-com-trung-ca.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
         "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh quán chụp 24/10 (cách bày món đã đổi)"
       },
       "goc": "mon-menu-com-trung-ca.jpg",
@@ -190,11 +190,11 @@
       }
     },
     "mon-menu-com-tron-bo-song": {
-      "mo_ta": "Cơm trộn bò sống cay (F19): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Cơm trộn bò sống cay (F19): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu in của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; thịt bò sống vẽ theo ảnh Beeftown_Footage/03_MonAn/2026-12-11_BoSongTronCay_Anh01.jpg của thư viện; ảnh vuông 1024 × 1024 thành mon-menu-com-tron-bo-song.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
+        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-com-tron-bo-song.jpg",
       "khung": {
@@ -205,7 +205,7 @@
       "mo_ta": "Cơm trộn Hàn Quốc (F05): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
         "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_ComTronHanQuoc_Anh01.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-com-tron-han.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
         "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-com-tron-han.jpg",
@@ -217,7 +217,7 @@
       "mo_ta": "Cơm chiên kimchi bò (F06): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
         "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_ComChienKimchiBo_Anh04.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-com-chien.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
         "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-com-chien.jpg",
@@ -229,7 +229,7 @@
       "mo_ta": "Mì Ý sốt kem bò Bulgogi (F25): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
         "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MiY_KemBoBulgogi_Anh01.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-mi-y-bulgogi.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
         "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-mi-y-bulgogi.jpg",
@@ -241,7 +241,7 @@
       "mo_ta": "Mì Ý bò bằm sốt cà chua (F09): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
         "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MiY_BoBamSotCaChua_Anh02.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-mi-y-bo-bam.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
         "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh quán chụp 24/10 (cách bày món đã đổi)"
       },
       "goc": "mon-menu-mi-y-bo-bam.jpg",
@@ -250,11 +250,11 @@
       }
     },
     "mon-menu-mi-y-tom": {
-      "mo_ta": "Mì Ý tôm sốt kem cà chua (F26): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Mì Ý tôm sốt kem cà chua (F26): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu in của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; ảnh vuông 1024 × 1024 thành mon-menu-mi-y-tom.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
+        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-mi-y-tom.jpg",
       "khung": {
@@ -265,7 +265,7 @@
       "mo_ta": "Miến xào chảo nóng (F10): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
         "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MienXaoChaoNong_Anh01.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-mien-xao.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
         "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-mien-xao.jpg",
@@ -277,7 +277,7 @@
       "mo_ta": "Mì lạnh cay đặc trưng (F11): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
         "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MiLanhCay_Anh01.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-mi-lanh.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
         "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-mi-lanh.jpg",
@@ -289,7 +289,7 @@
       "mo_ta": "Canh kimchi (F12): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
         "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CanhKimchi_Anh01.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-canh-kimchi.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
         "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-canh-kimchi.jpg",
@@ -298,11 +298,11 @@
       }
     },
     "mon-menu-canh-mala": {
-      "mo_ta": "Canh đậu phụ mala (F27): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Canh đậu phụ mala (F27): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CanhDauPhuMala_Anh03.jpg): ảnh chụp món thật từ trên xuống, cắt vuông 1600 × 1600 thành mon-menu-canh-mala.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\", rồi \"ChatGPT vẽ món thiếu\": món này có ảnh quán chụp (thư viện ghi là canh đậu phụ mala) nên dùng ảnh thật; thay ảnh trong menu in"
       },
       "goc": "mon-menu-canh-mala.jpg",
       "khung": {
@@ -313,7 +313,7 @@
       "mo_ta": "Canh tương đậu (F13): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
         "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CanhTuongDau_Anh05.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-canh-tuong-dau.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
         "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-canh-tuong-dau.jpg",
@@ -325,7 +325,7 @@
       "mo_ta": "Khoai tây chiên kimchi bò (F28): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
         "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_KhoaiTayChienKimchiBo_Anh05.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-khoai-tay.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
         "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-khoai-tay.jpg",
@@ -334,11 +334,11 @@
       }
     },
     "mon-menu-kem": {
-      "mo_ta": "Kem (F30): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Kem (F30): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu in của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; ảnh vuông 1024 × 1024 thành mon-menu-kem.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
+        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-kem.jpg",
       "khung": {
@@ -349,7 +349,7 @@
       "mo_ta": "Bánh gạo phô mai (F29): khung hình cắt từ video quán quay món; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
         "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-10-24_BanhGaoPhoMai_Clip03.mp4): khung hình ở khoảng giây 0,6 của video quay món thật ngày 24/10/2026 (bánh đã rắc bột, rưới sốt, chưa cắt), cắt vuông 1080 × 1080 thành mon-menu-banh-gao.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "khung hình lấy bằng ffmpeg từ video quay tại quán, không qua công cụ tạo ảnh",
+        "cong_cu": "khung hình lấy bằng ffmpeg từ video quay tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
         "da_chon": "Khánh 12/12/2026: \"Có video thì cắt\"; thay ảnh trong menu in (ảnh Injeolmi cũ không còn khớp món)"
       },
       "goc": "mon-menu-banh-gao.jpg",
@@ -358,11 +358,11 @@
       }
     },
     "mon-menu-rau-cuon": {
-      "mo_ta": "Rau cuốn (S02): ảnh trong menu QR; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Rau cuốn (S02): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu QR của quán (món mới, chưa có trên menu in)",
-        "cong_cu": "lấy từ menu QR",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu QR của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; ảnh vuông 1024 × 1024 thành mon-menu-rau-cuon.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
+        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu QR"
       },
       "goc": "mon-menu-rau-cuon.jpg",
       "khung": {
@@ -370,11 +370,11 @@
       }
     },
     "mon-menu-sot-pho-mai": {
-      "mo_ta": "Sốt phô mai (S03): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Sốt phô mai (S03): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu in của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; ảnh vuông 1024 × 1024 thành mon-menu-sot-pho-mai.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
+        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-sot-pho-mai.jpg",
       "khung": {
@@ -382,11 +382,11 @@
       }
     },
     "mon-menu-sot-tare": {
-      "mo_ta": "Sốt Tare Nhật Bản (S04): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Sốt Tare Nhật Bản (S04): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu in của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; ảnh vuông 1024 × 1024 thành mon-menu-sot-tare.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
+        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-sot-tare.jpg",
       "khung": {
@@ -394,11 +394,11 @@
       }
     },
     "mon-menu-sot-ssamjang": {
-      "mo_ta": "Sốt Ssamjang Hàn Quốc (S05): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Sốt Ssamjang Hàn Quốc (S05): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu in của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; ảnh vuông 1024 × 1024 thành mon-menu-sot-ssamjang.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
+        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-sot-ssamjang.jpg",
       "khung": {
@@ -406,11 +406,11 @@
       }
     },
     "mon-menu-dau-ot": {
-      "mo_ta": "Dầu ớt cay (S06): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Dầu ớt cay (S06): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu in của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; ảnh vuông 1024 × 1024 thành mon-menu-dau-ot.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
+        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-dau-ot.jpg",
       "khung": {
@@ -418,11 +418,11 @@
       }
     },
     "mon-menu-kimchi": {
-      "mo_ta": "Kimchi (S07): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Kimchi (S07): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu in của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; ảnh vuông 1024 × 1024 thành mon-menu-kimchi.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
+        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-kimchi.jpg",
       "khung": {

@@ -252,7 +252,7 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
     alt: { vi: 'Canh kimchi', en: 'Kimchi Jjigae', ko: '김치찌개' },
   },
   'mon-menu-canh-mala': {
-    minhHoa: true,
+    minhHoa: false,
     alt: { vi: 'Canh đậu phụ mala', en: 'Korean Mala Tofu Stew', ko: 'Korean Mala Tofu Stew' },
   },
   'mon-menu-canh-tuong-dau': {
