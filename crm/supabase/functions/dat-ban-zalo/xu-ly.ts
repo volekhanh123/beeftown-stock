@@ -233,23 +233,26 @@ export function soanTin(v: Viec, homNay: string, luc: number, tc: TuyChonSoan = 
 }
 
 /**
- * Thông báo đẩy cho điện thoại (0133). KHÔNG có tên, số điện thoại khách — tin hiện trên màn hình khóa. Bấm vào mở
- * đúng yêu cầu ở /noi-bo/dat-ban (phải đăng nhập). tag theo yêu cầu: tin nhắc thay tin trước của cùng yêu cầu.
+ * Thông báo đẩy cho điện thoại (0133). Có TÊN khách (Khánh 11/12/2026: "Thêm tên khách"), KHÔNG có số điện thoại, dịp,
+ * ghi chú — tin hiện trên màn hình khóa. Bấm vào mở đúng yêu cầu ở /noi-bo/dat-ban (phải đăng nhập) để thấy số và gọi.
+ * Nội dung mã hóa đầu-cuối (RFC 8291): dịch vụ đẩy của Google, Apple không đọc được tên. tag theo yêu cầu: tin nhắc thay
+ * tin trước của cùng yêu cầu.
  */
 export function soanDay(v: Viec, homNay: string, luc: number): TinDay {
   const khi = `${nhanNgay(v.ngay, homNay)} · ${v.gio}`;
   const khach = `${v.so_khach} khách`;
+  const ten = chuKhach(v.ho_ten, 200).replace(/\s+/g, ' ').trim().slice(0, 60) || 'khách chưa ghi tên';
   let title: string, body: string;
   if (v.loai === 'moi') {
-    title = `🔔 Đặt bàn mới · ${khach}`;
+    title = `🔔 Đặt bàn mới · ${ten} · ${khach}`;
     body = `${khi}. Gọi khách rồi bấm "Đã gọi xác nhận".`;
   } else if (v.loai === 'nhac_15') {
-    title = `⏰ Chưa ai gọi xác nhận · ${khach}`;
+    title = `⏰ Chưa ai gọi xác nhận · ${ten} · ${khach}`;
     body = `${khi}. Khách gửi lúc ${gioVn(v.tao_luc)}.`;
   } else {
     const phut = Math.max(1, Math.round((Date.parse(v.hen_luc) - luc) / 60_000));
     title = `⏰ Còn ${phut} phút tới giờ hẹn · chưa ai xác nhận`;
-    body = `${khi} · ${khach}. Gọi khách rồi bấm "Đã gọi xác nhận".`;
+    body = `${ten} · ${khi} · ${khach}. Gọi khách rồi bấm "Đã gọi xác nhận".`;
   }
   const ma = v.ma ? encodeURIComponent(v.ma) : '';
   return { title, body, url: `/noi-bo/dat-ban?loc=cho${ma ? `#dat-ban-${ma}` : ''}`, tag: `dat-ban-${ma || v.id}` };

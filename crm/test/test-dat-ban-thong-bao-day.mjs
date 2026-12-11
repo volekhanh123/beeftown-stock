@@ -16,7 +16,7 @@
  *      lần; hai lượt tạo khóa cùng lúc giữ một khóa.
  *   3. gio-vn — dùng nguyên luật giờ của 0132 (nơi nhận kênh push là một dòng dat_ban_zalo_nhom); tin đẩy ghi
  *      "Hôm nay / Ngày mai" theo ngày VN của database.
- *   4. chu-va-so — tin đẩy KHÔNG có tên, số điện thoại khách (màn hình khóa); chỉ địa chỉ dịch vụ đẩy thật được lưu.
+ *   4. chu-va-so — tin đẩy có TÊN khách (Khánh 11/12), KHÔNG có số điện thoại, dịp, ghi chú; chỉ địa chỉ dịch vụ đẩy thật được lưu.
  *   5. mat-mang — dịch vụ đẩy hỏng từng kiểu (mạng, 404/410, 429, 500): máy hủy thì xóa, còn lại đếm lỗi và thử lại;
  *      một máy nhận là tin đã gửi; hết máy thì nơi nhận tự tắt, tin chờ thành bỏ qua; thiếu token Zalo không chặn kênh
  *      này.
@@ -408,11 +408,14 @@ await nhom('3 · GỬI — tin đẩy tới mọi máy của chi nhánh, giải 
     && toiQ1.length === 2 && toiQ1.some(x => x.url === mQl.endpoint) && toiQ1.some(x => x.url === mChu.endpoint)
     && !dv.nhan.some(x => x.url === mB.endpoint), JSON.stringify({ kq, nhan: dv.nhan.map(x => x.url) }));
   const t = toiQ1[0]?.tin ?? {};
-  ok('Tin giải mã được: tiêu đề "Đặt bàn mới · 5 khách", có giờ, mở đúng yêu cầu ở /noi-bo/dat-ban', t.title === '🔔 Đặt bàn mới · 5 khách'
+  ok('Tin giải mã được: tiêu đề "Đặt bàn mới · <tên khách> · 5 khách", có giờ, mở đúng yêu cầu ở /noi-bo/dat-ban',
+    t.title === '🔔 Đặt bàn mới · Trần Thị Bí Mật · 5 khách'
     && /· \d\d:\d\d\. Gọi khách rồi bấm "Đã gọi xác nhận"\./.test(t.body) && t.url === `/noi-bo/dat-ban?loc=cho#dat-ban-${d.ma_dat_ban}`,
     JSON.stringify(t));
   const chu = JSON.stringify(dv.nhan.map(x => x.tin));
-  ok('Tin KHÔNG có tên, số điện thoại, ghi chú của khách', !/Trần|Bí Mật|0987654321|987654321|riêng tư/.test(chu), chu);
+  // Khánh 11/12/2026: "Thêm tên khách" — tên có trên thông báo; số điện thoại, ghi chú thì không (màn hình khóa).
+  ok('Tin có tên khách, KHÔNG có số điện thoại, ghi chú', chu.includes('Trần Thị Bí Mật')
+    && !/0987654321|987654321|riêng tư/.test(chu), chu);
   ok('Mọi tin: VAPID đúng, TTL 30 phút, Urgency high, aes128gcm', dv.nhan.every(x => x.vapid.ok && x.headers.TTL === '1800'
     && x.headers.Urgency === 'high' && x.headers['Content-Encoding'] === 'aes128gcm'));
   const [dong] = await tin();
@@ -431,7 +434,7 @@ await nhom('3 · GỬI — tin đẩy tới mọi máy của chi nhánh, giải 
   const dv3 = dichVuDay([mQl, mChu, mB]);
   await chayLuot(pt(dv3.f));
   const n15 = dv3.nhan[0]?.tin ?? {};
-  ok('Nhắc 15 phút: "Chưa ai gọi xác nhận", cùng tag yêu cầu', n15.title === '⏰ Chưa ai gọi xác nhận · 5 khách'
+  ok('Nhắc 15 phút: "Chưa ai gọi xác nhận", cùng tag yêu cầu', n15.title === '⏰ Chưa ai gọi xác nhận · Trần Thị Bí Mật · 5 khách'
     && n15.tag === `dat-ban-${d.ma_dat_ban}` && /Khách gửi lúc \d\d:\d\d\./.test(n15.body), JSON.stringify(n15));
 
   // Thiếu token Zalo: kênh push vẫn chạy, nhóm Zalo thì báo lỗi.
@@ -592,10 +595,17 @@ await nhom('6 · PHẦN XỬ LÝ — chữ tin đẩy, webhook không đụng n�
     tao_luc: '2026-12-11T05:00:00Z', hen_luc: '2026-12-11T12:00:00Z', chi_nhanh: 'q1' };
   const s = soanDay(v, '2026-12-11', Date.parse('2026-12-11T11:15:00Z'));
   ok('Nhắc trước giờ hẹn: "Còn 45 phút tới giờ hẹn", Hôm nay', s.title === '⏰ Còn 45 phút tới giờ hẹn · chưa ai xác nhận'
-    && s.body.startsWith('Hôm nay (Thứ Sáu 11/12) · 19:00 · 4 khách'), JSON.stringify(s));
+    && s.body.startsWith('Nguyễn A · Hôm nay (Thứ Sáu 11/12) · 19:00 · 4 khách'), JSON.stringify(s));
   const ngai = soanDay({ ...v, loai: 'moi', ngay: '2026-12-12' }, '2026-12-11', 0);
   ok('Ngày mai theo ngày VN của database', ngai.body.startsWith('Ngày mai (Thứ Bảy 12/12) · 19:00.'), ngai.body);
-  ok('Không tên, số, dịp, ghi chú trong tin đẩy', !/Nguyễn|0901234567|Sinh nhật|Gọi trước/.test(JSON.stringify([s, ngai])));
+  ok('Tin mới: tên khách trên tiêu đề', ngai.title === '🔔 Đặt bàn mới · Nguyễn A · 4 khách', ngai.title);
+  ok('Có tên; không số, dịp, ghi chú trong tin đẩy', JSON.stringify([s, ngai]).includes('Nguyễn A')
+    && !/0901234567|Sinh nhật|Gọi trước/.test(JSON.stringify([s, ngai])));
+  const khongTen = soanDay({ ...v, loai: 'moi', ho_ten: '  ' }, '2026-12-11', 0);
+  ok('Khách không ghi tên: "khách chưa ghi tên"', khongTen.title === '🔔 Đặt bàn mới · khách chưa ghi tên · 4 khách', khongTen.title);
+  const tenLa = soanDay({ ...v, loai: 'moi', ho_ten: 'Nguyễn\n\tVăn\u0000 B' + 'x'.repeat(100) }, '2026-12-11', 0);
+  ok('Tên xuống dòng, ký tự điều khiển thành một dòng; tên dài cắt 60 ký tự', !/[\n\t\u0000]/.test(tenLa.title)
+    && tenLa.title.startsWith('🔔 Đặt bàn mới · Nguyễn Văn B') && tenLa.title.length <= '🔔 Đặt bàn mới ·  · 4 khách'.length + 60, tenLa.title);
   const xau = soanDay({ ...v, loai: 'moi', ma: 'A&B#<x>' }, '2026-12-11', 0);
   ok('Mã lạ được mã hóa trong đường dẫn', xau.url === '/noi-bo/dat-ban?loc=cho#dat-ban-A%26B%23%3Cx%3E', xau.url);
   // Rà soát 11/12: máy tắt lâu không được nhận tin cũ đã sai ("Còn 30 phút…" tới sau giờ hẹn) — dịch vụ đẩy giữ tin ngắn.

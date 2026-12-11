@@ -9,8 +9,8 @@
  * Khóa VAPID do hàm tự tạo ở lượt đầu, cất ở dat_ban_push_khoa (0133) — không có bí mật nào phải đặt tay. Đổi khóa =
  * mọi máy phải bấm "Bật thông báo" lại.
  *
- * Nội dung đẩy KHÔNG có tên, số điện thoại khách: tin hiện trên màn hình khóa, ai cầm máy cũng đọc được. Bấm vào mới
- * mở /noi-bo/dat-ban (phải đăng nhập).
+ * Nội dung đẩy có tên khách (Khánh 11/12/2026), KHÔNG có số điện thoại, dịp, ghi chú: tin hiện trên màn hình khóa, ai
+ * cầm máy cũng đọc được. Bấm vào mới mở /noi-bo/dat-ban (phải đăng nhập). Nội dung mã hóa đầu-cuối: dịch vụ đẩy không đọc được.
  */
 
 const enc = new TextEncoder();
