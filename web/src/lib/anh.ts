@@ -311,25 +311,25 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
   'phan-bo-de-suon': {
     minhHoa: false,
     alt: {
-      vi: 'Một bàn tay cầm khay dẻ sườn bò của Beeftown trước tủ thịt, những dải thịt đỏ xen mỡ trắng, khay dán tem cân của quán.',
-      en: 'A hand holding a Beeftown tray of finger ribs in front of the meat fridge, strips of red meat with white fat and the shop’s scale label.',
-      ko: '정육 냉장고 앞에서 손에 든 Beeftown 갈비살 트레이로, 붉은 살과 흰 지방이 섞인 갈비살에 매장 저울 라벨이 붙어 있어요.',
+      vi: 'Khay dẻ sườn bò của Beeftown nhìn từ trên xuống, những dải thịt đỏ xen mỡ trắng, góc khay dán tem cân của quán.',
+      en: 'A Beeftown tray of finger ribs seen from above, strips of red meat with white fat and the shop’s scale label on the corner.',
+      ko: '위에서 내려다본 Beeftown 갈비살 트레이로, 붉은 살과 흰 지방이 섞인 갈비살 옆 모서리에 매장 저울 라벨이 붙어 있어요.',
     },
   },
   'phan-bo-diem-than': {
     minhHoa: false,
     alt: {
-      vi: 'Nhiều khay diềm thăn bò thái lát của Beeftown xếp cạnh nhau trên kệ bếp, mỗi khay dán tem cân của quán.',
-      en: 'Several Beeftown trays of sliced outside skirt lined up on a kitchen counter, each with the shop’s scale label.',
-      ko: '주방 선반에 나란히 놓인 Beeftown 안창살 슬라이스 트레이 여러 개로, 트레이마다 매장 저울 라벨이 붙어 있어요.',
+      vi: 'Khay diềm thăn bò thái lát của Beeftown, những dải thịt đỏ sẫm xếp sát nhau, góc khay dán tem cân của quán.',
+      en: 'A Beeftown tray of sliced outside skirt, dark red strips laid side by side, with the shop’s scale label on the corner.',
+      ko: '얇게 썬 안창살이 나란히 담긴 Beeftown 트레이로, 짙은 붉은빛 고기 옆 모서리에 매장 저울 라벨이 붙어 있어요.',
     },
   },
   'phan-bo-nac-vai': {
     minhHoa: false,
     alt: {
-      vi: 'Một lát nạc vai bò lớn trong khay đen của Beeftown đặt trên bàn gỗ cạnh vỉ nướng, góc khay dán tem cân của quán.',
-      en: 'A large slice of chuck eye roll in a black Beeftown tray on a wooden table beside the grill, with the shop’s scale label on the corner.',
-      ko: '그릴 옆 나무 테이블 위에 놓인 Beeftown 검은 트레이 속 큼직한 윗등심 한 장으로, 모서리에 매장 저울 라벨이 붙어 있어요.',
+      vi: 'Một lát nạc vai bò lớn trong khay đen của Beeftown, thịt đỏ xen vân mỡ trắng, góc khay dán tem cân của quán.',
+      en: 'A large slice of chuck eye roll in a black Beeftown tray, red meat with white marbling, with the shop’s scale label on the corner.',
+      ko: 'Beeftown 검은 트레이 속 큼직한 윗등심 한 장으로, 붉은 살에 흰 마블링이 보이고 모서리에 매장 저울 라벨이 붙어 있어요.',
     },
   },
   // Ảnh flat iron (miếng đã lọc gân giữa) — đúng "Lõi vai bò" từ 04/12/2026; không dùng cho lõi vai bò nguyên gân.

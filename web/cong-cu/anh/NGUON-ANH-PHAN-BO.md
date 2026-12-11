@@ -10,6 +10,12 @@ thăn bò, nạc vai bò đổi sang ảnh khay của quán; mục "Lõi vai bò
 trang cũng bỏ: khối đó chỉ ở lại vì giấy phép CC BY bắt buộc ghi tên, còn giấy phép Pixabay không đòi ghi nguồn, và Khánh đã dặn
 ngày 07/12/2026 "nguồn ảnh không cần note". Nguồn từng ảnh chỉ ghi ở file này và `danh-sach.json`.
 
+**Làm đồng bộ cùng ngày 12/12/2026** (Khánh 12/12/2026: "Căn bản là các phần thịt nhìn chưa đồng bộ kìa"): năm ảnh khay cắt lại cho cùng một kiểu. Mỗi khay nắn thẳng phối cảnh theo
+bốn góc khay (ảnh như chụp thẳng từ trên xuống), xoay nằm ngang, khung 4:3 cho cạnh ngắn của khay vừa chiều cao ảnh, cân màu theo
+giấy tem trắng (ảnh diềm thăn chụp dưới đèn bếp nên ấm thêm cho thịt hết ngả tím). Ba khay lấy từ cùng một ảnh sáu khay trên một
+bàn (`2026-12-05_6KhayTrenBan_Anh01.jpg`). Trên mạng không có ảnh miễn phí cùng một kiểu cho các phần này (đã tìm Pixabay, Pexels,
+Unsplash, Wikimedia Commons ngày 12/12/2026), nên giữ ảnh của quán. Lõi vai bò (flat iron) và LA Galbi chưa có ảnh khay của quán.
+
 Năm ảnh khay cũng là ảnh của thẻ gói trang Mua thịt về (`src/lib/anh-goi.ts`): Ribeye with Cap, Outside Skirt, Top Blade
 (dẫn về mục lõi vai bò nguyên gân), Galbisal; LA Galbi dùng ảnh Pixabay của mục LA Galbi.
 
@@ -20,20 +26,20 @@ File này nằm ngoài `public/` nên không lên trang. Tên các trang kho ả
 
 | Id ảnh (`public/anh/`) | Phần thịt | Ảnh | Nguồn | Đã làm gì |
 |---|---|---|---|---|
-| `phan-bo-dau-than-ngoai` | Đầu thăn ngoại (ribeye) | Một lát ribeye trong khay đen, tem cân ghi "Đầu thăn ngoại" | Ảnh của quán: thư viện ảnh Google Drive `Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh04.jpg` | Cắt 4:3 giữa ảnh, 1600 × 1200, bỏ EXIF; không chỉnh màu |
-| `phan-bo-de-suon` | Dẻ sườn bò (galbisal) | Tay cầm khay dẻ sườn trước tủ thịt, tem ghi "Dẻ sườn bò (Finger Ribs)" | Ảnh của quán: `Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh08.jpg` | Như trên |
-| `phan-bo-diem-than` | Diềm thăn bò (anchangsal) | Các khay diềm thăn thái lát trên kệ bếp, tem ghi "(Outside Skirt)" | Ảnh của quán: `Beeftown_Footage/01_ThitBo/2026-12-09_KhayTrongBep_Anh01.jpg` | Cắt 4:3 lấy nửa dưới ảnh dọc (bốn khay rõ, hai khay trên bị cắt một phần) |
-| `phan-bo-nac-vai` | Nạc vai bò (chuck eye roll) | Một lát nạc vai trong khay đen trên bàn cạnh vỉ nướng, tem ghi "Nạc vai bò (Chuck Eye Roll)" | Ảnh của quán: `Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh01.jpg` | Cắt 4:3 giữa ảnh |
-| `phan-bo-loi-vai-nguyen-gan` | Lõi vai bò nguyên gân (oyster blade) | Ba miếng trong khay đen, tem ghi "Lõi vai bò nguyên gân (Oyster Blade)" | Ảnh của quán: `Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh05.jpg` | Cắt 4:3 hơi lệch lên (tâm 0,46) |
+| `phan-bo-dau-than-ngoai` | Đầu thăn ngoại (ribeye) | Một lát ribeye trên giấy thấm trong khay đen, tem cân ghi "Đầu thăn ngoại" | Ảnh của quán: thư viện ảnh Google Drive `Beeftown_Footage/01_ThitBo/2026-12-05_6KhayTrenBan_Anh01.jpg` (khay giữa hàng dưới) | Nắn thẳng, xoay ngang, khung 4:3 theo khay, cân màu theo tem; 1600 × 1200, bỏ EXIF |
+| `phan-bo-de-suon` | Dẻ sườn bò (galbisal) | Khay dẻ sườn nhìn từ trên xuống, tem ghi "Dẻ sườn bò" | Ảnh của quán: `Beeftown_Footage/01_ThitBo/2026-12-05_6KhayTrenBan_Anh01.jpg` (khay trái hàng trên) | Như trên |
+| `phan-bo-diem-than` | Diềm thăn bò (anchangsal) | Một khay diềm thăn thái lát, tem ghi "(Outside Skirt)" | Ảnh của quán: `Beeftown_Footage/01_ThitBo/2026-12-09_KhayTrongBep_Anh01.jpg` (khay phải hàng giữa) | Như trên; ảnh chụp chéo trên bàn bếp inox nên nắn thẳng nhiều hơn, ấm màu thêm |
+| `phan-bo-nac-vai` | Nạc vai bò (chuck eye roll) | Một lát nạc vai trong khay đen, tem ghi "Nạc vai bò (Chuck Eye Roll)" | Ảnh của quán: `Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh01.jpg` | Như trên |
+| `phan-bo-loi-vai-nguyen-gan` | Lõi vai bò nguyên gân (oyster blade) | Ba miếng trong khay đen, tem ghi "Lõi vai bò nguyên gân" | Ảnh của quán: `Beeftown_Footage/01_ThitBo/2026-12-05_6KhayTrenBan_Anh01.jpg` (khay trái hàng dưới) | Như trên |
 | `phan-bo-loi-vai` | Lõi vai bò (flat iron) | Miếng flat iron đã lọc gân giữa, nền be | BlackRiv, Pixabay Content License (dùng thương mại, không đòi ghi nguồn): pixabay.com/photos/flat-iron-steak-seemed-beef-meat-3072106/ | Cắt 4:3 |
 | `phan-bo-la-galbi` | LA Galbi (sườn bò cắt ngang) | Lát thịt bò đã ướp trên khay đen | 홍대앞고깃집, Pixabay Content License (kiểm lại trang gốc 23/11/2026): pixabay.com/photos/…-7683982/ (tiêu đề "Marinated Korean beef ribs", thẻ "La갈비") | Cắt 4:3 (1137 × 853); không chỉnh màu. Ảnh không thấy rõ mặt cắt xương tròn của kiểu flanken, nên alt chỉ tả "lát thịt bò đã ướp" |
 
-Ảnh khay chụp bằng điện thoại ở quán ngày 07 và 09/12/2026, đã có trong mục lục thư viện
-(`Beeftown_Footage/00_MucLuc_Footage.xlsx`). Không mặt người (ảnh dẻ sườn có một bàn tay). **Số tiền trên tem cân đã làm mờ**
+Ảnh khay chụp bằng điện thoại ở quán ngày 05, 07 và 09/12/2026, đã có trong mục lục thư viện
+(`Beeftown_Footage/00_MucLuc_Footage.xlsx`). Không mặt người, không bàn tay. **Số tiền trên tem cân đã làm mờ**
 (đơn giá mỗi 100 g và thành tiền; ở ảnh diềm thăn tem nhỏ nên mờ cả phần chữ cạnh logo): trang không công bố giá bò tại quầy
 ("giá thật của từng khay chỉ có ở quầy", `web/THIET-KE.md` mục 1; brief chụp mục 8: "ảnh có số tiền là công bố giá"). Tên phần
 thịt, ngày, logo trên tem giữ rõ. Làm mờ bằng Pillow (Gaussian, viền mềm), không qua công cụ AI; bản chưa làm mờ nằm cạnh bản cắt
-(`<id>-4x3_nguyen.jpg`). Muốn để lộ giá thì dựng lại từ bản đó.
+(`<id>-4x3_nguyen.jpg`). Muốn để lộ giá thì dựng lại từ bản đó. Bản cắt trước ngày làm đồng bộ ở `goc/_truoc_khay_dong_bo/`.
 
 ## Ảnh gốc để dựng lại
 

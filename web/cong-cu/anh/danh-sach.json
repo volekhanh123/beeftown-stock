@@ -50,9 +50,9 @@
     "phan-bo-dau-than-ngoai": {
       "mo_ta": "Khay đầu thăn ngoại của quán, tem cân Beeftown ghi \"Đầu thăn ngoại\": ảnh chụp thật của quán; trang Các phần thịt bò và thẻ gói Ribeye with Cap của Mua thịt về",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh04.jpg): cắt 4:3 thành phan-bo-dau-than-ngoai-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-dau-than-ngoai-4x3_nguyen.jpg cùng thư mục",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh của Tiago Morheto (Pexels)"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-05_6KhayTrenBan_Anh01.jpg): khay giữa hàng dưới, nắn thẳng phối cảnh theo bốn góc khay, xoay khay nằm ngang, khung 4:3 cho cạnh ngắn của khay vừa chiều cao ảnh (cả năm khay một kiểu), cân màu theo giấy tem trắng, thành phan-bo-dau-than-ngoai-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-dau-than-ngoai-4x3_nguyen.jpg cùng thư mục; bản cắt trước ngày làm đồng bộ ở goc/_truoc_khay_dong_bo",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\", rồi Khánh 12/12/2026: \"Căn bản là các phần thịt nhìn chưa đồng bộ kìa\" (cả bộ ảnh phần thịt cùng một kiểu khay); thay ảnh của Tiago Morheto (Pexels)"
       },
       "goc": "phan-bo-dau-than-ngoai-4x3.jpg",
       "khung": {
@@ -60,11 +60,11 @@
       }
     },
     "phan-bo-de-suon": {
-      "mo_ta": "Khay dẻ sườn bò của quán cầm trước tủ thịt, tem cân Beeftown ghi \"Dẻ sườn bò (Finger Ribs)\": ảnh chụp thật của quán; trang Các phần thịt bò và thẻ gói Galbisal của Mua thịt về",
+      "mo_ta": "Khay dẻ sườn bò của quán nhìn từ trên xuống, tem cân Beeftown ghi \"Dẻ sườn bò (Finger Ribs)\": ảnh chụp thật của quán; trang Các phần thịt bò và thẻ gói Galbisal của Mua thịt về",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh08.jpg): cắt 4:3 thành phan-bo-de-suon-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-de-suon-4x3_nguyen.jpg cùng thư mục",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh của 홍대앞고깃집 (Pixabay)"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-05_6KhayTrenBan_Anh01.jpg): khay trái hàng trên, nắn thẳng phối cảnh theo bốn góc khay, xoay khay nằm ngang, khung 4:3 cho cạnh ngắn của khay vừa chiều cao ảnh (cả năm khay một kiểu), cân màu theo giấy tem trắng, thành phan-bo-de-suon-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-de-suon-4x3_nguyen.jpg cùng thư mục; bản cắt trước ngày làm đồng bộ ở goc/_truoc_khay_dong_bo",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\", rồi Khánh 12/12/2026: \"Căn bản là các phần thịt nhìn chưa đồng bộ kìa\" (cả bộ ảnh phần thịt cùng một kiểu khay); thay ảnh của 홍대앞고깃집 (Pixabay)"
       },
       "goc": "phan-bo-de-suon-4x3.jpg",
       "khung": {
@@ -72,11 +72,11 @@
       }
     },
     "phan-bo-diem-than": {
-      "mo_ta": "Các khay diềm thăn bò thái lát của quán xếp trong bếp, tem cân Beeftown ghi \"(Outside Skirt)\": ảnh chụp thật của quán; trang Các phần thịt bò và thẻ gói Outside Skirt của Mua thịt về",
+      "mo_ta": "Khay diềm thăn bò thái lát của quán nhìn từ trên xuống, tem cân Beeftown ghi \"(Outside Skirt)\": ảnh chụp thật của quán; trang Các phần thịt bò và thẻ gói Outside Skirt của Mua thịt về",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-09_KhayTrongBep_Anh01.jpg): cắt 4:3 thành phan-bo-diem-than-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-diem-than-4x3_nguyen.jpg cùng thư mục",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh của T.Tseng (CC BY 2.0) đã chỉnh bằng AI"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-09_KhayTrongBep_Anh01.jpg): khay phải hàng giữa, nắn thẳng phối cảnh theo bốn góc khay, xoay khay nằm ngang, khung 4:3 cho cạnh ngắn của khay vừa chiều cao ảnh (cả năm khay một kiểu), cân màu theo giấy tem trắng, thành phan-bo-diem-than-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-diem-than-4x3_nguyen.jpg cùng thư mục; bản cắt trước ngày làm đồng bộ ở goc/_truoc_khay_dong_bo",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\", rồi Khánh 12/12/2026: \"Căn bản là các phần thịt nhìn chưa đồng bộ kìa\" (cả bộ ảnh phần thịt cùng một kiểu khay); thay ảnh của T.Tseng (CC BY 2.0) đã chỉnh bằng AI"
       },
       "goc": "phan-bo-diem-than-4x3.jpg",
       "khung": {
@@ -84,11 +84,11 @@
       }
     },
     "phan-bo-nac-vai": {
-      "mo_ta": "Khay nạc vai bò của quán trên bàn gỗ cạnh vỉ nướng, tem cân Beeftown ghi \"Nạc vai bò (Chuck Eye Roll)\": ảnh chụp thật của quán; trang Các phần thịt bò",
+      "mo_ta": "Khay nạc vai bò của quán nhìn từ trên xuống, tem cân Beeftown ghi \"Nạc vai bò (Chuck Eye Roll)\": ảnh chụp thật của quán; trang Các phần thịt bò",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh01.jpg): cắt 4:3 thành phan-bo-nac-vai-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-nac-vai-4x3_nguyen.jpg cùng thư mục",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh của BlackRiv (Pixabay)"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh01.jpg): khay duy nhất, nắn thẳng phối cảnh theo bốn góc khay, xoay khay nằm ngang, khung 4:3 cho cạnh ngắn của khay vừa chiều cao ảnh (cả năm khay một kiểu), cân màu theo giấy tem trắng, thành phan-bo-nac-vai-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-nac-vai-4x3_nguyen.jpg cùng thư mục; bản cắt trước ngày làm đồng bộ ở goc/_truoc_khay_dong_bo",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\", rồi Khánh 12/12/2026: \"Căn bản là các phần thịt nhìn chưa đồng bộ kìa\" (cả bộ ảnh phần thịt cùng một kiểu khay); thay ảnh của BlackRiv (Pixabay)"
       },
       "goc": "phan-bo-nac-vai-4x3.jpg",
       "khung": {
@@ -109,9 +109,9 @@
     "phan-bo-loi-vai-nguyen-gan": {
       "mo_ta": "Khay lõi vai bò nguyên gân của quán, tem cân Beeftown ghi \"Lõi vai bò nguyên gân (Oyster Blade)\": ảnh chụp thật của quán; trang Các phần thịt bò (mục lõi vai bò nguyên gân, trước đây là khung trống) và thẻ gói Top Blade của Mua thịt về",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh05.jpg): cắt 4:3 thành phan-bo-loi-vai-nguyen-gan-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-loi-vai-nguyen-gan-4x3_nguyen.jpg cùng thư mục",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; trước đây chưa có ảnh"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-05_6KhayTrenBan_Anh01.jpg): khay trái hàng dưới, nắn thẳng phối cảnh theo bốn góc khay, xoay khay nằm ngang, khung 4:3 cho cạnh ngắn của khay vừa chiều cao ảnh (cả năm khay một kiểu), cân màu theo giấy tem trắng, thành phan-bo-loi-vai-nguyen-gan-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-loi-vai-nguyen-gan-4x3_nguyen.jpg cùng thư mục; bản cắt trước ngày làm đồng bộ ở goc/_truoc_khay_dong_bo",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\", rồi Khánh 12/12/2026: \"Căn bản là các phần thịt nhìn chưa đồng bộ kìa\" (cả bộ ảnh phần thịt cùng một kiểu khay); trước đây chưa có ảnh"
       },
       "goc": "phan-bo-loi-vai-nguyen-gan-4x3.jpg",
       "khung": {

@@ -15,22 +15,22 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
     '4x5': { rong: 1000, cao: 1250, cac: [480, 720, 1000], mau: '#AB6E76' },
   },
   'phan-bo-dau-than-ngoai': {
-    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#81644F' },
+    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#7E645E' },
   },
   'phan-bo-de-suon': {
-    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#836151' },
+    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#73514C' },
   },
   'phan-bo-diem-than': {
-    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#826867' },
+    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#7B5A50' },
   },
   'phan-bo-nac-vai': {
-    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#AB8B77' },
+    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#855F57' },
   },
   'phan-bo-loi-vai': {
     '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#E0BDB0' },
   },
   'phan-bo-loi-vai-nguyen-gan': {
-    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#7E5C4A' },
+    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#755953' },
   },
   'phan-bo-la-galbi': {
     '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#715547' },
