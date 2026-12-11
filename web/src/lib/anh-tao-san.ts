@@ -15,19 +15,22 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
     '4x5': { rong: 1000, cao: 1250, cac: [480, 720, 1000], mau: '#AB6E76' },
   },
   'phan-bo-dau-than-ngoai': {
-    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#B2826A' },
+    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#81644F' },
   },
   'phan-bo-de-suon': {
-    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#885850' },
+    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#836151' },
   },
   'phan-bo-diem-than': {
-    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#3F2E24' },
+    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#826867' },
   },
   'phan-bo-nac-vai': {
-    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#DAAFA0' },
+    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#AB8B77' },
   },
   'phan-bo-loi-vai': {
     '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#E0BDB0' },
+  },
+  'phan-bo-loi-vai-nguyen-gan': {
+    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#7E5C4A' },
   },
   'phan-bo-la-galbi': {
     '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#715547' },
@@ -36,52 +39,52 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
     '4x5': { rong: 960, cao: 1200, cac: [400, 640, 960], mau: '#686661' },
   },
   'mon-menu-tartare': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#DEAFA1' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#A98772' },
   },
   'mon-menu-caesar': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#D2CBA8' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#A99A83' },
   },
   'mon-menu-salad-bo': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#CAB89E' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#A0947F' },
   },
   'mon-menu-com-trung-ca': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#7D6045' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#907D6D' },
   },
   'mon-menu-com-tron-bo-song': {
     '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#CAAF90' },
   },
   'mon-menu-com-tron-han': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#C5B8A5' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#8B7566' },
   },
   'mon-menu-com-chien': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#CBA386' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#988372' },
   },
   'mon-menu-mi-y-bulgogi': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#AB9E8A' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#B0A593' },
   },
   'mon-menu-mi-y-bo-bam': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#8F7958' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#B0A091' },
   },
   'mon-menu-mi-y-tom': {
     '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#EEDBC2' },
   },
   'mon-menu-mien-xao': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#A18973' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#827366' },
   },
   'mon-menu-mi-lanh': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#CAAC93' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#95796C' },
   },
   'mon-menu-canh-kimchi': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#B2907D' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#978271' },
   },
   'mon-menu-canh-mala': {
     '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#B89D8A' },
   },
   'mon-menu-canh-tuong-dau': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#AB9D88' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#927F6A' },
   },
   'mon-menu-khoai-tay': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#CAA281' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#928474' },
   },
   'mon-menu-kem': {
     '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#ECE6D9' },
@@ -112,5 +115,8 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
   },
   'bien-hieu': {
     '4x3': { rong: 960, cao: 720, cac: [400, 640, 960], mau: '#6D6E69' },
+  },
+  'quay-tu-thit': {
+    '4x3': { rong: 960, cao: 720, cac: [400, 640, 960], mau: '#705A4C' },
   },
 };

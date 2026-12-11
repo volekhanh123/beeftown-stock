@@ -2,13 +2,15 @@
  * ẢNH CỦA GÓI TRÊN TRANG MUA THỊT VỀ — MỘT BẢNG DUY NHẤT
  *
  * Chủ quán (07/12/2026): ảnh thật, không ghi chú trên ảnh, không dòng nguồn ảnh; ảnh mà giấy phép đòi ghi tên tác giả
- * thì không dùng ở trang này. Ba gói có ảnh chụp thật của chính phần thịt đó, cùng ảnh trang Các phần thịt bò đang dùng
- * (giấy phép không đòi ghi tên: web/cong-cu/anh/NGUON-ANH-PHAN-BO.md). Mọi gói khác (Diềm thăn bò, Lõi vai bò, kim chi,
- * gói mới chưa có trong bảng) là khung trống của thẻ: brandmark đỏ 48px trên nền kem đậm, không chữ, ẩn với trình đọc màn
- * hình, cùng cỡ ảnh (MuaThitThe.astro).
+ * thì không dùng ở trang này. Từ 12/12/2026 bốn gói thịt mát có ảnh khay thật của quán (thư viện ảnh của quán, tem cân
+ * Beeftown), cùng ảnh trang Các phần thịt bò đang dùng; LA Galbi vẫn là ảnh trên Pixabay, giấy phép không đòi ghi tên
+ * (web/cong-cu/anh/NGUON-ANH-PHAN-BO.md). Mọi gói khác (kim chi, gói mới chưa có trong bảng) là khung trống của thẻ:
+ * brandmark đỏ 48px trên nền kem đậm, không chữ, ẩn với trình đọc màn hình, cùng cỡ ảnh (MuaThitThe.astro).
  *
- * KHÔNG BAO GIỜ ở trang này: phan-bo-diem-than (giấy phép đòi ghi tên tác giả, ảnh đã chỉnh bằng AI: chỉ ở trang Các
- * phần thịt bò), phan-bo-loi-vai (ảnh phần thịt đã lóc gân, gói thì còn gân), và ba ảnh AI cũ mua-thit-mat,
+ * Gói Top Blade (tên Việt trên thẻ "Lõi vai bò", ghi "có một đường gân chạy giữa miếng", dẫn về mục lõi vai bò nguyên gân
+ * — lib/ten-phan-thit.ts) dùng ảnh phan-bo-loi-vai-nguyen-gan: khay tem "Lõi vai bò nguyên gân (Oyster Blade)".
+ *
+ * KHÔNG BAO GIỜ ở trang này: phan-bo-loi-vai (ảnh phần thịt đã lóc gân, gói thì còn gân), và ba ảnh AI cũ mua-thit-mat,
  * mua-thit-dong-lanh, mua-kim-chi (đã chuyển sang mục dự phòng của web/cong-cu/anh/danh-sach.json).
  *
  * Khóa là tên tiếng Việt của database (tenVi), khớp trọn tên như lib/ten-phan-thit.ts ("Ribeye" và "Ribeye with Cap"
@@ -19,6 +21,8 @@ import type { IdAnh } from './anh';
 
 export const ANH_GOI: Readonly<Record<string, IdAnh>> = {
   'ribeye with cap': 'phan-bo-dau-than-ngoai',
+  'outside skirt': 'phan-bo-diem-than',
+  'top blade': 'phan-bo-loi-vai-nguyen-gan',
   'galbisal': 'phan-bo-de-suon',
   'la galbi': 'phan-bo-la-galbi',
 };

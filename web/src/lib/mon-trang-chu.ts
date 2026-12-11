@@ -12,14 +12,15 @@
  *   · không phải món sống: luật của repo (THIET-KE.md, "Dòng món") là món sống luôn có nhãn Món sống VÀ câu cảnh báo
  *     của chính món đó; một ô nhỏ chỉ có ảnh, tên, giá không chứa nổi câu cảnh báo, nên trang chủ không đưa món sống
  *     (F03 Tartare bò hoa tuyết, F19 Cơm trộn bò sống cay không có trong danh sách, và hàm vẫn chặn lần nữa);
- *   · ảnh của món không nằm trong ANH_KHONG_KHOP_MON (bốn ảnh menu không còn khớp món, THIET-KE.md mục 7);
+ *   · ảnh của món không nằm trong ANH_KHONG_KHOP_MON (ba ảnh menu không còn khớp món, THIET-KE.md mục 7);
  *   · nhóm của món chưa có đủ hai món được chọn (không quá hai món một nhóm).
  * Số ô: sáu khi đủ sáu món; bốn khi chỉ bốn hay năm món đủ điều kiện (không ô lẻ trên lưới hai cột); dưới bốn món,
  * thực đơn rỗng hay đọc lỗi thì không ô nào (khối vẫn còn nhãn, tiêu đề, câu dẫn và nút Xem thực đơn).
  *
  * Thứ tự (Khánh 07/12/2026: "Có thể ưu tiên ảnh thật nếu có angle tốt"): hai món có ảnh quán chụp đứng đầu
- * (minhHoa false: F04, F09), rồi các món có ảnh trong menu, xen kiểu Hàn và kiểu Âu; danh sách dài hơn sáu để một
- * món rút khỏi thực đơn thì món kế tiếp thế chỗ, không cần sửa code.
+ * (minhHoa false: F04, F09), rồi các món khác, xen kiểu Hàn và kiểu Âu; danh sách dài hơn sáu để một món rút khỏi
+ * thực đơn thì món kế tiếp thế chỗ, không cần sửa code. Từ 12/12/2026 (ảnh quán chụp 11/12 trong thư viện ảnh của quán)
+ * mọi ứng viên trừ F26 có ảnh quán chụp, nên sáu ô đầu đều là ảnh thật và dòng «Ảnh món là ảnh minh họa.» tự mất.
  */
 import { ANH_CUA_MON, DANH_MUC_ANH, coAnh, type IdAnh } from './anh.ts';
 import type { Mon, ThucDon } from './thuc-don.ts';
@@ -37,15 +38,16 @@ export const MON_UNG_VIEN_TRANG_CHU: readonly string[] = Object.freeze([
   'F11', // Mì lạnh cay đặc trưng (Miến & Mì)
   'F01', // Caesar Salad (Tartare & Salad)
   'F06', // Cơm chiên kimchi bò (Cơm)
-  'F26', // Mì Ý tôm sốt kem cà chua (Mì Ý)
+  'F26', // Mì Ý tôm sốt kem cà chua (Mì Ý) — ảnh trong menu, chưa có ảnh quán chụp
 ]);
 
 /**
- * Bốn ảnh menu không còn khớp hẳn món từ lần đổi tên món 30/11/2026 (THIET-KE.md mục 7): Khoai tây chiên kimchi bò,
- * Bánh gạo phô mai, Canh đậu phụ mala, Kem. Trang Thực đơn vẫn dùng (ảnh trong menu của quán); trang chủ thì không.
+ * Ba ảnh menu không còn khớp hẳn món từ lần đổi tên món 30/11/2026 (THIET-KE.md mục 7): Bánh gạo phô mai, Canh đậu
+ * phụ mala, Kem. Trang Thực đơn vẫn dùng (ảnh trong menu của quán); trang chủ thì không. Khoai tây chiên kimchi bò rời
+ * danh sách này ngày 12/12/2026: ảnh của món đã là ảnh quán chụp đúng món (11/12/2026).
  */
 export const ANH_KHONG_KHOP_MON: ReadonlySet<IdAnh> = new Set<IdAnh>([
-  'mon-menu-khoai-tay', 'mon-menu-banh-gao', 'mon-menu-canh-mala', 'mon-menu-kem',
+  'mon-menu-banh-gao', 'mon-menu-canh-mala', 'mon-menu-kem',
 ]);
 
 const TOI_DA_MOT_NHOM = 2;

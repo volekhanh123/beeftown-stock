@@ -622,8 +622,9 @@ function doKhiDungYen(conChay = []) {
   // Ảnh CHỤP THẬT của người khác (trang Các phần thịt bò, Khánh quyết 23/11/2026): KHÔNG nhãn "Ảnh minh họa" (nhãn chỉ dành
   // cho ảnh AI); vẫn đo alt, bóng đổ, tỷ lệ, lấp đúng khung, không phần tử nào đè lên ảnh. Chép tay như ANH_AI.
   // Cộng ảnh chụp thật tại Beeftown: mat-tien, tu-ben-kia-duong, bien-hieu (63 Hồ Tùng Mậu, 01/12/2026 — trang Đến
-  // Beeftown) và dau-trang-cat-bo (ảnh bếp T10, màn đầu trang chủ từ 07/12/2026).
-  const ANH_THAT = new RegExp('/anh/(?:' + ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai', 'phan-bo-la-galbi', 'mat-tien', 'tu-ben-kia-duong', 'bien-hieu', 'dau-trang-cat-bo'].join('|')
+  // Beeftown), quay-tu-thit (tủ thịt, bước 3 trang Đến Beeftown từ 12/12/2026) và dau-trang-cat-bo (ảnh bếp T10, màn đầu
+  // trang chủ từ 07/12/2026). Từ 12/12/2026 năm ảnh phan-bo-… (kể cả phan-bo-loi-vai-nguyen-gan) là khay của chính quán.
+  const ANH_THAT = new RegExp('/anh/(?:' + ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai', 'phan-bo-loi-vai-nguyen-gan', 'phan-bo-la-galbi', 'mat-tien', 'tu-ben-kia-duong', 'bien-hieu', 'quay-tu-thit', 'dau-trang-cat-bo'].join('|')
     + ')-\\d+x\\d+-\\d+\\.(?:avif|webp)(?:$|[?#])');
   // Ảnh món của trang Thực đơn (24 id mon-menu-…, khung vuông): không nhãn trên ảnh, alt là tên món (ngắn).
   const ANH_MON_MENU = /\/anh\/mon-menu-[a-z-]+-1x1-\d+\.(?:avif|webp)(?:$|[?#])/;

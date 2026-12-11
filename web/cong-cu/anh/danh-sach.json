@@ -28,7 +28,11 @@
     "Màn đầu trang chủ (07/12/2026): ảnh thật dau-trang-cat-bo (T10) thay hero-vi-gas; trang chủ bỏ dải Quầy chọn bò và dải Rủ cả nhà,",
     "nên hero-vi-gas, bo-van-mo-can, bua-an-cung-ban chuyển sang 'du_phong' (file gốc vẫn ở ngoài repo, file đã dựng đã xóa).",
     "Khối Cả bữa của trang chủ đổi sang sáu ô món có ảnh và giá (08/12/2026): mon-an-chia-se chuyển sang 'du_phong' (file đã dựng đã xóa).",
-    "Trang Đến Beeftown (07/12/2026): bước 3 chỉ còn chữ, nên quay-chon-bo cũng chuyển sang 'du_phong' (file đã dựng đã xóa)."
+    "Trang Đến Beeftown (07/12/2026): bước 3 chỉ còn chữ, nên quay-chon-bo cũng chuyển sang 'du_phong' (file đã dựng đã xóa).",
+    "nguon, đợt 5 (12/12/2026, Khánh: 'Bạn bắt đầu replace các ảnh trong thư viện vào nhé'): ảnh chụp thật lấy từ thư viện ảnh của quán",
+    "(Google Drive Beeftown_Footage, chụp 07 đến 11/12/2026) thay 13 ảnh món của trang Thực đơn, 4 ảnh phan-bo-… của người khác và thêm",
+    "phan-bo-loi-vai-nguyen-gan, quay-tu-thit (bước 3 trang Đến Beeftown có lại ảnh, ảnh thật, không dùng lại quay-chon-bo). File gốc cắt sẵn",
+    "nằm NGOÀI repo: Claude outputs/Anh_that_web_2026-12-12/goc, tên <id>-<khung>.jpg (sRGB, không EXIF, cạnh dài 1600 px)."
   ],
   "anh": {
     "dau-trang-cat-bo": {
@@ -44,22 +48,23 @@
       }
     },
     "phan-bo-dau-than-ngoai": {
-      "mo_ta": "Miếng đầu thăn ngoại (ribeye) sống trên thớt gỗ — ảnh chụp thật (xem NGUON-ANH-PHAN-BO.md)",
+      "mo_ta": "Khay đầu thăn ngoại của quán, tem cân Beeftown ghi \"Đầu thăn ngoại\": ảnh chụp thật của quán; trang Các phần thịt bò và thẻ gói Ribeye with Cap của Mua thịt về",
       "nguon": {
-        "cong_cu": "Ảnh chụp thật của người khác, giấy phép cho dùng lại — web/cong-cu/anh/NGUON-ANH-PHAN-BO.md",
-        "da_chon": "cắt 4:3 từ ảnh tải về; không qua công cụ tạo ảnh"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh04.jpg): cắt 4:3 thành phan-bo-dau-than-ngoai-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-dau-than-ngoai-4x3_nguyen.jpg cùng thư mục",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh của Tiago Morheto (Pexels)"
       },
-      "chat_luong": { "avif": 50, "webp": 65 },
       "goc": "phan-bo-dau-than-ngoai-4x3.jpg",
       "khung": {
         "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
       }
     },
     "phan-bo-de-suon": {
-      "mo_ta": "Dẻ sườn bò sống trong tô inox — ảnh chụp thật (xem NGUON-ANH-PHAN-BO.md)",
+      "mo_ta": "Khay dẻ sườn bò của quán cầm trước tủ thịt, tem cân Beeftown ghi \"Dẻ sườn bò (Finger Ribs)\": ảnh chụp thật của quán; trang Các phần thịt bò và thẻ gói Galbisal của Mua thịt về",
       "nguon": {
-        "cong_cu": "Ảnh chụp thật của người khác, giấy phép cho dùng lại — web/cong-cu/anh/NGUON-ANH-PHAN-BO.md",
-        "da_chon": "cắt 4:3 từ ảnh tải về; không qua công cụ tạo ảnh"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh08.jpg): cắt 4:3 thành phan-bo-de-suon-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-de-suon-4x3_nguyen.jpg cùng thư mục",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh của 홍대앞고깃집 (Pixabay)"
       },
       "goc": "phan-bo-de-suon-4x3.jpg",
       "khung": {
@@ -67,22 +72,23 @@
       }
     },
     "phan-bo-diem-than": {
-      "mo_ta": "Lát diềm thăn bò trên vỉ nướng tròn — ảnh chụp thật của T.Tseng (CC BY 2.0), đã chỉnh sửa bằng AI (xem NGUON-ANH-PHAN-BO.md)",
+      "mo_ta": "Các khay diềm thăn bò thái lát của quán xếp trong bếp, tem cân Beeftown ghi \"(Outside Skirt)\": ảnh chụp thật của quán; trang Các phần thịt bò và thẻ gói Outside Skirt của Mua thịt về",
       "nguon": {
-        "cong_cu": "Ảnh chụp thật của người khác (CC BY 2.0), đã chỉnh sửa bằng AI (GPT qua cầu nối Codex, 23/11/2026: sửa màu, bỏ hơi nước) — web/cong-cu/anh/NGUON-ANH-PHAN-BO.md",
-        "da_chon": "bản GPT 1448×1086 sửa từ ảnh cắt 4:3 của T.Tseng; Khánh quyết 23/11/2026 dùng bản này, không nhãn minh họa"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-09_KhayTrongBep_Anh01.jpg): cắt 4:3 thành phan-bo-diem-than-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-diem-than-4x3_nguyen.jpg cùng thư mục",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh của T.Tseng (CC BY 2.0) đã chỉnh bằng AI"
       },
-      "chat_luong": { "avif": 45, "webp": 60 },
-      "goc": "phan-bo-diem-than-4x3.png",
+      "goc": "phan-bo-diem-than-4x3.jpg",
       "khung": {
         "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
       }
     },
     "phan-bo-nac-vai": {
-      "mo_ta": "Khối nạc vai bò nguyên miếng — ảnh chụp thật (xem NGUON-ANH-PHAN-BO.md)",
+      "mo_ta": "Khay nạc vai bò của quán trên bàn gỗ cạnh vỉ nướng, tem cân Beeftown ghi \"Nạc vai bò (Chuck Eye Roll)\": ảnh chụp thật của quán; trang Các phần thịt bò",
       "nguon": {
-        "cong_cu": "Ảnh chụp thật của người khác, giấy phép cho dùng lại — web/cong-cu/anh/NGUON-ANH-PHAN-BO.md",
-        "da_chon": "cắt 4:3 từ ảnh tải về; không qua công cụ tạo ảnh"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh01.jpg): cắt 4:3 thành phan-bo-nac-vai-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-nac-vai-4x3_nguyen.jpg cùng thư mục",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh của BlackRiv (Pixabay)"
       },
       "goc": "phan-bo-nac-vai-4x3.jpg",
       "khung": {
@@ -96,6 +102,18 @@
         "da_chon": "cắt 4:3 từ ảnh tải về; không qua công cụ tạo ảnh"
       },
       "goc": "phan-bo-loi-vai-4x3.jpg",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
+      }
+    },
+    "phan-bo-loi-vai-nguyen-gan": {
+      "mo_ta": "Khay lõi vai bò nguyên gân của quán, tem cân Beeftown ghi \"Lõi vai bò nguyên gân (Oyster Blade)\": ảnh chụp thật của quán; trang Các phần thịt bò (mục lõi vai bò nguyên gân, trước đây là khung trống) và thẻ gói Top Blade của Mua thịt về",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh05.jpg): cắt 4:3 thành phan-bo-loi-vai-nguyen-gan-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-loi-vai-nguyen-gan-4x3_nguyen.jpg cùng thư mục",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; trước đây chưa có ảnh"
+      },
+      "goc": "phan-bo-loi-vai-nguyen-gan-4x3.jpg",
       "khung": {
         "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
       }
@@ -124,11 +142,11 @@
       }
     },
     "mon-menu-tartare": {
-      "mo_ta": "Tartare bò hoa tuyết (F03): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Tartare bò hoa tuyết (F03): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_TartareBoHoaTuyet_Anh02.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-tartare.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-tartare.jpg",
       "khung": {
@@ -136,11 +154,11 @@
       }
     },
     "mon-menu-caesar": {
-      "mo_ta": "Caesar Salad (F01): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Caesar Salad (F01): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CaesarSalad_Anh04.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-caesar.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-caesar.jpg",
       "khung": {
@@ -148,11 +166,11 @@
       }
     },
     "mon-menu-salad-bo": {
-      "mo_ta": "Salad bò (F24): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Salad bò (F24): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_SaladBo_Anh05.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-salad-bo.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-salad-bo.jpg",
       "khung": {
@@ -160,11 +178,11 @@
       }
     },
     "mon-menu-com-trung-ca": {
-      "mo_ta": "Cơm trứng cá phô mai (F04): ảnh quán chụp 24/10; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Cơm trứng cá phô mai (F04): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh quán chụp 24/10/2026: ảnh chụp món thật của quán, 2000×1500, cắt vuông ở giữa",
-        "cong_cu": "ảnh chụp tại quán",
-        "da_chon": "Khánh 07/12/2026: \"Có thể ưu tiên ảnh thật nếu có angle tốt\""
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_ComTrungCaPhoMai_Anh04.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-com-trung-ca.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh quán chụp 24/10 (cách bày món đã đổi)"
       },
       "goc": "mon-menu-com-trung-ca.jpg",
       "khung": {
@@ -184,11 +202,11 @@
       }
     },
     "mon-menu-com-tron-han": {
-      "mo_ta": "Cơm trộn Hàn Quốc (F05): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Cơm trộn Hàn Quốc (F05): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_ComTronHanQuoc_Anh01.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-com-tron-han.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-com-tron-han.jpg",
       "khung": {
@@ -196,11 +214,11 @@
       }
     },
     "mon-menu-com-chien": {
-      "mo_ta": "Cơm chiên kimchi bò (F06): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Cơm chiên kimchi bò (F06): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_ComChienKimchiBo_Anh04.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-com-chien.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-com-chien.jpg",
       "khung": {
@@ -208,11 +226,11 @@
       }
     },
     "mon-menu-mi-y-bulgogi": {
-      "mo_ta": "Mì Ý sốt kem bò Bulgogi (F25): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Mì Ý sốt kem bò Bulgogi (F25): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MiY_KemBoBulgogi_Anh01.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-mi-y-bulgogi.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-mi-y-bulgogi.jpg",
       "khung": {
@@ -220,11 +238,11 @@
       }
     },
     "mon-menu-mi-y-bo-bam": {
-      "mo_ta": "Mì Ý bò bằm sốt cà chua (F09): ảnh quán chụp 24/10; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Mì Ý bò bằm sốt cà chua (F09): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh quán chụp 24/10/2026: ảnh chụp món thật của quán, 2000×1500, cắt vuông ở giữa",
-        "cong_cu": "ảnh chụp tại quán",
-        "da_chon": "Khánh 07/12/2026: \"Có thể ưu tiên ảnh thật nếu có angle tốt\""
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MiY_BoBamSotCaChua_Anh02.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-mi-y-bo-bam.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh quán chụp 24/10 (cách bày món đã đổi)"
       },
       "goc": "mon-menu-mi-y-bo-bam.jpg",
       "khung": {
@@ -244,11 +262,11 @@
       }
     },
     "mon-menu-mien-xao": {
-      "mo_ta": "Miến xào chảo nóng (F10): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Miến xào chảo nóng (F10): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MienXaoChaoNong_Anh01.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-mien-xao.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-mien-xao.jpg",
       "khung": {
@@ -256,11 +274,11 @@
       }
     },
     "mon-menu-mi-lanh": {
-      "mo_ta": "Mì lạnh cay đặc trưng (F11): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Mì lạnh cay đặc trưng (F11): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MiLanhCay_Anh01.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-mi-lanh.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-mi-lanh.jpg",
       "khung": {
@@ -268,11 +286,11 @@
       }
     },
     "mon-menu-canh-kimchi": {
-      "mo_ta": "Canh kimchi (F12): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Canh kimchi (F12): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CanhKimchi_Anh01.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-canh-kimchi.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-canh-kimchi.jpg",
       "khung": {
@@ -292,11 +310,11 @@
       }
     },
     "mon-menu-canh-tuong-dau": {
-      "mo_ta": "Canh tương đậu (F13): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Canh tương đậu (F13): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CanhTuongDau_Anh05.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-canh-tuong-dau.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-canh-tuong-dau.jpg",
       "khung": {
@@ -304,11 +322,11 @@
       }
     },
     "mon-menu-khoai-tay": {
-      "mo_ta": "Khoai tây chiên kimchi bò (F28): ảnh trong menu in; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Khoai tây chiên kimchi bò (F28): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Ảnh trong menu in: ảnh món cắt từ menu in BEEFTOWN - DEMO MENU 5 (26/11/2026), ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR của quán",
-        "cong_cu": "cắt sẵn từ file menu in",
-        "da_chon": "Khánh 07/12/2026: \"Lấy các ảnh trong menu đi\""
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_KhoaiTayChienKimchiBo_Anh05.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-khoai-tay.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
       },
       "goc": "mon-menu-khoai-tay.jpg",
       "khung": {
@@ -431,6 +449,18 @@
       },
       "goc": "bien-hieu-4x3.jpg",
       "chat_luong": { "avif": 45, "webp": 62 },
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640, 960] }
+      }
+    },
+    "quay-tu-thit": {
+      "mo_ta": "Hai tủ mát cửa kính của quán xếp đầy khay thịt bò, tường gạch phía sau: bước 3 của \"Ba bước tới bàn\", trang Đến Beeftown (TrangDenBeeftown). Ảnh chụp thật của quán, không người, không món.",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-07_TuThit_Anh01.jpg): cắt 4:3 thành quay-tu-thit-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; vùng 4:3 giữ trọn hai tủ và bức tường gạch, bỏ phần sàn; bước 3 trước đây chỉ có chữ"
+      },
+      "goc": "quay-tu-thit-4x3.jpg",
       "khung": {
         "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640, 960] }
       }

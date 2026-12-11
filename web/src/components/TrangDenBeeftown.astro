@@ -12,9 +12,10 @@
  *
  * Ba bước là ba thẻ trắng trên nền kem (bản mẫu A6, 07/12/2026). Bước 1: ảnh chụp thật nhìn từ bên kia đường
  * (tu-ben-kia-duong); bước 2: ảnh chụp thật biển hiệu (bien-hieu) — chụp 01/12/2026, không nhãn, không chú thích dưới ảnh.
- * Bước 3 (quầy) CHỈ CÓ CHỮ tới khi chụp được quầy: không hình giữ chỗ, không khung trống, không ảnh minh họa. Ảnh chụp
- * thật lối vào riêng và thang máy vẫn cần (web/THIET-KE.md, brief chụp) — không ảnh AI cho hai chỗ này: ảnh AI vẽ một cánh
- * cửa, một thang máy không giống thật thì khách đi tìm dễ lạc.
+ * Bước 3 (quầy): từ 12/12/2026 là ảnh chụp thật hai tủ thịt của quán (quay-tu-thit, thư viện ảnh của quán, chụp
+ * 07/12/2026); trước đó chỉ có chữ. Không ảnh minh họa ở bước nào. Ảnh chụp thật lối vào riêng và thang máy vẫn cần
+ * (web/THIET-KE.md, brief chụp) — không ảnh AI cho hai chỗ này: ảnh AI vẽ một cánh cửa, một thang máy không giống thật
+ * thì khách đi tìm dễ lạc.
  *
  * Khối hỏi đáp (24/11/2026; gập lại từ 07/12/2026 — <details> của khung trang, đóng sẵn, chạy không cần JavaScript, chữ vẫn
  * nằm trong HTML cho máy tìm kiếm): giờ mở cửa (chỉ khi đã công bố — gio-mo-cua.ts), khoảng chi tiêu mỗi người và chỗ gửi xe
@@ -178,7 +179,7 @@ const c = dich(ngonNgu, {
   </div>
 </section>
 
-{/* Ba bước (bản mẫu A6): thẻ trắng trên nền kem; ảnh nằm sát mép trên của thẻ. Bước 3 chỉ có chữ — thẻ thấp hơn, không kéo cho bằng. */}
+{/* Ba bước (bản mẫu A6): thẻ trắng trên nền kem; ảnh nằm sát mép trên của thẻ. Từ 12/12/2026 cả ba bước có ảnh chụp thật. */}
 <section class="muc be-kem db-buoc" aria-labelledby="db-h-buoc">
   <div class="khung">
     <p class="hieu">{c.buocHieu}</p>
@@ -205,6 +206,7 @@ const c = dich(ngonNgu, {
         </div>
       </li>
       <li class="db-muc the">
+        <div class="db-anh"><Anh id="quay-tu-thit" ngonNgu={ngonNgu} khung="4x3" thayBang="quay" sizes={sizesBuoc} /></div>
         <div class="db-chu">
           <span class="db-so" aria-hidden="true">3</span>
           <div>
@@ -326,9 +328,18 @@ const c = dich(ngonNgu, {
     list-style: none; margin: var(--k-6) 0 0; padding: 0;
     display: grid; gap: var(--k-4); grid-template-columns: 1fr; align-items: start;
   }
-  /* Màn vừa: hai thẻ có ảnh cạnh nhau, thẻ chỉ có chữ nằm dưới, rộng hết hàng. Màn rộng: ba thẻ một hàng, đỉnh bằng nhau. */
-  @media (min-width: 600px) { .db-ds { grid-template-columns: 1fr 1fr; } .db-muc:nth-child(3) { grid-column: 1 / -1; } }
-  @media (min-width: 900px) { .db-ds { grid-template-columns: repeat(3, 1fr); gap: var(--k-5); } .db-muc:nth-child(3) { grid-column: auto; } }
+  /* Màn vừa: hai thẻ đầu cạnh nhau; thẻ 3 nằm dưới, rộng hết hàng, ảnh bên trái và chữ bên phải (ảnh 4:3 rộng hết hàng thì
+     quá cao). Màn rộng: ba thẻ một hàng, đỉnh bằng nhau. */
+  @media (min-width: 600px) {
+    .db-ds { grid-template-columns: 1fr 1fr; }
+    .db-muc:nth-child(3) { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--dem-the); align-items: start; }
+    .db-muc:nth-child(3) .db-anh { margin: calc(-1 * var(--dem-the)) 0 calc(-1 * var(--dem-the)) calc(-1 * var(--dem-the)); }
+  }
+  @media (min-width: 900px) {
+    .db-ds { grid-template-columns: repeat(3, 1fr); gap: var(--k-5); }
+    .db-muc:nth-child(3) { grid-column: auto; display: block; }
+    .db-muc:nth-child(3) .db-anh { margin: calc(-1 * var(--dem-the)) calc(-1 * var(--dem-the)) var(--dem-the); }
+  }
   /* Ảnh nằm sát ba mép trên của thẻ: kéo ra đúng bằng đệm của thẻ, thẻ cắt phần góc. */
   .db-muc { overflow: clip; }
   .db-anh { margin: calc(-1 * var(--dem-the)) calc(-1 * var(--dem-the)) var(--dem-the); }

@@ -526,28 +526,4 @@ export const CHU_PHAN_BO = {
     en: 'Beef you pick at the counter, plus dishes and drinks for the whole table.',
     ko: '정육 코너에서 고르는 소고기와 테이블에서 함께 나누는 요리, 음료가 있어요.',
   },
-
-  // --- Nguồn ảnh -----------------------------------------------------------
-  nguonTieuDe: { vi: 'Nguồn ảnh', en: 'Photo credits', ko: '사진 출처' },
-  // Tên tác giả theo thứ tự trên trang. Chỉ tên người chụp: ảnh nào cũng giấy phép cho dùng lại;
-  // riêng ảnh diềm thăn là CC BY 2.0, bắt buộc ghi tên, giấy phép và việc đã chỉnh.
-  nguonDan: {
-    vi: 'Ảnh các phần thịt do Tiago Morheto, BlackRiv và 홍대앞고깃집 chụp, dùng theo giấy phép của từng ảnh.',
-    en: 'Photos of the cuts by Tiago Morheto, BlackRiv and 홍대앞고깃집, used under each photo’s licence.',
-    ko: '부위 사진은 Tiago Morheto, BlackRiv, 홍대앞고깃집의 작품이며 각 사진의 라이선스에 따라 사용했어요.',
-  },
-  // Câu nguồn ảnh diềm thăn: [truoc] + link "Yazawa cut harami" + [giua] + link "CC BY 2.0" + [sau].
-  nguonDiemThanTruoc: { vi: 'Ảnh diềm thăn bò: ', en: 'Outside skirt photo: ', ko: '안창살 사진: ' },
-  nguonDiemThanGiua: { vi: ' của T.Tseng, giấy phép ', en: ' by T.Tseng, licence ', ko: ' (T.Tseng), 라이선스 ' },
-  nguonDiemThanSau: {
-    vi: ' (Wikimedia Commons), đã cắt khung và chỉnh sửa bằng AI (sửa màu, bỏ hơi nước trên vỉ).',
-    en: ' (Wikimedia Commons), cropped and retouched with AI (colour corrected, steam haze removed).',
-    ko: ' (Wikimedia Commons), 사진을 자르고 AI로 색 보정과 수증기 제거를 했어요.',
-  },
-} as const;
-
-/** Trang gốc của ảnh diềm thăn (CC BY 2.0 — phải dẫn nguồn) và giấy phép của nó. */
-export const NGUON_ANH_DIEM_THAN = {
-  trang: 'https://commons.wikimedia.org/wiki/File:Yazawa_cut_harami_(sliced_outside_skirt)_(24034830974).jpg',
-  giayPhep: 'https://creativecommons.org/licenses/by/2.0/',
 } as const;

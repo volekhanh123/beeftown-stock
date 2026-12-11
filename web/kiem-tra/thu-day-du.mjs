@@ -43,7 +43,7 @@
  *      chủ in bản đó và bỏ vế phường; dòng pháp nhân không đổi. Về lại kịch bản chưa công
  *      bố địa chỉ thì trang in lại địa chỉ cố định.
  *      7c — trang Đến Beeftown (07/12/2026) ở day-du, gio-cong-bo, rong, dat-ban-dong × vi/en/ko: bước 1, 2 có ảnh chụp
- *      thật, bước 3 chỉ chữ, không ảnh minh họa; hỏi đáp gập sẵn đúng bộ câu của từng trạng thái, mở được cả khi tắt
+ *      thật, bước 3 ảnh tủ thịt thật (12/12/2026), không ảnh minh họa; hỏi đáp gập sẵn đúng bộ câu của từng trạng thái, mở được cả khi tắt
  *      JavaScript; ba bước trên nền sáng; tiêu đề, mô tả, dữ liệu cấu trúc giữ nguyên.
  *   8. Form hỏi bàn (day-du) và form nộp hồ sơ (tuyen-dung-mo) ở 390 và 1440 px: ô một
  *      dòng (kể cả ô ngày) cao đúng 48px, ô nhiều dòng ≥ 48px, chữ 16px, nền trắng, viền
@@ -970,11 +970,13 @@ try {
 
   // =========================================================================
   // Đến Beeftown theo bản mẫu A6 (07/12/2026): "Ba bước tới bàn" ra khỏi dải đen, bước 1 và 2 là ảnh chụp thật, bước 3 chỉ
-  // có chữ; hỏi đáp gập sẵn. Bộ câu hỏi và điều kiện hiện từng câu giữ như trang chữ-hiện-sẵn trước đó.
-  await nhom('7c · ĐẾN BEEFTOWN: ẢNH THẬT Ở BƯỚC 1 VÀ 2, BƯỚC 3 CHỈ CHỮ, KHÔNG ẢNH MINH HỌA, HỎI ĐÁP GẬP SẴN ĐÚNG BỘ CÂU', async () => {
+  // có chữ tới 12/12/2026 rồi có ảnh tủ thịt thật (quay-tu-thit); hỏi đáp gập sẵn. Bộ câu hỏi và điều kiện hiện từng câu giữ
+  // như trang chữ-hiện-sẵn trước đó.
+  await nhom('7c · ĐẾN BEEFTOWN: ẢNH THẬT Ở CẢ BA BƯỚC, KHÔNG ẢNH MINH HỌA, HỎI ĐÁP GẬP SẴN ĐÚNG BỘ CÂU', async () => {
     const ALT_VI = [
       'Mặt tiền số 63 Hồ Tùng Mậu nhìn từ bên kia đường, biển đỏ Beeftown ở trên cùng, cửa hàng GS25 ở tầng trệt.',
       'Biển đỏ Beeftown và biển Nhà hàng bò nướng ở hai tầng trên cùng, nhìn từ dưới đường.',
+      'Hai tủ mát cửa kính của Beeftown đặt sát bức tường gạch, các ngăn xếp những khay thịt bò.',
     ];
     const CAU = { gio: 'Beeftown mở cửa mấy giờ?', gia: 'Ăn ở Beeftown khoảng bao nhiêu tiền?', len: 'Lên Beeftown bằng lối nào?',
       xe: 'Gửi xe ở đâu?', dat: 'Đặt bàn thế nào?', dau: 'Beeftown này ở đâu?' };
@@ -1017,14 +1019,14 @@ try {
         if (kb === 'day-du') {
           const [b1, b2, b3] = h.buoc;
           tot.push(
-            ok(`${duong}: ba bước là ba thẻ; bước 1, 2 mỗi bước một ảnh chụp thật (tải lười, giữ chỗ bằng width/height)`,
-               h.buoc.length === 3 && h.buoc.every(b => b.the) && [b1, b2].every(b => b.anh.length === 1 && b.anh[0].tai === 'lazy' && +b.anh[0].rong > 0 && +b.anh[0].cao > 0)
-                 && b1.anh[0].nguon.startsWith('/anh/tu-ben-kia-duong-4x3-') && b2.anh[0].nguon.startsWith('/anh/bien-hieu-4x3-'), JSON.stringify(h.buoc)),
-            ok(`${duong}: bước 3 chỉ có chữ`, !!b3 && b3.hinh === 0, JSON.stringify(b3)),
-            ok(`${duong}: alt hai ảnh ${nn === 'vi' ? 'đúng từng chữ đã duyệt' : 'có chữ, khác nhau, không gạch ngang'}`,
-               nn === 'vi' ? JSON.stringify([b1?.anh[0]?.alt, b2?.anh[0]?.alt]) === JSON.stringify(ALT_VI)
-                 : [b1, b2].every(b => (b?.anh[0]?.alt ?? '').length > 30 && !/[–—-]/.test(b.anh[0].alt)) && b1.anh[0].alt !== b2.anh[0].alt,
-               `${b1?.anh[0]?.alt} · ${b2?.anh[0]?.alt}`),
+            ok(`${duong}: ba bước là ba thẻ; mỗi bước một ảnh chụp thật (tu-ben-kia-duong, bien-hieu, quay-tu-thit; tải lười, giữ chỗ bằng width/height)`,
+               h.buoc.length === 3 && h.buoc.every(b => b.the) && [b1, b2, b3].every(b => b.anh.length === 1 && b.anh[0].tai === 'lazy' && +b.anh[0].rong > 0 && +b.anh[0].cao > 0)
+                 && b1.anh[0].nguon.startsWith('/anh/tu-ben-kia-duong-4x3-') && b2.anh[0].nguon.startsWith('/anh/bien-hieu-4x3-')
+                 && b3.anh[0].nguon.startsWith('/anh/quay-tu-thit-4x3-'), JSON.stringify(h.buoc)),
+            ok(`${duong}: alt ba ảnh ${nn === 'vi' ? 'đúng từng chữ' : 'có chữ, khác nhau, không gạch ngang'}`,
+               nn === 'vi' ? JSON.stringify([b1?.anh[0]?.alt, b2?.anh[0]?.alt, b3?.anh[0]?.alt]) === JSON.stringify(ALT_VI)
+                 : [b1, b2, b3].every(b => (b?.anh[0]?.alt ?? '').length > 30 && !/[–—-]/.test(b.anh[0].alt)) && new Set([b1, b2, b3].map(b => b.anh[0].alt)).size === 3,
+               `${b1?.anh[0]?.alt} · ${b2?.anh[0]?.alt} · ${b3?.anh[0]?.alt}`),
           );
         }
         if (nn === 'vi' && kb !== 'rong') {
@@ -1442,8 +1444,10 @@ try {
     const khoiCua = m => KHOI_CUA_NHOM[m.nhom] ?? `nhom-${m.nhom}`;
     // Dòng chung thay nhãn trên từng ảnh món (Khánh 07/12/2026) — chép tay.
     const GHI_ANH = { vi: 'Ảnh món là ảnh minh họa.', en: 'Dish photos are for illustration.', ko: '요리 사진은 연출 이미지예요.' };
-    // Hai ảnh quán chụp (F04, F09) là ảnh thật: chỉ chúng thì không cần dòng chung.
-    const ANH_THAT_CUA_QUAN = ['mon-menu-com-trung-ca', 'mon-menu-mi-y-bo-bam'];
+    // Mười ba ảnh quán chụp (12/12/2026) là ảnh thật: chỉ chúng thì không cần dòng chung.
+    const ANH_THAT_CUA_QUAN = ['mon-menu-tartare', 'mon-menu-caesar', 'mon-menu-salad-bo', 'mon-menu-com-trung-ca', 'mon-menu-com-tron-han',
+      'mon-menu-com-chien', 'mon-menu-mi-y-bulgogi', 'mon-menu-mi-y-bo-bam', 'mon-menu-mien-xao', 'mon-menu-mi-lanh', 'mon-menu-canh-kimchi',
+      'mon-menu-canh-tuong-dau', 'mon-menu-khoai-tay'];
 
     /** Cuộn hết trang cho ảnh lazy tải xong, về đầu; trả về mọi thứ cần đo của trang Thực đơn. */
     const docTrang = p => p.evaluate(async () => {
@@ -2110,8 +2114,9 @@ try {
     // trống cho mọi gói khác, không nhãn ảnh, không ảnh cấm, đúng một ảnh tải ngay.
     {
       const XEM_DON = ba('Xem đơn', 'View order', '주문 보기');
-      const ANH_GOI_THU = { 'ribeye with cap': 'phan-bo-dau-than-ngoai', galbisal: 'phan-bo-de-suon', 'la galbi': 'phan-bo-la-galbi' };
-      const ANH_CAM = /phan-bo-diem-than|phan-bo-loi-vai|mua-thit-mat|mua-thit-dong-lanh|mua-kim-chi/;
+      const ANH_GOI_THU = { 'ribeye with cap': 'phan-bo-dau-than-ngoai', 'outside skirt': 'phan-bo-diem-than', 'top blade': 'phan-bo-loi-vai-nguyen-gan',
+        galbisal: 'phan-bo-de-suon', 'la galbi': 'phan-bo-la-galbi' };
+      const ANH_CAM = /phan-bo-loi-vai-4x3|mua-thit-mat|mua-thit-dong-lanh|mua-kim-chi/;
       const chuanTen = t => t.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
       for (const nn of NGON_NGU) {
         mayGia.datKichBan('mua-thit-mo');
@@ -4271,13 +4276,13 @@ try {
     const O_MON = ['F04', 'F09', 'F10', 'F12', 'F05', 'F24'].map(ma => MON_MAU.find(m => m.ma === ma));
     const GHI_ANH = { vi: 'Ảnh món là ảnh minh họa.', en: 'Dish photos are for illustration.', ko: '요리 사진은 연출 이미지예요.' };
     // Khối Mua thịt về (U6c, 08/12/2026): chữ chép tay (vi: lời văn đã duyệt, bản A; en, ko: chữ của trang Mua thịt về
-    // và hai chuỗi mới). Ô gói mong đợi: hai gói có ảnh thật trong dữ liệu giả (MENU_THU / MENU_NAM_GOI), thứ tự trang.
+    // và hai chuỗi mới). Ô gói mong đợi: ba gói có ảnh thật trong dữ liệu giả (MENU_THU / MENU_NAM_GOI), thứ tự trang.
     const MTT = {
       hieu: { vi: 'Mua thịt về', en: 'Take home', ko: '포장 구매' },
       tieuDe: { vi: 'Thịt bò Beeftown, giao tận nơi', en: 'Beeftown beef, delivered to you', ko: 'Beeftown 소고기, 집까지 배달해 드려요' },
       xemGoi: { vi: 'Xem các gói', en: 'See the packs', ko: '팩 보기' },
     };
-    const O_GOI = ['ribeye-cap', 'la-galbi'];
+    const O_GOI = ['ribeye-cap', 'top-blade', 'la-galbi'];
     await page.setViewportSize({ width: 390, height: 844 });
     try {
       for (const [kichBan, oMong] of Object.entries(O_MUA)) {
@@ -4380,10 +4385,10 @@ try {
               const coMenu = kichBan !== 'rong';
               const mong = coMenu ? O_MON.map(m => ({ ten: m.ten[nn], gia: dinhDangGia(m.gia).replace(/\s+/g, ' '), href: `${duongDanTuongUng('/thuc-don', nn)}#nhom-${m.nhom}` })) : [];
               const thay = (b?.o ?? []).map(o => ({ ten: o.ten, gia: o.gia, href: o.href }));
-              return ok(`${nhan}: khối Cả bữa ${coMenu ? 'sáu ô món đúng tên, giá, link nhóm của thực đơn; dòng ảnh minh họa' : 'không ô món, không dòng ảnh minh họa (thực đơn rỗng)'}; đủ nhãn, tiêu đề, câu dẫn, nút; không danh sách nhóm món`,
+              return ok(`${nhan}: khối Cả bữa ${coMenu ? 'sáu ô món đúng tên, giá, link nhóm của thực đơn; không dòng ảnh minh họa (từ 12/12/2026 cả sáu là ảnh quán chụp)' : 'không ô món, không dòng ảnh minh họa (thực đơn rỗng)'}; đủ nhãn, tiêu đề, câu dẫn, nút; không danh sách nhóm món`,
                 !!b && b.du && !b.danhSachNhom && b.nhanAnh === 0 && JSON.stringify(thay) === JSON.stringify(mong)
                   && b.o.every(o => o.soLink === 1 && o.alt === '' && o.lazy && o.tenDoc === `${o.ten} ${o.gia}`)
-                  && JSON.stringify(b.ghi) === JSON.stringify(coMenu ? [GHI_ANH[nn]] : []),
+                  && b.ghi.length === 0 && !b.ghi.includes(GHI_ANH[nn]),
                 JSON.stringify(b));
             })(),
             ok(`${nhan}: thẻ mô tả có chữ`, kq.moTa.trim().length > 50, kq.moTa),
@@ -4395,7 +4400,7 @@ try {
                    && JSON.stringify(kq.mtt.xem) === JSON.stringify([[duongDanTuongUng('/mua-thit-ve', nn), MTT.xemGoi[nn], 'lien-ket']])
                    && kq.mtt.cauGoi.length === 0 && kq.mtt.dongGia.length === 0 && theMua?.dongGia === false && kq.mtt.nhanAnh === 0,
                  JSON.stringify(kq.mtt)),
-              ok(`${nhan}: hai ô gói có ảnh thật (${O_GOI.join(', ')}), mỗi ô một link tới #goi-<mã> có trên trang Mua thịt về; tên, cỡ gói, giá y như thẻ trang đó; alt rỗng, tải sau`,
+              ok(`${nhan}: ba ô gói có ảnh thật (${O_GOI.join(', ')}), mỗi ô một link tới #goi-<mã> có trên trang Mua thịt về; tên, cỡ gói, giá y như thẻ trang đó; alt rỗng, tải sau`,
                  JSON.stringify(kq.mtt.o.map(o => o.href)) === JSON.stringify(O_GOI.map(ma => `${duongDanTuongUng('/mua-thit-ve', nn)}#goi-${ma}`))
                    && kq.mtt.o.every((o, i) => o.soLink === 1 && o.alt === '' && o.lazy && /\/anh\/phan-bo-/.test(o.anh) && o.tien.length > 0
                      && theMua.the[i] && o.ten === theMua.the[i].ten && o.co === theMua.the[i].co && o.gia === theMua.the[i].gia),

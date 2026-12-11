@@ -4,7 +4,7 @@
  *
  * Trang trụ cột cho người đang tìm tên các phần thịt ("đầu thăn ngoại", "dẻ sườn bò là phần
  * nào", "diềm thăn bò"): sáu phần bò chọn tại quầy (Khánh chốt 04/12/2026) cùng gói LA Galbi của trang Mua
- * thịt về (ribeye còn nắp nằm trong mục đầu thăn ngoại), mỗi phần có ảnh (lõi vai bò nguyên gân: khung chờ khay), chỗ
+ * thịt về (ribeye còn nắp nằm trong mục đầu thăn ngoại), mỗi phần có ảnh, chỗ
  * nằm trên con bò, cảm giác khi ăn, cách nướng. Neo #pb-<id> được trang Mua thịt về trỏ tới — không đổi tên.
  * Chữ và nguồn sự thật: lib/phan-bo.ts (đọc chú thích đầu file đó — đặc biệt danh sách thứ KHÔNG được
  * viết ra).
@@ -14,25 +14,25 @@
  * cho tìm trong trang). Thứ tự: mở đầu (đoạn đầu hiện, đoạn sau gập) → hàng chip các phần thịt, dính ngay dưới đầu
  * trang (màn thấp: dính mép trên) → "Chọn phần thịt theo khẩu vị" gập → mỗi phần một thẻ: ảnh, tên, tên gọi khác,
  * "Cảm giác khi ăn", "Hợp với ai", link gói Mua thịt về hiện sẵn; "Nằm ở đâu", "Ăn ra sao", "Cách nướng" và dòng
- * riêng của phần gập dưới «Xem thêm» → nướng chung → hỏi đáp → đặt bàn → nguồn ảnh. Hình con bò (krypt, CC0) đã bỏ
+ * riêng của phần gập dưới «Xem thêm» → nướng chung → hỏi đáp → đặt bàn. Hình con bò (krypt, CC0) đã bỏ
  * như bản mẫu; dòng "Nằm ở đâu" giữ nguyên chữ. Chữ nút gập: «Xem thêm» khi đóng, «Thu gọn» khi mở (CSS theo [open]).
  * Kiểm: crm/test/test-cong-khai-phan-bo.mjs (mã) và web/kiem-tra/trinh-duyet.mjs nhóm 14 (trang đã dựng).
  *
- * Ảnh là ảnh chụp thật của người khác, giấy phép cho dùng lại (web/cong-cu/anh/NGUON-ANH-PHAN-BO.md),
- * không phải ảnh quán: không nhãn "Ảnh minh họa" (Khánh quyết 23/11/2026; riêng ảnh diềm thăn bò đã chỉnh bằng AI, dòng nguồn
- * ảnh nói rõ), alt tả đúng thứ nhìn thấy
- * và không nói đây là ảnh của quán. Dòng nguồn ảnh cuối trang là bắt buộc với ảnh CC BY 2.0
- * (diềm thăn bò) và ghi luôn tác giả các ảnh còn lại — chỉ bỏ được khi ảnh của quán thay hết các ảnh này.
+ * Ảnh (AnhPhanBo.astro, web/cong-cu/anh/NGUON-ANH-PHAN-BO.md): từ 12/12/2026 năm phần là ảnh khay thật của quán có tem
+ * cân Beeftown; lõi vai bò và LA Galbi vẫn là ảnh của người khác trên Pixabay. Không nhãn "Ảnh minh họa" (Khánh quyết
+ * 23/11/2026), alt tả đúng thứ nhìn thấy. KHÔNG còn khối "Nguồn ảnh" cuối trang (bỏ 12/12/2026): khối đó chỉ ở lại vì ảnh
+ * diềm thăn CC BY 2.0 bắt buộc ghi tên; ảnh ấy đã được thay bằng ảnh của quán, giấy phép Pixabay không đòi ghi tên, và
+ * Khánh đã dặn ngày 07/12/2026 "nguồn ảnh không cần note". Nguồn từng ảnh chỉ ghi trong repo.
  *
  * Bề mặt: kem (mở đầu, hàng chip) → kem đậm (chọn nhanh, rồi các thẻ phần thịt trắng nối liền trên cùng nền)
- * → đen (nướng chung) → kem (hỏi đáp) → đỏ (đặt bàn) → kem (nguồn ảnh). `compressHTML`: thẻ
+ * → đen (nướng chung) → kem (hỏi đáp) → đỏ (đặt bàn). `compressHTML`: thẻ
  * nội dòng (<a>, <span>) nằm giữa dòng, không đứng đầu hay cuối dòng cạnh chữ.
  */
 import { chu, duongDanTuongUng } from '../lib/chu';
 import { coKenhHoiBan } from '../lib/trang-cong-khai';
 import { muaThitVeMo } from '../lib/dich-dat-hang';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
-import { CHU_PHAN_BO as c, NGUON_ANH_DIEM_THAN, PHAN_BO, type PhanBo } from '../lib/phan-bo';
+import { CHU_PHAN_BO as c, PHAN_BO, type PhanBo } from '../lib/phan-bo';
 import AnhPhanBo from './AnhPhanBo.astro';
 import BieuTuong from './BieuTuong.astro';
 
@@ -241,16 +241,6 @@ const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw
   </div>
 </section>
 
-{/* Nguồn ảnh: tác giả mọi ảnh; ảnh CC BY 2.0 kèm giấy phép, trang gốc và việc đã chỉnh. Giấy phép của các ảnh đòi ghi tên
-    tác giả: khối này ở lại tới khi ảnh của quán thay hết các ảnh này. */}
-<section class="muc be-kem pb-nguon" aria-labelledby="pb-h-nguon">
-  <div class="khung-hep">
-    <h2 id="pb-h-nguon" class="pb-nguon-h">{c.nguonTieuDe[ngonNgu]}</h2>
-    <p class="nho">{c.nguonDan[ngonNgu]}</p>
-    <p class="nho">{c.nguonDiemThanTruoc[ngonNgu]}<a href={NGUON_ANH_DIEM_THAN.trang} rel="noopener" lang="en">Yazawa cut harami</a>{c.nguonDiemThanGiua[ngonNgu]}<a href={NGUON_ANH_DIEM_THAN.giayPhep} rel="noopener" lang="en">CC BY 2.0</a>{c.nguonDiemThanSau[ngonNgu]}</p>
-  </div>
-</section>
-
 <script>
   // Đánh dấu chip của phần đang xem (aria-current="true") và kéo chip đó vào tầm nhìn trong hàng chip. Chỉ là phần
   // thêm: không script thì chip vẫn là link thường nhảy tới đúng phần. Phần đang xem = phần cuối cùng có mép trên đã
@@ -443,7 +433,4 @@ const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw
   .pb-moi-chu h2 { max-width: 22ch; }
   .pb-moi-chu .cau { display: block; }
   .pb-moi-chu .dan { margin-bottom: var(--k-6); }
-  .pb-nguon-h { font-size: var(--co-h3); margin: 0 0 var(--k-3); }
-  .pb-nguon .nho { margin: 0 0 var(--k-2); color: var(--chu-phu); }
-  .pb-nguon a { text-decoration: underline; }
 </style>

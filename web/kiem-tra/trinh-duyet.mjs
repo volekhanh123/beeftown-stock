@@ -104,7 +104,8 @@
  *      đang mở. Có JavaScript: Esc đóng và trả tiêu điểm, bấm ra ngoài thì đóng, Tab ra khỏi link cuối thì đóng. Bấm
  *      một thứ tiếng khác thì tới trang đó, nút ghi mã mới.
  *  14. Trang Các phần thịt bò gọn một nửa (07/12/2026, bản mẫu A4), ba thứ tiếng: mọi khối chữ của trang trước khi gọn
- *      (kiem-tra/chu-phan-thit-bo.json) còn nguyên, trừ hai chữ của hình con bò đã bỏ; cao tối đa 8.668 px ở 390 px
+ *      (kiem-tra/chu-phan-thit-bo.json) còn nguyên, trừ hai chữ của hình con bò và ba chữ của khối nguồn ảnh (bỏ
+ *      12/12/2026); cao tối đa 8.668 px ở 390 px
  *      (en 8.768) khi mọi thứ gập; hàng chip «Các phần thịt bò» đúng các phần, đúng thứ tự, link #pb-<id>; mỗi thẻ hiện
  *      sẵn ảnh, tên, tên gọi khác, "Cảm giác khi ăn", "Hợp với ai" và gập phần còn lại dưới «Xem thêm» / «Thu gọn»
  *      (Enter, phím cách); bảng so sánh gập, mở hết không tràn ngang ở 320 và 390 px. Bấm từng chip ở 390 × 844,
@@ -2193,8 +2194,10 @@ try {
       // đo ở thu-day-du.mjs nhóm 20 (Supabase giả); bản build không database ở đây không có ô món nào.
       // Ảnh chụp thật mặt tiền (Đến Beeftown, khối Địa chỉ và lối lên): dọc 4:5 ở mọi cỡ màn.
       'mat-tien': ['4x5', '4x5', '4x5'],
-      // Hai ảnh chụp thật của "Ba bước tới bàn" (Đến Beeftown, 07/12/2026): 4:3 ở mọi cỡ màn.
+      // Hai ảnh chụp thật của "Ba bước tới bàn" (Đến Beeftown, bước 1 và 2, 07/12/2026): 4:3 ở mọi cỡ màn.
       'tu-ben-kia-duong': ['4x3', '4x3', '4x3'], 'bien-hieu': ['4x3', '4x3', '4x3'],
+      // Ảnh tủ thịt thật ở bước 3 (12/12/2026): 4:3 ở mọi cỡ màn.
+      'quay-tu-thit': ['4x3', '4x3', '4x3'],
     };
     for (const [rong, cao] of [[390, 844], [768, 1024], [1440, 900]]) {
       // Trang Thực đơn (bản mẫu A, 07/12/2026) chỉ có ảnh món, và ảnh món chỉ hiện khi đã công bố món: đo ở
@@ -2728,6 +2731,9 @@ try {
            mat.length === 0, mat.slice(0, 3).join(' | ')),
         ok(`${nhan}: hình con bò đã bỏ — không <defs>, không hình trong thẻ, không chú thích và dòng nguồn của hình`,
            t.svgConBo === 0 && CHU_GOC.boDi[nn].every(k => !chuMain.includes(k)), `${t.svgConBo} phần tử`),
+        ok(`${nhan}: khối nguồn ảnh cuối trang đã bỏ (12/12/2026) — không tiêu đề, không dòng tác giả, không dòng CC BY của ảnh diềm thăn cũ`,
+           CHU_GOC.boDiNguonAnh[nn].length === 3 && CHU_GOC.boDiNguonAnh[nn].every(k => !chuMain.includes(k)),
+           CHU_GOC.boDiNguonAnh[nn].filter(k => chuMain.includes(k)).join(' | ')),
         ok(`${nhan}: cao ${t.cao} px khi mọi thứ gập — tối đa ${CAO_TOI_DA[nn].toLocaleString('vi-VN')} px; không tràn ngang`,
            t.cao <= CAO_TOI_DA[nn] && t.tran <= 0, `${t.cao} px, tràn ${t.tran} px`),
         ok(`${nhan}: một h1, không nhảy bậc tiêu đề; hỏi đáp vẫn ${SO_CAU_HOI} câu, đều gập`,

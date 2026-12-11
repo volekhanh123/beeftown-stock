@@ -1,5 +1,5 @@
 {
- "ghiChu": "Chữ khối (h1–h3, p, li, dt, dd, th, td, caption, summary) trong <main> của /phan-thit-bo, /en/beef-cuts, /ko/beef-cuts dựng KHÔNG database, chụp trên main 07/12/2026 (2315d51: khung trang PR #242, PR #243 và LA Galbi bán như thịt mát PR #244) trước khi trang gọn lại — trinh-duyet.mjs nhóm 14 đòi mọi khối còn nguyên trong trang (gập hay không). boDi: hai chữ của hình con bò, bỏ cùng hình (07/12/2026). Sửa có chủ đích một câu ở src/lib/phan-bo.ts thì sửa đúng câu đó ở đây trong cùng PR.",
+ "ghiChu": "Chữ khối (h1–h3, p, li, dt, dd, th, td, caption, summary) trong <main> của /phan-thit-bo, /en/beef-cuts, /ko/beef-cuts dựng KHÔNG database, chụp trên main 07/12/2026 (2315d51: khung trang PR #242, PR #243 và LA Galbi bán như thịt mát PR #244) trước khi trang gọn lại — trinh-duyet.mjs nhóm 14 đòi mọi khối còn nguyên trong trang (gập hay không). boDi: hai chữ của hình con bò, bỏ cùng hình (07/12/2026). boDiNguonAnh: ba chữ của khối nguồn ảnh cuối trang, bỏ ngày 12/12/2026 khi năm phần thịt dùng ảnh khay của quán (ảnh CC BY 2.0 không còn dùng). Sửa có chủ đích một câu ở src/lib/phan-bo.ts thì sửa đúng câu đó ở đây trong cùng PR.",
  "vi": [
   "Các phần thịt bò",
   "Các phần thịt bò ở Beeftown",
@@ -103,10 +103,7 @@
   "Là miếng đầu thăn ngoại (ribeye) giữ nguyên phần nắp bao quanh bên ngoài. Phần nắp đặc biệt mềm và béo thơm, còn phần lõi ở giữa có độ dai khi nhai rõ hơn một chút. Beeftown bán gói này trên trang Mua thịt về, đóng skin-pack trên khay đen.",
   "Đi cùng nhau",
   "Chọn xong rồi, xem qua thực đơn",
-  "Bò chọn tại quầy, cùng món ăn và đồ uống cho cả bàn.",
-  "Nguồn ảnh",
-  "Ảnh các phần thịt do Tiago Morheto, BlackRiv và 홍대앞고깃집 chụp, dùng theo giấy phép của từng ảnh.",
-  "Ảnh diềm thăn bò: Yazawa cut harami của T.Tseng, giấy phép CC BY 2.0 (Wikimedia Commons), đã cắt khung và chỉnh sửa bằng AI (sửa màu, bỏ hơi nước trên vỉ)."
+  "Bò chọn tại quầy, cùng món ăn và đồ uống cho cả bàn."
  ],
  "en": [
   "Beef cuts",
@@ -210,10 +207,7 @@
   "It is a ribeye (“đầu thăn ngoại” in Vietnamese) with the outer cap left on. The cap is especially tender, with a rich, savoury fat flavour, while the central eye has a slightly firmer bite. Beeftown sells this pack on the Take home page, skin-packed on a black tray.",
   "Coming as a group",
   "Once you’ve chosen your cut, have a look at the menu",
-  "Beef you pick at the counter, plus dishes and drinks for the whole table.",
-  "Photo credits",
-  "Photos of the cuts by Tiago Morheto, BlackRiv and 홍대앞고깃집, used under each photo’s licence.",
-  "Outside skirt photo: Yazawa cut harami by T.Tseng, licence CC BY 2.0 (Wikimedia Commons), cropped and retouched with AI (colour corrected, steam haze removed)."
+  "Beef you pick at the counter, plus dishes and drinks for the whole table."
  ],
  "ko": [
   "소고기 부위",
@@ -318,10 +312,7 @@
   "꽃등심(베트남어로 đầu thăn ngoại)에 바깥을 감싸는 새우살이 그대로 붙어 있는 상품이에요. 새우살은 특히 부드럽고 고소하며, 가운데 알등심은 조금 더 씹는 맛이 있어요. Beeftown은 이 상품을 포장 구매 페이지에서 검은 트레이에 스킨팩으로 포장해 판매해요.",
   "함께 오실 때",
   "부위를 정하셨다면 메뉴도 살펴보세요",
-  "정육 코너에서 고르는 소고기와 테이블에서 함께 나누는 요리, 음료가 있어요.",
-  "사진 출처",
-  "부위 사진은 Tiago Morheto, BlackRiv, 홍대앞고깃집의 작품이며 각 사진의 라이선스에 따라 사용했어요.",
-  "안창살 사진: Yazawa cut harami (T.Tseng), 라이선스 CC BY 2.0 (Wikimedia Commons), 사진을 자르고 AI로 색 보정과 수증기 제거를 했어요."
+  "정육 코너에서 고르는 소고기와 테이블에서 함께 나누는 요리, 음료가 있어요."
  ],
  "boDi": {
   "vi": [
@@ -335,6 +326,23 @@
   "ko": [
    "소에서의 대략적인 위치",
    "소 그림: krypt (CC0, openclipart.org), 색을 바꾸고 설명 글을 뺐어요."
+  ]
+ },
+ "boDiNguonAnh": {
+  "vi": [
+   "Nguồn ảnh",
+   "Ảnh các phần thịt do Tiago Morheto, BlackRiv và 홍대앞고깃집 chụp, dùng theo giấy phép của từng ảnh.",
+   "Ảnh diềm thăn bò: Yazawa cut harami của T.Tseng, giấy phép CC BY 2.0 (Wikimedia Commons), đã cắt khung và chỉnh sửa bằng AI (sửa màu, bỏ hơi nước trên vỉ)."
+  ],
+  "en": [
+   "Photo credits",
+   "Photos of the cuts by Tiago Morheto, BlackRiv and 홍대앞고깃집, used under each photo’s licence.",
+   "Outside skirt photo: Yazawa cut harami by T.Tseng, licence CC BY 2.0 (Wikimedia Commons), cropped and retouched with AI (colour corrected, steam haze removed)."
+  ],
+  "ko": [
+   "사진 출처",
+   "부위 사진은 Tiago Morheto, BlackRiv, 홍대앞고깃집의 작품이며 각 사진의 라이선스에 따라 사용했어요.",
+   "안창살 사진: Yazawa cut harami (T.Tseng), 라이선스 CC BY 2.0 (Wikimedia Commons), 사진을 자르고 AI로 색 보정과 수증기 제거를 했어요."
   ]
  }
 }

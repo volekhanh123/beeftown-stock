@@ -261,21 +261,22 @@ const tdSua = (ma, sua, nn = 'vi') => nhomThucDon(thucDonGia('day-du', nn).map(d
 const maO = td => chonMonTrangChu(td).map(o => o.mon.ma);
 
 await nhom('6 · KHỐI «CẢ BỮA, CHO CẢ BÀN»: Ô MÓN CÓ ẢNH VÀ GIÁ (lib/mon-trang-chu.ts, BuaAnCungNhau.astro)', async () => {
-  // Danh sách ứng viên: một file, có thứ tự, dài hơn sáu; ảnh quán chụp đứng đầu; không món sống, không bốn ảnh lệch.
+  // Danh sách ứng viên: một file, có thứ tự, dài hơn sáu; ảnh quán chụp đứng đầu; không món sống, không ba ảnh lệch.
   const nguonDs = readFileSync(join(SRC, 'lib', 'mon-trang-chu.ts'), 'utf8');
   ok('MON_UNG_VIEN_TRANG_CHU: một danh sách đóng băng, hơn sáu mã, không trùng, mã nào cũng có ảnh trong ANH_CUA_MON',
      Object.isFrozen(MON_UNG_VIEN_TRANG_CHU) && MON_UNG_VIEN_TRANG_CHU.length > 6
        && new Set(MON_UNG_VIEN_TRANG_CHU).size === MON_UNG_VIEN_TRANG_CHU.length
        && MON_UNG_VIEN_TRANG_CHU.every(ma => !!ANH_CUA_MON[ma]), MON_UNG_VIEN_TRANG_CHU.join(' '));
-  ok('Hai ứng viên đầu là hai món có ảnh quán chụp (minhHoa false): F04 Cơm trứng cá phô mai, F09 Mì Ý bò bằm sốt cà chua',
+  ok('Hai ứng viên đầu là F04 Cơm trứng cá phô mai, F09 Mì Ý bò bằm sốt cà chua; từ 12/12/2026 mọi ứng viên có ảnh quán chụp (minhHoa false) trừ F26 Mì Ý tôm',
      JSON.stringify(MON_UNG_VIEN_TRANG_CHU.slice(0, 2)) === JSON.stringify(['F04', 'F09'])
-       && MON_UNG_VIEN_TRANG_CHU.slice(0, 2).every(ma => DANH_MUC_ANH[ANH_CUA_MON[ma]].minhHoa === false)
-       && MON_UNG_VIEN_TRANG_CHU.slice(2).every(ma => DANH_MUC_ANH[ANH_CUA_MON[ma]].minhHoa === true));
+       && JSON.stringify(MON_UNG_VIEN_TRANG_CHU.filter(ma => DANH_MUC_ANH[ANH_CUA_MON[ma]].minhHoa !== false)) === JSON.stringify(['F26']),
+     MON_UNG_VIEN_TRANG_CHU.filter(ma => DANH_MUC_ANH[ANH_CUA_MON[ma]].minhHoa !== false).join(' '));
   const monSong = tdThu().monAn.flatMap(n => n.mon).filter(m => m.laMonSong).map(m => m.ma);
   ok(`Không món sống nào trong danh sách ứng viên (${monSong.join(', ')}: ô nhỏ không chứa nổi câu cảnh báo — luật Dòng món, THIET-KE.md)`,
      monSong.length >= 2 && !MON_UNG_VIEN_TRANG_CHU.some(ma => monSong.includes(ma)), monSong.join(', '));
-  ok('ANH_KHONG_KHOP_MON: đúng bốn ảnh menu không còn khớp món (khoai tây, bánh gạo, canh mala, kem); không ứng viên nào dùng',
-     JSON.stringify([...ANH_KHONG_KHOP_MON].sort()) === JSON.stringify(['mon-menu-banh-gao', 'mon-menu-canh-mala', 'mon-menu-kem', 'mon-menu-khoai-tay'])
+  ok('ANH_KHONG_KHOP_MON: đúng ba ảnh menu không còn khớp món (bánh gạo, canh mala, kem; khoai tây có ảnh quán chụp đúng món từ 12/12/2026); không ứng viên nào dùng',
+     JSON.stringify([...ANH_KHONG_KHOP_MON].sort()) === JSON.stringify(['mon-menu-banh-gao', 'mon-menu-canh-mala', 'mon-menu-kem'])
+       && DANH_MUC_ANH['mon-menu-khoai-tay']?.minhHoa === false
        && !MON_UNG_VIEN_TRANG_CHU.some(ma => ANH_KHONG_KHOP_MON.has(ANH_CUA_MON[ma])));
   ok('Danh sách ứng viên nằm ở MỘT chỗ: BuaAnCungNhau.astro không ghi mã món nào, chỉ gọi chonMonTrangChu(thucDon)',
      !/\b[FSD]\d{2}\b/.test(doc('components', 'BuaAnCungNhau.astro').replace(/\/\*[\s\S]*?\*\//g, ''))
@@ -306,8 +307,8 @@ await nhom('6 · KHỐI «CẢ BỮA, CHO CẢ BÀN»: Ô MÓN CÓ ẢNH VÀ GI�
   ok('Không quá hai món một nhóm: chỉ còn ứng viên nhóm Cơm và Mì Ý (thiếu F10, F12, F24, F13, F11, F01) → bốn ô, hai Cơm hai Mì Ý',
      JSON.stringify(maO(tdBo(['F10', 'F12', 'F24', 'F13', 'F11', 'F01']))) === JSON.stringify(['F04', 'F09', 'F05', 'F25']),
      maO(tdBo(['F10', 'F12', 'F24', 'F13', 'F11', 'F01'])).join(' '));
-  ok('Ứng viên chỉ có ảnh lệch thì không lên ô (danh sách thử F28 F29 F27 F30 + bốn món hợp lệ → bốn ô hợp lệ)',
-     JSON.stringify(chonMonTrangChu(tdThu(), ['F28', 'F29', 'F27', 'F30', 'F04', 'F09', 'F10', 'F12']).map(o => o.mon.ma)) === JSON.stringify(['F04', 'F09', 'F10', 'F12']));
+  ok('Ứng viên chỉ có ảnh lệch thì không lên ô (danh sách thử F29 F27 F30 + bốn món hợp lệ → bốn ô hợp lệ)',
+     JSON.stringify(chonMonTrangChu(tdThu(), ['F29', 'F27', 'F30', 'F04', 'F09', 'F10', 'F12']).map(o => o.mon.ma)) === JSON.stringify(['F04', 'F09', 'F10', 'F12']));
   ok('Ứng viên không có ảnh, món không thuộc phần Món ăn (Bộ sốt, đồ uống) thì không lên ô',
      chonMonTrangChu(tdThu(), ['X99', 'S03', 'D30', 'D13']).length === 0);
 
@@ -321,11 +322,11 @@ await nhom('6 · KHỐI «CẢ BỮA, CHO CẢ BÀN»: Ô MÓN CÓ ẢNH VÀ GI�
      chonMonTrangChu(THUC_DON_RONG).length === 0 && chonMonTrangChu(tdThu('vi', 'rong')).length === 0);
 
   // Dòng chung «Ảnh món là ảnh minh họa.»: hàm thuần, theo cờ minhHoa của ảnh đang hiện.
-  ok('coGhiAnhMinhHoaTrangChu: sáu ô (có ảnh menu) → có dòng', coGhiAnhMinhHoaTrangChu(sau) === true);
+  ok('coGhiAnhMinhHoaTrangChu: sáu ô với thực đơn đã công bố (từ 12/12/2026 cả sáu là ảnh quán chụp) → không dòng', coGhiAnhMinhHoaTrangChu(sau) === false);
   ok('coGhiAnhMinhHoaTrangChu: chỉ ảnh quán chụp (F04, F09) → không dòng; không ô nào → không dòng',
      coGhiAnhMinhHoaTrangChu([{ idAnh: ANH_CUA_MON.F04 }, { idAnh: ANH_CUA_MON.F09 }]) === false && coGhiAnhMinhHoaTrangChu([]) === false);
   ok('coGhiAnhMinhHoaTrangChu: một ảnh minh họa giữa các ảnh quán chụp → có dòng',
-     coGhiAnhMinhHoaTrangChu([{ idAnh: ANH_CUA_MON.F04 }, { idAnh: ANH_CUA_MON.F10 }]) === true);
+     coGhiAnhMinhHoaTrangChu([{ idAnh: ANH_CUA_MON.F04 }, { idAnh: ANH_CUA_MON.F26 }]) === true);
 
   // Markup của khối.
   const ba = doc('components', 'BuaAnCungNhau.astro');
@@ -373,32 +374,34 @@ await nhom('6 · KHỐI «CẢ BỮA, CHO CẢ BÀN»: Ô MÓN CÓ ẢNH VÀ GI�
 });
 
 // ===========================================================================
-// Khối Mua thịt về (U6c, 08/12/2026). Menu dựng tay với tên tiếng Việt của database (tenVi): ba khóa của ANH_GOI có ảnh
-// thật, các tên khác (Diềm thăn bò, Lõi vai bò, kim chi) là khung trống trên trang Mua thịt về, không lên trang chủ.
+// Khối Mua thịt về (U6c, 08/12/2026). Menu dựng tay với tên tiếng Việt của database (tenVi): năm khóa của ANH_GOI có ảnh
+// thật (12/12/2026), các tên khác (Chimasal, Chuck Flap, Thăn ngoại, kim chi) là khung trống trên trang Mua thịt về, không lên trang chủ.
 const goiTen = (tenVi, goi = [[150]], { loai = 'thit', baoQuan = 'mat' } = {}) => ({ ...sp(loai, goi), tenVi, ten: tenVi, baoQuan });
 const maCua = cacO => cacO.map(o => o.sanPham.tenVi).join(' · ');
 const DONG_BANG_CHU = /đông lạnh|cấp đông|rã đông|ngăn đá|frozen|냉동/i;
 
 await nhom('7 · KHỐI «MUA THỊT VỀ»: KHI NÀO HIỆN, Ô GÓI CÓ ẢNH THẬT, MỖI CÂU THEO ĐÚNG ĐIỀU KIỆN CỦA TRANG MUA THỊT VỀ (lib/trang-chu.ts, MuaThitTrangChu.astro)', async () => {
   ok(`Hằng: tối đa ${SO_O_GOI_TOI_DA} ô, dưới ${SO_O_GOI_TOI_THIEU} thì không ô`, SO_O_GOI_TOI_DA === 3 && SO_O_GOI_TOI_THIEU === 2);
-  ok('ANH_GOI vẫn đúng ba gói có ảnh thật (Ribeye with Cap, Galbisal, LA Galbi), đều là ảnh phan-bo-*',
-     JSON.stringify(Object.keys(ANH_GOI).sort()) === JSON.stringify(['galbisal', 'la galbi', 'ribeye with cap'])
+  ok('ANH_GOI đúng năm gói có ảnh thật (Ribeye with Cap, Outside Skirt, Top Blade, Galbisal, LA Galbi), đều là ảnh phan-bo-*',
+     JSON.stringify(Object.keys(ANH_GOI).sort()) === JSON.stringify(['galbisal', 'la galbi', 'outside skirt', 'ribeye with cap', 'top blade'])
        && Object.values(ANH_GOI).every(id => /^phan-bo-/.test(id)), JSON.stringify(ANH_GOI));
 
-  // Năm gói như quầy bán từ 04/12/2026 (#250): ba có ảnh thật → ba ô, theo thứ tự trang Mua thịt về.
-  const nam = [goiTen('Ribeye with Cap'), goiTen('Chimasal'), goiTen('Galbisal'), goiTen('Top Blade'), goiTen('LA Galbi'), goiTen('Kim chi cải thảo', [[500]], { loai: 'kim_chi', baoQuan: 'giu_lanh' })];
+  // Năm gói như trang Mua thịt về ngày 12/12/2026, cùng thứ tự: cả năm có ảnh thật → ba ô đầu theo thứ tự trang.
+  const nam = [goiTen('Ribeye with Cap'), goiTen('Outside Skirt'), goiTen('Top Blade'), goiTen('Galbisal'), goiTen('LA Galbi'), goiTen('Kim chi cải thảo', [[500]], { loai: 'kim_chi', baoQuan: 'giu_lanh' })];
   const c5 = chonGoiTrangChu(menu(nam));
-  ok('Năm gói bò, ba gói có ảnh thật → ba ô: Ribeye with Cap · Galbisal · LA Galbi (thứ tự trang), ảnh đúng ANH_GOI',
-     maCua(c5) === 'Ribeye with Cap · Galbisal · LA Galbi' && c5.every(o => o.idAnh === anhGoi(o.sanPham)), maCua(c5));
+  ok('Năm gói bò đều có ảnh thật → ba ô: Ribeye with Cap · Outside Skirt · Top Blade (ba gói đầu theo thứ tự trang), ảnh đúng ANH_GOI',
+     maCua(c5) === 'Ribeye with Cap · Outside Skirt · Top Blade' && c5.every(o => o.idAnh === anhGoi(o.sanPham)), maCua(c5));
+  ok('Gói không có ảnh xen giữa thì bị bỏ qua: Ribeye with Cap, Chimasal, Galbisal, LA Galbi → Ribeye with Cap · Galbisal · LA Galbi',
+     maCua(chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('Chimasal'), goiTen('Galbisal'), goiTen('LA Galbi')]))) === 'Ribeye with Cap · Galbisal · LA Galbi');
   // Bốn gói có ảnh (hai sản phẩm cùng tên Galbisal) → ba ô đầu.
   const bon = [goiTen('Galbisal'), goiTen('Ribeye with Cap'), goiTen('Galbisal'), goiTen('LA Galbi')];
   ok('Bốn gói có ảnh → đúng ba ô, ba gói đầu theo thứ tự trang', JSON.stringify(chonGoiTrangChu(menu(bon)).map(o => o.sanPham.ma)) === JSON.stringify(bon.slice(0, 3).map(s => s.ma)));
   ok('Hai gói có ảnh (Ribeye with Cap, LA Galbi) + gói không ảnh → hai ô',
-     maCua(chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('Top Blade'), goiTen('LA Galbi')]))) === 'Ribeye with Cap · LA Galbi');
+     maCua(chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('Chuck Flap'), goiTen('LA Galbi')]))) === 'Ribeye with Cap · LA Galbi');
   ok('Một gói có ảnh + bốn gói không ảnh → không ô (dưới hai)',
-     chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('Chimasal'), goiTen('Top Blade'), goiTen('Thăn ngoại'), goiTen('Ba chỉ bò Mỹ')])).length === 0);
+     chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('Chimasal'), goiTen('Chuck Flap'), goiTen('Thăn ngoại'), goiTen('Ba chỉ bò Mỹ')])).length === 0);
   ok('Không gói nào có ảnh thật → không ô (trang chủ không dùng khung brandmark)',
-     chonGoiTrangChu(menu([goiTen('Chimasal'), goiTen('Top Blade'), goiTen('Thăn ngoại')])).length === 0);
+     chonGoiTrangChu(menu([goiTen('Chimasal'), goiTen('Chuck Flap'), goiTen('Thăn ngoại')])).length === 0);
   ok('Kim chi không bao giờ lên ô (anhGoi chỉ cho thịt), kể cả khi tên trùng khóa ảnh',
      chonGoiTrangChu(menu([goiTen('Galbisal', [[150]], { loai: 'kim_chi' }), goiTen('LA Galbi', [[150]], { loai: 'kim_chi' })])).length === 0);
   ok('Gói có ảnh mà mọi cỡ tạm hết ở quầy không lên ô (Ribeye hết → Galbisal, LA Galbi)',
@@ -421,15 +424,15 @@ await nhom('7 · KHỐI «MUA THỊT VỀ»: KHI NÀO HIỆN, Ô GÓI CÓ ẢNH 
 
   // Khi nào có khối: cùng công tắc, cùng trạng thái trang Mua thịt về.
   const k = (nd, m, traVnpay = true, gio = null) => khoiMuaThitTrangChu(trangThaiMuaThit(muaThitVeMo(nd), m), m, traVnpay, gio);
-  ok('Trang Mua thịt về đóng → không khối (null), dù menu có ba gói có ảnh', k(DONG, menu(nam)) === null && k({}, menu(nam)) === null);
+  ok('Trang Mua thịt về đóng → không khối (null), dù menu có năm gói có ảnh', k(DONG, menu(nam)) === null && k({}, menu(nam)) === null);
   ok('Đọc menu lỗi → không khối', k(MO, menu(nam, 'loi')) === null && k(MO, menu([], 'loi')) === null);
   ok('Menu rỗng / chưa nối database → không khối', k(MO, menu([])) === null && k(MO, menu([], 'chua_noi')) === null);
   ok('Mọi gói tạm hết (het_quay) → không khối', k(MO, menu(nam.map(s => ({ ...s, goi: s.goi.map(x => ({ ...x, tamHet: true })) })))) === null);
   const moKhoi = k(MO, menu(nam));
-  ok('Trang nhận đơn → có khối, ô gói = chonGoiTrangChu của cùng menu', !!moKhoi && maCua(moKhoi.oGoi) === 'Ribeye with Cap · Galbisal · LA Galbi');
-  ok('Trang nhận đơn mà dưới hai gói có ảnh → vẫn có khối, không ô', (() => { const x = k(MO, menu([goiTen('Ribeye with Cap'), goiTen('Top Blade')])); return !!x && x.oGoi.length === 0; })());
+  ok('Trang nhận đơn → có khối, ô gói = chonGoiTrangChu của cùng menu', !!moKhoi && maCua(moKhoi.oGoi) === 'Ribeye with Cap · Outside Skirt · Top Blade');
+  ok('Trang nhận đơn mà dưới hai gói có ảnh → vẫn có khối, không ô', (() => { const x = k(MO, menu([goiTen('Ribeye with Cap'), goiTen('Chuck Flap')])); return !!x && x.oGoi.length === 0; })());
   ok('Khối và ô màn đầu luôn cùng có hoặc cùng không (cùng trạng thái): bảy menu thử',
-     [[DONG, nam], [MO, nam], [MO, []], [MO, [goiTen('Top Blade')]], [MO, nam.map(s => ({ ...s, goi: s.goi.map(x => ({ ...x, tamHet: true })) }))], [{}, nam], [MO, bon]]
+     [[DONG, nam], [MO, nam], [MO, []], [MO, [goiTen('Chuck Flap')]], [MO, nam.map(s => ({ ...s, goi: s.goi.map(x => ({ ...x, tamHet: true })) }))], [{}, nam], [MO, bon]]
        .every(([nd, s]) => (o(nd, menu(s)) === null) === (k(nd, menu(s)) === null)));
 
   // Mỗi câu theo đúng điều kiện trang Mua thịt về in cùng điều đó (TrangMuaThitVe.astro).
@@ -446,10 +449,10 @@ await nhom('7 · KHỐI «MUA THỊT VỀ»: KHI NÀO HIỆN, Ô GÓI CÓ ẢNH 
   // Kịch bản giả, qua đúng bộ đọc của trang, ba thứ tiếng.
   for (const nn of NGON_NGU) {
     const m = kb => { const s = nhomMuaThitVe(menuMuaThitVe(kb, nn)); return menu(s); };
-    ok(`[${nn}] kịch bản mua-thit-nam-goi → hai ô: ribeye-cap, la-galbi (dữ liệu giả có hai gói có ảnh)`,
-       JSON.stringify(chonGoiTrangChu(m('mua-thit-nam-goi')).map(o => o.sanPham.ma)) === '["ribeye-cap","la-galbi"]');
-    ok(`[${nn}] kịch bản mua-thit-mo → hai ô, nhiều cỡ gói (motGoi false ở Ribeye with Cap)`,
-       (() => { const x = chonGoiTrangChu(m('mua-thit-mo')); return x.length === 2 && x[0].motGoi === false && x[1].motGoi === true; })());
+    ok(`[${nn}] kịch bản mua-thit-nam-goi → ba ô: ribeye-cap, top-blade, la-galbi (dữ liệu giả có ba gói có ảnh; Top Blade có ảnh từ 12/12/2026)`,
+       JSON.stringify(chonGoiTrangChu(m('mua-thit-nam-goi')).map(o => o.sanPham.ma)) === '["ribeye-cap","top-blade","la-galbi"]');
+    ok(`[${nn}] kịch bản mua-thit-mo → ba ô, nhiều cỡ gói (motGoi false ở Ribeye with Cap; một gói ở Top Blade, LA Galbi)`,
+       (() => { const x = chonGoiTrangChu(m('mua-thit-mo')); return x.length === 3 && x[0].motGoi === false && x[1].motGoi === true && x[2].motGoi === true; })());
   }
 
   // Chữ và markup của khối.
