@@ -761,17 +761,18 @@ await nhom('19 · TRỢ LÝ TRANG (0126) — khung nhắn tin ở trang Mua th�
   ok('Tiếng Anh: tên và câu không lẫn chữ Việt', en.ten === 'Trang assistant' && !VIET.test(en.cau) && /got no answer from Trang/.test(en.cau), tom(en));
 });
 
-await nhom('20 · BÁO ĐẶT BÀN QUA ZALO (0132) — bot báo yêu cầu đặt bàn vào nhóm Zalo nhân viên', async () => {
+await nhom('20 · BÁO ĐẶT BÀN CHO NHÂN VIÊN (0132 nhóm Zalo, 0133 điện thoại) — báo yêu cầu đặt bàn tới nhân viên', async () => {
   const goc = { so_nhom: 1, lan_chay_cuoi: truoc(1), loi_cuoi_luc: null, da_gui_24h: 0, hong_24h: 0, chua_bao: 0 };
   const dz = (o, nn = 'vi') => den(voi(t => { t.dat_ban_zalo = { ...goc, ...o }; }), 'dat_ban_zalo', nn);
   let d = den(thoGoc(), 'dat_ban_zalo');
   ok('Database chưa chạy 0132 (thiếu ô) → "Chưa bật", nói rõ migration — không bao giờ xanh', d?.mau === 'tat' && /migration 0132/.test(d.cau), tom(d));
   d = dz({ so_nhom: 0, lan_chay_cuoi: null });
   ok('Chưa nhóm nào, chưa chạy → "Chưa bật", chỉ chỗ README, mở màn Đặt bàn, ở khối "Toàn thương hiệu"',
-     d.mau === 'tat' && /Chưa nối nhóm Zalo nào/.test(d.cau) && /web\/README\.md/.test(d.cau) && d.di === '/noi-bo/dat-ban'
+     d.mau === 'tat' && /Chưa nối nhóm Zalo nào, chưa điện thoại nào bật thông báo/.test(d.cau) && /web\/README\.md/.test(d.cau) && d.di === '/noi-bo/dat-ban'
      && danhGiaSucKhoe(voi(t => { t.dat_ban_zalo = { ...goc }; }), 'vi', true).khoi[0].den.some(x => x.ma === 'dat_ban_zalo'), tom(d));
   d = dz({ da_gui_24h: 3 });
-  ok('1 nhóm, chạy 1 phút trước → xanh, nói số nhóm và số tin', d.mau === 'xanh' && /^1 nhóm Zalo đang nhận tin; 3 tin đã tới nhóm/.test(d.cau), tom(d));
+  ok('1 nơi nhận, chạy 1 phút trước → xanh, nói số nơi nhận (nhóm Zalo, điện thoại) và số tin', d.mau === 'xanh'
+     && /^1 nơi đang nhận tin \(nhóm Zalo, điện thoại của từng chi nhánh\); 3 tin đã tới/.test(d.cau), tom(d));
   d = dz({ lan_chay_cuoi: truoc(PHUT_DUNG_DAT_BAN_ZALO) });
   ok(`Chạy đúng ${PHUT_DUNG_DAT_BAN_ZALO} phút trước → vẫn xanh`, d.mau === 'xanh', tom(d));
   d = dz({ lan_chay_cuoi: truoc(PHUT_DUNG_DAT_BAN_ZALO + 1) });
@@ -786,18 +787,19 @@ await nhom('20 · BÁO ĐẶT BÀN QUA ZALO (0132) — bot báo yêu cầu đặ
   d = dz({ hong_24h: 1 });
   ok('Tin bị Zalo từ chối hẳn → vàng, bảo bật lại nhóm', d.mau === 'vang' && /^1 tin trong 24 giờ qua Zalo từ chối hẳn/.test(d.cau), tom(d));
   d = dz({ so_nhom: 0 });
-  ok('Bot chạy mà không nhóm nào nhận → vàng', d.mau === 'vang' && /chưa nhóm nào nhận tin/.test(d.cau), tom(d));
+  ok('Hàm chạy mà không nơi nào nhận → vàng, chỉ cả hai cách bật', d.mau === 'vang' && /chưa nơi nào nhận tin/.test(d.cau)
+     && /Bật thông báo/.test(d.cau) && /gõ "bật"/.test(d.cau), tom(d));
   d = dz({ chua_bao: 1, loi_cuoi_luc: truoc(5), hong_24h: 1 });
   ok('Đỏ và vàng cùng lúc → đỏ, câu đỏ đứng trước', d.mau === 'do' && d.cau.indexOf('yêu cầu đặt bàn') < d.cau.indexOf('báo lỗi'), tom(d));
   d = dz({ so_nhom: 'x', da_gui_24h: null, chua_bao: undefined, lan_chay_cuoi: truoc(2) });
-  ok('Số lạ → coi là 0, không vỡ trang', d.mau === 'vang' && /chưa nhóm nào nhận tin/.test(d.cau), tom(d));
+  ok('Số lạ → coi là 0, không vỡ trang', d.mau === 'vang' && /chưa nơi nào nhận tin/.test(d.cau), tom(d));
   for (const o of [{ da_gui_24h: 1 }, { so_nhom: 2, chua_bao: 1, lan_chay_cuoi: truoc(30), loi_cuoi_luc: truoc(30), hong_24h: 2 },
                    { so_nhom: 0, lan_chay_cuoi: null }, { so_nhom: 0 }]) {
     const en = dz(o, 'en');
-    ok(`Tiếng Anh (${JSON.stringify(o)}): tên và câu không lẫn chữ Việt`, en.ten === 'Booking alerts on Zalo' && !VIET.test(en.cau), tom(en));
+    ok(`Tiếng Anh (${JSON.stringify(o)}): tên và câu không lẫn chữ Việt`, en.ten === 'Booking alerts to staff' && !VIET.test(en.cau), tom(en));
   }
-  ok('Tiếng Anh: số ít / số nhiều đúng', /^1 Zalo group receiving alerts; 1 message delivered/.test(dz({ da_gui_24h: 1 }, 'en').cau)
-     && /^2 Zalo groups receiving alerts; 0 messages/.test(dz({ so_nhom: 2 }, 'en').cau), dz({ da_gui_24h: 1 }, 'en').cau);
+  ok('Tiếng Anh: số ít / số nhiều đúng', /^1 destination receiving alerts .*; 1 message delivered/.test(dz({ da_gui_24h: 1 }, 'en').cau)
+     && /^2 destinations receiving alerts .*; 0 messages/.test(dz({ so_nhom: 2 }, 'en').cau), dz({ da_gui_24h: 1 }, 'en').cau);
 });
 
 process.exit(ketThuc('SỨC KHỎE HỆ THỐNG PHÍA WEB'));

@@ -24,7 +24,14 @@
  *   · Sự kiện message.text.received: message.from.id / display_name / is_bot, message.chat.id / chat_type
  *     ('PRIVATE' | 'GROUP'), message.text. Nhóm đang "thử nghiệm nội bộ" — trưởng nhóm bấm link mời bot.
  *   · Tài liệu KHÔNG nói bot có tự gửi được vào nhóm khi lâu không ai tag hay không: thử thật lúc nghiệm thu.
+ *
+ * THÔNG BÁO ĐẨY (0133, Khánh 11/12/2026 — "như cái hộp lead bên gsnoibo"): nơi nhận có chat_id 'web-push.<chi nhánh>'
+ * không phải nhóm Zalo mà là mọi điện thoại nhân viên đã bật thông báo ở /noi-bo/dat-ban. Cùng hàng đợi, cùng luật
+ * gửi (dat_ban_zalo_lay_viec không đổi); lượt gửi thấy tiền tố đó thì đẩy Web Push (day.ts) thay vì gọi Zalo. Kênh này
+ * chạy được cả khi chưa có bot Zalo (chưa đặt DAT_BAN_ZALO_BOT_TOKEN): thiếu token chỉ là lỗi khi có tin Zalo chờ gửi.
  */
+
+import { dayMot, docKhoaVapid, taoKhoaVapid, type KhoaVapid, type MayNhan, type TinDay } from './day.ts';
 
 export type Rpc = (ten: string, thamSo: Record<string, unknown>) =>
   Promise<{ data: unknown; error: { message: string } | null }>;
@@ -52,6 +59,8 @@ export interface PhuThuoc {
   goiZalo: GoiZalo;
   /** Đồng hồ cho hạn mỗi lượt (kiểm thử thay được). Mặc định Date.now. */
   bayGio?: () => number;
+  /** fetch cho thông báo đẩy (kiểm thử thay được). Mặc định fetch của máy chạy. */
+  fetch?: typeof fetch;
 }
 
 export const API_ZALO = 'https://bot-api.zaloplatforms.com';
@@ -67,6 +76,10 @@ export const HET_GIO_ZALO_MS = 8_000;
 export const HAN_LUOT_MS = 20_000;
 /** Kiểm lại bot và webhook mỗi chừng này giờ. */
 export const GIO_KIEM_WEBHOOK = 24;
+/** Nơi nhận kênh thông báo đẩy (0133): chat_id = tiền tố này + id chi nhánh. Không phải nhóm Zalo. */
+export const TIEN_TO_PUSH = 'web-push.';
+export const laPush = (chatId: string): boolean => String(chatId ?? '').startsWith(TIEN_TO_PUSH);
+const THIEU_TOKEN = 'Chưa đặt bí mật DAT_BAN_ZALO_BOT_TOKEN';
 const DAI_TOI_DA = 2000;
 
 // -----------------------------------------------------------------------------
@@ -219,6 +232,49 @@ export function soanTin(v: Viec, homNay: string, luc: number, tc: TuyChonSoan = 
   return dong.join('\n').slice(0, DAI_TOI_DA);
 }
 
+/**
+ * Thông báo đẩy cho điện thoại (0133). KHÔNG có tên, số điện thoại khách — tin hiện trên màn hình khóa. Bấm vào mở
+ * đúng yêu cầu ở /noi-bo/dat-ban (phải đăng nhập). tag theo yêu cầu: tin nhắc thay tin trước của cùng yêu cầu.
+ */
+export function soanDay(v: Viec, homNay: string, luc: number): TinDay {
+  const khi = `${nhanNgay(v.ngay, homNay)} · ${v.gio}`;
+  const khach = `${v.so_khach} khách`;
+  let title: string, body: string;
+  if (v.loai === 'moi') {
+    title = `🔔 Đặt bàn mới · ${khach}`;
+    body = `${khi}. Gọi khách rồi bấm "Đã gọi xác nhận".`;
+  } else if (v.loai === 'nhac_15') {
+    title = `⏰ Chưa ai gọi xác nhận · ${khach}`;
+    body = `${khi}. Khách gửi lúc ${gioVn(v.tao_luc)}.`;
+  } else {
+    const phut = Math.max(1, Math.round((Date.parse(v.hen_luc) - luc) / 60_000));
+    title = `⏰ Còn ${phut} phút tới giờ hẹn · chưa ai xác nhận`;
+    body = `${khi} · ${khach}. Gọi khách rồi bấm "Đã gọi xác nhận".`;
+  }
+  const ma = v.ma ? encodeURIComponent(v.ma) : '';
+  return { title, body, url: `/noi-bo/dat-ban?loc=cho${ma ? `#dat-ban-${ma}` : ''}`, tag: `dat-ban-${ma || v.id}` };
+}
+
+/**
+ * Dịch vụ đẩy giữ tin bao lâu khi máy tắt / mất mạng (giây). Tin cũ là tin sai ("Còn 30 phút tới giờ hẹn" hiện sau giờ
+ * hẹn), nên giữ ngắn: tin mới, nhắc 15 phút 30 phút; nhắc giờ hẹn tới giờ hẹn thôi (ít nhất 60 giây). Rà soát 11/12/2026.
+ */
+export function ttlDay(v: Viec, luc: number): number {
+  if (v.loai !== 'nhac_hen') return 1800;
+  const con = Math.round((Date.parse(v.hen_luc) - luc) / 1000);
+  return Number.isFinite(con) ? Math.min(1800, Math.max(60, con)) : 60;
+}
+/** Tin thử: 10 phút — quá thì không còn ai đứng chờ. */
+const TTL_THU = 600;
+
+/** Tin thử (nút "Gửi thử" ở /noi-bo/dat-ban) — không dữ liệu khách. */
+export const TIN_THU: TinDay = {
+  title: '🔔 Thông báo thử',
+  body: 'Máy này đã nhận được thông báo đặt bàn của Beeftown.',
+  url: '/noi-bo/dat-ban',
+  tag: 'dat-ban-thu',
+};
+
 // -----------------------------------------------------------------------------
 // LƯỢT GỬI
 // -----------------------------------------------------------------------------
@@ -237,6 +293,34 @@ export interface KetQuaLuot {
   loi_luot: string | null;
   /** Tin đã lấy ra mà hết hạn lượt — ghi để lượt sau. */
   de_lai?: number;
+  /** Tin thử đã tới máy (nút "Gửi thử"). */
+  thu?: number;
+}
+
+type GoiRpc = (ten: string, thamSo: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+
+/** Khóa VAPID: đọc; chưa có thì tạo và cất (lượt đầu sau 0133). */
+async function chuanBiKhoa(goi: GoiRpc): Promise<{ khoa: KhoaVapid | null; loi: string | null }> {
+  let r = await goi('dat_ban_push_khoa', {});
+  if (r.error) return { khoa: null, loi: `Khóa thông báo đẩy: ${r.error.message}` };
+  let d = r.data as { rieng?: unknown } | null;
+  if (!d?.rieng) {
+    const moi = await taoKhoaVapid();
+    r = await goi('dat_ban_push_khoa', { p_rieng: moi.rieng, p_cong_khai: moi.congKhai });
+    if (r.error) return { khoa: null, loi: `Cất khóa thông báo đẩy: ${r.error.message}` };
+    d = r.data as { rieng?: unknown } | null;
+  }
+  const khoa = await docKhoaVapid(d?.rieng);
+  return khoa ? { khoa, loi: null } : { khoa: null, loi: 'Khóa thông báo đẩy hỏng (dat_ban_push_khoa)' };
+}
+
+/** Đẩy một tin tới danh sách máy, ghi kết quả từng máy. Trả số máy nhận và mã HTTP từng máy. */
+async function dayToiMay(goi: GoiRpc, f: typeof fetch, may: MayNhan[], tin: TinDay, khoa: KhoaVapid, ttlGiay: number) {
+  const now = Date.now();
+  const ma = await Promise.all(may.map(m => dayMot(f, m, tin, khoa, now, undefined, ttlGiay)));
+  const g = await goi('dat_ban_push_ghi_may', { p_ket_qua: may.map((m, i) => ({ endpoint: m.endpoint, ma: ma[i] })) });
+  if (g.error) console.error('[dat-ban-zalo] ghi kết quả máy hỏng:', g.error.message);
+  return { toi: ma.filter(x => x >= 200 && x < 300).length, ma };
 }
 
 /** Bot và webhook: kiểm khi chưa có, khi webhook khác địa chỉ (đổi token, đổi hàm), hay đã quá GIO_KIEM_WEBHOOK giờ. */
@@ -264,24 +348,19 @@ export async function chayLuot(pt: PhuThuoc): Promise<KetQuaLuot> {
   const dongHo = pt.bayGio ?? Date.now;
   const batDau = dongHo();
   if (!pt.rpc) return { ok: false, da_gui: 0, hong: 0, loi_luot: 'Thiếu khóa database của Edge Function' };
+  const rpc = pt.rpc;
+  const goi: GoiRpc = async (ten, thamSo) => {
+    try { return await rpc(ten, thamSo); } catch (e) { return { data: null, error: { message: e instanceof Error ? e.message : String(e) } }; }
+  };
+  const f = pt.fetch ?? fetch;
   const ketThuc = async (loi: string | null, bot: { id: string; ten: string } | null = null, webhook: string | null = null) => {
-    const r = await pt.rpc!('dat_ban_zalo_ket_thuc_luot', {
+    const r = await goi('dat_ban_zalo_ket_thuc_luot', {
       p_loi: loi, p_bot_id: bot?.id || null, p_bot_ten: bot?.ten || null, p_webhook_url: webhook,
-    }).catch(e => ({ data: null, error: { message: String(e) } }));
+    });
     if (r.error) console.error('[dat-ban-zalo] ghi nhịp tim hỏng:', r.error.message);
   };
 
-  if (!pt.token) {
-    await ketThuc('Chưa đặt bí mật DAT_BAN_ZALO_BOT_TOKEN');
-    return { ok: false, da_gui: 0, hong: 0, loi_luot: 'Chưa đặt bí mật DAT_BAN_ZALO_BOT_TOKEN' };
-  }
-
-  let lv: { data: unknown; error: { message: string } | null };
-  try {
-    lv = await pt.rpc('dat_ban_zalo_lay_viec', { p_gioi_han: TIN_MOI_LUOT });
-  } catch (e) {
-    lv = { data: null, error: { message: e instanceof Error ? e.message : String(e) } };
-  }
+  const lv = await goi('dat_ban_zalo_lay_viec', { p_gioi_han: TIN_MOI_LUOT });
   const d = lv.data as LayViec | null;
   if (lv.error || !d || !Array.isArray(d.viec) || !d.cau_hinh) {
     const loi = `Không lấy được việc: ${lv.error?.message ?? 'dữ liệu lạ'}`;
@@ -291,9 +370,22 @@ export async function chayLuot(pt: PhuThuoc): Promise<KetQuaLuot> {
   }
 
   const luc = Date.parse(d.luc);
-  const kiem = await kiemBot(pt, d.cau_hinh, Number.isFinite(luc) ? luc : Date.now());
+  // Bot Zalo: chỉ khi có token. Thiếu token chỉ là lỗi khi có tin Zalo chờ gửi (quán dùng riêng thông báo đẩy thì thôi).
+  const kiem = pt.token
+    ? await kiemBot(pt, d.cau_hinh, Number.isFinite(luc) ? luc : Date.now())
+    : { loi: d.viec.some(v => !laPush(v.chat_id)) ? THIEU_TOKEN : null, bot: null, webhook: null };
   let loiLuot = kiem.loi;
-  let daGui = 0, hong = 0, deLai = 0;
+  let daGui = 0, hong = 0, deLai = 0, daThu = 0;
+
+  // Thông báo đẩy: khóa (lượt đầu tự tạo), rồi tin thử đang chờ.
+  const day = await chuanBiKhoa(goi);
+  if (day.loi) console.error('[dat-ban-zalo]', day.loi);
+  if (day.khoa) {
+    const thu = await goi('dat_ban_push_lay_thu', {});
+    const may = Array.isArray(thu.data) ? thu.data as MayNhan[] : [];
+    if (thu.error) console.error('[dat-ban-zalo] lấy tin thử hỏng:', thu.error.message);
+    if (may.length) daThu = (await dayToiMay(goi, f, may, TIN_THU, day.khoa, TTL_THU)).toi;
+  }
 
   for (const v of d.viec) {
     if (dongHo() - batDau > HAN_LUOT_MS) {
@@ -303,34 +395,56 @@ export async function chayLuot(pt: PhuThuoc): Promise<KetQuaLuot> {
         .catch(e => ({ data: null, error: { message: String(e) } }));
       continue;
     }
-    let r = await pt.goiZalo('sendMessage', { chat_id: v.chat_id, text: soanTin(v, d.hom_nay, luc, { trangDatBan: pt.trangDatBan }) });
-    if (!r.ok && r.error_code === 423 && (v.dip || v.ghi_chu)) {
-      r = await pt.goiZalo('sendMessage', {
-        chat_id: v.chat_id, text: soanTin(v, d.hom_nay, luc, { trangDatBan: pt.trangDatBan, boChuKhach: true }),
-      });
+    // kq.loiLuot: lỗi này có làm cả lượt "lỗi" (đèn vàng) không — chi nhánh vừa hết máy nhận thì không.
+    let kq: { ok: boolean; maTin: string | null; loi: string | null; thuLai: boolean; loiLuot: boolean };
+    if (laPush(v.chat_id)) {
+      if (!day.khoa) {
+        kq = { ok: false, maTin: null, loi: day.loi ?? 'Chưa có khóa thông báo đẩy', thuLai: true, loiLuot: true };
+      } else {
+        const ds = await goi('dat_ban_push_may_nhan', { p_chat_id: v.chat_id });
+        if (ds.error || !Array.isArray(ds.data)) {
+          kq = { ok: false, maTin: null, loi: `Đọc máy nhận: ${ds.error?.message ?? 'dữ liệu lạ'}`, thuLai: true, loiLuot: true };
+        } else {
+          const may = ds.data as MayNhan[];
+          const { toi, ma } = await dayToiMay(goi, f, may, soanDay(v, d.hom_nay, luc), day.khoa, ttlDay(v, luc));
+          if (toi > 0) kq = { ok: true, maTin: `push ${toi}/${may.length}`, loi: null, thuLai: true, loiLuot: false };
+          else if (may.length === 0 || ma.every(x => x === 404 || x === 410)) {
+            // Không còn máy nào: nơi nhận vừa tự tắt (dat_ban_push_ghi_may), lượt sau tin này thành bo_qua.
+            kq = { ok: false, maTin: null, loi: 'Không còn điện thoại nào nhận', thuLai: true, loiLuot: false };
+          } else {
+            kq = { ok: false, maTin: null, loi: `Không máy nào nhận thông báo (HTTP ${[...new Set(ma)].join(', ')})`, thuLai: true, loiLuot: true };
+          }
+        }
+      }
+    } else if (!pt.token) {
+      kq = { ok: false, maTin: null, loi: THIEU_TOKEN, thuLai: true, loiLuot: true };
+    } else {
+      let r = await pt.goiZalo('sendMessage', { chat_id: v.chat_id, text: soanTin(v, d.hom_nay, luc, { trangDatBan: pt.trangDatBan }) });
+      if (!r.ok && r.error_code === 423 && (v.dip || v.ghi_chu)) {
+        r = await pt.goiZalo('sendMessage', {
+          chat_id: v.chat_id, text: soanTin(v, d.hom_nay, luc, { trangDatBan: pt.trangDatBan, boChuKhach: true }),
+        });
+      }
+      kq = r.ok
+        ? { ok: true, maTin: String(r.result?.message_id ?? '') || null, loi: null, thuLai: true, loiLuot: false }
+        : { ok: false, maTin: null, loi: moTaLoi(r), thuLai: thuLaiDuoc(r), loiLuot: true };
     }
-    const maTin = r.ok ? String(r.result?.message_id ?? '') || null : null;
-    let g: { data: unknown; error: { message: string } | null };
-    try {
-      g = await pt.rpc('dat_ban_zalo_ghi_ket_qua', {
-        p_id: v.id, p_ok: r.ok, p_ma_tin: maTin, p_loi: r.ok ? null : moTaLoi(r), p_thu_lai: thuLaiDuoc(r),
-      });
-    } catch (e) {
-      g = { data: null, error: { message: e instanceof Error ? e.message : String(e) } };
-    }
+    const g = await goi('dat_ban_zalo_ghi_ket_qua', {
+      p_id: v.id, p_ok: kq.ok, p_ma_tin: kq.maTin, p_loi: kq.ok ? null : kq.loi, p_thu_lai: kq.thuLai,
+    });
     // Ghi hỏng: tin nằm 'dang_gui', lượt sau (quá 5 phút) coi là hỏng và gửi lại — có thể lặp một tin, không mất tin.
     if (g.error) console.error('[dat-ban-zalo] ghi kết quả hỏng:', g.error.message);
-    if (r.ok) daGui++;
+    if (kq.ok) daGui++;
     else {
       hong++;
-      loiLuot ??= `Gửi tin: ${moTaLoi(r)}`;
+      if (kq.loiLuot) loiLuot ??= `Gửi tin: ${kq.loi}`;
     }
   }
 
   await ketThuc(loiLuot, kiem.bot, kiem.webhook);
   if (loiLuot) console.error('[dat-ban-zalo]', loiLuot);
   if (deLai > 0) console.warn(`[dat-ban-zalo] lượt hết giờ: ${deLai} tin để lượt sau`);
-  return { ok: loiLuot === null, da_gui: daGui, hong, loi_luot: loiLuot, de_lai: deLai };
+  return { ok: loiLuot === null, da_gui: daGui, hong, loi_luot: loiLuot, de_lai: deLai, thu: daThu };
 }
 
 // -----------------------------------------------------------------------------
@@ -426,7 +540,8 @@ async function xuLyWebhook(req: Request, bimat: string, pt: PhuThuoc): Promise<R
   const m = ev.message ?? {};
   const chatId = typeof m.chat?.id === 'string' ? m.chat.id : '';
   const nguoi = typeof m.from?.id === 'string' ? m.from.id : '';
-  if (!chatId || !nguoi || m.from?.is_bot === true) return new Response('ok');
+  // Mã nơi nhận kênh thông báo đẩy (0133) không bao giờ là nhóm Zalo — không cho lệnh "bật" / "tắt" đụng tới nó.
+  if (!chatId || !nguoi || m.from?.is_bot === true || laPush(chatId)) return new Response('ok');
   const ten = String(m.from?.display_name ?? '').normalize('NFC').slice(0, 100);
   const text = String(m.text ?? '');
 

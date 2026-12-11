@@ -16,6 +16,13 @@
  * Bấm nút xong thì chuyển hướng 303 về chính trang này (lib/gui-noi-bo.ts) — F5
  * không gửi lại lệnh cũ. Lần hai của cú bấm đúp thấy yêu cầu đã ở trạng thái
  * đích: báo "đã ở …", không báo "người khác đã xử lý".
+ *
+ * Ô "THÔNG BÁO TRÊN ĐIỆN THOẠI" (0133, Khánh 11/12/2026 — như Hộp lead của
+ * gsnoibo): trang này thêm ra màn hình chính được (manifest /dat-ban-app.json),
+ * bấm "Bật thông báo" là máy báo khi khách gửi yêu cầu. Ô chỉ hiện cho vai được
+ * nhận (dat_ban_push_cua_toi) và chỉ khi có JavaScript; logic ở
+ * lib/thong-bao-day.ts, lệnh gửi lên /noi-bo/dat-ban/thong-bao. Mỗi dòng mang
+ * id="dat-ban-<mã>": bấm thông báo là mở đúng dòng đó.
  */
 import NoiBo from '../../layouts/NoiBo.astro';
 import { homNayVn, dinhDangNgay } from '../../lib/noi-dung';
@@ -113,6 +120,13 @@ if (Astro.request.method === 'POST') {
 const homNay = homNayVn();
 const loc = String(Astro.url.searchParams.get('loc') ?? 'cho');
 
+// Ô thông báo: hỏi song song với danh sách. Lỗi (0133 chưa chạy, mất mạng) → không hiện ô, trang vẫn chạy.
+const henODay: Promise<{ khoa: string } | null> = Promise.resolve(client.rpc('dat_ban_push_cua_toi'))
+  .then(({ data, error }) => {
+    const d = data as { duoc?: unknown; khoa?: unknown } | null;
+    return !error && d?.duoc === true ? { khoa: typeof d.khoa === 'string' ? d.khoa : '' } : null;
+  }, () => null);
+
 let dsLoi: string | null = null;
 let ds: any[] = [];
 try {
@@ -134,6 +148,66 @@ try {
   dsLoi = e instanceof Error ? dichCau(nn, e.message) : t.khongDoc;
 }
 
+const oDay = await henODay;
+const cauDay = dichNB(nn, {
+  tieuDe:         { vi: 'Thông báo trên điện thoại', en: 'Phone notifications' },
+  tenApp:         { vi: 'Đặt bàn', en: 'Bookings' },
+  chuaSanSang:    { vi: 'Thông báo chưa sẵn sàng', en: 'Notifications are not ready yet' },
+  chuaSanSang2:   { vi: 'Hệ thống báo đặt bàn chưa chạy lần nào. Báo người quản trị kỹ thuật (web/README.md, mục "Thông báo đặt bàn trên điện thoại").',
+                    en: 'The booking alert system has not run yet. Tell the technical admin (web/README.md, "Booking notifications on phones").' },
+  moSafari:       { vi: '📲 Mở trang này bằng Safari', en: '📲 Open this page in Safari' },
+  moSafariApp:    { vi: 'Bạn đang mở trong một ứng dụng khác: bấm ⋯ ở góc, chọn Mở bằng Safari (hoặc Mở trong trình duyệt).',
+                    en: 'You are inside another app: tap ⋯ in the corner, then Open in Safari (or Open in browser).' },
+  moSafariKhac:   { vi: 'Chép địa chỉ beeftown.vn/noi-bo/dat-ban rồi dán vào Safari.',
+                    en: 'Copy beeftown.vn/noi-bo/dat-ban and paste it into Safari.' },
+  moSafari2:      { vi: 'Trên iPhone, chỉ Safari thêm được trang ra màn hình chính để nhận thông báo.',
+                    en: 'On iPhone, only Safari can add the page to the Home Screen to receive notifications.' },
+  them:           { vi: '📲 Thêm Đặt bàn ra màn hình chính (làm 1 lần)', en: '📲 Add Bookings to your Home Screen (once)' },
+  them1:          { vi: 'Ở đúng trang này (Đặt bàn), bấm ⋯ cạnh thanh địa chỉ rồi chọn Chia sẻ. Máy đời cũ: bấm nút Chia sẻ (ô vuông có mũi tên lên) ở thanh dưới.',
+                    en: 'On this page (Bookings), tap ⋯ next to the address bar, then Share. Older iPhones: tap the Share button (square with an up arrow) at the bottom.' },
+  them2:          { vi: 'Kéo xuống, chọn Thêm vào MH chính, bật Mở dưới dạng ứng dụng web nếu có, rồi bấm Thêm.',
+                    en: 'Scroll down, tap Add to Home Screen, switch on Open as Web App if shown, then tap Add.' },
+  them3:          { vi: 'Mở biểu tượng Đặt bàn vừa thêm, đăng nhập lại 1 lần (app có phiên riêng), rồi bấm Bật thông báo.',
+                    en: 'Open the new Bookings icon, log in once more (the app has its own session), then tap Turn on notifications.' },
+  them4:          { vi: 'Cần iOS 16.4 trở lên.', en: 'Needs iOS 16.4 or later.' },
+  capNhat:        { vi: 'Máy này chưa nhận được thông báo', en: 'This phone cannot receive notifications yet' },
+  capNhat2:       { vi: 'Cập nhật iPhone lên iOS 16.4 trở lên (Cài đặt, Cài đặt chung, Cập nhật phần mềm).',
+                    en: 'Update the iPhone to iOS 16.4 or later (Settings, General, Software Update).' },
+  doiTrinhDuyet:  { vi: 'Trình duyệt này chưa nhận được thông báo', en: 'This browser cannot receive notifications' },
+  doiApp:         { vi: 'Bạn đang mở trong một ứng dụng khác: bấm ⋮ rồi chọn Mở bằng Chrome.',
+                    en: 'You are inside another app: tap ⋮, then Open in Chrome.' },
+  doiKhac:        { vi: 'Mở beeftown.vn/noi-bo/dat-ban bằng Chrome.', en: 'Open beeftown.vn/noi-bo/dat-ban in Chrome.' },
+  biChan:         { vi: 'Máy đang chặn thông báo của beeftown.vn', en: 'This device is blocking notifications from beeftown.vn' },
+  biChanIos:      { vi: 'Vào Cài đặt iPhone, Thông báo, Đặt bàn, bật Cho phép thông báo.',
+                    en: 'Open iPhone Settings, Notifications, Bookings, and switch on Allow Notifications.' },
+  biChanKhac:     { vi: 'Bấm biểu tượng ổ khóa (hoặc ⓘ) cạnh địa chỉ trang, chọn Thông báo, Cho phép, rồi tải lại trang.',
+                    en: 'Tap the lock (or ⓘ) icon next to the address, choose Notifications, Allow, then reload the page.' },
+  moi:            { vi: '🔔 Bật thông báo để không lỡ khách đặt bàn', en: '🔔 Turn on notifications so no booking is missed' },
+  moi2:           { vi: 'Khách gửi yêu cầu đặt bàn là máy báo ngay như tin nhắn, kể cả khi tắt màn hình. Thông báo không ghi tên, số điện thoại của khách: bấm vào để xem.',
+                    en: 'When a guest sends a booking request the phone alerts you like a message, even with the screen off. The alert shows no guest name or phone number: tap it to see them.' },
+  nutBat:         { vi: 'Bật thông báo', en: 'Turn on notifications' },
+  dangBat:        { vi: 'Đang bật…', en: 'Turning on…' },
+  daBat:          { vi: '🔔 Đã bật thông báo trên máy này', en: '🔔 Notifications are on for this device' },
+  daBat2:         { vi: 'Có yêu cầu đặt bàn mới là máy báo. Bấm vào thông báo để mở đúng yêu cầu.',
+                    en: 'New booking requests alert this device. Tap an alert to open that request.' },
+  pin:            { vi: 'Máy Xiaomi, Oppo, Vivo, Realme: vào Cài đặt, Ứng dụng, Chrome, cho phép Thông báo và tắt Tiết kiệm pin cho Chrome để không lỡ báo.',
+                    en: 'Xiaomi, Oppo, Vivo, Realme: open Settings, Apps, Chrome, allow Notifications and turn off battery saving for Chrome so alerts are not delayed.' },
+  nutThu:         { vi: 'Gửi thử 1 thông báo', en: 'Send a test notification' },
+  dangThu:        { vi: 'Đang gửi…', en: 'Sending…' },
+  daThu:          { vi: 'Đã nhận yêu cầu: thông báo thử sẽ tới trong khoảng 1 phút. Không thấy thì bấm Tắt rồi Bật lại.',
+                    en: 'Request received: the test notification should arrive within about a minute. If not, turn off and on again.' },
+  thuHong:        { vi: 'Chưa gửi được, bấm Tắt rồi Bật lại', en: 'Could not send: turn off, then on again' },
+  nutTat:         { vi: 'Tắt trên máy này', en: 'Turn off on this device' },
+  daTat:          { vi: 'Đã tắt thông báo trên máy này', en: 'Notifications are off for this device' },
+  tatHong:        { vi: 'Chưa tắt được thông báo', en: 'Could not turn off notifications' },
+  nutBatLai:      { vi: 'Bật lại', en: 'Turn on again' },
+  loi:            { vi: 'Chưa bật được thông báo', en: 'Could not turn on notifications' },
+  loi2:           { vi: 'Thử lại. Mất mạng hay phiên đăng nhập đã hết thì tải lại trang.',
+                    en: 'Try again. If the connection dropped or your session ended, reload the page.' },
+  nutThuLai:      { vi: 'Thử lại', en: 'Try again' },
+  nutCai:         { vi: 'Cài app Đặt bàn', en: 'Install the Bookings app' },
+});
+
 const BO_LOC = [
   { ma: 'cho', ten: t.locCho },
   { ma: 'hom_nay', ten: t.locHomNay },
@@ -142,10 +216,28 @@ const BO_LOC = [
 ];
 ---
 <NoiBo tieuDe={t.tieuDe} nhanSu={nhanSu}>
+  <Fragment slot="dau">
+    <link rel="manifest" href="/dat-ban-app.json" />
+    <link rel="apple-touch-icon" href="/kho/bieu-tuong-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content={cauDay.tenApp} />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  </Fragment>
   <h1>{t.h1}</h1>
   <p class="nb-dan">
     {t.dan1}<strong>{t.dan2}</strong>{t.dan3}
   </p>
+
+  {oDay && (
+    <section id="tb-day" class="nb-the tb-day" hidden aria-live="polite"
+             data-khoa={oDay.khoa} data-cau={JSON.stringify(cauDay)}>
+      <div data-noi-dung></div>
+      <div class="nb-dong-nut" data-cai hidden>
+        <button type="button" class="nb-nut phu">{cauDay.nutCai}</button>
+      </div>
+    </section>
+  )}
 
   {bao && <div class={`nb-bao ${bao.ok ? 'xong' : 'loi'}`}><p>{bao.cau}</p></div>}
   {dsLoi && <div class="nb-bao loi"><p>{dsLoi}</p></div>}
@@ -173,7 +265,7 @@ const BO_LOC = [
     const khach = Array.isArray(d.khach_hang) ? d.khach_hang[0] : d.khach_hang;
     const buoc = CHUYEN_DUOC[d.trang_thai] ?? [];
     return (
-      <div class="nb-dong">
+      <div class="nb-dong" id={`dat-ban-${d.ma_dat_ban}`}>
         <div class="nb-dong-dau">
           <strong>{khach?.ho_ten || t.chuaTen}</strong>
           <span class={`nb-nhan ${d.trang_thai === 'cho_xac_nhan' ? 'cho'
@@ -209,3 +301,186 @@ const BO_LOC = [
     );
   })}
 </NoiBo>
+
+<style>
+  /* Chữ trong ô do script dựng lúc chạy — không mang dấu data-astro-cid của trang, nên phải :global (rà soát 11/12). */
+  .tb-day :global(h2) { font-size: 1rem; margin: 0 0 .4rem; }
+  .tb-day :global(p), .tb-day :global(ol) { margin: 0 0 .6rem; font-size: .9rem; }
+  .tb-day :global(ol) { padding-left: 1.25rem; }
+  .tb-day :global(li) { margin-bottom: .35rem; }
+  .tb-day :global(.nb-dong-nut) { margin-top: .25rem; }
+  /* Bấm thông báo mở #dat-ban-<mã>: dòng đó nổi lên. */
+  .nb-dong:target { outline: 3px solid var(--do); outline-offset: 2px; scroll-margin-top: 5rem; }
+</style>
+
+<script>
+  /*
+   * Ô "Thông báo trên điện thoại" (0133). Không có JavaScript thì ô ẩn (thông báo đẩy cần JavaScript).
+   * Chữ đến từ data-cau (hai thứ tiếng, máy chủ chọn); dựng bằng textContent, không innerHTML.
+   * iPhone: Notification.requestPermission() gọi NGAY trong cú bấm (Safari chỉ hỏi khi có cú bấm thật).
+   */
+  import { docTrinhDuyet, chonO, tuB64u, cungKhoa, type QuyenThongBao } from '../../lib/thong-bao-day';
+
+  const o = document.getElementById('tb-day');
+  if (o) chay(o);
+
+  function chay(o: HTMLElement) {
+    const C = JSON.parse(o.dataset.cau ?? '{}') as Record<string, string>;
+    const KHOA = o.dataset.khoa ?? '';
+    const noiDung = o.querySelector('[data-noi-dung]') as HTMLElement;
+    const ua = navigator.userAgent;
+    const dungRieng = (navigator as Navigator & { standalone?: boolean }).standalone === true
+      || matchMedia('(display-mode: standalone)').matches;
+    const m = docTrinhDuyet(ua, {
+      dungRieng, coSW: 'serviceWorker' in navigator, coPush: 'PushManager' in window,
+      coThongBao: 'Notification' in window, chamNhieu: navigator.maxTouchPoints,
+    });
+
+    type Nut = { chu: string; phu?: boolean; lam: (b: HTMLButtonElement) => void };
+    function ve(tieu: string, doan: string[], nut: Nut[] = [], buoc: string[] = []) {
+      noiDung.replaceChildren();
+      const h = document.createElement('h2');
+      h.textContent = tieu;
+      noiDung.append(h);
+      if (buoc.length) {
+        const ol = document.createElement('ol');
+        for (const b of buoc) { const li = document.createElement('li'); li.textContent = b; ol.append(li); }
+        noiDung.append(ol);
+      }
+      for (const d of doan) { const p = document.createElement('p'); p.textContent = d; noiDung.append(p); }
+      if (nut.length) {
+        const hang = document.createElement('div');
+        hang.className = 'nb-dong-nut';
+        for (const n of nut) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = n.phu ? 'nb-nut phu' : 'nb-nut';
+          b.textContent = n.chu;
+          b.addEventListener('click', () => n.lam(b));
+          hang.append(b);
+        }
+        noiDung.append(hang);
+      }
+      o.hidden = false;
+    }
+
+    async function gui(lam: string, them: Record<string, string>): Promise<{ ok: boolean; ly_do?: string }> {
+      const f = new FormData();
+      f.append('lam', lam);
+      for (const k of Object.keys(them)) f.append(k, them[k]);
+      try {
+        const r = await fetch('/noi-bo/dat-ban/thong-bao', { method: 'POST', body: f, credentials: 'same-origin' });
+        // Phiên hết: middleware đưa về trang đăng nhập (HTML) → không đọc được JSON → báo lỗi, bảo tải lại trang.
+        const j = await r.json().catch(() => null) as { ok?: unknown; ly_do?: string } | null;
+        return j && typeof j.ok === 'boolean' ? { ok: j.ok, ly_do: j.ly_do } : { ok: false, ly_do: 'loi' };
+      } catch {
+        return { ok: false, ly_do: 'loi' };
+      }
+    }
+
+    async function layDangKy(): Promise<PushSubscription> {
+      await navigator.serviceWorker.register('/dat-ban-sw.js', { scope: '/noi-bo/' });
+      const reg = await navigator.serviceWorker.ready;
+      const khoa = tuB64u(KHOA);
+      let s = await reg.pushManager.getSubscription();
+      // Đăng ký cũ ký bằng khóa khác (khóa VAPID đã đổi): bỏ, đăng ký lại.
+      if (s && !cungKhoa(s.options?.applicationServerKey ?? null, khoa)) {
+        await s.unsubscribe().catch(() => false);
+        s = null;
+      }
+      return s ?? reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: khoa });
+    }
+
+    async function dangKy(): Promise<void> {
+      try {
+        const s = await layDangKy();
+        const kq = await gui('dang_ky', { may: JSON.stringify(s.toJSON()), ua: ua.slice(0, 200) });
+        if (kq.ok) return veDaBat(s);
+        if (kq.ly_do === 'quyen') { o.hidden = true; return; }
+        if (kq.ly_do === 'chua_khoa') return veO('chua_san_sang');
+        veLoi();
+      } catch {
+        veLoi();
+      }
+    }
+
+    // "Tắt trên máy này" phải được nhớ: quyền thông báo của máy vẫn là "cho phép", không nhớ thì lần mở trang sau
+    // tự bật lại.
+    const DA_TAT = 'bt-dat-ban-tat-thong-bao';
+    const nhoTat = (tat: boolean) => { try { tat ? localStorage.setItem(DA_TAT, '1') : localStorage.removeItem(DA_TAT); } catch { /* bộ nhớ bị chặn */ } };
+    const daTat = () => { try { return localStorage.getItem(DA_TAT) === '1'; } catch { return false; } };
+
+    async function bat(b: HTMLButtonElement) {
+      nhoTat(false);
+      b.disabled = true;
+      b.textContent = C.dangBat;
+      let quyen: NotificationPermission;
+      try { quyen = await Notification.requestPermission(); } catch { quyen = 'default'; }
+      if (quyen === 'denied') return veO('bi_chan');
+      if (quyen !== 'granted') return veO('moi');
+      await dangKy();
+    }
+
+    function veLoi() {
+      ve(C.loi, [C.loi2], [{ chu: C.nutThuLai, lam: bat }]);
+    }
+
+    function veDaBat(s: PushSubscription) {
+      const doan = [C.daBat2];
+      if (!m.ios) doan.push(C.pin);
+      ve(C.daBat, doan, [
+        { chu: C.nutThu, lam: async b => {
+          b.disabled = true;
+          b.textContent = C.dangThu;
+          const kq = await gui('thu', { endpoint: s.endpoint });
+          b.textContent = kq.ok ? C.daThu : C.thuHong;
+          b.disabled = false;
+        } },
+        { chu: C.nutTat, phu: true, lam: b => void tat(b, s) },
+      ]);
+    }
+
+    // Chỉ báo "Đã tắt" khi máy thật sự thôi nhận: trình duyệt hủy đăng ký (dịch vụ đẩy trả 410, hàm tự xóa máy) hoặc
+    // database đã xóa máy. Cả hai hỏng (mất mạng): báo chưa tắt được, cho bấm lại (rà soát 11/12).
+    async function tat(b: HTMLButtonElement, s: PushSubscription) {
+      b.disabled = true;
+      const huyMay = await s.unsubscribe().catch(() => false);
+      const kq = await gui('huy', { endpoint: s.endpoint });
+      if (huyMay || kq.ok) {
+        nhoTat(true);
+        return ve(C.daTat, [], [{ chu: C.nutBatLai, lam: bat }]);
+      }
+      ve(C.tatHong, [C.loi2], [{ chu: C.nutThuLai, lam: b2 => void tat(b2, s) }]);
+    }
+
+    function veO(trangThai: ReturnType<typeof chonO>) {
+      switch (trangThai) {
+        case 'chua_san_sang': return ve(C.chuaSanSang, [C.chuaSanSang2]);
+        case 'mo_safari': return ve(C.moSafari, [m.trongApp ? C.moSafariApp : C.moSafariKhac, C.moSafari2]);
+        case 'them_man_hinh': return ve(C.them, [C.them4], [], [C.them1, C.them2, C.them3]);
+        case 'cap_nhat_ios': return ve(C.capNhat, [C.capNhat2]);
+        case 'doi_trinh_duyet': return ve(C.doiTrinhDuyet, [m.trongApp ? C.doiApp : C.doiKhac]);
+        case 'bi_chan': return ve(C.biChan, [m.ios ? C.biChanIos : C.biChanKhac]);
+        case 'bat_lai': return daTat() ? ve(C.daTat, [], [{ chu: C.nutBatLai, lam: bat }]) : void dangKy();
+        default: return ve(C.moi, m.ios ? [C.moi2] : [C.moi2, C.pin], [{ chu: C.nutBat, lam: bat }]);
+      }
+    }
+
+    const quyen = 'Notification' in window ? Notification.permission as QuyenThongBao : null;
+    veO(chonO(m, quyen, KHOA !== ''));
+
+    // Android / Chrome: nút "Cài app" khi trình duyệt cho cài (iPhone không có sự kiện này: đi đường Safari ở trên).
+    const cai = o.querySelector('[data-cai]') as HTMLElement;
+    let hoiCai: (Event & { prompt(): Promise<void>; userChoice: Promise<unknown> }) | null = null;
+    window.addEventListener('beforeinstallprompt', ev => {
+      ev.preventDefault();
+      hoiCai = ev as typeof hoiCai;
+      if (!m.dungRieng) cai.hidden = false;
+    });
+    cai.querySelector('button')!.addEventListener('click', () => {
+      if (!hoiCai) return;
+      void hoiCai.prompt();
+      void hoiCai.userChoice.then(() => { hoiCai = null; cai.hidden = true; });
+    });
+  }
+</script>

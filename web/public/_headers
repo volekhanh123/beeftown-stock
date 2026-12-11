@@ -16,6 +16,14 @@
 /phong/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Thông báo đặt bàn (0133): service worker phải luôn hỏi lại bản mới (sửa file là máy nhân viên nhận ở lần mở trang
+# kế tiếp); manifest đổi ít, một giờ.
+/dat-ban-sw.js
+  Cache-Control: no-cache
+
+/dat-ban-app.json
+  Cache-Control: public, max-age=3600
+
 # HSTS một năm, KHÔNG includeSubDomains, KHÔNG preload — lý do ở lib/header-https.ts. Cùng chỗ: bốn header bảo vệ
 # (nosniff, Referrer-Policy, X-Frame-Options SAMEORIGIN, Permissions-Policy) — giá trị phải trùng HEADER_BAO_VE.
 /*

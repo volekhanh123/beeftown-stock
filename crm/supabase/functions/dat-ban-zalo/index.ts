@@ -1,10 +1,11 @@
-// dat-ban-zalo — Edge Function của Supabase (project Beeftown, bzfzutyuqwxjarlsmgjt): bot Zalo "Beeftown Đặt bàn" báo
-// yêu cầu đặt bàn vào nhóm Zalo nhân viên (0132). Phần xử lý nằm ở xu-ly.ts (Node chạy được trong kiểm thử); file này
-// chỉ nối Deno, Zalo và database.
+// dat-ban-zalo — Edge Function của Supabase (project Beeftown, bzfzutyuqwxjarlsmgjt): báo yêu cầu đặt bàn cho nhân viên
+// — bot Zalo "Beeftown Đặt bàn" vào nhóm Zalo (0132), và thông báo đẩy tới điện thoại đã bật ở /noi-bo/dat-ban (0133).
+// Phần xử lý nằm ở xu-ly.ts và day.ts (Node chạy được trong kiểm thử); file này chỉ nối Deno, Zalo và database.
 //
 // Bí mật (Supabase → Edge Functions → Secrets — Khánh tự đặt, không ghi vào repo, chat hay log):
 //   DAT_BAN_ZALO_BOT_TOKEN  token của bot "Beeftown Đặt bàn" (Zalo Bot Creator). KHÔNG dùng token của bot dịch.
 //   DAT_BAN_ZALO_CHU        mã Zalo được bật / tắt nhóm, cách nhau dấu phẩy (bot trả mã này khi người chưa có quyền gõ "bật").
+// Cả hai chỉ cần cho kênh Zalo. Thông báo đẩy không cần bí mật nào: hàm tự tạo khóa VAPID ở lượt đầu (dat_ban_push_khoa).
 // Supabase tự cấp: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 // Tùy chọn: DAT_BAN_ZALO_TRANG (mặc định https://beeftown.vn/noi-bo/dat-ban — đường dẫn cuối mỗi tin).
 // Deploy với verify_jwt = false (như zalo-translate, tro-ly-trang): webhook của Zalo không mang khóa Supabase — hàm tự
@@ -28,7 +29,7 @@ function khoaDichVu(): string {
 }
 const khoaDb = khoaDichVu();
 
-/** PostgREST /rest/v1/rpc bằng khóa service_role (chỉ bốn hàm dat_ban_zalo_* của 0132). */
+/** PostgREST /rest/v1/rpc bằng khóa service_role (hàm dat_ban_zalo_* của 0132, dat_ban_push_* của 0133). */
 const rpc: Rpc | null = urlDb && khoaDb
   ? async (ten, thamSo) => {
       const res = await fetch(`${urlDb}/rest/v1/rpc/${ten}`, {
@@ -50,4 +51,5 @@ Deno.serve(req => xuLyYeuCau(req, {
   trangDatBan: Deno.env.get('DAT_BAN_ZALO_TRANG')?.trim() || undefined,
   rpc,
   goiZalo: taoGoiZalo(token, fetch),
+  fetch,
 }));

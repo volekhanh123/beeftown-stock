@@ -71,6 +71,8 @@ const day = thanhDayNoiBo(nhanSu?.vai_tro);
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" href="/bieu-tuong.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#000000" />
+    {/* Trang riêng thêm thẻ đầu trang ở đây — vd. /noi-bo/dat-ban: manifest để thêm ra màn hình chính (0133). */}
+    <slot name="dau" />
     <SauDangXuat />
   </head>
 
