@@ -2,7 +2,7 @@
  * Service worker của thông báo đặt bàn (0133) — đăng ký từ /noi-bo/dat-ban với scope /noi-bo/.
  * Chỉ hai việc: hiện thông báo khi Edge Function dat-ban-zalo đẩy tin tới, và bấm vào thì mở đúng yêu cầu.
  * KHÔNG có fetch: không chặn, không lưu đệm trang nào (kho và mọi trang /noi-bo khác chạy như không có nó).
- * Tin không có tên, số điện thoại khách (hiện trên màn hình khóa). Đường dẫn chỉ trong /noi-bo/ của chính trang này.
+ * Tin có tên khách, không có số điện thoại (hiện trên màn hình khóa). Đường dẫn chỉ trong /noi-bo/ của chính trang này.
  */
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });

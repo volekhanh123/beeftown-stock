@@ -23,8 +23,8 @@
 --   quản lý, thu ngân, marketing chi nhánh của mình. Kiểm lại ở MỖI lần gửi: người nghỉ việc, đổi vai, đổi chi nhánh
 --   thì thôi nhận ngay, dù máy còn đăng ký. Mỗi người giữ tối đa 5 máy gần nhất.
 --
--- KHÔNG LƯU: chữ của tin. Tin đẩy KHÔNG có tên, số điện thoại khách (hiện trên màn hình khóa) — bấm vào mới thấy, ở
---   /noi-bo/dat-ban, sau đăng nhập. Như Hộp lead của gsnoibo.
+-- KHÔNG LƯU: chữ của tin. Tin đẩy có TÊN khách (Khánh 11/12/2026: "Thêm tên khách"), KHÔNG có số điện thoại, dịp, ghi
+--   chú (hiện trên màn hình khóa) — bấm vào mới thấy đủ, ở /noi-bo/dat-ban, sau đăng nhập.
 --
 -- CÁCH CHẠY: chỉ chạy lên production SAU khi PR được gộp, bằng SQL Editor (cả file một lần), rồi `npm run doi-chieu`
 -- phải báo KHỚP. Chạy migration TRƯỚC, deploy Edge Function và web SAU. Web mới trên database chưa có file này: ô
