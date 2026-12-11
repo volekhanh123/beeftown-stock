@@ -18,7 +18,7 @@
  * đích: báo "đã ở …", không báo "người khác đã xử lý".
  *
  * Ô "THÔNG BÁO TRÊN ĐIỆN THOẠI" (0133, Khánh 11/12/2026 — như Hộp lead của
- * gsnoibo): trang này thêm ra màn hình chính được (manifest /dat-ban.webmanifest),
+ * gsnoibo): trang này thêm ra màn hình chính được (manifest /dat-ban-app.json),
  * bấm "Bật thông báo" là máy báo khi khách gửi yêu cầu. Ô chỉ hiện cho vai được
  * nhận (dat_ban_push_cua_toi) và chỉ khi có JavaScript; logic ở
  * lib/thong-bao-day.ts, lệnh gửi lên /noi-bo/dat-ban/thong-bao. Mỗi dòng mang
@@ -214,7 +214,7 @@ const BO_LOC = [
 ---
 <NoiBo tieuDe={t.tieuDe} nhanSu={nhanSu}>
   <Fragment slot="dau">
-    <link rel="manifest" href="/dat-ban.webmanifest" />
+    <link rel="manifest" href="/dat-ban-app.json" />
     <link rel="apple-touch-icon" href="/kho/bieu-tuong-180.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />

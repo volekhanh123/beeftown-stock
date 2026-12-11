@@ -231,7 +231,7 @@ await nhom('5 · SERVICE WORKER /dat-ban-sw.js — chạy trong máy ảo', asyn
 });
 
 await nhom('6 · MANIFEST, HEADER, TRANG ĐẶT BÀN', async () => {
-  const mf = JSON.parse(readFileSync(join(WEB, 'public', 'dat-ban.webmanifest'), 'utf8'));
+  const mf = JSON.parse(readFileSync(join(WEB, 'public', 'dat-ban-app.json'), 'utf8'));
   ok('Manifest: phạm vi /noi-bo/, mở /noi-bo/dat-ban, chạy như app', mf.scope === '/noi-bo/' && mf.start_url.startsWith('/noi-bo/dat-ban')
     && mf.display === 'standalone' && mf.id && mf.id !== JSON.parse(readFileSync(join(WEB, 'public', 'kho', 'manifest.json'), 'utf8')).id,
     JSON.stringify(mf));
@@ -240,7 +240,7 @@ await nhom('6 · MANIFEST, HEADER, TRANG ĐẶT BÀN', async () => {
   ok('_headers: service worker no-cache (sửa là máy nhận ở lần mở sau)', /\/dat-ban-sw\.js\n\s+Cache-Control: no-cache/.test(hd));
 
   const trang = readFileSync(join(WEB, 'src', 'pages', 'noi-bo', 'dat-ban.astro'), 'utf8');
-  ok('Trang gắn manifest, biểu tượng iPhone, app được', trang.includes('<link rel="manifest" href="/dat-ban.webmanifest" />')
+  ok('Trang gắn manifest, biểu tượng iPhone, app được', trang.includes('<link rel="manifest" href="/dat-ban-app.json" />')
     && trang.includes('apple-touch-icon') && trang.includes('apple-mobile-web-app-capable'));
   ok('Mỗi dòng có id dat-ban-<mã> — khớp đường dẫn #dat-ban-<mã> của tin đẩy', trang.includes('id={`dat-ban-${d.ma_dat_ban}`}')
     && XL.soanDay({ id: 'x', loai: 'moi', ma: 'BT-7Q2K', ngay: '2026-12-11', gio: '19:00', so_khach: 2 }, '2026-12-11', 0).url.endsWith('#dat-ban-BT-7Q2K'));

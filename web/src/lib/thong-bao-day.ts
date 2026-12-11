@@ -3,7 +3,7 @@
  * =======================================================================
  *
  * "Cần làm cả như cái hộp lead bên gsnoibo ấy… ở đây cũng có thể tạo shortcut điện thoại để làm vậy." Nhân viên thêm
- * /noi-bo/dat-ban ra màn hình chính (manifest /dat-ban.webmanifest), bấm "Bật thông báo"; khách gửi yêu cầu đặt bàn
+ * /noi-bo/dat-ban ra màn hình chính (manifest /dat-ban-app.json), bấm "Bật thông báo"; khách gửi yêu cầu đặt bàn
  * là điện thoại báo như tin nhắn, kể cả lúc tắt màn hình. Edge Function dat-ban-zalo gửi (crm/supabase/functions/
  * dat-ban-zalo/day.ts); service worker /dat-ban-sw.js hiện tin.
  *
@@ -148,7 +148,9 @@ export async function xuLyThongBao(form: FormData | null, client: ClientRpc,
     if (lam === 'huy' || lam === 'thu') {
       const endpoint = String(form?.get('endpoint') ?? '');
       if (!diaChiDayHopLe(endpoint)) return { ok: false, ly_do: 'sai_may' };
-      const { data, error } = await client.rpc(lam === 'huy' ? 'dat_ban_push_huy' : 'dat_ban_push_thu', { p_endpoint: endpoint });
+      const { data, error } = lam === 'huy'
+        ? await client.rpc('dat_ban_push_huy', { p_endpoint: endpoint })
+        : await client.rpc('dat_ban_push_thu', { p_endpoint: endpoint });
       const kq = docKetQua(data, error);
       if (lam === 'thu' && kq.ok) goiHam?.();
       return kq;

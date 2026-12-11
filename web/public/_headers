@@ -21,7 +21,7 @@
 /dat-ban-sw.js
   Cache-Control: no-cache
 
-/dat-ban.webmanifest
+/dat-ban-app.json
   Cache-Control: public, max-age=3600
 
 # HSTS một năm, KHÔNG includeSubDomains, KHÔNG preload — lý do ở lib/header-https.ts. Cùng chỗ: bốn header bảo vệ
