@@ -903,9 +903,11 @@ vàng. Cùng hàm nhận webhook của bot (kiểm header `X-Bot-Api-Secret-Toke
 deploy web kế tiếp.
 
 **Lệnh trong nhóm** (tag bot rồi gõ): `bật` (thêm mã chi nhánh khi quán có nhiều chi nhánh, ví dụ `bật q1`), `tắt`,
-`thử` (tin mẫu, không dữ liệu thật). Chỉ mã Zalo có trong bí mật `DAT_BAN_ZALO_CHU` bật / tắt được — người lạ thêm bot
-vào nhóm của họ rồi gõ "bật" thì bị từ chối, không ai ngoài nhóm nhân viên đọc được tên, số của khách. Nhắn riêng cho
-bot: bot trả mã Zalo của người nhắn (để cài `DAT_BAN_ZALO_CHU`).
+`thử` (tin mẫu, không dữ liệu thật). Bot chỉ nghe mã Zalo có trong bí mật `DAT_BAN_ZALO_CHU` — người lạ thêm bot vào
+nhóm của họ rồi gõ "bật" thì bot im lặng, không ai ngoài nhóm nhân viên đọc được tên, số của khách; người lạ nhắn liên tục
+cũng không làm cạn hạn mức tin của tháng. Chưa cài `DAT_BAN_ZALO_CHU` thì bot trả lời mọi người kèm mã Zalo của họ (để
+chủ quán lấy mã). Thêm người được bật / tắt sau này: người đó nhắn riêng cho bot, mã của họ hiện ở Edge Functions →
+`dat-ban-zalo` → Logs (dòng "bỏ qua tin của mã Zalo …"), rồi thêm vào `DAT_BAN_ZALO_CHU`.
 
 **Đèn "Báo đặt bàn qua Zalo"** (bảng sức khỏe, khối Toàn thương hiệu; báo động xếp nhóm hệ thống): đỏ khi hàm quá 10 phút
 không chạy hay một yêu cầu quá 10 phút chưa tới nhóm; vàng khi lượt gần nhất lỗi, tin bị từ chối hẳn, hay bot chạy mà
@@ -928,7 +930,7 @@ chưa nhóm nào nhận.
        url := 'https://bzfzutyuqwxjarlsmgjt.supabase.co/functions/v1/dat-ban-zalo',
        headers := '{"Content-Type": "application/json"}'::jsonb,
        body := '{"viec": "gui"}'::jsonb,
-       timeout_milliseconds := 30000) $$);
+       timeout_milliseconds := 55000) $$);
    -- pg_cron ghi mỗi lượt một dòng (1.440 dòng mỗi ngày): dọn mỗi đêm, giữ 3 ngày.
    select cron.schedule('don-nhat-ky-cron', '17 3 * * *', $$
      delete from cron.job_run_details where end_time < now() - interval '3 days' $$);
@@ -949,7 +951,13 @@ nhóm còn là tính năng thử nghiệm): tin hỏng với mã 422 hiện ở 
 của Green Speed: Web Push cho điện thoại nhân viên (PWA trên màn hình chính, iOS 16.4 trở lên).
 
 **Tạm dừng:** tag bot gõ `tắt` (một nhóm), hay `select cron.unschedule('dat-ban-zalo');` (cả hệ thống — đèn đỏ sau 10 phút
-nếu còn nhóm đang nhận). **Đổi bot:** đổi `DAT_BAN_ZALO_BOT_TOKEN`; lượt kế tiếp tự kiểm bot và đặt webhook cho bot mới.
+nếu còn nhóm đang nhận). **Đổi bot:** đổi `DAT_BAN_ZALO_BOT_TOKEN`; lượt kế tiếp tự kiểm bot và đặt webhook cho bot mới
+(địa chỉ webhook mang dấu của token), rồi thêm bot mới vào nhóm và gõ `bật` lại.
+
+**Ai gọi được hàm:** hàm deploy không kiểm khóa Supabase (webhook của Zalo không mang khóa đó). Webhook phải đúng bí mật;
+lượt gửi (`{"viec":"gui"}`) thì ai gọi cũng được, nhưng chỉ gửi đúng những tin database đã xếp tới hạn, vào đúng nhóm đã
+bật — gọi thêm chỉ làm lượt chạy sớm hơn, không gửi trùng (mỗi tin một dòng, lượt khóa dòng khi lấy). Mỗi lượt tối đa 10
+tin và khoảng 20 giây; tin còn lại để lượt sau.
 
 Chi phí: Edge Function khoảng 43.200 lượt gọi mỗi tháng (trong hạn mức gói Supabase); Zalo tính hạn mức tin mỗi tháng (số
 cụ thể chưa công bố — hết hạn mức thì Zalo trả 429, tin thử lại tới khi gửi được hay qua giờ hẹn).

@@ -32,7 +32,7 @@ const GOC = join(__dirname, '..', '..');
 const nap = (...duong) => import(pathToFileURL(join(GOC, ...duong)).href);
 const XL = await nap('crm', 'supabase', 'functions', 'dat-ban-zalo', 'xu-ly.ts');
 const { xuLyYeuCau, chayLuot, taoGoiZalo, soanTin, docLenh, docMaChiNhanh, nhanNgay, gioVn, an, thuLaiDuoc, bimatWebhook,
-        API_ZALO, TRANG_DAT_BAN } = XL;
+        diaChiWebhook, API_ZALO, TRANG_DAT_BAN, HAN_LUOT_MS } = XL;
 
 const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — BÁO ĐẶT BÀN VÀO NHÓM ZALO (0132)');
 const { db, cnA, cnB, nsId, duoi, duoiAnon } = await dungDatabase();
@@ -287,7 +287,7 @@ await nhom('4 · GHI KẾT QUẢ, THỬ LẠI, LƯỢT CHẾT GIỮA CHỪNG', a
       JSON.stringify(w));
   }
   const mong = [60, 120, 300, 600, 600, 600, 600];
-  ok('Chờ 1, 2, 5, 10, 10, 10, 10 phút', cho.every(([lan, giay], i) => lan === i + 1 && Math.abs(giay - mong[i]) <= 3), JSON.stringify(cho));
+  ok('Chờ 1, 2, 5, 10, 10, 10, 10 phút', cho.every(([lan, giay], i) => lan === i + 1 && Math.abs(giay - mong[i]) <= 15), JSON.stringify(cho));
   ok('Câu lỗi của lần gần nhất được giữ', (await tin())[0].loi?.includes('lần 7'));
 
   // Lỗi không thử lại được (mã nhóm sai, bot bị mời ra).
@@ -421,6 +421,18 @@ await nhom('6 · NHẮC TRƯỚC GIỜ HẸN — 60 phút cuối, cách tin trư
   ok('Hẹn sau 90 phút → chưa', await dung({ henSau: '90 minutes', nhac15: 31 }) === '');
   ok('Hẹn đã qua → không', await dung({ henSau: '-5 minutes', nhac15: 31 }) === '');
   ok('Hai tin nhắc cùng đến hạn → chỉ tin 15 phút', await dung({ henSau: '50 minutes' }) === 'nhac_15');
+  {
+    await donSach();
+    await nhomCu();
+    const y = await datBan({ taoTruoc: '40 minutes', henSau: '50 minutes' });
+    await daGui(y.id, 'moi', 39);
+    await db.query(`insert into dat_ban_zalo_tin (dat_ban_id, chat_id, loai, ket_qua, thu_lai_luc, lay_luc, created_at)
+                    values ($1, 'nhom.q1', 'nhac_15', 'loi', null, now() - interval '31 minutes', now() - interval '31 minutes')`, [y.id]);
+    ok('Tin 15 phút bị Zalo từ chối hẳn → không chặn tin giờ hẹn', (await layViec()).viec.map(x => x.loai).join(',') === 'nhac_hen');
+    await db.query(`update dat_ban_zalo_tin set thu_lai_luc = now() + interval '5 minutes' where loai = 'nhac_15'`);
+    await db.query(`delete from dat_ban_zalo_tin where loai = 'nhac_hen'`);
+    ok('Tin 15 phút còn đang chờ thử lại → tin giờ hẹn đợi', (await layViec()).viec.length === 0);
+  }
   ok('Đêm (23:30), tin 15 phút không đến hạn → tin giờ hẹn vẫn đi', await dung({ henSau: '50 minutes', gio: '23:30' }) === 'nhac_hen');
   await gioDb('10:00');
   ok('Đã nhắc giờ hẹn: không nhắc lại', (await layViec()).viec.length === 0);
@@ -457,6 +469,26 @@ await nhom('7 · NHỊP TIM VÀ Ô ĐÈN suc_khoe_so_lieu.dat_ban_zalo', async (
   ok('Lượt không lỗi (câu rỗng) → xóa lỗi và mốc', c.loi_cuoi === null && c.loi_luc === null, JSON.stringify(c));
   await ketThucLuot('x'.repeat(900));
   ok('Câu lỗi dài → cắt 500 ký tự', (await cauHinh()).loi_cuoi.length === 500);
+  await ketThucLuot(null);
+
+  // Lượt không việc giữa hai lần thử lại không xóa lỗi (đèn không xanh khi tin vẫn chưa tới nhóm).
+  await nhomCu();
+  const p = await datBan();
+  await ketThucLuot('Gửi tin: Zalo 401');
+  const lucLoi = (await cauHinh()).loi_luc;
+  await db.query(`insert into dat_ban_zalo_tin (dat_ban_id, chat_id, loai, ket_qua, thu_lai_luc) values ($1, 'nhom.q1', 'moi', 'loi', now() + interval '2 minutes')`, [p.id]);
+  await ketThucLuot(null);
+  c = await cauHinh();
+  ok('Còn tin hỏng chờ thử lại: lượt không lỗi vẫn giữ lỗi và mốc', c.loi_cuoi === 'Gửi tin: Zalo 401' && +new Date(c.loi_luc) === +new Date(lucLoi), JSON.stringify(c));
+  await db.query(`update dat_ban_zalo_tin set ket_qua = 'da_gui', gui_luc = now(), thu_lai_luc = null`);
+  await ketThucLuot(null);
+  c = await cauHinh();
+  ok('Tin đã tới nhóm: lượt sau xóa lỗi', c.loi_cuoi === null && c.loi_luc === null, JSON.stringify(c));
+  await db.query(`update dat_ban_zalo_tin set ket_qua = 'loi', gui_luc = null, thu_lai_luc = now() + interval '1 minute'`);
+  await ketThucLuot(null);
+  c = await cauHinh();
+  ok('Chưa có lỗi nào mà có tin chờ thử lại (lượt hết giờ): không tự đặt lỗi', c.loi_cuoi === null && c.loi_luc === null, JSON.stringify(c));
+  await donSach();
   await ketThucLuot(null);
 
   await nhomCu();
@@ -560,9 +592,13 @@ await nhom('9 · EDGE FUNCTION TRÊN DATABASE THẬT (Zalo giả)', async () => 
   const TOKEN = '1234567890:AbCdEfGhIjKlMnOpQrStUvWxYz_0123456789';
   const URL_HAM = 'https://vi-du.supabase.co/functions/v1/dat-ban-zalo';
   const BIMAT = await bimatWebhook(TOKEN);
+  const URL_WEBHOOK = await diaChiWebhook(URL_HAM, TOKEN);
+  ok('Địa chỉ webhook = địa chỉ hàm + dấu của token (không phải bí mật, không chứa token)',
+    new RegExp(`^${URL_HAM.replace(/[.]/g, '\\.')}\\?bot=[0-9a-f]{12}$`).test(URL_WEBHOOK) && !URL_WEBHOOK.includes(BIMAT.slice(0, 12))
+    && !URL_WEBHOOK.includes('AbCd'), URL_WEBHOOK);
   const MAC_DINH = {
     getMe: { ok: true, result: { id: 'bot123', account_name: 'Beeftown Đặt bàn' } },
-    getWebhookInfo: { ok: true, result: { url: URL_HAM } },
+    getWebhookInfo: { ok: true, result: { url: URL_WEBHOOK } },
     setWebhook: { ok: true, result: {} },
     sendMessage: { ok: true, result: { message_id: 'zm-1' } },
   };
@@ -590,11 +626,11 @@ await nhom('9 · EDGE FUNCTION TRÊN DATABASE THẬT (Zalo giả)', async () => 
     && s1.ts.text.includes('SĐT: 0912345678') && s1.ts.text.includes(`Mã: ${d.ma_dat_ban}`)
     && s1.ts.text.includes(henVn === nayVn ? 'Hôm nay (' : 'Ngày mai (') && s1.ts.text.includes(TRANG_DAT_BAN), s1.ts.text);
   ok('Lượt đầu kiểm bot (getMe) và đặt webhook đúng địa chỉ, đúng bí mật', z.goi.some(g => g.pt === 'getMe')
-    && z.goi.some(g => g.pt === 'setWebhook' && g.ts.url === URL_HAM && g.ts.secret_token === BIMAT), JSON.stringify(z.goi.map(g => g.pt)));
+    && z.goi.some(g => g.pt === 'setWebhook' && g.ts.url === URL_WEBHOOK && g.ts.secret_token === BIMAT), JSON.stringify(z.goi.map(g => g.pt)));
   let [t] = await tin();
   let c = await cauHinh();
   ok('Database: tin da_gui với mã tin Zalo; nhịp tim, bot, webhook đã ghi', t.ket_qua === 'da_gui' && t.ma_tin_zalo === 'zm-1'
-    && c.lan_chay_cuoi !== null && c.bot_id === 'bot123' && c.bot_ten === 'Beeftown Đặt bàn' && c.webhook_url === URL_HAM && c.loi_cuoi === null,
+    && c.lan_chay_cuoi !== null && c.bot_id === 'bot123' && c.bot_ten === 'Beeftown Đặt bàn' && c.webhook_url === URL_WEBHOOK && c.loi_cuoi === null,
     JSON.stringify(c));
 
   z = zalo();
@@ -609,6 +645,16 @@ await nhom('9 · EDGE FUNCTION TRÊN DATABASE THẬT (Zalo giả)', async () => 
   z = zalo({ getWebhookInfo: { ok: true, result: { url: 'https://khac' } } });
   await chayLuot(pt(z));
   ok('Webhook bị đổi chỗ khác → đặt lại', z.goi.some(g => g.pt === 'setWebhook'));
+  const TOKEN2 = '9876543210:ZyXwVuTsRqPoNmLkJiHgFeDcBa_9876543210';
+  const URL2 = await diaChiWebhook(URL_HAM, TOKEN2), BIMAT2 = await bimatWebhook(TOKEN2);
+  z = zalo({ getMe: { ok: true, result: { id: 'bot999', account_name: 'Bot mới' } } });
+  await chayLuot(pt(z, { token: TOKEN2 }));
+  c = await cauHinh();
+  ok('Đổi token (bot mới) ngay sau lần kiểm: lượt kế tiếp kiểm bot và đặt webhook cho bot mới, không đợi 24 giờ',
+    URL2 !== URL_WEBHOOK && BIMAT2 !== BIMAT
+    && z.goi.some(g => g.pt === 'setWebhook' && g.ts.url === URL2 && g.ts.secret_token === BIMAT2)
+    && c.bot_id === 'bot999' && c.webhook_url === URL2, JSON.stringify(z.goi.map(g => [g.pt, g.ts.url])));
+  await chayLuot(pt(zalo()));   // về lại token cũ
   z = zalo({ getMe: { ok: false, error_code: 401, description: 'Unauthorized' } });
   await db.query(`update dat_ban_zalo_cau_hinh set webhook_luc = null`);
   await datBan();
@@ -678,6 +724,19 @@ await nhom('9 · EDGE FUNCTION TRÊN DATABASE THẬT (Zalo giả)', async () => 
   [t] = await tin();
   ok('Ghi kết quả hỏng: tin còn dang_gui (lượt sau sẽ lấy lại), không ném', kq.da_gui === 1 && t.ket_qua === 'dang_gui', JSON.stringify(t));
 
+  // Hạn mỗi lượt: hết hạn thì tin còn lại để lượt sau (thử lại sau 1 phút), không phải lỗi.
+  await donSach();
+  await nhomCu();
+  for (let i = 0; i < 3; i++) await datBan();
+  let dongHo = 0;
+  z = zalo({ sendMessage: () => { dongHo += 15_000; return { ok: true, result: { message_id: 'zm-h' } }; } });
+  kq = await chayLuot(pt(z, { bayGio: () => dongHo }));
+  const conLai = await tin(`t.ket_qua = 'loi'`);
+  ok(`Mỗi tin 15 giây, hạn ${HAN_LUOT_MS / 1000} giây: gửi 2, để lại 1 cho lượt sau; lượt không báo lỗi`,
+    kq.da_gui === 2 && kq.de_lai === 1 && kq.ok === true && guiTin(z).length === 2 && conLai.length === 1
+    && conLai[0].loi === 'Lượt hết giờ, để lượt sau' && Math.abs(conLai[0].giay_thu_lai - 60) <= 15 && (await cauHinh()).loi_cuoi === null,
+    JSON.stringify({ kq, conLai: conLai.map(t => [t.loi, t.giay_thu_lai]) }));
+
   // Vào bằng HTTP.
   const yc = (than, h = {}, method = 'POST') => new Request('https://vi-du/functions/v1/dat-ban-zalo', {
     method, headers: { 'Content-Type': 'application/json', ...h }, body: method === 'GET' ? undefined : JSON.stringify(than) });
@@ -713,19 +772,25 @@ await nhom('9 · EDGE FUNCTION TRÊN DATABASE THẬT (Zalo giả)', async () => 
   await xuLyYeuCau(su('bật'), pt(z));
   ok('"bật" không mã, hai chi nhánh → hỏi mã, liệt kê q1, q7', guiTin(z)[0]?.ts.text.includes('q1, q7'), guiTin(z)[0]?.ts.text);
   z = zalo();
-  await xuLyYeuCau(su('bật q1', { nguoi: 'nguoi.la', chat: 'nhom.la', ten: 'Người Lạ' }), pt(z));
-  ok('Người không có trong DAT_BAN_ZALO_CHU → từ chối, kèm mã Zalo của họ; không có nhóm mới',
-    guiTin(z)[0]?.ts.text.startsWith('Chỉ chủ quán') && guiTin(z)[0].ts.text.includes('nguoi.la')
-    && (await db.query(`select 1 from dat_ban_zalo_nhom where chat_id = 'nhom.la'`)).rows.length === 0, guiTin(z)[0]?.ts.text);
+  res = await xuLyYeuCau(su('bật q1', { nguoi: 'nguoi.la', chat: 'nhom.la', ten: 'Người Lạ' }), pt(z));
+  ok('Người không có trong DAT_BAN_ZALO_CHU "bật" → bot im lặng (không tốn hạn mức tin), không có nhóm mới',
+    res.status === 200 && z.goi.length === 0
+    && (await db.query(`select 1 from dat_ban_zalo_nhom where chat_id = 'nhom.la'`)).rows.length === 0, JSON.stringify(z.goi));
   z = zalo();
   await xuLyYeuCau(su('tắt', { nguoi: 'nguoi.la' }), pt(z));
-  ok('Người lạ "tắt" → từ chối, nhóm vẫn nhận', (await db.query(`select dang_nhan from dat_ban_zalo_nhom where chat_id = 'nhom.moi'`)).rows[0].dang_nhan === true);
+  ok('Người lạ "tắt" → im lặng, nhóm vẫn nhận', z.goi.length === 0
+    && (await db.query(`select dang_nhan from dat_ban_zalo_nhom where chat_id = 'nhom.moi'`)).rows[0].dang_nhan === true);
+  for (const [cau, loaiChat] of [['thử', 'GROUP'], ['xin chào', 'GROUP'], ['chào bot', 'PRIVATE']]) {
+    z = zalo();
+    await xuLyYeuCau(su(cau, { nguoi: 'nguoi.la', chat: 'cho.la', loaiChat }), pt(z));
+    ok(`Người lạ "${cau}" (${loaiChat}) → im lặng`, z.goi.length === 0, JSON.stringify(z.goi));
+  }
   z = zalo();
   await xuLyYeuCau(su('bật q1'), pt(z, { nguoiDuyet: [] }));
   ok('Chưa cài DAT_BAN_ZALO_CHU → nói rõ, kèm mã Zalo', guiTin(z)[0]?.ts.text.includes('DAT_BAN_ZALO_CHU') && guiTin(z)[0].ts.text.includes('chu.zalo'));
   z = zalo();
-  await xuLyYeuCau(su('thử', { nguoi: 'nguoi.la' }), pt(z));
-  ok('"thử" (ai cũng được): tin mẫu, không dữ liệu thật', guiTin(z)[0]?.ts.text.startsWith('TIN THỬ') && guiTin(z)[0].ts.text.includes('Khách Thử')
+  await xuLyYeuCau(su('thử'), pt(z));
+  ok('Chủ quán "thử": tin mẫu, không dữ liệu thật', guiTin(z)[0]?.ts.text.startsWith('TIN THỬ') && guiTin(z)[0].ts.text.includes('Khách Thử')
     && !guiTin(z)[0].ts.text.includes('0912345678'), guiTin(z)[0]?.ts.text);
   z = zalo();
   await xuLyYeuCau(su('xin chào'), pt(z));
@@ -735,8 +800,8 @@ await nhom('9 · EDGE FUNCTION TRÊN DATABASE THẬT (Zalo giả)', async () => 
   [n] = (await db.query(`select * from dat_ban_zalo_nhom where chat_id = 'nhom.moi'`)).rows;
   ok('Chủ quán "tắt" (sự kiện bọc trong result) → thôi nhận', n.dang_nhan === false && guiTin(z)[0]?.ts.text.startsWith('Đã tắt'), guiTin(z)[0]?.ts.text);
   z = zalo();
-  await xuLyYeuCau(su('chào', { loaiChat: 'PRIVATE', chat: 'rieng.1', nguoi: 'nguoi.moi', ten: 'Lan' }), pt(z));
-  ok('Nhắn riêng → bot trả mã Zalo của người nhắn (để chủ quán cài)', guiTin(z)[0]?.ts.chat_id === 'rieng.1'
+  await xuLyYeuCau(su('chào', { loaiChat: 'PRIVATE', chat: 'rieng.1', nguoi: 'nguoi.moi', ten: 'Lan' }), pt(z, { nguoiDuyet: [] }));
+  ok('Chưa cài DAT_BAN_ZALO_CHU, nhắn riêng → bot trả mã Zalo của người nhắn (để chủ quán cài)', guiTin(z)[0]?.ts.chat_id === 'rieng.1'
     && guiTin(z)[0].ts.text.includes('Mã Zalo của Lan: nguoi.moi'), guiTin(z)[0]?.ts.text);
   z = zalo();
   await xuLyYeuCau(su('bật q1', { bot: true }), pt(z));

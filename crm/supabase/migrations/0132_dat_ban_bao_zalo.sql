@@ -232,7 +232,8 @@ begin
                       where x.dat_ban_id = y.id and x.chat_id = g.chat_id and x.loai = 'nhac_hen')
       and not exists (select 1 from dat_ban_zalo_tin x
                       where x.dat_ban_id = y.id and x.chat_id = g.chat_id
-                        and (x.gui_luc > now() - interval '30 minutes' or x.ket_qua in ('dang_gui', 'loi')))
+                        and (x.gui_luc > now() - interval '30 minutes' or x.ket_qua = 'dang_gui'
+                             or (x.ket_qua = 'loi' and x.thu_lai_luc is not null)))
       and not exists (select 1 from nhac_15 q where q.dat_ban_id = y.id and q.chat_id = g.chat_id)
   ), them as (
     insert into dat_ban_zalo_tin (dat_ban_id, chat_id, loai)
@@ -343,7 +344,9 @@ comment on function dat_ban_zalo_ghi_ket_qua(uuid, boolean, text, text, boolean)
 -- =============================================================================
 -- 4 · KẾT THÚC LƯỢT — nhịp tim, lỗi cả lượt, bot và webhook
 -- =============================================================================
--- p_loi null = lượt không lỗi (xóa lỗi cũ). Bot, webhook: null = giữ nguyên; p_webhook_url có giá trị thì ghi kèm giờ.
+-- p_loi null = lượt không lỗi: xóa lỗi cũ — TRỪ KHI còn tin hỏng đang chờ thử lại (lượt không có việc giữa hai lần thử
+-- không được làm đèn xanh trong lúc tin vẫn chưa tới nhóm). Bot, webhook: null = giữ nguyên; p_webhook_url có giá trị thì
+-- ghi kèm giờ.
 create or replace function dat_ban_zalo_ket_thuc_luot(
   p_loi text default null,
   p_bot_id text default null,
@@ -356,11 +359,17 @@ volatile
 security definer
 set search_path = public
 as $$
+declare
+  v_loi text := left(nullif(btrim(p_loi), ''), 500);
+  v_con boolean := false;
 begin
+  if v_loi is null then
+    select exists (select 1 from dat_ban_zalo_tin where ket_qua = 'loi' and thu_lai_luc is not null) into v_con;
+  end if;
   update dat_ban_zalo_cau_hinh
      set lan_chay_cuoi = now(),
-         loi_cuoi = left(nullif(btrim(p_loi), ''), 500),
-         loi_luc = case when nullif(btrim(p_loi), '') is null then null
+         loi_cuoi = coalesce(v_loi, case when v_con then loi_cuoi end),
+         loi_luc = case when coalesce(v_loi, case when v_con then loi_cuoi end) is null then null
                         else coalesce(case when loi_cuoi is not null then loi_luc end, now()) end,
          bot_id = coalesce(left(p_bot_id, 100), bot_id),
          bot_ten = coalesce(left(p_bot_ten, 100), bot_ten),
@@ -372,7 +381,7 @@ end;
 $$;
 
 comment on function dat_ban_zalo_ket_thuc_luot(text, text, text, text) is
-  'Edge Function dat-ban-zalo (0132, chỉ service_role): cuối mỗi lượt — nhịp tim, lỗi cả lượt (null = xóa; loi_luc giữ mốc lần đầu của chuỗi lỗi), mã và tên bot, webhook vừa đặt / kiểm.';
+  'Edge Function dat-ban-zalo (0132, chỉ service_role): cuối mỗi lượt — nhịp tim, lỗi cả lượt (null = xóa, trừ khi còn tin hỏng chờ thử lại; loi_luc giữ mốc lần đầu của chuỗi lỗi), mã và tên bot, webhook vừa đặt / kiểm.';
 
 
 -- =============================================================================
