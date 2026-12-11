@@ -26,6 +26,7 @@ const {
   danhGiaSucKhoe, bangSucKhoe, cauTomTat, docSucKhoe, docSaoLuu, docSucKhoeVaSaoLuu, laSucKhoeTho, laThieuHam, khoangThoiGian, tuTruoc,
   PHUT_NHIP_TIM, GIO_KHONG_CO_TIN, PHUT_TIN_KET, GIO_SAO_LUU, GIO_KHONG_GUI_BAO_DONG,
   PHUT_MAY_CAN_IM, PHUT_CAN_KHONG_TRA_LOI, PHUT_LECH_CAN, GIO_MAY_CAN_THOI_DUNG, NGAY_CHO_BAM_DON, LUOT_LOI_DO_TRO_LY,
+  PHUT_DUNG_DAT_BAN_ZALO,
 } = await import(join(WEB, 'lib', 'suc-khoe.ts'));
 
 const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — SỨC KHỎE HỆ THỐNG, PHÍA WEB');
@@ -758,6 +759,45 @@ await nhom('19 · TRỢ LÝ TRANG (0126) — khung nhắn tin ở trang Mua th�
   ok('Số lạ → coi là 0, không vỡ trang', d.mau === 'xanh', tom(d));
   const en = tl({ luot_24h: 4, loi_24h: 4, luot_cuoi: truoc(2) }, 'en');
   ok('Tiếng Anh: tên và câu không lẫn chữ Việt', en.ten === 'Trang assistant' && !VIET.test(en.cau) && /got no answer from Trang/.test(en.cau), tom(en));
+});
+
+await nhom('20 · BÁO ĐẶT BÀN QUA ZALO (0132) — bot báo yêu cầu đặt bàn vào nhóm Zalo nhân viên', async () => {
+  const goc = { so_nhom: 1, lan_chay_cuoi: truoc(1), loi_cuoi_luc: null, da_gui_24h: 0, hong_24h: 0, chua_bao: 0 };
+  const dz = (o, nn = 'vi') => den(voi(t => { t.dat_ban_zalo = { ...goc, ...o }; }), 'dat_ban_zalo', nn);
+  let d = den(thoGoc(), 'dat_ban_zalo');
+  ok('Database chưa chạy 0132 (thiếu ô) → "Chưa bật", nói rõ migration — không bao giờ xanh', d?.mau === 'tat' && /migration 0132/.test(d.cau), tom(d));
+  d = dz({ so_nhom: 0, lan_chay_cuoi: null });
+  ok('Chưa nhóm nào, chưa chạy → "Chưa bật", chỉ chỗ README, mở màn Đặt bàn, ở khối "Toàn thương hiệu"',
+     d.mau === 'tat' && /Chưa nối nhóm Zalo nào/.test(d.cau) && /web\/README\.md/.test(d.cau) && d.di === '/noi-bo/dat-ban'
+     && danhGiaSucKhoe(voi(t => { t.dat_ban_zalo = { ...goc }; }), 'vi', true).khoi[0].den.some(x => x.ma === 'dat_ban_zalo'), tom(d));
+  d = dz({ da_gui_24h: 3 });
+  ok('1 nhóm, chạy 1 phút trước → xanh, nói số nhóm và số tin', d.mau === 'xanh' && /^1 nhóm Zalo đang nhận tin; 3 tin đã tới nhóm/.test(d.cau), tom(d));
+  d = dz({ lan_chay_cuoi: truoc(PHUT_DUNG_DAT_BAN_ZALO) });
+  ok(`Chạy đúng ${PHUT_DUNG_DAT_BAN_ZALO} phút trước → vẫn xanh`, d.mau === 'xanh', tom(d));
+  d = dz({ lan_chay_cuoi: truoc(PHUT_DUNG_DAT_BAN_ZALO + 1) });
+  ok(`Quá ${PHUT_DUNG_DAT_BAN_ZALO} phút không chạy → ĐỎ, nói hàm dừng và chỗ xem log`, d.mau === 'do'
+     && /không chạy từ 11 phút trước/.test(d.cau) && /dat-ban-zalo/.test(d.cau), tom(d));
+  d = dz({ lan_chay_cuoi: null });
+  ok('Có nhóm mà hàm chưa chạy lượt nào → ĐỎ, nói lịch chạy chưa cài', d.mau === 'do' && /lịch chạy mỗi phút chưa cài/.test(d.cau), tom(d));
+  d = dz({ chua_bao: 2 });
+  ok('2 yêu cầu quá 10 phút chưa báo → ĐỎ, bảo gọi khách ngay', d.mau === 'do' && /^2 yêu cầu đặt bàn quá 10 phút/.test(d.cau) && /gọi khách ngay/.test(d.cau), tom(d));
+  d = dz({ loi_cuoi_luc: truoc(20) });
+  ok('Lượt gần nhất lỗi → vàng, nói từ bao giờ và nghi token', d.mau === 'vang' && /từ 20 phút trước/.test(d.cau) && /token/.test(d.cau), tom(d));
+  d = dz({ hong_24h: 1 });
+  ok('Tin bị Zalo từ chối hẳn → vàng, bảo bật lại nhóm', d.mau === 'vang' && /^1 tin trong 24 giờ qua Zalo từ chối hẳn/.test(d.cau), tom(d));
+  d = dz({ so_nhom: 0 });
+  ok('Bot chạy mà không nhóm nào nhận → vàng', d.mau === 'vang' && /chưa nhóm nào nhận tin/.test(d.cau), tom(d));
+  d = dz({ chua_bao: 1, loi_cuoi_luc: truoc(5), hong_24h: 1 });
+  ok('Đỏ và vàng cùng lúc → đỏ, câu đỏ đứng trước', d.mau === 'do' && d.cau.indexOf('yêu cầu đặt bàn') < d.cau.indexOf('báo lỗi'), tom(d));
+  d = dz({ so_nhom: 'x', da_gui_24h: null, chua_bao: undefined, lan_chay_cuoi: truoc(2) });
+  ok('Số lạ → coi là 0, không vỡ trang', d.mau === 'vang' && /chưa nhóm nào nhận tin/.test(d.cau), tom(d));
+  for (const o of [{ da_gui_24h: 1 }, { so_nhom: 2, chua_bao: 1, lan_chay_cuoi: truoc(30), loi_cuoi_luc: truoc(30), hong_24h: 2 },
+                   { so_nhom: 0, lan_chay_cuoi: null }, { so_nhom: 0 }]) {
+    const en = dz(o, 'en');
+    ok(`Tiếng Anh (${JSON.stringify(o)}): tên và câu không lẫn chữ Việt`, en.ten === 'Booking alerts on Zalo' && !VIET.test(en.cau), tom(en));
+  }
+  ok('Tiếng Anh: số ít / số nhiều đúng', /^1 Zalo group receiving alerts; 1 message delivered/.test(dz({ da_gui_24h: 1 }, 'en').cau)
+     && /^2 Zalo groups receiving alerts; 0 messages/.test(dz({ so_nhom: 2 }, 'en').cau), dz({ da_gui_24h: 1 }, 'en').cau);
 });
 
 process.exit(ketThuc('SỨC KHỎE HỆ THỐNG PHÍA WEB'));
