@@ -1,0 +1,425 @@
+/**
+ * dat-ban-zalo — PHẦN XỬ LÝ (Node chạy được trong kiểm thử: không Deno, không thư viện)
+ * ===================================================================================
+ *
+ * Bot Zalo "Beeftown Đặt bàn" (Zalo Bot Platform) báo yêu cầu đặt bàn vào nhóm Zalo nhân viên (0132, Khánh 11/12/2026).
+ * Một hàm, hai việc:
+ *
+ *   1. LƯỢT GỬI — POST không có header X-Bot-Api-Secret-Token, thân {"viec":"gui"} (pg_cron gọi mỗi phút): lấy tin đến
+ *      hạn (dat_ban_zalo_lay_viec), gửi từng tin vào nhóm (sendMessage), ghi kết quả, ghi nhịp tim. Ai gọi cũng chỉ làm
+ *      đúng việc đó — chỉ gửi tin database đã xếp, không gửi được chữ gì khác, nên không cần khóa.
+ *   2. WEBHOOK — Zalo gửi kèm X-Bot-Api-Secret-Token (lấy từ token bot, như zalo-translate). Trong nhóm, bot chỉ nhận tin
+ *      @tag nó: "bật" / "tắt" (chỉ mã Zalo trong DAT_BAN_ZALO_CHU), "thử" (tin mẫu, không dữ liệu thật). Nhắn riêng:
+ *      bot trả mã Zalo của người nhắn.
+ *
+ * Giả định về API của Zalo (đọc ngày 11/12/2026 ở https://bot.zaloplatforms.com/docs/ — các trang call-api, sendMessage,
+ * webhook, setWebhook, getWebhookInfo, getMe, error-code, build-bot-interaction-with-group):
+ *   · POST https://bot-api.zaloplatforms.com/bot<TOKEN>/<phương thức>, thân JSON; trả { ok, result, error_code,
+ *     description }. Tên phương thức phân biệt hoa thường.
+ *   · sendMessage { chat_id, text } — text 1–2000 ký tự; mỗi lần gọi tính vào hạn mức tin của tháng (429 khi hết).
+ *   · Mã lỗi: 401 token sai, 410 chat_id không hợp lệ, 422 bot không được gửi tới chat_id này, 423 tin có chữ nhạy cảm,
+ *     429 hết hạn mức tháng, 503 bảo trì.
+ *   · setWebhook { url, secret_token (8–256 ký tự) } — Zalo gửi lại secret_token ở header X-Bot-Api-Secret-Token.
+ *   · Sự kiện message.text.received: message.from.id / display_name / is_bot, message.chat.id / chat_type
+ *     ('PRIVATE' | 'GROUP'), message.text. Nhóm đang "thử nghiệm nội bộ" — trưởng nhóm bấm link mời bot.
+ *   · Tài liệu KHÔNG nói bot có tự gửi được vào nhóm khi lâu không ai tag hay không: thử thật lúc nghiệm thu.
+ */
+
+export type Rpc = (ten: string, thamSo: Record<string, unknown>) =>
+  Promise<{ data: unknown; error: { message: string } | null }>;
+
+export interface KetQuaZalo {
+  ok: boolean;
+  result?: Record<string, unknown> | null;
+  error_code?: number;
+  description?: string;
+  /** Không tới được Zalo (mạng, hết giờ) hay Zalo trả HTTP lạ — luôn thử lại. */
+  mang?: boolean;
+}
+export type GoiZalo = (phuongThuc: string, thamSo?: Record<string, unknown>) => Promise<KetQuaZalo>;
+
+export interface PhuThuoc {
+  /** Token bot (bí mật DAT_BAN_ZALO_BOT_TOKEN). Rỗng → 503, ghi lỗi. */
+  token: string;
+  /** Mã Zalo (from.id) được bật / tắt nhóm (bí mật DAT_BAN_ZALO_CHU, cách nhau dấu phẩy). */
+  nguoiDuyet: readonly string[];
+  /** Địa chỉ của chính hàm — webhook của bot trỏ về đây. */
+  urlHam: string;
+  /** Màn đặt bàn nội bộ in cuối tin. */
+  trangDatBan?: string;
+  rpc: Rpc | null;
+  goiZalo: GoiZalo;
+}
+
+export const API_ZALO = 'https://bot-api.zaloplatforms.com';
+export const TRANG_DAT_BAN = 'https://beeftown.vn/noi-bo/dat-ban';
+/** Tối đa mỗi lượt: 10 tin × 8 giây hết giờ vẫn dưới giới hạn chạy của Edge Function. */
+export const TIN_MOI_LUOT = 10;
+export const HET_GIO_ZALO_MS = 8_000;
+/** Kiểm lại bot và webhook mỗi chừng này giờ. */
+export const GIO_KIEM_WEBHOOK = 24;
+const DAI_TOI_DA = 2000;
+
+// -----------------------------------------------------------------------------
+// GỌI ZALO
+// -----------------------------------------------------------------------------
+/** Xóa token khỏi một câu lỗi / log (fetch có thể kèm cả địa chỉ, mà địa chỉ chứa token). */
+export function an(cau: string, token: string): string {
+  let s = String(cau ?? '');
+  if (token) s = s.split(token).join('***');
+  return s.replace(/\/bot\d{3,}:[^/\s]+/g, '/bot***').slice(0, 500);   // token dạng <số>:<chữ>
+}
+
+export function taoGoiZalo(token: string, f: typeof fetch, hetGioMs = HET_GIO_ZALO_MS): GoiZalo {
+  return async (phuongThuc, thamSo = {}) => {
+    try {
+      const res = await f(`${API_ZALO}/bot${token}/${phuongThuc}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(thamSo),
+        signal: AbortSignal.timeout(hetGioMs),
+      });
+      const data = await res.json().catch(() => null) as Record<string, unknown> | null;
+      if (data && typeof data.ok === 'boolean') {
+        if (data.ok) return { ok: true, result: (data.result ?? null) as Record<string, unknown> | null };
+        const ma = Number(data.error_code);
+        return { ok: false, error_code: Number.isFinite(ma) && ma > 0 ? ma : res.status, description: an(String(data.description ?? ''), token) };
+      }
+      return { ok: false, error_code: res.status, description: `HTTP ${res.status}`, mang: true };
+    } catch (e) {
+      return { ok: false, mang: true, description: an(e instanceof Error ? `${e.name}: ${e.message}` : String(e), token) };
+    }
+  };
+}
+
+/** Thử lại có ích không: mã nhóm sai, bot không được gửi tới nhóm, yêu cầu sai → thôi; còn lại (mạng, 401, 429, 5xx) → thử lại. */
+export function thuLaiDuoc(r: KetQuaZalo): boolean {
+  if (r.ok || r.mang) return true;
+  return ![400, 404, 410, 422, 423].includes(r.error_code ?? 0);
+}
+
+export function moTaLoi(r: KetQuaZalo): string {
+  if (r.mang) return `Không tới được Zalo — ${r.description ?? ''}`.trim();
+  return `Zalo ${r.error_code ?? '?'}${r.description ? ` — ${r.description}` : ''}`;
+}
+
+/** Bí mật webhook lấy từ token: chỉ cần một bí mật (như zalo-translate). */
+export async function bimatWebhook(token: string): Promise<string> {
+  const byte = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`dat-ban-zalo:${token}`)));
+  return Array.from(byte, b => b.toString(16).padStart(2, '0')).join('').slice(0, 48);
+}
+
+function bangNhau(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let khac = 0;
+  for (let i = 0; i < a.length; i++) khac |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return khac === 0;
+}
+
+// -----------------------------------------------------------------------------
+// SOẠN TIN
+// -----------------------------------------------------------------------------
+export interface Viec {
+  id: string;
+  loai: 'moi' | 'nhac_15' | 'nhac_hen';
+  chat_id: string;
+  lan_thu?: number;
+  ma?: string | null;
+  ngay: string;            // YYYY-MM-DD (giờ VN)
+  gio: string;             // HH:MM
+  so_khach: number;
+  dip?: string | null;
+  ghi_chu?: string | null;
+  ho_ten?: string | null;
+  sdt?: string | null;
+  nguon?: string | null;   // 'web' | 'messenger'
+  tao_luc: string;         // ISO
+  hen_luc: string;         // ISO
+  chi_nhanh?: string | null;
+}
+
+const THU = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+const hai = (n: number) => String(n).padStart(2, '0');
+
+/** "Hôm nay (Thứ Sáu 12/12)", "Ngày mai (Thứ Bảy 13/12)", "Chủ nhật 21/12". homNay: ngày VN của database. */
+export function nhanNgay(ngay: string, homNay: string): string {
+  const [y, m, d] = ngay.split('-').map(Number);
+  const [hy, hm, hd] = homNay.split('-').map(Number);
+  const t = Date.UTC(y, m - 1, d);
+  const cach = Math.round((t - Date.UTC(hy, hm - 1, hd)) / 86_400_000);
+  const ten = `${THU[new Date(t).getUTCDay()]} ${hai(d)}/${hai(m)}${y !== hy ? `/${y}` : ''}`;
+  if (cach === 0) return `Hôm nay (${ten})`;
+  if (cach === 1) return `Ngày mai (${ten})`;
+  return ten;
+}
+
+/** "18:02" — giờ VN của một mốc ISO, không nhờ múi giờ của máy chạy. */
+export function gioVn(iso: string): string {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return '';
+  return new Date(t + 7 * 3_600_000).toISOString().slice(11, 16);
+}
+
+/** Chữ khách gõ: bỏ ký tự điều khiển, gộp xuống dòng thừa, cắt cho vừa tin. */
+function chuKhach(s: string | null | undefined, toiDa: number): string {
+  return String(s ?? '').normalize('NFC').replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ')
+    .replace(/\n{3,}/g, '\n\n').trim().slice(0, toiDa);
+}
+
+export interface TuyChonSoan {
+  trangDatBan?: string;
+  /** Zalo chặn tin vì chữ nhạy cảm (423): gửi lại không kèm dịp, ghi chú khách gõ. */
+  boChuKhach?: boolean;
+}
+
+/** Tin vào nhóm. homNay, luc: đồng hồ của database. */
+export function soanTin(v: Viec, homNay: string, luc: number, tc: TuyChonSoan = {}): string {
+  const dong: string[] = [];
+  if (v.loai === 'moi') {
+    dong.push(`🔔 ĐẶT BÀN MỚI (${v.nguon === 'messenger' ? 'Messenger' : 'web'})`);
+  } else if (v.loai === 'nhac_15') {
+    dong.push(`⏰ CHƯA AI GỌI XÁC NHẬN · khách gửi lúc ${gioVn(v.tao_luc)}`);
+  } else {
+    const phut = Math.max(1, Math.round((Date.parse(v.hen_luc) - luc) / 60_000));
+    dong.push(`⏰ CÒN ${phut} PHÚT TỚI GIỜ HẸN · CHƯA AI XÁC NHẬN`);
+  }
+  dong.push(`${nhanNgay(v.ngay, homNay)} · ${v.gio} · ${v.so_khach} khách`);
+  dong.push(`Khách: ${chuKhach(v.ho_ten, 120) || '(không ghi tên)'}`);
+  if (v.sdt) dong.push(`SĐT: ${v.sdt}`);
+  if (tc.boChuKhach) {
+    if (v.dip || v.ghi_chu) dong.push('(Dịp / ghi chú của khách: xem ở màn Đặt bàn)');
+  } else {
+    const dip = chuKhach(v.dip, 100), ghiChu = chuKhach(v.ghi_chu, 500);
+    if (dip) dong.push(`Dịp: ${dip}`);
+    if (ghiChu) dong.push(`Ghi chú: ${ghiChu}`);
+  }
+  if (v.ma) dong.push(`Mã: ${v.ma}`);
+  dong.push(`Gọi khách rồi bấm "Đã gọi xác nhận": ${tc.trangDatBan ?? TRANG_DAT_BAN}`);
+  return dong.join('\n').slice(0, DAI_TOI_DA);
+}
+
+// -----------------------------------------------------------------------------
+// LƯỢT GỬI
+// -----------------------------------------------------------------------------
+interface LayViec {
+  luc: string;
+  hom_nay: string;
+  gio_nhac: boolean;
+  cau_hinh: { bot_id: string | null; webhook_url: string | null; webhook_luc: string | null };
+  viec: Viec[];
+}
+
+export interface KetQuaLuot {
+  ok: boolean;
+  da_gui: number;
+  hong: number;
+  loi_luot: string | null;
+}
+
+/** Bot và webhook: kiểm khi chưa có, khi webhook khác địa chỉ hàm, hay đã quá GIO_KIEM_WEBHOOK giờ. */
+async function kiemBot(pt: PhuThuoc, ch: LayViec['cau_hinh'], luc: number) {
+  const webhookLuc = ch.webhook_luc ? Date.parse(ch.webhook_luc) : NaN;
+  const canKiem = !ch.bot_id || ch.webhook_url !== pt.urlHam || !Number.isFinite(webhookLuc)
+    || luc - webhookLuc > GIO_KIEM_WEBHOOK * 3_600_000;
+  if (!canKiem) return { loi: null as string | null, bot: null as { id: string; ten: string } | null, webhook: null as string | null };
+
+  const me = await pt.goiZalo('getMe');
+  if (!me.ok) return { loi: `Kiểm bot (getMe): ${moTaLoi(me)}`, bot: null, webhook: null };
+  const bot = { id: String(me.result?.id ?? ''), ten: String(me.result?.account_name ?? '') };
+
+  if (ch.webhook_url === pt.urlHam) {
+    const info = await pt.goiZalo('getWebhookInfo');
+    if (info.ok && info.result?.url === pt.urlHam) return { loi: null, bot, webhook: pt.urlHam };
+  }
+  const dat = await pt.goiZalo('setWebhook', { url: pt.urlHam, secret_token: await bimatWebhook(pt.token) });
+  if (!dat.ok) return { loi: `Đặt webhook: ${moTaLoi(dat)}`, bot, webhook: null };
+  return { loi: null, bot, webhook: pt.urlHam };
+}
+
+export async function chayLuot(pt: PhuThuoc): Promise<KetQuaLuot> {
+  if (!pt.rpc) return { ok: false, da_gui: 0, hong: 0, loi_luot: 'Thiếu khóa database của Edge Function' };
+  const ketThuc = async (loi: string | null, bot: { id: string; ten: string } | null = null, webhook: string | null = null) => {
+    const r = await pt.rpc!('dat_ban_zalo_ket_thuc_luot', {
+      p_loi: loi, p_bot_id: bot?.id || null, p_bot_ten: bot?.ten || null, p_webhook_url: webhook,
+    }).catch(e => ({ data: null, error: { message: String(e) } }));
+    if (r.error) console.error('[dat-ban-zalo] ghi nhịp tim hỏng:', r.error.message);
+  };
+
+  if (!pt.token) {
+    await ketThuc('Chưa đặt bí mật DAT_BAN_ZALO_BOT_TOKEN');
+    return { ok: false, da_gui: 0, hong: 0, loi_luot: 'Chưa đặt bí mật DAT_BAN_ZALO_BOT_TOKEN' };
+  }
+
+  let lv: { data: unknown; error: { message: string } | null };
+  try {
+    lv = await pt.rpc('dat_ban_zalo_lay_viec', { p_gioi_han: TIN_MOI_LUOT });
+  } catch (e) {
+    lv = { data: null, error: { message: e instanceof Error ? e.message : String(e) } };
+  }
+  const d = lv.data as LayViec | null;
+  if (lv.error || !d || !Array.isArray(d.viec) || !d.cau_hinh) {
+    const loi = `Không lấy được việc: ${lv.error?.message ?? 'dữ liệu lạ'}`;
+    console.error('[dat-ban-zalo]', loi);
+    await ketThuc(loi);
+    return { ok: false, da_gui: 0, hong: 0, loi_luot: loi };
+  }
+
+  const luc = Date.parse(d.luc);
+  const kiem = await kiemBot(pt, d.cau_hinh, Number.isFinite(luc) ? luc : Date.now());
+  let loiLuot = kiem.loi;
+  let daGui = 0, hong = 0;
+
+  for (const v of d.viec) {
+    let r = await pt.goiZalo('sendMessage', { chat_id: v.chat_id, text: soanTin(v, d.hom_nay, luc, { trangDatBan: pt.trangDatBan }) });
+    if (!r.ok && r.error_code === 423 && (v.dip || v.ghi_chu)) {
+      r = await pt.goiZalo('sendMessage', {
+        chat_id: v.chat_id, text: soanTin(v, d.hom_nay, luc, { trangDatBan: pt.trangDatBan, boChuKhach: true }),
+      });
+    }
+    const maTin = r.ok ? String(r.result?.message_id ?? '') || null : null;
+    let g: { data: unknown; error: { message: string } | null };
+    try {
+      g = await pt.rpc('dat_ban_zalo_ghi_ket_qua', {
+        p_id: v.id, p_ok: r.ok, p_ma_tin: maTin, p_loi: r.ok ? null : moTaLoi(r), p_thu_lai: thuLaiDuoc(r),
+      });
+    } catch (e) {
+      g = { data: null, error: { message: e instanceof Error ? e.message : String(e) } };
+    }
+    // Ghi hỏng: tin nằm 'dang_gui', lượt sau (quá 5 phút) coi là hỏng và gửi lại — có thể lặp một tin, không mất tin.
+    if (g.error) console.error('[dat-ban-zalo] ghi kết quả hỏng:', g.error.message);
+    if (r.ok) daGui++;
+    else {
+      hong++;
+      loiLuot ??= `Gửi tin: ${moTaLoi(r)}`;
+    }
+  }
+
+  await ketThuc(loiLuot, kiem.bot, kiem.webhook);
+  if (loiLuot) console.error('[dat-ban-zalo]', loiLuot);
+  return { ok: loiLuot === null, da_gui: daGui, hong, loi_luot: loiLuot };
+}
+
+// -----------------------------------------------------------------------------
+// WEBHOOK — lệnh trong nhóm
+// -----------------------------------------------------------------------------
+export type Lenh = 'bat' | 'tat' | 'thu' | 'giup';
+
+const tu = (chu: string) => new RegExp(`(^|[^\\p{L}\\p{N}])(${chu})(?=$|[^\\p{L}\\p{N}])`, 'iu');
+
+/** Lệnh trong tin @tag bot. Có cả "bật" lẫn "tắt" thì không đoán — trả lời cách dùng. */
+export function docLenh(text: string): Lenh {
+  const s = text.normalize('NFC');
+  const bat = tu('bật').test(s) || /nhận\s+(tin\s+)?đặt\s+bàn/iu.test(s);
+  const tat = tu('tắt|dừng').test(s);
+  if (bat && !tat) return 'bat';
+  if (tat && !bat) return 'tat';
+  if (!bat && !tat && tu('thử').test(s)) return 'thu';
+  return 'giup';
+}
+
+/** Mã chi nhánh ghi kèm lệnh "bật" ("bật q1"). */
+export function docMaChiNhanh(text: string): string | null {
+  const m = text.normalize('NFC').match(/(?:^|\s)([a-z]{1,4}\d{1,3})(?=\s|$)/i);
+  return m ? m[1].toLowerCase() : null;
+}
+
+const CACH_DUNG = [
+  'Bot báo đặt bàn của Beeftown. Tag bot rồi gõ:',
+  '· "bật": nhóm này nhận tin đặt bàn mới (chỉ chủ quán)',
+  '· "tắt": thôi nhận',
+  '· "thử": xem tin mẫu',
+].join('\n');
+
+function viecMau(): Viec {
+  return {
+    id: 'mau', loai: 'moi', chat_id: '', ma: 'THU1', ngay: '2026-01-01', gio: '19:00', so_khach: 4,
+    dip: 'Sinh nhật', ghi_chu: null, ho_ten: 'Khách Thử', sdt: '0900000000', nguon: 'web',
+    tao_luc: '2026-01-01T10:00:00Z', hen_luc: '2026-01-01T12:00:00Z',
+  };
+}
+
+async function lenhNhom(lenh: Lenh, text: string, chatId: string, nguoi: string, ten: string, pt: PhuThuoc): Promise<string> {
+  const ai = ten || 'bạn';
+  if (lenh === 'giup') return CACH_DUNG;
+  if (lenh === 'thu') {
+    return `TIN THỬ, không phải khách thật:\n${soanTin(viecMau(), '2026-01-01', Date.parse('2026-01-01T10:00:00Z'), { trangDatBan: pt.trangDatBan })}`;
+  }
+  if (pt.nguoiDuyet.length === 0) {
+    return `Chưa cài mã Zalo của chủ quán (bí mật DAT_BAN_ZALO_CHU của hàm dat-ban-zalo trên Supabase). Mã Zalo của ${ai}: ${nguoi}`;
+  }
+  if (!pt.nguoiDuyet.includes(nguoi)) {
+    return `Chỉ chủ quán ${lenh === 'bat' ? 'bật' : 'tắt'} được tin đặt bàn cho nhóm. Mã Zalo của ${ai}: ${nguoi}`;
+  }
+  if (!pt.rpc) return 'Bot chưa nối được database, thử lại sau ít phút.';
+  let r: { data: unknown; error: { message: string } | null };
+  try {
+    r = await pt.rpc('dat_ban_zalo_dat_nhom', {
+      p_chat_id: chatId, p_bat: lenh === 'bat', p_nguoi_id: nguoi, p_nguoi_ten: ten || null, p_chi_nhanh_ma: docMaChiNhanh(text),
+    });
+  } catch (e) {
+    r = { data: null, error: { message: e instanceof Error ? e.message : String(e) } };
+  }
+  const kq = r.data as { ok?: boolean; ly_do?: string; ds?: string[]; chi_nhanh?: string; da_tat?: boolean } | null;
+  if (r.error || !kq) {
+    console.error('[dat-ban-zalo] bật / tắt nhóm hỏng:', r.error?.message ?? 'dữ liệu lạ');
+    return 'Chưa làm được (lỗi database), thử lại sau ít phút.';
+  }
+  if (!kq.ok) {
+    const ds = (kq.ds ?? []).join(', ');
+    if (kq.ly_do === 'can_ma') return `Quán có nhiều chi nhánh: gõ "bật" kèm mã chi nhánh (${ds}).`;
+    if (kq.ly_do === 'sai_ma') return `Không có chi nhánh mã đó. Mã đang dùng: ${ds}.`;
+    return 'Chưa làm được: mã nhóm hay mã Zalo không hợp lệ.';
+  }
+  if (lenh === 'tat') return kq.da_tat ? 'Đã tắt. Nhóm này không nhận tin đặt bàn nữa.' : 'Nhóm này đang không nhận tin đặt bàn.';
+  return [
+    `✅ Từ giờ nhóm này nhận tin đặt bàn mới của ${kq.chi_nhanh ?? 'Beeftown'}:`,
+    '· báo ngay khi khách gửi yêu cầu (web, Messenger)',
+    '· nhắc lại sau 15 phút nếu chưa ai bấm "Đã gọi xác nhận" (08:00 đến 23:00)',
+    '· nhắc thêm 1 tiếng trước giờ hẹn',
+    'Tắt: tag bot rồi gõ "tắt".',
+  ].join('\n');
+}
+
+async function xuLyWebhook(req: Request, bimat: string, pt: PhuThuoc): Promise<Response> {
+  if (!pt.token) return new Response('not configured', { status: 503 });
+  if (!bangNhau(bimat, await bimatWebhook(pt.token))) {
+    console.warn('[dat-ban-zalo] webhook sai bí mật');
+    return new Response('forbidden', { status: 403 });
+  }
+  const than = await req.json().catch(() => null) as Record<string, unknown> | null;
+  const ev = ((than?.result ?? than) ?? {}) as {
+    event_name?: string;
+    message?: { chat?: { id?: unknown; chat_type?: unknown }; from?: { id?: unknown; display_name?: unknown; is_bot?: unknown }; text?: unknown };
+  };
+  if (ev.event_name !== 'message.text.received') return new Response('ok');
+  const m = ev.message ?? {};
+  const chatId = typeof m.chat?.id === 'string' ? m.chat.id : '';
+  const nguoi = typeof m.from?.id === 'string' ? m.from.id : '';
+  if (!chatId || !nguoi || m.from?.is_bot === true) return new Response('ok');
+  const ten = String(m.from?.display_name ?? '').normalize('NFC').slice(0, 100);
+  const text = String(m.text ?? '');
+
+  const traLoi = m.chat?.chat_type === 'GROUP'
+    ? await lenhNhom(docLenh(text), text, chatId, nguoi, ten, pt)
+    : `Đây là bot báo đặt bàn của Beeftown, chỉ gửi tin vào nhóm nhân viên.\nMã Zalo của ${ten || 'bạn'}: ${nguoi}`;
+  const r = await pt.goiZalo('sendMessage', { chat_id: chatId, text: traLoi });
+  if (!r.ok) console.error('[dat-ban-zalo] trả lời hỏng:', moTaLoi(r));
+  return new Response('ok');
+}
+
+// -----------------------------------------------------------------------------
+// VÀO
+// -----------------------------------------------------------------------------
+const json = (v: unknown, status = 200) =>
+  new Response(JSON.stringify(v), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+
+export async function xuLyYeuCau(req: Request, pt: PhuThuoc): Promise<Response> {
+  if (req.method !== 'POST') return new Response('method not allowed', { status: 405 });
+  const bimat = req.headers.get('x-bot-api-secret-token');
+  if (bimat !== null) return xuLyWebhook(req, bimat, pt);
+
+  const than = await req.json().catch(() => null) as { viec?: unknown } | null;
+  if (than?.viec !== 'gui') return new Response('not found', { status: 404 });
+  const kq = await chayLuot(pt);
+  return json(kq, kq.ok ? 200 : 503);
+}
