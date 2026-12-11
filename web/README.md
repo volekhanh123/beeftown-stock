@@ -982,9 +982,10 @@ Cùng ba loại tin và cùng giờ với nhóm Zalo (tin mới; nhắc 15 phút
 ở mỗi lần gửi (nghỉ việc, đổi vai, đổi chi nhánh là thôi nhận ngay). Mỗi người tối đa 5 máy. Thủ kho, nhân viên quầy, kế toán
 không thấy ô này.
 
-**Tin không ghi tên, số điện thoại, ghi chú của khách** (thông báo hiện trên màn hình khóa, ai cầm máy cũng đọc được): chỉ
-"🔔 Đặt bàn mới · 4 khách", ngày giờ hẹn; bấm vào (phải đăng nhập) mới thấy tên, số. Giống Hộp lead của gsnoibo. Muốn
-hiện tên, số ngay trên thông báo thì đổi `soanDay` trong `crm/supabase/functions/dat-ban-zalo/xu-ly.ts` (một chỗ).
+**Tin ghi tên khách, KHÔNG ghi số điện thoại, dịp, ghi chú** (Khánh 11/12/2026: "Thêm tên khách"; thông báo hiện trên màn
+hình khóa, ai cầm máy cũng đọc được): "🔔 Đặt bàn mới · Nguyễn Văn A · 4 khách", ngày giờ hẹn; bấm vào (phải đăng nhập)
+mới thấy số điện thoại để gọi. Nội dung mã hóa đầu-cuối (RFC 8291) — dịch vụ đẩy của Google, Apple không đọc được. Đổi chữ
+của thông báo: `soanDay` trong `crm/supabase/functions/dat-ban-zalo/xu-ly.ts` (một chỗ).
 
 **Chạy thế nào.** Mỗi chi nhánh có máy bật thông báo là một "nơi nhận" kênh push trong `dat_ban_zalo_nhom`
 (`chat_id = 'web-push.<id chi nhánh>'`), nên hàng đợi, thử lại, nhắc của 0132 dùng nguyên. Lượt gửi mỗi phút thấy nơi nhận
