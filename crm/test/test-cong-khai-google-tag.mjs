@@ -10,18 +10,21 @@
  *
  *   1. Khối nội tuyến đúng từng chữ bản Google đưa (chép tay dưới đây), chỉ khác một chỗ: thẻ <script async src=gtag.js>
  *      bỏ đi, thay bằng đoạn chèn gtag.js sau sự kiện load. gtag('config') chỉ có mã thẻ; không gtag('event'),
- *      gtag('set'), không user_data — đợt này chưa có sự kiện chuyển đổi nào.
+ *      gtag('set'), không user_data — sự kiện chỉ gửi từ script trang (nhóm 1c), không từ khối gốc.
  *   1b. gtag.js tải sau trang: lúc đọc <head> chỉ có dataLayer (js, config); chèn gtag.js sau load + lúc rảnh.
  *   2. Chỉ khung trang công khai Trang.astro in mã gốc, trong <head>, ngay trước Meta Pixel, trừ trang 404. Không ở
  *      /noi-bo, kho, /hook, /mini-app, Beeftown Cân, Mini App Zalo.
  *   3. Ba trang Quyền riêng tư: trong mục "Khi bạn xem trang web này", có đoạn thẻ Google kể đúng Google nhận gì, câu
- *      "không gửi cho Google", cách tắt quảng cáo cá nhân hóa — và KHÔNG kể nút nào (thẻ chưa gửi sự kiện nút nào).
+ *      "không gửi cho Google", cách tắt quảng cáo cá nhân hóa — và chỉ kể đúng một chuyển đổi: gửi yêu cầu đặt bàn.
  *   4. Kiểm thử trình duyệt chặn gtag.js và mọi đường đo của Google (MAU_GOOGLE, web/kiem-tra/chan-meta.mjs) — CI không
  *      gửi lượt nào lên tài khoản Google Ads thật.
  *
  * GA4 (Khánh giao 12/12/2026, mã đo lường G-3RMB7GNTKV) đi chung khối mã gốc: đúng một dòng gtag('config', 'G-…') ngay
  * sau dòng của Google Ads (nhóm 1, 1b). Hai sự kiện generate_lead (form đặt bàn "đã nhận", một lần mỗi mã) và bam_goi
  * (bấm link tel:) chỉ gửi tới GA4, không tham số nào khác (nhóm 1c). Trang Quyền riêng tư kể đúng GA4 nhận gì (nhóm 3).
+
+Chuyển đổi đặt bàn của Google Ads (Khánh giao 12/12/2026, hành động "Đặt bàn trên web beeftown.vn"): cùng nhánh "đã
+nhận" với generate_lead, một lần mỗi mã, chỉ send_to tới nhãn của hành động — không giá trị, không mã đặt bàn (nhóm 1c).
  *
  * Form có ô họ tên, số điện thoại là POST (URL không mang chúng): test-cong-khai-meta-pixel.mjs nhóm 4, chung cho cả hai
  * thẻ. Trang dựng thật: web/kiem-tra/trinh-duyet.mjs nhóm 12b.
@@ -174,7 +177,7 @@ await nhom('1b · gtag.js TẢI SAU TRANG; LỆNH TRONG dataLayer KHÔNG MẤT',
 });
 
 // ===========================================================================
-await nhom('1c · HAI SỰ KIỆN GA4: generate_lead, bam_goi — CHỈ TỚI GA4, KHÔNG THAM SỐ NÀO KHÁC, KHÔNG NÉM LỖI', async () => {
+await nhom('1c · HAI SỰ KIỆN GA4 (generate_lead, bam_goi) VÀ CHUYỂN ĐỔI ĐẶT BÀN CỦA GOOGLE ADS — CHỈ send_to, KHÔNG NÉM LỖI', async () => {
   const LINK = [['tel:+84283822123', 'bam_goi'], [' TEL:0901234567 ', 'bam_goi'], ['https://zalo.me/123', null], ['https://m.me/beeftown', null],
     ['mailto:a@b.example', null], ['/dat-ban', null], ['', null], [null, null], [undefined, null]];
   const saiLink = LINK.filter(([h, k]) => THE.suKienGa4CuaLink(h) !== k);
@@ -204,14 +207,39 @@ await nhom('1c · HAI SỰ KIỆN GA4: generate_lead, bam_goi — CHỈ TỚI GA
   ok('Bộ nhớ bị chặn (chế độ riêng tư): vẫn gửi, không ném lỗi',
      THE.guiSuKienGa4MotLan('generate_lead', 'BT-9', { gtag: (...a) => goi3.push(a), sessionStorage: chan }) === true && goi3.length === 1);
 
+  ok('NHAN_CHUYEN_DOI_DAT_BAN là nhãn của tài khoản Google Ads Beeftown (AW-18599576014/<nhãn>)',
+     THE.NHAN_CHUYEN_DOI_DAT_BAN === 'AW-18599576014/_iGHCJ2x9ModEM6D_KRF'
+       && THE.NHAN_CHUYEN_DOI_DAT_BAN.startsWith(`${THE.MA_THE_GOOGLE}/`));
+  const goi4 = [];
+  ok('guiChuyenDoiDatBan gọi gtag đúng một lần: event, conversion, chỉ { send_to: nhãn đặt bàn } — không value, transaction_id',
+     THE.guiChuyenDoiDatBan({ gtag: (...a) => goi4.push(a) }) === true
+       && JSON.stringify(goi4) === JSON.stringify([['event', 'conversion', { send_to: THE.NHAN_CHUYEN_DOI_DAT_BAN }]]), JSON.stringify(goi4));
+  ok('guiChuyenDoiDatBan: không có gtag → false; gtag ném lỗi → false, không ném ra ngoài',
+     THE.guiChuyenDoiDatBan({}) === false && THE.guiChuyenDoiDatBan({ gtag: () => { throw new Error('x'); } }) === false);
+  const kho5 = new Map();
+  const bo5 = { getItem: k => kho5.get(k) ?? null, setItem: (k, v) => kho5.set(k, String(v)) };
+  const goi5 = [];
+  const mt5 = { gtag: (...a) => goi5.push(a), sessionStorage: bo5 };
+  const lan5 = [THE.guiSuKienGa4MotLan('generate_lead', 'BT-0001', mt5), THE.guiChuyenDoiDatBanMotLan('BT-0001', mt5),
+    THE.guiChuyenDoiDatBanMotLan('BT-0001', mt5), THE.guiSuKienGa4MotLan('generate_lead', 'BT-0001', mt5),
+    THE.guiChuyenDoiDatBanMotLan('BT-0002', mt5)];
+  ok('guiChuyenDoiDatBanMotLan: một chuyển đổi cho mỗi mã đặt bàn, đếm riêng với generate_lead của cùng mã',
+     JSON.stringify(lan5) === JSON.stringify([true, true, false, false, true]) && goi5.length === 3, JSON.stringify(lan5));
+  ok('Mã đặt bàn không tới Google Ads: lời gọi conversion chỉ có send_to', !JSON.stringify(goi5).includes('BT-0')
+       && goi5.filter(a => a[1] === 'conversion').length === 2);
+  const goi6 = [];
+  ok('Chuyển đổi đặt bàn, bộ nhớ bị chặn: vẫn gửi, không ném lỗi',
+     THE.guiChuyenDoiDatBanMotLan('BT-9', { gtag: (...a) => goi6.push(a), sessionStorage: chan }) === true && goi6.length === 1);
+
   const trang = boChuThich(doc('web/src/layouts/Trang.astro'));
   ok('Trang.astro: script cuối trang gửi bam_goi ở cùng chỗ bắt link với Meta Pixel (click và auxclick, pha capture)',
      /import \{ guiSuKienGa4, suKienGa4CuaLink \} from '\.\.\/lib\/google-tag';/.test(trang)
        && /const suKienGa4 = lien \? suKienGa4CuaLink\(lien\.href\) : null;\s*if \(suKienGa4\) guiSuKienGa4\(suKienGa4\);\s*\};/.test(trang));
   const datBan = boChuThich(doc('web/src/components/TrangDatBan.astro'));
-  ok('TrangDatBan.astro: generate_lead cùng nhánh "đã nhận" với Lead của Meta Pixel, khóa là mã đặt bàn',
-     /import \{ guiSuKienGa4MotLan \} from '\.\.\/lib\/google-tag';/.test(datBan)
-       && /dataset\.ketQua === 'da-nhan' && khungKetQua\.dataset\.ma\) \{\s*guiSuKienMotLan\('Lead', khungKetQua\.dataset\.ma\);\s*guiSuKienGa4MotLan\('generate_lead', khungKetQua\.dataset\.ma\);\s*\}/.test(datBan));
+  ok('TrangDatBan.astro: generate_lead và chuyển đổi đặt bàn cùng nhánh "đã nhận" với Lead của Meta Pixel, khóa là mã đặt bàn',
+     /import \{ guiSuKienGa4MotLan, guiChuyenDoiDatBanMotLan \} from '\.\.\/lib\/google-tag';/.test(datBan)
+       && /dataset\.ketQua === 'da-nhan' && khungKetQua\.dataset\.ma\) \{\s*guiSuKienMotLan\('Lead', khungKetQua\.dataset\.ma\);\s*guiSuKienGa4MotLan\('generate_lead', khungKetQua\.dataset\.ma\);\s*guiChuyenDoiDatBanMotLan\(khungKetQua\.dataset\.ma\);\s*\}/.test(datBan)
+       && (datBan.match(/guiChuyenDoiDatBanMotLan\(/g) ?? []).length === 1);
 });
 
 // ===========================================================================
@@ -249,7 +277,8 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
       con: ['Google Ads', 'trang bạn đang xem', 'trang đã dẫn bạn tới đây', 'địa chỉ IP', 'loại trình duyệt', 'mã cookie',
         'Google và YouTube', 'không gửi cho Google', 'bất kỳ thông tin nào bạn điền vào form',
         'chính sách quyền riêng tư của Google', 'nước ngoài', 'Trung tâm quảng cáo của tôi (My Ad Center)'],
-      nut: ['gọi điện', 'Zalo', 'Messenger', 'đặt mua thịt', 'đặt bàn'],
+      nut: ['gọi điện', 'Zalo', 'Messenger', 'đặt mua thịt'],
+      conAds: ['Khi bạn gửi yêu cầu đặt bàn', 'báo cho Google Ads biết có một lượt đặt bàn', 'không kèm mã đặt bàn hay chữ bạn điền'],
       moGa4: 'Cùng thẻ đó, Beeftown dùng Google Analytics',
       conGa4: ['Google Analytics còn nhận', 'cuộn tới đâu', 'link nào bạn bấm để sang trang khác', 'bắt đầu điền và gửi một form',
         'chỉ tên form, không có chữ bạn điền', 'bấm gọi điện', 'gửi yêu cầu đặt bàn'],
@@ -259,7 +288,8 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
       con: ['Google Ads', 'the page you are viewing', 'the page that brought you here', 'IP address', 'browser type', 'cookie ID',
         'Google and YouTube', 'does not send Google', 'anything you type into a form', "Google's own privacy policy",
         'outside Vietnam', 'My Ad Center'],
-      nut: ['calling', 'Zalo', 'Messenger', 'take-home order', 'table request'],
+      nut: ['calling', 'Zalo', 'Messenger', 'take-home order'],
+      conAds: ['When you send a table request', 'tells Google Ads that one table request was made', 'without the request code or anything you typed'],
       moGa4: 'Through the same tag, Beeftown uses Google Analytics',
       conGa4: ['Google Analytics also receives', 'how far you scroll', 'which links you click to go to another website',
         'start filling in and send a form', "only the form's name, never what you type", 'tap to call', 'send a table request'],
@@ -268,7 +298,8 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
       mo: 'Beeftown은 Google의 광고 측정 도구인 Google Ads의 Google 태그도',
       con: ['Google Ads', '보고 계신 페이지', '이 페이지로 안내한 페이지', 'IP 주소', '브라우저 종류', '쿠키 식별값', 'Google과 YouTube',
         'Google에 보내지 않아요', '양식에 입력하신 어떤 정보도', 'Google의 개인정보 처리방침', '해외', '내 광고 센터(My Ad Center)'],
-      nut: ['전화 걸기', 'Zalo', 'Messenger', '포장 구매', '테이블 문의'],
+      nut: ['전화 걸기', 'Zalo', 'Messenger', '포장 구매'],
+      conAds: ['테이블 문의를 보내시면', 'Google Ads에도 테이블 문의가 한 건 있었다는 사실만', '문의 번호나 입력하신 내용은 보내지 않아요'],
       moGa4: '같은 태그로 Beeftown은 Google의 페이지 조회 측정 도구인 Google Analytics도',
       conGa4: ['Google Analytics는 페이지를 어떻게 이용하셨는지도 받아요', '어디까지 스크롤하셨는지', '다른 웹사이트로 가는 어떤 링크',
         '양식 작성을 시작하고 보내신 시점', '양식 이름만, 입력하신 내용은 받지 않아요', '전화 걸기를 누르신 시점', '테이블 문의를 보내신 시점'],
@@ -293,8 +324,11 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
     ok(`[${nn}] đoạn thẻ Google có: trang đang xem, trang dẫn tới, IP, trình duyệt, cookie, câu "không gửi cho Google" thông tin form, máy chủ nước ngoài, cách tắt quảng cáo cá nhân hóa`,
        thieu.length === 0, `thiếu: ${thieu.join(', ')}`);
     const nutLo = x.nut.filter(n => phanAds.includes(n));
-    ok(`[${nn}] đoạn Google Ads không kể nút nào — Google Ads chưa nhận sự kiện nút bấm (thêm chuyển đổi thì sửa trang này cùng PR)`,
+    ok(`[${nn}] đoạn Google Ads không kể nút nào khác ngoài đặt bàn — thêm chuyển đổi thì sửa trang này cùng PR`,
        nutLo.length === 0, `có: ${nutLo.join(', ')}`);
+    const thieuAds = x.conAds.filter(c => !phanAds.includes(c));
+    ok(`[${nn}] đoạn Google Ads kể chuyển đổi đặt bàn: chỉ biết có một lượt, không mã, không chữ trong form`,
+       thieuAds.length === 0, `thiếu: ${thieuAds.join(', ')}`);
     const thieuGa4 = x.conGa4.filter(c => !phanGa4.includes(c));
     ok(`[${nn}] đoạn Google Analytics kể đúng đo lường nâng cao (cuộn, link ra ngoài, form — chỉ tên form) và hai sự kiện: bấm gọi điện, gửi yêu cầu đặt bàn`,
        thieuGa4.length === 0, `thiếu: ${thieuGa4.join(', ')}`);
@@ -303,12 +337,14 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
     const cam = timChuoiCam(phan);
     ok(`[${nn}] đoạn thẻ Google không chữ cấm`, cam.length === 0, cam.map(c => c.tim_thay).join(' · '));
   }
-  // Bất biến "đúng hai sự kiện, chỉ tới GA4" gắn với mã: gtag('event') chỉ có một chỗ, trong guiSuKienGa4, có send_to.
+  // Bất biến gắn với mã: gtag('event') chỉ có hai chỗ, trong guiSuKienGa4 (tới GA4) và guiChuyenDoiDatBan (tới nhãn
+  // đặt bàn của Google Ads), cả hai chỉ có send_to.
   const coEvent = moiFile(SRC).filter(f => /gtag\(\s*'event'/.test(boChuThich(readFileSync(f, 'utf8')))).map(tuGoc);
   const the = boChuThich(doc('web/src/lib/google-tag.ts'));
-  ok('Chỉ google-tag.ts gọi gtag(\'event\'), đúng một chỗ, luôn kèm send_to: MA_GA4 — Google Ads không nhận sự kiện nào',
-     coEvent.join() === 'web/src/lib/google-tag.ts' && (the.match(/gtag\(\s*'event'/g) ?? []).length === 1
-       && the.includes("gtag('event', ten, { send_to: MA_GA4 });"), coEvent.join(', '));
+  ok('Chỉ google-tag.ts gọi gtag(\'event\'), đúng hai chỗ: tên GA4 với send_to: MA_GA4, conversion với send_to: nhãn đặt bàn',
+     coEvent.join() === 'web/src/lib/google-tag.ts' && (the.match(/gtag\(\s*'event'/g) ?? []).length === 2
+       && the.includes("gtag('event', ten, { send_to: MA_GA4 });")
+       && the.includes("gtag('event', 'conversion', { send_to: NHAN_CHUYEN_DOI_DAT_BAN });"), coEvent.join(', '));
   ok("SuKienGa4 đúng hai tên: generate_lead, bam_goi", /export type SuKienGa4 = 'generate_lead' \| 'bam_goi';/.test(the));
 });
 
