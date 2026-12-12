@@ -38,6 +38,7 @@
  * Không có chữ nào ở đây nói về than, củi, khói; bàn nướng là vỉ gas.
  */
 import type { BaThuTieng } from './chu';
+import type { NgonNgu } from './noi-dung';
 
 export type IdPhanBo = 'dau-than-ngoai' | 'de-suon' | 'diem-than' | 'nac-vai' | 'loi-vai' | 'loi-vai-nguyen-gan' | 'la-galbi';
 
@@ -527,3 +528,24 @@ export const CHU_PHAN_BO = {
     ko: '정육 코너에서 고르는 소고기와 테이블에서 함께 나누는 요리, 음료가 있어요.',
   },
 } as const;
+
+/**
+ * Hỏi đáp của trang dưới dạng dữ liệu có cấu trúc FAQPage (schema.org), thêm 12/12/2026 theo bản soát SEO.
+ * Lấy NGUYÊN câu hỏi và câu trả lời đang hiện trong mục "Câu hỏi thường gặp" (CHU_PHAN_BO.hoi), đúng thứ tiếng
+ * của trang: Google chỉ nhận FAQPage khi chữ trong JSON-LD trùng chữ người đọc thấy trên trang. Không thêm câu nào.
+ * url null (bản dựng không có Astro.site) → không có @id và url, vẫn in phần hỏi đáp.
+ */
+export function hoiDapJsonLd(ngonNgu: NgonNgu, url: string | null): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': url ? `${url}#hoi-dap` : undefined,
+    url: url ?? undefined,
+    inLanguage: ngonNgu,
+    mainEntity: CHU_PHAN_BO.hoi.map(q => ({
+      '@type': 'Question',
+      name: q.h[ngonNgu],
+      acceptedAnswer: { '@type': 'Answer', text: q.d[ngonNgu] },
+    })),
+  };
+}
