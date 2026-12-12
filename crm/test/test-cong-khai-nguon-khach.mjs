@@ -24,16 +24,24 @@
  *   5. Quyền: nhân viên chi nhánh của yêu cầu đọc được ba cột utm_*; chi nhánh khác, anon, nhân sự đã nghỉ, tài khoản
  *      không có dòng nhan_su thì không thấy dòng nào.
  *   6. Màn pages/noi-bo/dat-ban.astro đọc ba cột, in nguồn mỗi dòng và dòng đếm, đủ vi/en, không set:html.
+ *
+ * Link ngắn (Khánh 12/12/2026: link có utm "dài vậy nhìn chán lắm"), lib/link-ngan.ts:
+ *
+ *   7. beeftown.vn/tiktok trả 302 về /dat-ban?utm_source=tiktok&utm_medium=social&utm_campaign=bio (GET và HEAD),
+ *      không lưu đệm, noindex; đích là trang có thật, nguồn đọc ra "TikTok · bio"; mỗi link là file .ts dưới pages
+ *      (không .astro), không trùng đường dẫn trang nào, không vào sitemap.
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { dungDatabase, taoBoDem, taoClientPg, UID } from './kho-chung.mjs';
 import {
   chuNguon, nguonTuDiaChi, guiYeuCauDatBan, KHOA_NGUON, NGUON_TOI_DA, nguonDatBan, demNguon,
 } from '../../web/src/lib/dat-ban.ts';
+import { TEN_LINK_NGAN, dichLinkNgan, traLinkNgan } from '../../web/src/lib/link-ngan.ts';
+import { CAP_DUONG_DAN } from '../../web/src/lib/chu.ts';
 
 const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — NGUỒN KHÁCH (utm_*) CỦA YÊU CẦU ĐẶT BÀN');
 const moi = await dungDatabase();
@@ -191,4 +199,42 @@ await nhom('6 · Màn /noi-bo/dat-ban: đọc ba cột, in nguồn mỗi dòng v
      dongNguon.length >= 2 && dongNguon.every(l => !/set:html/.test(l)), JSON.stringify(dongNguon));
 });
 
-process.exit(ketThuc('Nguồn khách đi từ địa chỉ trang tới dat_ban.utm_* và hộp thư đặt bàn'));
+// ===========================================================================
+await nhom('7 · Link ngắn beeftown.vn/tiktok: 302 về trang đặt bàn có utm', async () => {
+  const PAGES = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'web', 'src', 'pages');
+  const DICH_TIKTOK = '/dat-ban?utm_source=tiktok&utm_medium=social&utm_campaign=bio';
+  ok('TEN_LINK_NGAN có tiktok', TEN_LINK_NGAN.includes('tiktok'), JSON.stringify(TEN_LINK_NGAN));
+  ok(`tiktok → ${DICH_TIKTOK} (đúng link đã kiểm 12/12 trên trang thật)`, dichLinkNgan('tiktok') === DICH_TIKTOK, dichLinkNgan('tiktok'));
+  const nguon = nguonTuDiaChi(new URL(dichLinkNgan('tiktok'), 'https://beeftown.vn'));
+  ok('trang đặt bàn đọc ra tiktok / social / bio, hộp thư hiện "TikTok · bio"',
+     giong(nguon, { utm_source: 'tiktok', utm_medium: 'social', utm_campaign: 'bio' })
+       && giong(nguonDatBan(nguon), { ten: 'TikTok', chienDich: 'bio' }), JSON.stringify(nguon));
+
+  const trangCo = new Set(CAP_DUONG_DAN.flat());
+  for (const ten of TEN_LINK_NGAN) {
+    const dich = new URL(dichLinkNgan(ten), 'https://beeftown.vn');
+    ok(`${ten}: đích ${dich.pathname} là trang có trong CAP_DUONG_DAN, cùng tên miền`,
+       trangCo.has(dich.pathname) && dichLinkNgan(ten).startsWith('/') && !dichLinkNgan(ten).startsWith('//'));
+    ok(`${ten}: /${ten} không trùng đường dẫn trang nào (nên không vào sitemap, không bị CAP_DUONG_DAN đòi ba thứ tiếng)`,
+       !trangCo.has(`/${ten}`));
+    const tep = join(PAGES, `${ten}.ts`);
+    ok(`${ten}: có web/src/pages/${ten}.ts gọi traLinkNgan('${ten}'), không có ${ten}.astro hay thư mục ${ten}/`,
+       existsSync(tep) && readFileSync(tep, 'utf8').includes(`traLinkNgan('${ten}')`)
+         && !existsSync(join(PAGES, `${ten}.astro`)) && !existsSync(join(PAGES, ten)));
+    ok(`${ten}: "beeftown.vn/${ten}" ngắn (≤ 20 ký tự) và chỉ chữ thường không dấu`,
+       `beeftown.vn/${ten}`.length <= 20 && /^[a-z0-9-]+$/.test(ten));
+  }
+
+  const { GET, HEAD } = await import(pathToFileURL(join(PAGES, 'tiktok.ts')).href);
+  for (const [cach, ham] of [['GET', GET], ['HEAD', HEAD]]) {
+    const tl = await ham();
+    ok(`${cach} /tiktok → 302, Location ${DICH_TIKTOK}, Cache-Control no-store, X-Robots-Tag noindex, không thân`,
+       tl.status === 302 && tl.headers.get('location') === DICH_TIKTOK && tl.headers.get('cache-control') === 'no-store'
+         && tl.headers.get('x-robots-tag') === 'noindex' && tl.body === null,
+       `${tl.status} ${tl.headers.get('location')} ${tl.headers.get('cache-control')} ${tl.headers.get('x-robots-tag')}`);
+  }
+  const moi = traLinkNgan('tiktok');
+  ok('mỗi lượt một Response mới (không dùng chung một đối tượng đã đọc)', moi !== traLinkNgan('tiktok') && moi.status === 302);
+});
+
+process.exit(ketThuc('Nguồn khách đi từ địa chỉ trang tới dat_ban.utm_*, hộp thư đặt bàn và link ngắn'));
