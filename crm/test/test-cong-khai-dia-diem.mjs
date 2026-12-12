@@ -242,10 +242,12 @@ await nhom('3 · BA CÂU CHỈ ĐƯỜNG ĐANG DÙNG (CHỜ KHÁNH DUYỆT CHỮ
 await nhom('4 · JSON-LD: streetAddress ĐÚNG, KHÔNG CÓ TÊN PHƯỜNG', async () => {
   const dc = diaChiCoCauTruc(NEN);
   ok('JSON-LD chưa công bố: streetAddress là "Tầng 3, 63 Hồ Tùng Mậu"', dc.streetAddress === 'Tầng 3, 63 Hồ Tùng Mậu', JSON.stringify(dc));
-  ok('JSON-LD chưa công bố: đúng bốn trường @type, streetAddress, addressRegion "TP.HCM", addressCountry "VN"',
-     JSON.stringify(dc) === JSON.stringify({ '@type': 'PostalAddress', streetAddress: 'Tầng 3, 63 Hồ Tùng Mậu', addressRegion: 'TP.HCM', addressCountry: 'VN' }),
+  ok('JSON-LD chưa công bố: đúng sáu trường @type, streetAddress, addressLocality + addressRegion "TP.HCM", postalCode "70000", addressCountry "VN"',
+     JSON.stringify(dc) === JSON.stringify({ '@type': 'PostalAddress', streetAddress: 'Tầng 3, 63 Hồ Tùng Mậu', addressLocality: 'TP.HCM', addressRegion: 'TP.HCM', postalCode: '70000', addressCountry: 'VN' }),
      JSON.stringify(dc));
-  ok('JSON-LD chưa công bố: không có addressLocality — phường của 63 Hồ Tùng Mậu chưa có giấy xác nhận', !('addressLocality' in dc), JSON.stringify(dc));
+  ok('JSON-LD chưa công bố: addressLocality là THÀNH PHỐ (schema.org), không phải phường — phường của 63 Hồ Tùng Mậu chưa có giấy xác nhận',
+     dc.addressLocality === DIA_CHI_PHAN.thanhPho, JSON.stringify(dc));
+  ok('JSON-LD chưa công bố: postalCode là mã đại diện của TP.HCM (70000), không mã theo phường', dc.postalCode === '70000', JSON.stringify(dc));
   ok('JSON-LD chưa công bố: không chữ "phường", "ward", "Sài Gòn", "Hàm Nghi" ở bất kỳ trường nào',
      !/phường|\bward\b|Sài Gòn|Hàm Nghi/iu.test(JSON.stringify(dc)), JSON.stringify(dc));
 
