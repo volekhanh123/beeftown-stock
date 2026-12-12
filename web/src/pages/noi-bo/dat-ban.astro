@@ -29,6 +29,7 @@ import { homNayVn, dinhDangNgay } from '../../lib/noi-dung';
 import { dichNB, nhanNB, nnCua, type HaiThuTieng } from '../../lib/ngon-ngu-noi-bo';
 import { dichCau } from '../../lib/cau-noi-bo';
 import { CAU_DOC_FORM_HONG, chuyenHuongNoiBo, chuyenTrangThai, docBaoNoiBo, docFormNoiBo, type BaoNoiBo } from '../../lib/gui-noi-bo';
+import { demNguon, nguonDatBan } from '../../lib/dat-ban';
 
 const phien = Astro.locals.phien!;
 const { client, nhanSu } = phien;
@@ -83,6 +84,9 @@ const t = dichNB(nn, {
   dip:         { vi: 'Dịp', en: 'Occasion' },
   ghiChu:      { vi: 'Ghi chú', en: 'Notes' },
   ma:          { vi: 'Mã', en: 'Code' },
+  nguon:       { vi: 'Nguồn', en: 'Source' },
+  khongNguon:  { vi: 'Website, không gắn nguồn', en: 'Website, no source tag' },
+  theoNguon:   { vi: 'Nguồn của các yêu cầu đang hiện: ', en: 'Sources of the requests shown: ' },
 });
 
 let bao: BaoNoiBo | null = docBaoNoiBo(Astro.cookies, Astro.url.pathname);
@@ -132,7 +136,7 @@ let ds: any[] = [];
 try {
   let q = client
     .from('dat_ban')
-    .select('id, ma_dat_ban, ngay, gio, so_khach, dip, ghi_chu, trang_thai, created_at, khach_hang(ho_ten, sdt)')
+    .select('id, ma_dat_ban, ngay, gio, so_khach, dip, ghi_chu, trang_thai, created_at, utm_source, utm_medium, utm_campaign, khach_hang(ho_ten, sdt)')
     .order('ngay', { ascending: true })
     .order('gio', { ascending: true })
     .limit(100);
@@ -149,6 +153,9 @@ try {
 }
 
 const oDay = await henODay;
+// Đếm theo nguồn của danh sách đang hiện (tối đa 100 dòng của bộ lọc). Không dòng nào có nguồn thì không in dòng đếm.
+const demTheoNguon = demNguon(ds);
+const coNguon = demTheoNguon.some(n => n.ten !== null);
 const cauDay = dichNB(nn, {
   tieuDe:         { vi: 'Thông báo trên điện thoại', en: 'Phone notifications' },
   tenApp:         { vi: 'Đặt bàn', en: 'Bookings' },
@@ -250,6 +257,10 @@ const BO_LOC = [
     ))}
   </div>
 
+  {coNguon && (
+    <p class="nb-dan">{t.theoNguon}{demTheoNguon.map(n => `${n.ten ?? t.khongNguon} ${n.so}`).join(' · ')}</p>
+  )}
+
   {ds.length === 0 && !dsLoi && (
     <div class="nb-rong">
       <p style="margin:0">
@@ -264,6 +275,7 @@ const BO_LOC = [
   {ds.map(d => {
     const khach = Array.isArray(d.khach_hang) ? d.khach_hang[0] : d.khach_hang;
     const buoc = CHUYEN_DUOC[d.trang_thai] ?? [];
+    const nguon = nguonDatBan(d);
     return (
       <div class="nb-dong" id={`dat-ban-${d.ma_dat_ban}`}>
         <div class="nb-dong-dau">
@@ -283,6 +295,8 @@ const BO_LOC = [
           <dd>{d.so_khach}</dd>
           {d.dip && <><dt>{t.dip}</dt><dd>{d.dip}</dd></>}
           {d.ghi_chu && <><dt>{t.ghiChu}</dt><dd>{d.ghi_chu}</dd></>}
+          <dt>{t.nguon}</dt>
+          <dd>{nguon ? (nguon.chienDich ? `${nguon.ten} · ${nguon.chienDich}` : nguon.ten) : t.khongNguon}</dd>
           <dt>{t.ma}</dt>
           <dd><code>{d.ma_dat_ban}</code></dd>
         </dl>
