@@ -28,20 +28,26 @@
  *    Beeftown, để khách nhận ra đúng chỗ; không nhãn, alt chỉ tả thứ nhìn thấy và KHÔNG ghi số tầng (dòng chữ
  *    pháp lý nhỏ trên biển ghi tầng khác với tầng 3 của mọi chữ công khai). Từ 07/12/2026 thêm hai ảnh cùng buổi chụp
  *    ở "Ba bước tới bàn" của trang đó: tu-ben-kia-duong (bước 1) và bien-hieu (bước 2), cùng quy tắc; ảnh chụp thật
- *    lối vào riêng và thang máy vẫn cần. Ngoài ra có sáu ảnh
- *    chụp của người khác, giấy phép cho dùng lại, ở trang Các phần thịt bò (id phan-bo-…, web/cong-cu/anh/NGUON-ANH-PHAN-BO.md):
- *    không nhãn "Ảnh minh họa" (Khánh quyết 23/11/2026), alt không nói đây là ảnh của quán. NGOẠI LỆ CÓ CHỦ ĐÍCH: phan-bo-diem-than
- *    là ảnh thật đã chỉnh bằng AI (GPT), Khánh duyệt dùng không nhãn; dòng nguồn ảnh trên trang nói rõ "chỉnh sửa bằng AI".
- *    Ảnh AI chỉnh từ ảnh thật nói chung vẫn là ảnh AI: phải có nhãn.
+ *    lối vào riêng và thang máy vẫn cần. Từ 12/12/2026 bước 3 có ảnh quay-tu-thit (hai tủ thịt của quán, ảnh trong
+ *    thư viện ảnh của quán), cùng quy tắc.
+ *    Trang Các phần thịt bò (id phan-bo-…, web/cong-cu/anh/NGUON-ANH-PHAN-BO.md): từ 12/12/2026 năm ảnh là khay thịt
+ *    thật của quán có tem cân Beeftown (dau-than-ngoai, de-suon, diem-than, nac-vai, loi-vai-nguyen-gan), lấy từ thư viện
+ *    ảnh của quán; hai ảnh còn lại (loi-vai, la-galbi) vẫn là ảnh chụp của người khác trên Pixabay, giấy phép cho dùng
+ *    lại không cần ghi tên, alt không nói đây là ảnh của quán. Không nhãn "Ảnh minh họa" (Khánh quyết 23/11/2026).
+ *    Ảnh AI chỉnh từ ảnh thật vẫn là ảnh AI: phải có nhãn (ảnh diềm thăn chỉnh bằng AI trước 12/12 đã bỏ).
  *    Màn đầu trang chủ (07/12/2026): dau-trang-cat-bo, ảnh thật bếp chụp (T10: tay đeo găng, dao cắt lát bò trên
  *    thớt đỏ, không mặt người), không nhãn.
  *
  * ẢNH MÓN CỦA TRANG THỰC ĐƠN (24 id mon-menu-…, từ 07/12/2026) — Khánh: "Lấy các ảnh trong menu đi",
  * "Có thể ưu tiên ảnh thật nếu có angle tốt". 21 ảnh trong menu in (ảnh món cắt từ menu in ngày
  * 26/11/2026, ô vuông 800 px trên nền giấy kem, cũng là ảnh đang hiện trên menu QR), 1 ảnh trong menu QR
- * (S02 rau cuốn) và 2 ảnh quán chụp 24/10 (F04, F09: minhHoa false). Mỗi ảnh một khung 1x1 dùng cho cả ô
+ * (S02 rau cuốn) và 2 ảnh quán chụp 24/10 (F04, F09: minhHoa false). Từ 12/12/2026 (Khánh: "Bạn bắt đầu
+ * replace các ảnh trong thư viện vào nhé") 13 món dùng ảnh quán chụp 11/12 trong thư viện ảnh của quán
+ * (minhHoa false): F01, F03, F04, F05, F06, F09, F10, F11, F12, F13, F24, F25, F28; F04 và F09 đổi sang ảnh
+ * mới vì cách bày món đã khác. Mỗi ảnh một khung 1x1 dùng cho cả ô
  * lưới món và tấm chi tiết món. Trang Thực đơn KHÔNG gắn nhãn lên từng ảnh món: một dòng chung "Ảnh món là
- * ảnh minh họa." sau nhóm cuối có ảnh (Khánh 07/12/2026; THIET-KE.md mục 7). Alt của ảnh món là TÊN MÓN
+ * ảnh minh họa." sau nhóm cuối có ảnh (Khánh 07/12/2026; THIET-KE.md mục 7); dòng này chỉ hiện khi trên trang
+ * còn ảnh món minh họa (nhomGhiAnhMinhHoa). Alt của ảnh món là TÊN MÓN
  * theo ngôn ngữ của trang (trang đưa tên món từ cơ sở dữ liệu vào <Anh alt>); alt dưới đây là tên món lúc
  * dựng, dùng khi ảnh hiện ở nơi khác. Đồ uống không có ảnh. Ảnh cuốn menu bản sáng (mon-…, uong-…) và
  * sot-cham đã bỏ; bo-cat-lat thành ảnh dự phòng.
@@ -64,9 +70,10 @@ export type IdAnh = 'dau-trang-cat-bo' | 'hero-vi-gas' | 'bo-van-mo-can' | 'bo-c
   | 'mon-menu-canh-kimchi' | 'mon-menu-canh-mala' | 'mon-menu-canh-tuong-dau' | 'mon-menu-khoai-tay'
   | 'mon-menu-kem' | 'mon-menu-banh-gao' | 'mon-menu-rau-cuon' | 'mon-menu-sot-pho-mai'
   | 'mon-menu-sot-tare' | 'mon-menu-sot-ssamjang' | 'mon-menu-dau-ot' | 'mon-menu-kimchi'
-  | 'phan-bo-dau-than-ngoai' | 'phan-bo-de-suon' | 'phan-bo-diem-than' | 'phan-bo-nac-vai' | 'phan-bo-loi-vai' | 'phan-bo-la-galbi'
+  | 'phan-bo-dau-than-ngoai' | 'phan-bo-de-suon' | 'phan-bo-diem-than' | 'phan-bo-nac-vai' | 'phan-bo-loi-vai'
+  | 'phan-bo-loi-vai-nguyen-gan' | 'phan-bo-la-galbi'
   | 'quay-chon-bo' | 'mua-thit-mat' | 'mua-thit-dong-lanh' | 'mua-kim-chi'
-  | 'mat-tien' | 'tu-ben-kia-duong' | 'bien-hieu';
+  | 'mat-tien' | 'tu-ben-kia-duong' | 'bien-hieu' | 'quay-tu-thit';
 
 export interface MoTaAnh {
   /**
@@ -190,19 +197,20 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
   },
 
   // --- Ảnh món của trang Thực đơn (ảnh trong menu của quán, 07/12/2026) — xem đầu file. Alt = tên món. ----------
+  // minhHoa false: ảnh quán chụp 11/12/2026 trong thư viện ảnh của quán (12/12/2026). minhHoa true: ảnh trong menu,
+  // còn chờ ảnh chụp thật (danh sách cần chụp: Claude outputs/UI_Beeftown_2026-12-07/00_DANH_SACH_CAN_CHUP.md).
   'mon-menu-tartare': {
-    minhHoa: true,
+    minhHoa: false,
     alt: { vi: 'Tartare bò hoa tuyết', en: 'Snow Flower Flank Tartare', ko: '눈꽃치즈 소고기 타르타르' },
   },
   'mon-menu-caesar': {
-    minhHoa: true,
+    minhHoa: false,
     alt: { vi: 'Caesar Salad', en: 'Caesar Salad', ko: '시저 샐러드' },
   },
   'mon-menu-salad-bo': {
-    minhHoa: true,
+    minhHoa: false,
     alt: { vi: 'Salad bò', en: 'Beef Salad', ko: 'Beef Salad' },
   },
-  // F04: ảnh quán chụp 24/10/2026, ảnh thật.
   'mon-menu-com-trung-ca': {
     minhHoa: false,
     alt: { vi: 'Cơm trứng cá phô mai', en: 'Cheese Al-bap', ko: '치즈 알밥' },
@@ -212,18 +220,17 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
     alt: { vi: 'Cơm trộn bò sống cay', en: 'Spicy Flank Tartare Rice Bowl', ko: '매콤 육회비빔밥' },
   },
   'mon-menu-com-tron-han': {
-    minhHoa: true,
+    minhHoa: false,
     alt: { vi: 'Cơm trộn Hàn Quốc', en: 'Bibimbap', ko: '비빔밥' },
   },
   'mon-menu-com-chien': {
-    minhHoa: true,
+    minhHoa: false,
     alt: { vi: 'Cơm chiên kimchi bò', en: 'Beef Kimchi Fried Rice', ko: '소고기 김치볶음밥' },
   },
   'mon-menu-mi-y-bulgogi': {
-    minhHoa: true,
+    minhHoa: false,
     alt: { vi: 'Mì Ý sốt kem bò Bulgogi', en: 'Bulgogi Carbonara', ko: 'Bulgogi Carbonara' },
   },
-  // F09: ảnh quán chụp 24/10/2026, ảnh thật.
   'mon-menu-mi-y-bo-bam': {
     minhHoa: false,
     alt: { vi: 'Mì Ý bò bằm sốt cà chua', en: 'Bolognese', ko: '비프 토마토 파스타' },
@@ -233,27 +240,27 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
     alt: { vi: 'Mì Ý tôm sốt kem cà chua', en: 'Shrimp Rosé Pasta', ko: 'Shrimp Rosé Pasta' },
   },
   'mon-menu-mien-xao': {
-    minhHoa: true,
+    minhHoa: false,
     alt: { vi: 'Miến xào chảo nóng', en: 'Hot Plate Japchae', ko: '철판 잡채' },
   },
   'mon-menu-mi-lanh': {
-    minhHoa: true,
+    minhHoa: false,
     alt: { vi: 'Mì lạnh cay đặc trưng', en: 'Signature Spicy Cold Noodles', ko: '시그니처 매운 냉면' },
   },
   'mon-menu-canh-kimchi': {
-    minhHoa: true,
+    minhHoa: false,
     alt: { vi: 'Canh kimchi', en: 'Kimchi Jjigae', ko: '김치찌개' },
   },
   'mon-menu-canh-mala': {
-    minhHoa: true,
+    minhHoa: false,
     alt: { vi: 'Canh đậu phụ mala', en: 'Korean Mala Tofu Stew', ko: 'Korean Mala Tofu Stew' },
   },
   'mon-menu-canh-tuong-dau': {
-    minhHoa: true,
+    minhHoa: false,
     alt: { vi: 'Canh tương đậu', en: 'Doenjang Jjigae', ko: '된장찌개' },
   },
   'mon-menu-khoai-tay': {
-    minhHoa: true,
+    minhHoa: false,
     alt: { vi: 'Khoai tây chiên kimchi bò', en: 'Beef Kimchi Fries', ko: 'Beef Kimchi Fries' },
   },
   'mon-menu-kem': {
@@ -261,7 +268,7 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
     alt: { vi: 'Kem', en: 'Ice Cream', ko: 'Ice Cream' },
   },
   'mon-menu-banh-gao': {
-    minhHoa: true,
+    minhHoa: false,
     alt: { vi: 'Bánh gạo phô mai', en: 'Cheesy Rice Cake', ko: 'Cheesy Rice Cake' },
   },
   'mon-menu-rau-cuon': {
@@ -289,48 +296,58 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
     alt: { vi: 'Kimchi', en: 'House-made Kimchi', ko: 'House-made Kimchi' },
   },
 
-  // --- Ảnh các phần thịt (trang /phan-thit-bo) — ảnh CHỤP THẬT của người khác, giấy phép cho dùng lại ------------
-  // Không nhãn "Ảnh minh họa" (Khánh quyết 23/11/2026; diềm thăn bò đã chỉnh bằng AI — ngoại lệ ở đầu file); không phải ảnh quán nên alt chỉ tả
-  // thứ nhìn thấy. Nguồn, tác giả, giấy phép: web/cong-cu/anh/NGUON-ANH-PHAN-BO.md.
+  // --- Ảnh các phần thịt (trang /phan-thit-bo và thẻ gói Mua thịt về, lib/anh-goi.ts) -----------------------------
+  // Từ 12/12/2026 năm ảnh là khay thật của quán có tem cân Beeftown (thư viện ảnh của quán); loi-vai và la-galbi vẫn là
+  // ảnh của người khác trên Pixabay, alt chỉ tả thứ nhìn thấy, không nói là ảnh quán. Không nhãn "Ảnh minh họa" (Khánh
+  // quyết 23/11/2026). Nguồn từng ảnh: web/cong-cu/anh/NGUON-ANH-PHAN-BO.md.
   'phan-bo-dau-than-ngoai': {
     minhHoa: false,
     alt: {
-      vi: 'Một miếng đầu thăn ngoại sống đặt trên thớt gỗ, thấy rõ phần lõi ở giữa, phần nắp ở bên cạnh và vân mỡ mảnh trong thớ thịt.',
-      en: 'A raw ribeye on a wooden board, showing the eye in the middle, the cap beside it and fine marbling through the meat.',
-      ko: '나무 도마 위에 놓인 생 꽃등심으로, 가운데 알등심과 그 옆의 새우살, 살코기 속의 가는 마블링이 보여요.',
+      vi: 'Một lát đầu thăn ngoại dày trong khay đen của Beeftown, thớ thịt đỏ xen vân mỡ trắng, góc khay dán tem cân của quán.',
+      en: 'A thick slice of ribeye in a black Beeftown tray, red meat with white marbling, with the shop’s scale label on the corner.',
+      ko: 'Beeftown 검은 트레이에 담긴 두툼한 꽃등심 한 장으로, 붉은 살에 흰 마블링이 보이고 모서리에 매장 저울 라벨이 붙어 있어요.',
     },
   },
   'phan-bo-de-suon': {
     minhHoa: false,
     alt: {
-      vi: 'Những miếng dẻ sườn bò sống xếp trong một tô inox, thớ thịt đỏ xen các đường mỡ trắng.',
-      en: 'Raw rib finger beef pieces piled in a stainless steel bowl, red meat with thin white lines of fat.',
-      ko: '스테인리스 그릇에 수북이 담긴 생 갈비살로, 붉은 살결 사이에 흰 지방 줄기가 보여요.',
+      vi: 'Khay dẻ sườn bò của Beeftown nhìn từ trên xuống, những dải thịt đỏ xen mỡ trắng, góc khay dán tem cân của quán.',
+      en: 'A Beeftown tray of finger ribs seen from above, strips of red meat with white fat and the shop’s scale label on the corner.',
+      ko: '위에서 내려다본 Beeftown 갈비살 트레이로, 붉은 살과 흰 지방이 섞인 갈비살 옆 모서리에 매장 저울 라벨이 붙어 있어요.',
     },
   },
   'phan-bo-diem-than': {
     minhHoa: false,
     alt: {
-      vi: 'Một lát diềm thăn bò vừa áp chảo nằm trên vỉ nướng tròn có nhiều khe, thớ thịt đỏ xen vân mỡ trắng.',
-      en: 'A slice of outside skirt, just seared, lying on a round grill plate with slots, red meat streaked with white marbling.',
-      ko: '홈이 여러 개 난 둥근 그릴 판 위에서 막 지진 안창살 한 점으로, 붉은 살에 흰 마블링이 보여요.',
+      vi: 'Khay diềm thăn bò thái lát của Beeftown, những dải thịt đỏ sẫm xếp sát nhau, góc khay dán tem cân của quán.',
+      en: 'A Beeftown tray of sliced outside skirt, dark red strips laid side by side, with the shop’s scale label on the corner.',
+      ko: '얇게 썬 안창살이 나란히 담긴 Beeftown 트레이로, 짙은 붉은빛 고기 옆 모서리에 매장 저울 라벨이 붙어 있어요.',
     },
   },
   'phan-bo-nac-vai': {
     minhHoa: false,
     alt: {
-      vi: 'Một khối nạc vai bò nguyên miếng, thịt đỏ có vân mỡ mảnh và những dải mỡ trắng ở rìa, trên nền màu be.',
-      en: 'A whole piece of chuck eye roll, red meat with fine marbling and white fat along the edges, on a beige background.',
-      ko: '베이지색 배경 위에 놓인 통 윗등심 한 덩어리로, 붉은 살에 가는 마블링과 가장자리의 흰 지방이 보여요.',
+      vi: 'Một lát nạc vai bò lớn trong khay đen của Beeftown, thịt đỏ xen vân mỡ trắng, góc khay dán tem cân của quán.',
+      en: 'A large slice of chuck eye roll in a black Beeftown tray, red meat with white marbling, with the shop’s scale label on the corner.',
+      ko: 'Beeftown 검은 트레이 속 큼직한 윗등심 한 장으로, 붉은 살에 흰 마블링이 보이고 모서리에 매장 저울 라벨이 붙어 있어요.',
     },
   },
-  // Ảnh flat iron (miếng đã lọc gân giữa) — đúng "Lõi vai bò" từ 04/12/2026; lõi vai bò nguyên gân chưa có ảnh.
+  // Ảnh flat iron (miếng đã lọc gân giữa) — đúng "Lõi vai bò" từ 04/12/2026; không dùng cho lõi vai bò nguyên gân.
   'phan-bo-loi-vai': {
     minhHoa: false,
     alt: {
       vi: 'Một miếng lõi vai bò dẹt và dài, mặt thịt phẳng, thớ thịt mịn xen vân mỡ mảnh, trên nền màu be.',
       en: 'A long, flat piece of flat iron with a smooth surface, fine grain and thin marbling, on a beige background.',
       ko: '베이지색 배경 위에 놓인 길고 납작한 플랫아이언 한 덩어리로, 겉면이 평평하고 결이 고우며 가는 마블링이 있어요.',
+    },
+  },
+  // Lõi vai bò nguyên gân (oyster blade, gói Top Blade): khay thật của quán, tem ghi "Lõi vai bò nguyên gân (Oyster Blade)".
+  'phan-bo-loi-vai-nguyen-gan': {
+    minhHoa: false,
+    alt: {
+      vi: 'Ba miếng lõi vai bò nguyên gân lớn trong khay đen của Beeftown, thịt đỏ xen vân mỡ trắng, khay dán tem cân của quán.',
+      en: 'Three large pieces of oyster blade in a black Beeftown tray, red meat with white marbling and the shop’s scale label.',
+      ko: 'Beeftown 검은 트레이에 담긴 큼직한 부채살 세 덩어리로, 붉은 살에 흰 마블링이 보이고 매장 저울 라벨이 붙어 있어요.',
     },
   },
   'phan-bo-la-galbi': {
@@ -367,6 +384,15 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
       vi: 'Biển đỏ Beeftown và biển Nhà hàng bò nướng ở hai tầng trên cùng, nhìn từ dưới đường.',
       en: 'The red Beeftown sign and the Beef BBQ Restaurant sign on the top two floors, seen from the street below.',
       ko: '길에서 올려다본 맨 위 두 층이에요. 빨간 Beeftown 간판과 소고기 구이 레스토랑 간판이 보여요.',
+    },
+  },
+  // Hai tủ thịt của quán (thư viện ảnh của quán, chụp 07/12/2026): bước 3 "Ghé quầy chọn bò" của trang Đến Beeftown.
+  'quay-tu-thit': {
+    minhHoa: false,
+    alt: {
+      vi: 'Hai tủ mát cửa kính của Beeftown đặt sát bức tường gạch, các ngăn xếp những khay thịt bò.',
+      en: 'Two glass door fridges at Beeftown against a brick wall, their shelves holding trays of beef.',
+      ko: '벽돌 벽 앞에 놓인 Beeftown 유리문 냉장고 두 대로, 선반마다 소고기 트레이가 놓여 있어요.',
     },
   },
 };

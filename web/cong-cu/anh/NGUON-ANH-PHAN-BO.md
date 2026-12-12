@@ -1,71 +1,69 @@
 # Nguồn và giấy phép — ảnh của trang "Các phần thịt bò" (`/phan-thit-bo`)
 
-Sáu ảnh đang dùng: năm ảnh đợt 1 (PR #212, 23/11/2026) và ảnh LA Galbi của đợt 2 (cùng ngày, bảng dưới).
+Bảy ảnh đang dùng, mỗi phần thịt một ảnh 4:3. **Từ 12/12/2026 năm ảnh là ảnh chụp thật của chính quán** (khay thịt có tem cân
+Beeftown, lấy từ thư viện ảnh của quán), hai ảnh còn lại vẫn là ảnh của người khác trên Pixabay. Không ảnh nào là ảnh AI, không
+ảnh nào gắn nhãn "Ảnh minh họa" (Khánh quyết 23/11/2026).
 
-**Đổi ngày 04/12/2026 (sáu phần bò Khánh chốt):** bỏ ảnh ba chỉ bò cùng mục của nó (quán không còn bán ba chỉ bò; bốn file
-đã dựng, 107.023 byte, xoá khỏi `public/anh/`). Ảnh lõi vai bò là miếng flat iron đã lọc gân giữa, đúng với "Lõi vai bò"
-(Flat Iron) nên giữ. Mục mới "Lõi vai bò nguyên gân" (Oyster Blade, còn gân giữa) **chưa có ảnh**: trang hiện khung chờ khay
-(`KhungAnh`), không dùng lại ảnh flat iron vì ảnh đó không có gân. Có ảnh chụp thật (khay của quầy) thì thêm id mới như mục
-"Ảnh gốc để dựng lại".
+**Đổi ngày 12/12/2026** (Khánh: "Bạn bắt đầu replace các ảnh trong thư viện vào nhé"): ảnh đầu thăn ngoại, dẻ sườn bò, diềm
+thăn bò, nạc vai bò đổi sang ảnh khay của quán; mục "Lõi vai bò nguyên gân" (trước đây khung chờ khay) có ảnh khay của quán
+(id mới `phan-bo-loi-vai-nguyen-gan`). Ảnh diềm thăn CC BY 2.0 đã chỉnh bằng AI **không còn dùng**, nên khối "Nguồn ảnh" cuối
+trang cũng bỏ: khối đó chỉ ở lại vì giấy phép CC BY bắt buộc ghi tên, còn giấy phép Pixabay không đòi ghi nguồn, và Khánh đã dặn
+ngày 07/12/2026 "nguồn ảnh không cần note". Nguồn từng ảnh chỉ ghi ở file này và `danh-sach.json`.
 
-Các ảnh dưới đây là **ảnh chụp thật của người khác**, giấy phép cho dùng lại, không phải ảnh quán. Khánh quyết 23/11/2026:
-dùng ảnh thật lấy từ web cho trang này, **không gắn nhãn "Ảnh minh họa"**. Bốn ảnh chỉ được cắt khung 4:3. **Ảnh diềm thăn bò là
-ngoại lệ:** ảnh gốc ám hồng và có vệt hơi nước nên đã **chỉnh sửa bằng AI** (GPT qua cầu nối Codex, 23/11/2026) — Khánh duyệt
-dùng bản đó, không nhãn (mục "Ảnh diềm thăn bò chỉnh bằng AI" bên dưới). Vì ảnh đó là ảnh AI chỉnh từ ảnh thật, dòng nguồn ảnh
-trên trang nói rõ "chỉnh sửa bằng AI" (CC BY 2.0 cũng đòi ghi việc đã chỉnh).
+**Làm đồng bộ cùng ngày 12/12/2026** (Khánh 12/12/2026: "Căn bản là các phần thịt nhìn chưa đồng bộ kìa"): năm ảnh khay cắt lại cho cùng một kiểu. Mỗi khay nắn thẳng phối cảnh theo
+bốn góc khay (ảnh như chụp thẳng từ trên xuống), xoay nằm ngang, khung 4:3 cho cạnh ngắn của khay vừa chiều cao ảnh, cân màu theo
+giấy tem trắng (ảnh diềm thăn chụp dưới đèn bếp nên ấm thêm cho thịt hết ngả tím). Ba khay lấy từ cùng một ảnh sáu khay trên một
+bàn (`2026-12-05_6KhayTrenBan_Anh01.jpg`). Trên mạng không có ảnh miễn phí cùng một kiểu cho các phần này (đã tìm Pixabay, Pexels,
+Unsplash, Wikimedia Commons ngày 12/12/2026), nên giữ ảnh của quán. Lõi vai bò (flat iron) và LA Galbi chưa có ảnh khay của quán.
 
-File này nằm ngoài `public/` nên không lên trang. Trên trang chỉ ghi tên tác giả (mục "Nguồn ảnh" cuối trang) và, với ảnh
-CC BY 2.0, thêm giấy phép, trang gốc và việc đã chỉnh. Tên các trang kho ảnh (Pexels, Pixabay) **không** được in lên trang:
-`src/lib/chuoi-cam.js` chặn chúng ("ảnh kho"), và giấy phép của hai nơi đó không đòi ghi nguồn.
+Năm ảnh khay cũng là ảnh của thẻ gói trang Mua thịt về (`src/lib/anh-goi.ts`): Ribeye with Cap, Outside Skirt, Top Blade
+(dẫn về mục lõi vai bò nguyên gân), Galbisal; LA Galbi dùng ảnh Pixabay của mục LA Galbi.
 
-| Id ảnh (`public/anh/`) | Phần thịt | Tác giả | Giấy phép | Trang gốc | Đã làm gì |
-|---|---|---|---|---|---|
-| `phan-bo-dau-than-ngoai` | Đầu thăn ngoại (ribeye) | Tiago Morheto | Pexels License (dùng thương mại, không đòi ghi nguồn) | pexels.com/photo/29095929/ | Cắt 4:3 quanh miếng thịt từ ảnh gốc 3:2; không chỉnh màu |
-| `phan-bo-de-suon` | Dẻ sườn bò (galbisal) | 홍대앞고깃집 | Pixabay Content License (dùng thương mại, không đòi ghi nguồn) | pixabay.com, ảnh số 7683984 | Cắt 4:3; không chỉnh màu |
-| `phan-bo-diem-than` | Diềm thăn bò (anchangsal) | T.Tseng | **CC BY 2.0** — bắt buộc ghi tên tác giả, giấy phép và việc đã chỉnh | commons.wikimedia.org/wiki/File:Yazawa_cut_harami_(sliced_outside_skirt)_(24034830974).jpg (chụp 22/01/2016, Yazawa, Beverly Hills) | Cắt 4:3 quanh một lát thịt, rồi **chỉnh sửa bằng AI** (sửa màu về đỏ tự nhiên, bỏ vệt hơi nước trên vỉ; ảnh gốc ám hồng cánh sen). Trang ghi "đã cắt khung và chỉnh sửa bằng AI" |
-| `phan-bo-nac-vai` | Nạc vai bò (chuck eye roll) | BlackRiv | Pixabay Content License | pixabay.com/photos/beef-chuck-roll-meat-raw-food-2864657/ | Cắt 4:3. Ảnh là khối chuck roll nguyên miếng |
-| `phan-bo-loi-vai` | Lõi vai bò (flat iron) | BlackRiv | Pixabay Content License | pixabay.com/photos/flat-iron-steak-seemed-beef-meat-3072106/ | Cắt 4:3. Ảnh là miếng flat iron đã lọc gân giữa |
-| `phan-bo-la-galbi` | LA Galbi (sườn bò cắt ngang) | 홍대앞고깃집 | Pixabay Content License (kiểm lại trang gốc 23/11/2026) | pixabay.com/photos/…-7683982/ (tiêu đề Pixabay "Marinated Korean beef ribs", thẻ "La갈비") | Cắt 4:3 (1137 × 853); không chỉnh màu. **Ảnh không thấy rõ các mặt cắt xương tròn của kiểu flanken** (GPT nhận xét 23/11/2026), nên alt chỉ tả "lát thịt bò đã ướp", không nói tên phần thịt |
-| `phan-bo-ba-chi` | Ba chỉ bò | 홍대앞고깃집 | Pixabay Content License (kiểm lại trang gốc 23/11/2026) | pixabay.com/photos/…-7683988/ (bộ "고기모둠 세트 우삼겹세트") | Cắt 4:3 (630 × 472) lấy phần các lát thịt bò thái mỏng ở bên trái; không chỉnh màu. Alt chỉ tả "lát thịt bò thái mỏng, mỡ xen nạc" (không khẳng định đúng phần short plate: nhìn ảnh không phân biệt được với thịt ức) . **Đã bỏ khỏi trang 04/12/2026** (mục Ba chỉ bò bỏ, bản dựng xoá khỏi `public/anh/`) |
-## Kiểm tra giấy phép
+File này nằm ngoài `public/` nên không lên trang. Tên các trang kho ảnh (Pexels, Pixabay) **không** được in lên trang:
+`src/lib/chuoi-cam.js` chặn chúng ("ảnh kho").
 
-- **T.Tseng, CC BY 2.0:** kiểm lại bằng API của Wikimedia Commons ngày 23/11/2026 (`LicenseShortName = CC BY 2.0`,
-  `AttributionRequired = true`, tác giả T.Tseng).
-- **Pexels, Pixabay:** đợt 1 (PR #212) lấy nguồn và giấy phép từ ghi chú của video đào tạo thịt bò 13/11/2026
-  (`05_VanHanh/04_Training/00_Video_DaoTao_ThitBo_2026-11-13/anh-minh-hoa/anh-that/nguon-va-giay-phep.md`, trên OneDrive, không
-  nằm trong repo) vì hai trang chặn trình duyệt tự động. **Đợt 2 (23/11/2026) kiểm lại trang gốc bằng Chrome của Khánh** (Claude
-  in Chrome, không vượt màn xác minh nào): ảnh ribeye trên Pexels hiện tác giả Tiago Morheto, giấy phép "Free"; hai ảnh BlackRiv
-  trên Pixabay (nạc vai, lõi vai) hiện "Pixabay Content License"; hai ảnh mới hiện tác giả 홍대앞고깃집 và "Pixabay Content
-  License". Ảnh dẻ sườn 7683984 cùng tác giả (thấy ở lưới kết quả Pixabay, chưa mở trang riêng). Ảnh Pexels tải lại được từ máy chủ
-  ảnh của Pexels (1600 × 1067).
-- Ba ảnh (dẻ sườn bò, nạc vai bò, lõi vai bò) chỉ có bản 900 px; ảnh đầu thăn ngoại cắt từ bản 1600 px, ảnh diềm thăn bò từ
-  bản 1920 px. Mọi bản đã dựng không vượt 640 px (`danh-sach.json`, id `phan-bo-*`) để giữ phần trống của thư mục `public/anh`
-  (8 MB): năm ảnh đợt 1 dùng khoảng 468 KB (thư mục 7.746.918 byte); hai ảnh đợt 2 thêm khoảng 177 KB (AVIF 45, WebP 60): **7.923.813 byte, còn trống 464.795 byte (≈ 0,44 MB)**.
+## Ảnh đang dùng
 
-## Ảnh diềm thăn bò chỉnh bằng AI (đang dùng)
+| Id ảnh (`public/anh/`) | Phần thịt | Ảnh | Nguồn | Đã làm gì |
+|---|---|---|---|---|
+| `phan-bo-dau-than-ngoai` | Đầu thăn ngoại (ribeye) | Một lát ribeye trên giấy thấm trong khay đen, tem cân ghi "Đầu thăn ngoại" | Ảnh của quán: thư viện ảnh Google Drive `Beeftown_Footage/01_ThitBo/2026-12-05_6KhayTrenBan_Anh01.jpg` (khay giữa hàng dưới) | Nắn thẳng, xoay ngang, khung 4:3 theo khay, cân màu theo tem; 1600 × 1200, bỏ EXIF |
+| `phan-bo-de-suon` | Dẻ sườn bò (galbisal) | Khay dẻ sườn nhìn từ trên xuống, tem ghi "Dẻ sườn bò" | Ảnh của quán: `Beeftown_Footage/01_ThitBo/2026-12-05_6KhayTrenBan_Anh01.jpg` (khay trái hàng trên) | Như trên |
+| `phan-bo-diem-than` | Diềm thăn bò (anchangsal) | Một khay diềm thăn thái lát, tem ghi "(Outside Skirt)" | Ảnh của quán: `Beeftown_Footage/01_ThitBo/2026-12-09_KhayTrongBep_Anh01.jpg` (khay phải hàng giữa) | Như trên; ảnh chụp chéo trên bàn bếp inox nên nắn thẳng nhiều hơn, ấm màu thêm |
+| `phan-bo-nac-vai` | Nạc vai bò (chuck eye roll) | Một lát nạc vai trong khay đen, tem ghi "Nạc vai bò (Chuck Eye Roll)" | Ảnh của quán: `Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh01.jpg` | Như trên |
+| `phan-bo-loi-vai-nguyen-gan` | Lõi vai bò nguyên gân (oyster blade) | Ba miếng trong khay đen, tem ghi "Lõi vai bò nguyên gân" | Ảnh của quán: `Beeftown_Footage/01_ThitBo/2026-12-05_6KhayTrenBan_Anh01.jpg` (khay trái hàng dưới) | Như trên |
+| `phan-bo-loi-vai` | Lõi vai bò (flat iron) | Miếng flat iron đã lọc gân giữa, nền be | BlackRiv, Pixabay Content License (dùng thương mại, không đòi ghi nguồn): pixabay.com/photos/flat-iron-steak-seemed-beef-meat-3072106/ | Cắt 4:3 |
+| `phan-bo-la-galbi` | LA Galbi (sườn bò cắt ngang) | Lát thịt bò đã ướp trên khay đen | 홍대앞고깃집, Pixabay Content License (kiểm lại trang gốc 23/11/2026): pixabay.com/photos/…-7683982/ (tiêu đề "Marinated Korean beef ribs", thẻ "La갈비") | Cắt 4:3 (1137 × 853); không chỉnh màu. Ảnh không thấy rõ mặt cắt xương tròn của kiểu flanken, nên alt chỉ tả "lát thịt bò đã ướp" |
 
-Ảnh gốc của T.Tseng ám hồng cánh sen và có vệt hơi nước trên vỉ. Ngày 23/11/2026 chỉnh bằng cầu nối GPT (`image_generate`, chế độ
-sửa ảnh, một lượt, khoảng một phút, ảnh mẫu là bản cắt 4:3 chưa chỉnh): thịt đỏ tự nhiên, vân mỡ rõ, vỉ sạch, **đẹp hơn rõ rệt**
-bản chỉnh màu bằng Pillow. Đây là **ảnh AI** — GPT vẽ lại toàn bộ điểm ảnh, vân mỡ không còn giống hệt ảnh gốc — nên theo
-`AGENTS.md` bình thường phải có nhãn "Ảnh minh họa". **Khánh quyết 23/11/2026: dùng bản GPT, không nhãn.** Đây là ngoại lệ có
-chủ đích cho đúng ảnh này (`phan-bo-diem-than`, khai `minhHoa: false`); không ảnh AI nào khác được bỏ nhãn.
-
-- Điều kiện giữ lại: dòng nguồn ảnh cuối trang nói "chỉnh sửa bằng AI" ở ba thứ tiếng (test-cong-khai-phan-bo nhóm 6); alt tả đúng thứ
-  nhìn thấy, không nói đây là ảnh quán; ảnh chỉ dùng cho trang này.
-- Ảnh GPT (PNG 1448 × 1086) và bản Pillow cũ để trong thư mục ghi chú của phiên làm việc, ngoài repo (`.gitignore` chặn `*.png`).
-  Muốn trả về bản Pillow: bỏ chỉnh AI trong `danh-sach.json` (đổi `goc` về JPG 800 × 600 cắt từ ảnh Commons, hạ bão hòa vùng đỏ),
-  chạy `tao-co-anh.py`, sửa dòng nguồn ảnh và `DA_CHINH_AI` của `test-cong-khai-anh.mjs`.
+Ảnh khay chụp bằng điện thoại ở quán ngày 05, 07 và 09/12/2026, đã có trong mục lục thư viện
+(`Beeftown_Footage/00_MucLuc_Footage.xlsx`). Không mặt người, không bàn tay. **Số tiền trên tem cân đã làm mờ**
+(đơn giá mỗi 100 g và thành tiền; ở ảnh diềm thăn tem nhỏ nên mờ cả phần chữ cạnh logo): trang không công bố giá bò tại quầy
+("giá thật của từng khay chỉ có ở quầy", `web/THIET-KE.md` mục 1; brief chụp mục 8: "ảnh có số tiền là công bố giá"). Tên phần
+thịt, ngày, logo trên tem giữ rõ. Làm mờ bằng Pillow (Gaussian, viền mềm), không qua công cụ AI; bản chưa làm mờ nằm cạnh bản cắt
+(`<id>-4x3_nguyen.jpg`). Muốn để lộ giá thì dựng lại từ bản đó. Bản cắt trước ngày làm đồng bộ ở `goc/_truoc_khay_dong_bo/`.
 
 ## Ảnh gốc để dựng lại
 
-Ảnh gốc (JPG đã cắt 4:3) **không vào repo** (`.gitignore` chặn `*.jpg`). Muốn dựng lại cỡ ảnh: tải lại từng ảnh theo cột "Trang
-gốc", cắt đúng khung như cột "Đã làm gì", đặt tên `phan-bo-<…>-4x3.jpg` rồi chạy `tao-co-anh.py` như
+Ảnh gốc **không vào repo** (`.gitignore` chặn `*.jpg`, `*.png`). Năm ảnh khay: bản đã cắt 4:3 (1600 × 1200, sRGB, không EXIF) ở
+`Claude outputs/Anh_that_web_2026-12-12/goc/<id>-4x3.jpg` trên OneDrive; ảnh gốc ở thư viện ảnh của quán (cột "Nguồn"). Hai ảnh
+Pixabay: tải lại theo cột "Nguồn", cắt 4:3, đặt tên `phan-bo-<…>-4x3.jpg`. Rồi chạy `tao-co-anh.py --chi <id>` như
 `web/THIET-KE.md` mục 7, "Dựng lại tài sản". Bản dựng trong `public/anh/` là bản đang dùng.
+
+## Ảnh đã thay (lịch sử)
+
+| Id ảnh | Ảnh cũ | Tác giả, giấy phép | Dùng từ, tới |
+|---|---|---|---|
+| `phan-bo-dau-than-ngoai` | Miếng ribeye sống trên thớt gỗ | Tiago Morheto, Pexels License, pexels.com/photo/29095929/ | 23/11 tới 12/12/2026 |
+| `phan-bo-de-suon` | Dẻ sườn trong tô inox | 홍대앞고깃집, Pixabay Content License, ảnh số 7683984 | 23/11 tới 12/12/2026 |
+| `phan-bo-diem-than` | Một lát diềm thăn trên vỉ nướng tròn | T.Tseng, **CC BY 2.0** (bắt buộc ghi tên, giấy phép, việc đã chỉnh), commons.wikimedia.org/wiki/File:Yazawa_cut_harami_(sliced_outside_skirt)_(24034830974).jpg; cắt 4:3 rồi **chỉnh sửa bằng AI** (GPT qua cầu nối Codex, 23/11/2026: sửa màu, bỏ hơi nước), Khánh duyệt dùng không nhãn | 23/11 tới 12/12/2026; trong thời gian đó trang có khối "Nguồn ảnh" ghi tác giả, giấy phép và "chỉnh sửa bằng AI" |
+| `phan-bo-nac-vai` | Khối chuck roll nguyên miếng trên nền be | BlackRiv, Pixabay Content License, pixabay.com/photos/beef-chuck-roll-meat-raw-food-2864657/ | 23/11 tới 12/12/2026 |
+| `phan-bo-ba-chi` | Lát thịt bò thái mỏng | 홍대앞고깃집, Pixabay Content License, ảnh số 7683988 | 23/11 tới 04/12/2026 (quán thôi bán ba chỉ bò, mục bỏ) |
+
+Lõi vai bò nguyên gân (thêm 04/12/2026) hiện khung chờ khay (`KhungAnh`) từ 04/12 tới 12/12/2026: không dùng lại ảnh flat iron
+vì ảnh đó không có gân.
 
 ## Việc cần Khánh biết
 
-1. Ảnh nạc vai bò và lõi vai bò là ảnh thịt trên nền be (từ nhà bán), không phải ảnh khay hay quầy. Ảnh dẻ sườn bò là một
-   đĩa dọn ở nhà hàng, có thêm hành tây và rau trang trí.
-2. Ảnh thật chụp tại Beeftown (quầy, khay skin-pack) có thì thay: đổi tệp nguồn của id tương ứng trong `danh-sach.json`.
-3. Ảnh đã tạo lại hay chỉnh bằng AI là **ảnh AI** và theo `AGENTS.md` phải có nhãn "Ảnh minh họa". Chỉ ảnh diềm thăn bò được bỏ nhãn,
-   theo quyết định của Khánh 23/11/2026; ảnh khác chỉnh bằng AI thì phải hỏi Khánh trước.
+1. Hai ảnh còn lại không phải của quán: lõi vai bò (flat iron, nền be, ảnh nhà bán) và LA Galbi (đĩa thịt ướp). Có ảnh khay của
+   quán thì thay: đổi `goc`, `nguon` của id đó trong `danh-sach.json`, alt trong `src/lib/anh.ts`, chạy `tao-co-anh.py --chi <id>`.
+2. Ảnh đã tạo lại hay chỉnh bằng AI là **ảnh AI** và theo `AGENTS.md` phải có nhãn "Ảnh minh họa". Hiện không ảnh nào của trang
+   này là ảnh AI.

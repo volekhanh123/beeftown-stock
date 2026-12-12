@@ -19,9 +19,11 @@
  *   4. Ba thứ tiếng đủ: mọi chuỗi có vi, en, ko; bản Hàn có chữ Hàn, bản Anh không lẫn chữ Việt có dấu ngoài tên riêng.
  *   5. Đường dẫn: dòng trong CAP_DUONG_DAN (sitemap và hreflang theo đó), ba file trang khai đúng đường dẫn,
  *      tiêu đề và mô tả đúng cỡ.
- *   6. Ảnh: sáu ảnh CHỤP THẬT của người khác (minhHoa: false — không nhãn "Ảnh minh họa", Khánh quyết 23/11/2026);
- *      dòng nguồn ảnh ghi tác giả, và ảnh CC BY 2.0 ghi giấy phép, trang gốc, việc đã chỉnh. Ảnh diềm thăn bò đã chỉnh bằng AI (Khánh quyết 23/11/2026: không nhãn "Ảnh minh họa"), nên dòng nguồn nói rõ "chỉnh sửa bằng AI".
- *      Lõi vai bò nguyên gân chưa có ảnh: khung chờ khay (KhungAnh), không mượn ảnh flat iron đã lọc gân.
+ *   6. Ảnh: bảy ảnh CHỤP THẬT (minhHoa: false — không nhãn "Ảnh minh họa", Khánh quyết 23/11/2026). Từ 12/12/2026 năm phần
+ *      là ảnh khay của chính quán (thư viện ảnh của quán; alt gọi tên Beeftown), lõi vai bò và LA Galbi là ảnh của người
+ *      khác (alt không nói là ảnh của quán). Lõi vai bò nguyên gân có ảnh khay riêng, không mượn ảnh flat iron đã lọc gân.
+ *      Khối nguồn ảnh cuối trang bỏ cùng ngày (ảnh diềm thăn CC BY 2.0 đã thay; Khánh 07/12/2026: "Rồi nguồn ảnh không cần
+ *      note đâu"); nguồn từng ảnh ghi trong web/cong-cu/anh/NGUON-ANH-PHAN-BO.md.
  *   7. Trang: một h1, mỗi phần có neo (#pb-la-galbi được trang Mua thịt về trỏ tới), hỏi đáp có câu "Dẻ sườn bò là phần nào?", tên ngoại ngữ có thuộc tính lang.
  *   9. Trang gọn một nửa (07/12/2026, bản mẫu A4 Khánh duyệt): hàng chip một link #pb-<id> mỗi phần, tên hàng «Các phần thịt
  *      bò»; mỗi thẻ hiện sẵn ảnh, tên, tên gọi khác, "Cảm giác khi ăn", "Hợp với ai", link gói, gập "Nằm ở đâu", "Ăn ra
@@ -40,7 +42,7 @@ const WEB = join(GOC, 'web');
 const SRC = join(WEB, 'src');
 const nap = f => import(pathToFileURL(join(SRC, 'lib', f)).href);
 const doc = (...p) => readFileSync(join(...p), 'utf8');
-const { PHAN_BO, CHU_PHAN_BO, NGUON_ANH_DIEM_THAN } = await nap('phan-bo.ts');
+const { PHAN_BO, CHU_PHAN_BO } = await nap('phan-bo.ts');
 const { CAP_DUONG_DAN, NGON_NGU } = await nap('chu.ts');
 const { DANH_MUC_ANH } = await nap('anh.ts');
 const { timChuoiCam } = await nap('chuoi-cam.js');
@@ -57,12 +59,14 @@ const TEN_KO = { 'dau-than-ngoai': '꽃등심', 'de-suon': '갈비살', 'diem-th
   'la-galbi': 'LA갈비' };
 // Sáu phần bò ở quầy (Khánh chốt 04/12/2026): đều phải có mục trên trang.
 const SAU_PHAN_QUAY = ['dau-than-ngoai', 'nac-vai', 'diem-than', 'loi-vai', 'loi-vai-nguyen-gan', 'de-suon'];
-// Ảnh của từng phần; null = chưa có ảnh, trang hiện khung chờ khay (KhungAnh).
+// Ảnh của từng phần (12/12/2026: phần nào cũng có ảnh; lõi vai bò nguyên gân hết khung chờ khay).
 const ANH_CUA_PHAN = {
   'dau-than-ngoai': 'phan-bo-dau-than-ngoai', 'de-suon': 'phan-bo-de-suon', 'diem-than': 'phan-bo-diem-than',
-  'nac-vai': 'phan-bo-nac-vai', 'loi-vai': 'phan-bo-loi-vai', 'loi-vai-nguyen-gan': null, 'la-galbi': 'phan-bo-la-galbi',
+  'nac-vai': 'phan-bo-nac-vai', 'loi-vai': 'phan-bo-loi-vai', 'loi-vai-nguyen-gan': 'phan-bo-loi-vai-nguyen-gan', 'la-galbi': 'phan-bo-la-galbi',
 };
-const CO_ANH = Object.values(ANH_CUA_PHAN).filter(Boolean);
+const CO_ANH = Object.values(ANH_CUA_PHAN);
+// Năm ảnh khay của chính quán (thư viện ảnh của quán, 12/12/2026); hai ảnh còn lại là ảnh của người khác.
+const ANH_KHAY_QUAN = ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai-nguyen-gan'];
 const CHU_VIET_CO_DAU = /[ăâđêôơưàáạảãằắặẳẵầấậẩẫèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]/i;
 
 /** Mọi chuỗi trong một cây dữ liệu, kèm đường đi tới nó. */
@@ -72,8 +76,8 @@ function moiChuoi(x, duong = '') {
   if (x && typeof x === 'object') return Object.entries(x).flatMap(([k, v]) => moiChuoi(v, duong ? `${duong}.${k}` : k));
   return [];
 }
-const TAT_CA = [...moiChuoi(PHAN_BO, 'PHAN_BO'), ...moiChuoi(CHU_PHAN_BO, 'CHU_PHAN_BO'), ...moiChuoi(NGUON_ANH_DIEM_THAN, 'NGUON')];
-const CHU_TRANG = TAT_CA.filter(([d]) => !d.startsWith('NGUON'));
+const TAT_CA = [...moiChuoi(PHAN_BO, 'PHAN_BO'), ...moiChuoi(CHU_PHAN_BO, 'CHU_PHAN_BO')];
+const CHU_TRANG = TAT_CA;
 /** Chuỗi của một thứ tiếng: đường đi kết thúc bằng .vi / .en / .ko. */
 const theoNgon = nn => CHU_TRANG.filter(([d]) => d.endsWith(`.${nn}`));
 
@@ -117,9 +121,10 @@ await nhom('2 · CHỮ KHÔNG ĐƯỢC VIẾT', async () => {
      !/ngon nhất|tốt nhất|số một|\bbest\b|\bthe best\b|rẻ hơn|cheaper|최고|가성비/i.test(gop));
   const bi = CHU_TRANG.flatMap(([d, c]) => timChuoiCam(c).map(m => `${d}: ${m.tim_thay}`));
   ok('Qua đúng danh sách chữ cấm của trang công khai (src/lib/chuoi-cam.js) — chuỗi nào cũng sạch', bi.length === 0, bi.join(' | '));
-  // Tên các trang ảnh kho bị cấm in lên trang (chuoi-cam.js); nguồn ảnh chỉ ghi tên người chụp.
-  ok('Dòng nguồn ảnh ghi tên người chụp, không in tên trang ảnh kho (chuoi-cam.js chặn "ảnh kho")',
-     !/unsplash|pexels|pixabay|shutterstock/i.test(JSON.stringify(CHU_PHAN_BO.nguonDan) + JSON.stringify(CHU_PHAN_BO.nguonDiemThanTruoc)));
+  // Tên các trang ảnh kho bị cấm in lên trang (chuoi-cam.js). Khối nguồn ảnh bỏ ngày 12/12/2026: không còn chuỗi nguon….
+  ok('Không còn chữ của khối nguồn ảnh (nguonTieuDe, nguonDan, nguonDiemThan…) và không chuỗi nào in tên trang ảnh kho',
+     !Object.keys(CHU_PHAN_BO).some(k => /^nguon/.test(k)) && !/unsplash|pexels|pixabay|shutterstock|wikimedia|creativecommons/i.test(TAT_CA.map(([, c]) => c).join('\n')),
+     Object.keys(CHU_PHAN_BO).filter(k => /^nguon/.test(k)).join(', '));
 });
 
 await nhom('3 · LÕI VAI BÒ (FLAT IRON) VÀ LÕI VAI BÒ NGUYÊN GÂN (OYSTER BLADE) — 04/12/2026', async () => {
@@ -194,36 +199,39 @@ await nhom('5 · ĐƯỜNG DẪN, TIÊU ĐỀ, MÔ TẢ', async () => {
      /đầu thăn ngoại/.test(viS) && /dẻ sườn bò/.test(viS) && /diềm thăn bò/.test(viS));
 });
 
-await nhom('6 · ẢNH: CHỤP THẬT, KHÔNG NHÃN, CÓ NGUỒN', async () => {
+await nhom('6 · ẢNH: CHỤP THẬT, KHÔNG NHÃN, NGUỒN GHI TRONG REPO', async () => {
   for (const p of PHAN_BO) {
     const id = ANH_CUA_PHAN[p.id];
     if (id === null) continue; // chưa có ảnh: khung chờ, kiểm ở dưới
     const mt = DANH_MUC_ANH[id];
-    ok(`${id}: ảnh chụp thật (minhHoa: false), alt đủ ba thứ tiếng, không nói đây là ảnh của quán`,
+    if (ANH_KHAY_QUAN.includes(id)) {
+      ok(`${id}: ảnh khay chụp tại quán (minhHoa: false), alt đủ ba thứ tiếng, gọi tên Beeftown và tem cân của quán`,
+         !!mt && mt.minhHoa === false && ['vi', 'en', 'ko'].every(nn => typeof mt.alt?.[nn] === 'string' && /Beeftown/.test(mt.alt[nn]))
+           && /tem cân/.test(mt.alt?.vi ?? '') && /scale label/.test(mt.alt?.en ?? ''), JSON.stringify(mt));
+      continue;
+    }
+    ok(`${id}: ảnh chụp thật của người khác (minhHoa: false), alt đủ ba thứ tiếng, không nói đây là ảnh của quán`,
        !!mt && mt.minhHoa === false && ['vi', 'en', 'ko'].every(nn => typeof mt.alt?.[nn] === 'string')
-         && !/của quán|tại Beeftown|at Beeftown|Beeftown의|ảnh chụp tại|taken at/i.test(Object.values(mt.alt ?? {}).join(' ')), JSON.stringify(mt));
+         && !/Beeftown|của quán|ảnh chụp tại|taken at/i.test(Object.values(mt.alt ?? {}).join(' ')), JSON.stringify(mt));
   }
   const goi = doc(SRC, 'components', 'AnhPhanBo.astro');
   ok(`AnhPhanBo.astro gọi đúng ${CO_ANH.length} id ảnh, theo thứ tự trang, khung 4:3, hình thay là khay`,
      JSON.stringify([...goi.matchAll(/<Anh id="([^"]+)" ngonNgu=\{ngonNgu\} khung="4x3" sizes=\{sizes\} thayBang="khay" \/>/g)].map(m => m[1]))
        === JSON.stringify(CO_ANH));
-  ok('Lõi vai bò nguyên gân chưa có ảnh: khung chờ khay 4:3 (KhungAnh), không mượn ảnh lõi vai bò đã lọc gân, không có id ảnh riêng',
-     /\{phan === 'loi-vai-nguyen-gan' && <KhungAnh loai="khay" tiLe="4 \/ 3" \/>\}/.test(goi) && !/phan === 'loi-vai-nguyen-gan' && <Anh /.test(goi)
-       && !Object.keys(DANH_MUC_ANH).some(k => /nguyen-gan|oyster/.test(k)));
+  ok('Lõi vai bò nguyên gân có ảnh khay riêng (phan-bo-loi-vai-nguyen-gan), không mượn ảnh lõi vai bò đã lọc gân; AnhPhanBo không còn khung chờ KhungAnh',
+     /\{phan === 'loi-vai-nguyen-gan' && <Anh id="phan-bo-loi-vai-nguyen-gan" /.test(goi) && !/phan === 'loi-vai-nguyen-gan' && <Anh id="phan-bo-loi-vai"/.test(goi)
+       && !/<KhungAnh\b|import KhungAnh/.test(goi) && /부채살/.test(DANH_MUC_ANH['phan-bo-loi-vai-nguyen-gan']?.alt?.ko ?? ''));
   const trang = doc(SRC, 'components', 'TrangPhanBo.astro');
   // Phần template: bỏ khối --- … ---, <style> và chú thích (chú thích đầu file nhắc chuyện nhãn).
   const mauTrang = trang.replace(/^---[\s\S]*?\n---/, '').replace(/<style[^>]*>[\s\S]*?<\/style>/g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
   ok('Trang không tự gắn nhãn "Ảnh minh họa" (t.anhMinhHoa) — ảnh thật không có nhãn đó; chữ của trang cũng không có',
      !/anhMinhHoa|<figcaption class="chu-thich-anh"/.test(mauTrang) && !/minh họa|Illustrative|연출/i.test(JSON.stringify(CHU_PHAN_BO)));
-  ok('Nguồn ảnh: ảnh CC BY 2.0 có tác giả T.Tseng, giấy phép CC BY 2.0 (link creativecommons.org), trang gốc Wikimedia Commons, việc đã cắt và chỉnh màu',
-     /T\.Tseng/.test(CHU_PHAN_BO.nguonDiemThanGiua.vi) && /T\.Tseng/.test(CHU_PHAN_BO.nguonDiemThanGiua.en) && /T\.Tseng/.test(CHU_PHAN_BO.nguonDiemThanGiua.ko)
-       && /CC BY 2\.0/.test(trang) && NGUON_ANH_DIEM_THAN.giayPhep === 'https://creativecommons.org/licenses/by/2.0/'
-       && /^https:\/\/commons\.wikimedia\.org\/wiki\/File:Yazawa_cut_harami/.test(NGUON_ANH_DIEM_THAN.trang)
-       && /chỉnh sửa bằng AI/.test(CHU_PHAN_BO.nguonDiemThanSau.vi) && /retouched with AI/.test(CHU_PHAN_BO.nguonDiemThanSau.en) && /AI로/.test(CHU_PHAN_BO.nguonDiemThanSau.ko));
-  ok('Nguồn ảnh ghi tên cả ba người chụp còn lại: Tiago Morheto, BlackRiv, 홍대앞고깃집',
-     NGON_NGU.every(nn => /Tiago Morheto/.test(CHU_PHAN_BO.nguonDan[nn]) && /BlackRiv/.test(CHU_PHAN_BO.nguonDan[nn]) && /홍대앞고깃집/.test(CHU_PHAN_BO.nguonDan[nn])));
+  ok('Trang không in khối nguồn ảnh (bỏ 12/12/2026): không chữ nguon…, không CC BY, không link giấy phép hay trang gốc của ảnh',
+     !/nguon|CC BY|creativecommons|wikimedia/i.test(mauTrang), mauTrang.match(/nguon\w*|CC BY|creativecommons|wikimedia/i)?.[0]);
+  ok('phan-bo.ts không còn NGUON_ANH_DIEM_THAN (trang gốc, giấy phép của ảnh diềm thăn cũ)', !doc(SRC, 'lib', 'phan-bo.ts').includes('NGUON_ANH_DIEM_THAN'));
   const tep = doc(WEB, 'cong-cu', 'anh', 'NGUON-ANH-PHAN-BO.md');
-  ok('web/cong-cu/anh/NGUON-ANH-PHAN-BO.md ghi nguồn, tác giả, giấy phép của từng id ảnh', CO_ANH.every(id => tep.includes('`' + id + '`')) && /CC BY 2\.0/.test(tep));
+  ok('web/cong-cu/anh/NGUON-ANH-PHAN-BO.md ghi nguồn của từng id ảnh, việc làm mờ số tiền trên tem, và ảnh đã thay (diềm thăn CC BY 2.0)',
+     CO_ANH.every(id => tep.includes('`' + id + '`')) && /làm mờ/.test(tep) && /CC BY 2\.0/.test(tep));
   const duongTam = join(WEB, 'public');
   ok('Tệp nguồn ảnh nằm ngoài public/ (tên kho ảnh không lên trang)', !existsSync(join(duongTam, 'NGUON-ANH-PHAN-BO.md')));
 });
@@ -325,8 +333,8 @@ await nhom('9 · TRANG GỌN MỘT NỬA (07/12/2026, BẢN MẪU A4): CHIP, TH�
   ok('"Chọn phần thịt theo khẩu vị": tiêu đề hiện; đoạn dẫn, bảng so sánh, ghi chú dưới bảng, "Hai thứ nên nhìn trên khay" gập chung trong MỘT <details>',
      chon.indexOf('<h2 id="pb-h-chon">') < chon.indexOf('<details') && (chon.match(/<details/g) ?? []).length === 1
        && ['{c.chonDan[ngonNgu]}', '<table class="pb-bang">', '{c.bangGhiChu[ngonNgu]}', '{c.docTieuDe[ngonNgu]}'].every(x => chonGap.includes(x)));
-  ok('Nguồn ảnh cuối trang giữ nguyên trừ dòng của hình con bò: tác giả các ảnh, ảnh diềm thăn bò (trang gốc, CC BY 2.0, việc đã chỉnh)',
-     /<p class="nho">\{c\.nguonDan\[ngonNgu\]\}<\/p>\s*<p class="nho">\{c\.nguonDiemThanTruoc\[ngonNgu\]\}/.test(mau) && !/nguonConBo/.test(trang));
+  ok('Không còn khối nguồn ảnh cuối trang (bỏ 12/12/2026), không còn dòng nguồn của hình con bò: trang kết thúc ở dải đặt bàn',
+     !/c\.nguon|pb-nguon|nguonConBo/.test(mau) && !/nguonConBo/.test(trang));
 });
 
 process.exit(ketThuc('TRANG CÁC PHẦN THỊT BÒ'));
