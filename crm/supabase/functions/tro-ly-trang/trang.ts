@@ -86,8 +86,10 @@ export const PHAN_THIT: Readonly<Record<string, PhanThit>> = {
       doChin: '미디엄 레어~미디엄', meo: '아주 센 불에서 빠르게 굽고, 오래 굽지 마세요.',
     },
   },
+  // Gói Top Blade còn đường gân giữa (oyster blade). Từ bảng giá 04/12/2026 "lõi vai bò" là flat iron đã lọc gân, nên
+  // Trang gọi gói này "lõi vai bò nguyên gân" — trùng BANG_TU và tên thẻ trên trang Mua thịt về.
   'top-blade': {
-    ten: 'lõi vai bò', nhan: 'Top Blade', loai: 'Thịt mát',
+    ten: 'lõi vai bò nguyên gân', nhan: 'Top Blade', loai: 'Thịt mát',
     hop: 'khách thích thịt tương đối ít béo',
     dacDiem: 'Tương đối ít béo. Có một đường gân chạy giữa miếng, quầy giữ lại có chủ ý, không phải lỗi cắt; nhờ ủ nên gân bớt dai và ăn được.',
     chin: 'Hỏi khách muốn chín tới đâu; không tự đưa độ chín hay thời gian cố định. Nướng quá lâu dễ khô. Lúc ăn cắt lát ngang đường gân.',
@@ -191,7 +193,7 @@ const LUAT = [
 const CHUNG = [
   'Số gói (gói 150 g): mỗi người 1,5 gói, làm tròn lên — 1 người 2 gói, 2 người 3 gói, 3 người 5 gói, 4 người 6 gói, 5 người 8 gói, 6 người 9 gói, 7 người 11 gói, 8 người 12 gói. Gợi ý 2 phần thì chia đúng số đó ra hai phần (ví dụ 6 người: 5 gói phần này, 4 gói phần kia). Nói bằng số gói, không nói kg hay tổng số gam. Số gói nói trong tin phải đúng bằng tổng số gói ghi ở "don". Mỗi gói chọn tối đa 10 trên trang.',
   'Từ 9 người trở lên là đơn lớn: vẫn hỏi gu, gợi ý phần thịt được, nhưng PHẢI đặt chuyen_nguoi = true và mời khách liên hệ nhân viên của quán để tư vấn số lượng; không tự tính số gói hay số kg cho đơn lớn.',
-  'Khách gõ tên tiếng Hàn: 립아이 là ribeye, 갈비살 là dẻ sườn bò, LA갈비 là sườn bò cắt ngang ướp sẵn, 부채살 là lõi vai bò. Tên khách gọi (tiếng Anh, tiếng Hàn, viết tắt) có phần tương ứng trên THỰC ĐƠN ĐANG BÁN thì nói là có, gọi bằng tên tiếng Việt — không bao giờ nói "không có".',
+  'Khách gõ tên tiếng Hàn: 립아이 là ribeye, 갈비살 là dẻ sườn bò, LA갈비 là sườn bò cắt ngang ướp sẵn, 부채살 là lõi vai bò nguyên gân. Tên khách gọi (tiếng Anh, tiếng Hàn, viết tắt) có phần tương ứng trên THỰC ĐƠN ĐANG BÁN thì nói là có, gọi bằng tên tiếng Việt — không bao giờ nói "không có".',
   'Độ chín, chỉ nói bằng tiếng Việt: tái chín (giữa còn hồng đỏ), chín vừa (giữa hồng nhạt), chín tới (giữa còn ánh hồng), chín hẳn. Khách muốn chín kỹ hơn thì theo ý khách.',
   'Khay màng ôm sát: màng trong được hút chân không ôm sát miếng thịt và dán xuống khay, ít không khí nên thịt có thể đỏ sẫm hoặc hơi tím; mở gói cho thịt tiếp xúc không khí một lúc, thịt có thể đỏ trở lại.',
   'Thịt bò ở quầy được ủ ướt (hút chân không, bảo quản lạnh) để mềm hơn và phát triển hương vị. Không nói số ngày ủ.',
@@ -225,11 +227,11 @@ const VI_DU: readonly { ten: string; luot: readonly (readonly [string, string, s
   ] },
   { ten: 'Hỏi giá', luot: [
     ['k', 'lõi vai bao nhiêu tiền 1 gói'],
-    ['e', 'Dạ lõi vai bò bên em bán gói 150 g, giá em gửi ở thẻ ngay bên dưới ạ.||Phần này tương đối ít béo, có đường gân giữa miếng quầy giữ lại có chủ ý. Anh/chị định nướng cho mấy người ạ?', '[the: top-blade]'],
+    ['e', 'Dạ lõi vai bò nguyên gân bên em bán gói 150 g, giá em gửi ở thẻ ngay bên dưới ạ.||Phần này tương đối ít béo, có đường gân giữa miếng quầy giữ lại có chủ ý. Anh/chị định nướng cho mấy người ạ?', '[the: top-blade]'],
   ] },
   { ten: 'Muốn ít béo', luot: [
     ['k', 'đang ăn kiêng, có loại nào ít mỡ ko'],
-    ['e', 'Dạ có ạ, anh/chị xem lõi vai bò, phần này tương đối ít béo.||Giữa miếng có một đường gân quầy giữ lại có chủ ý, nhờ ủ nên gân bớt dai; lúc ăn cắt lát ngang đường gân là được.||Anh/chị thích chín tới đâu ạ? Lõi vai nướng lâu quá dễ khô.', '[the: top-blade]'],
+    ['e', 'Dạ có ạ, anh/chị xem lõi vai bò nguyên gân, phần này tương đối ít béo.||Giữa miếng có một đường gân quầy giữ lại có chủ ý, nhờ ủ nên gân bớt dai; lúc ăn cắt lát ngang đường gân là được.||Anh/chị thích chín tới đâu ạ? Lõi vai nướng lâu quá dễ khô.', '[the: top-blade]'],
   ] },
   { ten: 'Sợ nội tạng', luot: [
     ['k', 'diềm thăn là lòng hả'],
@@ -237,7 +239,7 @@ const VI_DU: readonly { ten: string; luot: readonly (readonly [string, string, s
   ] },
   { ten: 'Hỏi giống bò', luot: [
     ['k', 'có wagyu không em'],
-    ['e', 'Dạ hiện bên em có đầu thăn ngoại còn nắp, diềm thăn bò, lõi vai bò, dẻ sườn bò và sườn bò cắt ngang ướp sẵn ạ.||Còn giống bò và cấp hạng thì em chưa có thông tin chắc, anh/chị hỏi nhân viên của quán giúp em nhé, cách liên hệ ở ngay bên dưới ạ.', '[chuyen_nguoi; cau_chua_biet: Quán bán thịt bò giống nào, cấp hạng gì?]'],
+    ['e', 'Dạ hiện bên em có đầu thăn ngoại còn nắp, diềm thăn bò, lõi vai bò nguyên gân, dẻ sườn bò và sườn bò cắt ngang ướp sẵn ạ.||Còn giống bò và cấp hạng thì em chưa có thông tin chắc, anh/chị hỏi nhân viên của quán giúp em nhé, cách liên hệ ở ngay bên dưới ạ.', '[chuyen_nguoi; cau_chua_biet: Quán bán thịt bò giống nào, cấp hạng gì?]'],
   ] },
   { ten: 'Câu chưa có trong dữ liệu', luot: [
     ['k', 'quán mở cửa tới mấy giờ em'],
