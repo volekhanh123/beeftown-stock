@@ -20,8 +20,8 @@
  *      tên biểu tượng: chú thích ghi chuyện cũ là chỗ người sau chép lại.
  *   3. Ba câu chỉ đường đang dùng (vi, en, ko) là câu chung của chu.ts, và có mặt ở trang Đến
  *      Beeftown của cả ba thứ tiếng: trong khối địa chỉ (LenTang3) và trong thẻ mô tả của trang.
- *   4. JSON-LD: streetAddress là "Tầng 3, 63 Hồ Tùng Mậu"; không có tên phường nào — phường của
- *      63 Hồ Tùng Mậu chưa có giấy xác nhận nên không ghi.
+ *   4. JSON-LD: streetAddress là "Tầng 3, 63 Hồ Tùng Mậu", addressLocality "Phường Sài Gòn" (Khánh
+ *      xác nhận 12/12/2026); địa chỉ in trên trang có vế "phường Sài Gòn", màn đầu thì bỏ.
  *   5. Dòng pháp nhân còn nguyên từng ký tự. Địa chỉ chép theo mục 4 giấy chứng nhận đăng ký địa điểm
  *      kinh doanh (thay đổi lần 2 ngày 20/10/2026), cùng số điện thoại, khớp Thông tin doanh nghiệp trên
  *      Meta (Meta sửa 26/10/2026) cho hồ sơ xác minh doanh nghiệp; đổi nó là việc Khánh quyết, không
@@ -33,14 +33,15 @@
  *   8. Bảng từ của máy dịch (web/src/lib/may-dich.ts) không còn tên khu của địa chỉ khác, và giữ
  *      nguyên "Hồ Tùng Mậu", dịch "Tầng 3", "thang máy" như trang đang viết.
  *
- * Chữ khách đọc (không ghi phường / quận, không kể chuyện đổi địa điểm, không bịa chỗ gửi xe, lối cho
+ * Chữ khách đọc (không ghi phường / quận nào ngoài "phường Sài Gòn" và "Quận 1 cũ", không kể chuyện đổi địa điểm, không bịa chỗ gửi xe, lối cho
  * xe lăn hay số đo) kiểm ở test-cong-khai-cau-chu.mjs nhóm 7 — file đó đọc câu từ cây cú pháp của
  * Astro. Trang đã dựng kiểm ở web/kiem-tra/trinh-duyet.mjs; trang có bản công bố kiểm ở
  * web/kiem-tra/thu-day-du.mjs nhóm 7. Mẫu tìm chữ sai dùng chung: web/kiem-tra/mau-dia-diem.mjs.
  *
- * KHI CÓ GIẤY XÁC NHẬN TÊN PHƯỜNG, sửa cùng lúc: DIA_CHI_PHAN và diaChiCoCauTruc() (mã); nhóm 4 của
- * file này; test-cong-khai-trang-chu.mjs nhóm 4; luật PHUONG_QUAN và bảng câu thử trong
- * web/kiem-tra/mau-dia-diem.mjs; kiểm tra JSON-LD trong web/kiem-tra/trinh-duyet.mjs.
+ * PHƯỜNG: Khánh xác nhận 12/12/2026 "Đúng, phường Sài Gòn". Nhóm 4 giữ đúng từng chữ địa chỉ có phường
+ * (DIA_CHI_PHAN, diaChiCoCauTruc()); đổi thì sửa cùng lúc test-cong-khai-trang-chu.mjs nhóm 4, luật
+ * PHUONG_SAI_GON / PHUONG_QUAN trong web/kiem-tra/mau-dia-diem.mjs và kiểm tra JSON-LD trong
+ * web/kiem-tra/trinh-duyet.mjs.
  */
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
@@ -166,7 +167,7 @@ await nhom('1 · KHÔNG FILE NÀO CỦA TRANG CÔNG KHAI CÒN ĐỊA CHỈ KHÁC
   const thay = timDong(FILE_CONG_KHAI, TEN_DIA_CHI_KHAC);
   const ngoaiLe = thay.filter(d => d.file === 'web/src/lib/chu.ts' && d.chu === DONG_PHAP_NHAN_TRONG_MA);
   const sai = thay.filter(d => !ngoaiLe.includes(d));
-  ok('Không dòng nào ghi tên đường hay tên phường của địa chỉ khác (Hàm Nghi, Nguyễn Thái Học, Cầu Ông Lãnh, phường Sài Gòn, Võ Trường Toản…)',
+  ok('Không dòng nào ghi tên đường hay tên phường của địa chỉ khác (Hàm Nghi, Nguyễn Thái Học, Cầu Ông Lãnh, Võ Trường Toản…)',
      sai.length === 0, `${sai.length} dòng: ${inDong(sai)}`);
   ok('Ngoại lệ duy nhất là ĐÚNG MỘT dòng: PHAP_NHAN.diaChi trong web/src/lib/chu.ts', ngoaiLe.length === 1,
      `${ngoaiLe.length} dòng khớp`);
@@ -239,26 +240,25 @@ await nhom('3 · BA CÂU CHỈ ĐƯỜNG ĐANG DÙNG (CHỜ KHÁNH DUYỆT CHỮ
 });
 
 // ===========================================================================
-await nhom('4 · JSON-LD: streetAddress ĐÚNG, KHÔNG CÓ TÊN PHƯỜNG', async () => {
+await nhom('4 · JSON-LD: streetAddress ĐÚNG, PHƯỜNG SÀI GÒN (KHÁNH XÁC NHẬN 12/12/2026)', async () => {
   const dc = diaChiCoCauTruc(NEN);
   ok('JSON-LD chưa công bố: streetAddress là "Tầng 3, 63 Hồ Tùng Mậu"', dc.streetAddress === 'Tầng 3, 63 Hồ Tùng Mậu', JSON.stringify(dc));
-  ok('JSON-LD chưa công bố: đúng bốn trường @type, streetAddress, addressRegion "TP.HCM", addressCountry "VN"',
-     JSON.stringify(dc) === JSON.stringify({ '@type': 'PostalAddress', streetAddress: 'Tầng 3, 63 Hồ Tùng Mậu', addressRegion: 'TP.HCM', addressCountry: 'VN' }),
+  ok('JSON-LD chưa công bố: đúng năm trường @type, streetAddress, addressLocality "Phường Sài Gòn", addressRegion "TP.HCM", addressCountry "VN"',
+     JSON.stringify(dc) === JSON.stringify({ '@type': 'PostalAddress', streetAddress: 'Tầng 3, 63 Hồ Tùng Mậu', addressLocality: 'Phường Sài Gòn', addressRegion: 'TP.HCM', addressCountry: 'VN' }),
      JSON.stringify(dc));
-  ok('JSON-LD chưa công bố: không có addressLocality — phường của 63 Hồ Tùng Mậu chưa có giấy xác nhận', !('addressLocality' in dc), JSON.stringify(dc));
-  ok('JSON-LD chưa công bố: không chữ "phường", "ward", "Sài Gòn", "Hàm Nghi" ở bất kỳ trường nào',
-     !/phường|\bward\b|Sài Gòn|Hàm Nghi/iu.test(JSON.stringify(dc)), JSON.stringify(dc));
+  ok('JSON-LD chưa công bố: không "ward", "Hàm Nghi", "An Khánh" ở bất kỳ trường nào',
+     !/\bward\b|Hàm Nghi|An Khánh/iu.test(JSON.stringify(dc)), JSON.stringify(dc));
 
   ok('JSON-LD chưa công bố: không ghi quận (schema.org không có trường quận; "Quận 1 cũ" nằm ở địa chỉ in trên trang và thẻ mô tả)',
      !/quận|district|1군/iu.test(JSON.stringify(dc)), JSON.stringify(dc));
 
-  ok('DIA_CHI_PHAN không có khóa phuong, và ngoài khu "Quận 1 cũ" không giá trị nào là tên phường hay quận',
-     !('phuong' in DIA_CHI_PHAN) && DIA_CHI_PHAN.khu === 'Quận 1 cũ'
-       && !Object.entries(DIA_CHI_PHAN).filter(([k]) => k !== 'khu').some(([, v]) => /phường|quận|\bP\.\s*\S|\bQ\.?\s*\d/iu.test(v)), JSON.stringify(DIA_CHI_PHAN));
-  ok('DIA_CHI_NHA_HANG là "Tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM"', DIA_CHI_NHA_HANG === 'Tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM', DIA_CHI_NHA_HANG);
-  ok('Chưa nối database: trang in đúng địa chỉ đó; sau chữ "Tầng 3" đậm là "63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM"',
-     diaChi(NEN) === 'Tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM' && diaChiSauTang(NEN) === '63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM', `${diaChi(NEN)} | ${diaChiSauTang(NEN)}`);
-  ok('Màn đầu: bản ngắn của địa chỉ cố định giữ "Quận 1 cũ" (chỉ vế phường mới bị bỏ)', diaChiManDau(NEN) === '63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM', diaChiManDau(NEN));
+  ok('DIA_CHI_PHAN: phuong là "phường Sài Gòn", khu là "Quận 1 cũ", ngoài hai khóa đó không giá trị nào là tên phường hay quận',
+     DIA_CHI_PHAN.phuong === 'phường Sài Gòn' && DIA_CHI_PHAN.khu === 'Quận 1 cũ'
+       && !Object.entries(DIA_CHI_PHAN).filter(([k]) => k !== 'khu' && k !== 'phuong').some(([, v]) => /phường|quận|\bP\.\s*\S|\bQ\.?\s*\d/iu.test(v)), JSON.stringify(DIA_CHI_PHAN));
+  ok('DIA_CHI_NHA_HANG là "Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, Quận 1 cũ, TP.HCM"', DIA_CHI_NHA_HANG === 'Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, Quận 1 cũ, TP.HCM', DIA_CHI_NHA_HANG);
+  ok('Chưa nối database: trang in đúng địa chỉ đó; sau chữ "Tầng 3" đậm là "63 Hồ Tùng Mậu, phường Sài Gòn, Quận 1 cũ, TP.HCM"',
+     diaChi(NEN) === 'Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, Quận 1 cũ, TP.HCM' && diaChiSauTang(NEN) === '63 Hồ Tùng Mậu, phường Sài Gòn, Quận 1 cũ, TP.HCM', `${diaChi(NEN)} | ${diaChiSauTang(NEN)}`);
+  ok('Màn đầu: bản ngắn của địa chỉ cố định bỏ vế "phường Sài Gòn", giữ "Quận 1 cũ"', diaChiManDau(NEN) === '63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM', diaChiManDau(NEN));
 
   const layout = docSrc('layouts', 'Trang.astro');
   ok('Trang.astro: địa chỉ của JSON-LD lấy từ diaChiCoCauTruc(nd), mô tả nhà hàng lấy từ câu nền moTaNgan',
@@ -330,7 +330,7 @@ await nhom('6 · CÁCH GHI ĐỊA ĐIỂM TỪNG THỨ TIẾNG; KHÔNG GỌI LÀ
     ok(`pages/${f.join('/')}: thẻ mô tả ghi "${mong}"`, moTa.includes(mong), moTa);
   }
 
-  // Thẻ tiêu đề và mô tả của MỌI trang công khai: không vế phường / quận nào (chưa có giấy xác nhận).
+  // Thẻ tiêu đề và mô tả của MỌI trang công khai: không vế phường / quận nào ngoài hai cụm được phép (PHUONG_QUAN).
   const theMeta = TRANG_GOC.filter(f => f.endsWith('.astro')).flatMap(f => [...doc(f).matchAll(/\b(tieuDe|moTa)="([^"]*)"/g)]
     .map(m => ({ file: tuGoc(f), the: m[1], chu: m[2], thay: PHUONG_QUAN.tim(m[2]) })));
   ok(`Thẻ tiêu đề và mô tả của ${TRANG_GOC.filter(f => f.endsWith('.astro')).length} trang (${theMeta.length} thẻ): không ghi tên phường hay quận nào`,

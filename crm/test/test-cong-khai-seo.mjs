@@ -144,7 +144,7 @@ await nhom('1 · TIÊU ĐỀ VÀ MÔ TẢ: ĐỘ DÀI, TỪ KHÓA, CHỮ CẤM, 
   for (const f of ['index.astro', 'en/index.astro', 'ko/index.astro']) {
     ok(`pages/${f}: mô tả trang chủ là câu nền moTaNgan (hoặc mo_ta_og đã duyệt) — không truyền moTa riêng`, !/moTa=/.test(doc(SRC, 'pages', f)) && !doc(SRC, 'pages', f).includes('moTaTrangChu'));
   }
-  ok('Địa chỉ in trên trang (DIA_CHI_NHA_HANG) ghi "Quận 1 cũ", không tên phường', DIA_CHI_NHA_HANG.includes('Quận 1 cũ') && !PHUONG_QUAN.tim(DIA_CHI_NHA_HANG), DIA_CHI_NHA_HANG);
+  ok('Địa chỉ in trên trang (DIA_CHI_NHA_HANG) ghi "phường Sài Gòn, Quận 1 cũ", không tên phường hay quận nào khác', DIA_CHI_NHA_HANG.includes('phường Sài Gòn, Quận 1 cũ') && !PHUONG_QUAN.tim(DIA_CHI_NHA_HANG), DIA_CHI_NHA_HANG);
 });
 
 // ===========================================================================

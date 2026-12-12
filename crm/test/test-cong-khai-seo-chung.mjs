@@ -154,10 +154,10 @@ await nhom('4 · TRANG CHỦ: TIÊU ĐỀ, H1, ĐOẠN GIỚI THIỆU', async ()
     const g = chu(nn).gioiThieuNhaHang.replace('{diaChi}', DIA_CHI_NHA_HANG);
     ok(`[${nn}] đoạn giới thiệu trang chủ dài 40–60 từ`, tu(g) >= 40 && tu(g) <= 60, `${tu(g)} từ`);
     ok(`[${nn}] đoạn giới thiệu nói loại hình, tầng 3, 63 Hồ Tùng Mậu và khu vực "${KHU[nn]}"`, g.includes('Hồ Tùng Mậu') && g.includes('63') && g.includes(KHU[nn]), g.slice(0, 120));
-    ok(`[${nn}] đoạn giới thiệu không tên phường, không chữ cấm, không giờ / giá / chỗ gửi xe`, !PHUONG_QUAN.tim(g) && timChuoiCam(g).length === 0 && !/\d{1,2}:\d{2}|₫|\d\s?đ|VND|gửi xe|parking|주차/iu.test(g));
+    ok(`[${nn}] đoạn giới thiệu không tên phường nào khác "phường Sài Gòn", không chữ cấm, không giờ / giá / chỗ gửi xe`, !PHUONG_QUAN.tim(g) && timChuoiCam(g).length === 0 && !/\d{1,2}:\d{2}|₫|\d\s?đ|VND|gửi xe|parking|주차/iu.test(g));
   }
-  ok('[vi] đoạn giới thiệu mở đầu đúng câu "Beeftown là nhà hàng bò nướng tại bàn ở Tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM." (sau khi thay địa chỉ)',
-     chu('vi').gioiThieuNhaHang.replace('{diaChi}', DIA_CHI_NHA_HANG).startsWith('Beeftown là nhà hàng bò nướng tại bàn ở Tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM.'));
+  ok('[vi] đoạn giới thiệu mở đầu đúng câu "Beeftown là nhà hàng bò nướng tại bàn ở Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, Quận 1 cũ, TP.HCM." (sau khi thay địa chỉ)',
+     chu('vi').gioiThieuNhaHang.replace('{diaChi}', DIA_CHI_NHA_HANG).startsWith('Beeftown là nhà hàng bò nướng tại bàn ở Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, Quận 1 cũ, TP.HCM.'));
   ok('[vi] địa chỉ trong đoạn giới thiệu là "{diaChi}" (thay lúc dựng trang bằng diaChi(nd) — bản công bố trong /noi-bo thắng), không viết cứng',
      chu('vi').gioiThieuNhaHang.includes('{diaChi}') && !chu('vi').gioiThieuNhaHang.includes('Hồ Tùng Mậu')
        && kmd.includes("const gioiThieuNhaHang = t.gioiThieuNhaHang.replace('{diaChi}', () => diaChi(nd));"));

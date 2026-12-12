@@ -31,9 +31,10 @@
  *      riêng ngay cạnh GS25; có thang máy: Khánh xác nhận 11/10/2026): chân trang có "63 Hồ Tùng
  *      Mậu"; trang chủ, Đến Beeftown, Hỏi bàn in đúng từng chữ câu chỉ đường đang
  *      dùng TRONG nội dung chính (chữ của câu là Claude đề xuất, chờ Khánh duyệt);
- *      JSON-LD ghi streetAddress "Tầng 3, 63 Hồ Tùng Mậu", không có tên phường; ngoài
- *      dòng pháp nhân, cả trang không còn địa chỉ nào khác và không ghi tên phường,
- *      quận nào (trừ "Quận 1 cũ", Khánh quyết 23/11/2026: chân trang ghi khu vực đó);
+ *      JSON-LD ghi streetAddress "Tầng 3, 63 Hồ Tùng Mậu", addressLocality "Phường Sài Gòn"
+ *      (Khánh xác nhận 12/12/2026); ngoài dòng pháp nhân, cả trang không còn địa chỉ nào khác
+ *      và không ghi tên phường, quận nào (trừ "phường Sài Gòn" và "Quận 1 cũ", Khánh quyết
+ *      23/11/2026: chân trang ghi khu vực đó);
  *      không còn chữ về cầu thang bộ. Mẫu tìm chữ sai: mau-dia-diem.mjs.
  *      SEO 23/11/2026: mọi trang preload phông Montserrat tự phát (không stylesheet Google
  *      cho Montserrat), JSON-LD không khai giờ khi giờ chưa công bố, trang chủ có dòng hiệu
@@ -270,6 +271,7 @@ const CAU_CHI_DUONG = {
 };
 const DUONG_NHA_HANG = '63 Hồ Tùng Mậu';
 const DIA_CHI_JSON_LD = 'Tầng 3, 63 Hồ Tùng Mậu';
+const PHUONG_JSON_LD = 'Phường Sài Gòn';   // Khánh xác nhận 12/12/2026
 // Mẫu tìm chữ sai về địa điểm nằm ở mau-dia-diem.mjs (dùng chung với hai file test của crm, có bảng
 // câu thử). Sau khi bỏ dòng pháp nhân ở trên, cả trang không được còn tên đường, tên phường của địa
 // chỉ khác — kể cả trong thẻ mô tả, JSON-LD, alt ảnh — và chữ khách đọc không được có vế phường / quận
@@ -489,12 +491,11 @@ try {
             : []),
           // Trang thật (--url) có thể đang in bản công bố của /noi-bo: cả dòng đó nằm ở streetAddress, nên chỉ
           // đòi có "63 Hồ Tùng Mậu". Bản build không database thì phải đúng từng trường của địa chỉ cố định.
-          ok(`${nhan}: JSON-LD ghi streetAddress "${DIA_CHI_JSON_LD}", không có tên phường`,
+          ok(`${nhan}: JSON-LD ghi streetAddress "${DIA_CHI_JSON_LD}", addressLocality "${PHUONG_JSON_LD}"`,
              typeof them.diaChiJsonLd?.streetAddress === 'string'
                && (URL_NGOAI
                  ? them.diaChiJsonLd.streetAddress.includes(DUONG_NHA_HANG)
-                 : them.diaChiJsonLd.streetAddress === DIA_CHI_JSON_LD && !('addressLocality' in them.diaChiJsonLd)
-                   && !/phường/iu.test(JSON.stringify(them.diaChiJsonLd)))
+                 : them.diaChiJsonLd.streetAddress === DIA_CHI_JSON_LD && them.diaChiJsonLd.addressLocality === PHUONG_JSON_LD)
                && !TEN_DIA_CHI_KHAC.tim(JSON.stringify(them.diaChiJsonLd)) && !SO_NHA_KHAC.tim(JSON.stringify(them.diaChiJsonLd)),
              JSON.stringify(them.diaChiJsonLd)),
           ok(`${nhan}: ngoài dòng pháp nhân (có đúng một lần), cả trang không còn địa chỉ nào khác ${DUONG_NHA_HANG}`,
