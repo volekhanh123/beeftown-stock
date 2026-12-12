@@ -34,11 +34,26 @@
  * trang, form hỏi bàn, Mua thịt về chạy như không có thẻ. Kiểm thử trình duyệt chặn Google ở mọi trang
  * (kiem-tra/chan-meta.mjs, MAU_GOOGLE): CI không gửi lượt nào lên tài khoản Google Ads thật.
  *
+ * GOOGLE ANALYTICS 4 (GA4) — Khánh giao 12/12/2026 (rà soát SEO beeftown.vn, việc số 2): tài khoản "Beeftown", tài sản
+ * "beeftown.vn", luồng web https://beeftown.vn, mã đo lường G-3RMB7GNTKV, do admin@beeftown.vn tạo. Đi chung khối mã gốc
+ * trên: thêm đúng một dòng gtag('config', 'G-3RMB7GNTKV') ngay sau dòng của Google Ads — một gtag.js chở cả hai đích, như
+ * Google hướng dẫn khi trang đã có thẻ Google. Đo lường nâng cao của luồng để mặc định (Bật): GA4 tự đếm lượt xem trang,
+ * cuộn trang, bấm link ra trang khác, bắt đầu điền và gửi form (chỉ tên form, không chữ trong ô), tìm kiếm trên trang,
+ * xem video, tải file. Thêm hai sự kiện của Beeftown, chỉ gửi tới GA4 (send_to), không tham số nào:
+ *   · generate_lead — thẻ "đã nhận" của form đặt bàn hiện (components/TrangDatBan.astro, cùng chỗ Meta Pixel gửi Lead),
+ *     một lần cho mỗi mã đặt bàn trong thẻ trình duyệt; mã chỉ nằm trong sessionStorage, không tới Google.
+ *   · bam_goi — bấm link gọi điện tel: (layouts/Trang.astro, cùng chỗ Meta Pixel gửi Contact).
+ *   Trong GA4 (Quản trị → Sự kiện chính) hai tên này được đánh dấu là sự kiện chính. Giữ TẮT "Thu thập dữ liệu do người
+ *   dùng cung cấp" và Google Signals của tài sản — cùng lý do với Chuyển đổi nâng cao ở trên.
+ *
  * File thuần (không import gì), như meta-pixel.ts.
  */
 
 /** Mã thẻ Google của tài khoản Google Ads Beeftown (249-464-6711). */
 export const MA_THE_GOOGLE = 'AW-18599576014';
+
+/** Mã đo lường Google Analytics 4 của luồng web beeftown.vn (tài sản "beeftown.vn", tài khoản "Beeftown"). */
+export const MA_GA4 = 'G-3RMB7GNTKV';
 
 /** Địa chỉ gtag.js của một mã thẻ — đúng địa chỉ Google đưa trong mã gốc. */
 export function urlGtag(id: string = MA_THE_GOOGLE): string {
@@ -50,10 +65,12 @@ export function urlGtag(id: string = MA_THE_GOOGLE): string {
  * tuyến đúng từng chữ — chỉ thay mã thẻ và MỘT chỗ khác với bản Google đưa: dòng `<script async src=gtag.js></script>`
  * (tải gtag.js ngay lúc đọc <head>) được thay bằng đoạn chèn gtag.js sau sự kiện `load` của cửa sổ, đặt cuối khối nội
  * tuyến (xem "TẢI SAU TRANG" ở đầu file). gtag.js được chèn trước thẻ <script> đầu tiên của trang — đúng cách mã Meta
- * Pixel chèn fbevents.js. Trang.astro in nguyên khối này trong <head>; kiểm thử so nó với bản Google đưa.
+ * Pixel chèn fbevents.js. Dòng gtag('config') thứ hai là của GA4 (xem "GOOGLE ANALYTICS 4" ở đầu file) — y dòng cuối mã
+ * Google đưa cho luồng web. Trang.astro in nguyên khối này trong <head>; kiểm thử so nó với bản Google đưa.
  */
-export function khoiMaTheGoogle(id: string = MA_THE_GOOGLE): string {
+export function khoiMaTheGoogle(id: string = MA_THE_GOOGLE, ga4: string = MA_GA4): string {
   if (!/^AW-\d{9,11}$/.test(id)) throw new Error(`Mã thẻ Google không đúng dạng: ${id}`);
+  if (!/^G-[A-Z0-9]{10}$/.test(ga4)) throw new Error(`Mã đo lường GA4 không đúng dạng: ${ga4}`);
   return `<!-- Google tag (gtag.js) -->
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -61,10 +78,67 @@ export function khoiMaTheGoogle(id: string = MA_THE_GOOGLE): string {
   gtag('js', new Date());
 
   gtag('config', '${id}');
+  gtag('config', '${ga4}');
   !function(w,d,t,s){t=d.createElement('script');t.async=!0;
   t.src='${urlGtag(id)}';
   var c=function(){s=d.getElementsByTagName('script')[0];s.parentNode.insertBefore(t,s)},
   g=function(){w.requestIdleCallback?w.requestIdleCallback(c,{timeout:2500}):w.setTimeout(c,200)};
   d.readyState==='complete'?g():w.addEventListener('load',g)}(window,document);
 </script>`;
+}
+
+/** Hai sự kiện Beeftown gửi tới GA4 (xem "GOOGLE ANALYTICS 4" ở đầu file). */
+export type SuKienGa4 = 'generate_lead' | 'bam_goi';
+
+/** Link đáng một bam_goi: chỉ link gọi điện tel:. Zalo, Messenger, link khác: GA4 tự đếm là bấm link ra ngoài. */
+export function suKienGa4CuaLink(href: string | null | undefined): 'bam_goi' | null {
+  return typeof href === 'string' && /^tel:/i.test(href.trim()) ? 'bam_goi' : null;
+}
+
+/** Những gì guiSuKienGa4 đọc từ trình duyệt — kiểm thử truyền một bản giả. */
+export interface MoiTruongGa4 {
+  gtag?: unknown;
+  sessionStorage?: Pick<Storage, 'getItem' | 'setItem'>;
+}
+
+const moiTruongGa4That = () => globalThis as unknown as MoiTruongGa4;
+
+/**
+ * Gửi một sự kiện của Beeftown tới GA4, chỉ tới GA4 (send_to), không tham số nào khác. Trả về true khi đã gọi gtag. Không
+ * bao giờ ném lỗi: gtag không có (trang 404, khối mã gốc chưa chạy) hay ném lỗi thì trả false và trang chạy tiếp. gtag.js
+ * bị chặn thì lệnh chỉ nằm trong dataLayer, không gọi mạng.
+ */
+export function guiSuKienGa4(ten: SuKienGa4, mt: MoiTruongGa4 = moiTruongGa4That()): boolean {
+  try {
+    const gtag = mt.gtag;
+    if (typeof gtag !== 'function') return false;
+    gtag('event', ten, { send_to: MA_GA4 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Khóa sessionStorage giữ các lượt đã gửi của guiSuKienGa4MotLan (theo thẻ trình duyệt). */
+export const KHOA_GA4_DA_GUI = 'bt-ga4-da-gui';
+
+/**
+ * Gửi sự kiện một lần cho mỗi khóa trong thẻ trình duyệt này (generate_lead: mã đặt bàn) — cùng lý do với
+ * guiSuKienMotLan của meta-pixel.ts: bấm Back về trang "đã nhận" thì script chạy lại. Khóa không bao giờ tới Google.
+ * Bộ nhớ bị chặn thì gửi như guiSuKienGa4. Trả về true khi lần này đã gọi gtag.
+ */
+export function guiSuKienGa4MotLan(ten: SuKienGa4, khoa: string, mt: MoiTruongGa4 = moiTruongGa4That()): boolean {
+  const luot = `${ten}:${khoa}`;
+  let daGui: string[] = [];
+  try {
+    const s = mt.sessionStorage?.getItem(KHOA_GA4_DA_GUI);
+    const d: unknown = s ? JSON.parse(s) : [];
+    if (Array.isArray(d)) daGui = d.filter((x): x is string => typeof x === 'string');
+  } catch { /* không đọc được: như chưa gửi lượt nào */ }
+  if (daGui.includes(luot)) return false;
+  const gui = guiSuKienGa4(ten, mt);
+  if (gui) {
+    try { mt.sessionStorage?.setItem(KHOA_GA4_DA_GUI, JSON.stringify([...daGui, luot].slice(-20))); } catch { /* không giữ được thì thôi */ }
+  }
+  return gui;
 }

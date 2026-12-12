@@ -220,7 +220,7 @@ await nhom('2 · GẮN Ở ĐÂU: CHỈ TRANG.ASTRO, TRỪ 404; MỌI LỜI GỌ
        && /\{daNhanYeuCau && ketQua && \(\s*<div class="the hb-the hb-da-nhan" data-ket-qua="da-nhan" data-ma=\{ketQua\.ma\}/.test(datBan)
        && /const daNhanYeuCau = ketQua\?\.ok === true;/.test(datBan));
   ok('TrangDatBan.astro: Lead chỉ khi khung kết quả là "da-nhan" và có mã, một lần cho mỗi mã',
-     /if \(khungKetQua\?\.dataset\.ketQua === 'da-nhan' && khungKetQua\.dataset\.ma\) guiSuKienMotLan\('Lead', khungKetQua\.dataset\.ma\);/.test(datBan));
+     /if \(khungKetQua\?\.dataset\.ketQua === 'da-nhan' && khungKetQua\.dataset\.ma\) \{\s*guiSuKienMotLan\('Lead', khungKetQua\.dataset\.ma\);/.test(datBan));
   const mua = doc('web/src/components/TrangMuaThitVe.astro');
   // 0113: khách đặt thẳng trên website — InitiateCheckout khi bấm Đặt hàng với giỏ có gói (đã qua chặn giỏ rỗng và
   // chặn bấm đúp), một lần cho mỗi giỏ. Mã đơn và thông tin khách không tới Meta.
