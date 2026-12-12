@@ -15,10 +15,25 @@
  *
  * Đường trình duyệt (đổi ngày giữa chừng, hỏi bàn nhanh của trang chủ, tắt JavaScript, gửi lại sau lỗi 500):
  * web/kiem-tra/thu-day-du.mjs nhóm 19.
+ *
+ * Hộp thư đặt bàn hiện nguồn (Khánh 12/12/2026: link đặt bàn của TikTok mang ?utm_source=tiktok…, nhưng
+ * /noi-bo/dat-ban không hiện nguồn nên muốn đếm theo kênh phải chạy SQL):
+ *
+ *   4. nguonDatBan / demNguon: tên thương hiệu theo utm_source (Google + maps = "Google Maps"), nguồn lạ hiện nguyên
+ *      chữ trơn, ba cột trống → null ("Website, không gắn nguồn"); đếm nhiều trước, nhóm không nguồn đứng cuối.
+ *   5. Quyền: nhân viên chi nhánh của yêu cầu đọc được ba cột utm_*; chi nhánh khác, anon, nhân sự đã nghỉ, tài khoản
+ *      không có dòng nhan_su thì không thấy dòng nào.
+ *   6. Màn pages/noi-bo/dat-ban.astro đọc ba cột, in nguồn mỗi dòng và dòng đếm, đủ vi/en, không set:html.
  */
 
-import { dungDatabase, taoBoDem, taoClientPg } from './kho-chung.mjs';
-import { chuNguon, nguonTuDiaChi, guiYeuCauDatBan, KHOA_NGUON, NGUON_TOI_DA } from '../../web/src/lib/dat-ban.ts';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { randomUUID } from 'node:crypto';
+import { dungDatabase, taoBoDem, taoClientPg, UID } from './kho-chung.mjs';
+import {
+  chuNguon, nguonTuDiaChi, guiYeuCauDatBan, KHOA_NGUON, NGUON_TOI_DA, nguonDatBan, demNguon,
+} from '../../web/src/lib/dat-ban.ts';
 
 const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — NGUỒN KHÁCH (utm_*) CỦA YÊU CẦU ĐẶT BÀN');
 const moi = await dungDatabase();
@@ -104,4 +119,76 @@ await nhom('3 · Nguồn dài có thẻ HTML, ký tự điều khiển: lưu ch�
      JSON.stringify(ghi2));
 });
 
-process.exit(ketThuc('Nguồn khách đi từ địa chỉ trang tới dat_ban.utm_*'));
+// ===========================================================================
+await nhom('4 · nguonDatBan / demNguon: tên nguồn cho hộp thư đặt bàn', async () => {
+  const nd = (source, medium = null, campaign = null) => nguonDatBan({ utm_source: source, utm_medium: medium, utm_campaign: campaign });
+  ok('tiktok / social / bio → TikTok · bio', giong(nd('tiktok', 'social', 'bio'), { ten: 'TikTok', chienDich: 'bio' }), JSON.stringify(nd('tiktok', 'social', 'bio')));
+  ok('google / maps / gbp → Google Maps · gbp (link "Tìm bàn" của Google Business)',
+     giong(nd('google', 'maps', 'gbp'), { ten: 'Google Maps', chienDich: 'gbp' }));
+  ok('Google / MAPS (hoa thường lẫn lộn) vẫn là Google Maps; google / cpc là Google',
+     nd('Google', 'MAPS')?.ten === 'Google Maps' && nd('google', 'cpc')?.ten === 'Google');
+  ok('messenger / chatbot (bot Messenger ghi, messenger-anon.ts) → Messenger, không chiến dịch',
+     giong(nd('messenger', 'chatbot'), { ten: 'Messenger', chienDich: null }));
+  ok('fb → Facebook, ig → Instagram, zalo → Zalo, TIKTOK → TikTok',
+     nd('fb')?.ten === 'Facebook' && nd('ig')?.ten === 'Instagram' && nd('zalo')?.ten === 'Zalo' && nd('TIKTOK')?.ten === 'TikTok');
+  ok('nguồn lạ hiện nguyên chữ trơn đã làm sạch: " Tờ rơi\\n" → "Tờ rơi"; thẻ HTML vẫn là chữ',
+     nd(' Tờ rơi\n')?.ten === 'Tờ rơi' && nd('<b>x</b>')?.ten === '<b>x</b>');
+  ok('nguồn dài 300 ký tự → tên tối đa 100 ký tự', [...(nd('x'.repeat(300))?.ten ?? '')].length === NGUON_TOI_DA);
+  ok('ba cột trống, null, chỉ khoảng trắng → null (Website, không gắn nguồn)',
+     nd(null) === null && nd('', '', '') === null && nd('  ', ' \t ') === null && nguonDatBan({}) === null);
+  ok('chỉ có utm_medium → tên theo medium; chỉ có utm_campaign → tên theo chiến dịch',
+     nd(null, 'email')?.ten === 'email' && giong(nd(null, null, 'tet'), { ten: 'tet', chienDich: null }));
+  ok('chiến dịch trùng tên nguồn không lặp, không phân biệt hoa thường: tiktok / x / TikTok và tiktok / x / tiktok → TikTok',
+     giong(nd('tiktok', 'x', 'TikTok'), { ten: 'TikTok', chienDich: null }) && giong(nd('tiktok', 'x', 'tiktok'), { ten: 'TikTok', chienDich: null }));
+  ok('tên thành viên của Object.prototype (constructor, __proto__, toString) hiện nguyên chữ, không thành hàm hay object',
+     ['constructor', '__proto__', 'toString', 'hasOwnProperty'].every(k => nd(k)?.ten === k),
+     JSON.stringify(['constructor', '__proto__', 'toString'].map(k => typeof nd(k)?.ten)));
+
+  const dem = demNguon([
+    { utm_source: 'tiktok' }, { utm_source: null }, { utm_source: 'TikTok', utm_campaign: 'bio' },
+    { utm_source: 'google', utm_medium: 'maps' }, {}, { utm_source: 'messenger' }, { utm_source: 'google', utm_medium: 'maps' },
+    { utm_source: 'tiktok' },
+  ]);
+  ok('demNguon: TikTok 3, Google Maps 2, Messenger 1, không nguồn 2 đứng cuối',
+     giong(dem, [{ ten: 'TikTok', so: 3 }, { ten: 'Google Maps', so: 2 }, { ten: 'Messenger', so: 1 }, { ten: null, so: 2 }]),
+     JSON.stringify(dem));
+  ok('demNguon([]) → []; chỉ dòng không nguồn → một nhóm null',
+     giong(demNguon([]), []) && giong(demNguon([{}, { utm_source: '' }]), [{ ten: null, so: 2 }]));
+  ok('demNguon: bằng số thì theo tên (Facebook trước Zalo), nhóm null vẫn cuối dù nhiều nhất',
+     giong(demNguon([{ utm_source: 'zalo' }, {}, {}, {}, { utm_source: 'facebook' }]),
+           [{ ten: 'Facebook', so: 1 }, { ten: 'Zalo', so: 1 }, { ten: null, so: 3 }]));
+});
+
+// ===========================================================================
+await nhom('5 · quyen: nhân viên chi nhánh đọc được utm_*; chi nhánh khác, anon, đã nghỉ, không nhan_su thì không', async () => {
+  const kq = await guiYeuCauDatBan(anon, formCua('/dat-ban?utm_source=tiktok&utm_medium=social&utm_campaign=bio'), null, 'vi');
+  ok('yêu cầu thử từ link TikTok được ghi', kq.ok && !!kq.ma, JSON.stringify(kq));
+  const SQL = `select utm_source, utm_medium, utm_campaign from dat_ban where ma_dat_ban = $1`;
+  const DUNG = { utm_source: 'tiktok', utm_medium: 'social', utm_campaign: 'bio' };
+  for (const [ten, uid] of [['chủ', UID.chu], ['quản lý Q1', UID.qlA], ['thu ngân Q1 (tài khoản quầy)', UID.thuNganA]]) {
+    const r = await moi.duoi(uid, SQL, [kq.ma]);
+    ok(`${ten} đọc được tiktok / social / bio`, !r.loi && r.rows?.length === 1 && giong(r.rows[0], DUNG), JSON.stringify(r));
+  }
+  for (const [ten, uid] of [['quản lý Q7 (chi nhánh khác)', UID.qlB], ['nhân sự đã nghỉ', UID.nghiViec], ['tài khoản không có nhan_su', randomUUID()]]) {
+    const r = await moi.duoi(uid, SQL, [kq.ma]);
+    ok(`${ten}: không thấy dòng nào`, !!r.loi || r.rows?.length === 0, JSON.stringify(r));
+  }
+  const a = await moi.duoiAnon(SQL, [kq.ma]);
+  ok('anon (website): không đọc được dat_ban', !!a.loi || a.rows?.length === 0, JSON.stringify(a));
+});
+
+// ===========================================================================
+await nhom('6 · Màn /noi-bo/dat-ban: đọc ba cột, in nguồn mỗi dòng và dòng đếm, đủ vi/en', async () => {
+  const trang = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'web', 'src', 'pages', 'noi-bo', 'dat-ban.astro'), 'utf8');
+  const chon = trang.match(/\.from\('dat_ban'\)\s*\.select\('([^']*)'\)/)?.[1] ?? '';
+  ok('select của danh sách có utm_source, utm_medium, utm_campaign', KHOA_NGUON.every(k => chon.split(/,\s*/).includes(k)), chon);
+  ok('mỗi dòng gọi nguonDatBan(d), dòng đếm gọi demNguon(ds)', /nguonDatBan\(d\)/.test(trang) && /demNguon\(ds\)/.test(trang));
+  ok('nhãn "Nguồn" / "Source" và "Website, không gắn nguồn" / "Website, no source tag" (dichNB vi/en)',
+     /nguon:\s*\{ vi: 'Nguồn', en: 'Source' \}/.test(trang)
+       && /khongNguon:\s*\{ vi: 'Website, không gắn nguồn', en: 'Website, no source tag' \}/.test(trang));
+  const dongNguon = trang.split('\n').filter(l => /nguon(\.ten|\.chienDich)|demTheoNguon\.map/.test(l));
+  ok('nguồn in dạng chữ (dòng in nguồn và dòng đếm không dùng set:html): chữ khách tự gõ trên địa chỉ không thành HTML',
+     dongNguon.length >= 2 && dongNguon.every(l => !/set:html/.test(l)), JSON.stringify(dongNguon));
+});
+
+process.exit(ketThuc('Nguồn khách đi từ địa chỉ trang tới dat_ban.utm_* và hộp thư đặt bàn'));
