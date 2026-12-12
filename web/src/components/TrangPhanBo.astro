@@ -29,10 +29,10 @@
  * nội dòng (<a>, <span>) nằm giữa dòng, không đứng đầu hay cuối dòng cạnh chữ.
  */
 import { chu, duongDanTuongUng } from '../lib/chu';
-import { coKenhHoiBan } from '../lib/trang-cong-khai';
+import { coKenhHoiBan, jsonTrongScript } from '../lib/trang-cong-khai';
 import { muaThitVeMo } from '../lib/dich-dat-hang';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
-import { CHU_PHAN_BO as c, PHAN_BO, type PhanBo } from '../lib/phan-bo';
+import { CHU_PHAN_BO as c, PHAN_BO, hoiDapJsonLd, type PhanBo } from '../lib/phan-bo';
 import AnhPhanBo from './AnhPhanBo.astro';
 import BieuTuong from './BieuTuong.astro';
 
@@ -64,6 +64,9 @@ function tenKhac(p: PhanBo) {
 // lấy tên riêng đứng trước ngoặc ("LA Galbi") — không chữ mới.
 const tenChip = (p: PhanBo) => p.ten[ngonNgu].replace(/\s*\(.*\)\s*$/, '');
 const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw - 40px)';
+// Hỏi đáp có cấu trúc (FAQPage): đúng các câu đang hiện ở mục "Câu hỏi thường gặp" cuối trang (lib/phan-bo.ts).
+const gocTrang = Astro.site?.origin ?? '';
+const jsonHoiDap = hoiDapJsonLd(ngonNgu, gocTrang ? gocTrang + duongDanTuongUng('/phan-thit-bo', ngonNgu) : null);
 ---
 <section class="mo-dau-trang be-kem pb-mo-dau" aria-labelledby="pb-tieu-de">
   <div class="khung">
@@ -212,6 +215,8 @@ const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw
   </div>
 </section>
 
+{/* Thẻ script cặp mở / đóng (không tự đóng "/>"): kiểm thử đọc mã nguồn tách thẻ script theo cặp. */}
+<script type="application/ld+json" set:html={jsonTrongScript(jsonHoiDap)} is:inline></script>
 {/* Hỏi đáp: dẻ sườn bò là phần nào, đầu thăn ngoại khác thăn ngoại, diềm thăn có phải nội tạng. */}
 <section class="muc be-kem" aria-labelledby="pb-h-hoi">
   <div class="khung-hep">

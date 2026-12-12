@@ -30,6 +30,8 @@
  *      sao", "Cách nướng" và dòng riêng dưới «Xem thêm» / «Thu gọn» (<details>, chạy khi tắt JavaScript); "Chọn phần thịt
  *      theo khẩu vị" gập chung một lần; hình con bò bỏ hẳn (file, <defs>, hình trong thẻ, dòng nguồn). Trang đã dựng:
  *      web/kiem-tra/trinh-duyet.mjs nhóm 14 (không mất câu nào, chip dính, nhảy đúng chỗ, bàn phím, tắt JavaScript, chiều cao).
+ *  10. Hỏi đáp có cấu trúc (12/12/2026, bản soát SEO): một khối JSON-LD FAQPage, câu hỏi và câu trả lời trùng NGUYÊN chữ
+ *      đang hiện ở mục "Câu hỏi thường gặp", đúng thứ tiếng của trang, không thêm câu nào.
  */
 
 import { readFileSync, existsSync } from 'node:fs';
@@ -42,7 +44,7 @@ const WEB = join(GOC, 'web');
 const SRC = join(WEB, 'src');
 const nap = f => import(pathToFileURL(join(SRC, 'lib', f)).href);
 const doc = (...p) => readFileSync(join(...p), 'utf8');
-const { PHAN_BO, CHU_PHAN_BO } = await nap('phan-bo.ts');
+const { PHAN_BO, CHU_PHAN_BO, hoiDapJsonLd } = await nap('phan-bo.ts');
 const { CAP_DUONG_DAN, NGON_NGU } = await nap('chu.ts');
 const { DANH_MUC_ANH } = await nap('anh.ts');
 const { timChuoiCam } = await nap('chuoi-cam.js');
@@ -335,6 +337,29 @@ await nhom('9 · TRANG GỌN MỘT NỬA (07/12/2026, BẢN MẪU A4): CHIP, TH�
        && ['{c.chonDan[ngonNgu]}', '<table class="pb-bang">', '{c.bangGhiChu[ngonNgu]}', '{c.docTieuDe[ngonNgu]}'].every(x => chonGap.includes(x)));
   ok('Không còn khối nguồn ảnh cuối trang (bỏ 12/12/2026), không còn dòng nguồn của hình con bò: trang kết thúc ở dải đặt bàn',
      !/c\.nguon|pb-nguon|nguonConBo/.test(mau) && !/nguonConBo/.test(trang));
+});
+
+// ===========================================================================
+await nhom('10 · HỎI ĐÁP CÓ CẤU TRÚC (FAQPAGE, 12/12/2026)', async () => {
+  for (const nn of NGON_NGU) {
+    const ld = hoiDapJsonLd(nn, `https://beeftown.vn/x-${nn}`);
+    ok(`${nn}: FAQPage, đủ ${CHU_PHAN_BO.hoi.length} câu, mỗi câu trùng nguyên chữ câu hỏi và câu trả lời đang hiện trên trang`,
+       ld['@context'] === 'https://schema.org' && ld['@type'] === 'FAQPage' && ld.inLanguage === nn
+         && ld.mainEntity.length === CHU_PHAN_BO.hoi.length
+         && ld.mainEntity.every((m, i) => m['@type'] === 'Question' && m.name === CHU_PHAN_BO.hoi[i].h[nn]
+           && m.acceptedAnswer['@type'] === 'Answer' && m.acceptedAnswer.text === CHU_PHAN_BO.hoi[i].d[nn]));
+    ok(`${nn}: @id và url theo đường dẫn của trang`, ld.url === `https://beeftown.vn/x-${nn}` && ld['@id'] === `https://beeftown.vn/x-${nn}#hoi-dap`);
+  }
+  const khongUrl = JSON.parse(JSON.stringify(hoiDapJsonLd('vi', null)));
+  ok('Không có địa chỉ trang (bản dựng không có Astro.site): không @id, không url, vẫn đủ hỏi đáp',
+     !('@id' in khongUrl) && !('url' in khongUrl) && khongUrl.mainEntity.length === CHU_PHAN_BO.hoi.length);
+  ok('Chữ trong JSON-LD không có chuỗi cấm của trang công khai (cùng danh sách với chữ hiện ra)',
+     NGON_NGU.every(nn => !timChuoiCam(JSON.stringify(hoiDapJsonLd(nn, null))).length));
+  const trang = doc(SRC, 'components', 'TrangPhanBo.astro');
+  ok('TrangPhanBo.astro in MỘT thẻ application/ld+json cho hỏi đáp, qua jsonTrongScript, url là gốc trang + đường dẫn Phần thịt bò của đúng thứ tiếng',
+     (trang.match(/type="application\/ld\+json"/g) ?? []).length === 1
+       && trang.includes('<script type="application/ld+json" set:html={jsonTrongScript(jsonHoiDap)} is:inline></script>')
+       && trang.includes("const jsonHoiDap = hoiDapJsonLd(ngonNgu, gocTrang ? gocTrang + duongDanTuongUng('/phan-thit-bo', ngonNgu) : null);"));
 });
 
 process.exit(ketThuc('TRANG CÁC PHẦN THỊT BÒ'));
