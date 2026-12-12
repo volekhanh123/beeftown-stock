@@ -6,7 +6,8 @@
    27/10/2026 bật cho mọi người, không hỏi đồng ý, nên trang phải nói đúng Meta
    nhận gì. Đổi sự kiện của pixel thì sửa danh sách nút ở đây, en/privacy, ko/privacy.
    Cùng mục: thẻ Google của Google Ads (lib/google-tag.ts, Khánh giao 01/12/2026) —
-   chỉ đo lượt xem trang; thêm sự kiện chuyển đổi thì kể nút ở đây và hai bản dịch.
+   đo lượt xem trang và một chuyển đổi: gửi yêu cầu đặt bàn (Khánh giao 12/12/2026,
+   components/TrangDatBan.astro); thêm sự kiện chuyển đổi thì kể nút ở đây và hai bản dịch.
    Google Analytics 4 đi chung thẻ (Khánh giao 12/12/2026): đo lường nâng cao của luồng
    và hai sự kiện bam_goi, generate_lead — đoạn "Google Analytics còn nhận" kể đúng
    những thứ đó; đổi sự kiện hay tắt bớt đo lường nâng cao thì sửa ở đây và hai bản dịch.
@@ -55,7 +56,8 @@ const nd = await docNoiDung('vi');
         xem, trang đã dẫn bạn tới đây, địa chỉ IP, loại trình duyệt và một mã
         cookie. Beeftown dùng các số này để biết quảng cáo trên Google và
         YouTube đưa bao nhiêu người tới trang, và để hiện quảng cáo của
-        Beeftown cho người đã ghé trang.</p>
+        Beeftown cho người đã ghé trang. Khi bạn gửi yêu cầu đặt bàn, thẻ này
+        báo cho Google Ads có một lượt đặt bàn, không kèm thông tin bạn điền.</p>
       <p>Cùng thẻ đó, Beeftown dùng Google Analytics, công cụ đếm lượt xem
         trang của Google, để biết bao nhiêu người ghé trang và họ xem gì. Ngoài
         những thứ kể trên, Google Analytics còn nhận cách bạn dùng trang: bạn

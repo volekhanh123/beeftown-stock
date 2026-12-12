@@ -10,6 +10,8 @@
  * Chưa có sự kiện chuyển đổi nào (đặt bàn, bấm gọi / Zalo, đặt mua thịt): mỗi sự kiện cần một "hành động chuyển đổi"
  * tạo trong Google Ads, có nhãn riêng dạng AW-18599576014/<nhãn>. Khánh tạo xong thì đợt sau gửi chúng ở đúng những chỗ
  * Meta Pixel đang gửi Contact, InitiateCheckout, Lead (lib/meta-pixel.ts) — và sửa trang Quyền riêng tư cùng PR.
+ * Đã có MỘT (Khánh giao 12/12/2026): chuyển đổi đặt bàn AW-18599576014/_iGHCJ2x9ModEM6D_KRF, dòng mã Google đưa chép
+ * nguyên văn vào components/TrangDatBan.astro, cùng nhánh thẻ "đã nhận" với Lead của Meta Pixel và generate_lead.
  *
  * GẮN Ở ĐÂU. Như Meta Pixel: chỉ khung trang công khai (layouts/Trang.astro), trong <head>, ngay trước mã Meta Pixel,
  * một lần cho mọi trang vi / en / ko — trừ trang 404 (khongLapChiMuc). Không gắn ở /noi-bo, kho, /hook, /mini-app,

@@ -573,6 +573,8 @@ const NGAY_NHANH = [
   if (khungKetQua?.dataset.ketQua === 'da-nhan' && khungKetQua.dataset.ma) {
     guiSuKienMotLan('Lead', khungKetQua.dataset.ma);
     guiSuKienGa4MotLan('generate_lead', khungKetQua.dataset.ma);
+    // @ts-ignore — gtag do mã thẻ Google trong <head> dựng (lib/google-tag.ts); TypeScript không biết tên này.
+    window.gtag && gtag('event', 'conversion', {'send_to': 'AW-18599576014/_iGHCJ2x9ModEM6D_KRF'});
   }
   khungKetQua?.focus();
 

@@ -209,9 +209,10 @@ await nhom('1c · HAI SỰ KIỆN GA4: generate_lead, bam_goi — CHỈ TỚI GA
      /import \{ guiSuKienGa4, suKienGa4CuaLink \} from '\.\.\/lib\/google-tag';/.test(trang)
        && /const suKienGa4 = lien \? suKienGa4CuaLink\(lien\.href\) : null;\s*if \(suKienGa4\) guiSuKienGa4\(suKienGa4\);\s*\};/.test(trang));
   const datBan = boChuThich(doc('web/src/components/TrangDatBan.astro'));
-  ok('TrangDatBan.astro: generate_lead cùng nhánh "đã nhận" với Lead của Meta Pixel, khóa là mã đặt bàn',
+  ok('TrangDatBan.astro: generate_lead và chuyển đổi đặt bàn của Google Ads cùng nhánh "đã nhận" với Lead của Meta Pixel',
      /import \{ guiSuKienGa4MotLan \} from '\.\.\/lib\/google-tag';/.test(datBan)
-       && /dataset\.ketQua === 'da-nhan' && khungKetQua\.dataset\.ma\) \{\s*guiSuKienMotLan\('Lead', khungKetQua\.dataset\.ma\);\s*guiSuKienGa4MotLan\('generate_lead', khungKetQua\.dataset\.ma\);\s*\}/.test(datBan));
+       && datBan.includes(`dataset.ketQua === 'da-nhan' && khungKetQua.dataset.ma) {`)
+       && /dataset\.ketQua === 'da-nhan' && khungKetQua\.dataset\.ma\) \{\s*guiSuKienMotLan\('Lead', khungKetQua\.dataset\.ma\);\s*guiSuKienGa4MotLan\('generate_lead', khungKetQua\.dataset\.ma\);\s*window\.gtag && gtag\('event', 'conversion', \{'send_to': 'AW-18599576014\/_iGHCJ2x9ModEM6D_KRF'\}\);\s*\}/.test(datBan));
 });
 
 // ===========================================================================
@@ -292,9 +293,10 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
     const thieu = x.con.filter(c => !phan.includes(c));
     ok(`[${nn}] đoạn thẻ Google có: trang đang xem, trang dẫn tới, IP, trình duyệt, cookie, câu "không gửi cho Google" thông tin form, máy chủ nước ngoài, cách tắt quảng cáo cá nhân hóa`,
        thieu.length === 0, `thiếu: ${thieu.join(', ')}`);
-    const nutLo = x.nut.filter(n => phanAds.includes(n));
-    ok(`[${nn}] đoạn Google Ads không kể nút nào — Google Ads chưa nhận sự kiện nút bấm (thêm chuyển đổi thì sửa trang này cùng PR)`,
-       nutLo.length === 0, `có: ${nutLo.join(', ')}`);
+    // Google Ads nhận đúng một chuyển đổi: gửi yêu cầu đặt bàn (nút cuối của x.nut). Thêm chuyển đổi thì sửa trang này cùng PR.
+    const nutLo = x.nut.slice(0, -1).filter(n => phanAds.includes(n));
+    ok(`[${nn}] đoạn Google Ads kể đúng một chuyển đổi — gửi yêu cầu đặt bàn — không kể nút nào khác`,
+       nutLo.length === 0 && phanAds.includes(x.nut.at(-1)), `có: ${nutLo.join(', ')}`);
     const thieuGa4 = x.conGa4.filter(c => !phanGa4.includes(c));
     ok(`[${nn}] đoạn Google Analytics kể đúng đo lường nâng cao (cuộn, link ra ngoài, form — chỉ tên form) và hai sự kiện: bấm gọi điện, gửi yêu cầu đặt bàn`,
        thieuGa4.length === 0, `thiếu: ${thieuGa4.join(', ')}`);
@@ -303,12 +305,16 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
     const cam = timChuoiCam(phan);
     ok(`[${nn}] đoạn thẻ Google không chữ cấm`, cam.length === 0, cam.map(c => c.tim_thay).join(' · '));
   }
-  // Bất biến "đúng hai sự kiện, chỉ tới GA4" gắn với mã: gtag('event') chỉ có một chỗ, trong guiSuKienGa4, có send_to.
-  const coEvent = moiFile(SRC).filter(f => /gtag\(\s*'event'/.test(boChuThich(readFileSync(f, 'utf8')))).map(tuGoc);
+  // Bất biến gắn với mã: gtag('event') có đúng hai chỗ — guiSuKienGa4 (chỉ tới GA4, có send_to) và MỘT chuyển đổi
+  // Google Ads của form đặt bàn (Khánh giao 12/12/2026, nhãn _iGHCJ2x9ModEM6D_KRF). Google Ads không nhận sự kiện nào khác.
+  const coEvent = moiFile(SRC).filter(f => /gtag\(\s*'event'/.test(boChuThich(readFileSync(f, 'utf8')))).map(tuGoc).sort();
   const the = boChuThich(doc('web/src/lib/google-tag.ts'));
-  ok('Chỉ google-tag.ts gọi gtag(\'event\'), đúng một chỗ, luôn kèm send_to: MA_GA4 — Google Ads không nhận sự kiện nào',
-     coEvent.join() === 'web/src/lib/google-tag.ts' && (the.match(/gtag\(\s*'event'/g) ?? []).length === 1
-       && the.includes("gtag('event', ten, { send_to: MA_GA4 });"), coEvent.join(', '));
+  const datBanEvent = boChuThich(doc('web/src/components/TrangDatBan.astro'));
+  const DONG_CHUYEN_DOI = "window.gtag && gtag('event', 'conversion', {'send_to': 'AW-18599576014/_iGHCJ2x9ModEM6D_KRF'});";
+  ok('gtag(\'event\') chỉ ở google-tag.ts (một chỗ, send_to: MA_GA4) và TrangDatBan.astro (một chuyển đổi đặt bàn của Google Ads)',
+     coEvent.join() === 'web/src/components/TrangDatBan.astro,web/src/lib/google-tag.ts'
+       && (the.match(/gtag\(\s*'event'/g) ?? []).length === 1 && the.includes("gtag('event', ten, { send_to: MA_GA4 });")
+       && (datBanEvent.match(/gtag\(\s*'event'/g) ?? []).length === 1 && datBanEvent.includes(DONG_CHUYEN_DOI), coEvent.join(', '));
   ok("SuKienGa4 đúng hai tên: generate_lead, bam_goi", /export type SuKienGa4 = 'generate_lead' \| 'bam_goi';/.test(the));
 });
 
