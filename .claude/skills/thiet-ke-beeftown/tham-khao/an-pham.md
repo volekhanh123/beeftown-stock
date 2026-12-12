@@ -20,7 +20,7 @@ mục 0–2; chữ, ảnh, địa điểm giữ từ guideline 09/10/2026: mục
   Khánh nói khác. Giá dạng `000.000 đ`, ngày `dd/mm/yyyy`.
 - **Chữ trên ấn phẩm chỉ gồm**: tagline *Pick it, grill it, love it!* (Khánh chốt 26/10/2026; logo
   chính đã in sẵn "PICK IT, GRILL IT, LOVE IT!" — đừng gõ lại tagline cạnh logo), descriptor *Beef Specialty Restaurant*, câu chính *Không cần rành bò. Chọn theo gu, thấy giá trước.*, địa điểm
-  "Tầng 3, 63 Hồ Tùng Mậu" (không kèm tên phường, quận; chỉ đường thì dùng đúng câu trong
+  "Tầng 3, 63 Hồ Tùng Mậu" (ấn phẩm ghi bản ngắn, không kèm phường, quận; chỉ đường thì dùng đúng câu trong
   [cau-chu.md](cau-chu.md), mục "Dữ kiện cố định"). Muốn thêm câu khác: câu đó phải đúng sự thật và qua
   được danh sách chữ cấm của web (`web/src/lib/chuoi-cam.js` áp dụng nguyên cho campaign).
 - **Không viết**: rẻ, buffet, cao cấp, Korean BBQ, nướng Hàn, grade khi chưa có chứng nhận, số ngày ủ

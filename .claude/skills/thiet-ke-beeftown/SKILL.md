@@ -378,7 +378,7 @@ với khách công ty. Chi tiết và ví dụ: [tham-khao/cau-chu.md](tham-khao
 - **Địa điểm: Tầng 3, 63 Hồ Tùng Mậu** — khách vào bằng lối vào riêng ngay cạnh GS25 và đi thang máy
   lên tầng 3 (Khánh xác nhận ngày 11/10/2026: địa điểm có thang máy; nút thang máy ghi số mấy cho tầng
   của quán thì chưa biết). Mã đã ghi đúng như vậy (`DIA_CHI_NHA_HANG`, `loiLen` trong
-  `web/src/lib/chu.ts`). Chỉ nói mấy điều đó: **không ghi tên phường hay quận** (chưa có giấy xác nhận), không gọi là "tòa nhà",
+  `web/src/lib/chu.ts`). Chỉ nói mấy điều đó: **không ghi tên phường hay quận nào ngoài "phường Sài Gòn" (Khánh xác nhận 12/12/2026) và "Quận 1 cũ"**, không gọi là "tòa nhà",
   không kể chuyện đổi địa điểm, không thêm chỗ gửi xe, số phút, số mét, lối cho xe lăn. Dòng địa chỉ
   pháp nhân ở chân trang là chữ trên giấy chứng nhận, **khác** địa chỉ nhà hàng; cùng số điện thoại
   pháp nhân, nó khớp Thông tin doanh nghiệp trên Meta (Khánh quyết 26/10/2026) — không sửa khi Khánh
@@ -430,7 +430,7 @@ Danh sách tự rà:
       đúng thứ nhìn thấy, đủ vi / en / ko.
 - [ ] Không tràn ngang ở 360px; vùng chạm ≥ 48px; focus thấy rõ trên mọi bề mặt.
 - [ ] Câu chữ đúng sự thật, đủ thứ tiếng, không chữ cấm, không claim chưa xác nhận; địa điểm chỉ là
-      Tầng 3, 63 Hồ Tùng Mậu, lối vào riêng ngay cạnh GS25, thang máy — không phường, quận, không gì thêm.
+      Tầng 3, 63 Hồ Tùng Mậu, lối vào riêng ngay cạnh GS25, thang máy — không phường, quận nào khác, không gì thêm.
 - [ ] Không JavaScript vẫn dùng được; `prefers-reduced-motion` không còn chuyển động.
 - [ ] Trang công khai đúng khi chưa có database.
 - [ ] File mới có dòng mở trong `.gitignore` (`git status --short` thấy nó).

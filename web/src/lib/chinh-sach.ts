@@ -18,7 +18,7 @@
  * ĐỊA CHỈ: địa chỉ đăng ký của công ty chỉ in ở chân trang, đúng một lần mỗi trang (web/kiem-tra/
  * trinh-duyet.mjs đếm; ở chỗ khác khách đọc nó thành địa chỉ quán), nên thân trang nói "ghi ở cuối trang".
  * Nhà hàng ghi "63 Hồ Tùng Mậu, TP.HCM": không số tầng (chưa chốt tầng 3 hay tầng 4), không tên phường
- * (chưa có giấy xác nhận — luật PHUONG_QUAN của web/kiem-tra/mau-dia-diem.mjs).
+ * (bản ngắn; địa chỉ đủ, có phường Sài Gòn, là DIA_CHI_NHA_HANG — luật PHUONG_QUAN của web/kiem-tra/mau-dia-diem.mjs).
  *
  * CÁCH VIẾT MỘT CÂU. Mỗi câu là MỘT chuỗi cho mỗi thứ tiếng (compressHTML không làm dính chữ trong một
  * chuỗi). Link viết kiểu [chữ](đích): đích bắt đầu bằng "/" là đường dẫn tiếng Việt, trang tự đổi sang

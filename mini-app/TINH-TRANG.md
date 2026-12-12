@@ -45,7 +45,7 @@ Ngày trong file là ngày ghi, chưa chắc còn đúng hôm nay: trước khi 
 - **iPOS:** FABi có nhận đơn tạo từ phần mềm ngoài qua API không, phí bao nhiêu.
 - **Khánh** (thấy khi đưa vào repo 22/10/2026):
   - Guideline (`THUONG-HIEU.md` mục 2) ghi không viết chữ về than, lửa, khói; cách nướng của 5 phần thịt trong `src/san-pham.ts` ghi "Lửa vừa", "Lửa cao". Giữ, hay đổi chữ (ví dụ "Vỉ nóng vừa")?
-  - Địa chỉ trong `src/cau-hinh.ts` ghi "phường Sài Gòn". Website không ghi phường vì tới 11/10/2026 chưa có giấy xác nhận (`THUONG-HIEU.md` mục 6); giấy chứng nhận địa điểm kinh doanh 20/10/2026 nay ghi "Phường Sài Gòn". Báo để website và Mini App ghi giống nhau.
+  - Địa chỉ trong `src/cau-hinh.ts` ghi "phường Sài Gòn". Website ghi "phường Sài Gòn" từ 12/12/2026 (Khánh xác nhận; `THUONG-HIEU.md` mục 6), nên hai bên đã ghi giống nhau.
 
 ## Hướng phát triển (Claude đề xuất 22/10, Khánh chưa chốt mốc)
 

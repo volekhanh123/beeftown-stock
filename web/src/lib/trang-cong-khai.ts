@@ -153,9 +153,9 @@ export function diaChiManDau(nd: NoiDung): string {
  * định. Có bản công bố: đó là cả một dòng do người gõ, nên để nguyên ở streetAddress và
  * KHÔNG thêm phường / thành phố lần nữa (Google đọc thành địa chỉ lặp).
  *
- * Không có addressLocality: trường đó là chỗ của tên phường, mà phường của 63 Hồ Tùng Mậu
- * chưa có giấy xác nhận (DIA_CHI_PHAN trong lib/chu.ts). Thiếu một trường tùy chọn thì Google
- * vẫn đọc được địa chỉ; ghi một tên phường chưa chắc là khai sai.
+ * addressLocality là phường: "Phường Sài Gòn" (Khánh xác nhận 12/12/2026, DIA_CHI_PHAN trong
+ * lib/chu.ts), viết hoa chữ đầu như một trường riêng. Không có trường quận ("Quận 1 cũ" chỉ in trên
+ * trang và thẻ mô tả) vì schema.org không có chỗ cho quận.
  */
 export function diaChiCoCauTruc(nd: NoiDung): Record<string, string> {
   const congBo = typeof nd.dia_chi_hien_thi === 'string' ? nd.dia_chi_hien_thi.trim() : '';
@@ -163,6 +163,7 @@ export function diaChiCoCauTruc(nd: NoiDung): Record<string, string> {
   return {
     '@type': 'PostalAddress',
     streetAddress: DIA_CHI_PHAN.duong,
+    addressLocality: DIA_CHI_PHAN.phuong.charAt(0).toUpperCase() + DIA_CHI_PHAN.phuong.slice(1),
     addressRegion: DIA_CHI_PHAN.thanhPho,
     addressCountry: 'VN',
   };
