@@ -94,8 +94,9 @@
  *      chuột giữa); link khác, chuột phải thì không. fbevents.js tải được (bản giả) thì nhận đủ lời gọi đã xếp hàng. Tắt JavaScript: ảnh noscript gọi đúng
  *      địa chỉ đo, trang vẫn đủ. Trang 404 không có pixel. Không lượt nào tới được Meta. Chạy cả với --url.
  * 12b. Thẻ Google của Google Ads (src/lib/google-tag.ts; gtag.js bị chặn ở mọi nhóm — chan-meta.mjs, MAU_GOOGLE). Mọi
- *      trang công khai có đúng một khối mã gốc, đúng từng chữ, ngay trước Meta Pixel; dataLayer đúng js + config; gtag.js
- *      được chèn một lần, xin sau sự kiện load. Tắt JavaScript: không lượt nào ra Google. Trang 404 không có thẻ. Không
+ *      trang công khai có đúng một khối mã gốc, đúng từng chữ, ngay trước Meta Pixel; dataLayer đúng js + config Google
+ *      Ads + config GA4; gtag.js được chèn một lần, xin sau sự kiện load. Bấm link tel: → một bam_goi chỉ tới GA4 (Zalo,
+ *      Messenger, link khác → không). Tắt JavaScript: không lượt nào ra Google. Trang 404 không có thẻ. Không
  *      lượt nào tới được Google. Chạy cả với --url; `--chi 12` chạy cả nhóm này.
  *  13. Nút ngôn ngữ trên thanh đầu trang (390, 768 và 1440 px, có và TẮT JavaScript; Khánh quyết 23/11/2026, từ
  *      07/12/2026 có cả trên điện thoại): một nút quả địa cầu ghi mã VI / EN / KO, lúc đầu đóng; bấm thì thả xuống
@@ -130,7 +131,7 @@ import { taoChonNhom } from './chon-nhom.mjs';
 // đó với bản Meta đưa, đúng từng chữ. Tên trang thì chép quy tắc tay (bản tiếng Việt của đường dẫn, bỏ "/").
 const { MA_PIXEL, khoiMaPixel } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'meta-pixel.ts')).href);
 // Thẻ Google (nhóm 12b): cũng đọc từ chính thư viện — crm/test/test-cong-khai-google-tag.mjs so mã gốc với bản Google đưa.
-const { MA_THE_GOOGLE, khoiMaTheGoogle, urlGtag } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'google-tag.ts')).href);
+const { MA_THE_GOOGLE, MA_GA4, khoiMaTheGoogle, urlGtag } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'google-tag.ts')).href);
 const { duongDanTuongUng, chu } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'chu.ts')).href);
 
 const ANH_LOI = join(WEB, 'kiem-tra', 'anh-loi');
@@ -2511,13 +2512,43 @@ try {
            iThe < 0 ? 'không thấy mã gốc' : `giữa hai khối: «${giua.slice(0, 80)}»`),
         ok(`${duong}: HTML không có thẻ <script src> nào của Google (gtag.js chỉ được chèn bằng mã)`,
            !/<script[^>]*\bsrc="https:\/\/www\.googletagmanager\.com/.test(html)),
-        ok(`${duong}: dataLayer đúng js + config ${MA_THE_GOOGLE} — không lệnh nào khác`,
-           JSON.stringify(lenh) === JSON.stringify([['js', 'ngay'], ['config', MA_THE_GOOGLE]]), JSON.stringify(lenh)),
+        ok(`${duong}: dataLayer đúng js + config ${MA_THE_GOOGLE} + config ${MA_GA4} — không lệnh nào khác`,
+           JSON.stringify(lenh) === JSON.stringify([['js', 'ngay'], ['config', MA_THE_GOOGLE], ['config', MA_GA4]]), JSON.stringify(lenh)),
         ok(`${duong}: gtag.js được chèn đúng một lần, chỉ được xin SAU sự kiện load của trang (không chặn dựng trang)`,
            soScript === 1 && JSON.stringify(thuTuTai) === JSON.stringify(['load', 'gtag.js']), `${soScript} · ${JSON.stringify(thuTuTai)}`),
         ok(`${duong}: gtag.js bị chặn, trang không lỗi JavaScript`, !loiJs.length, loiJs.slice(0, 3).join(' | ')),
       ];
       if (tot.includes(false)) await chupLoi(page, `the-google${duong}`);
+      await page.close();
+    }
+
+    // GA4 (12/12/2026): bấm link tel: → đúng một bam_goi, chỉ tới GA4; Zalo, Messenger, link khác → không (GA4 tự đếm
+    // link ra ngoài bằng đo lường nâng cao, khi gtag.js tải được). Link dựng thẳng vào trang như phần Contact của nhóm 12.
+    for (const duong of ['/den-beeftown', '/en/visit', '/ko/visit']) {
+      const page = await ctx.newPage();
+      await page.goto(goc + duong, { waitUntil: 'load', timeout: 30000 });
+      const LINK_GA4 = [['tel:+84283822123', true], ['https://zalo.me/1234567890', false], ['https://m.me/beeftown', false], ['/thuc-don', false]];
+      await page.evaluate(ds => {
+        const hop = document.createElement('div');
+        hop.id = 'thu-ga4';
+        for (const [href] of ds) {
+          const a = document.createElement('a');
+          a.href = href;
+          a.innerHTML = '<span>bấm</span>';
+          a.addEventListener('click', e => e.preventDefault());
+          hop.append(a);
+        }
+        document.querySelector('main').prepend(hop);
+      }, LINK_GA4);
+      const sai = [];
+      for (const [i, [href, laGoi]] of LINK_GA4.entries()) {
+        const truoc = (await page.evaluate(docDataLayer)).filter(l => l[0] === 'event').length;
+        await page.evaluate(j => document.querySelectorAll('#thu-ga4 a span')[j].click(), i);
+        const moi = (await page.evaluate(docDataLayer)).filter(l => l[0] === 'event').slice(truoc);
+        const dung = laGoi ? JSON.stringify(moi) === JSON.stringify([['event', 'bam_goi', { send_to: MA_GA4 }]]) : moi.length === 0;
+        if (!dung) sai.push(`${href}: ${JSON.stringify(moi)}`);
+      }
+      ok(`${duong}: bấm tel: → một bam_goi chỉ tới ${MA_GA4}; Zalo, Messenger, link trong trang → không`, sai.length === 0, sai.join(' | '));
       await page.close();
     }
 

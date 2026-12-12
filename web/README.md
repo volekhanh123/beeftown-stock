@@ -433,7 +433,7 @@ API) chưa làm. Tắt pixel: chưa có công tắc trong `/noi-bo` — gỡ kh�
 
 ---
 
-## Thẻ Google (đo quảng cáo Google Ads)
+## Thẻ Google (đo quảng cáo Google Ads, Google Analytics 4)
 
 Khánh giao 01/12/2026, sau email "Thiết lập thẻ Google trên trang web của bạn" của Google Ads (tài khoản 249-464-6711
 chưa thấy thẻ nào trên beeftown.vn). Mã thẻ `AW-18599576014`, công khai nên để thẳng trong mã (`src/lib/google-tag.ts`).
@@ -465,8 +465,29 @@ Kiểm thử: `crm/test/test-cong-khai-google-tag.mjs` (mã gốc đúng từng 
 riêng tư), `kiem-tra/trinh-duyet.mjs` nhóm 12b. Hai file trình duyệt chặn Google ở mọi context (`MAU_GOOGLE` trong
 `kiem-tra/chan-meta.mjs`) — CI không gửi lượt nào lên tài khoản Google Ads thật.
 
+### Google Analytics 4 (GA4)
+
+Khánh giao 12/12/2026 (rà soát SEO beeftown.vn, việc số 2). Tài khoản GA "Beeftown", tài sản "beeftown.vn", luồng web
+`https://beeftown.vn`, mã đo lường `G-3RMB7GNTKV`, tạo bằng admin@beeftown.vn. **Đi chung thẻ Google trên:** khối mã gốc
+có thêm đúng một dòng `gtag('config', 'G-3RMB7GNTKV')` ngay sau dòng của Google Ads; một `gtag.js` chở cả hai đích.
+Không thêm script nào, không đổi cách tải sau trang.
+
+- **Đo lường nâng cao** của luồng để mặc định (Bật): GA4 tự đếm lượt xem trang, cuộn trang, bấm link ra trang khác (Zalo,
+  Messenger…), bắt đầu điền và gửi form (chỉ tên form, không chữ trong ô), tìm kiếm trên trang, xem video, tải file. Tắt
+  bớt mục nào trong GA4 (Quản trị → Luồng dữ liệu → beeftown.vn → Đo lường nâng cao) thì sửa đoạn Google Analytics trên
+  ba trang Quyền riêng tư cùng lúc.
+- **Hai sự kiện của Beeftown**, chỉ tới GA4 (`send_to: 'G-3RMB7GNTKV'`), không tham số nào khác — Google Ads không nhận:
+  `generate_lead` khi thẻ "đã nhận" của form đặt bàn hiện (`components/TrangDatBan.astro`, cùng chỗ Meta Pixel gửi
+  `Lead`, một lần cho mỗi mã đặt bàn — mã không tới Google) và `bam_goi` khi bấm link gọi điện `tel:`
+  (`layouts/Trang.astro`, cùng chỗ Meta Pixel gửi `Contact`). Hàm gửi: `guiSuKienGa4`, `guiSuKienGa4MotLan` trong
+  `src/lib/google-tag.ts`.
+- **Sự kiện chính:** trong GA4, Quản trị → Sự kiện chính, hai tên `generate_lead` và `bam_goi` được đánh dấu.
+- **Giữ Tắt** "Thu thập dữ liệu do người dùng cung cấp" và Google Signals của tài sản, cùng lý do với Chuyển đổi nâng
+  cao của Google Ads.
+
 **Kiểm sau khi deploy:** mở [Tag Assistant](https://tagassistant.google.com) → Thêm miền `https://beeftown.vn` → trang
-mở ra, đợi vài giây → thấy thẻ `AW-18599576014` và lượt `page_view`. Trong Google Ads, trạng thái thẻ (Mục tiêu → Tóm
+mở ra, đợi vài giây → thấy thẻ `AW-18599576014`, `G-3RMB7GNTKV` và lượt `page_view`; bấm một link gọi điện thì thấy `bam_goi`. Trong GA4,
+Báo cáo → Thời gian thực có lượt xem trong vài phút. Trong Google Ads, trạng thái thẻ (Mục tiêu → Tóm
 tắt, hoặc Công cụ → Nguồn dữ liệu → Thẻ Google) chuyển sang đang hoạt động trong khoảng 24 giờ. Tắt thẻ: gỡ dòng
 `khoiMaTheGoogle()` trong `Trang.astro` rồi deploy.
 

@@ -233,7 +233,7 @@ const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
     {!khongLapChiMuc && <script type="application/ld+json" set:html={jsonTrongScript(duLieuCoCauTruc)} is:inline />}
     {!khongLapChiMuc && duLieuTrangWeb && <script type="application/ld+json" set:html={jsonTrongScript(duLieuTrangWeb)} is:inline />}
 
-    {/* Mã gốc thẻ Google của Google Ads, đúng từng chữ của Google trừ chỗ hoãn tải gtag.js; trang 404 không có. */}
+    {/* Mã gốc thẻ Google (Google Ads và GA4), đúng từng chữ của Google trừ chỗ hoãn tải gtag.js; trang 404 không có. */}
     {!khongLapChiMuc && <Fragment set:html={khoiMaTheGoogle()} />}
 
     {/* Mã gốc Meta Pixel, đúng từng chữ của Meta, cuối <head> như Meta hướng dẫn (Astro còn chèn CSS của trang sau nó). */}
@@ -261,7 +261,9 @@ const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
       // Messenger — bắt ở pha capture trên document nên link nào trên trang cũng được, kể cả link script dựng sau; bấm
       // chuột giữa (mở thẻ mới) chỉ phát auxclick nên nghe cả nó. Trang không gắn pixel (404) hay script của Meta bị
       // chặn: guiSuKien không làm gì.
+      // GA4 (lib/google-tag.ts): bam_goi khi bấm link gọi điện tel:, cùng chỗ bắt link với Meta Pixel.
       import { guiSuKien, suKienCuaLink, suKienMoTrang } from '../lib/meta-pixel';
+      import { guiSuKienGa4, suKienGa4CuaLink } from '../lib/google-tag';
 
       const moTrang = suKienMoTrang(document.body.dataset.pixelTrang);
       if (moTrang) guiSuKien(moTrang);
@@ -271,6 +273,8 @@ const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
         const lien = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href]') : null;
         const suKien = lien ? suKienCuaLink(lien.href) : null;
         if (suKien) guiSuKien(suKien);
+        const suKienGa4 = lien ? suKienGa4CuaLink(lien.href) : null;
+        if (suKienGa4) guiSuKienGa4(suKienGa4);
       };
       document.addEventListener('click', baoLink, true);
       document.addEventListener('auxclick', baoLink, true);

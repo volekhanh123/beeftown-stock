@@ -530,8 +530,10 @@ const NGAY_NHANH = [
    * · Meta Pixel: Lead khi thẻ "đã nhận" hiện — máy chủ chỉ dựng thẻ đó khi database
    *   đã trả mã (lib/xu-ly-form.ts), cùng nhánh với câu "đã nhận yêu cầu". Một Lead cho
    *   mỗi mã: tải lại, bấm Back về thẻ không gửi lần hai. Mã không tới Meta (lib/meta-pixel.ts).
+   *   Cùng lúc đó GA4 nhận generate_lead, cũng một lần cho mỗi mã; mã không tới Google (lib/google-tag.ts).
    */
   import { guiSuKienMotLan } from '../lib/meta-pixel';
+  import { guiSuKienGa4MotLan } from '../lib/google-tag';
 
   const KHOA = 'bt-hoi-ban';
   const SONG_MS = 15 * 60 * 1000;
@@ -568,7 +570,10 @@ const NGAY_NHANH = [
   // Đã nhận: xong việc. Không chắc đã ghi: câu trên trang bảo nhắn hỏi, đừng gửi lại —
   // điền sẵn mọi ô (cả giờ) thì gửi lại chỉ còn một cú bấm, nhà hàng nhận hai bản.
   if (khungKetQua?.dataset.ketQua === 'da-nhan' || khungKetQua?.dataset.ketQua === 'khong-chac') xoaDaLuu();
-  if (khungKetQua?.dataset.ketQua === 'da-nhan' && khungKetQua.dataset.ma) guiSuKienMotLan('Lead', khungKetQua.dataset.ma);
+  if (khungKetQua?.dataset.ketQua === 'da-nhan' && khungKetQua.dataset.ma) {
+    guiSuKienMotLan('Lead', khungKetQua.dataset.ma);
+    guiSuKienGa4MotLan('generate_lead', khungKetQua.dataset.ma);
+  }
   khungKetQua?.focus();
 
   // let: trang mở ở ngày hết chỗ thì chưa có form gửi — đổi sang ngày còn giờ, script dựng form của ngày đó (taiNgay).
