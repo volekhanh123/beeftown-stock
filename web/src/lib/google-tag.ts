@@ -5,11 +5,17 @@
  * chưa thấy thẻ nào trên beeftown.vn). Mã thẻ AW-18599576014. Mã là chuỗi công khai — nằm trong mã trang của mọi web
  * dùng thẻ — nên để thẳng ở đây, không qua biến môi trường: trang dựng đúng cả khi CI build không có .env.
  *
- * ĐỢT NÀY CHỈ CÓ THẺ GỐC. Thẻ gốc tự gửi một lượt xem trang (page_view) mỗi lần mở trang: Google Ads dùng nó để đếm
- * người tới từ quảng cáo (cookie _gcl_au giữ mã lượt bấm gclid) và gom danh sách người đã ghé trang để quảng cáo lại.
- * Chưa có sự kiện chuyển đổi nào (đặt bàn, bấm gọi / Zalo, đặt mua thịt): mỗi sự kiện cần một "hành động chuyển đổi"
- * tạo trong Google Ads, có nhãn riêng dạng AW-18599576014/<nhãn>. Khánh tạo xong thì đợt sau gửi chúng ở đúng những chỗ
- * Meta Pixel đang gửi Contact, InitiateCheckout, Lead (lib/meta-pixel.ts) — và sửa trang Quyền riêng tư cùng PR.
+ * THẺ GỐC. Thẻ gốc tự gửi một lượt xem trang (page_view) mỗi lần mở trang: Google Ads dùng nó để đếm người tới từ
+ * quảng cáo (cookie _gcl_au giữ mã lượt bấm gclid) và gom danh sách người đã ghé trang để quảng cáo lại.
+ *
+ * MỘT CHUYỂN ĐỔI: ĐẶT BÀN (Khánh giao 12/12/2026, cho chiến dịch "Beeftown Search Maps Giam20 13-20/12"). Hành động
+ * chuyển đổi "Đặt bàn trên web beeftown.vn" trong Google Ads (loại Lượt đặt lịch hẹn, Chính, đếm Một, cửa sổ 90 ngày,
+ * dùng cùng một giá trị), nhãn NHAN_CHUYEN_DOI_DAT_BAN. Gửi khi thẻ "đã nhận" của form đặt bàn hiện
+ * (components/TrangDatBan.astro, cùng chỗ Meta Pixel gửi Lead và GA4 nhận generate_lead), một lần cho mỗi mã đặt bàn
+ * trong thẻ trình duyệt — chỉ send_to, không giá trị, không transaction_id: mã đặt bàn không tới Google. Gọi điện và
+ * chỉ đường từ quảng cáo đã được Google Ads tự đếm (hành động "Cuộc gọi từ quảng cáo", "Chỉ đường"), không cần mã ở đây.
+ * Chưa có chuyển đổi cho bấm Zalo / Messenger, đặt mua thịt: thêm thì tạo hành động trong Google Ads, gửi ở đúng chỗ
+ * Meta Pixel gửi Contact, InitiateCheckout (lib/meta-pixel.ts) — và sửa trang Quyền riêng tư cùng PR.
  *
  * GẮN Ở ĐÂU. Như Meta Pixel: chỉ khung trang công khai (layouts/Trang.astro), trong <head>, ngay trước mã Meta Pixel,
  * một lần cho mọi trang vi / en / ko — trừ trang 404 (khongLapChiMuc). Không gắn ở /noi-bo, kho, /hook, /mini-app,
@@ -87,6 +93,9 @@ export function khoiMaTheGoogle(id: string = MA_THE_GOOGLE, ga4: string = MA_GA4
 </script>`;
 }
 
+/** Nhãn hành động chuyển đổi "Đặt bàn trên web beeftown.vn" (Google Ads → Mục tiêu → Chuyển đổi, cách "Đoạn mã sự kiện"). */
+export const NHAN_CHUYEN_DOI_DAT_BAN = 'AW-18599576014/_iGHCJ2x9ModEM6D_KRF';
+
 /** Hai sự kiện Beeftown gửi tới GA4 (xem "GOOGLE ANALYTICS 4" ở đầu file). */
 export type SuKienGa4 = 'generate_lead' | 'bam_goi';
 
@@ -119,16 +128,29 @@ export function guiSuKienGa4(ten: SuKienGa4, mt: MoiTruongGa4 = moiTruongGa4That
   }
 }
 
-/** Khóa sessionStorage giữ các lượt đã gửi của guiSuKienGa4MotLan (theo thẻ trình duyệt). */
-export const KHOA_GA4_DA_GUI = 'bt-ga4-da-gui';
+/**
+ * Gửi chuyển đổi đặt bàn tới Google Ads, chỉ tới hành động đặt bàn (send_to), không tham số nào khác — không giá trị,
+ * không transaction_id. Trả về true khi đã gọi gtag. Không bao giờ ném lỗi, như guiSuKienGa4.
+ */
+export function guiChuyenDoiDatBan(mt: MoiTruongGa4 = moiTruongGa4That()): boolean {
+  try {
+    const gtag = mt.gtag;
+    if (typeof gtag !== 'function') return false;
+    gtag('event', 'conversion', { send_to: NHAN_CHUYEN_DOI_DAT_BAN });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /**
- * Gửi sự kiện một lần cho mỗi khóa trong thẻ trình duyệt này (generate_lead: mã đặt bàn) — cùng lý do với
- * guiSuKienMotLan của meta-pixel.ts: bấm Back về trang "đã nhận" thì script chạy lại. Khóa không bao giờ tới Google.
- * Bộ nhớ bị chặn thì gửi như guiSuKienGa4. Trả về true khi lần này đã gọi gtag.
+ * Khóa sessionStorage giữ các lượt đã gửi của guiSuKienGa4MotLan và guiChuyenDoiDatBanMotLan (theo thẻ trình duyệt). Tên
+ * giữ như cũ để lượt đã gửi trước bản này vẫn được nhớ.
  */
-export function guiSuKienGa4MotLan(ten: SuKienGa4, khoa: string, mt: MoiTruongGa4 = moiTruongGa4That()): boolean {
-  const luot = `${ten}:${khoa}`;
+export const KHOA_GA4_DA_GUI = 'bt-ga4-da-gui';
+
+/** Gọi gui() một lần cho mỗi lượt trong thẻ trình duyệt này; ghi lượt vào KHOA_GA4_DA_GUI khi gui() trả true. */
+function motLan(luot: string, gui: () => boolean, mt: MoiTruongGa4): boolean {
   let daGui: string[] = [];
   try {
     const s = mt.sessionStorage?.getItem(KHOA_GA4_DA_GUI);
@@ -136,9 +158,26 @@ export function guiSuKienGa4MotLan(ten: SuKienGa4, khoa: string, mt: MoiTruongGa
     if (Array.isArray(d)) daGui = d.filter((x): x is string => typeof x === 'string');
   } catch { /* không đọc được: như chưa gửi lượt nào */ }
   if (daGui.includes(luot)) return false;
-  const gui = guiSuKienGa4(ten, mt);
-  if (gui) {
+  const daGoi = gui();
+  if (daGoi) {
     try { mt.sessionStorage?.setItem(KHOA_GA4_DA_GUI, JSON.stringify([...daGui, luot].slice(-20))); } catch { /* không giữ được thì thôi */ }
   }
-  return gui;
+  return daGoi;
+}
+
+/**
+ * Gửi sự kiện một lần cho mỗi khóa trong thẻ trình duyệt này (generate_lead: mã đặt bàn) — cùng lý do với
+ * guiSuKienMotLan của meta-pixel.ts: bấm Back về trang "đã nhận" thì script chạy lại. Khóa không bao giờ tới Google.
+ * Bộ nhớ bị chặn thì gửi như guiSuKienGa4. Trả về true khi lần này đã gọi gtag.
+ */
+export function guiSuKienGa4MotLan(ten: SuKienGa4, khoa: string, mt: MoiTruongGa4 = moiTruongGa4That()): boolean {
+  return motLan(`${ten}:${khoa}`, () => guiSuKienGa4(ten, mt), mt);
+}
+
+/**
+ * Chuyển đổi đặt bàn một lần cho mỗi mã đặt bàn trong thẻ trình duyệt này (như guiSuKienGa4MotLan) — Google Ads đếm
+ * "Một" mỗi lượt bấm quảng cáo, nhưng tải lại trang "đã nhận" không được gửi thêm. Mã không bao giờ tới Google.
+ */
+export function guiChuyenDoiDatBanMotLan(maDatBan: string, mt: MoiTruongGa4 = moiTruongGa4That()): boolean {
+  return motLan(`ads_dat_ban:${maDatBan}`, () => guiChuyenDoiDatBan(mt), mt);
 }

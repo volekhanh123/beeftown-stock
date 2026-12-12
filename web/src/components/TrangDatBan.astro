@@ -530,10 +530,11 @@ const NGAY_NHANH = [
    * · Meta Pixel: Lead khi thẻ "đã nhận" hiện — máy chủ chỉ dựng thẻ đó khi database
    *   đã trả mã (lib/xu-ly-form.ts), cùng nhánh với câu "đã nhận yêu cầu". Một Lead cho
    *   mỗi mã: tải lại, bấm Back về thẻ không gửi lần hai. Mã không tới Meta (lib/meta-pixel.ts).
-   *   Cùng lúc đó GA4 nhận generate_lead, cũng một lần cho mỗi mã; mã không tới Google (lib/google-tag.ts).
+   *   Cùng lúc đó GA4 nhận generate_lead và Google Ads nhận chuyển đổi đặt bàn, cũng một lần cho mỗi mã; mã không tới
+   *   Google (lib/google-tag.ts).
    */
   import { guiSuKienMotLan } from '../lib/meta-pixel';
-  import { guiSuKienGa4MotLan } from '../lib/google-tag';
+  import { guiSuKienGa4MotLan, guiChuyenDoiDatBanMotLan } from '../lib/google-tag';
 
   const KHOA = 'bt-hoi-ban';
   const SONG_MS = 15 * 60 * 1000;
@@ -573,6 +574,7 @@ const NGAY_NHANH = [
   if (khungKetQua?.dataset.ketQua === 'da-nhan' && khungKetQua.dataset.ma) {
     guiSuKienMotLan('Lead', khungKetQua.dataset.ma);
     guiSuKienGa4MotLan('generate_lead', khungKetQua.dataset.ma);
+    guiChuyenDoiDatBanMotLan(khungKetQua.dataset.ma);
   }
   khungKetQua?.focus();
 
