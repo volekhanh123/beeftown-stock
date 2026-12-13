@@ -41,12 +41,15 @@ export const THUONG_HIEU = {
 /**
  * PHÁP NHÂN — công ty đứng tên trang, ghi ở chân MỌI trang công khai, ngay dưới
  * dòng "© … Beeftown · Beef Specialty Restaurant". Khánh cung cấp 04/10/2026.
- * Địa chỉ và số điện thoại sửa 26/10/2026 cho khớp Thông tin doanh nghiệp trên Meta
- * (Meta đã sửa cùng ngày) — hồ sơ xác minh doanh nghiệp so trang với đúng mấy dòng
- * này. Địa chỉ chép theo mục 4 giấy chứng nhận đăng ký địa điểm kinh doanh, thay
- * đổi lần 2 ngày 20/10/2026. Mini App Zalo (mini-app/src/cau-hinh.ts) ghi địa chỉ của
- * chính địa điểm kinh doanh, một mục khác trên cùng giấy — hai chỗ khác nhau là đúng,
- * đừng sửa bên này cho khớp bên kia.
+ * Số điện thoại sửa 26/10/2026 cho khớp Thông tin doanh nghiệp trên Meta (Meta đã sửa
+ * cùng ngày) — hồ sơ xác minh doanh nghiệp so trang với đúng mấy dòng này.
+ * Địa chỉ là TRỤ SỞ CHÍNH, chép theo mục 2 giấy chứng nhận đăng ký doanh nghiệp, đăng ký
+ * thay đổi lần thứ 1 ngày 01/12/2026 (Khánh gửi ảnh giấy ngày 13/12/2026: "Nhớ là theo địa
+ * chỉ này nhé"); bỏ đuôi ", Việt Nam" của giấy như bản trước. Địa chỉ trụ sở cũ trên giấy lần đầu không còn đúng: kiem-tra/mau-dia-diem.mjs
+ * bắt nó ở MỌI chỗ, kể cả chân trang. Thông tin doanh nghiệp trên Meta, Apple Business và các
+ * nền tảng đã xác minh vẫn có thể còn địa chỉ cũ — sửa ở đó là việc Khánh quyết. Mini App Zalo
+ * (mini-app/src/cau-hinh.ts) ghi địa chỉ của chính địa điểm kinh doanh — hai chỗ khác nhau là
+ * đúng, đừng sửa bên này cho khớp bên kia.
  *
  * Tên công ty và địa chỉ là chữ pháp lý: GIỮ NGUYÊN tiếng Việt, đúng từng ký tự
  * như trên giấy, ở cả ba thứ tiếng — dịch ra là thành một cái tên không có trên
@@ -58,7 +61,7 @@ export const THUONG_HIEU = {
 export const PHAP_NHAN = {
   ten: 'CÔNG TY TNHH SLK GROUP',
   maSoThue: '0319712805',
-  diaChi: '53 Võ Trường Toản, Phường An Khánh, Thành phố Hồ Chí Minh',
+  diaChi: '38 Đường 49-BTT, Phường Bình Trưng, Thành phố Hồ Chí Minh',
   dienThoai: '0961 245 124',
 } as const;
 

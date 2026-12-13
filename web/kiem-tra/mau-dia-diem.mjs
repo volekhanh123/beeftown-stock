@@ -55,10 +55,12 @@ const boQuan1Cu = chu => String(chu ?? '').replace(QUAN_1_CU, ' ');
  * chỉ. Toàn là tên riêng nên tìm được cả trong mã nguồn và HTML thô. "Sài Gòn" đứng một mình thì
  * KHÔNG bắt — "Bia Sài Gòn", "Sài Gòn Thương Tín" là chữ đúng.
  *
- * Cùng luật này giữ địa chỉ PHÁP NHÂN (giấy chứng nhận đăng ký địa điểm kinh doanh, sửa 26/10/2026)
- * ở đúng một chỗ: dòng pháp nhân ở chân trang. Ở mọi chỗ khác nó là "một địa chỉ khác 63 Hồ Tùng
- * Mậu" — khách đọc thành địa chỉ quán. "An Khánh" đứng một mình thì KHÔNG bắt (tên người), chỉ khi
- * viết như một vế phường.
+ * Cùng luật này giữ địa chỉ PHÁP NHÂN — trụ sở chính trên giấy chứng nhận đăng ký doanh nghiệp, đăng ký
+ * thay đổi lần 1 ngày 01/12/2026: 38 Đường 49-BTT, Phường Bình Trưng — ở đúng một chỗ: dòng pháp nhân ở
+ * chân trang. Ở mọi chỗ khác nó là "một địa chỉ khác 63 Hồ Tùng Mậu" — khách đọc thành địa chỉ quán.
+ * Trụ sở CŨ (53 Võ Trường Toản, Phường An Khánh, trên giấy lần đầu) thì bị bắt ở MỌI chỗ, kể cả chân
+ * trang: nó không còn là địa chỉ của công ty. "An Khánh", "Bình Trưng" đứng một mình thì KHÔNG bắt
+ * ("An Khánh" là tên người), chỉ khi viết như một vế phường; "49" đứng một mình cũng không bắt.
  */
 export const TEN_DIA_CHI_KHAC = luat(
   'ghi tên đường hay tên phường của một địa chỉ khác 63 Hồ Tùng Mậu',
@@ -68,6 +70,8 @@ export const TEN_DIA_CHI_KHAC = luat(
   /(?<![\p{L}\d])P\.\s?Sài\s*Gòn/u,
   /Võ\s*Trường\s*Toản|Vo\s*Truong\s*Toan|V%C3%B5(?:\+|%20)Tr%C6%B0%E1%BB%9Dng/iu,
   /phường\s+An\s*Khánh|An\s*Kh[aá]nh\s+Ward|(?<![\p{L}\d])P\.\s?An\s*Khánh/iu,
+  /(?<![\p{L}\d])49\s*(?:[-–—]|%2D|%E2%80%93)?\s*BTT(?![\p{L}\d])/iu,
+  /phường\s+Bình\s*Trưng|B[iì]nh\s*Tr[uư]ng\s+Ward|(?<![\p{L}\d])P\.\s?Bình\s*Trưng|B%C3%ACnh(?:\+|%20)Tr%C6%B0ng/iu,
 );
 
 /**
@@ -186,9 +190,13 @@ export const CAU_THU = [
       'P. Cầu Ông Lãnh', 'phường Sài Gòn', 'Phường Sài Gòn', 'P. Sài Gòn', 'Saigon Ward', '사이공동',
       '53 Võ Trường Toản', '53 Vo Truong Toan, An Khanh Ward', 'https://maps.google.com/?q=53+V%C3%B5+Tr%C6%B0%E1%BB%9Dng+To%E1%BA%A3n',
       'https://www.google.com/maps/search/53%20V%C3%B5%20Tr%C6%B0%E1%BB%9Dng%20To%E1%BA%A3n',
-      'Phường An Khánh', 'phường An Khánh', 'P. An Khánh', 'An Khánh Ward'],
+      'Phường An Khánh', 'phường An Khánh', 'P. An Khánh', 'An Khánh Ward',
+      '38 Đường 49-BTT', '38 Duong 49-BTT, Binh Trung Ward', '38 đường 49 BTT', 'https://maps.google.com/?q=38+%C4%90%C6%B0%E1%BB%9Dng+49-BTT',
+      '38 Đường 49–BTT', '38+%C4%90%C6%B0%E1%BB%9Dng+49%2DBTT', 'https://maps.google.com/?q=Ph%C6%B0%E1%BB%9Dng+B%C3%ACnh+Tr%C6%B0ng',
+      'Phường Bình Trưng', 'phường Bình Trưng', 'P. Bình Trưng', 'Bình Trưng Ward', 'Binh Trung Ward'],
     khong: ['Tầng 3, 63 Hồ Tùng Mậu, TP.HCM', 'Bia Sài Gòn', 'Sài Gòn Thương Tín', 'ẩm thực Sài Gòn', 'd="M3 11-21 5"',
-      'Khánh quyết 26/10/2026', 'Khánh xác nhận ngày 11/10/2026'] },
+      'Khánh quyết 26/10/2026', 'Khánh xác nhận ngày 11/10/2026', 'Khánh gửi ảnh giấy ngày 13/12/2026',
+      'Nhóm 49 người', 'Bàn số 49', 'd="M49 12-5"'] },
   { luat: SO_NHA_KHAC,
     bat: ['Tầng 3, 11-21 Hàm Nghi', '11–21', 'Tầng 3, 11-13-15-17-19-21 Hàm Nghi'],
     khong: ['đến ngày 2026-11-21', 'Tầng 3, 63 Hồ Tùng Mậu, TP.HCM', '11-21-2026'] },
