@@ -194,8 +194,9 @@ const ngonNguCua = duong => (duong.startsWith('/en') ? 'en' : duong.startsWith('
 const motDong = chu => chu.replace(/\s+/g, ' ').trim();
 
 // Chân trang: ngay dưới dòng © là pháp nhân, bằng CHỮ trong HTML (không phải ảnh), tên công ty,
-// địa chỉ và số điện thoại đúng từng ký tự ở cả ba thứ tiếng — khớp Thông tin doanh nghiệp trên Meta
-// (sửa 26/10/2026) cho hồ sơ xác minh doanh nghiệp. Chép tay ở đây, KHÔNG đọc PHAP_NHAN trong
+// địa chỉ và số điện thoại đúng từng ký tự ở cả ba thứ tiếng. Địa chỉ là trụ sở chính theo giấy chứng nhận
+// đăng ký doanh nghiệp thay đổi lần 1 ngày 01/12/2026 (Khánh gửi 13/12/2026); số điện thoại khớp Thông tin
+// doanh nghiệp trên Meta (sửa 26/10/2026). Chép tay ở đây, KHÔNG đọc PHAP_NHAN trong
 // lib/chu.ts — sửa nhầm một ký tự ở đó thì phép thử này đỏ.
 const DONG_BAN_QUYEN = /^© \d{4} Beeftown · Beef Specialty Restaurant$/;
 const NHAN_MA_SO_THUE = { vi: 'Mã số thuế', en: 'Tax code', ko: '세금 코드' };
@@ -206,7 +207,7 @@ const NHAN_TRU_SO = { vi: 'Trụ sở công ty', en: 'Company office', ko: '회�
 const dongPhapNhan = nn => [
   NHAN_TRU_SO[nn],
   `CÔNG TY TNHH SLK GROUP · ${NHAN_MA_SO_THUE[nn]}: 0319712805`,
-  '53 Võ Trường Toản, Phường An Khánh, Thành phố Hồ Chí Minh',
+  '38 Đường 49-BTT, Phường Bình Trưng, Thành phố Hồ Chí Minh',
   `${NHAN_DIEN_THOAI[nn]}: 0961 245 124`,
 ];
 // Dòng thứ tư dưới dòng ©: email (Khánh giao 16/11/2026; địa chỉ email còn chờ trả lời — chỉ so nhãn).
