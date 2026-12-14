@@ -128,7 +128,7 @@
  *  20. Trang chủ hướng A (Khánh chọn 07/12/2026) ở 390 × 844 — rong, day-du, dat-ban-dong, mua-thit-mo, -nam-goi,
  *       -het-quay, -loi × vi/en/ko: ô lối tắt Thực đơn luôn có, ô Mua thịt về chỉ khi trang đó nhận đơn, dòng phụ «5 gói
  *       bò, mỗi gói 150 g» chỉ với năm gói bò 150 g; dải đặt bàn nhanh (form mở) mở bằng «Gửi ngày, giờ, số người», GET
- *       như trước, đúng một nút gửi; đúng một ảnh tải ngay (dau-trang-cat-bo), không ảnh nào của bốn ảnh minh họa đã bỏ;
+ *       như trước, đúng một nút gửi; đúng một ảnh tải ngay (dau-trang-ban-nuong), không ảnh nào của bốn ảnh minh họa đã bỏ;
  *       một h1, JSON-LD đọc được, không lỗi JavaScript. Bấm ô Mua thịt về → /mua-thit-ve. Thẻ nhãn khay và câu hỏi đóng
  *       sẵn, Enter mở / đóng. Màn đầu 390 × 844: hai ô lối tắt trên thanh điều hướng đáy (vi: cả nút gửi). Khối «Mua
  *       thịt về» (U6c) chỉ khi trang đó nhận đơn, giữa ba bước và tầng 3: hai ô gói có ảnh thật, tên / cỡ / giá y như
@@ -4376,8 +4376,8 @@ try {
                !kq.form || (kq.form.dau === t.phuDatBan && kq.form.method === 'get' && kq.form.action === `${duongDanTuongUng('/dat-ban', nn)}#hb-gio`
                  && JSON.stringify(kq.form.ten) === '["ngay","so_khach"]' && JSON.stringify(kq.form.nut) === '["button.nut nut-chinh"]'),
                JSON.stringify(kq.form)),
-            ok(`${nhan}: đúng một ảnh tải ngay, là ảnh đầu trang dau-trang-cat-bo (dải 5:2 ở 390px)`,
-               kq.taiNgay.length === 1 && /\/anh\/dau-trang-cat-bo-5x2-/.test(kq.taiNgay[0]), kq.taiNgay.join(' | ')),
+            ok(`${nhan}: đúng một ảnh tải ngay, là ảnh đầu trang dau-trang-ban-nuong (dải 5:2 ở 390px)`,
+               kq.taiNgay.length === 1 && /\/anh\/dau-trang-ban-nuong-5x2-/.test(kq.taiNgay[0]), kq.taiNgay.join(' | ')),
             ok(`${nhan}: không ảnh nào của ${ANH_DA_BO.join(', ')}; không khối Quầy chọn bò, Đi cùng nhóm`,
                !ANH_DA_BO.some(id => kq.moiAnh.includes(`/anh/${id}-`)) && !kq.coQcbDcn),
             (() => {

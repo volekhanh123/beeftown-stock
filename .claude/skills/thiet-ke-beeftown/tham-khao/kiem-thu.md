@@ -105,7 +105,7 @@ là điện thoại rộng nhất, nơi lề `--le` đã lớn hơn 20px):
     ≥ 48px, cách nhau ≥ 8px, ảnh 4:3 ≥ 104px cách mép trái và mép trên như nhau 8 đến 16px, ảnh alt rỗng, đúng một link chữ `.lien-ket`,
     không chữ trên ảnh),
     nền kem ấm, cả bữa `.be-kem-dam`; không còn `.qcb`, `.dcn`; câu chính đúng từng
-    chữ; màn đầu đúng một ảnh (`dau-trang-cat-bo`, tải ngay, trong màn hình đầu), không chữ, không logo,
+    chữ; màn đầu đúng một ảnh (`dau-trang-ban-nuong`, tải ngay, trong màn hình đầu), không chữ, không logo,
     không gì đè lên ảnh; dưới 900px ảnh là dải 5:2 trên cùng rồi địa điểm → câu chính → dòng dẫn → ô lối
     tắt → nút / dải đặt bàn; từ 900px ảnh 4:5 cột trái, chữ cột phải cùng thứ tự; ô lối tắt 1 hay 2 ô, mỗi
     ô một link cao ≥ 56px (hai ô ngang hàng, một ô chiếm cả hàng); dải đặt bàn nhanh mở bằng

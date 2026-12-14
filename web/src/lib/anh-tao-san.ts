@@ -10,9 +10,9 @@ export interface CoAnh {
 }
 
 export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>>>> = {
-  'dau-trang-cat-bo': {
-    '5x2': { rong: 1200, cao: 480, cac: [480, 800, 1200], mau: '#A27177' },
-    '4x5': { rong: 1000, cao: 1250, cac: [480, 720, 1000], mau: '#AB6E76' },
+  'dau-trang-ban-nuong': {
+    '5x2': { rong: 1200, cao: 480, cac: [480, 800, 1200], mau: '#867253' },
+    '4x5': { rong: 1000, cao: 1250, cac: [480, 720, 1000], mau: '#8E775B' },
   },
   'phan-bo-dau-than-ngoai': {
     '4x3': { rong: 640, cao: 480, cac: [200, 320, 400, 640], mau: '#7E645E' },
