@@ -7,7 +7,8 @@
     "rong: các bề rộng cần xuất, không lớn hơn vùng cắt của ảnh gốc (script không phóng to; crm/test/test-cong-khai-anh.mjs kiểm).",
     "tach_nen { le, duoi }: ảnh đã tách nền (kênh trong suốt) — KHÔNG cắt: script cắt sát phần có hình rồi đặt vào khung trong suốt đúng tỷ lệ,",
     "chừa lề 'le' ở trên, trái, phải và dải trống 'duoi' ở đáy (phần của chiều cao khung); một khung có thể khai 'tach_nen' riêng đè lên mục chung.",
-    "Từ 07/12/2026 không ảnh nào trên trang dùng tach_nen (ảnh món tách nền của cuốn menu cũ đã bỏ); script vẫn giữ đường này.",
+    "Từ 07/12/2026 không ảnh nào trên trang dùng tach_nen (ảnh món tách nền của cuốn menu cũ đã bỏ). Ngày 14/12/2026 14 ảnh món quán chụp tách nền",
+    "bằng code đi qua đường này rồi được thay cùng ngày bằng ảnh ChatGPT vẽ lại trên nền trắng (đợt 6); script vẫn giữ đường này.",
     "Mục 'anh': ảnh đang đặt trên trang — script dựng cỡ. Mục 'du_phong': ảnh đã có file gốc nhưng CHƯA đặt ở trang nào —",
     "script KHÔNG dựng cỡ (không để file ảnh chết trong repo). Đặt ảnh dự phòng lên trang: chuyển nó sang mục 'anh', khai khung, chạy lại script.",
     "nguon, đợt 1 (bảy ảnh hero-vi-gas … bo-xeo-vi): ChatGPT tạo ngày 11/10/2026, gọi qua Codex CLI bằng gói Plus của Khánh; ảnh mẫu đưa cho",
@@ -32,7 +33,13 @@
     "nguon, đợt 5 (12/12/2026, Khánh: 'Bạn bắt đầu replace các ảnh trong thư viện vào nhé'): ảnh chụp thật lấy từ thư viện ảnh của quán",
     "(Google Drive Beeftown_Footage, chụp 07 đến 11/12/2026) thay 13 ảnh món của trang Thực đơn, 4 ảnh phan-bo-… của người khác và thêm",
     "phan-bo-loi-vai-nguyen-gan, quay-tu-thit (bước 3 trang Đến Beeftown có lại ảnh, ảnh thật, không dùng lại quay-chon-bo). File gốc cắt sẵn",
-    "nằm NGOÀI repo: Claude outputs/Anh_that_web_2026-12-12/goc, tên <id>-<khung>.jpg (sRGB, không EXIF, cạnh dài 1600 px)."
+    "nằm NGOÀI repo: Claude outputs/Anh_that_web_2026-12-12/goc, tên <id>-<khung>.jpg (sRGB, không EXIF, cạnh dài 1600 px).",
+    "nguon, đợt 6 (14/12/2026, Khánh: 'Duyệt, vẽ đủ 24'; 'Không, đừng ghi ảnh minh họa', 'Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ'):",
+    "22 ảnh món đang bán của trang Thực đơn là ảnh ChatGPT vẽ lại (cầu nối Codex, gpt-6-luna) TỪ ẢNH QUÁN CHỤP trong thư viện ảnh của quán: cùng món,",
+    "cùng đồ đựng, chụp thẳng từ trên xuống (bánh gạo chụp chéo để thấy sợi phô mai), nền trắng. Code đẩy nền về trắng tinh và canh món (kể cả bóng)",
+    "chiếm 88 % ô, 1200 × 1200, tên <id>.png, không kênh trong suốt. Không nhãn (minhHoa false) là quyết định của Khánh: ảnh AI vẽ lại từ ảnh thật",
+    "của chính món đó. F19 và F26 tạm gỡ khỏi trang cùng ngày (chưa có ảnh quán chụp), giữ ảnh ChatGPT vẽ 12/12/2026, có nhãn.",
+    "File gốc NGOÀI repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web."
   ],
   "anh": {
     "dau-trang-cat-bo": {
@@ -142,51 +149,51 @@
       }
     },
     "mon-menu-tartare": {
-      "mo_ta": "Tartare bò hoa tuyết (F03): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Tartare bò hoa tuyết (F03): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_TartareBoHoaTuyet_Anh02.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-tartare.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_TartareBoHoaTuyet_Anh05.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-tartare.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
       },
-      "goc": "mon-menu-tartare.jpg",
+      "goc": "mon-menu-tartare.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-caesar": {
-      "mo_ta": "Caesar Salad (F01): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Caesar Salad (F01): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CaesarSalad_Anh04.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-caesar.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CaesarSalad_Anh05.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-caesar.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
       },
-      "goc": "mon-menu-caesar.jpg",
+      "goc": "mon-menu-caesar.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-salad-bo": {
-      "mo_ta": "Salad bò (F24): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Salad bò (F24): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_SaladBo_Anh05.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-salad-bo.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_SaladBo_Anh10.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-salad-bo.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
       },
-      "goc": "mon-menu-salad-bo.jpg",
+      "goc": "mon-menu-salad-bo.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-com-trung-ca": {
-      "mo_ta": "Cơm trứng cá phô mai (F04): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Cơm trứng cá phô mai (F04): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_ComTrungCaPhoMai_Anh04.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-com-trung-ca.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh quán chụp 24/10 (cách bày món đã đổi)"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_ComTrungCaPhoMai_Anh07.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-com-trung-ca.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
       },
-      "goc": "mon-menu-com-trung-ca.jpg",
+      "goc": "mon-menu-com-trung-ca.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-com-tron-bo-song": {
@@ -202,51 +209,51 @@
       }
     },
     "mon-menu-com-tron-han": {
-      "mo_ta": "Cơm trộn Hàn Quốc (F05): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Cơm trộn Hàn Quốc (F05): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_ComTronHanQuoc_Anh01.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-com-tron-han.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_ComTronHanQuoc_Anh04.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-com-tron-han.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
       },
-      "goc": "mon-menu-com-tron-han.jpg",
+      "goc": "mon-menu-com-tron-han.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-com-chien": {
-      "mo_ta": "Cơm chiên kimchi bò (F06): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Cơm chiên kimchi bò (F06): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_ComChienKimchiBo_Anh04.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-com-chien.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_ComChienKimchiBo_Anh05.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-com-chien.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
       },
-      "goc": "mon-menu-com-chien.jpg",
+      "goc": "mon-menu-com-chien.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-mi-y-bulgogi": {
-      "mo_ta": "Mì Ý sốt kem bò Bulgogi (F25): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Mì Ý sốt kem bò Bulgogi (F25): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MiY_KemBoBulgogi_Anh01.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-mi-y-bulgogi.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MiY_KemBoBulgogi_Anh06.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-mi-y-bulgogi.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
       },
-      "goc": "mon-menu-mi-y-bulgogi.jpg",
+      "goc": "mon-menu-mi-y-bulgogi.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-mi-y-bo-bam": {
-      "mo_ta": "Mì Ý bò bằm sốt cà chua (F09): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Mì Ý bò bằm sốt cà chua (F09): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MiY_BoBamSotCaChua_Anh02.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-mi-y-bo-bam.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh quán chụp 24/10 (cách bày món đã đổi)"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MiY_BoBamSotCaChua_Anh07.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-mi-y-bo-bam.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
       },
-      "goc": "mon-menu-mi-y-bo-bam.jpg",
+      "goc": "mon-menu-mi-y-bo-bam.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-mi-y-tom": {
@@ -262,171 +269,171 @@
       }
     },
     "mon-menu-mien-xao": {
-      "mo_ta": "Miến xào chảo nóng (F10): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Miến xào chảo nóng (F10): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MienXaoChaoNong_Anh01.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-mien-xao.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MienXaoChaoNong_Anh04.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-mien-xao.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
       },
-      "goc": "mon-menu-mien-xao.jpg",
+      "goc": "mon-menu-mien-xao.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-mi-lanh": {
-      "mo_ta": "Mì lạnh cay đặc trưng (F11): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Mì lạnh cay đặc trưng (F11): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MiLanhCay_Anh01.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-mi-lanh.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MiLanhCay_Anh06.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-mi-lanh.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
       },
-      "goc": "mon-menu-mi-lanh.jpg",
+      "goc": "mon-menu-mi-lanh.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-canh-kimchi": {
-      "mo_ta": "Canh kimchi (F12): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Canh kimchi (F12): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CanhKimchi_Anh01.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-canh-kimchi.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CanhKimchi_Anh11.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-canh-kimchi.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
       },
-      "goc": "mon-menu-canh-kimchi.jpg",
+      "goc": "mon-menu-canh-kimchi.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-canh-mala": {
-      "mo_ta": "Canh đậu phụ mala (F27): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Canh đậu phụ mala (F27): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CanhDauPhuMala_Anh03.jpg): ảnh chụp món thật từ trên xuống, cắt vuông 1600 × 1600 thành mon-menu-canh-mala.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\", rồi \"ChatGPT vẽ món thiếu\": món này có ảnh quán chụp (thư viện ghi là canh đậu phụ mala) nên dùng ảnh thật; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CanhDauPhuMala_Anh05.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-canh-mala.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
       },
-      "goc": "mon-menu-canh-mala.jpg",
+      "goc": "mon-menu-canh-mala.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-canh-tuong-dau": {
-      "mo_ta": "Canh tương đậu (F13): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Canh tương đậu (F13): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CanhTuongDau_Anh05.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-canh-tuong-dau.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CanhTuongDau_Anh10.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-canh-tuong-dau.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
       },
-      "goc": "mon-menu-canh-tuong-dau.jpg",
+      "goc": "mon-menu-canh-tuong-dau.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-khoai-tay": {
-      "mo_ta": "Khoai tây chiên kimchi bò (F28): ảnh quán chụp 11/12; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Khoai tây chiên kimchi bò (F28): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_KhoaiTayChienKimchiBo_Anh05.jpg): ảnh chụp món thật, cắt vuông 1600 × 1600 thành mon-menu-khoai-tay.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
-        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_KhoaiTayChienKimchiBo_Anh11.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-khoai-tay.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
       },
-      "goc": "mon-menu-khoai-tay.jpg",
+      "goc": "mon-menu-khoai-tay.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-kem": {
-      "mo_ta": "Kem (F30): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Kem (F30): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu in của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; ảnh vuông 1024 × 1024 thành mon-menu-kem.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
-        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_Kem_Anh08.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, kèm ảnh cận cảnh 2026-12-11_Kem_Anh02.jpg cùng thư mục, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-kem.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
       },
-      "goc": "mon-menu-kem.jpg",
+      "goc": "mon-menu-kem.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-banh-gao": {
-      "mo_ta": "Bánh gạo phô mai (F29): khung hình cắt từ video quán quay món; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Bánh gạo phô mai (F29): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-10-24_BanhGaoPhoMai_Clip03.mp4): khung hình ở khoảng giây 0,6 của video quay món thật ngày 24/10/2026 (bánh đã rắc bột, rưới sốt, chưa cắt), cắt vuông 1080 × 1080 thành mon-menu-banh-gao.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "khung hình lấy bằng ffmpeg từ video quay tại quán, không qua công cụ tạo ảnh; cân màu bằng code ngày 12/12/2026 cho cùng màu bàn gỗ với cả bộ ảnh món (chỉ cân màu, không vẽ lại chi tiết nào)",
-        "da_chon": "Khánh 12/12/2026: \"Có video thì cắt\"; thay ảnh trong menu in (ảnh Injeolmi cũ không còn khớp món)"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-10-24_BanhGaoPhoMai_Clip03.mp4): khung hình cảnh dao nhấc sợi phô mai của video quay món thật ngày 24/10/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-banh-gao.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp chéo để thấy sợi phô mai, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
       },
-      "goc": "mon-menu-banh-gao.jpg",
+      "goc": "mon-menu-banh-gao.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-rau-cuon": {
-      "mo_ta": "Rau cuốn (S02): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Rau cuốn (S02): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu QR của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; ảnh vuông 1024 × 1024 thành mon-menu-rau-cuon.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
-        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu QR"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/02_Kimchi/2026-12-11_BoRauCuon4Sot_Anh02.jpg): hộp rau trong ảnh bộ rau cuốn, kimchi và bốn chén sốt chụp ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-rau-cuon.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\"; \"Hình như kimchi và 4 loại sốt có ảnh đó bạn kiếm lại\""
       },
-      "goc": "mon-menu-rau-cuon.jpg",
+      "goc": "mon-menu-rau-cuon.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-sot-pho-mai": {
-      "mo_ta": "Sốt phô mai (S03): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Sốt phô mai (S03): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu in của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; ảnh vuông 1024 × 1024 thành mon-menu-sot-pho-mai.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
-        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/02_Kimchi/2026-12-11_BoRauCuon4Sot_Anh02.jpg): chén sốt trắng trong ảnh bộ rau cuốn, kimchi và bốn chén sốt chụp ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-sot-pho-mai.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\"; \"Hình như kimchi và 4 loại sốt có ảnh đó bạn kiếm lại\""
       },
-      "goc": "mon-menu-sot-pho-mai.jpg",
+      "goc": "mon-menu-sot-pho-mai.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-sot-tare": {
-      "mo_ta": "Sốt Tare Nhật Bản (S04): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Sốt Tare Nhật Bản (S04): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu in của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; ảnh vuông 1024 × 1024 thành mon-menu-sot-tare.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
-        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/02_Kimchi/2026-12-11_BoRauCuon4Sot_Anh02.jpg): chén sốt nâu sẫm trong ảnh bộ rau cuốn, kimchi và bốn chén sốt chụp ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-sot-tare.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\"; \"Hình như kimchi và 4 loại sốt có ảnh đó bạn kiếm lại\""
       },
-      "goc": "mon-menu-sot-tare.jpg",
+      "goc": "mon-menu-sot-tare.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-sot-ssamjang": {
-      "mo_ta": "Sốt Ssamjang Hàn Quốc (S05): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Sốt Ssamjang Hàn Quốc (S05): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu in của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; ảnh vuông 1024 × 1024 thành mon-menu-sot-ssamjang.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
-        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/02_Kimchi/2026-12-11_BoRauCuon4Sot_Anh02.jpg): chén sốt đỏ cam trong ảnh bộ rau cuốn, kimchi và bốn chén sốt chụp ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-sot-ssamjang.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\"; \"Hình như kimchi và 4 loại sốt có ảnh đó bạn kiếm lại\""
       },
-      "goc": "mon-menu-sot-ssamjang.jpg",
+      "goc": "mon-menu-sot-ssamjang.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-dau-ot": {
-      "mo_ta": "Dầu ớt cay (S06): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Dầu ớt cay (S06): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu in của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; ảnh vuông 1024 × 1024 thành mon-menu-dau-ot.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
-        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/02_Kimchi/2026-12-11_BoRauCuon4Sot_Anh02.jpg): chén dầu ớt trong ảnh bộ rau cuốn, kimchi và bốn chén sốt chụp ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-dau-ot.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\"; \"Hình như kimchi và 4 loại sốt có ảnh đó bạn kiếm lại\""
       },
-      "goc": "mon-menu-dau-ot.jpg",
+      "goc": "mon-menu-dau-ot.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "mon-menu-kimchi": {
-      "mo_ta": "Kimchi (S07): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "mo_ta": "Kimchi (S07): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
       "nguon": {
-        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu in của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; ảnh vuông 1024 × 1024 thành mon-menu-kimchi.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
-        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
-        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu in"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/02_Kimchi/2026-12-11_BoRauCuon4Sot_Anh02.jpg): chén kimchi trong ảnh bộ rau cuốn, kimchi và bốn chén sốt chụp ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-kimchi.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\"; \"Hình như kimchi và 4 loại sốt có ảnh đó bạn kiếm lại\""
       },
-      "goc": "mon-menu-kimchi.jpg",
+      "goc": "mon-menu-kimchi.png",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 480, 800] }
       }
     },
     "tu-ben-kia-duong": {
