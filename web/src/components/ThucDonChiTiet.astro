@@ -5,7 +5,8 @@
  * Một <dialog> dùng chung cho mọi ô, nằm trong <template> (không JavaScript thì không có trên trang: không
  * nút chết, không ô trống). Script:
  *  · thay tên món trong mỗi ô bằng một <button> phủ cả ô (tên nút = tên món);
- *  · mở: chép vào tấm ảnh của ô (khung 4:3, cắt giữa ảnh vuông; sizes của tấm), tên nhóm, tên món, giá, nhãn
+ *  · mở: chép vào tấm ảnh của ô (khung 4:3, cắt giữa ảnh vuông — ảnh tách nền thì hiện trọn trên nền trắng;
+ *    sizes của tấm), tên nhóm, tên món, giá, nhãn
  *    và phần chi tiết của ô (mô tả, khẩu phần, câu cảnh báo món sống); showModal() — trang phía sau trơ
  *    (inert), tiêu điểm vào tấm; trang không cuộn (html:has(dialog[open])). Ảnh của tấm chỉ có khi tấm mở,
  *    mỗi lần một ảnh: đóng tấm thì bỏ ảnh đi;
@@ -70,6 +71,9 @@ const c = dich(ngonNgu, {
       const anh = o.querySelector('[data-td-o-anh] picture');
       oAnh.replaceChildren();
       oAnh.hidden = !anh;
+      // Ảnh tách nền (món trên nền trong suốt, có bóng đổ): hiện trọn ảnh vuông trên nền trắng, không cắt 4:3 — cắt
+      // thì mất mép đĩa trên và dưới.
+      oAnh.classList.toggle('tach-nen', !!o.querySelector('[data-td-o-anh] .anh.tach-nen'));
       if (anh) {
         const ban = anh.cloneNode(true) as HTMLElement;
         ban.querySelectorAll('source, img').forEach(el => el.setAttribute('sizes', SIZES_TAM));
@@ -151,6 +155,8 @@ const c = dich(ngonNgu, {
   .ck .td-tam-anh[hidden] { display: none; }
   .ck .td-tam-anh picture { display: block; width: 100%; height: 100%; }
   .ck .td-tam-anh img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ck .td-tam-anh.tach-nen { background: var(--kem); }
+  .ck .td-tam-anh.tach-nen img { object-fit: contain; }
   .ck .td-tam-chu { padding: var(--dem-the); padding-bottom: calc(var(--dem-the) + env(safe-area-inset-bottom, 0px)); }
   .ck .td-tam .hieu { margin-bottom: var(--k-2); }
   .ck .td-tam-ten { margin: 0 0 var(--k-2); font-size: var(--co-h3); font-weight: 700; line-height: 1.3; }
