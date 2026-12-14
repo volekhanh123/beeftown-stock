@@ -1,0 +1,36 @@
+---
+/**
+ * DANH SÁCH NGUỒN CUỐI BÀI KIẾN THỨC (lib/kien-thuc.ts, NguonBai)
+ *
+ * Danh sách đánh số, mỗi dòng: mã nguồn [K5] (đúng mã của bản research, chữ trong bài trỏ về #nguon-k5), tên tài liệu
+ * (<cite>, đúng thứ tiếng gốc, là link khi có), nơi phát hành, năm. Tên tài liệu là chữ của người khác: giữ nguyên, kể cả
+ * gạch ngang trong số hiệu (kiemTraBai không soát gạch ngang ở đây). Cùng danh sách được khai trong JSON-LD (citation).
+ */
+import type { NguonBai } from '../lib/kien-thuc';
+import { CHU_KIEN_THUC as c, neoNguon } from '../lib/kien-thuc';
+
+interface Props { nguon: readonly NguonBai[]; }
+const { nguon } = Astro.props;
+---
+{nguon.length > 0 && (
+  <section class="kt-nguon" aria-labelledby="kt-h-nguon">
+    <h2 id="kt-h-nguon">{c.nguon}</h2>
+    <ol>
+      {nguon.map(n => (
+        <li id={neoNguon(n.ma)}><span class="kt-ma-nguon">[{n.ma}]</span> {n.lienKet ? <a href={n.lienKet}><cite lang={n.ngonNguTieuDe}>{n.tieuDe}</cite></a> : <cite lang={n.ngonNguTieuDe}>{n.tieuDe}</cite>}. {n.noiPhatHanh}, {n.nam}.</li>
+      ))}
+    </ol>
+  </section>
+)}
+
+<style>
+  /* Danh sách nguồn: chữ nhỏ, đánh số; bấm mã nguồn trong bài thì dòng của nguồn đó nổi nền kem đậm (:target). */
+  .kt-nguon { margin-top: var(--k-8); padding-top: var(--k-6); border-top: 1px solid var(--vien); }
+  .kt-nguon h2 { margin: 0 0 var(--k-4); font-size: var(--co-h3); }
+  .kt-nguon ol { margin: 0; padding-left: 1.6em; font-size: var(--co-nho); }
+  .kt-nguon li { margin-bottom: var(--k-3); max-width: 80ch; overflow-wrap: anywhere; scroll-margin-top: calc(var(--cao-dau) + 16px); }
+  .kt-nguon li:target { background: var(--kem-am-sau); outline: 6px solid var(--kem-am-sau); }
+  .kt-ma-nguon { font-weight: 700; }
+  .kt-nguon a { color: var(--chu-chinh); text-decoration: underline; text-underline-offset: .2em; }
+  @media (hover: hover) { .kt-nguon a:hover { color: var(--nhan); } }
+</style>

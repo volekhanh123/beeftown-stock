@@ -1,0 +1,29 @@
+---
+/**
+ * /kien-thuc/<đường dẫn bài> — một bài kiến thức (chỉ tiếng Việt). Đường dẫn không khớp bài nào đã tới ngày đăng thì trả
+ * trang 404 (lib/kien-thuc.ts, timBai). og:image là hình đầu bài khi đã dựng cỡ; không có thì ảnh chia sẻ chung của trang.
+ */
+import Trang from '../../layouts/Trang.astro';
+import TrangBaiKienThuc from '../../components/TrangBaiKienThuc.astro';
+import { docNoiDung } from '../../lib/noi-dung';
+import { anhLonNhat, duongDanBai, hinhDaiDien, tieuDeTrangBai, timBai } from '../../lib/kien-thuc';
+
+const bai = timBai(Astro.params.duong);
+if (!bai) return Astro.rewrite('/404');
+const noiDung = await docNoiDung('vi');
+const hinh = hinhDaiDien(bai);
+const anh = hinh ? anhLonNhat(hinh, Astro.site?.origin ?? '') : null;
+const anhRieng = anh && hinh ? { ...anh, alt: hinh.alt } : null;
+---
+<Trang
+  ngonNgu="vi"
+  noiDung={noiDung}
+  duongDan={duongDanBai(bai)}
+  tieuDe={tieuDeTrangBai(bai)}
+  moTa={bai.moTa}
+  motThuTieng
+  baiViet={{ ngayDang: bai.ngayDang, ngaySua: bai.ngaySua }}
+  anhRieng={anhRieng}
+>
+  <TrangBaiKienThuc bai={bai} noiDung={noiDung} />
+</Trang>

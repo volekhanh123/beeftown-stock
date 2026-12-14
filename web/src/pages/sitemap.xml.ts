@@ -6,9 +6,14 @@
  * bản này — vì không ai mở sitemap.xml ra xem.
  *
  * /noi-bo KHÔNG có ở đây và sẽ không bao giờ có.
+ *
+ * Mục Kiến thức thịt bò (lib/kien-thuc.ts) đọc từ BAI_KIEN_THUC: chỉ bài đã tới ngày đăng (giờ Việt Nam), và /kien-thuc chỉ khi
+ * có ít nhất một bài như vậy — cùng điều kiện với hai trang của mục, nên sitemap không bao giờ trỏ vào trang 404. Mục chỉ có
+ * tiếng Việt: không xhtml:link sang thứ tiếng khác. lastmod là ngày sửa của bài (mới nhất trong các bài cho trang danh sách).
  */
 import type { APIRoute } from 'astro';
 import { CAP_DUONG_DAN, NGON_NGU, duongDanTuongUng } from '../lib/chu';
+import { urlSitemapKienThuc } from '../lib/kien-thuc';
 
 export const GET: APIRoute = ({ site }) => {
   const goc = site?.origin ?? '';
@@ -31,10 +36,12 @@ export const GET: APIRoute = ({ site }) => {
     );
   }).join('\n');
 
+  const kienThuc = urlSitemapKienThuc(goc);
+
   return new Response(
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n` +
-    `        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${url}\n</urlset>\n`,
+    `        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[url, ...kienThuc].join('\n')}\n</urlset>\n`,
     { headers: { 'Content-Type': 'application/xml; charset=utf-8' } },
   );
 };

@@ -1,0 +1,57 @@
+---
+/**
+ * TRANG DANH SÁCH BÀI KIẾN THỨC — /kien-thuc (chỉ tiếng Việt; chữ và luật: lib/kien-thuc.ts)
+ *
+ * Chỉ dựng khi có ít nhất một bài đã tới ngày đăng (pages/kien-thuc/index.astro trả 404 khi chưa có). Mỗi bài một dòng:
+ * tiêu đề là link, ngày đăng, thẻ mô tả của bài (không chữ mới). Mới nhất trước. JSON-LD BreadcrumbList hai bậc.
+ */
+import { chu } from '../lib/chu';
+import { jsonTrongScript } from '../lib/trang-cong-khai';
+import { CHU_KIEN_THUC as c, DUONG_DAN_KIEN_THUC, duongDanBai, ngayKieuViet, vetDuongJsonLd, type BaiKienThuc } from '../lib/kien-thuc';
+
+interface Props { cacBai: readonly BaiKienThuc[]; }
+const { cacBai } = Astro.props;
+const t = chu('vi');
+const jsonVet = vetDuongJsonLd(Astro.site?.origin ?? '', [
+  { ten: t.trangChu, duong: '/' },
+  { ten: c.tenMuc, duong: DUONG_DAN_KIEN_THUC },
+]);
+---
+<section class="mo-dau-trang be-kem" aria-labelledby="kt-tieu-de">
+  <div class="khung-hep">
+    <nav class="kt-vet" aria-label={c.vetDuong}>
+      <ol role="list"><li><a href="/">{t.trangChu}</a></li></ol>
+    </nav>
+    <h1 id="kt-tieu-de">{c.tenMuc}</h1>
+  </div>
+</section>
+
+<section class="be-kem kt-muc">
+  <div class="khung-hep">
+    <ul class="kt-ds" role="list">
+      {cacBai.map(b => (
+        <li>
+          <h2><a href={duongDanBai(b)}>{b.tieuDe}</a></h2>
+          <p class="kt-ngay"><time datetime={b.ngayDang}>{ngayKieuViet(b.ngayDang)}</time></p>
+          <p>{b.moTa}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+{jsonVet && <script type="application/ld+json" set:html={jsonTrongScript(jsonVet)} is:inline></script>}
+
+<style>
+  .kt-vet ol { display: flex; margin: 0; padding: 0; list-style: none; }
+  .kt-vet a { display: inline-flex; align-items: center; min-height: var(--cham); font-size: var(--co-nho); font-weight: 600; color: var(--chu-chinh); text-decoration: underline; text-underline-offset: .25em; }
+  @media (hover: hover) { .kt-vet a:hover { color: var(--nhan); } }
+  .kt-muc { padding-bottom: var(--k-9); }
+  .kt-ds { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--vien); }
+  .kt-ds li { padding: var(--k-5) 0; border-bottom: 1px solid var(--vien); }
+  .kt-ds h2 { margin: 0; font-size: var(--co-h3); line-height: 1.3; }
+  .kt-ds h2 a { color: var(--chu-chinh); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  @media (hover: hover) { .kt-ds h2 a:hover { color: var(--nhan); } }
+  .kt-ngay { margin: var(--k-1) 0 0; font-size: var(--co-nho); color: var(--chu-phu); }
+  .kt-ds p:last-child { margin: var(--k-2) 0 0; max-width: 68ch; }
+</style>

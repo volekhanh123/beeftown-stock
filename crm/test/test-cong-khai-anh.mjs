@@ -30,7 +30,9 @@
  *   2. danh-sach.json: nguồn ghi đúng sự thật (ChatGPT qua Codex, 11/10/2026 — không còn job id của
  *      công cụ cũ); không khung nào đòi bề rộng lớn hơn vùng cắt của ảnh gốc (không phóng to).
  *   3. Ảnh đã dựng khớp với chỗ dùng: khung nào component gọi thì đã dựng, khung nào đã dựng thì có
- *      component gọi (không file ảnh chết trong repo); không PNG gốc nào lọt vào web/public/anh.
+ *      component gọi (không file ảnh chết trong repo); không PNG gốc nào lọt vào web/public/anh. Bài kiến thức
+ *      (/kien-thuc, 15/12/2026): một chỗ gọi HinhKienThuc.astro, id và khung đọc từ các file bài (BAI_KIEN_THUC);
+ *      chỉ ảnh không mang cờ minhHoa.
  *   4. Nhãn "Ảnh minh họa": component <Anh> tự gắn; chữ đủ ba thứ tiếng; cỡ chữ không dưới sàn 13px;
  *      đọc được trên MỌI vùng ảnh — kể cả vùng trắng tinh vẫn ≥ 4,5 : 1. Không component nào tự viết
  *      <img> trỏ vào /anh/.
@@ -70,6 +72,7 @@ const nap = f => import(pathToFileURL(join(SRC, 'lib', f)).href);
 const { DANH_MUC_ANH } = await nap('anh.ts');
 const { ANH_TAO_SAN } = await nap('anh-tao-san.ts');
 const { ANH_GOI } = await nap('anh-goi.ts');
+const { BAI_KIEN_THUC, cacHinh } = await nap('kien-thuc.ts');
 const { chu, NGON_NGU } = await nap('chu.ts');
 const { timChuoiCam } = await nap('chuoi-cam.js');
 
@@ -486,9 +489,16 @@ const goiAnhChuThang = goiAnh.filter(g => !g.idDong && !g.khungDong);
 const FILE_ANH_GOI = ['components/MuaThitThe.astro', 'components/MuaThitTrangChu.astro'];
 const laAnhGoi = g => FILE_ANH_GOI.includes(g.file) && g.idDong === 'idAnh';
 const goiAnhGoi = goiAnh.filter(laAnhGoi);
-const goiAnhMon = goiAnh.filter(g => (g.idDong || g.khungDong) && !laAnhGoi(g));
-/** Mọi chỗ gọi, chỗ gọi của thẻ Mua thịt về mở thành từng id của ANH_GOI. */
-const goiAnhMo = goiAnh.flatMap(g => (laAnhGoi(g) ? Object.values(ANH_GOI).map(id => ({ ...g, id })) : [g]));
+// Bài kiến thức (/kien-thuc, 15/12/2026): HinhKienThuc.astro gọi <Anh id={hinh.anh} khung={hinh.khung} alt={hinh.alt}>, id và
+// khung lấy từ file bài (BAI_KIEN_THUC của lib/kien-thuc.ts) — kiểm được qua cacHinh, như ANH_GOI ở trên.
+const FILE_ANH_BAI = ['components/HinhKienThuc.astro'];
+const laAnhBai = g => FILE_ANH_BAI.includes(g.file) && g.idDong === 'hinh.anh';
+const goiAnhBai = goiAnh.filter(laAnhBai);
+const hinhBai = BAI_KIEN_THUC.flatMap(cacHinh);
+const goiAnhMon = goiAnh.filter(g => (g.idDong || g.khungDong) && !laAnhGoi(g) && !laAnhBai(g));
+/** Mọi chỗ gọi; chỗ gọi của thẻ Mua thịt về mở thành từng id của ANH_GOI, chỗ gọi của bài kiến thức thành từng hình của bài. */
+const goiAnhMo = goiAnh.flatMap(g => (laAnhGoi(g) ? Object.values(ANH_GOI).map(id => ({ ...g, id }))
+  : laAnhBai(g) ? hinhBai.map(h => ({ ...g, id: h.anh, khung: h.khung })) : [g]));
 
 await nhom('3 · ẢNH ĐÃ DỰNG KHỚP VỚI CHỖ DÙNG; KHÔNG ẢNH CHẾT, KHÔNG PNG GỐC', async () => {
   ok(`Trang công khai gọi <Anh> ở ${goiAnhChuThang.length} chỗ ghi id và khung bằng chữ thẳng (kiểm được)`,
@@ -512,7 +522,7 @@ await nhom('3 · ẢNH ĐÃ DỰNG KHỚP VỚI CHỖ DÙNG; KHÔNG ẢNH CHẾT
        && /const idAnh = ANH_CUA_MON\[ma\];/.test(doc(SRC, 'lib', 'mon-trang-chu.ts')),
      goiAnhMon.map(g => `${g.file}: id={${g.idDong}} khung=${g.khung} alt=${g.altDong ? `{${g.altDong}}` : JSON.stringify(g.alt)} ${g.nhanChung ? 'nhanChung' : ''}`).join(' | '));
   ok('Chỗ gọi bằng biểu thức còn lại là HAI chỗ dùng bảng ANH_GOI: MuaThitThe.astro (idAnh = anhGoi(sanPham)) và ô gói trang chủ MuaThitTrangChu.astro (idAnh từ chonGoiTrangChu, bằng anhGoi; alt="", không tải ngay); id={idAnh}, khung "4x3" chữ thẳng, không khung nhỏ, không hình thay',
-     goiAnh.filter(g => g.idDong || g.khungDong).length === goiAnhMon.length + goiAnhGoi.length
+     goiAnh.filter(g => g.idDong || g.khungDong).length === goiAnhMon.length + goiAnhGoi.length + goiAnhBai.length
        && goiAnhGoi.length === 2 && JSON.stringify(goiAnhGoi.map(g => g.file).sort()) === JSON.stringify([...FILE_ANH_GOI].sort())
        && goiAnhGoi.every(g => g.khung === '4x3' && !g.khungNho && !g.khungNhoDong && !g.thayBang)
        && /const idAnh = anhGoi\(sanPham\);/.test(doc(SRC, 'components', 'MuaThitThe.astro'))
@@ -520,6 +530,10 @@ await nhom('3 · ẢNH ĐÃ DỰNG KHỚP VỚI CHỖ DÙNG; KHÔNG ẢNH CHẾT
        && /\{khoi\.oGoi\.map\(\(\{ sanPham, idAnh, goiGia, motGoi \}\) =>/.test(doc(SRC, 'components', 'MuaThitTrangChu.astro'))
        && /const idAnh = anhGoi\(sp\);/.test(doc(SRC, 'lib', 'trang-chu.ts')),
      goiAnhGoi.map(g => `${g.file}: id={${g.idDong}} khung=${g.khung} khungNho=${g.khungNho} thayBang=${g.thayBang}`).join(' | '));
+  ok('Bài kiến thức: đúng MỘT chỗ gọi, HinhKienThuc.astro, id={hinh.anh} khung={hinh.khung} alt={hinh.alt}; không tải ngay (uuTien), không bỏ nhãn (nhanChung), không khung nhỏ, không hình thay',
+     goiAnhBai.length === 1 && goiAnhBai.every(g => g.khungDong === 'hinh.khung' && g.altDong === 'hinh.alt' && !g.khung && !g.uuTien && !g.uuTienDong
+       && !g.nhanChung && !g.khungNho && !g.khungNhoDong && !g.thayBang),
+     goiAnhBai.map(g => `${g.file}: id={${g.idDong}} khung={${g.khungDong}} alt={${g.altDong}}`).join(' | '));
   const nhanChungNgoai = goiAnh.filter(g => g.nhanChung && !FILE_ANH_MON.includes(g.file));
   ok('Chỉ ảnh món (trang Thực đơn và ô món của trang chủ) bỏ nhãn trên ảnh (nhanChung) — mọi ảnh khác vẫn tự gắn "Ảnh minh họa"', nhanChungNgoai.length === 0,
      nhanChungNgoai.map(g => `${g.file}: ${g.id}`).join(' | '));
@@ -527,6 +541,7 @@ await nhom('3 · ẢNH ĐÃ DỰNG KHỚP VỚI CHỖ DÙNG; KHÔNG ẢNH CHẾT
     ...goiAnhChuThang.flatMap(g => [`${g.id} ${g.khung}`, ...(g.khungNho ? [`${g.id} ${g.khungNho}`] : [])]),
     ...(goiAnhMon.length ? Object.values(ANH_CUA_MON).map(id => `${id} 1x1`) : []),
     ...goiAnhGoi.flatMap(g => Object.values(ANH_GOI).map(id => `${id} ${g.khung}`)),
+    ...(goiAnhBai.length ? hinhBai.map(h => `${h.anh} ${h.khung}`) : []),
   ]);
   const daDung = new Set(Object.entries(ANH_TAO_SAN).flatMap(([id, k]) => Object.keys(k).map(ten => `${id} ${ten}`)));
   const chuaDung = [...dung].filter(d => !daDung.has(d));
@@ -749,6 +764,9 @@ await nhom('5 · QUYẾT ĐỊNH CỦA KHÁNH (11/10/2026, 07/12/2026): THẺ B�
     'components/AnhPhanBo.astro': ANH_THAT,
     // Ảnh chụp thật mặt tiền (không phải ảnh AI) — khối Địa chỉ và lối lên, chỉ trang Đến Beeftown (anhMatTien).
     'components/LenTang3.astro': ['mat-tien'],
+    // Bài kiến thức (15/12/2026): chỉ ảnh không mang cờ minhHoa (ảnh chụp thật, hình số liệu). Muốn đặt ảnh AI vào bài thì
+    // Khánh quyết trước, rồi sửa dòng này.
+    'components/HinhKienThuc.astro': hinhBai.map(h => h.anh).filter(id => DANH_MUC_ANH[id]?.minhHoa === false),
   };
   const ngoaiHaiTrang = goiAnhMo.filter(g => !['BuaAnCungNhau', 'TrangThucDon', 'ThucDonO'].some(c => g.file === `components/${c}.astro`)
     && !NOI_DUOC[g.file]?.includes(g.id));
