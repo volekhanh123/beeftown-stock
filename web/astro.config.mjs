@@ -37,6 +37,14 @@ export default defineConfig({
   // thành `inherit` và lần deploy đầu tiên hỏng với lỗi khó hiểu.
   session: false,
 
+  // CSS nhúng thẳng vào <head> của từng trang thay vì file /_astro/*.css riêng (PageSpeed 14/12/2026: hai file CSS
+  // "chặn hiển thị", mất thêm một vòng hỏi máy chủ trước khi trang hiện, khoảng 0,1 giây trên 4G chậm). CSS của một
+  // trang là khoảng 9,5 KB đã nén (trang chủ: Trang + trang-chu, 37 KB chưa nén) — vừa gói dữ liệu đầu tiên cùng phần
+  // đầu HTML, nên trình duyệt vẽ được ngay. Đổi lại: CSS không còn được nhớ riêng giữa các trang (mỗi trang tải lại
+  // vài KB). Khách của quán phần lớn mở MỘT trang từ Google, Maps hay quảng cáo, nên lượt xem đầu đáng hơn.
+  // 'auto' (mặc định) chỉ nhúng file dưới 4 KB chưa nén — hai file của trang chủ (25 KB và 12 KB) vẫn thành file riêng.
+  build: { inlineStylesheets: 'always' },
+
   // Chống CSRF: từ chối POST có Origin khác tên miền của trang. Astro bật sẵn
   // cho output: 'server', nhưng ghi ra ĐÂY để nó nhìn thấy được — /noi-bo và
   // hai form công khai đều là POST bằng form HTML thuần, và một mặc định im

@@ -37,7 +37,7 @@
  *      không còn chữ về cầu thang bộ. Mẫu tìm chữ sai: mau-dia-diem.mjs.
  *      SEO 23/11/2026: mọi trang preload phông Montserrat tự phát (không stylesheet Google
  *      cho Montserrat), JSON-LD không khai giờ khi giờ chưa công bố, trang chủ có dòng hiệu
- *      đúng tiếng của trang.
+ *      đúng tiếng của trang. PageSpeed 14/12/2026: CSS nhúng trong trang, không file /_astro/*.css.
  *   2. Trang đặt bàn / tuyển dụng / Mua thịt về chưa có database: KHÔNG có form nào, không có chữ
  *      "thành công" / "success" / "성공". Trang hỏi bàn: meta description, og:description
  *      và đoạn mở đầu không hứa "gửi yêu cầu, nhà hàng gọi lại" khi form đóng.
@@ -375,6 +375,9 @@ function doTrang() {
     // SEO 23/11/2026: phông Montserrat tự phát (preload, không stylesheet Google cho Montserrat) và dòng hiệu của trang chủ.
     phongPreload: [...document.querySelectorAll('link[rel="preload"][as="font"]')].map(l => l.getAttribute('href')),
     coGoogleMontserrat: [...document.querySelectorAll('link[rel="stylesheet"]')].some(l => /family=Montserrat/.test(l.href)),
+    // PageSpeed 14/12/2026: CSS của trang nhúng trong <head> (astro.config.mjs, build.inlineStylesheets) — không file
+    // /_astro/*.css nào chặn hiển thị.
+    cssRieng: [...document.querySelectorAll('link[rel="stylesheet"]')].map(l => l.getAttribute('href') ?? '').filter(h => h.startsWith('/_astro/')),
     dongHieu: (document.querySelector('main .kmd .hieu')?.textContent ?? '').trim(),
   };
 }
@@ -480,6 +483,8 @@ try {
              them.phongPreload.includes('/phong/montserrat-5.3.0-latin-wght.woff2') && !them.coGoogleMontserrat,
              `preload: ${them.phongPreload.join(', ') || '(không có)'} · stylesheet Google Montserrat: ${them.coGoogleMontserrat}`),
           ...(URL_NGOAI ? [] : [ok(`${nhan}: JSON-LD chưa công bố giờ phục vụ → không có openingHoursSpecification`, them.coGioJsonLd === false, String(them.coGioJsonLd))]),
+          ...(URL_NGOAI ? [] : [ok(`${nhan}: CSS nhúng trong trang — không file /_astro/*.css chặn hiển thị (PageSpeed 14/12/2026)`,
+              them.cssRieng.length === 0, them.cssRieng.join(', '))]),
           ...(duongDanTuongUng('/', ngonNguCua(duong)) === duong
             ? [ok(`${nhan}: dòng hiệu trên câu chính là "${chu(ngonNguCua(duong)).dongHieu}" (đúng tiếng của trang, không còn "Beef Specialty Restaurant")`,
                   them.dongHieu === chu(ngonNguCua(duong)).dongHieu && !/Beef Specialty/i.test(them.dongHieu), them.dongHieu)]

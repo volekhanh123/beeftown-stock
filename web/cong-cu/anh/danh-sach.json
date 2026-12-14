@@ -39,7 +39,10 @@
     "cùng đồ đựng, chụp thẳng từ trên xuống (bánh gạo chụp chéo để thấy sợi phô mai), nền trắng. Code đẩy nền về trắng tinh và canh món (kể cả bóng)",
     "chiếm 88 % ô, 1200 × 1200, tên <id>.png, không kênh trong suốt. Không nhãn (minhHoa false) là quyết định của Khánh: ảnh AI vẽ lại từ ảnh thật",
     "của chính món đó. F19 và F26 tạm gỡ khỏi trang cùng ngày (chưa có ảnh quán chụp), giữ ảnh ChatGPT vẽ 12/12/2026, có nhãn.",
-    "File gốc NGOÀI repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web."
+    "File gốc NGOÀI repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web.",
+    "14/12/2026 (PageSpeed): 24 ảnh món thêm bề rộng 320 (ô Bữa ăn cùng nhau rộng 177 đến 230 px phải tải bản 480 vì chỉ có 160 và 480);",
+    "năm ảnh phần bò quán chụp thêm 200 và 320 (ô gói ở trang chủ rộng 104 hoặc 128 px phải tải bản 400). phan-bo-loi-vai, phan-bo-la-galbi",
+    "(ảnh Pixabay) giữ 400 / 640: file gốc không có trên máy lúc dựng. Hai mon-menu .jpg lấy từ Claude outputs/Anh_that_web_2026-12-12/goc."
   ],
   "anh": {
     "dau-trang-cat-bo": {
@@ -63,7 +66,7 @@
       },
       "goc": "phan-bo-dau-than-ngoai-4x3.jpg",
       "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [200, 320, 400, 640] }
       }
     },
     "phan-bo-de-suon": {
@@ -75,7 +78,7 @@
       },
       "goc": "phan-bo-de-suon-4x3.jpg",
       "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [200, 320, 400, 640] }
       }
     },
     "phan-bo-diem-than": {
@@ -87,7 +90,7 @@
       },
       "goc": "phan-bo-diem-than-4x3.jpg",
       "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [200, 320, 400, 640] }
       }
     },
     "phan-bo-nac-vai": {
@@ -99,7 +102,7 @@
       },
       "goc": "phan-bo-nac-vai-4x3.jpg",
       "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [200, 320, 400, 640] }
       }
     },
     "phan-bo-loi-vai": {
@@ -122,7 +125,7 @@
       },
       "goc": "phan-bo-loi-vai-nguyen-gan-4x3.jpg",
       "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [200, 320, 400, 640] }
       }
     },
     "phan-bo-la-galbi": {
@@ -157,7 +160,7 @@
       },
       "goc": "mon-menu-tartare.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-caesar": {
@@ -169,7 +172,7 @@
       },
       "goc": "mon-menu-caesar.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-salad-bo": {
@@ -181,7 +184,7 @@
       },
       "goc": "mon-menu-salad-bo.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-com-trung-ca": {
@@ -193,7 +196,7 @@
       },
       "goc": "mon-menu-com-trung-ca.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-com-tron-bo-song": {
@@ -205,7 +208,7 @@
       },
       "goc": "mon-menu-com-tron-bo-song.jpg",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-com-tron-han": {
@@ -217,7 +220,7 @@
       },
       "goc": "mon-menu-com-tron-han.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-com-chien": {
@@ -229,7 +232,7 @@
       },
       "goc": "mon-menu-com-chien.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-mi-y-bulgogi": {
@@ -241,7 +244,7 @@
       },
       "goc": "mon-menu-mi-y-bulgogi.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-mi-y-bo-bam": {
@@ -253,7 +256,7 @@
       },
       "goc": "mon-menu-mi-y-bo-bam.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-mi-y-tom": {
@@ -265,7 +268,7 @@
       },
       "goc": "mon-menu-mi-y-tom.jpg",
       "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 480, 800] }
+        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-mien-xao": {
@@ -277,7 +280,7 @@
       },
       "goc": "mon-menu-mien-xao.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-mi-lanh": {
@@ -289,7 +292,7 @@
       },
       "goc": "mon-menu-mi-lanh.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-canh-kimchi": {
@@ -301,7 +304,7 @@
       },
       "goc": "mon-menu-canh-kimchi.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-canh-mala": {
@@ -313,7 +316,7 @@
       },
       "goc": "mon-menu-canh-mala.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-canh-tuong-dau": {
@@ -325,7 +328,7 @@
       },
       "goc": "mon-menu-canh-tuong-dau.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-khoai-tay": {
@@ -337,7 +340,7 @@
       },
       "goc": "mon-menu-khoai-tay.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-kem": {
@@ -349,7 +352,7 @@
       },
       "goc": "mon-menu-kem.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-banh-gao": {
@@ -361,7 +364,7 @@
       },
       "goc": "mon-menu-banh-gao.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-rau-cuon": {
@@ -373,7 +376,7 @@
       },
       "goc": "mon-menu-rau-cuon.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-sot-pho-mai": {
@@ -385,7 +388,7 @@
       },
       "goc": "mon-menu-sot-pho-mai.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-sot-tare": {
@@ -397,7 +400,7 @@
       },
       "goc": "mon-menu-sot-tare.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-sot-ssamjang": {
@@ -409,7 +412,7 @@
       },
       "goc": "mon-menu-sot-ssamjang.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-dau-ot": {
@@ -421,7 +424,7 @@
       },
       "goc": "mon-menu-dau-ot.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "mon-menu-kimchi": {
@@ -433,7 +436,7 @@
       },
       "goc": "mon-menu-kimchi.png",
       "khung": {
-        "1x1": { "rong": [160, 480, 800] }
+        "1x1": { "rong": [160, 320, 480, 800] }
       }
     },
     "tu-ben-kia-duong": {
