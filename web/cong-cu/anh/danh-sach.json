@@ -45,7 +45,8 @@
     "(ảnh Pixabay) giữ 400 / 640: file gốc không có trên máy lúc dựng. Hai mon-menu .jpg lấy từ Claude outputs/Anh_that_web_2026-12-12/goc.",
     "Màn đầu trang chủ từ 14/12/2026 (Khánh: \"Tôi nghĩ ảnh này cần thay về ảnh nướng và các phần ăn\", rồi \"Chọn A\"): ảnh thật dau-trang-ban-nuong",
     "(bàn nướng đầy món, thư viện ảnh của quán) thay dau-trang-cat-bo; dau-trang-cat-bo chuyển sang 'du_phong' (file gốc ở ngoài repo, file đã dựng đã xóa).",
-    "Đổi ảnh là đổi id (tên file mới): trình duyệt giữ ảnh /anh/ một ngày theo tên file (web/public/_headers), ghi đè cùng tên thì khách cũ còn thấy ảnh cũ."
+    "Đổi ảnh là đổi id (tên file mới): trình duyệt giữ ảnh /anh/ một ngày theo tên file (web/public/_headers), ghi đè cùng tên thì khách cũ còn thấy ảnh cũ.",
+    "15/12/2026 (PageSpeed): dải 5x2 của ảnh màn đầu thêm 640 và 960. Điện thoại đo của Lighthouse (412 px, mật độ 1,75) hiện dải rộng 372 px, cần 651 px, mà chỉ có 480 / 800 / 1200 nên tải bản 800. Nhóm 8 của crm/test/test-cong-khai-anh.mjs tính bản Chrome chọn từ sizes của KhoiMoDau.astro trên tám màn hình: đổi ảnh màn đầu về sau cũng phải qua."
   ],
   "anh": {
     "dau-trang-ban-nuong": {
@@ -57,7 +58,7 @@
       },
       "goc": "dau-trang-ban-nuong.jpg",
       "khung": {
-        "5x2": { "fx": 0.5, "fy": 0.47, "rong": [480, 800, 1200] },
+        "5x2": { "fx": 0.5, "fy": 0.47, "rong": [480, 640, 800, 960, 1200] },
         "4x5": { "fx": 0.5, "fy": 0.5, "rong": [480, 720, 1000] }
       }
     },

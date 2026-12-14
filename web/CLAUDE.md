@@ -75,7 +75,8 @@ Thêm một trang kho: làm đủ 8 bước của `KHO.md` mục 7. Câu databas
 - Ghi dữ liệu và câu báo là **cùng một `await`**: mất mạng, hết giờ, lỗi 500 không bao giờ thành câu "đã lưu".
 - File `src/lib` mới đọc bảng: xếp vào `CHAY_DA_DANG_NHAP` (`crm/test/test-hop-dong-web.mjs`).
 - Tốc độ trang (PageSpeed 14/12/2026): ảnh có bản nhỏ cỡ ô nhỏ nhất — ảnh món 160 / 320 / 480 / 800, ảnh phần bò
-  200 / 320 / 400 / 640 (`crm/test/test-cong-khai-anh.mjs`), dựng bằng `cong-cu/anh/tao-co-anh.py`. CSS nhúng trong trang
+  200 / 320 / 400 / 640; ảnh màn đầu trang chủ: bản Chrome chọn theo `sizes` không quá 1,15 lần cỡ cần trên tám màn
+  hình (nhóm 8, `crm/test/test-cong-khai-anh.mjs`), dựng bằng `cong-cu/anh/tao-co-anh.py`. CSS nhúng trong trang
   (`build.inlineStylesheets: 'always'`, `kiem-tra/trinh-duyet.mjs`): không thêm file CSS riêng hay stylesheet ngoài
   (ngoại lệ duy nhất đã có: phông Noto Sans KR của Google Fonts, chỉ ở trang tiếng Hàn, `layouts/Trang.astro`).
 - `/noi-bo` và kho: trạng thái phân biệt bằng chữ, dấu, nét — không màu xanh hay vàng (skill thiết kế).
