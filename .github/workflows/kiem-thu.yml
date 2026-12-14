@@ -1,11 +1,15 @@
 # Kiểm thử tự động — chạy toàn bộ kiểm tra của repo.
 #
 #   · Mỗi PR không phải nháp (và mỗi lần đẩy thêm vào PR đó): database + kho + Zalo + Messenger + Beeftown
-#     Cân, và web (astro check, build, thử đóng gói Cloudflare, quét chữ cấm, trình duyệt thật).
+#     Cân, và web (astro check, build, thử đóng gói Cloudflare, quét chữ cấm, trình duyệt thật). Phần trình duyệt
+#     khi đã nối database (~12 phút nếu chạy liền) chia ba máy chạy cùng lúc (job web-day-du): cả lượt ~8 phút
+#     thay vì ~18 (15/12/2026).
 #     PR thử trên COMMIT GỘP với main — đúng chỗ hai nhánh làm song song đụng nhau.
 #     PR nháp: hai job đó bỏ qua (đỡ phút CI — người làm đã chạy kiểm thử trên máy); bấm "Ready for
 #     review" thì chạy, và vẫn phải xanh mới gộp.
-#   · Mỗi lần main nhận commit: chạy lại như trên, rồi báo vào PR đang mở nào vừa bị trùng số migration.
+#   · Mỗi lần main nhận commit: chạy lại như trên, rồi báo vào PR đang mở nào vừa bị trùng số migration. Main nhận
+#     commit mới khi lượt trước còn chạy thì lượt trước bị hủy: cổng deploy chỉ cần lượt của commit mới nhất. Cổng
+#     cũng không phải chờ lượt này khi commit gộp có mã giống từng byte với đầu nhánh PR đã xanh (ket-qua-ci.mjs).
 #   · Mỗi đêm 00:30 giờ Việt Nam (17:30 UTC): quét chữ cấm trên trang thật. Chạy lại toàn bộ với múi giờ
 #     Việt Nam — đúng khung 0h–7h khi ngày UTC còn là hôm qua, lỗi múi giờ lộ ra ở đây — khi main có commit
 #     trong 48 giờ qua, đêm Chủ nhật, đêm đầu và cuối tháng, hoặc khi không hỏi được GitHub (job co-doi). Đêm
@@ -39,8 +43,10 @@ concurrency:
   # Tên nhóm có cả loại sự kiện: lượt đêm không chung nhóm với lượt push lên main, nên một lần push
   # không thể hủy lượt đêm đang chờ (GitHub chỉ giữ MỘT lượt chờ mỗi nhóm).
   group: kiem-thu-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  # Đẩy commit mới vào PR thì bỏ lượt cũ đang chạy (tiết kiệm phút CI); main và lượt đêm chạy hết.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Đẩy commit mới vào PR, hay main nhận commit mới, thì bỏ lượt cũ đang chạy: không ai deploy commit cũ đó, và lượt
+  # mới chạy ngay thay vì xếp hàng sau lượt cũ (15/12/2026: gộp hai PR liền nhau, lượt sau chờ ~10 phút). Cổng deploy
+  # không tính lượt bị hủy. Lượt đêm và lượt chạy tay vẫn chạy hết.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 
 jobs:
   # Chỉ lượt đêm: có cần chạy hai job kiểm mã không. Chạy (chay=co) khi main có commit trong 48 giờ qua (một
@@ -178,8 +184,7 @@ jobs:
       && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
       && (github.event_name != 'schedule' || needs.co-doi.outputs.chay != 'khong') }}
     runs-on: ubuntu-24.04
-    # 9 cỡ màn hình × 24 trang (thu-trinh-duyet) và trạng thái có database (thu-day-du, astro dev — nhóm 12 là trang
-    # Mua thịt về: chọn gói, tin đơn, chép đơn, tắt JavaScript, mất mạng, nhiều bề rộng).
+    # 9 cỡ màn hình × 24 trang (thu-trinh-duyet). Trạng thái có database (thu-day-du) chạy ở job web-day-du.
     timeout-minutes: 30
     # KHÔNG có web/.env: trang công khai phải đúng và đủ khi chưa nối database (README của web).
     env:
@@ -232,16 +237,75 @@ jobs:
       - name: Kiểm thử trình duyệt (khách thật mở trang, bấm form)
         working-directory: web
         run: npm run thu-trinh-duyet -- --khong-build   # bước Build ở trên vừa build
-      # Trạng thái CI không tự có: đã nối database (Supabase giả kiem-tra/gia-supabase.mjs) — Facebook,
-      # Maps, thực đơn đã công bố, form hỏi bàn mở, bấm gửi hai lần, database 500, mạng đứt giữa chừng.
-      - name: Kiểm thử trình duyệt khi đã nối database (Supabase giả)
-        working-directory: web
-        run: npm run thu-day-du
       - name: Ảnh chụp khi hỏng
         if: failure()
         uses: actions/upload-artifact@v7   # cùng bản với dong-goi-can.yml, sao-luu.yml (v4 còn chạy trên Node 20)
         with:
           name: anh-loi-trinh-duyet
+          path: web/kiem-tra/anh-loi/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Trạng thái CI không tự có: đã nối database (Supabase giả kiem-tra/gia-supabase.mjs, astro dev) — Facebook, Maps,
+  # thực đơn đã công bố, form hỏi bàn mở, bấm gửi hai lần, database 500, mạng đứt giữa chừng, Mua thịt về (nhóm 12).
+  # Chạy liền một máy mất ~12 phút, nên chia ba máy chạy cùng lúc (15/12/2026, Khánh: "Làm cả ba"): mỗi máy một phần
+  # `--phan i/3`. Nhóm nào thuộc phần nào: PHAN_CI của web/kiem-tra/thu-day-du.mjs; phần 3 chạy mọi nhóm còn lại, cả
+  # nhóm thêm về sau, nên ba phần cộng lại luôn đúng cả bộ (crm/test/test-web-chon-nhom.mjs). Không cần build:
+  # thu-day-du tự bật astro dev.
+  web-day-du:
+    name: Web · trình duyệt khi đã nối database (phần ${{ matrix.phan }}/3)
+    needs: co-doi
+    # Cùng điều kiện với job database-va-can.
+    if: >-
+      ${{ !cancelled()
+      && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
+      && (github.event_name != 'schedule' || needs.co-doi.outputs.chay != 'khong') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      # Một phần đỏ không hủy hai phần kia: thấy hết chỗ hỏng trong một lượt.
+      fail-fast: false
+      matrix:
+        phan: [1, 2, 3]
+    env:
+      # Như hai job trên: lượt đêm chạy giờ Việt Nam.
+      TZ: ${{ inputs.mui_gio || (github.event_name == 'schedule' && 'Asia/Ho_Chi_Minh') || 'UTC' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: web/.node-version
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Cài thư viện
+        working-directory: web
+        run: npm ci --no-audit --no-fund
+      - name: Phiên bản Playwright
+        id: playwright
+        working-directory: web
+        run: echo "phien-ban=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Lấy Chromium từ bộ nhớ đệm
+        id: chromium
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-playwright-${{ steps.playwright.outputs.phien-ban }}
+      - name: Cài Chromium
+        if: steps.chromium.outputs.cache-hit != 'true'
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+      - name: Cài thư viện hệ thống cho Chromium
+        if: steps.chromium.outputs.cache-hit == 'true'
+        working-directory: web
+        run: npx playwright install-deps chromium
+      - name: Kiểm thử trình duyệt khi đã nối database (Supabase giả), phần ${{ matrix.phan }}/3
+        working-directory: web
+        run: npm run thu-day-du -- --phan ${{ matrix.phan }}/3
+      - name: Ảnh chụp khi hỏng
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: anh-loi-day-du-phan-${{ matrix.phan }}
           path: web/kiem-tra/anh-loi/
           if-no-files-found: ignore
           retention-days: 14

@@ -5,8 +5,10 @@
  *     npm run thu-day-du                 ← bật Supabase giả + astro dev, chạy thử
  *     npm run thu-day-du -- --chup       ← chụp thêm toàn trang mọi route × 5 cỡ × (rong, day-du)
  *                                          vào kiem-tra/anh-chup/<kịch bản>/ (không commit)
- *     npm run thu-day-du -- --chi 2,3    ← chỉ chạy nhóm 2 và 3 (sửa nhanh một chỗ — nhóm 0 luôn chạy, CI chạy
- *                                          hết; gõ sai số nhóm thì đỏ: kiem-tra/chon-nhom.mjs)
+ *     npm run thu-day-du -- --chi 2,3    ← chỉ chạy nhóm 2 và 3 (sửa nhanh một chỗ — nhóm 0 luôn chạy; gõ sai
+ *                                          số nhóm thì đỏ: kiem-tra/chon-nhom.mjs)
+ *     npm run thu-day-du -- --phan 2/3   ← phần 2 trong 3 phần (PHAN_CI bên dưới). CI chạy ba phần trên ba máy
+ *                                          cùng lúc (kiem-thu.yml, job web-day-du): cộng lại đúng cả bộ.
  *
  * trinh-duyet.mjs chạy KHÔNG có database — trạng thái CI giữ đúng nhất. Nhưng phần
  * lớn chỗ hỏng thật nằm ở trạng thái còn lại: Facebook / Maps đã công bố, thực đơn
@@ -208,9 +210,15 @@ function ok(ten, dieuKien, chiTiet = '') {
   }
   return dieuKien;
 }
-// --chi 1,3: chỉ chạy các nhóm này (chon-nhom.mjs; nhóm 0 luôn chạy) — để sửa nhanh một chỗ; CI chạy hết.
-// Gõ sai (thiếu số, có mục không phải số): dừng ngay, chưa bật Supabase giả hay astro dev.
-const CHON_NHOM = taoChonNhom(process.argv, { luonChay: ['0'] });
+// --chi 1,3: chỉ chạy các nhóm này (chon-nhom.mjs; nhóm 0 luôn chạy) — để sửa nhanh một chỗ.
+// --phan i/3: một phần của bộ (CI, ba máy cùng lúc — 15/12/2026, Khánh: "Làm cả ba"). PHAN_CI xếp các nhóm lâu nhất vào
+// phần 1 và 2 (đo lượt CI ngày 14/12/2026: nhóm 12 ≈ 2 phút 50, nhóm 5 ≈ 1 phút 10; nhóm 11, 18, 21, 17 ≈ 1 phút mỗi
+// nhóm); phần 3 là MỌI nhóm còn lại, cả nhóm thêm về sau — không cần xếp, không bao giờ bị sót. Phần nào chạy quá lâu
+// thì chuyển nhóm sang phần khác; nhóm nào cũng tự đặt kịch bản của Supabase giả (datKichBan) nên chạy riêng được.
+// Thêm hay bớt một phần: sửa cả matrix `phan` và số "/3" trong kiem-thu.yml (crm/test/test-web-chon-nhom.mjs giữ khớp).
+// Gõ sai (thiếu số, có mục không phải số, sai số phần): dừng ngay, chưa bật Supabase giả hay astro dev.
+const PHAN_CI = [['5', '12'], ['11', '17', '18', '21']];
+const CHON_NHOM = taoChonNhom(process.argv, { luonChay: ['0'], chiaPhan: PHAN_CI });
 if (CHON_NHOM.loi) { console.error(`\x1b[31m${CHON_NHOM.loi}\x1b[0m`); process.exit(1); }
 async function nhom(ten, fn) {
   if (!CHON_NHOM.chay(ten)) return;
@@ -5191,7 +5199,8 @@ try {
   tatAstro(mayWeb);
   await mayGia?.dong();
 }
-// --chi xin một số mà không nhóm nào mang số đó được chạy (gõ nhầm, nhóm 6 thiếu --chup): đỏ, không bao giờ đạt suông.
+// --chi xin một số mà không nhóm nào mang số đó được chạy (gõ nhầm, nhóm 6 thiếu --chup), hay PHAN_CI ghi một nhóm
+// bộ không còn: đỏ, không bao giờ đạt suông.
 CHON_NHOM.baoNhomThieu(ok, 'nhóm chỉ chạy kèm cờ khác (nhóm 6: --chup)');
 
 console.log('\n' + '='.repeat(60));

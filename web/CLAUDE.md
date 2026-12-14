@@ -90,6 +90,7 @@ npm run quet                                 # build KHÔNG database rồi quét
 npm run thu-trinh-duyet -- --khong-build     # trình duyệt thật, không database (sau npm run quet)
 npm run thu-day-du                           # trình duyệt thật, Supabase giả (đã nối database)
 npm run thu-day-du -- --chi 12               # chỉ vài nhóm (cả thu-trinh-duyet) — sửa nhanh một chỗ; CI chạy hết
+npm run thu-day-du -- --phan 2/3             # một phần trong ba (CI chạy ba phần trên ba máy; PHAN_CI trong file)
 ```
 
 `--khong-build` chỉ dùng ngay sau `npm run quet`. `npm run quet` và `npm run thu-trinh-duyet` (không kèm
