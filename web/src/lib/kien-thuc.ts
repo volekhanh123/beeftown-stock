@@ -353,6 +353,9 @@ export function kiemTraBai(
     them(Number.isInteger(n.nam) && n.nam >= 1900 && n.nam <= Number(homNayVn().slice(0, 4)), `nguồn ${n.ma}: năm ${n.nam} không hợp lý`);
     them(!n.lienKet || /^https:\/\/[^\s]+$/.test(n.lienKet), `nguồn ${n.ma}: link phải là https`);
     them(dan.has(n.ma), `nguồn ${n.ma} có trong danh sách mà bài không dẫn chỗ nào`);
+    // Tên tài liệu giữ nguyên chữ của người ta (gạch ngang được), nhưng vẫn lên trang: bộ quét chữ cấm của bản build
+    // (web/kiem-tra/quet-chuoi-cam.mjs) quét cả trang, nên soát ở đây trước cho lỗi hiện sớm.
+    for (const c of timChuoiCam(`${n.tieuDe} ${n.noiPhatHanh}`)) loi.push(`chữ cấm "${c.tim_thay}" (${c.vi_sao}) trong nguồn ${n.ma}`);
   }
   for (const m of dan) them(maCo.has(m), `bảng số dẫn mã ${m} không có trong danh sách nguồn`);
 

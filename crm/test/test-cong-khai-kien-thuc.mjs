@@ -111,6 +111,7 @@ await nhom('2 · BÀI MẪU ĐẠT; BÀI HỎNG BỊ BẮT ĐÚNG LỖI', async 
     ['bảng có hàng thiếu ô', b => { b.noiDung[4].bang.hang[1] = ['Loại B']; }, 'không đủ'],
     ['bảng không ghi nguồn của số', b => { b.noiDung[4].bang.nguon = []; b.noiDung[2].chu += ' [V2]'; }, 'chưa ghi mã nguồn'],
     ['mã nguồn sai dạng', b => { b.nguon[0].ma = 'k5'; }, 'sai dạng'],
+    ['chữ cấm trong tên tài liệu nguồn (bộ quét bản build quét cả danh sách nguồn)', b => { b.nguon[0].tieuDe = 'Beef aged for 21 days'; }, 'trong nguồn K5'],
     ['năm của nguồn ở tương lai', b => { b.nguon[1].nam = 2099; }, 'không hợp lý'],
     ['link nguồn không https', b => { b.nguon[0].lienKet = 'http://example.org/k5'; }, 'link phải là https'],
     ['người viết có link không https', b => { b.nguoiViet = { ten: 'Người mẫu', url: 'http://example.org' }; }, 'https'],
@@ -248,6 +249,8 @@ await nhom('6 · DỮ LIỆU CÓ CẤU TRÚC VÀ THẺ CHIA SẺ', async () => {
      trang.includes(`<meta property="og:type" content={baiViet ? 'article' : 'website'} />`)
        && trang.includes('{baiViet && <meta property="article:published_time" content={baiViet.ngayDang} />}')
        && trang.includes('{baiViet && <meta property="article:modified_time" content={baiViet.ngaySua} />}'));
+  ok('Layout: Meta Pixel gọi mọi bài là "kien-thuc" (đường dẫn bài có "/", sai dạng tên trang)',
+     trang.includes("tenTrangPixel(baiViet ? '/kien-thuc' : banCua('vi'))"));
   ok('Layout: og:image là ảnh của bài khi có (anhRieng), không thì ảnh chia sẻ chung',
      trang.includes('const anhOg = anhRieng ?? anhChiaSe;') && trang.includes('<meta property="og:image" content={anhOg.url} />'));
   const baiTp = doc(SRC, 'components', 'TrangBaiKienThuc.astro');

@@ -120,7 +120,8 @@ const lh = lienHe(nd);
 const banCua = (n: NgonNgu) => (n === ngonNgu ? duongDan : duongDanTuongUng(duongDan, n));
 
 // Meta Pixel: tên trang theo bản tiếng Việt, một tên cho cả ba thứ tiếng. Trang 404 không gắn pixel.
-const tenTrang = khongLapChiMuc ? null : tenTrangPixel(banCua('vi'));
+// Bài kiến thức: một tên cho cả mục ('kien-thuc'); đường dẫn bài có "/" không hợp dạng tên trang của Pixel.
+const tenTrang = khongLapChiMuc ? null : tenTrangPixel(baiViet ? '/kien-thuc' : banCua('vi'));
 
 // Facebook cần mã vùng; mã ngôn ngữ trần thì nó bỏ qua.
 const OG_LOCALE: Record<NgonNgu, string> = { vi: 'vi_VN', en: 'en_US', ko: 'ko_KR' };

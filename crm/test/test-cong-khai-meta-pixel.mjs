@@ -165,8 +165,8 @@ await nhom('1b · fbevents.js TẢI SAU TRANG; KHÔNG SỰ KIỆN NÀO XẾP HÀ
 // ===========================================================================
 await nhom('2 · GẮN Ở ĐÂU: CHỈ TRANG.ASTRO, TRỪ 404; MỌI LỜI GỌI FBQ QUA guiSuKien', async () => {
   const trang = doc('web/src/layouts/Trang.astro');
-  ok('Trang.astro: tên trang null khi khongLapChiMuc (trang 404 không gắn pixel)',
-     /const tenTrang = khongLapChiMuc \? null : tenTrangPixel\(banCua\('vi'\)\);/.test(trang));
+  ok('Trang.astro: tên trang null khi khongLapChiMuc (trang 404 không gắn pixel); mọi bài kiến thức chung một tên "kien-thuc"',
+     /const tenTrang = khongLapChiMuc \? null : tenTrangPixel\(baiViet \? '\/kien-thuc' : banCua\('vi'\)\);/.test(trang));
   ok('Trang.astro: một chỗ in mã gốc, chỉ khi có tên trang, là thẻ cuối Trang.astro viết trong <head>',
      (trang.match(/khoiMaPixel\(\)/g) ?? []).length === 1
        && /\{tenTrang && <Fragment set:html=\{khoiMaPixel\(\)\} \/>\}\s*<\/head>/.test(trang));
