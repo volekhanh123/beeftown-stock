@@ -957,19 +957,13 @@ await nhom('8 · ẢNH MÀN ĐẦU TRANG CHỦ: TRÌNH DUYỆT CHỌN BẢN VỪ
     }
     return null;
   };
-  // Cách Chromium chọn trong srcset theo w: mật độ = bề rộng file / bề rộng hiển thị; lấy bản đầu tiên có mật độ ≥ mật
-  // độ màn hình, nhưng nếu trung bình nhân với bản liền trước còn lớn hơn mật độ màn hình thì lấy bản liền trước
-  // (html_srcset_parser.cc, SelectionLogic).
-  const chonChrome = (cac, hien, dpr) => {
-    const md = cac.map(w => w / hien);
-    let i = md.findIndex(d => d >= dpr);
-    if (i < 0) return cac.at(-1);
-    if (i > 0 && Math.sqrt(md[i - 1] * md[i]) > dpr) i--;
-    return cac[i];
-  };
-  // Lighthouse (Moto G Power) và các điện thoại, máy tính phổ biến. Bản Chrome chọn không lớn hơn cỡ cần quá 15 % —
-  // Lighthouse gắn cờ khi file to hơn chỗ hiện và phần thừa đáng kể. Chỉ mô phỏng Chrome: Safari (iPhone) lấy bản đầu
-  // tiên đủ mật độ, có thể tải bản lớn hơn một nấc (iPhone SE 375 px @2 cần 670 px, Safari lấy 800).
+  // Cách trình duyệt chọn trong srcset theo w: mật độ = bề rộng file / bề rộng theo sizes; lấy bản ĐẦU TIÊN có mật độ ≥
+  // mật độ màn hình (Chromium 156 và Safari). Đo thật 15/12/2026: ở 412 px @1,75 Chromium lấy 800 dù có 640 (mật độ 1,72,
+  // thiếu chút ít) — bản mô phỏng cũ lùi về bản nhỏ hơn theo trung bình nhân, sai, nên PR #276 đạt mà PSI vẫn báo 800.
+  // kiem-tra/trinh-duyet.mjs đo lại bằng Chromium thật trên CI.
+  const chonChrome = (cac, hien, dpr) => cac.find(w => w / hien >= dpr) ?? cac.at(-1);
+  // Lighthouse (Moto G Power) và các điện thoại, máy tính phổ biến. Bản trình duyệt chọn không lớn hơn cỡ cần quá 15 % —
+  // Lighthouse gắn cờ khi file to hơn chỗ hiện và phần thừa đáng kể.
   // Hai dòng Lighthouse theo PSI ngày 15/12/2026 (Lighthouse 13.7.0): ảnh chụp toàn trang rộng 412 px (máy "moto g power
   // (2022)") và 1350 px (máy tính). PSI không trả mật độ; 1,75 và 1 là giả lập mặc định của Lighthouse, khớp phần thừa
   // ~13 KiB PSI báo cho bản 800. PageSpeed đổi máy giả lập thì sửa hai dòng đó.
@@ -984,7 +978,7 @@ await nhom('8 · ẢNH MÀN ĐẦU TRANG CHỦ: TRÌNH DUYỆT CHỌN BẢN VỪ
     const hien = beRongHien(rong, cao);
     const can = hien === null ? null : Math.round(hien * dpr);
     const chon = hien === null || !cac.length ? null : chonChrome(cac, hien, dpr);
-    ok(`${ten}: ${id} / ${kh} hiện ${hien === null ? '?' : Math.round(hien)} px, cần ${can ?? '?'} px → Chrome chọn bản ${chon ?? '?'} (không quá ${can ? Math.round(can * 1.15) : '?'})`,
+    ok(`${ten}: ${id} / ${kh} hiện ${hien === null ? '?' : Math.round(hien)} px, cần ${can ?? '?'} px → trình duyệt chọn bản ${chon ?? '?'} (không quá ${can ? Math.round(can * 1.15) : '?'})`,
        chon !== null && chon <= can * 1.15, `các bản: ${cac.join(', ')}`);
   }
 });
