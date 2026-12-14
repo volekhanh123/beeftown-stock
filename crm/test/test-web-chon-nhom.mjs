@@ -13,6 +13,9 @@
  *      trước khi chạy; số không ứng với nhóm nào đã chạy (gõ nhầm, nhóm bị --url bỏ qua) → khongCo() trả đúng số đó,
  *      baoNhomThieu() in một dòng ✗ cho từng số qua ok() của bộ thử.
  *   3. Hai bộ thử dùng đúng bộ chọn này; không workflow nào và không lệnh npm nào của web truyền --chi — CI luôn chạy hết.
+ *   4. --phan i/n (15/12/2026, CI chia thu-day-du ra ba máy): mỗi nhóm chạy ở ĐÚNG MỘT phần, nhóm chưa xếp (nhóm mới,
+ *      nhóm không số) ở phần cuối, nhóm luôn chạy ở mọi phần; sai dạng / sai số phần / bộ không chia phần → lỗi.
+ *      PHAN_CI của thu-day-du.mjs chỉ ghi nhóm có thật; kiem-thu.yml chạy đủ n phần (matrix 1…n, "--phan …/n").
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -31,6 +34,8 @@ const ten = so => `${so} · NHÓM THỬ ${so}`;
 /** Các số nhóm (trong danh sách) mà bộ chọn cho chạy. */
 const choChay = (chon, cacSo) => cacSo.filter(so => chon.chay(ten(so)));
 const MUOI_HAI = Array.from({ length: 12 }, (_, i) => String(i + 1));
+/** Các nhóm mà bộ chọn cho chạy, theo đúng tên nhóm truyền vào. */
+const choChayTen = (chon, cacTen) => cacTen.filter(t => chon.chay(t));
 
 await nhom('1 · KHÔNG CÓ --chi: CHẠY HẾT', async () => {
   const chon = taoChonNhom(lenh('--khong-build'));
@@ -108,7 +113,7 @@ await nhom('5 · HAI BỘ THỬ DÙNG BỘ CHỌN NÀY; CI VÀ LỆNH npm KHÔNG
     const dungChung = /import \{[^}]*\btaoChonNhom\b[^}]*\} from '\.\/chon-nhom\.mjs'/.test(ma);
     const loc = /async function nhom\(ten, fn\) \{\s*if \(!CHON_NHOM\.chay\(ten\)\) return;/.test(ma);
     const cuoi = /CHON_NHOM\.baoNhomThieu\(ok, /.test(ma) && /CHON_NHOM\.ghiChu/.test(ma) && /CHON_NHOM\.loi/.test(ma);
-    const nhom0 = !luonChay || /taoChonNhom\(process\.argv, \{ luonChay: \['0'\] \}\)/.test(ma);
+    const nhom0 = !luonChay || /taoChonNhom\(process\.argv, \{ luonChay: \['0'\], chiaPhan: PHAN_CI \}\)/.test(ma);
     ok(`${tep}: đọc --chi bằng chon-nhom.mjs (nhom() lọc, sai tham số thì dừng, cuối bộ báo nhóm thiếu và ghi chú chạy một phần)${luonChay ? ', nhóm 0 luôn chạy' : ''}`,
        dungChung && loc && cuoi && nhom0 && !ma.includes("process.argv.indexOf('--chi')"),
        JSON.stringify({ dungChung, loc, cuoi, nhom0 }));
@@ -127,4 +132,72 @@ await nhom('5 · HAI BỘ THỬ DÙNG BỘ CHỌN NÀY; CI VÀ LỆNH npm KHÔNG
   ok('web/package.json: không lệnh npm nào tự gắn --chi', coChi.length === 0, coChi.map(([t]) => t).join(', '));
 });
 
-process.exit(ketThuc('CHỈ CHẠY VÀI NHÓM (--chi)'));
+await nhom('6 · --phan i/n: MỖI NHÓM ĐÚNG MỘT PHẦN, NHÓM CHƯA XẾP Ở PHẦN CUỐI', async () => {
+  const CHIA = [['5', '12'], ['11', '17']];
+  const TEN = [...['0', '1', '2', '5', '7', '11', '12', '17', '23'].map(ten), '7b · NHÓM THỬ 7b', '12b · NHÓM THỬ 12b', 'NHÓM KHÔNG SỐ'];
+  const phan = i => taoChonNhom(lenh('--phan', `${i}/3`), { luonChay: ['0'], chiaPhan: CHIA });
+  const [p1, p2, p3] = [1, 2, 3].map(phan);
+  ok('ba phần đọc được, không lỗi', [p1, p2, p3].every(c => c.loi === null), [p1, p2, p3].map(c => c.loi).join(' | '));
+  const c1 = choChayTen(p1, TEN), c2 = choChayTen(p2, TEN), c3 = choChayTen(p3, TEN);
+  ok('phần 1: nhóm 0 (luôn chạy), 5, 12 và 12b (cùng số 12)', JSON.stringify(c1) === JSON.stringify([ten('0'), ten('5'), ten('12'), '12b · NHÓM THỬ 12b']), JSON.stringify(c1));
+  ok('phần 2: nhóm 0, 11, 17', JSON.stringify(c2) === JSON.stringify([ten('0'), ten('11'), ten('17')]), JSON.stringify(c2));
+  ok('phần 3 (cuối): nhóm 0 và MỌI nhóm còn lại — cả nhóm 23 chưa ai xếp, 7b, nhóm không số',
+     JSON.stringify(c3) === JSON.stringify([ten('0'), ten('1'), ten('2'), ten('7'), ten('23'), '7b · NHÓM THỬ 7b', 'NHÓM KHÔNG SỐ']), JSON.stringify(c3));
+  const moiTen = TEN.filter(t => !t.startsWith('0 '));
+  const soLan = moiTen.map(t => [c1, c2, c3].filter(c => c.includes(t)).length);
+  ok('ba phần cộng lại đúng cả bộ: mỗi nhóm (trừ nhóm luôn chạy) chạy đúng một lần', soLan.every(n => n === 1), JSON.stringify(soLan));
+  ok('dòng tổng ghi rõ chỉ một phần (--phan 2/3), không phải cả bộ', /phần 2\/3/.test(p2.ghiChu) && p2.ghiChu.includes('--phan') && /không phải cả bộ/.test(p2.ghiChu), p2.ghiChu);
+  ok('đủ nhóm của phần thì không báo thiếu', p1.khongCo().length === 0 && p2.khongCo().length === 0 && p3.khongCo().length === 0);
+
+  const thieu = taoChonNhom(lenh('--phan=1/3'), { luonChay: ['0'], chiaPhan: [['5', '12'], ['11']] });
+  choChayTen(thieu, [ten('0'), ten('5')]);   // bộ không còn nhóm 12
+  ok('--phan=1/3 đọc được; nhóm ghi trong chiaPhan mà bộ không còn → khongCo() báo đúng số đó', thieu.loi === null && JSON.stringify(thieu.khongCo()) === '["12"]', JSON.stringify(thieu.khongCo()));
+
+  const sai = [
+    ['--phan thiếu giá trị', lenh('--phan'), CHIA],
+    ['--phan không có dấu /', lenh('--phan', '2'), CHIA],
+    ['--phan sai số phần (bộ chia 3)', lenh('--phan', '1/2'), CHIA],
+    ['--phan phần 0', lenh('--phan', '0/3'), CHIA],
+    ['--phan phần lớn hơn số phần', lenh('--phan', '4/3'), CHIA],
+    ['--phan ghi hai lần', lenh('--phan', '1/3', '--phan', '2/3'), CHIA],
+    ['--phan đi cùng --chi', lenh('--phan', '1/3', '--chi', '5'), CHIA],
+    ['--phan trên bộ không chia phần (trinh-duyet.mjs)', lenh('--phan', '1/3'), null],
+    ['chiaPhan ghi một nhóm ở hai phần', lenh('--phan', '1/3'), [['5'], ['05']]],
+  ];
+  for (const [mo, argv, chia] of sai) {
+    const chon = taoChonNhom(argv, { luonChay: ['0'], chiaPhan: chia });
+    ok(`${mo} → lỗi trước khi chạy, không nhóm nào chạy`, typeof chon.loi === 'string' && chon.loi.length > 0 && !chon.chay(ten('5')), String(chon.loi));
+  }
+});
+
+await nhom('7 · thu-day-du.mjs VÀ kiem-thu.yml: CHIA PHẦN KHỚP NHAU, CI CHẠY ĐỦ MỌI PHẦN', async () => {
+  const ma = readFileSync(join(KIEM_TRA, 'thu-day-du.mjs'), 'utf8');
+  const khai = /\nconst PHAN_CI = (\[.*\]);\n/.exec(ma)?.[1];
+  let PHAN_CI = null;
+  try { PHAN_CI = JSON.parse(khai.replace(/'/g, '"')); } catch { /* báo ở dòng dưới */ }
+  ok('thu-day-du.mjs khai PHAN_CI trên một dòng (danh sách nhóm của từng phần, trừ phần cuối)',
+     Array.isArray(PHAN_CI) && PHAN_CI.length >= 1 && PHAN_CI.every(p => Array.isArray(p) && p.length && p.every(s => /^\d+$/.test(s))), String(khai));
+  if (!Array.isArray(PHAN_CI)) return;
+  const n = PHAN_CI.length + 1;
+  // Tên các nhóm có thật của bộ: dòng "await nhom('7b · …'" (tên viết bằng '…' hay `…`).
+  const tenNhom = [...ma.matchAll(/\n\s*await nhom\(['`]([^'`]+)['`]/g)].map(m => m[1]);
+  const soCo = new Set(tenNhom.map(t => /^(\d+)/.exec(t)?.[1]).filter(Boolean));
+  const khongCo = PHAN_CI.flat().filter(s => !soCo.has(s));
+  ok(`PHAN_CI chỉ ghi nhóm có thật trong thu-day-du.mjs (${tenNhom.length} nhóm)`, tenNhom.length > 10 && khongCo.length === 0, khongCo.join(', '));
+  const cacPhan = Array.from({ length: n }, (_, k) => taoChonNhom(lenh('--phan', `${k + 1}/${n}`), { luonChay: ['0'], chiaPhan: PHAN_CI }));
+  const soLan = tenNhom.filter(t => !t.startsWith('0 ')).map(t => [t, cacPhan.filter(c => c.chay(t)).length]);
+  ok(`${n} phần của thu-day-du cộng lại đúng cả bộ: mỗi nhóm chạy đúng một lần`, soLan.every(([, k]) => k === 1),
+     soLan.filter(([, k]) => k !== 1).map(([t, k]) => `${t.slice(0, 20)}… ${k} lần`).join(' | '));
+
+  const yml = readFileSync(join(GOC, '.github', 'workflows', 'kiem-thu.yml'), 'utf8');
+  const khoi = yml.match(/\n  web-day-du:\n((?:    .*\n|\s*\n)*)/)?.[1] ?? '';
+  const matrix = /\n        phan: \[([\d, ]+)\]\n/.exec(khoi)?.[1].split(',').map(s => Number(s.trim()));
+  ok(`kiem-thu.yml job web-day-du: matrix phan đúng 1 … ${n}`, JSON.stringify(matrix) === JSON.stringify(Array.from({ length: n }, (_, k) => k + 1)), JSON.stringify(matrix));
+  ok(`…chạy «npm run thu-day-du -- --phan \${{ matrix.phan }}/${n}», fail-fast tắt (một phần đỏ không hủy phần khác)`,
+     khoi.includes(`run: npm run thu-day-du -- --phan \${{ matrix.phan }}/${n}\n`) && /\n      fail-fast: false\n/.test(khoi));
+  const dongDayDu = yml.split('\n').filter(d => /\brun:/.test(d) && d.includes('npm run thu-day-du'));
+  ok('thu-day-du chỉ chạy ở job web-day-du, luôn kèm --phan (không job nào chạy cả bộ lần nữa)',
+     dongDayDu.length === 1 && dongDayDu[0].includes('--phan'), dongDayDu.join(' | '));
+});
+
+process.exit(ketThuc('CHỈ CHẠY VÀI NHÓM (--chi, --phan)'));
