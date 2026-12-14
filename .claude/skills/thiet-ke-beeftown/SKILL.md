@@ -324,7 +324,7 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
   07/12/2026 không trang nào dùng bốn ảnh tạm đó: `quay-chon-bo` là **ảnh dự phòng** (rời màn đầu trang chủ và bước 3
   trang Đến Beeftown); thẻ Mua thịt về dùng ba ảnh chụp thật của trang Các phần thịt bò theo bảng
   `web/src/lib/anh-goi.ts`, gói khác khung trống (`mua-…` là ảnh dự phòng); màn đầu trang chủ dùng
-  **ảnh bếp thật** `dau-trang-cat-bo` — không thêm ảnh AI cho quầy, khay ở chỗ nào khác. Không ảnh kho (Unsplash…). Không
+  **ảnh thật của quán** `dau-trang-ban-nuong` (bàn nướng đầy món, 14/12/2026) — không thêm ảnh AI cho quầy, khay ở chỗ nào khác. Không ảnh kho (Unsplash…). Không
   than, củi, khói giả trong ảnh.
 - **Trên ảnh không đặt gì khác**: không logo, không chữ chồng lên; khung
   ảnh bo 6px, không bóng đổ, không viền. Ảnh nào đã dựng cỡ thì phải có chỗ dùng — không để file ảnh

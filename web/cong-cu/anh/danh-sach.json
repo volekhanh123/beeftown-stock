@@ -39,18 +39,22 @@
     "cùng đồ đựng, chụp thẳng từ trên xuống (bánh gạo chụp chéo để thấy sợi phô mai), nền trắng. Code đẩy nền về trắng tinh và canh món (kể cả bóng)",
     "chiếm 88 % ô, 1200 × 1200, tên <id>.png, không kênh trong suốt. Không nhãn (minhHoa false) là quyết định của Khánh: ảnh AI vẽ lại từ ảnh thật",
     "của chính món đó. F19 và F26 tạm gỡ khỏi trang cùng ngày (chưa có ảnh quán chụp), giữ ảnh ChatGPT vẽ 12/12/2026, có nhãn.",
-    "File gốc NGOÀI repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web."
+    "File gốc NGOÀI repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web.",
+    "Màn đầu trang chủ từ 14/12/2026 (Khánh: \"Tôi nghĩ ảnh này cần thay về ảnh nướng và các phần ăn\", rồi \"Chọn A\"): ảnh thật dau-trang-ban-nuong",
+    "(bàn nướng đầy món, thư viện ảnh của quán) thay dau-trang-cat-bo; dau-trang-cat-bo chuyển sang 'du_phong' (file gốc ở ngoài repo, file đã dựng đã xóa).",
+    "Đổi ảnh là đổi id (tên file mới): trình duyệt giữ ảnh /anh/ một ngày theo tên file (web/public/_headers), ghi đè cùng tên thì khách cũ còn thấy ảnh cũ."
   ],
   "anh": {
-    "dau-trang-cat-bo": {
-      "mo_ta": "Bàn tay đeo găng giữ khối thịt bò tươi có vân mỡ trên thớt đỏ, con dao cắt lát từ bên trái — màn đầu trang chủ (KhoiMoDau): dải thấp 5:2 trên điện thoại, khung 4:5 từ 900px. Ảnh thật của quán, không thấy mặt người.",
+    "dau-trang-ban-nuong": {
+      "mo_ta": "Bàn nướng của quán nhìn từ trên xuống: bếp nướng tròn âm bàn có bò đang nướng và các chén sốt, quanh là mì lạnh, tartare bò, cơm chiên, cơm trộn bát đá, miến xào, canh và rau — màn đầu trang chủ (KhoiMoDau) từ 14/12/2026: dải thấp 5:2 trên điện thoại, khung 4:5 từ 900px. Ảnh thật của quán, không thấy mặt người.",
       "nguon": {
-        "cong_cu": "Ảnh chụp thật trong bếp Beeftown, bếp gửi qua Zalo (tháng 11/2026); bản 1500 × 2000 trong bộ ảnh thật đã chọn (T10)",
-        "da_chon": "T10 — đang cắt lát, thấy vân mỡ và lưỡi dao; tên phần thịt chưa được bếp xác nhận nên mô tả và alt không gọi tên phần"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_BanDayMon_Anh10.jpg, bộ ảnh chụp tại quán ngày 11/12/2026): đổi sang sRGB, bỏ EXIF, thu về 1600 × 2400, thành dau-trang-ban-nuong.jpg (ngoài repo: Claude outputs/Anh_dau_trang_2026-12-14/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh, không chỉnh màu",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ ảnh này cần thay về ảnh nướng và các phần ăn\" (ảnh dau-trang-cat-bo), rồi chọn A trong bốn ảnh của bộ BanDayMon (bảng Claude outputs/Anh_dau_trang_2026-12-14/00_BANG_CHON_ANH_DAU_TRANG.jpg): \"Chọn A\""
       },
-      "goc": "dau-trang-cat-bo.jpg",
+      "goc": "dau-trang-ban-nuong.jpg",
       "khung": {
-        "5x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] },
+        "5x2": { "fx": 0.5, "fy": 0.47, "rong": [480, 800, 1200] },
         "4x5": { "fx": 0.5, "fy": 0.5, "rong": [480, 720, 1000] }
       }
     },
@@ -474,6 +478,18 @@
     }
   },
   "du_phong": {
+    "dau-trang-cat-bo": {
+      "mo_ta": "Bàn tay đeo găng giữ khối thịt bò tươi có vân mỡ trên thớt đỏ, con dao cắt lát từ bên trái — từng ở màn đầu trang chủ (KhoiMoDau) từ 07/12 tới 14/12/2026, thay bằng dau-trang-ban-nuong. Ảnh thật của quán, không thấy mặt người.",
+      "nguon": {
+        "cong_cu": "Ảnh chụp thật trong bếp Beeftown, bếp gửi qua Zalo (tháng 11/2026); bản 1500 × 2000 trong bộ ảnh thật đã chọn (T10)",
+        "da_chon": "T10 — đang cắt lát, thấy vân mỡ và lưỡi dao; tên phần thịt chưa được bếp xác nhận nên mô tả và alt không gọi tên phần"
+      },
+      "goc": "dau-trang-cat-bo.jpg",
+      "khung": {
+        "5x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] },
+        "4x5": { "fx": 0.5, "fy": 0.5, "rong": [480, 720, 1000] }
+      }
+    },
     "mon-an-chia-se": {
       "mo_ta": "Đĩa bò nướng cắt lát giữa bàn gỗ sáng, nhìn từ trên xuống; quanh là salad, cơm, canh, kim chi, hai chén rau trộn, hai chén sốt — từng ở khối Cả bữa của trang chủ (BuaAnCungNhau) tới 08/12/2026, khi khối đó đổi sang sáu ô món có ảnh và giá. Các món phụ là hình minh họa, trang không hứa món nào.",
       "nguon": {

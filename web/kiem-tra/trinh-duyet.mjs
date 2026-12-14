@@ -2191,7 +2191,7 @@ try {
     // Khung của từng ảnh theo bề rộng màn hình [dưới 600px, 600–899px, từ 900px]: thường dưới 600px là khung điện thoại
     // (khungNho), từ 600px khung chính; ảnh màn đầu trang chủ (mocNho={900}) giữ dải 5:2 tới hết 899px.
     const KHUNG_MONG = {
-      'dau-trang-cat-bo': ['5x2', '5x2', '4x5'],
+      'dau-trang-ban-nuong': ['5x2', '5x2', '4x5'],
       // mon-an-chia-se (khối Cả bữa) rời trang chủ 08/12/2026: khối đó là ô món, ảnh món chỉ hiện khi đã công bố món —
       // đo ở thu-day-du.mjs nhóm 20 (Supabase giả); bản build không database ở đây không có ô món nào.
       // Ảnh chụp thật mặt tiền (Đến Beeftown, khối Địa chỉ và lối lên): dọc 4:5 ở mọi cỡ màn.

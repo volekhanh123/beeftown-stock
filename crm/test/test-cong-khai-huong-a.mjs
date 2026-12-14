@@ -123,9 +123,10 @@ await nhom('2 · CHỮ MỚI ĐÚNG NGUYÊN VĂN LỜI VĂN ĐÃ DUYỆT; BẢN 
   ok('chu.ts: chú thích hai ảnh của màn đầu cũ (anhQuay, anhNuong) đã bỏ ở cả ba thứ tiếng',
      NGON_NGU.every(nn => !('anhQuay' in chu(nn)) && !('anhNuong' in chu(nn))));
 
-  const anh = DANH_MUC_ANH['dau-trang-cat-bo'];
-  ok('Ảnh đầu trang (dau-trang-cat-bo): alt tiếng Việt nguyên văn «Cận cảnh dao cắt lát khối thịt bò tươi có vân mỡ trên thớt đỏ.», ảnh thật (không minh họa)',
-     anh?.alt?.vi === 'Cận cảnh dao cắt lát khối thịt bò tươi có vân mỡ trên thớt đỏ.' && anh?.minhHoa === false, JSON.stringify(anh?.alt));
+  // Từ 14/12/2026 ảnh đầu trang là dau-trang-ban-nuong (bàn nướng đầy món, thư viện ảnh của quán; Khánh "Chọn A").
+  const anh = DANH_MUC_ANH['dau-trang-ban-nuong'];
+  ok('Ảnh đầu trang (dau-trang-ban-nuong): alt tiếng Việt nguyên văn «Bàn ăn nhìn từ trên xuống, bếp nướng âm bàn ở giữa có bò đang nướng và các chén sốt inox, xung quanh là mì lạnh và cơm trộn.», ảnh thật (không minh họa)',
+     anh?.alt?.vi === 'Bàn ăn nhìn từ trên xuống, bếp nướng âm bàn ở giữa có bò đang nướng và các chén sốt inox, xung quanh là mì lạnh và cơm trộn.' && anh?.minhHoa === false, JSON.stringify(anh?.alt));
   ok('Ảnh đầu trang: alt en, ko có, không dấu gạch', ['en', 'ko'].every(nn => anh?.alt?.[nn]?.trim() && !DAU_GACH.test(anh.alt[nn])));
 
   const ch = doc('components', 'CauHoi.astro');
@@ -144,8 +145,8 @@ await nhom('3 · MÀN ĐẦU: MỘT ẢNH TẢI NGAY, HAI Ô LỐI TẮT, DẢI 
   const kmd = doc('components', 'KhoiMoDau.astro');
   const tp = template(kmd);
   const anh = [...tp.matchAll(/<Anh\s[^>]*>/g)].map(m => m[0]);   // \s: không bắt chữ "<Anh>" trong chú thích CSS
-  ok('Màn đầu có đúng một ảnh: dau-trang-cat-bo, khung 4:5 từ 900px, dải 5:2 dưới 900px (mocNho={900}), uuTien, không chữ trên ảnh',
-     anh.length === 1 && /id="dau-trang-cat-bo"/.test(anh[0]) && /khung="4x5"/.test(anh[0]) && /khungNho="5x2"/.test(anh[0]) && /mocNho=\{900\}/.test(anh[0]) && /\buuTien\b/.test(anh[0])
+  ok('Màn đầu có đúng một ảnh: dau-trang-ban-nuong, khung 4:5 từ 900px, dải 5:2 dưới 900px (mocNho={900}), uuTien, không chữ trên ảnh',
+     anh.length === 1 && /id="dau-trang-ban-nuong"/.test(anh[0]) && /khung="4x5"/.test(anh[0]) && /khungNho="5x2"/.test(anh[0]) && /mocNho=\{900\}/.test(anh[0]) && /\buuTien\b/.test(anh[0])
        && !/chuThich|nhan=/.test(anh[0]), anh.join(' | '));
   const HOME = ['KhoiMoDau', 'BuaAnCungNhau', 'BaBuoc', 'LenTang3', 'NhanKhay', 'CauHoi', 'TrangRaMat'];
   const uu = HOME.flatMap(f => [...template(doc('components', `${f}.astro`)).matchAll(/\buuTien\b/g)].map(() => f));

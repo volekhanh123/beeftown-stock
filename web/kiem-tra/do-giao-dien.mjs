@@ -622,9 +622,9 @@ function doKhiDungYen(conChay = []) {
   // Ảnh CHỤP THẬT của người khác (trang Các phần thịt bò, Khánh quyết 23/11/2026): KHÔNG nhãn "Ảnh minh họa" (nhãn chỉ dành
   // cho ảnh AI); vẫn đo alt, bóng đổ, tỷ lệ, lấp đúng khung, không phần tử nào đè lên ảnh. Chép tay như ANH_AI.
   // Cộng ảnh chụp thật tại Beeftown: mat-tien, tu-ben-kia-duong, bien-hieu (63 Hồ Tùng Mậu, 01/12/2026 — trang Đến
-  // Beeftown), quay-tu-thit (tủ thịt, bước 3 trang Đến Beeftown từ 12/12/2026) và dau-trang-cat-bo (ảnh bếp T10, màn đầu
-  // trang chủ từ 07/12/2026). Từ 12/12/2026 năm ảnh phan-bo-… (kể cả phan-bo-loi-vai-nguyen-gan) là khay của chính quán.
-  const ANH_THAT = new RegExp('/anh/(?:' + ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai', 'phan-bo-loi-vai-nguyen-gan', 'phan-bo-la-galbi', 'mat-tien', 'tu-ben-kia-duong', 'bien-hieu', 'quay-tu-thit', 'dau-trang-cat-bo'].join('|')
+  // Beeftown), quay-tu-thit (tủ thịt, bước 3 trang Đến Beeftown từ 12/12/2026) và dau-trang-ban-nuong (bàn nướng đầy món, màn đầu
+  // trang chủ từ 14/12/2026; trước đó dau-trang-cat-bo, ảnh bếp T10). Từ 12/12/2026 năm ảnh phan-bo-… (kể cả phan-bo-loi-vai-nguyen-gan) là khay của chính quán.
+  const ANH_THAT = new RegExp('/anh/(?:' + ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai', 'phan-bo-loi-vai-nguyen-gan', 'phan-bo-la-galbi', 'mat-tien', 'tu-ben-kia-duong', 'bien-hieu', 'quay-tu-thit', 'dau-trang-ban-nuong'].join('|')
     + ')-\\d+x\\d+-\\d+\\.(?:avif|webp)(?:$|[?#])');
   // Ảnh món của trang Thực đơn (24 id mon-menu-…, khung vuông): không nhãn trên ảnh, alt là tên món (ngắn).
   const ANH_MON_MENU = /\/anh\/mon-menu-[a-z-]+-1x1-\d+\.(?:avif|webp)(?:$|[?#])/;
@@ -872,7 +872,7 @@ function doKhiDungYen(conChay = []) {
     const h1 = kmd?.querySelector('h1'), dan = kmd?.querySelector('.kmd-dan'), nut = kmd?.querySelector('.kmd-nut');
     const hinh = kmd?.querySelector('.kmd-hinh'), tin = kmd?.querySelector('.kmd-thong-tin'), diaDiem = kmd?.querySelector('.kmd-dia-diem');
     const loiTat = kmd?.querySelector('.kmd-loi-tat'), chuCot = kmd?.querySelector('.kmd-chu');
-    const anhDau = coAnh(kmd, 'dau-trang-cat-bo');
+    const anhDau = coAnh(kmd, 'dau-trang-ban-nuong');
     // Câu chính cho khách (THUONG-HIEU.md), Khánh đưa lên màn đầu ngày 12/11/2026.
     const CAU_CHINH = {
       vi: 'Không cần rành bò. Chọn theo gu, thấy giá trước.',
@@ -888,7 +888,7 @@ function doKhiDungYen(conChay = []) {
       if (!h1.querySelector(':scope > .hieu')) sai('h1 phải mở đầu bằng dòng hiệu loại hình (span.hieu)');
       if ([...kmd.querySelectorAll('figure.anh')].length !== 1) sai(`màn đầu có ${kmd.querySelectorAll('figure.anh').length} ảnh — hướng A chỉ một ảnh`);
       if (kmd.querySelector('.kmd-khau-hieu, .kmd-chu-thich, figcaption')) sai('màn đầu còn dải tagline hay chú thích ảnh — hướng A không chữ trên / dưới ảnh');
-      if (!anhDau || !hien(anhDau)) sai('màn đầu không có ảnh dau-trang-cat-bo');
+      if (!anhDau || !hien(anhDau)) sai('màn đầu không có ảnh dau-trang-ban-nuong');
       else {
         const [kh1, kdan, kloi, knut, kanh, kdd, kchu] = [h1, dan, loiTat, nut, anhDau, diaDiem, chuCot].map(e => e.getBoundingClientRect());
         if (anhDau.getAttribute('loading') !== 'eager' || anhDau.getAttribute('fetchpriority') !== 'high') sai('ảnh màn đầu phải tải ngay: loading="eager", fetchpriority="high"');

@@ -36,8 +36,10 @@
  *    lại không cần ghi tên, alt không nói đây là ảnh của quán. Không nhãn "Ảnh minh họa" (Khánh quyết 23/11/2026).
  *    Ảnh AI chỉnh từ ảnh thật vẫn là ảnh AI: phải có nhãn (ảnh diềm thăn chỉnh bằng AI trước 12/12 đã bỏ). Ngoại lệ
  *    duy nhất: ảnh món của trang Thực đơn từ 14/12/2026 (ChatGPT vẽ lại từ ảnh quán chụp, không nhãn do Khánh quyết; xem dưới).
- *    Màn đầu trang chủ (07/12/2026): dau-trang-cat-bo, ảnh thật bếp chụp (T10: tay đeo găng, dao cắt lát bò trên
- *    thớt đỏ, không mặt người), không nhãn.
+ *    Màn đầu trang chủ từ 14/12/2026: dau-trang-ban-nuong, ảnh thật của quán (thư viện ảnh của quán, bàn nướng đầy món
+ *    nhìn từ trên xuống, không mặt người), không nhãn — Khánh: "Tôi nghĩ ảnh này cần thay về ảnh nướng và các phần ăn",
+ *    "Chọn A". Trước đó (07/12 tới 14/12/2026) là dau-trang-cat-bo, ảnh thật bếp chụp (T10: tay đeo găng, dao cắt lát
+ *    bò trên thớt đỏ), nay là ảnh dự phòng. Đổi ảnh là đổi id: trình duyệt giữ /anh/ một ngày theo tên file.
  *
  * ẢNH MÓN CỦA TRANG THỰC ĐƠN (24 id mon-menu-…, từ 07/12/2026) — Khánh: "Lấy các ảnh trong menu đi",
  * "Có thể ưu tiên ảnh thật nếu có angle tốt". 21 ảnh trong menu in (ảnh món cắt từ menu in ngày
@@ -71,7 +73,7 @@ import type { BaThuTieng } from './chu';
 import type { NgonNgu } from './noi-dung';
 import { ANH_TAO_SAN, type CoAnh } from './anh-tao-san.ts';
 
-export type IdAnh = 'dau-trang-cat-bo' | 'hero-vi-gas' | 'bo-van-mo-can' | 'bo-cat-lat' | 'mon-an-chia-se' | 'bua-an-cung-ban' | 'bo-xeo-vi'
+export type IdAnh = 'dau-trang-ban-nuong' | 'dau-trang-cat-bo' | 'hero-vi-gas' | 'bo-van-mo-can' | 'bo-cat-lat' | 'mon-an-chia-se' | 'bua-an-cung-ban' | 'bo-xeo-vi'
   | 'mon-menu-tartare' | 'mon-menu-caesar' | 'mon-menu-salad-bo' | 'mon-menu-com-trung-ca'
   | 'mon-menu-com-tron-bo-song' | 'mon-menu-com-tron-han' | 'mon-menu-com-chien' | 'mon-menu-mi-y-bulgogi'
   | 'mon-menu-mi-y-bo-bam' | 'mon-menu-mi-y-tom' | 'mon-menu-mien-xao' | 'mon-menu-mi-lanh'
@@ -101,8 +103,19 @@ export interface MoTaAnh {
 }
 
 export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
-  // Màn đầu trang chủ từ 07/12/2026: ảnh thật T10 của bếp. Alt vi đã duyệt (lời văn giao diện, vòng 2), không gọi
-  // tên phần thịt (bếp chưa xác nhận tên phần).
+  // Màn đầu trang chủ từ 14/12/2026: ảnh thật của quán, bàn nướng đầy món (thư viện ảnh của quán, BanDayMon_Anh10).
+  // Alt ba thứ tiếng do ChatGPT viết (cầu nối Codex, bản A; Claude bỏ chữ đếm chén sốt theo luật SO_LUONG), không gọi
+  // tên phần thịt (bếp chưa xác nhận tên phần), không nói đây là ảnh của quán.
+  'dau-trang-ban-nuong': {
+    minhHoa: false,
+    alt: {
+      vi: 'Bàn ăn nhìn từ trên xuống, bếp nướng âm bàn ở giữa có bò đang nướng và các chén sốt inox, xung quanh là mì lạnh và cơm trộn.',
+      en: 'A top down view shows a table centered on a built in grill with beef cooking and small stainless steel sauce bowls, alongside cold noodles and mixed rice.',
+      ko: '위에서 내려다본 식탁 중앙에는 둥근 매립형 구이판이 있고, 그 위에서 소고기를 굽고 있으며 주변에는 스테인리스 소스 그릇과 냉면, 비빔밥이 놓여 있어요.',
+    },
+  },
+  // Màn đầu trang chủ từ 07/12 tới 14/12/2026 (nay dự phòng): ảnh thật T10 của bếp. Alt vi đã duyệt (lời văn giao diện,
+  // vòng 2), không gọi tên phần thịt (bếp chưa xác nhận tên phần).
   'dau-trang-cat-bo': {
     minhHoa: false,
     alt: {
