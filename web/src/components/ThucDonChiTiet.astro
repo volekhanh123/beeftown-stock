@@ -71,7 +71,7 @@ const c = dich(ngonNgu, {
       const anh = o.querySelector('[data-td-o-anh] picture');
       oAnh.replaceChildren();
       oAnh.hidden = !anh;
-      // Ảnh tách nền (món trên nền trong suốt, có bóng đổ): hiện trọn ảnh vuông trên nền trắng, không cắt 4:3 — cắt
+      // Ảnh tách nền / nền trắng (món trên nền trong suốt hay trắng tinh): hiện trọn ảnh vuông trên nền trắng, không cắt 4:3 — cắt
       // thì mất mép đĩa trên và dưới.
       oAnh.classList.toggle('tach-nen', !!o.querySelector('[data-td-o-anh] .anh.tach-nen'));
       if (anh) {

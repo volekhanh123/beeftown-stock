@@ -34,7 +34,8 @@
  *    thật của quán có tem cân Beeftown (dau-than-ngoai, de-suon, diem-than, nac-vai, loi-vai-nguyen-gan), lấy từ thư viện
  *    ảnh của quán; hai ảnh còn lại (loi-vai, la-galbi) vẫn là ảnh chụp của người khác trên Pixabay, giấy phép cho dùng
  *    lại không cần ghi tên, alt không nói đây là ảnh của quán. Không nhãn "Ảnh minh họa" (Khánh quyết 23/11/2026).
- *    Ảnh AI chỉnh từ ảnh thật vẫn là ảnh AI: phải có nhãn (ảnh diềm thăn chỉnh bằng AI trước 12/12 đã bỏ).
+ *    Ảnh AI chỉnh từ ảnh thật vẫn là ảnh AI: phải có nhãn (ảnh diềm thăn chỉnh bằng AI trước 12/12 đã bỏ). Ngoại lệ
+ *    duy nhất: ảnh món của trang Thực đơn từ 14/12/2026 (ChatGPT vẽ lại từ ảnh quán chụp, không nhãn do Khánh quyết; xem dưới).
  *    Màn đầu trang chủ (07/12/2026): dau-trang-cat-bo, ảnh thật bếp chụp (T10: tay đeo găng, dao cắt lát bò trên
  *    thớt đỏ, không mặt người), không nhãn.
  *
@@ -44,11 +45,15 @@
  * (S02 rau cuốn) và 2 ảnh quán chụp 24/10 (F04, F09: minhHoa false). Từ 12/12/2026 (Khánh: "Bạn bắt đầu
  * replace các ảnh trong thư viện vào nhé") 13 món dùng ảnh quán chụp 11/12 trong thư viện ảnh của quán
  * (minhHoa false): F01, F03, F04, F05, F06, F09, F10, F11, F12, F13, F24, F25, F28; F04 và F09 đổi sang ảnh
- * mới vì cách bày món đã khác. Từ 14/12/2026 (Khánh: "Không để là ảnh minh họa nhé", "Oke đẩy lên vậy trước đi")
- * 14 ảnh quán chụp đó là ảnh TÁCH NỀN (tachNen: true): ảnh chụp từ trên xuống, bỏ mặt bàn bằng code, bóng đổ chung,
- * món đặt thẳng lên thẻ trắng; vẫn là ảnh thật (không công cụ tạo ảnh nào vẽ thêm), nên không nhãn. F29 bánh gạo là
- * khung hình video cảnh kéo sợi phô mai, giữ nền (khung hình cắt mất mép chén). Mỗi ảnh một khung 1x1 dùng cho cả ô
- * lưới món và tấm chi tiết món (ảnh tách nền hiện trọn trong tấm, không cắt 4:3). Trang Thực đơn KHÔNG gắn nhãn lên từng ảnh món: một dòng chung "Ảnh món là
+ * mới vì cách bày món đã khác. Từ 14/12/2026 (Khánh: "Duyệt, vẽ đủ 24"; "Không, đừng ghi ảnh minh họa", "Vì nó
+ * vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ") 22 món đang bán dùng ảnh ChatGPT VẼ LẠI TỪ ẢNH QUÁN CHỤP của
+ * chính món đó (thư viện ảnh của quán; kimchi, bốn loại sốt và rau cuốn lấy từ ảnh bộ rau cuốn 11/12): cùng món, cùng
+ * đồ đựng, chụp thẳng từ trên xuống (F29 bánh gạo chụp chéo, thấy sợi phô mai), nền trắng tinh, món chiếm 88 % ô.
+ * minhHoa false, không nhãn: quyết định của Khánh, ngoại lệ của luật ảnh AI ở trên; danh-sach.json ghi rõ ChatGPT
+ * vẽ lại. tachNen: true = ảnh món trên nền trắng: khung trong suốt, món nằm thẳng trên thẻ trắng, tấm chi tiết hiện
+ * trọn ảnh (không cắt 4:3). F19 và F26 tạm gỡ khỏi trang ngày 14/12/2026 (chưa có ảnh quán chụp), giữ ảnh ChatGPT vẽ
+ * 12/12, có nhãn. Mỗi ảnh một khung 1x1 dùng cho cả ô
+ * lưới món và tấm chi tiết món. Trang Thực đơn KHÔNG gắn nhãn lên từng ảnh món: một dòng chung "Ảnh món là
  * ảnh minh họa." sau nhóm cuối có ảnh (Khánh 07/12/2026; THIET-KE.md mục 7); dòng này chỉ hiện khi trên trang
  * còn ảnh món minh họa (nhomGhiAnhMinhHoa). Alt của ảnh món là TÊN MÓN
  * theo ngôn ngữ của trang (trang đưa tên món từ cơ sở dữ liệu vào <Anh alt>); alt dưới đây là tên món lúc
@@ -201,9 +206,9 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
   },
 
   // --- Ảnh món của trang Thực đơn (ảnh trong menu của quán, 07/12/2026) — xem đầu file. Alt = tên món. ----------
-  // minhHoa false: ảnh quán chụp 11/12/2026 trong thư viện ảnh của quán (12/12/2026); tachNen true từ 14/12/2026: ảnh
-  // đó đã tách nền bằng code (vẫn là ảnh thật). minhHoa true: ảnh ChatGPT vẽ, còn chờ ảnh chụp thật (danh sách cần chụp:
-  // Claude outputs/UI_Beeftown_2026-12-07/00_DANH_SACH_CAN_CHUP.md).
+  // minhHoa false + tachNen true (14/12/2026): ChatGPT vẽ lại từ ảnh quán chụp của chính món đó, nền trắng, không nhãn
+  // (Khánh quyết, xem đầu file). minhHoa true: F19, F26 (tạm gỡ khỏi trang): ảnh ChatGPT vẽ 12/12, còn chờ ảnh chụp thật
+  // (danh sách cần chụp: Claude outputs/UI_Beeftown_2026-12-07/00_DANH_SACH_CAN_CHUP.md).
   'mon-menu-tartare': {
     minhHoa: false,
     tachNen: true,
@@ -283,35 +288,43 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
     alt: { vi: 'Khoai tây chiên kimchi bò', en: 'Beef Kimchi Fries', ko: 'Beef Kimchi Fries' },
   },
   'mon-menu-kem': {
-    minhHoa: true,
+    minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Kem', en: 'Ice Cream', ko: 'Ice Cream' },
   },
   'mon-menu-banh-gao': {
     minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Bánh gạo phô mai', en: 'Cheesy Rice Cake', ko: 'Cheesy Rice Cake' },
   },
   'mon-menu-rau-cuon': {
-    minhHoa: true,
+    minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Rau cuốn', en: 'Vegetable Set', ko: 'Vegetable Set' },
   },
   'mon-menu-sot-pho-mai': {
-    minhHoa: true,
+    minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Sốt phô mai', en: 'Cheese Fondue', ko: 'Cheese Fondue' },
   },
   'mon-menu-sot-tare': {
-    minhHoa: true,
+    minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Sốt Tare Nhật Bản', en: 'Japanese Tare Sauce', ko: 'Japanese Tare Sauce' },
   },
   'mon-menu-sot-ssamjang': {
-    minhHoa: true,
+    minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Sốt Ssamjang Hàn Quốc', en: 'Korean Ssamjang', ko: 'Korean Ssamjang' },
   },
   'mon-menu-dau-ot': {
-    minhHoa: true,
+    minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Dầu ớt cay', en: 'Spicy Chili Oil', ko: 'Spicy Chili Oil' },
   },
   'mon-menu-kimchi': {
-    minhHoa: true,
+    minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Kimchi', en: 'House-made Kimchi', ko: 'House-made Kimchi' },
   },
 

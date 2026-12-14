@@ -45,7 +45,8 @@
  *      minhHoa false); mỗi ảnh một khung 1x1 (160, 480, 800); ANH_CUA_MON ghép đúng 24 mã món; đồ uống
  *      không ảnh; ảnh cuốn menu bản sáng (mon-…, uong-…) và sot-cham đã bỏ khỏi repo. Trang Thực đơn
  *      không gắn nhãn lên từng ảnh món (nhanChung) mà ghi MỘT dòng chung "Ảnh món là ảnh minh họa." sau
- *      nhóm cuối có ảnh; alt của ảnh món là tên món của trang.
+ *      nhóm cuối có ảnh; alt của ảnh món là tên món của trang. Từ 14/12/2026 22 món đang bán dùng ảnh ChatGPT vẽ lại
+ *      từ ảnh quán chụp, nền trắng, không nhãn (Khánh quyết; nguồn ghi đúng là ChatGPT vẽ lại); F19, F26 tạm gỡ.
  *
  * Từ 07/12/2026 (bản mẫu A Khánh duyệt), "Bò tại quầy" ở Thực đơn là thẻ trắng (.the) trên nền kem, không
  * còn dải tối. Trang chủ hướng A (Khánh chọn 07/12/2026): màn đầu là MỘT ảnh thật của bếp (dau-trang-cat-bo, ảnh T10),
@@ -102,16 +103,23 @@ const MON_ANH = {
   S04: 'mon-menu-sot-tare', S05: 'mon-menu-sot-ssamjang', S06: 'mon-menu-dau-ot', S07: 'mon-menu-kimchi',
 };
 const ANH_MON = Object.values(MON_ANH);
-const ANH_MON_QUAN_CHUP = ['mon-menu-tartare', 'mon-menu-caesar', 'mon-menu-salad-bo', 'mon-menu-com-trung-ca', 'mon-menu-com-tron-han',
+// Từ 14/12/2026 (Khánh: "Duyệt, vẽ đủ 24"; "Không, đừng ghi ảnh minh họa", "Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho
+// đồng bộ") 22 món đang bán dùng ảnh ChatGPT VẼ LẠI TỪ ẢNH QUÁN CHỤP của chính món đó: nền trắng, file gốc <id>.png 1200 × 1200
+// không kênh trong suốt (không "tach_nen" trong danh-sach.json) → minhHoa: false (Khánh quyết), tachNen: true (món trên nền
+// trắng, tấm chi tiết hiện trọn). Nguồn phải ghi thật: ChatGPT vẽ lại, ảnh mẫu nào, lời Khánh.
+const ANH_MON_VE_LAI = ['mon-menu-tartare', 'mon-menu-caesar', 'mon-menu-salad-bo', 'mon-menu-com-trung-ca', 'mon-menu-com-tron-han',
   'mon-menu-com-chien', 'mon-menu-mi-y-bulgogi', 'mon-menu-mi-y-bo-bam', 'mon-menu-mien-xao', 'mon-menu-mi-lanh', 'mon-menu-canh-kimchi',
-  'mon-menu-canh-tuong-dau', 'mon-menu-khoai-tay', 'mon-menu-canh-mala'];   // ảnh thật của quán → minhHoa: false
-// Từ 14/12/2026 (Khánh: "Không để là ảnh minh họa nhé", "Oke đẩy lên vậy trước đi") 14 ảnh quán chụp là ảnh TÁCH NỀN: ảnh
-// thật, bỏ mặt bàn bằng code, bóng đổ chung; file gốc <id>.png 1600 × 1600 có kênh trong suốt → tachNen: true, minhHoa: false.
-const ANH_MON_TACH_NEN = ANH_MON_QUAN_CHUP;
-const ANH_MON_CAT_VIDEO = ['mon-menu-banh-gao'];   // khung hình cắt từ video quán quay món → minhHoa: false
-const ANH_MON_THAT = [...ANH_MON_QUAN_CHUP, ...ANH_MON_CAT_VIDEO];
-const ANH_MON_MINH_HOA = ANH_MON.filter(id => !ANH_MON_THAT.includes(id));   // 9 ảnh ChatGPT vẽ (12/12/2026)
-const ANH_MON_QR = ['mon-menu-rau-cuon'];   // món mới lúc đó chỉ có trên menu QR: ChatGPT vẽ theo ảnh menu QR
+  'mon-menu-canh-tuong-dau', 'mon-menu-khoai-tay', 'mon-menu-canh-mala', 'mon-menu-kem', 'mon-menu-banh-gao', 'mon-menu-rau-cuon',
+  'mon-menu-sot-pho-mai', 'mon-menu-sot-tare', 'mon-menu-sot-ssamjang', 'mon-menu-dau-ot', 'mon-menu-kimchi'];
+// Ảnh mẫu của kimchi, bốn loại sốt và rau cuốn: ảnh bộ rau cuốn trong thư mục 02_Kimchi (Khánh 14/12/2026: "Hình như kimchi và 4
+// loại sốt có ảnh đó bạn kiếm lại").
+const ANH_MON_BO_SOT = ['mon-menu-rau-cuon', 'mon-menu-sot-pho-mai', 'mon-menu-sot-tare', 'mon-menu-sot-ssamjang', 'mon-menu-dau-ot',
+  'mon-menu-kimchi'];
+const ANH_MON_NEN_TRANG = ANH_MON_VE_LAI;   // tachNen: true trong anh.ts
+const ANH_MON_TACH_NEN = [];   // ảnh có kênh trong suốt ("tach_nen"): không ảnh món nào từ 14/12/2026 (lần hai)
+const ANH_MON_THAT = ANH_MON_VE_LAI;   // minhHoa: false
+// F19, F26: tạm gỡ khỏi trang ngày 14/12/2026 (chưa có ảnh quán chụp), giữ ảnh ChatGPT vẽ 12/12/2026 theo menu in, có nhãn.
+const ANH_MON_MINH_HOA = ANH_MON.filter(id => !ANH_MON_THAT.includes(id));
 // Ảnh cũ đã bỏ ngày 07/12/2026: không id nào, không file nào trong web/public/anh còn mang các tiền tố này.
 const TIEN_TO_DA_BO = /^(?:mon-(?!menu-|an-chia-se)|uong-|sot-cham)/;
 // Bốn ảnh tạm ChatGPT tạo ngày 10/11/2026 (qua cầu nối Codex): quầy và ba ảnh sản phẩm trang Mua thịt về. Ba ảnh có thịt
@@ -159,16 +167,14 @@ const ANH_DA_DAT = {
   'tu-ben-kia-duong': ['4x3'], 'bien-hieu': ['4x3'], 'quay-tu-thit': ['4x3'],
 };
 // Cỡ thật của các file gốc (để ngoài repo) — chép tay từ file. Bảy PNG của ChatGPT; 24 ảnh món của trang Thực đơn
-// (14 ảnh quán chụp tách nền, PNG vuông 1600 px từ 14/12/2026; khung hình video của bánh gạo vuông 1080 px;
-// 9 ảnh ChatGPT vẽ vuông 1024 px).
+// (22 ảnh ChatGPT vẽ lại từ ảnh quán chụp, PNG nền trắng vuông 1200 px từ 14/12/2026; 2 ảnh ChatGPT vẽ 12/12/2026 vuông 1024 px).
 const CO_GOC = {
   // Ảnh thật T10 của bếp, bản 1500 × 2000 trong bộ ảnh thật đã chọn (tên gốc theo id: <id>.jpg).
   'dau-trang-cat-bo.jpg': [1500, 2000],
   'hero-vi-gas-16x9.png': [1672, 941], 'hero-vi-gas-4x5.png': [1122, 1402], 'bo-van-mo-can-4x5.png': [1122, 1402],
   'bo-cat-lat-3x2.png': [1536, 1024], 'bo-xeo-vi-4x3.png': [1448, 1086],
   'mon-an-chia-se-3x2.png': [1536, 1024], 'bua-an-cung-ban-3x2.png': [1536, 1024],
-  ...Object.fromEntries(ANH_MON.map(id => ANH_MON_TACH_NEN.includes(id) ? [`${id}.png`, [1600, 1600]]
-    : [`${id}.jpg`, ANH_MON_CAT_VIDEO.includes(id) ? [1080, 1080] : [1024, 1024]])),
+  ...Object.fromEntries(ANH_MON.map(id => ANH_MON_VE_LAI.includes(id) ? [`${id}.png`, [1200, 1200]] : [`${id}.jpg`, [1024, 1024]])),
   // Bốn PNG của ChatGPT: kim chi ngày 10/11/2026; quầy, thịt mát, thịt đông lạnh bản skin-pack ngày 11/11/2026 (cùng cỡ).
   'quay-chon-bo-4x3.png': [1448, 1086], 'mua-thit-mat-4x3.png': [1448, 1086], 'mua-thit-dong-lanh-4x3.png': [1448, 1086],
   'mua-kim-chi-4x3.png': [1448, 1086],
@@ -336,23 +342,22 @@ await nhom('2 · danh-sach.json: NGUỒN ĐÚNG SỰ THẬT, KHÔNG PHÓNG TO �
       const ma = Object.keys(MON_ANH).find(k => MON_ANH[k] === id);
       const tu = mt.nguon?.tu ?? '';
       const daChon = mt.nguon?.da_chon ?? '';
-      ok(ANH_MON_QUAN_CHUP.includes(id) ? `${id}: nguồn ghi thư viện ảnh của quán (ảnh 11/12/2026), Khánh 12/12/2026 "Bạn bắt đầu replace các ảnh trong thư viện vào nhé"`
-        : ANH_MON_CAT_VIDEO.includes(id) ? `${id}: nguồn ghi video trong thư viện ảnh của quán, khung hình lấy bằng ffmpeg, Khánh 12/12/2026 "Có video thì cắt"`
-        : `${id}: nguồn ghi ChatGPT vẽ 12/12/2026 theo ảnh món trong ${ANH_MON_QR.includes(id) ? 'menu QR' : 'menu in'}, ảnh minh họa, Khánh "ChatGPT vẽ món thiếu"`,
-         (ANH_MON_QUAN_CHUP.includes(id) ? /^Thư viện ảnh của quán \(Google Drive Beeftown_Footage\/03_MonAn\/2026-12-11_\w+\.jpg\)/.test(tu)
-             && /Bạn bắt đầu replace các ảnh trong thư viện vào nhé/.test(daChon) && /12\/12\/2026/.test(daChon)
-           : ANH_MON_CAT_VIDEO.includes(id) ? /^Thư viện ảnh của quán \(Google Drive Beeftown_Footage\/03_MonAn\/\d{4}-\d{2}-\d{2}_\w+_Clip\d+\.mp4\): khung hình/.test(tu)
-             && /ffmpeg/.test(mt.nguon?.cong_cu ?? '') && /không qua công cụ tạo ảnh/.test(mt.nguon?.cong_cu ?? '')
-             && /Có video thì cắt/.test(daChon) && /12\/12\/2026/.test(daChon)
-           : new RegExp(`^ChatGPT vẽ ngày 12/12/2026 \\(cầu nối Codex[^)]*\\): món và chén bát theo ảnh món trong ${ANH_MON_QR.includes(id) ? 'menu QR' : 'menu in'} của quán`).test(tu)
+      // Ảnh vẽ lại (14/12/2026): nguồn nói THẬT — ảnh mẫu là ảnh quán chụp nào trong thư viện ảnh của quán, ChatGPT vẽ lại
+      // (không ghi "không qua công cụ tạo ảnh"), và lời Khánh quyết không nhãn. Ảnh mẫu của kimchi, bốn sốt, rau cuốn ở 02_Kimchi.
+      const thuMuc = ANH_MON_BO_SOT.includes(id) ? '02_Kimchi\\/2026-12-11_BoRauCuon4Sot_Anh\\d+\\.jpg' : '03_MonAn\\/\\d{4}-\\d{2}-\\d{2}_\\w+_(?:Anh\\d+\\.jpg|Clip\\d+\\.mp4)';
+      ok(ANH_MON_VE_LAI.includes(id)
+          ? `${id}: nguồn ghi ảnh mẫu trong thư viện ảnh của quán, ChatGPT vẽ lại ngày 14/12/2026, không nhãn do Khánh quyết ("Không, đừng ghi ảnh minh họa")`
+          : `${id}: nguồn ghi ChatGPT vẽ 12/12/2026 theo ảnh món trong menu in, ảnh minh họa, Khánh "ChatGPT vẽ món thiếu"`,
+         (ANH_MON_VE_LAI.includes(id)
+           ? new RegExp(`^Thư viện ảnh của quán \\(Google Drive Beeftown_Footage\\/${thuMuc}\\): .*ảnh mẫu đưa cho ChatGPT`).test(tu)
+             && /^ChatGPT vẽ lại ngày 14\/12\/2026 \(cầu nối Codex[^)]*\) từ ảnh quán chụp/.test(mt.nguon?.cong_cu ?? '')
+             && !/không qua công cụ tạo ảnh/.test(nguon)
+             && /Không, đừng ghi ảnh minh họa/.test(daChon) && /vẫn là ảnh tôi chụp/.test(daChon) && /Duyệt, vẽ đủ 24/.test(daChon)
+             && /14\/12\/2026/.test(daChon) && (!ANH_MON_BO_SOT.includes(id) || /kimchi và 4 loại sốt có ảnh/.test(daChon))
+           : /^ChatGPT vẽ ngày 12\/12\/2026 \(cầu nối Codex[^)]*\): món và chén bát theo ảnh món trong menu in của quán/.test(tu)
              && /^ChatGPT/.test(mt.nguon?.cong_cu ?? '') && /ảnh minh họa/.test(mt.nguon?.cong_cu ?? '')
              && /ChatGPT vẽ món thiếu/.test(daChon) && /12\/12\/2026/.test(daChon))
-           && (ANH_MON_THAT.includes(id) ? !/ChatGPT|Codex/.test(nguon) : /ChatGPT/.test(nguon)), JSON.stringify(mt.nguon));
-      if (ANH_MON_TACH_NEN.includes(id)) {
-        ok(`${id}: nguồn ghi tách nền bằng code, không qua công cụ tạo ảnh; Khánh 14/12/2026 "Không để là ảnh minh họa nhé"`,
-           /tách nền bằng code/.test(mt.nguon?.cong_cu ?? '') && /không qua công cụ tạo ảnh/.test(mt.nguon?.cong_cu ?? '')
-             && /Không để là ảnh minh họa nhé/.test(daChon) && /14\/12\/2026/.test(daChon), JSON.stringify(mt.nguon));
-      }
+           && /ChatGPT/.test(nguon), JSON.stringify(mt.nguon));
       ok(`${id}: mô tả gọi đúng tên và mã món ${ma} (${DANH_MUC_ANH[id]?.alt?.vi})`,
          typeof mt.mo_ta === 'string' && mt.mo_ta.startsWith(`${DANH_MUC_ANH[id]?.alt?.vi} (${ma}):`), mt.mo_ta);
     } else {
@@ -362,17 +367,17 @@ await nhom('2 · danh-sach.json: NGUỒN ĐÚNG SỰ THẬT, KHÔNG PHÓNG TO �
     }
     ok(`${id}: mô tả không còn chữ của bộ ảnh cũ`, !/vỉ gang|hương thảo|muối hạt|đĩa đá|bốn chén/iu.test(mt.mo_ta ?? ''), mt.mo_ta);
     const tachNen = mt.tach_nen;
-    // Từ 07/12/2026 tới 14/12/2026 không ảnh nào tách nền (ảnh món tách nền của cuốn menu cũ đã bỏ). Từ 14/12/2026 chỉ 14 ảnh
-    // món quán chụp của trang Thực đơn tách nền (ANH_MON_TACH_NEN); mọi ảnh khác cắt theo khung.
-    if (ANH_MON_TACH_NEN.includes(id)) ok(`${id}: khai "tach_nen" (ảnh thật tách nền, 14/12/2026)`, !!tachNen, JSON.stringify(tachNen));
+    // Từ 07/12/2026 không ảnh nào tách nền (ảnh món tách nền của cuốn menu cũ đã bỏ); 14 ảnh món tách nền bằng code ngày 14/12/2026
+    // được thay cùng ngày bằng ảnh vẽ lại nền trắng (không kênh trong suốt). ANH_MON_TACH_NEN giữ đường này cho lần sau.
+    if (ANH_MON_TACH_NEN.includes(id)) ok(`${id}: khai "tach_nen" (ảnh tách nền)`, !!tachNen, JSON.stringify(tachNen));
     else ok(`${id}: không khai "tach_nen" (ảnh có nền: cắt theo khung)`, !tachNen, JSON.stringify(tachNen));
     for (const [tenKhung, k] of Object.entries(mt.khung ?? {})) {
       const goc = k.goc ?? mt.goc;
       const co = CO_GOC[goc];
       const noi = `${id} / ${tenKhung}`;
-      const tenDung = ANH_MON_TACH_NEN.includes(id) ? goc === `${id}.png`
+      const tenDung = ANH_MON_TACH_NEN.includes(id) || ANH_MON_VE_LAI.includes(id) ? goc === `${id}.png`
         : ANH_MON.includes(id) || ANH_BEP.includes(id) ? goc === `${id}.jpg` : goc.startsWith(`${id}-`);
-      if (!ok(`${noi}: file gốc ${goc} là một trong các ảnh đã biết cỡ, tên đúng quy ước (<id>-<khung>.<đuôi>; ảnh món, ảnh bếp: <id>.jpg; ảnh món tách nền: <id>.png)`,
+      if (!ok(`${noi}: file gốc ${goc} là một trong các ảnh đã biết cỡ, tên đúng quy ước (<id>-<khung>.<đuôi>; ảnh món, ảnh bếp: <id>.jpg; ảnh món vẽ lại nền trắng: <id>.png)`,
               !!co && tenDung && !!KHUNG[tenKhung], goc)) continue;
       if (tachNen) {
         // Khung có thể khai "tach_nen" riêng (le, duoi) đè lên mục chung — như tao-co-anh.py (tach_nen_cua_khung).
@@ -810,8 +815,8 @@ await nhom('7 · ẢNH MÓN CỦA TRANG THỰC ĐƠN (ẢNH TRONG MENU CỦA QU�
   }
   for (const id of ANH_MON) {
     const thuc = ANH_MON_THAT.includes(id);
-    const tach = ANH_MON_TACH_NEN.includes(id);
-    ok(`${id}: ${thuc ? 'ảnh của quán (ảnh chụp hay khung hình video) — minhHoa: false' : 'ảnh trong menu — minhHoa: true'}, ${tach ? 'tachNen: true' : 'không tachNen'}`,
+    const tach = ANH_MON_NEN_TRANG.includes(id);
+    ok(`${id}: ${thuc ? 'vẽ lại từ ảnh quán chụp, không nhãn (Khánh 14/12/2026) — minhHoa: false' : 'ảnh trong menu — minhHoa: true'}, ${tach ? 'tachNen: true (nền trắng)' : 'không tachNen'}`,
        DANH_MUC_ANH[id]?.minhHoa === !thuc && (tach ? DANH_MUC_ANH[id]?.tachNen === true : DANH_MUC_ANH[id]?.tachNen === undefined),
        JSON.stringify(DANH_MUC_ANH[id] && { ...DANH_MUC_ANH[id], alt: '…' }));
   }
@@ -848,8 +853,8 @@ await nhom('7 · ẢNH MÓN CỦA TRANG THỰC ĐƠN (ẢNH TRONG MENU CỦA QU�
      String(thuGhi([nhomThu('com', 'F04'), nhomThu('mi-y', 'F09')])));
   ok('nhomGhiAnhMinhHoa: có một ảnh minh họa → mã nhóm cuối có ảnh (kể cả khi nhóm đó chỉ có ảnh quán chụp)',
      thuGhi([nhomThu('mi-y', 'F26'), nhomThu('com', 'F04'), nhomThu('canh', 'X99')]) === 'com'
-       && thuGhi([nhomThu('com', 'F04'), nhomThu('goi-them', 'S03')]) === 'goi-them',
-     `${thuGhi([nhomThu('mi-y', 'F26'), nhomThu('com', 'F04'), nhomThu('canh', 'X99')])} · ${thuGhi([nhomThu('com', 'F04'), nhomThu('goi-them', 'S03')])}`);
+       && thuGhi([nhomThu('com', 'F19'), nhomThu('goi-them', 'S03')]) === 'goi-them',
+     `${thuGhi([nhomThu('mi-y', 'F26'), nhomThu('com', 'F04'), nhomThu('canh', 'X99')])} · ${thuGhi([nhomThu('com', 'F19'), nhomThu('goi-them', 'S03')])}`);
   ok('nhomGhiAnhMinhHoa: mười ba ảnh quán chụp 11/12/2026 (F03, F01, F24, F05, F06, F25, F10, F11, F12, F13, F28 cùng F04, F09) và khung hình video F29 → null',
      thuGhi([nhomThu('salad', 'F03', 'F01', 'F24'), nhomThu('com', 'F04', 'F05', 'F06'), nhomThu('mi-y', 'F25', 'F09'),
        nhomThu('mien', 'F10', 'F11'), nhomThu('canh', 'F12', 'F13'), nhomThu('an-vat', 'F28', 'F29')]) === null);
@@ -857,7 +862,7 @@ await nhom('7 · ẢNH MÓN CỦA TRANG THỰC ĐƠN (ẢNH TRONG MENU CỦA QU�
      /const nhomGhiAnh = nhomGhiAnhMinhHoa\(\[\.\.\.td\.monAn, \.\.\.nhomSot\]\);/.test(td)
        && (td.match(/\{n\.ma === nhomGhiAnh && <p class="nho td-ghi-anh" data-td-ghi-anh>\{GHI_ANH_MON_MINH_HOA\[ngonNgu\]\}<\/p>\}/g) ?? []).length === 2
        && (td.match(/GHI_ANH_MON_MINH_HOA/g) ?? []).length === 3 && !/c\.ghiAnh|nhomCuoiCoAnh/.test(td));
-  // Đường tách nền trong <Anh> và cong-khai.css: từ 14/12/2026 dùng cho 14 ảnh món quán chụp của trang Thực đơn.
+  // Đường tách nền trong <Anh> và cong-khai.css: từ 14/12/2026 dùng cho 22 ảnh món nền trắng của trang Thực đơn.
   const ck = boChuThichCss(doc(SRC, 'styles', 'cong-khai.css'));
   const khungTach = ck.match(/\.ck \.anh\.tach-nen\s*\{([^}]*)\}/)?.[1] ?? '';
   ok('cong-khai.css: khung .anh.tach-nen (nếu sau này có ảnh tách nền) trong suốt', /background:\s*transparent/.test(khungTach), khungTach.trim());
