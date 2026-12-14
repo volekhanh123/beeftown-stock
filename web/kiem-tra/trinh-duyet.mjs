@@ -2255,6 +2255,31 @@ try {
     }
   });
 
+  // PageSpeed 15/12/2026: crm/test/test-cong-khai-anh.mjs nhóm 8 tính bản trình duyệt chọn bằng một mô hình; lần đầu mô
+  // hình sai (lùi về bản nhỏ hơn theo trung bình nhân) nên PR #276 đạt mà Chromium thật vẫn tải bản 800 ở máy đo của
+  // Lighthouse. Ở đây Chromium thật chọn: ảnh tải ngay (fetchpriority="high") của trang chủ, file nó lấy không quá 1,15 lần
+  // bề rộng đang hiện × mật độ màn hình.
+  await nhom('10b · ẢNH MÀN ĐẦU TRANG CHỦ: CHROMIUM THẬT TẢI BẢN VỪA CỠ HIỂN THỊ (PageSpeed 15/12/2026)', async () => {
+    for (const [ten, rong, cao, dpr] of [['Lighthouse di động', 412, 823, 1.75], ['iPhone SE', 375, 667, 2], ['Android', 360, 800, 3],
+      ['iPhone', 390, 844, 3], ['Pixel', 412, 915, 2.625], ['iPhone Pro Max', 430, 932, 3]]) {
+      const ctx = await trinhDuyet.newContext({ viewport: { width: rong, height: cao }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true });
+      const page = await ctx.newPage();
+      try {
+        await page.goto(goc + '/', { waitUntil: 'load', timeout: 30000 });
+        const kq = await page.evaluate(() => {
+          const a = [...document.querySelectorAll('img[fetchpriority="high"]')];
+          return { so: a.length, file: (a[0]?.currentSrc ?? '').replace(/^.*\/anh\//, ''), hien: a[0]?.getBoundingClientRect().width ?? 0 };
+        });
+        const ban = Number(kq.file.match(/-(\d+)\.\w+$/)?.[1] ?? NaN);
+        const can = Math.round(kq.hien * dpr);
+        ok(`${ten} ${rong}×${cao} @${String(dpr).replace('.', ',')}: ảnh màn đầu hiện ${Math.round(kq.hien)} px, cần ${can} px → Chromium tải ${kq.file || '?'} (không quá ${Math.round(can * 1.15)})`,
+           kq.so === 1 && ban >= can * 0.85 && ban <= can * 1.15, `${kq.so} ảnh fetchpriority="high"`);
+      } finally {
+        await ctx.close();
+      }
+    }
+  });
+
   // =========================================================================
   // Trang Thực đơn (bản mẫu A, 07/12/2026): một trang dài, không tab; hàng chip "Các phần của thực đơn" dính dưới đầu
   // trang. Bản build không database: ba khối Món ăn (giới thiệu) → Đồ uống → Bò tại quầy, không ảnh nào. Bấm từng chip
