@@ -8,7 +8,7 @@
  * /noi-bo KHÔNG có ở đây và sẽ không bao giờ có.
  *
  * Mục Kiến thức thịt bò (lib/kien-thuc.ts) đọc từ BAI_KIEN_THUC: chỉ bài đã tới ngày đăng (giờ Việt Nam), và /kien-thuc chỉ khi
- * có ít nhất một bài như vậy — cùng điều kiện với hai trang của mục, nên sitemap không bao giờ trỏ vào trang 404. Mục chỉ có
+ * có ít nhất một bài như vậy — cùng điều kiện với hai trang của mục, nên sitemap không bao giờ trỏ vào trang "Không có trang này". Mục chỉ có
  * tiếng Việt: không xhtml:link sang thứ tiếng khác. lastmod là ngày sửa của bài (mới nhất trong các bài cho trang danh sách).
  */
 import type { APIRoute } from 'astro';
