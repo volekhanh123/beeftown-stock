@@ -39,9 +39,9 @@ export default defineConfig({
 
   // CSS nhúng thẳng vào <head> của từng trang thay vì file /_astro/*.css riêng (PageSpeed 14/12/2026: hai file CSS
   // "chặn hiển thị", mất thêm một vòng hỏi máy chủ trước khi trang hiện, khoảng 0,1 giây trên 4G chậm). CSS của một
-  // trang là khoảng 9,5 KB đã nén (trang chủ: Trang + trang-chu, 37 KB chưa nén) — vừa gói dữ liệu đầu tiên cùng phần
-  // đầu HTML, nên trình duyệt vẽ được ngay. Đổi lại: CSS không còn được nhớ riêng giữa các trang (mỗi trang tải lại
-  // vài KB). Khách của quán phần lớn mở MỘT trang từ Google, Maps hay quảng cáo, nên lượt xem đầu đáng hơn.
+  // trang là khoảng 9,5 KB đã nén (trang chủ: Trang + trang-chu, 37 KB chưa nén), đến cùng HTML thay vì sau một lượt
+  // hỏi nữa. (Chưa đo phần đầu HTML cộng CSS có lọt gói dữ liệu đầu tiên, khoảng 14 KB, hay không.) Đổi lại: CSS
+  // không còn được nhớ riêng giữa các trang (mỗi trang tải lại vài KB). Khách của quán phần lớn mở MỘT trang từ Google, Maps hay quảng cáo, nên lượt xem đầu đáng hơn.
   // 'auto' (mặc định) chỉ nhúng file dưới 4 KB chưa nén — hai file của trang chủ (25 KB và 12 KB) vẫn thành file riêng.
   build: { inlineStylesheets: 'always' },
 

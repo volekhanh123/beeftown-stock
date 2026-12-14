@@ -135,6 +135,9 @@ const ANH_AI = [...ANH_CHATGPT, ...ANH_MON_MINH_HOA, ...ANH_TAM];
 const ANH_KHAY_QUAN = ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai-nguyen-gan'];
 const ANH_PHAN_BO_WEB = ['phan-bo-loi-vai', 'phan-bo-la-galbi'];
 const ANH_THAT = [...ANH_KHAY_QUAN, ...ANH_PHAN_BO_WEB];
+// Ảnh phần bò CHƯA có bản 200 / 320 px (PageSpeed 14/12/2026): file gốc của hai ảnh Pixabay không có trên máy lúc dựng.
+// Không thêm id mới vào đây — ảnh phần bò mới phải dựng đủ 200, 320, 400, 640 (nhóm 2).
+const PHAN_BO_CHUA_BAN_NHO = ['phan-bo-loi-vai', 'phan-bo-la-galbi'];
 // Ảnh tủ thịt của quán (thư viện ảnh của quán, chụp 07/12/2026): bước 3 "Ba bước tới bàn" của trang Đến Beeftown từ 12/12/2026.
 const ANH_TU_THIT = ['quay-tu-thit'];
 // Ảnh CHỤP THẬT TẠI BEEFTOWN (của chính quán), 63 Hồ Tùng Mậu, 01/12/2026: mat-tien (khối Địa chỉ và lối lên của trang Đến
@@ -413,10 +416,17 @@ await nhom('2 · danh-sach.json: NGUỒN ĐÚNG SỰ THẬT, KHÔNG PHÓNG TO �
         ok(`${noi}: điểm lấy nét fx, fy nằm trong 0..1`, [k.fx ?? 0.5, k.fy ?? 0.5].every(v => typeof v === 'number' && v >= 0 && v <= 1), `${k.fx}, ${k.fy}`);
         if (ANH_MON.includes(id)) ok(`${noi}: ảnh món dựng đúng bốn bề rộng 160, 320, 480, 800 (ô lưới hai đến bốn cột, ô Bữa ăn cùng nhau 177 đến 230 px, tấm chi tiết 560 px)`,
           tenKhung === '1x1' && JSON.stringify(k.rong) === '[160,320,480,800]', JSON.stringify(k.rong));
-        // PageSpeed 14/12/2026: ô gói ở trang chủ rộng 104 / 128 px mà bản nhỏ nhất là 400 px. Năm ảnh khay của quán có
-        // file gốc nên dựng thêm 200 và 320; hai ảnh Pixabay (ANH_PHAN_BO_WEB) giữ 400 / 640 tới khi có lại file gốc.
-        if (ANH_KHAY_QUAN.includes(id)) ok(`${noi}: ảnh khay của quán dựng bốn bề rộng 200, 320, 400, 640 — ô gói trang chủ (104 / 128 px) không phải tải bản 400`,
-          tenKhung === '4x3' && JSON.stringify(k.rong) === '[200,320,400,640]', JSON.stringify(k.rong));
+      }
+      // PageSpeed 14/12/2026: ô gói ở trang chủ rộng 104 / 128 px mà bản nhỏ nhất là 400 px. Luật cho MỌI ảnh phan-bo-*
+      // đang đặt trên trang, cả ảnh khay chụp thêm về sau: khung 4x3 dựng 200, 320, 400, 640. Ngoại lệ duy nhất là
+      // PHAN_BO_CHUA_BAN_NHO, phải giữ đúng [400, 640] — có lại file gốc và dựng được bản nhỏ thì xóa id khỏi danh sách đó.
+      // Nằm ngoài if/else tách nền: ảnh dựng lại kiểu tách nền vẫn phải theo luật này.
+      if (id.startsWith('phan-bo-') && danhSach.anh?.[id] && tenKhung === '4x3') {
+        const ngoaiLe = PHAN_BO_CHUA_BAN_NHO.includes(id);
+        ok(ngoaiLe
+             ? `${noi}: ảnh chưa có file gốc trên máy dựng giữ đúng 400, 640 (dựng được 200, 320 thì bỏ id khỏi PHAN_BO_CHUA_BAN_NHO)`
+             : `${noi}: ảnh phần bò dựng bốn bề rộng 200, 320, 400, 640 — ô gói trang chủ (104 / 128 px) không phải tải bản 400`,
+           JSON.stringify(k.rong) === (ngoaiLe ? '[400,640]' : '[200,320,400,640]'), JSON.stringify(k.rong));
       }
     }
   }
