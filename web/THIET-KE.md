@@ -411,7 +411,7 @@ Các ảnh dưới đây do **ChatGPT tạo ngày 11/10/2026** (bảy ảnh lúc
 - **Từ 14/12/2026: 22 món đang bán dùng ảnh ChatGPT vẽ lại TỪ ẢNH QUÁN CHỤP của chính món đó** (Khánh: "Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được", "Duyệt, vẽ đủ 24"). Ảnh mẫu là ảnh trong thư viện ảnh của quán: 14 món chụp từ trên xuống ngày 11/12/2026 (`Beeftown_Footage/03_MonAn/2026-12-11_*`), kem (`2026-12-11_Kem_Anh08`, cận cảnh `Anh02`), bánh gạo (khung hình kéo sợi phô mai của `2026-10-24_BanhGaoPhoMai_Clip03.mp4`), kimchi, bốn loại sốt và rau cuốn (từng phần của ảnh bộ rau cuốn `Beeftown_Footage/02_Kimchi/2026-12-11_BoRauCuon4Sot_Anh02.jpg`; Khánh: "Hình như kimchi và 4 loại sốt có ảnh đó bạn kiếm lại"). ChatGPT (cầu nối Codex, gpt-6-luna; mô hình Astra chưa mở cho Codex) vẽ cùng món, cùng đồ đựng, chụp thẳng từ trên xuống (bánh gạo chụp chéo để thấy sợi phô mai), nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh món (kể cả bóng) chiếm 88 % ô, 1200 × 1200, file gốc `<id>.png` không kênh trong suốt (không `tach_nen`).
 - **Không nhãn** (`minhHoa: false`) là quyết định của Khánh ngày 14/12/2026: "Không, đừng ghi ảnh minh họa", "Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ". Đây là ngoại lệ duy nhất của luật "ảnh AI chỉnh từ ảnh thật vẫn là ảnh AI" (`src/lib/anh.ts`); `danh-sach.json` vẫn ghi đúng là ChatGPT vẽ lại và ảnh mẫu nào. Bản tách nền bằng code cùng ngày (14 ảnh) bị thay vì vành đĩa móp và góc chụp lệch.
 - F19 Cơm trộn bò sống cay và F26 Mì Ý tôm sốt kem cà chua **tạm gỡ khỏi trang** ngày 14/12/2026 (Khánh: "Mấy món cơm trộn với mì ý tôm bạn tạm tắt nhé"; chưa có ảnh quán chụp): giữ ảnh ChatGPT vẽ ngày 12/12/2026 theo menu in, `minhHoa: true`. Công bố lại hai món này khi chưa có ảnh quán chụp thì dòng «Ảnh món là ảnh minh họa.» quay lại.
-- Mỗi ảnh một khung **1x1** (160 / 480 / 800), dùng cho cả ô lưới, hàng Bộ sốt và tấm chi tiết. Ảnh nền trắng (`tachNen: true`) đặt thẳng lên thẻ trắng của ô, khung trong suốt, không bo góc; tấm chi tiết **hiện trọn ảnh vuông trên nền trắng** (`object-fit: contain`, không cắt 4:3). Ảnh khác: tấm cắt 4:3 ở giữa.
+- Mỗi ảnh một khung **1x1** (160 / 320 / 480 / 800), dùng cho cả ô lưới, hàng Bộ sốt và tấm chi tiết. Ảnh nền trắng (`tachNen: true`) đặt thẳng lên thẻ trắng của ô, khung trong suốt, không bo góc; tấm chi tiết **hiện trọn ảnh vuông trên nền trắng** (`object-fit: contain`, không cắt 4:3). Ảnh khác: tấm cắt 4:3 ở giữa.
 - **Alt là tên món** theo ngôn ngữ của trang (trang đưa tên món của database vào `<Anh alt>`) — không tả thêm. Alt trong `DANH_MUC_ANH` là tên món lúc dựng, dùng khi ảnh hiện ở nơi khác.
 - Đồ uống **không có ảnh**. Ảnh cuốn menu bản sáng (26 id `mon-…`, `uong-…`) và `sot-cham` đã xóa khỏi `IdAnh`, `DANH_MUC_ANH`, `danh-sach.json`, `anh-tao-san.ts`, `public/anh/` và các danh sách chép tay của kiểm thử.
 
@@ -453,13 +453,15 @@ Mọi file AVIF + WebP ≤ 300 KB, cả thư mục ≤ 8 MB (8.388.608 byte — 
 
 | Id | Phần thịt | Nguồn | Khung (bề rộng đã dựng) |
 |---|---|---|---|
-| `phan-bo-dau-than-ngoai` | Đầu thăn ngoại | **ảnh quán chụp** 05/12/2026: một lát dày trong khay đen, tem cân ở góc | 4:3 (400 / 640) |
-| `phan-bo-de-suon` | Dẻ sườn bò | **ảnh quán chụp** 05/12/2026: khay nhìn từ trên xuống, tem cân ở góc | 4:3 (400 / 640) |
-| `phan-bo-diem-than` | Diềm thăn bò | **ảnh quán chụp** 09/12/2026: một khay nắn thẳng từ ảnh chụp chéo trong bếp, tem nhỏ (mờ cả cột giá) | 4:3 (400 / 640) |
-| `phan-bo-nac-vai` | Nạc vai bò | **ảnh quán chụp** 07/12/2026: khay nhìn từ trên xuống, tem cân ở góc | 4:3 (400 / 640) |
+| `phan-bo-dau-than-ngoai` | Đầu thăn ngoại | **ảnh quán chụp** 05/12/2026: một lát dày trong khay đen, tem cân ở góc | 4:3 (200 / 320 / 400 / 640) |
+| `phan-bo-de-suon` | Dẻ sườn bò | **ảnh quán chụp** 05/12/2026: khay nhìn từ trên xuống, tem cân ở góc | 4:3 (200 / 320 / 400 / 640) |
+| `phan-bo-diem-than` | Diềm thăn bò | **ảnh quán chụp** 09/12/2026: một khay nắn thẳng từ ảnh chụp chéo trong bếp, tem nhỏ (mờ cả cột giá) | 4:3 (200 / 320 / 400 / 640) |
+| `phan-bo-nac-vai` | Nạc vai bò | **ảnh quán chụp** 07/12/2026: khay nhìn từ trên xuống, tem cân ở góc | 4:3 (200 / 320 / 400 / 640) |
 | `phan-bo-loi-vai` | Lõi vai bò (flat iron, đã lọc gân giữa) | BlackRiv · giấy phép cho dùng lại | 4:3 (400 / 640) |
-| `phan-bo-loi-vai-nguyen-gan` | Lõi vai bò nguyên gân (oyster blade, thêm 04/12/2026) | **ảnh quán chụp** 05/12/2026: ba miếng lớn trong khay (tới 12/12/2026: khung chờ `KhungAnh loai="khay"`) | 4:3 (400 / 640) |
+| `phan-bo-loi-vai-nguyen-gan` | Lõi vai bò nguyên gân (oyster blade, thêm 04/12/2026) | **ảnh quán chụp** 05/12/2026: ba miếng lớn trong khay (tới 12/12/2026: khung chờ `KhungAnh loai="khay"`) | 4:3 (200 / 320 / 400 / 640) |
 | `phan-bo-la-galbi` | LA Galbi (gói Mua thịt về) | 홍대앞고깃집 · giấy phép cho dùng lại | 4:3 (400 / 640) |
+
+Bản 200 và 320 (14/12/2026, theo PageSpeed) cho ô gói ở trang chủ, rộng 104 hoặc 128 px: trước đó bản nhỏ nhất là 400. Hai ảnh Pixabay chưa có hai bản này vì file gốc không còn trên máy lúc dựng; tải lại file gốc theo `NGUON-ANH-PHAN-BO.md` rồi khai `[200, 320, 400, 640]` như năm ảnh kia.
 
 Nguồn từng ảnh, kiểm giấy phép, cách dựng lại: `cong-cu/anh/NGUON-ANH-PHAN-BO.md`. Hình con bò nhỏ ở dòng "Nằm ở đâu" (SVG CC0 của krypt, openclipart 169325) đã bỏ ngày 07/12/2026 theo bản mẫu A4 — vị trí của từng phần giờ chỉ nằm trong chữ. Năm ảnh đợt đầu dùng khoảng 468 KB của `public/anh/` (7.746.918 byte), hai ảnh gói mua về (LA Galbi, ba chỉ bò) thêm khoảng 177 KB: đo lại 23/11/2026 là **7.923.813 byte, 308 file — còn trống 464.795 byte (≈ 0,44 MB)**, phần dành cho ảnh chụp thật tại quán nay nhỏ đi tương ứng. Các ảnh đã thay (kể cả ảnh diềm thăn chỉnh bằng AI) ghi ở mục lịch sử của NGUON-ANH-PHAN-BO.md.
 

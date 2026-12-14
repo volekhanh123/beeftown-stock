@@ -484,7 +484,8 @@ def viet_tao_san(da_dung):
     if FILE_TAO_SAN.exists() and FILE_TAO_SAN.read_text(encoding='utf-8') == noi_dung:
         return False
     tam = FILE_TAO_SAN.with_name(FILE_TAO_SAN.name + '.tam')
-    tam.write_text(noi_dung, encoding='utf-8')
+    # newline='\n': trên Windows write_text mặc định ghi CRLF, git thấy cả file đổi (PageSpeed 14/12/2026).
+    tam.write_text(noi_dung, encoding='utf-8', newline='\n')
     tam.replace(FILE_TAO_SAN)
     return True
 
@@ -499,6 +500,11 @@ def chua_ghi_nguon(mo_ta):
 
 # ---------------------------------------------------------------------------
 def main():
+    # Bảng tóm tắt và --help in chữ có dấu: console Windows (cp1252) ném UnicodeEncodeError SAU khi đã ghi hết file, nên lần chạy
+    # trông như hỏng. python -I bỏ qua PYTHONIOENCODING, nên đặt UTF-8 ngay trong file.
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
+        sys.stderr.reconfigure(encoding='utf-8')
     p = argparse.ArgumentParser(description='Dựng cỡ ảnh của trang công khai (avif + webp) và ghi anh-tao-san.ts.')
     p.add_argument('thu_muc_goc', type=Path, nargs='+',
                    help='thư mục chứa ảnh gốc, tên file đúng trường "goc" của danh-sach.json (nhiều thư mục: tìm lần lượt)')

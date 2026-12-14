@@ -15,22 +15,22 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
     '4x5': { rong: 1000, cao: 1250, cac: [480, 720, 1000], mau: '#AB6E76' },
   },
   'phan-bo-dau-than-ngoai': {
-    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#7E645E' },
+    '4x3': { rong: 640, cao: 480, cac: [200, 320, 400, 640], mau: '#7E645E' },
   },
   'phan-bo-de-suon': {
-    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#73514C' },
+    '4x3': { rong: 640, cao: 480, cac: [200, 320, 400, 640], mau: '#73514C' },
   },
   'phan-bo-diem-than': {
-    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#7B5A50' },
+    '4x3': { rong: 640, cao: 480, cac: [200, 320, 400, 640], mau: '#7B5A50' },
   },
   'phan-bo-nac-vai': {
-    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#855F57' },
+    '4x3': { rong: 640, cao: 480, cac: [200, 320, 400, 640], mau: '#855F57' },
   },
   'phan-bo-loi-vai': {
     '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#E0BDB0' },
   },
   'phan-bo-loi-vai-nguyen-gan': {
-    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#755953' },
+    '4x3': { rong: 640, cao: 480, cac: [200, 320, 400, 640], mau: '#755953' },
   },
   'phan-bo-la-galbi': {
     '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#715547' },
@@ -39,76 +39,76 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
     '4x5': { rong: 960, cao: 1200, cac: [400, 640, 960], mau: '#686661' },
   },
   'mon-menu-tartare': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#E0BEB8' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#E0BEB8' },
   },
   'mon-menu-caesar': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#DCDBC2' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#DCDBC2' },
   },
   'mon-menu-salad-bo': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#D3D1BA' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#D3D1BA' },
   },
   'mon-menu-com-trung-ca': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#BAA491' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#BAA491' },
   },
   'mon-menu-com-tron-bo-song': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#A88867' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#A88867' },
   },
   'mon-menu-com-tron-han': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#BAAC9D' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#BAAC9D' },
   },
   'mon-menu-com-chien': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#B59E86' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#B59E86' },
   },
   'mon-menu-mi-y-bulgogi': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#E7E2D4' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#E7E2D4' },
   },
   'mon-menu-mi-y-bo-bam': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#ECE4D9' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#ECE4D9' },
   },
   'mon-menu-mi-y-tom': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#D6C4B4' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#D6C4B4' },
   },
   'mon-menu-mien-xao': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#AB9881' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#AB9881' },
   },
   'mon-menu-mi-lanh': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#D2AD89' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#D2AD89' },
   },
   'mon-menu-canh-kimchi': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#C5AA96' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#C5AA96' },
   },
   'mon-menu-canh-mala': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#BAA293' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#BAA293' },
   },
   'mon-menu-canh-tuong-dau': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#BAA88F' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#BAA88F' },
   },
   'mon-menu-khoai-tay': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#AFA289' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#AFA289' },
   },
   'mon-menu-kem': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#9A938B' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#9A938B' },
   },
   'mon-menu-banh-gao': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#C8BCAF' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#C8BCAF' },
   },
   'mon-menu-rau-cuon': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#D3DAB9' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#D3DAB9' },
   },
   'mon-menu-sot-pho-mai': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#EBE8D9' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#EBE8D9' },
   },
   'mon-menu-sot-tare': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#94928F' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#94928F' },
   },
   'mon-menu-sot-ssamjang': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#D1A792' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#D1A792' },
   },
   'mon-menu-dau-ot': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#A99C95' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#A99C95' },
   },
   'mon-menu-kimchi': {
-    '1x1': { rong: 800, cao: 800, cac: [160, 480, 800], mau: '#AD9C90' },
+    '1x1': { rong: 800, cao: 800, cac: [160, 320, 480, 800], mau: '#AD9C90' },
   },
   'tu-ben-kia-duong': {
     '4x3': { rong: 960, cao: 720, cac: [400, 640, 960], mau: '#6F6D6A' },

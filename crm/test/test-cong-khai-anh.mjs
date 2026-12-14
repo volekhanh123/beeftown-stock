@@ -42,7 +42,7 @@
  *      mã vạch giả; không nghiêng, không bóng đổ, không mã màu viết thẳng (nền lấy từ bảng màu).
  *   7. Ảnh món của trang Thực đơn (từ 07/12/2026, Khánh: "Lấy các ảnh trong menu đi"): 24 ảnh mon-menu-…,
  *      21 ảnh trong menu in, 1 ảnh trong menu QR (rau cuốn), 2 ảnh quán chụp 24/10 (F04, F09 — ảnh thật,
- *      minhHoa false); mỗi ảnh một khung 1x1 (160, 480, 800); ANH_CUA_MON ghép đúng 24 mã món; đồ uống
+ *      minhHoa false); mỗi ảnh một khung 1x1 (160, 320, 480, 800); ANH_CUA_MON ghép đúng 24 mã món; đồ uống
  *      không ảnh; ảnh cuốn menu bản sáng (mon-…, uong-…) và sot-cham đã bỏ khỏi repo. Trang Thực đơn
  *      không gắn nhãn lên từng ảnh món (nhanChung) mà ghi MỘT dòng chung "Ảnh món là ảnh minh họa." sau
  *      nhóm cuối có ảnh; alt của ảnh món là tên món của trang. Từ 14/12/2026 22 món đang bán dùng ảnh ChatGPT vẽ lại
@@ -135,6 +135,9 @@ const ANH_AI = [...ANH_CHATGPT, ...ANH_MON_MINH_HOA, ...ANH_TAM];
 const ANH_KHAY_QUAN = ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai-nguyen-gan'];
 const ANH_PHAN_BO_WEB = ['phan-bo-loi-vai', 'phan-bo-la-galbi'];
 const ANH_THAT = [...ANH_KHAY_QUAN, ...ANH_PHAN_BO_WEB];
+// Ảnh phần bò CHƯA có bản 200 / 320 px (PageSpeed 14/12/2026): file gốc của hai ảnh Pixabay không có trên máy lúc dựng.
+// Không thêm id mới vào đây — ảnh phần bò mới phải dựng đủ 200, 320, 400, 640 (nhóm 2).
+const PHAN_BO_CHUA_BAN_NHO = ['phan-bo-loi-vai', 'phan-bo-la-galbi'];
 // Ảnh tủ thịt của quán (thư viện ảnh của quán, chụp 07/12/2026): bước 3 "Ba bước tới bàn" của trang Đến Beeftown từ 12/12/2026.
 const ANH_TU_THIT = ['quay-tu-thit'];
 // Ảnh CHỤP THẬT TẠI BEEFTOWN (của chính quán), 63 Hồ Tùng Mậu, 01/12/2026: mat-tien (khối Địa chỉ và lối lên của trang Đến
@@ -404,15 +407,26 @@ await nhom('2 · danh-sach.json: NGUỒN ĐÚNG SỰ THẬT, KHÔNG PHÓNG TO �
              tachNenKhung.le >= 0 && tachNenKhung.le <= 0.1 && tachNenKhung.duoi >= tachNenKhung.le && tachNenKhung.duoi <= 0.1,
              JSON.stringify(tachNenKhung));
         }
-        if (ANH_MON.includes(id)) ok(`${noi}: ảnh món dựng đúng ba bề rộng 160, 480, 800 (ô lưới hai đến bốn cột, tấm chi tiết 560 px)`,
-          tenKhung === '1x1' && JSON.stringify(k.rong) === '[160,480,800]', JSON.stringify(k.rong));
+        if (ANH_MON.includes(id)) ok(`${noi}: ảnh món dựng đúng bốn bề rộng 160, 320, 480, 800 (ô lưới hai đến bốn cột, ô Bữa ăn cùng nhau 177 đến 230 px, tấm chi tiết 560 px)`,
+          tenKhung === '1x1' && JSON.stringify(k.rong) === '[160,320,480,800]', JSON.stringify(k.rong));
       } else {
         const rongCat = Math.floor(rongVungCat(co, KHUNG[tenKhung]));
         ok(`${noi}: bề rộng lớn nhất ${Math.max(...k.rong)}px không vượt vùng cắt ${rongCat}px của ảnh gốc (không phóng to)`,
            Array.isArray(k.rong) && k.rong.length >= 2 && Math.max(...k.rong) <= rongCat, JSON.stringify(k.rong));
         ok(`${noi}: điểm lấy nét fx, fy nằm trong 0..1`, [k.fx ?? 0.5, k.fy ?? 0.5].every(v => typeof v === 'number' && v >= 0 && v <= 1), `${k.fx}, ${k.fy}`);
-        if (ANH_MON.includes(id)) ok(`${noi}: ảnh món dựng đúng ba bề rộng 160, 480, 800 (ô lưới hai đến bốn cột, tấm chi tiết 560 px)`,
-          tenKhung === '1x1' && JSON.stringify(k.rong) === '[160,480,800]', JSON.stringify(k.rong));
+        if (ANH_MON.includes(id)) ok(`${noi}: ảnh món dựng đúng bốn bề rộng 160, 320, 480, 800 (ô lưới hai đến bốn cột, ô Bữa ăn cùng nhau 177 đến 230 px, tấm chi tiết 560 px)`,
+          tenKhung === '1x1' && JSON.stringify(k.rong) === '[160,320,480,800]', JSON.stringify(k.rong));
+      }
+      // PageSpeed 14/12/2026: ô gói ở trang chủ rộng 104 / 128 px mà bản nhỏ nhất là 400 px. Luật cho MỌI ảnh phan-bo-*
+      // đang đặt trên trang, cả ảnh khay chụp thêm về sau: khung 4x3 dựng 200, 320, 400, 640. Ngoại lệ duy nhất là
+      // PHAN_BO_CHUA_BAN_NHO, phải giữ đúng [400, 640] — có lại file gốc và dựng được bản nhỏ thì xóa id khỏi danh sách đó.
+      // Nằm ngoài if/else tách nền: ảnh dựng lại kiểu tách nền vẫn phải theo luật này.
+      if (id.startsWith('phan-bo-') && danhSach.anh?.[id] && tenKhung === '4x3') {
+        const ngoaiLe = PHAN_BO_CHUA_BAN_NHO.includes(id);
+        ok(ngoaiLe
+             ? `${noi}: ảnh chưa có file gốc trên máy dựng giữ đúng 400, 640 (dựng được 200, 320 thì bỏ id khỏi PHAN_BO_CHUA_BAN_NHO)`
+             : `${noi}: ảnh phần bò dựng bốn bề rộng 200, 320, 400, 640 — ô gói trang chủ (104 / 128 px) không phải tải bản 400`,
+           JSON.stringify(k.rong) === (ngoaiLe ? '[400,640]' : '[200,320,400,640]'), JSON.stringify(k.rong));
       }
     }
   }
@@ -810,8 +824,8 @@ await nhom('7 · ẢNH MÓN CỦA TRANG THỰC ĐƠN (ẢNH TRONG MENU CỦA QU�
   ok('Mỗi món một ảnh riêng: không ảnh nào dùng cho hai mã món', new Set(Object.values(ANH_CUA_MON)).size === Object.keys(ANH_CUA_MON).length);
   for (const [ma, id] of Object.entries(ANH_CUA_MON)) {
     const co = ANH_TAO_SAN[id]?.['1x1'];
-    ok(`${ma}: ảnh ${id} khai khung 1x1 trong danh-sach.json và đã dựng 160, 480, 800 px`,
-       !!danhSach.anh?.[id]?.khung?.['1x1'] && !!co && JSON.stringify(co.cac) === '[160,480,800]' && co.rong === 800 && co.cao === 800, JSON.stringify(co));
+    ok(`${ma}: ảnh ${id} khai khung 1x1 trong danh-sach.json và đã dựng 160, 320, 480, 800 px`,
+       !!danhSach.anh?.[id]?.khung?.['1x1'] && !!co && JSON.stringify(co.cac) === '[160,320,480,800]' && co.rong === 800 && co.cao === 800, JSON.stringify(co));
   }
   for (const id of ANH_MON) {
     const thuc = ANH_MON_THAT.includes(id);
