@@ -47,6 +47,8 @@
  *      không gắn nhãn lên từng ảnh món (nhanChung) mà ghi MỘT dòng chung "Ảnh món là ảnh minh họa." sau
  *      nhóm cuối có ảnh; alt của ảnh món là tên món của trang. Từ 14/12/2026 22 món đang bán dùng ảnh ChatGPT vẽ lại
  *      từ ảnh quán chụp, nền trắng, không nhãn (Khánh quyết; nguồn ghi đúng là ChatGPT vẽ lại); F19, F26 tạm gỡ.
+ *   8. Ảnh màn đầu trang chủ (PageSpeed 15/12/2026): đọc ảnh, khung và sizes ở KhoiMoDau.astro, tính bản Chrome chọn
+ *      trên tám màn hình (Lighthouse di động và máy tính, các điện thoại phổ biến) — không quá 1,15 lần cỡ cần.
  *
  * Từ 07/12/2026 (bản mẫu A Khánh duyệt), "Bò tại quầy" ở Thực đơn là thẻ trắng (.the) trên nền kem, không
  * còn dải tối. Trang chủ hướng A (Khánh chọn 07/12/2026): màn đầu là MỘT ảnh thật (dau-trang-cat-bo, ảnh T10 của bếp;
@@ -909,6 +911,82 @@ await nhom('7 · ẢNH MÓN CỦA TRANG THỰC ĐƠN (ẢNH TRONG MENU CỦA QU�
        && /\.ck \.td-tam-anh\.tach-nen img \{ object-fit: contain; \}/.test(chiTiet));
   const dungO =congKhai.filter(f => /<ThucDonO\b/.test(mauCua(doc(SRC, f))));
   ok('ThucDonO (ô món có ảnh) chỉ nằm ở trang Thực đơn (TrangThucDon.astro)', JSON.stringify(dungO) === JSON.stringify(['components/TrangThucDon.astro']), dungO.join(', '));
+});
+
+// PageSpeed 15/12/2026: điện thoại đo của Lighthouse (412 px, mật độ 1,75) hiện dải 5:2 rộng 372 px, cần ảnh 651 px, mà
+// bản gần nhất chỉ có 480 và 800 nên tải bản 800 ("Cải thiện việc phân phối hình ảnh", ~13 KiB). Luật đọc ẢNH, KHUNG và
+// sizes đang dùng ở KhoiMoDau.astro — đổi ảnh màn đầu về sau vẫn phải theo — rồi tính bản Chrome chọn trên vài màn hình.
+await nhom('8 · ẢNH MÀN ĐẦU TRANG CHỦ: TRÌNH DUYỆT CHỌN BẢN VỪA CỠ HIỂN THỊ (PageSpeed 15/12/2026)', async () => {
+  const kmd = doc(SRC, 'components', 'KhoiMoDau.astro');
+  // Ảnh màn đầu = thẻ <Anh> có uuTien (ảnh tải ngay duy nhất của màn đầu), không phải thẻ <Anh> đầu tiên của file.
+  const theUuTien = (kmd.match(/<Anh\s[^>]*\/>/g) ?? []).filter(t => /\buuTien\b/.test(t));
+  ok('KhoiMoDau.astro: đúng một thẻ <Anh> có uuTien (ảnh màn đầu)', theUuTien.length === 1, String(theUuTien.length));
+  const the = theUuTien.length === 1 ? theUuTien[0] : '';
+  const thuocTinh = ten => the.match(new RegExp(`\\b${ten}=(?:"([^"]*)"|\\{(\\d+)\\})`))?.slice(1).find(v => v !== undefined);
+  const id = thuocTinh('id'), khung = thuocTinh('khung'), khungNho = thuocTinh('khungNho') ?? khung;
+  const mocNho = Number(thuocTinh('mocNho') ?? 600), sizes = thuocTinh('sizes') ?? '100vw';
+  ok(`KhoiMoDau.astro: đọc được ảnh màn đầu (${id}), khung ${khung} / ${khungNho}, mốc ${mocNho}, sizes`,
+     !!id && !!khung && !!ANH_TAO_SAN[id]?.[khung] && !!ANH_TAO_SAN[id]?.[khungNho] && sizes !== '100vw', the);
+
+  // Bề rộng hiển thị (px CSS) theo sizes ở một khung nhìn: điều kiện min/max-width, min/max-height; độ dài px, vw,
+  // calc(100vw - Npx). Gặp cú pháp khác thì trả null (phép kiểm đỏ, không đoán).
+  const doDai = (s, rong) => {
+    s = s.trim();
+    let m;
+    if ((m = s.match(/^(\d+(?:\.\d+)?)px$/))) return Number(m[1]);
+    if ((m = s.match(/^(\d+(?:\.\d+)?)vw$/))) return rong * Number(m[1]) / 100;
+    if ((m = s.match(/^calc\(100vw - (\d+)px\)$/))) return rong - Number(m[1]);
+    return null;
+  };
+  // Điều kiện phải chỉ gồm các vế min/max-width/height nối bằng "and"; vế khác (orientation, resolution…) → null.
+  const VE = /\((min|max)-(width|height):\s*(\d+)px\)/g;
+  const dieuKien = (c, rong, cao) => {
+    if (c.replace(VE, '').replace(/\band\b/g, '').trim() !== '') return null;
+    return [...c.matchAll(VE)].every(([, mm, chieu, so]) => {
+      const v = chieu === 'width' ? rong : cao;
+      return mm === 'min' ? v >= Number(so) : v <= Number(so);
+    });
+  };
+  const beRongHien = (rong, cao) => {
+    for (const phan of sizes.split(/,(?![^(]*\))/)) {
+      const m = phan.trim().match(/^((?:\([^)]*\)\s*(?:and\s*)?)*)\s*(.+)$/);
+      if (!m) return null;
+      const khop = m[1] ? dieuKien(m[1], rong, cao) : true;
+      if (khop === null) return null;
+      if (khop) return doDai(m[2], rong);
+    }
+    return null;
+  };
+  // Cách Chromium chọn trong srcset theo w: mật độ = bề rộng file / bề rộng hiển thị; lấy bản đầu tiên có mật độ ≥ mật
+  // độ màn hình, nhưng nếu trung bình nhân với bản liền trước còn lớn hơn mật độ màn hình thì lấy bản liền trước
+  // (html_srcset_parser.cc, SelectionLogic).
+  const chonChrome = (cac, hien, dpr) => {
+    const md = cac.map(w => w / hien);
+    let i = md.findIndex(d => d >= dpr);
+    if (i < 0) return cac.at(-1);
+    if (i > 0 && Math.sqrt(md[i - 1] * md[i]) > dpr) i--;
+    return cac[i];
+  };
+  // Lighthouse (Moto G Power) và các điện thoại, máy tính phổ biến. Bản Chrome chọn không lớn hơn cỡ cần quá 15 % —
+  // Lighthouse gắn cờ khi file to hơn chỗ hiện và phần thừa đáng kể. Chỉ mô phỏng Chrome: Safari (iPhone) lấy bản đầu
+  // tiên đủ mật độ, có thể tải bản lớn hơn một nấc (iPhone SE 375 px @2 cần 670 px, Safari lấy 800).
+  // Hai dòng Lighthouse theo PSI ngày 15/12/2026 (Lighthouse 13.7.0): ảnh chụp toàn trang rộng 412 px (máy "moto g power
+  // (2022)") và 1350 px (máy tính). PSI không trả mật độ; 1,75 và 1 là giả lập mặc định của Lighthouse, khớp phần thừa
+  // ~13 KiB PSI báo cho bản 800. PageSpeed đổi máy giả lập thì sửa hai dòng đó.
+  const MAN_HINH = [
+    ['Lighthouse di động 412×823 @1,75', 412, 823, 1.75], ['Android 360×800 @3', 360, 800, 3], ['iPhone 390×844 @3', 390, 844, 3],
+    ['iPhone SE 375×667 @2', 375, 667, 2], ['Pixel 412×915 @2,625', 412, 915, 2.625], ['iPhone Pro Max 430×932 @3', 430, 932, 3],
+    ['Lighthouse máy tính 1350×940 @1', 1350, 940, 1], ['Máy tính 1440×900 @2', 1440, 900, 2],
+  ];
+  for (const [ten, rong, cao, dpr] of MAN_HINH) {
+    const kh = rong < mocNho ? khungNho : khung;
+    const cac = [...(ANH_TAO_SAN[id]?.[kh]?.cac ?? [])].sort((a, b) => a - b);
+    const hien = beRongHien(rong, cao);
+    const can = hien === null ? null : Math.round(hien * dpr);
+    const chon = hien === null || !cac.length ? null : chonChrome(cac, hien, dpr);
+    ok(`${ten}: ${id} / ${kh} hiện ${hien === null ? '?' : Math.round(hien)} px, cần ${can ?? '?'} px → Chrome chọn bản ${chon ?? '?'} (không quá ${can ? Math.round(can * 1.15) : '?'})`,
+       chon !== null && chon <= can * 1.15, `các bản: ${cac.join(', ')}`);
+  }
 });
 
 process.exit(ketThuc('ẢNH, NHÃN "ẢNH MINH HỌA", THẺ ĐỌC NHÃN KHAY, BỐ CỤC TRANG CHỦ'));
