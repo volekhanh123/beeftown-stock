@@ -444,7 +444,7 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
 
 /**
  * ẢNH CỦA TỪNG MÓN trên trang Thực đơn — khóa là MÃ MÓN (mon_an.ma, cột mon_ma của
- * thuc_don_cong_khai()). Mỗi ảnh một khung vuông 1x1 (160, 480, 800 px): ô lưới món, ảnh nhỏ của hàng
+ * thuc_don_cong_khai()). Mỗi ảnh một khung vuông 1x1 (160, 320, 480, 800 px): ô lưới món, ảnh nhỏ của hàng
  * Bộ sốt và tấm chi tiết món (800 px trong khung 4:3, cắt giữa) cùng dùng một file. Món không có ở đây thì
  * thẻ món chỉ có chữ (không khung thay thế, không ô trống). Đồ uống không có ảnh. Đổi ảnh của một món:
  * sửa ở đây và danh-sach.json, chạy lại tao-co-anh.py. Ảnh chỉ hiện khi món đã công bố — bảng này không
