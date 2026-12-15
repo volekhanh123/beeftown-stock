@@ -900,6 +900,97 @@ Kiểm thử: `node crm/test/test-messenger.mjs` (database) và `node crm/test/t
 
 ---
 
+## Gửi đủ menu qua Messenger
+
+Khánh 15/12/2026: nhân viên trả lời khách trong hộp thư Trang Facebook (Meta Business Suite, máy tính và điện thoại) bằng
+câu trả lời mẫu **menu**: câu mở đầu "Em xin phép gửi Menu quán em ạ, riêng về phần bò thì mình sẽ chọn ở quầy…", dòng
+`beeftown.vn/thuc-don` và **một** ảnh (trang thịt bò). Facebook chỉ cho một ảnh mỗi câu trả lời mẫu, và trên ứng dụng điện
+thoại chạm vào câu mẫu là gửi ngay, nên nhân viên không gắn thêm được 8 trang menu còn lại. Edge Function
+`messenger-gui-menu` (`crm/supabase/functions/messenger-gui-menu/`: `xu-ly.ts` phần xử lý, `index.ts` nối Deno) gửi nốt các
+trang đó cho đúng khách, trong **một** tin, vài giây sau câu mẫu.
+
+**Không phải bot.** Hàm chỉ phản ứng với **tin của chính Trang** (sự kiện `message_echoes`) có chữ **bắt đầu** bằng
+"Em xin phép gửi Menu quán em ạ" (không phân biệt chữ hoa thường, khoảng trắng thừa, xuống dòng; dấu tiếng Việt phải đủ).
+Tin của khách (kể cả khách gõ đúng câu đó), ảnh, tin khác của nhân viên: bỏ qua. **Sửa câu trả lời mẫu thì giữ nguyên câu mở
+đầu ở đầu tin** — đổi câu đó thì khách không nhận thêm menu nữa. Muốn đổi câu: sửa hằng `CAU_MO_DAU_MENU` đầu `xu-ly.ts`,
+chạy kiểm thử, deploy lại hàm, cùng lúc với câu mẫu.
+
+**Chạy thế nào.** Meta gọi hàm mỗi lần có tin trên Trang. Hàm kiểm chữ ký `X-Hub-Signature-256` bằng App Secret **trước**
+khi đọc gì (sai hay thiếu → 403), trả 200 ngay rồi chạy nền (`EdgeRuntime.waitUntil`): giữ chỗ theo mã tin của nhân viên
+(`messenger_menu_xin_gui`, 0134 — Meta giao lặp, hai lần giao song song: chỉ một lần gửi), liệt kê thư mục ảnh, gọi Send API
+**một lần** với mọi ảnh (`messaging_type: RESPONSE`, tối đa 30 ảnh), ghi kết quả (`messenger_menu_ghi_ket_qua`): **đã gửi**
+(Meta trả mã tin), **bị từ chối** (Meta hay kho ảnh — khách chưa nhận), **không chắc** (Meta không trả lời trong 30 giây, mất
+kết nối — có thể khách đã nhận), **quá 24 giờ** (bên dưới). Hỏng là hỏng: **không bao giờ gửi lại** (gửi lại có thể thành
+gửi hai lần). Database không trả lời thì hàm không gửi (không chặn được gửi trùng). Graph API `v27.0` nằm trong một hằng
+`PHIEN_BAN_GRAPH`.
+
+**Giới hạn 24 giờ của Meta:** App chỉ được trả lời trong 24 giờ kể từ tin gần nhất của khách. Hộp thư Trang cho nhân viên
+trả lời tới 7 ngày, nhưng App thì không (cần nhãn "nhân viên trả lời" — quyền `human_agent` phải xin Meta duyệt riêng; hàm
+này không dùng). Nhân viên gửi câu mẫu khi khách nhắn đã quá 24 giờ thì Meta từ chối các trang menu, hàm ghi "quá 24 giờ"
+(không tính là hỏng) — **những lần đó nhân viên gửi tay các trang còn lại**.
+
+**Dữ liệu:** bảng `messenger_menu_da_gui` giữ mã tin của nhân viên, PSID của khách **đã băm một chiều** (HMAC-SHA256 với App
+Secret), trạng thái, số ảnh, câu lỗi của Meta (không token, không địa chỉ ảnh); không lưu chữ của tin. Như phiên bot
+Messenger (0053), mỗi lần gửi menu xóa mọi dòng quá 30 ngày; ngưng dùng hẳn thì dòng cũ nằm lại tới lần gửi kế tiếp (muốn
+xóa ngay: SQL Editor `delete from messenger_menu_da_gui;`). Không vai nào đọc thẳng bảng; hai hàm chỉ khóa service_role của
+Edge Function gọi được.
+
+**Đèn "Gửi menu qua Messenger"** (bảng sức khỏe, khối Toàn thương hiệu; báo động xếp nhóm hệ thống; chỉ đọc 30 ngày gần
+nhất): đỏ khi lần gửi gần nhất **bị từ chối** trong 60 phút qua và chưa lần nào gửi được sau đó (khách chỉ nhận câu mẫu và
+một ảnh, nhân viên gửi tay các trang còn lại); vàng khi có lần bị từ chối trong 7 ngày, hay lần **không chắc** (lượt "đang
+gửi" kẹt quá 5 phút cũng tính — xem lại cuộc trò chuyện); lần **quá 24 giờ** chỉ được kể trong câu, không đổi màu; chưa
+lượt nào trong 30 ngày thì "Chưa bật".
+
+### Đưa lên chạy thật — việc của Khánh, theo thứ tự (sau khi PR được gộp)
+
+1. Chạy `crm/supabase/migrations/0134_messenger_gui_menu.sql` ở SQL Editor (cả file một lần), rồi `npm run doi-chieu` báo KHỚP.
+2. **Ảnh menu:** Supabase → Storage → bucket `beeftown-cong-khai` → tạo thư mục `menu-messenger` → tải lên 8 ảnh JPG (mỗi ảnh
+   dưới 10 MB, giới hạn của bucket; nên dưới 1 MB cho khách tải nhanh), đặt tên đúng thứ tự trang: `02_sot-kimchi.jpg`,
+   `03_tartare-salad.jpg`, `04_com.jpg`, `05_mi-y.jpg`, `06_mien-mi.jpg`, `07_canh-han-quoc.jpg`,
+   `08_mon-kem-trang-mieng.jpg`, `09_do-uong.jpg`. Trang thịt bò không đưa lên (đã đi cùng câu mẫu). Hàm gửi mọi file
+   `.jpg` / `.jpeg` / `.png` trong thư mục, xếp theo tên. Mở thử một ảnh:
+   `https://bzfzutyuqwxjarlsmgjt.supabase.co/storage/v1/object/public/beeftown-cong-khai/menu-messenger/02_sot-kimchi.jpg`.
+   **Đổi ảnh:** tải ảnh mới với **tên mới** (ví dụ `03_tartare-salad-v2.jpg`) rồi xóa file cũ — Supabase và Facebook có thể
+   giữ bản cũ theo tên một lúc.
+3. **Meta App:** một App Meta chỉ có **một** địa chỉ webhook. Bot đặt bàn của web (`/hook/messenger`, mục Messenger ở trên)
+   cũng cần một địa chỉ — nên tạo App **riêng** cho hàm này: developers.facebook.com → tạo App loại **Business** (ví dụ "Beeftown
+   Gửi menu") → thêm sản phẩm **Messenger** → nối với Trang Beeftown → tạo Page Access Token (quyền `pages_messaging`).
+4. Supabase → Edge Functions → Secrets (không ghi vào repo, chat hay log):
+   `MESSENGER_APP_SECRET` (App → App settings → Basic → App Secret), `MESSENGER_PAGE_TOKEN` (Page Access Token bước 3),
+   `MESSENGER_VERIFY_TOKEN` (chuỗi ngẫu nhiên ≥ 32 ký tự tự đặt, `openssl rand -hex 24`). Thiếu cái nào hàm trả 503 `chua_cai`
+   và không làm gì.
+5. Deploy hàm `messenger-gui-menu` với **verify_jwt = false** (webhook của Meta không mang khóa Supabase; hàm tự kiểm chữ ký):
+   hai file `index.ts`, `xu-ly.ts`, entrypoint `index.ts`.
+6. App → Messenger → **Webhooks**: *Callback URL*
+   `https://bzfzutyuqwxjarlsmgjt.supabase.co/functions/v1/messenger-gui-menu`, *Verify token* = `MESSENGER_VERIFY_TOKEN` →
+   **Verify and save**. Đăng ký cho Trang hai trường: **`messages`**, **`message_echoes`**.
+7. **Thử** bằng tài khoản Facebook có vai trò trong App (quản trị, nhà phát triển, người thử — trước khi App được duyệt, Meta
+   chỉ cho gửi tới những người này): nhắn Trang một câu, nhân viên trả lời bằng câu mẫu **menu** → vài giây sau tài khoản đó
+   nhận 8 ảnh, đúng thứ tự. Xem kết quả: SQL Editor
+   `select trang_thai, so_anh, loi, nhan_luc from messenger_menu_da_gui order by nhan_luc desc limit 5;` hay Edge Functions →
+   `messenger-gui-menu` → Logs.
+8. **App Review:** App → App Review → `pages_messaging` (như mục "Xin quyền `pages_messaging`" ở trên): video quay nhân viên
+   gửi câu mẫu và khách nhận các trang menu; nói rõ hàm chỉ gửi ảnh menu khi nhân viên vừa trả lời, trong 24 giờ, không quảng
+   cáo; Privacy Policy `https://beeftown.vn/quyen-rieng-tu`, Data Deletion `https://beeftown.vn/xoa-du-lieu`. Được duyệt thì
+   chuyển App sang **Live**. Trước đó, khách thật chỉ nhận câu mẫu và một ảnh, và mỗi lần như vậy đèn đỏ (Meta từ chối) —
+   đúng, vì khách chưa nhận đủ menu.
+
+**Chưa thử với Meta thật:** (a) Trang bật định tuyến cuộc trò chuyện (Conversation Routing) và hộp thư Meta Business Suite
+đang giữ cuộc trò chuyện thì tin echo có thể đến qua `standby` (hàm đọc cả hai) và Meta có thể từ chối App này trả lời (mã
+lỗi 10) — khi đó cho App quyền trả lời trong phần định tuyến của Meta Business Suite; (b) Meta không ghi rõ echo của câu mẫu
+có ảnh đến thành một tin (chữ + ảnh) hay hai tin — hàm chỉ xét chữ nên cả hai cách đều chạy. Cả hai chỉ thấy khi thử ở bước 7.
+
+**Tạm dừng:** App → Messenger → Webhooks → bỏ đăng ký trường `message_echoes` của Trang. **Đừng** tạm dừng bằng cách xóa bí
+mật: hàm trả 503 cho mọi tin trên Trang, Meta coi webhook là hỏng và có thể tự tắt nó. Nhân viên vẫn gửi câu mẫu như cũ.
+
+Chi phí: mỗi tin trên Trang (của khách, của nhân viên) là một lượt gọi Edge Function (trong hạn mức gói Supabase); Send API
+miễn phí.
+
+Kiểm thử: `crm/test/test-messenger-gui-menu.mjs` (database, chữ ký, câu mở đầu, Meta và Storage giả, giao lặp, lỗi từng
+kiểu), `test-suc-khoe-web.mjs` nhóm 21 (đèn). Không gọi Meta thật.
+
+---
+
 ## Báo đặt bàn cho nhân viên
 
 Hai đường, chạy cùng một Edge Function `dat-ban-zalo`, cùng luật gửi (tin mới, nhắc 15 phút, nhắc trước giờ hẹn), dùng một
