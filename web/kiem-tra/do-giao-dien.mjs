@@ -626,6 +626,11 @@ function doKhiDungYen(conChay = []) {
   // trang chủ từ 14/12/2026; trước đó dau-trang-cat-bo, ảnh bếp T10). Từ 12/12/2026 năm ảnh phan-bo-… (kể cả phan-bo-loi-vai-nguyen-gan) là khay của chính quán.
   const ANH_THAT = new RegExp('/anh/(?:' + ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai', 'phan-bo-loi-vai-nguyen-gan', 'phan-bo-la-galbi', 'mat-tien', 'tu-ben-kia-duong', 'bien-hieu', 'quay-tu-thit', 'dau-trang-ban-nuong'].join('|')
     + ')-\\d+x\\d+-\\d+\\.(?:avif|webp)(?:$|[?#])');
+  // Hình số liệu của bài kiến thức (kt-…, bài 1 ngày 15/12/2026): nền tranh màu nước ChatGPT vẽ, chữ và số dựng bằng code,
+  // minhHoa: false trong DANH_MUC_ANH (không phải ảnh giống thật) — không nhãn "Ảnh minh họa", đo như ảnh chụp thật.
+  // Chép tay như ANH_THAT (crm/test/test-cong-khai-anh.mjs: ANH_KIEN_THUC).
+  const ANH_HINH_BAI = new RegExp('/anh/(?:' + ['kt-thit-bo-mat-tam-thit', 'kt-thit-bo-mat-nhiet-do'].join('|')
+    + ')-\\d+x\\d+-\\d+\\.(?:avif|webp)(?:$|[?#])');
   // Ảnh món của trang Thực đơn (24 id mon-menu-…, khung vuông): không nhãn trên ảnh, alt là tên món (ngắn).
   const ANH_MON_MENU = /\/anh\/mon-menu-[a-z-]+-1x1-\d+\.(?:avif|webp)(?:$|[?#])/;
   const NHAN_ANH = { vi: 'Ảnh minh họa', en: 'Illustrative image', ko: '연출 이미지' };
@@ -653,10 +658,11 @@ function doKhiDungYen(conChay = []) {
     const trongOGoi = /\/anh\/phan-bo-/.test(a.getAttribute('src') ?? '') && !!a.closest('a.mtt-o')?.querySelector('.mtt-o-ten')?.textContent.trim();
     if (trongOTrangChu || trongOGoi) { if (a.getAttribute('alt') !== '') kq.anh.push(`${ten}: ảnh trong ô ${trongOGoi ? 'gói' : 'món'} của trang chủ phải alt="" (tên đã là chữ của link)`); }
     else if ((a.getAttribute('alt') ?? '').trim().length < (laAnhMon ? 2 : 20)) kq.anh.push(`${ten}: alt quá ngắn hoặc rỗng${laAnhMon ? ' (ảnh món: alt là tên món)' : ''}`);
-    if (ANH_THAT.test(a.getAttribute('src') ?? '') || laAnhMon) {
+    const laHinhBai = ANH_HINH_BAI.test(a.getAttribute('src') ?? '');
+    if (ANH_THAT.test(a.getAttribute('src') ?? '') || laHinhBai || laAnhMon) {
       if (f.querySelector('figcaption.chu-thich-anh')) {
         kq.anh.push(laAnhMon ? `${ten}: ảnh món (trang Thực đơn, ô món trang chủ) mà có nhãn trên ảnh — trang ghi một dòng chung "Ảnh món là ảnh minh họa."`
-          : `${ten}: ảnh chụp thật mà có nhãn "${NHAN_ANH[NGON_NGU]}" — nhãn chỉ dành cho ảnh AI`);
+          : `${ten}: ${laHinhBai ? 'hình số liệu của bài kiến thức' : 'ảnh chụp thật'} mà có nhãn "${NHAN_ANH[NGON_NGU]}" — nhãn chỉ dành cho ảnh AI giống thật`);
       }
       if (!hien(f)) continue;
       const [kf, csF, ka] = [f.getBoundingClientRect(), getComputedStyle(f), a.getBoundingClientRect()];

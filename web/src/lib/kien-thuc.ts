@@ -9,9 +9,11 @@
  * sang thứ tiếng khác, sitemap chỉ có đường dẫn tiếng Việt. Vì vậy mục này KHÔNG nằm trong CAP_DUONG_DAN của lib/chu.ts
  * (bảng đó là bảng ba thứ tiếng).
  *
- * CHƯA CÓ BÀI NÀO (15/12/2026). BAI_KIEN_THUC rỗng thì /kien-thuc và mọi /kien-thuc/… trả trang 404, sitemap không có dòng
- * nào của mục, không trang nào link tới mục. Bài đầu tiên vào khi John và Khánh duyệt chữ. Kiểm thử dùng một bài mẫu chỉ
- * nằm trong file kiểm thử (crm/test/test-cong-khai-kien-thuc.mjs), không bao giờ lên trang.
+ * BÀI ĐÃ CÓ: bài 1 "Thịt bò mát là gì?" (lib/bai-kien-thuc/thit-bo-mat-la-gi.ts), Khánh duyệt 15/12/2026; ngày đăng trong
+ * file là ngày giữ chỗ, đổi thành ngày thật lúc Khánh cho merge. BAI_KIEN_THUC rỗng (hay mọi bài chưa tới ngày đăng) thì
+ * /kien-thuc và mọi /kien-thuc/… trả trang 404, sitemap không có dòng nào của mục. Chưa trang nào khác link tới mục (menu,
+ * chân trang): việc đó làm riêng. Kiểm thử còn dùng một bài mẫu chỉ nằm trong file kiểm thử
+ * (crm/test/test-cong-khai-kien-thuc.mjs), không bao giờ lên trang.
  *
  * CHỮ CỦA BÀI: không ai viết tay. Luật 05/12/2026: cầu nối GPT viết chữ tiếng Việt cho khách, Claude biên tập và gắn mã nguồn
  * cho từng số, Khánh duyệt. Không gạch ngang (-, –, —) trong chữ khách đọc: khoảng số viết "đến" (luật H014). Dấu trừ của
@@ -24,6 +26,8 @@
  *      vào IdAnh và DANH_MUC_ANH (lib/anh.ts, cờ minhHoa: ảnh AI giống ảnh chụp phải true; hình màu nước không giống ảnh
  *      chụp thì không cần), thêm dòng vào web/cong-cu/anh/danh-sach.json với đủ cỡ CO_ANH_BAI (480, 800, 1200), chạy
  *      tao-co-anh.py, rồi thêm id vào các danh sách chép tay của crm/test/test-cong-khai-anh.mjs (ANH_DA_DAT, CO_GOC…).
+ *      Ảnh đã có của trang khác (vd. ảnh khay phan-bo-… làm ảnh chính): không thêm ảnh mới, thêm các cỡ còn thiếu vào
+ *      khung đó (danh sách cỡ là hợp của hai nơi; trình duyệt vẫn chọn theo sizes của từng trang).
  *      Ảnh mạng: chỉ ảnh công cộng, CC0 hoặc ảnh kho cho dùng thương mại không cần ghi tên; mỗi ảnh một dòng nguon_anh.csv
  *      của bài ngoài repo. Không ảnh CC BY, CC BY-SA, ảnh báo, ảnh đối thủ.
  *   3. Mỗi số lên bài: Claude mở nguồn gốc kiểm trước (kế hoạch mục 1), số mang mã nguồn [K5] trong chữ, nguồn có trong
@@ -44,6 +48,7 @@ import type { CoAnh } from './anh-tao-san';
 import { CAP_DUONG_DAN, THUONG_HIEU } from './chu.ts';
 import { timChuoiCam, timChuoiCamBai } from './chuoi-cam.js';
 import { homNayVn, laNgayCoThat } from './gio-vn.ts';
+import { BAI as BAI_THIT_BO_MAT } from './bai-kien-thuc/thit-bo-mat-la-gi.ts';
 
 /** Đường dẫn của mục. Bài: `${DUONG_DAN_KIEN_THUC}/<duong>`. */
 export const DUONG_DAN_KIEN_THUC = '/kien-thuc';
@@ -121,7 +126,7 @@ export interface BangSo {
 /** Một hình của bài: ảnh chụp, hoặc hình số liệu (infographic) kèm bảng số dạng chữ. */
 export interface HinhBai {
   loai: 'anh' | 'so-lieu';
-  /** Id ảnh trong lib/anh.ts (đã dựng cỡ CO_ANH_BAI ở khung `khung`). */
+  /** Id ảnh trong lib/anh.ts (đã dựng đủ cỡ CO_ANH_BAI ở khung `khung`; ảnh dùng chung với trang khác có thêm cỡ của trang đó). */
   anh: IdAnh;
   /** Khung đã cắt, vd. '3x2', '4x5'. */
   khung: string;
@@ -180,8 +185,8 @@ export interface BaiKienThuc {
 // DANH SÁCH BÀI
 // ---------------------------------------------------------------------------
 
-/** Mọi bài của mục, mỗi bài một file trong lib/bai-kien-thuc/. Rỗng tới khi bài đầu tiên được duyệt. */
-export const BAI_KIEN_THUC: readonly BaiKienThuc[] = [];
+/** Mọi bài của mục, mỗi bài một file trong lib/bai-kien-thuc/ (thứ tự ở đây không quan trọng: baiDaDang tự xếp). */
+export const BAI_KIEN_THUC: readonly BaiKienThuc[] = [BAI_THIT_BO_MAT];
 
 /** Bài đã tới ngày đăng (giờ Việt Nam), mới nhất trước; cùng ngày thì theo tiêu đề. */
 export function baiDaDang(ds: readonly BaiKienThuc[] = BAI_KIEN_THUC, homNay: string = homNayVn()): BaiKienThuc[] {
@@ -406,7 +411,8 @@ export function kiemTraBai(
   for (const h of cacHinh(bai)) {
     const co = traCoAnh(h.anh, h.khung);
     them(!!co, `ảnh ${h.anh} khung ${h.khung} chưa dựng cỡ (anh-tao-san.ts)`);
-    if (co) them(JSON.stringify(co.cac) === JSON.stringify(CO_ANH_BAI), `ảnh ${h.anh} ${h.khung}: cỡ ${co.cac.join('/')} (bài cần ${CO_ANH_BAI.join('/')})`);
+    // Đủ mọi cỡ của bài; ảnh dùng chung với trang khác (vd. ảnh khay của trang Các phần thịt bò) có thêm cỡ của trang đó.
+    if (co) them(CO_ANH_BAI.every(r => co.cac.includes(r)), `ảnh ${h.anh} ${h.khung}: cỡ ${co.cac.join('/')} (bài cần ${CO_ANH_BAI.join('/')})`);
     them(h.anh in DANH_MUC_ANH, `ảnh ${h.anh} chưa có trong DANH_MUC_ANH (lib/anh.ts)`);
     them(h.alt.trim().length > 0, `ảnh ${h.anh}: thiếu alt`);
     them(h.loai !== 'so-lieu' || !!h.bangSo, `hình số liệu ${h.anh}: thiếu bảng số dạng chữ`);

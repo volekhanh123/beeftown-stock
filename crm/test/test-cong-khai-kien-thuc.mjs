@@ -142,6 +142,10 @@ await nhom('2 · BÀI MẪU ĐẠT; BÀI HỎNG BỊ BẮT ĐÚNG LỖI', async 
   ok('Bắt được: ảnh chưa dựng cỡ (không có trong anh-tao-san.ts)', loiCua(saoBaiMau(), undefined, () => null).some(l => l.includes('chưa dựng cỡ')));
   ok('Bắt được: ảnh dựng cỡ của trang khác (400, 640, 960), không phải cỡ của bài',
      loiCua(saoBaiMau(), undefined, () => ({ ...CO_ANH_MAU, cac: [400, 640, 960] })).some(l => l.includes('bài cần 480/800/1200')));
+  ok('Bắt được: ảnh thiếu một cỡ của bài (480, 800, không có 1200)',
+     loiCua(saoBaiMau(), undefined, () => ({ ...CO_ANH_MAU, cac: [480, 800] })).some(l => l.includes('bài cần 480/800/1200')));
+  ok('Ảnh dùng chung với trang khác (ảnh khay phan-bo-…: 200, 320, 400, 640 của trang Các phần thịt bò cộng 480, 800, 1200 của bài): không lỗi cỡ',
+     !loiCua(saoBaiMau(), undefined, () => ({ ...CO_ANH_MAU, cac: [200, 320, 400, 480, 640, 800, 1200] })).some(l => l.includes('bài cần')));
   ok('Bắt được: ảnh không có trong DANH_MUC_ANH', loiCua(saoBaiMau(b => { b.anhChinh.anh = 'anh-khong-co'; return b; })).some(l => l.includes('DANH_MUC_ANH')));
 
   // Chữ được phép: dấu trừ (−18°C, U+2212), khoảng số viết bằng chữ "đến", link tới mục khác và tới bài khác.

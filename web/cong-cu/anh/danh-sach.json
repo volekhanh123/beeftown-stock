@@ -71,7 +71,7 @@
       },
       "goc": "phan-bo-dau-than-ngoai-4x3.jpg",
       "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [200, 320, 400, 640] }
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [200, 320, 400, 480, 640, 800, 1200] }
       }
     },
     "phan-bo-de-suon": {
@@ -478,6 +478,30 @@
       "goc": "quay-tu-thit-4x3.jpg",
       "khung": {
         "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640, 960] }
+      }
+    },
+    "kt-thit-bo-mat-tam-thit": {
+      "mo_ta": "Hình số liệu \"Tâm thịt ở đâu?\" của bài kiến thức Thịt bò mát là gì (/kien-thuc/thit-bo-mat-la-gi), ngay sau đoạn đầu mục 1: mặt cắt đầu thăn ngoại, chấm đỏ ở tâm thịt, que đo, mũi tên lạnh từ ngoài vào, ba mốc làm mát và nhiệt độ khi chở (TCVN 12429-2:2020).",
+      "nguon": {
+        "tu": "Bộ infographic của bài 1 (ngoài repo: .beeftown-noidung/infographic/B1b_tam_thit, bản ra/B1b_tam_thit_2160x2700.png), chép thành kt-thit-bo-mat-tam-thit-4x5.png 2160 × 2700 (ngoài repo: .beeftown-noidung/infographic/goc_web)",
+        "cong_cu": "tranh màu nước ChatGPT vẽ ngày 15/12/2026 (cầu nối Codex, không chữ trong tranh); chữ, số, logo và khung dựng bằng code (dung/build.py, HTML chụp thành PNG)",
+        "da_chon": "Khánh duyệt bài 1 ngày 15/12/2026: \"Duyệt rồi, đưa bài lên PR #277 nhé\"; minhHoa false: tranh màu nước, không giống ảnh chụp (lib/kien-thuc.ts, THÊM MỘT BÀI bước 2)"
+      },
+      "goc": "kt-thit-bo-mat-tam-thit-4x5.png",
+      "khung": {
+        "4x5": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
+      }
+    },
+    "kt-thit-bo-mat-nhiet-do": {
+      "mo_ta": "Hình số liệu thang nhiệt độ của bài kiến thức Thịt bò mát là gì (/kien-thuc/thit-bo-mat-la-gi), sau đoạn thịt đông lạnh của mục 1: thịt nóng, thịt mát, thịt đông lạnh theo nhiệt độ (TCVN 12429-2:2020, TCVN 7047:2020); bản web, không câu mời đọc bài.",
+      "nguon": {
+        "tu": "Bộ infographic của bài 1 (ngoài repo: .beeftown-noidung/infographic/B1_thang_nhiet_do, bản ra/B1_thang_nhiet_do_web_2160x2700.png), chép thành kt-thit-bo-mat-nhiet-do-4x5.png 2160 × 2700 (ngoài repo: .beeftown-noidung/infographic/goc_web)",
+        "cong_cu": "ba tranh màu nước ChatGPT vẽ ngày 15/12/2026 (cầu nối Codex, gpt-6-luna, ảnh mẫu là ảnh đầu thăn ngoại; không chữ trong tranh); chữ, số, logo và khung dựng bằng code (dung/build.py, HTML chụp thành PNG)",
+        "da_chon": "Khánh duyệt bài 1 ngày 15/12/2026: \"Duyệt rồi, đưa bài lên PR #277 nhé\"; minhHoa false: tranh màu nước, không giống ảnh chụp (lib/kien-thuc.ts, THÊM MỘT BÀI bước 2)"
+      },
+      "goc": "kt-thit-bo-mat-nhiet-do-4x5.png",
+      "khung": {
+        "4x5": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
       }
     }
   },
