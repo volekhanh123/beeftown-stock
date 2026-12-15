@@ -49,7 +49,7 @@ con số cụ thể **khi con số đã được xác nhận**.
 | Ảnh kho | unsplash, pexels, shutterstock | Mọi ảnh phải là ảnh thật hoặc ảnh minh họa có ghi |
 | Chỗ trống lọt ra trang | hotline mẫu `0900 000`, `[số nhà]`, `[placeholder]` | Chưa có thì ẩn |
 | Grade, giống bò | Wagyu, A5, MB9 | Chưa xác nhận |
-| Số ngày ủ | "ủ 43 ngày", "aged 30 days" | Chưa xác nhận số ngày, phương pháp |
+| Số ngày ủ | "ủ 43 ngày", "ủ ướt 21 ngày", "ủ ít nhất 2 tuần", "aged 30 days" | Chưa xác nhận số ngày, phương pháp. Ngoại lệ duy nhất (Khánh 15/12/2026): chữ bài kiến thức `/kien-thuc/<bài>`, cùng câu có mã nguồn của bài (`timChuoiCamBai`) |
 | Nướng than | than hoa, than củi, charcoal, 숯 | Beeftown nướng **vỉ gas** |
 | Phòng riêng | phòng riêng, private room, 별실 | Tiện ích chưa xác nhận |
 | Lấy giá làm mồi câu | rẻ hơn, giá tốt hơn, tiết kiệm N%, best value, 가성비 | Thương hiệu cấm |

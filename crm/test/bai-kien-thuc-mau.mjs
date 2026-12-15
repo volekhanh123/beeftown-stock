@@ -5,6 +5,9 @@
  * để kiểm khung (mỗi kiểu khối, mã nguồn, link, hình số liệu có bảng, dòng tên người chụp), không phải chữ cho khách;
  * nguồn là nguồn giả (example.org), không trích tài liệu thật nào.
  *
+ * Số ngày ủ (ngoại lệ của chữ cấm cho bài kiến thức, Khánh quyết 15/12/2026): bài mẫu có số ngày ủ kèm mã nguồn ở một đoạn
+ * ([B1], nguồn của Beeftown không link) và ở một ô bảng số ([K5]). Số và mã ở đây là số giả.
+ *
  * Ảnh: hai id ảnh đã có của trang công khai (quay-tu-thit, mat-tien), chỉ để có id hợp lệ. Kiểm thử truyền bảng cỡ ảnh giả
  * (CO_ANH_MAU) cho kiemTraBai, vì hai ảnh đó không dựng ở cỡ của bài (480, 800, 1200).
  */
@@ -22,7 +25,7 @@ const HINH_SO_LIEU = {
   bangSo: {
     ten: 'Bảng mẫu của hình số liệu',
     cot: ['Mốc', 'Giá trị'],
-    hang: [['Ngày 3', '40,06 N'], ['Ngày 21', '29,75 N']],
+    hang: [['Ngày 3', '40,06 N'], ['Ngày 21', '29,75 N'], ['Ủ ướt 21 ngày [K5]', '29,75 N']],
     nguon: ['K5'],
   },
 };
@@ -52,11 +55,13 @@ export const BAI_MAU = {
     { loai: 'danh-sach', danhSo: true, muc: ['Bước mẫu một', 'Bước mẫu hai, quay lại [mục mẫu](#muc-mau)'] },
     { loai: 'muc', id: 'hoi-dap', chu: 'Hỏi đáp mẫu' },
     { loai: 'hoi-dap', cau: [{ hoi: 'Câu hỏi mẫu?', dap: 'Câu trả lời mẫu [K5].' }] },
+    { loai: 'doan', chu: 'Đoạn mẫu về thời gian ủ. Thịt mẫu được ủ ít nhất 2 tuần [B1].' },
   ],
   nguon: [
     { ma: 'K5', tieuDe: 'Sample study for tests', ngonNguTieuDe: 'en', noiPhatHanh: 'Sample journal', nam: 2023, lienKet: 'https://example.org/k5' },
     { ma: 'Q13', tieuDe: 'Sample fact sheet for tests', ngonNguTieuDe: 'en', noiPhatHanh: 'Sample agency', nam: 2018, lienKet: 'https://example.org/q13' },
     { ma: 'V2', tieuDe: 'Tiêu chuẩn mẫu cho kiểm thử 12429-2:2020', noiPhatHanh: 'Cơ quan mẫu', nam: 2020 },
+    { ma: 'B1', tieuDe: 'Câu trả lời mẫu bằng văn bản cho kiểm thử', noiPhatHanh: 'Beeftown', nam: 2026 },
   ],
 };
 

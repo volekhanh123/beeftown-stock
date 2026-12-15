@@ -28,8 +28,13 @@
  *      của bài ngoài repo. Không ảnh CC BY, CC BY-SA, ảnh báo, ảnh đối thủ.
  *   3. Mỗi số lên bài: Claude mở nguồn gốc kiểm trước (kế hoạch mục 1), số mang mã nguồn [K5] trong chữ, nguồn có trong
  *      danh sách `nguon` của bài. kiemTraBai() bắt mã nguồn thiếu, nguồn không ai dẫn, gạch ngang, chữ cấm, ảnh chưa dựng.
- *   4. Chữ cấm (lib/chuoi-cam.js) áp cho bài như mọi trang công khai. Bài ủ thịt sẽ vấp mẫu "ủ <số> ngày" (số ngày ủ là
- *      claim chưa ai xác nhận cho thịt của quán): số ngày ủ trong nghiên cứu cần Khánh quyết cách viết hoặc một ngoại lệ.
+ *   4. Chữ cấm (lib/chuoi-cam.js) áp cho bài như mọi trang công khai, với MỘT ngoại lệ (Khánh quyết 15/12/2026, "Cho nới
+ *      luật nhé"): số ngày ủ ("ủ ướt 21 ngày", "ủ ít nhất 2 tuần") được lên bài khi cùng câu, hay cùng ô bảng, có mã nguồn
+ *      của một nguồn trong danh sách `nguon` (timChuoiCamBai). Không mã nguồn thì vẫn bị chặn. Chỗ in thẳng (tiêu đề, thẻ mô
+ *      tả, tên mục, câu hỏi, alt, tên bảng và tên cột) không mang được mã nguồn, nên số ngày ủ ở đó luôn bị chặn: đặt số vào
+ *      sapo hay đoạn chữ, kèm mã. Số của chính quán (vd. thời gian ủ của thịt bò Việt Nam, chuyên gia thịt của quán trả lời
+ *      bằng văn bản) là một nguồn của Beeftown: mã B1, B2…, noiPhatHanh 'Beeftown', không lienKet (kiểu NguonBai).
+ *      Mọi mẫu khác (wagyu, A5, giá, "ngon nhất"…) không đổi, kể cả trong câu có mã nguồn.
  *
  * NGÀY ĐĂNG LÀ NGÀY LÊN TRANG. Bài có ngayDang sau hôm nay (giờ Việt Nam, lib/gio-vn.ts) chưa lên: 404, không vào sitemap,
  * không vào danh sách. Nhờ vậy gộp bài trước ngày đăng cũng được.
@@ -37,7 +42,7 @@
 import { DANH_MUC_ANH, coAnh, duongDanAnh, type IdAnh } from './anh.ts';
 import type { CoAnh } from './anh-tao-san';
 import { CAP_DUONG_DAN, THUONG_HIEU } from './chu.ts';
-import { timChuoiCam } from './chuoi-cam.js';
+import { timChuoiCam, timChuoiCamBai } from './chuoi-cam.js';
 import { homNayVn, laNgayCoThat } from './gio-vn.ts';
 
 /** Đường dẫn của mục. Bài: `${DUONG_DAN_KIEN_THUC}/<duong>`. */
@@ -54,7 +59,12 @@ export const CO_ANH_BAI: readonly number[] = [480, 800, 1200];
 // KIỂU DỮ LIỆU CỦA MỘT BÀI
 // ---------------------------------------------------------------------------
 
-/** Một nguồn trong danh sách nguồn cuối bài. Mã nguồn giữ đúng mã của bản research (K5, V2, Q13…). */
+/**
+ * Một nguồn trong danh sách nguồn cuối bài. Mã nguồn giữ đúng mã của bản research (K5, V2, Q13…).
+ * Thông tin của chính quán (chưa có tài liệu công khai, vd. chuyên gia thịt của quán trả lời bằng văn bản): mã B1, B2…,
+ * noiPhatHanh 'Beeftown', năm của câu trả lời, không lienKet. Danh sách nguồn in tên tài liệu không link; JSON-LD khai
+ * citation không url. Tên người trả lời chỉ vào tieuDe khi Khánh đã chốt chuyện đứng tên.
+ */
 export interface NguonBai {
   /** Mã nguồn, chữ hoa rồi số: 'K5'. Trong chữ của bài viết [K5]. */
   ma: string;
@@ -328,16 +338,32 @@ export function kiemTraBai(
     them(!bai.nguoiViet.url || /^https:\/\//.test(bai.nguoiViet.url), 'link người viết phải là https');
   }
 
+  // Chữ in thẳng (tiêu đề, thẻ mô tả, alt, tên mục, câu hỏi, tên bảng và cột, người viết, tên người chụp): trang không dựng
+  // mã nguồn hay link ở những chỗ này, đặt vào sẽ hiện "[K5]" trơn.
+  const cacBang = [...bai.noiDung.flatMap(k => (k.loai === 'bang' ? [k.bang] : [])), ...cacHinh(bai).flatMap(h => (h.bangSo ? [h.bangSo] : []))];
+  const chuInThang = [
+    bai.tieuDe, bai.tieuDeTrang ?? '', bai.moTa, ...(bai.nguoiViet ? [bai.nguoiViet.ten, bai.nguoiViet.vaiTro ?? ''] : []),
+    ...cacHinh(bai).flatMap(h => [h.alt, h.nguonAnh.tacGia]),
+    ...bai.noiDung.flatMap(k => (k.loai === 'muc' || k.loai === 'muc-nho' ? [k.chu] : k.loai === 'hoi-dap' ? k.cau.map(q => q.hoi) : [])),
+    ...cacBang.flatMap(b => [b.ten, ...b.cot]),
+  ].filter(Boolean);
+  const inThang = new Set(chuInThang);
+
   // Chữ khách đọc: không gạch ngang, không chữ cấm, link trỏ đúng chỗ, mã nguồn có trong danh sách nguồn.
   const maCo = new Set(bai.nguon.map(n => n.ma));
   const idMuc = bai.noiDung.flatMap(k => (k.loai === 'muc' ? [k.id] : []));
   // Neo trong bài (#id): một mục (h2) hay một dòng của danh sách nguồn có thật trong chính bài này.
   const neoCo = new Set([...idMuc, ...bai.nguon.map(n => neoNguon(n.ma))]);
   for (const s of chuKhachDoc(bai)) {
-    const chuTron = tachDong(s).map(m => (m.loai === 'link' ? m.chu : m.loai === 'chu' ? m.chu : '')).join('');
+    const manh = tachDong(s);
+    const chuTron = manh.map(m => (m.loai === 'nguon' ? '' : m.chu)).join('');
     them(!GACH_NGANG.test(chuTron), `có gạch ngang trong chữ: "${s}"`);
-    for (const c of timChuoiCam(chuTron)) loi.push(`chữ cấm "${c.tim_thay}" (${c.vi_sao}) trong: "${s}"`);
-    for (const m of tachDong(s)) {
+    // Số ngày ủ: được ở khối chữ có dựng mã nguồn khi cùng câu có mã của bài (timChuoiCamBai, Khánh quyết 15/12/2026). Chỗ
+    // in thẳng không mang được mã nên dùng luật chung (timChuoiCam), như mọi trang.
+    const cam = inThang.has(s) ? timChuoiCam(chuTron)
+      : timChuoiCamBai(manh.map(m => (m.loai === 'nguon' ? `[${m.ma}]` : m.chu)).join(''), maCo);
+    for (const c of cam) loi.push(`chữ cấm "${c.tim_thay}" (${c.vi_sao}) trong: "${s}"`);
+    for (const m of manh) {
       if (m.loai === 'nguon') them(maCo.has(m.ma), `mã nguồn [${m.ma}] không có trong danh sách nguồn`);
       if (m.loai === 'link') them(linkHopLe(m.href, cacBai), `link "${m.href}" không trỏ tới trang có thật`);
       if (m.loai === 'link' && m.href.startsWith('#')) them(neoCo.has(m.href.slice(1)), `link "${m.href}" không trỏ tới mục nào của bài`);
@@ -367,21 +393,13 @@ export function kiemTraBai(
   }
 
   // Bảng: hàng đủ ô.
-  const cacBang = [...bai.noiDung.flatMap(k => (k.loai === 'bang' ? [k.bang] : [])), ...cacHinh(bai).flatMap(h => (h.bangSo ? [h.bangSo] : []))];
   for (const b of cacBang) {
     them(b.cot.length >= 2 && b.hang.length >= 1, `bảng "${b.ten}": cần ít nhất hai cột và một hàng`);
     them(b.hang.every(h => h.length === b.cot.length), `bảng "${b.ten}": có hàng không đủ ${b.cot.length} ô`);
     them(b.nguon.length >= 1, `bảng "${b.ten}": chưa ghi mã nguồn của số`);
   }
 
-  // Chữ in thẳng (tiêu đề, thẻ mô tả, alt, tên mục, câu hỏi, tên bảng và cột, người viết, tên người chụp): trang không dựng
-  // mã nguồn hay link ở những chỗ này, đặt vào sẽ hiện "[K5]" trơn.
-  const chuInThang = [
-    bai.tieuDe, bai.tieuDeTrang ?? '', bai.moTa, ...(bai.nguoiViet ? [bai.nguoiViet.ten, bai.nguoiViet.vaiTro ?? ''] : []),
-    ...cacHinh(bai).flatMap(h => [h.alt, h.nguonAnh.tacGia]),
-    ...bai.noiDung.flatMap(k => (k.loai === 'muc' || k.loai === 'muc-nho' ? [k.chu] : k.loai === 'hoi-dap' ? k.cau.map(q => q.hoi) : [])),
-    ...cacBang.flatMap(b => [b.ten, ...b.cot]),
-  ].filter(Boolean);
+  // Chữ in thẳng (danh sách ở trên): không mã nguồn, không link.
   for (const s of chuInThang) them(tachDong(s).every(m => m.loai === 'chu'), `"${s}" in thẳng: không đặt mã nguồn hay link ở đây`);
 
   // Hình: đã dựng đủ cỡ, có alt, hình số liệu có bảng số, nguồn ảnh đủ.

@@ -9,7 +9,7 @@
  *   1. Danh sách bài thật (BAI_KIEN_THUC của web/src/lib/kien-thuc.ts): mọi bài đạt kiemTraBai (ảnh đã dựng đúng cỡ của
  *      bài); file trong lib/bai-kien-thuc/ nào cũng có trong danh sách; không mã web nào nạp bài mẫu của kiểm thử.
  *   2. Bài mẫu (bai-kien-thuc-mau.mjs, chữ giả, nguồn giả) đạt kiemTraBai; mỗi kiểu bài hỏng bị bắt đúng lỗi: gạch ngang,
- *      chữ cấm (cả "ủ N ngày"), mã nguồn thiếu hay thừa, link trỏ ra ngoài trang có thật, ngày không có thật, hình số
+ *      chữ cấm (cả số ngày ủ không mã nguồn), mã nguồn thiếu hay thừa, link trỏ ra ngoài trang có thật, ngày không có thật, hình số
  *      liệu không có bảng, ảnh chưa dựng hay sai cỡ, ảnh mạng không ghi trang gốc, mã nguồn ở chỗ in thẳng…
  *   3. Chữ trong đoạn: [K5] thành mã nguồn, [chữ](/duong) thành link, ngoặc vuông khác giữ nguyên.
  *   4. Ngày đăng theo giờ Việt Nam (23:50 và 00:10): bài chưa tới ngày không lên trang, không vào sitemap.
@@ -18,6 +18,10 @@
  *      BreadcrumbList; trang chỉ tiếng Việt không khai hreflang; og:type article kèm ngày.
  *   7. Chữ cố định của mục: chép tay ở đây (sửa một chữ ở lib phải sửa ở đây: chữ mới cần Khánh duyệt), không gạch
  *      ngang, không chữ cấm.
+ *   8. File của mục không bị .gitignore chặn.
+ *   9. Số ngày ủ (Khánh quyết 15/12/2026): qua khi cùng câu hay cùng ô bảng có mã của một nguồn trong bài (nguồn của
+ *      Beeftown không link cũng được); không mã, mã ở câu khác, chỗ in thẳng, tên tài liệu nguồn: bị chặn; trang khác
+ *      (cả bộ quét bản build) vẫn chặn; chữ cấm khác không đổi.
  */
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -82,7 +86,18 @@ await nhom('2 · BÀI MẪU ĐẠT; BÀI HỎNG BỊ BẮT ĐÚNG LỖI', async 
     ['gạch ngắn trong ô bảng', b => { b.noiDung[4].bang.hang[0][1] = '0–4°C'; }, 'gạch ngang'],
     ['gạch nối trong alt ảnh', b => { b.anhChinh.alt = 'Tủ thịt - quầy'; }, 'gạch ngang'],
     ['chữ cấm (tên giống bò quán không bán)', b => { b.noiDung[2].chu = 'Bò wagyu ngon nhất [V2].'; }, 'chữ cấm'],
-    ['chữ cấm "ủ N ngày" (bài trích số ngày ủ cần Khánh quyết cách viết)', b => { b.noiDung[2].chu = 'Thịt ủ 21 ngày mềm hơn [V2].'; }, 'chữ cấm'],
+    ['số ngày ủ không mã nguồn', b => { b.noiDung[2].chu = 'Thịt ủ 21 ngày mềm hơn.'; }, 'chữ cấm "ủ 21 ngày"'],
+    ['số ngày ủ, mã nguồn ở câu khác của đoạn', b => { b.noiDung[2].chu = 'Thịt được ủ ướt 21 ngày. Câu sau có mã [V2].'; }, 'chữ cấm "ủ ướt 21 ngày"'],
+    ['số tuần ủ không mã nguồn (đoạn số ngày ủ của bài mẫu bỏ mã)', b => { b.noiDung[10].chu = 'Thịt mẫu được ủ ít nhất 2 tuần.'; }, 'chữ cấm "ủ ít nhất 2 tuần"'],
+    ['số ngày ủ với mã không có trong danh sách nguồn', b => { b.noiDung[2].chu = 'Thịt ủ 21 ngày [Z9].'; }, 'chữ cấm "ủ 21 ngày"'],
+    ['số ngày ủ trong ô bảng, mã nguồn ở ô bên cạnh', b => { b.noiDung[4].bang.hang[0] = ['Ủ ướt 21 ngày', '0 đến 4°C [V2]']; }, 'chữ cấm "Ủ ướt 21 ngày"'],
+    ['số ngày ủ trong tiêu đề bài (in thẳng, không mang được mã)', b => { b.tieuDe = 'Thịt ủ ướt 21 ngày'; }, 'chữ cấm "ủ ướt 21 ngày"'],
+    ['số ngày ủ trong thẻ mô tả', b => { b.moTa = 'Bài mẫu cho kiểm thử: thịt được ủ ướt 21 ngày, chỉ dùng trong kiểm thử khung bài.'; }, 'chữ cấm "ủ ướt 21 ngày"'],
+    ['số ngày ủ trong tên mục', b => { b.noiDung[1].chu = 'Ủ ướt 21 ngày'; }, 'chữ cấm "Ủ ướt 21 ngày"'],
+    ['số ngày ủ trong câu hỏi', b => { b.noiDung[9].cau[0].hoi = 'Thịt ủ 3 tuần có mềm hơn?'; }, 'chữ cấm "ủ 3 tuần"'],
+    ['số ngày ủ trong alt ảnh', b => { b.anhChinh.alt = 'Thịt ủ 21 ngày trong tủ'; }, 'chữ cấm "ủ 21 ngày"'],
+    ['câu có mã nguồn vẫn bị chặn chữ cấm khác (wagyu)', b => { b.noiDung[10].chu = 'Bò wagyu được ủ ít nhất 2 tuần [B1].'; }, 'chữ cấm "wagyu"'],
+    ['số ngày ủ trong tên tài liệu nguồn (danh sách nguồn theo luật chung)', b => { b.nguon[3].tieuDe = 'Thời gian ủ 21 ngày'; }, 'trong nguồn B1'],
     ['mã nguồn không có trong danh sách nguồn', b => { b.noiDung[0].chu += ' [Z9]'; }, 'mã nguồn [Z9] không có'],
     ['nguồn có trong danh sách mà bài không dẫn', b => { b.nguon.push({ ma: 'X1', tieuDe: 'Thừa', noiPhatHanh: 'Mẫu', nam: 2020 }); }, 'không dẫn chỗ nào'],
     ['bảng dẫn mã không có nguồn', b => { b.noiDung[4].bang.nguon = ['Y7']; }, 'bảng số dẫn mã Y7'],
@@ -224,9 +239,11 @@ await nhom('6 · DỮ LIỆU CÓ CẤU TRÚC VÀ THẺ CHIA SẺ', async () => {
   ok('Bài thuộc trang web (isPartOf #trang-web, cùng @id với WebSite của layout)', a?.isPartOf?.['@id'] === `${GOC_WEB}/#trang-web`
      && doc(SRC, 'layouts', 'Trang.astro').includes('#trang-web'));
   ok('citation: mỗi nguồn một CreativeWork có tên, nơi phát hành, năm, link khi có',
-     a?.citation?.length === 3 && a.citation[0].name === 'Sample study for tests' && a.citation[0].url === 'https://example.org/k5'
+     a?.citation?.length === 4 && a.citation[0].name === 'Sample study for tests' && a.citation[0].url === 'https://example.org/k5'
        && a.citation[0].publisher?.name === 'Sample journal' && a.citation[0].datePublished === '2023' && a.citation[0].inLanguage === 'en'
        && !('url' in a.citation[2]) && !('inLanguage' in a.citation[2]));
+  ok('citation: nguồn của Beeftown (B1, thông tin của quán) khai nhà phát hành Beeftown, không url',
+     a?.citation?.[3]?.publisher?.name === 'Beeftown' && !('url' in (a?.citation?.[3] ?? {})) && a?.citation?.[3]?.datePublished === '2026');
   const coChinh = coAnh('quay-tu-thit', '4x3');
   ok('image: ảnh đã dựng của bài (webp lớn nhất), kèm cỡ, alt, tên người chụp, giấy phép CC0',
      a?.image?.[0]?.url?.startsWith(`${GOC_WEB}/anh/`) && a.image[0].url.endsWith('.webp') && a.image[0].width === coChinh.rong
@@ -305,6 +322,83 @@ await nhom('8 · FILE CỦA MỤC NẰM TRONG GIT', async () => {
   const chan = tep.filter(biChan);
   ok('.gitignore (danh sách cho phép) không chặn file nào của mục, kể cả file bài sau này trong lib/bai-kien-thuc/', chan.length === 0, chan.join(', '));
   ok('Mọi file của mục có trên đĩa', tep.slice(0, -1).every(f => existsSync(join(GOC, f))), tep.filter(f => !existsSync(join(GOC, f))).join(', '));
+});
+
+// ===========================================================================
+await nhom('9 · SỐ NGÀY Ủ: CÓ MÃ NGUỒN TRONG BÀI THÌ QUA, KHÔNG MÃ THÌ CHẶN, TRANG KHÁC VẪN CHẶN', async () => {
+  // Khánh quyết 15/12/2026 ("Cho nới luật nhé"): chỉ mẫu số ngày ủ, chỉ chữ bài kiến thức, chỉ khi cùng câu (cùng ô bảng)
+  // có mã của một nguồn trong danh sách nguồn của bài. Bài mẫu có đủ ba chỗ: đoạn [B1], ô bảng số [K5], nguồn B1 không link.
+  const loiMau = loiCua(BAI_MAU);
+  ok('Có mã nguồn thì qua: bài mẫu có "ủ ít nhất 2 tuần [B1]" (đoạn) và "Ủ ướt 21 ngày [K5]" (ô bảng số) mà vẫn đạt kiemTraBai',
+     JSON.stringify(BAI_MAU).includes('ủ ít nhất 2 tuần [B1]') && JSON.stringify(BAI_MAU).includes('Ủ ướt 21 ngày [K5]') && loiMau.length === 0,
+     loiMau.join(' | '));
+  ok('Nguồn của Beeftown khai được: mã B1, nơi phát hành Beeftown, không link, đạt kiemTraBai',
+     BAI_MAU.nguon.some(n => n.ma === 'B1' && n.noiPhatHanh === 'Beeftown' && !n.lienKet) && loiMau.length === 0);
+  const QUA = [
+    ['đoạn trả lời ngay (sapo)', b => { b.sapo = 'Thịt mẫu được ủ ướt 21 ngày [K5]. Câu thứ hai [V2].'; }],
+    ['dòng danh sách', b => { b.noiDung[3].muc[0] = 'Ủ khô 2 tháng [Q13]'; }],
+    ['chú thích hình', b => { b.noiDung[5].hinh.chuThich = 'Thịt ủ 14 đến 21 ngày [Q13]'; }],
+    ['câu trả lời của hỏi đáp', b => { b.noiDung[9].cau[0].dap = 'Thịt mẫu được ủ hai tuần [K5].'; }],
+    ['đoạn, mã đứng trước số trong cùng câu', b => { b.noiDung[2].chu = 'Theo [V2], thịt được ủ 21 ngày.'; }],
+    ['đoạn có cả link và mã', b => { b.noiDung[0].chu = 'Xem [Các phần thịt bò](/phan-thit-bo): thịt ủ 3 tuần [K5].'; }],
+  ];
+  for (const [ten, sua] of QUA) {
+    const loi = loiCua(saoBaiMau(b => { sua(b); return b; }));
+    ok(`Có mã nguồn thì qua: số ngày ủ trong ${ten}`, loi.length === 0, loi.join(' | '));
+  }
+
+  // Hàm dùng chung (web/src/lib/chuoi-cam.js): ngoại lệ chỉ ở timChuoiCamBai; timChuoiCam của mọi trang không nhìn mã nguồn.
+  const { timChuoiCamBai } = await nap('chuoi-cam.js');
+  const cau = 'Thịt bò Việt Nam của quán được ủ ít nhất 2 tuần [B1].';
+  ok('timChuoiCamBai: cùng câu có mã của bài → sạch', timChuoiCamBai(cau, ['B1']).length === 0);
+  ok('timChuoiCamBai: không mã → bị chặn', timChuoiCamBai('Thịt được ủ ít nhất 2 tuần.', ['B1']).length > 0);
+  ok('timChuoiCamBai: mã không thuộc bài → bị chặn', timChuoiCamBai(cau, ['K5']).length > 0);
+  ok('timChuoiCamBai: mã ở câu sau → bị chặn', timChuoiCamBai('Thịt được ủ 21 ngày. Câu sau [B1].', ['B1']).length > 0);
+  ok('timChuoiCamBai: mã ở dòng khác (ô bảng khác) → bị chặn', timChuoiCamBai('Ủ ướt 21 ngày\n29,75 N [B1]', ['B1']).length > 0);
+  ok('timChuoiCamBai: chữ cấm khác trong câu có mã vẫn bị chặn (Wagyu, giá, ngon nhất)',
+     ['Wagyu ủ 21 ngày [B1].', 'Thịt ủ 21 ngày ngon nhất [B1].', 'Thịt ủ 21 ngày giá 450.000 đ [B1].'].every(s => timChuoiCamBai(s, ['B1']).length > 0));
+  ok('timChuoiCamBai: "[A5]" là mã nguồn của bài thì không bị coi là grade A5', timChuoiCamBai('Nghiên cứu mẫu [A5].', ['A5']).length === 0);
+  ok('timChuoiCam (mọi trang khác): câu có mã nguồn vẫn bị chặn', timChuoiCam(cau).length > 0);
+
+  // Bộ quét bản build (npm run quet): trang bài dùng ngoại lệ, mọi trang khác (kể cả /kien-thuc) dùng luật chung.
+  const { laBaiKienThuc, chuCamBaiKienThuc, chuHienRa, boTienDaChot } = await import(pathToFileURL(join(WEB, 'kiem-tra', 'chu-hien-ra.mjs')).href);
+  const trangBai = (doan, nguon = 'Câu trả lời mẫu bằng văn bản') => `<!doctype html><html lang="vi"><head><title>Bài mẫu | Beeftown</title>`
+    + `<meta name="description" content="Mô tả mẫu"></head><body><main><h1>Bài mẫu</h1>${doan}`
+    + `<section class="kt-nguon" aria-labelledby="kt-h-nguon" data-astro-cid-x><h2 id="kt-h-nguon">Nguồn</h2><ol>`
+    + `<li id="nguon-b1" data-astro-cid-x><span class="kt-ma-nguon" data-astro-cid-x>[B1]</span> <cite>${nguon}</cite>. Beeftown, 2026.</li>`
+    + `</ol></section></main></body></html>`;
+  const ma = '<a class="kt-ma" href="#nguon-b1" aria-label="Nguồn B1" data-astro-cid-y>[B1]</a>';
+  const quet = (html, duong) => (laBaiKienThuc(duong) ? chuCamBaiKienThuc(html) : timChuoiCam(chuHienRa(boTienDaChot(html, duong))));
+  ok('laBaiKienThuc: chỉ /kien-thuc/<bài>; không /kien-thuc, không trang khác, không /en',
+     laBaiKienThuc('/kien-thuc/bai-mau') && laBaiKienThuc('/kien-thuc/bai-mau/') && !laBaiKienThuc('/kien-thuc')
+       && !laBaiKienThuc('/phan-thit-bo') && !laBaiKienThuc('/en/kien-thuc/bai-mau') && !laBaiKienThuc('/kien-thuc/a/b'));
+  ok('Bản build, trang bài: số ngày ủ cùng câu với mã nguồn → sạch',
+     quet(trangBai(`<p>Thịt được ủ ít nhất 2 tuần ${ma}.</p>`), '/kien-thuc/bai-mau').length === 0);
+  ok('Bản build, trang bài: số ngày ủ không mã → bị chặn',
+     quet(trangBai('<p>Thịt được ủ ít nhất 2 tuần.</p>'), '/kien-thuc/bai-mau').length > 0);
+  ok('Bản build, trang bài: mã ở đoạn sau, không chấm câu → bị chặn (mỗi thẻ khối là một câu)',
+     quet(trangBai(`<h2>Ủ ướt 21 ngày</h2><p>Đoạn sau ${ma}</p>`), '/kien-thuc/bai-mau').length > 0);
+  ok('Bản build, trang bài: mã ở ô bảng bên cạnh → bị chặn',
+     quet(trangBai(`<table><tr><th>Ủ ướt 21 ngày</th><td>29,75 N ${ma}</td></tr></table>`), '/kien-thuc/bai-mau').length > 0);
+  ok('Bản build, trang bài: mã không có trong danh sách nguồn của trang → bị chặn',
+     quet(trangBai('<p>Thịt được ủ 21 ngày <a class="kt-ma" href="#nguon-k9">[K9]</a>.</p>'), '/kien-thuc/bai-mau').length > 0);
+  ok('Bản build, trang bài: tên tài liệu trong danh sách nguồn có số ngày ủ → bị chặn (không nhờ mã của chính dòng nguồn)',
+     quet(trangBai(`<p>Thịt được ủ ít nhất 2 tuần ${ma}.</p>`, 'Thời gian ủ 21 ngày'), '/kien-thuc/bai-mau').length > 0);
+  ok('Bản build, trang khác: cùng câu có mã vẫn bị chặn (/phan-thit-bo, /kien-thuc, /)',
+     ['/phan-thit-bo', '/kien-thuc', '/'].every(d => quet(trangBai(`<p>Thịt được ủ ít nhất 2 tuần ${ma}.</p>`), d).length > 0));
+
+  // Bộ quét dựa vào cách trang bài dựng mã và danh sách nguồn: ghim ở đây để sửa component thì phép thử đỏ.
+  const quetMa = doc(WEB, 'kiem-tra', 'quet-chuoi-cam.mjs');
+  ok('quet-chuoi-cam.mjs: trang bài quét bằng chuCamBaiKienThuc, trang khác bằng timChuoiCam(chuHienRa(boTienDaChot(…)))',
+     /laBaiKienThuc\(duong\)\s*\?\s*chuCamBaiKienThuc\(html\)\s*:\s*timChuoiCam\(chuHienRa\(boTienDaChot\(html, duong\)\)\)/.test(quetMa));
+  ok('NguonKienThuc.astro: danh sách nguồn là <section class="kt-nguon">, mỗi dòng <li id={neoNguon(n.ma)}> (bộ quét đọc mã của bài từ neo này)',
+     /<section class="kt-nguon"/.test(doc(SRC, 'components', 'NguonKienThuc.astro')) && /<li id=\{neoNguon\(n\.ma\)\}>/.test(doc(SRC, 'components', 'NguonKienThuc.astro')));
+  ok('DongKienThuc.astro: mã nguồn in thành chữ [K5] trong link tới #nguon-k5 (bộ quét thấy mã cùng câu)',
+     /href=\{`#\$\{neoNguon\(m\.ma\)\}`\}[^>]*>\[\{m\.ma\}\]<\/a>/.test(doc(SRC, 'components', 'DongKienThuc.astro')));
+
+  // Thư mục hàm của trợ lý Trang giữ bản chép đúng từng byte (test-tro-ly-trang-ham.mjs): mẫu mới đi cùng.
+  ok('Bản chép chuoi-cam.js của trợ lý Trang giống web/src/lib/chuoi-cam.js',
+     doc(LIB, 'chuoi-cam.js') === doc(GOC, 'crm', 'supabase', 'functions', 'tro-ly-trang', 'chuoi-cam.js'));
 });
 
 process.exit(ketThuc('BÀI KIẾN THỨC'));
