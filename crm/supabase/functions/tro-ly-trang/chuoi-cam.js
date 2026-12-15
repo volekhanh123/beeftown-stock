@@ -23,6 +23,32 @@
  * phải đi qua đây.
  */
 
+/**
+ * MẪU SỐ NGÀY Ủ — viết riêng ở đây cho đọc được. Bắt:
+ *   · tiếng Việt: "43 ngày" (claim của bản nháp cũ), "ủ 21 ngày", "ủ ướt 21 ngày", "ủ ít nhất 2 tuần", "thời gian ủ: 14 đến
+ *     21 ngày", "ủ hai tuần", "21 ngày ủ"; đơn vị ngày, tuần, tháng; tối đa ba chữ giữa "ủ" và con số. Trước 15/12/2026 mẫu
+ *     chỉ bắt "ủ <số> ngày" liền nhau: "ủ ướt 21 ngày" và "ủ 2 tuần" lọt qua;
+ *   · tiếng Anh: "43 days", "aged 21 days", "aged for at least 2 weeks", "21-day dry-aged";
+ *   · tiếng Hàn: "21일 숙성", "2주간 숙성", "숙성 3개월".
+ * "ủ" phải đứng riêng thành một chữ: "tủ lạnh 3 ngày", "đủ 2 ngày", "của 2 tuần" không phải số ngày ủ (mẫu cũ bắt nhầm
+ * "tủ 3 ngày"; bài giữ thịt ở nhà nói nhiều về tủ lạnh). Ngoại lệ duy nhất: timChuoiCamBai ở cuối file.
+ */
+const CHU_CAI = String.raw`[\p{L}\p{M}]`;
+const SO_VI = String.raw`(?:\d+(?:[.,]\d+)?|một|mốt|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín|mười|mươi)`;
+const DON_VI_VI = String.raw`(?:ng(?:à|a)y|tu(?:ầ|a)n|th(?:á|a)ng)`;
+const SO_EN = String.raw`(?:\d+(?:[.,]\d+)?|one|two|three|four|five|six|seven|eight|nine|ten)`;
+const DON_VI_EN = String.raw`(?:days?|weeks?|months?)`;
+const SO_NGAY_U = new RegExp([
+  String.raw`43\s?ng(?:à|a)y`,
+  String.raw`(?<!${CHU_CAI})ủ(?!${CHU_CAI})(?:\s+${CHU_CAI}+){0,3}[\s:]*${SO_VI}(?:\s*(?:đến|tới|hoặc|hay|~|–|-)\s*${SO_VI})?\s*${DON_VI_VI}(?!${CHU_CAI})`,
+  String.raw`(?<!${CHU_CAI}|\d)${SO_VI}\s*${DON_VI_VI}\s+ủ(?!${CHU_CAI})`,
+  String.raw`\b43[\s-]?days?\b`,
+  String.raw`\b(?:aged|ageing|aging)\s+(?:for\s+)?(?:(?:at\s+least|a\s+minimum\s+of|up\s+to|over|about|around|nearly|almost)\s+)?${SO_EN}\s?${DON_VI_EN}\b`,
+  String.raw`\b${SO_EN}[\s-]?${DON_VI_EN}[\s-]+(?:(?:dry|wet)[\s-]?)?aged\b`,
+  String.raw`\d+\s?(?:일|주|개월)\s?(?:간\s?)?숙성`,
+  String.raw`숙성\s?(?:기간\s?)?\d+\s?(?:일|주|개월)`,
+].join('|'), 'iu');
+
 export const CAM = [
   { re: /unsplash|pexels|shutterstock/i,
     vi_sao: 'Ảnh kho. Mọi ảnh phải là ảnh thật, khai nguồn trong bảng tep_anh.' },
@@ -34,7 +60,7 @@ export const CAM = [
     vi_sao: 'Grade và giống bò chưa được xác nhận. Tài liệu thương hiệu cấm tự thêm.' },
   { re: /229[.,]000|199[.,]000/,
     vi_sao: 'Giá của một chiến dịch chưa duyệt. Không giá nào trong CSV nguồn được duyệt.' },
-  { re: /43\s?ng(à|a)y|ủ\s?\d+\s?ng(à|a)y|\b43[\s-]?days?\b|aged\s+(for\s+)?\d+\s?days?|\d+\s?일\s?(간\s?)?숙성|숙성\s?\d+\s?일/i,
+  { ma: 'so-ngay-u', re: SO_NGAY_U,
     vi_sao: 'Số ngày ủ là một claim cụ thể chưa ai xác nhận.' },
   { re: /than\s?hoa|than\s?củi|charcoal|숯/i,
     vi_sao: 'Nhà hàng nướng bằng vỉ gas, không phải than.' },
@@ -86,4 +112,30 @@ export function timChuoiCam(chu) {
     if (m.length) thay.push({ tim_thay: [...new Set(m)].slice(0, 3).join(' · '), vi_sao });
   }
   return thay;
+}
+
+/**
+ * NGOẠI LỆ CỦA MẪU SỐ NGÀY Ủ — chỉ cho chữ bài kiến thức (web/src/lib/kien-thuc.ts). Khánh quyết 15/12/2026 ("Cho nới luật
+ * nhé"). Số ngày ủ được lên bài khi CÙNG CÂU có mã nguồn [K5] của một nguồn trong danh sách nguồn của bài: số của nghiên cứu,
+ * hay số của chính quán khai thành một nguồn của Beeftown ([B1], không link). Không mã nguồn thì vẫn bị chặn như mọi trang.
+ * Các mẫu khác (wagyu, A5, giá, "ngon nhất"…) không đổi, kể cả trong câu có mã nguồn. Mọi trang khác dùng timChuoiCam ở trên.
+ *
+ * `chu`: một khối chữ của bài, mã nguồn còn dạng [K5]: một đoạn, một dòng danh sách, một ô bảng, một chú thích, một câu trả
+ * lời. Câu: cắt sau . ! ? … có khoảng trắng theo sau, và ở mỗi dòng mới (bộ quét bản build xuống dòng ở cuối mỗi thẻ khối:
+ * web/kiem-tra/chu-hien-ra.mjs). Mã ở câu khác, ô bảng khác không tính.
+ * `maNguon`: mã nguồn có trong danh sách nguồn của bài. Mã có trong danh sách được bỏ khỏi chữ trước khi so mẫu: "[A5]" là mã
+ * nguồn, không phải grade bò. Mã không có trong danh sách giữ nguyên và không mở ngoại lệ.
+ */
+const MA_NGUON_TRONG_CHU = /\[([A-Z]{1,3}\d{1,3})\]/g;
+const HET_CAU = /(?<=[.!?…])\s+|\n/;
+
+export function timChuoiCamBai(chu, maNguon) {
+  const co = new Set(maNguon ?? []);
+  const boSoNgayU = new RegExp(SO_NGAY_U.source, SO_NGAY_U.flags + 'g');
+  const cacCau = String(chu ?? '').normalize('NFKC').split(HET_CAU).map(cau => {
+    let coMa = false;
+    const boMa = cau.replace(MA_NGUON_TRONG_CHU, (ca, ma) => (co.has(ma) ? ((coMa = true), ' ') : ca));
+    return coMa ? boMa.replace(boSoNgayU, ' ') : boMa;
+  });
+  return timChuoiCam(cacCau.join('\n'));
 }

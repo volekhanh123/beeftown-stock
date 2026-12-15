@@ -89,7 +89,11 @@ export const SO_NHA_KHAC = luat(
  *   vi: "phường X", "P. X", "P.12", "quận X", "Q.1", "Q1"
  *   en: "… Ward", "District …", "Dist. 1"
  *   ko: "1군" (trơ trọi), "벤응에동" khi viết kiểu địa chỉ (đứng sau 호치민시 hoặc sau số nhà), "Bến Nghé동", "프엉 …"
+ * Mã nguồn của bài kiến thức in thành "[Q13]" (chữ hoa rồi số, trong ngoặc vuông: MAU_DONG của src/lib/kien-thuc.ts), link
+ * của nó mang aria-label "Nguồn Q13" (DongKienThuc.astro): không phải tên quận. Luật cắt hai dạng đó ra trước khi tìm, như cắt
+ * "Quận 1 cũ". "Q13" hay "(Q13)" đứng riêng vẫn bị bắt.
  */
+const MA_NGUON_BAI = /\[[A-Z]{1,3}\d{1,3}\]|(?<![\p{L}])Nguồn [A-Z]{1,3}\d{1,3}(?![\p{L}\d])/gu;
 export const PHUONG_QUAN = luat(
   'ghi tên phường hay quận ngoài "Quận 1 cũ" (phường của 63 Hồ Tùng Mậu chưa có giấy xác nhận)',
   ...[
@@ -100,7 +104,7 @@ export const PHUONG_QUAN = luat(
     /\d+\s*군(?!데)|(?:프엉|푸엉|꾸언|꾸안)\s*[\p{L}\d]|[A-Za-zÀ-ỹ]\s?(?:동|군|구)(?![가-힣])/u,
     /호치민시?\s+(?:\S+\s+){0,2}?\S*[\p{L}\d](?:동|군|구)(?=[\s,.]|$)/u,
     /Hồ\s*Tùng\s*Mậu\s*63\s*,?\s+\S*[\p{L}\d](?:동|군|구)(?=[\s,.]|$)/u,
-  ].map(mau => chu => boQuan1Cu(chu).match(mau)?.[0] ?? null),
+  ].map(mau => chu => boQuan1Cu(chu).replace(MA_NGUON_BAI, ' ').match(mau)?.[0] ?? null),
 );
 
 /** Khách đi thang máy: chữ về cầu thang bộ, hay câu nói không có thang máy, đều sai. */
@@ -205,14 +209,16 @@ export const CAU_THU = [
       'P. Bến Nghé', 'P.12, Q.10', 'Q1, TP.HCM', 'quận 1', 'phường Sài Gòn', 'Saigon Ward', 'Dist. 1',
       '63 Hồ Tùng Mậu, Quận 1, TP.HCM', 'Quận 1 cũng được', 'Quận 10 cũ', 'Quận 1 cũ, phường Sài Gòn', 'Floor 3, 63 Hồ Tùng Mậu, District 1, Ho Chi Minh City',
       'Floor 3, former District 12', 'former District 1, Ben Nghe Ward', '호치민시 구 1군 벤응에동 Hồ Tùng Mậu 63',
-      '호치민시 1군 Hồ Tùng Mậu 63', '호치민시 벤응에동 Hồ Tùng Mậu 63', 'Hồ Tùng Mậu 63, 사이공동', 'Bến Nghé동', '프엉 벤응에'],
+      '호치민시 1군 Hồ Tùng Mậu 63', '호치민시 벤응에동 Hồ Tùng Mậu 63', 'Hồ Tùng Mậu 63, 사이공동', 'Bến Nghé동', '프엉 벤응에',
+      'Q13', '(Q13)', 'Q13 [K5]', '[Q13] Q1, TP.HCM', 'Nguồn Q13, Q1'],
     khong: ['Tầng 3, 63 Hồ Tùng Mậu, TP.HCM', 'Nhà hàng chuyên bò ở tầng 3, 63 Hồ Tùng Mậu, TP.HCM. Chọn bò tại quầy, cùng cả bàn nướng và thưởng thức.',
       'A beef specialty restaurant on Floor 3, 63 Hồ Tùng Mậu, Ho Chi Minh City.', 'We look forward to seeing you.', 'Send your CV to us.',
       '호치민시 Hồ Tùng Mậu 63, 3층에 있는 소고기 전문점이에요. 정육 코너에서 고기를 고르고 테이블에서 함께 구워 드세요.',
       'Beeftown이 호치민시 Hồ Tùng Mậu 63 매장의 오픈 팀을 모집해요: 소고기 정육사, 포장 및 정육 코너 보조 직원, 경력 주방 직원, 파트타임 홀 직원.',
       'Hồ Tùng Mậu 63으로 오세요',
       'Tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM', 'Beeftown ở tầng 3, 63 Hồ Tùng Mậu, quận 1 cũ, TP.HCM.', 'Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City',
-      'How to Find Beeftown — 63 Hồ Tùng Mậu, Former District 1, HCMC', '호치민시 구 1군 Hồ Tùng Mậu 63, 3층에 있는 소고기 전문점이에요.', 'Beeftown — 호치민 구 1군 소고기 전문점', 'GS25 바로 옆 전용 입구로 들어와 엘리베이터로 3층까지 올라오세요.', '세 군데', '함께 구워 드세요', '9명 이상 단체는 Beeftown에 직접 연락해 주세요.'] },
+      'How to Find Beeftown — 63 Hồ Tùng Mậu, Former District 1, HCMC', '호치민시 구 1군 Hồ Tùng Mậu 63, 3층에 있는 소고기 전문점이에요.', 'Beeftown — 호치민 구 1군 소고기 전문점', 'GS25 바로 옆 전용 입구로 들어와 엘리베이터로 3층까지 올라오세요.', '세 군데', '함께 구워 드세요', '9명 이상 단체는 Beeftown에 직접 연락해 주세요.',
+      'và 67 ở ngày 35 trên thang 100 [Q13]. Phần lớn cải thiện diễn ra trong 21 ngày đầu [Q13].', 'rõ hơn [K12][K5][Q1]', 'Nguồn Q13', '[Q13] Tên tài liệu. Nơi phát hành, 2023.'] },
   { luat: CAU_THANG,
     bat: ['Khách lên tầng 3 bằng cầu thang bộ', 'by the stairs', '계단으로 올라오셔야 해요', 'không có thang máy cho khách', 'there is no guest lift', '손님용 엘리베이터는 없어요'],
     khong: ['Lối vào riêng ngay cạnh GS25, đi thang máy lên tầng 3.', 'Use our own entrance, right next to GS25, and take the lift to Floor 3.',

@@ -1,0 +1,17 @@
+---
+/**
+ * /kien-thuc — danh sách bài kiến thức (chỉ tiếng Việt). Chưa có bài nào đã tới ngày đăng thì trả trang 404: mục rỗng không
+ * lên Google, không vào sitemap (lib/kien-thuc.ts, pages/sitemap.xml.ts).
+ */
+import Trang from '../../layouts/Trang.astro';
+import TrangMucKienThuc from '../../components/TrangMucKienThuc.astro';
+import { docNoiDung } from '../../lib/noi-dung';
+import { CHU_KIEN_THUC as c, DUONG_DAN_KIEN_THUC, baiDaDang } from '../../lib/kien-thuc';
+
+const cacBai = baiDaDang();
+if (cacBai.length === 0) return Astro.rewrite('/404');
+const noiDung = await docNoiDung('vi');
+---
+<Trang ngonNgu="vi" noiDung={noiDung} duongDan={DUONG_DAN_KIEN_THUC} tieuDe={c.tieuDeTrangMuc} moTa={c.moTaTrangMuc} motThuTieng>
+  <TrangMucKienThuc cacBai={cacBai} />
+</Trang>

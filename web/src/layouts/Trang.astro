@@ -46,6 +46,10 @@
  * Mã gốc của Google (gtag.js, AW-18599576014) in nguyên khối trong <head>, ngay trước Meta
  * Pixel, mọi trang trừ 404. Chỉ có lượt xem trang; chưa có sự kiện chuyển đổi nào.
  *
+ * BÀI KIẾN THỨC (lib/kien-thuc.ts, từ 15/12/2026): chỉ có tiếng Việt, nên motThuTieng bỏ hreflang (canonical vẫn có);
+ * baiViet đổi og:type thành article, thêm article:published_time / article:modified_time; anhRieng là ảnh của bài cho
+ * og:image (image của Restaurant không đổi). JSON-LD Article và BreadcrumbList do trang bài tự in (TrangBaiKienThuc.astro).
+ *
  * TRANG KHÔNG LẬP CHỈ MỤC (khongLapChiMuc — trang 404, pages/404.astro):
  * noindex, không canonical, không hreflang, không og:url, không JSON-LD, không Meta Pixel, không
  * thẻ Google. Trang đó dựng cho MỌI đường dẫn lạ: không có bản chính nào để trỏ về, và /en không phải
@@ -73,9 +77,18 @@ interface Props {
   duongDan: string;
   /** Trang 404: noindex, bỏ canonical / hreflang / og:url / JSON-LD. */
   khongLapChiMuc?: boolean;
+  /**
+   * Trang chỉ có một thứ tiếng (mục Kiến thức thịt bò, lib/kien-thuc.ts: chỉ tiếng Việt): không khai hreflang. Khai thì
+   * Google hiểu trang chủ /en, /ko là bản dịch của bài, vì trang không có trong CAP_DUONG_DAN thì duongDanTuongUng về trang chủ.
+   */
+  motThuTieng?: boolean;
+  /** Trang là một bài viết (bài kiến thức): og:type article kèm ngày đăng, ngày sửa (YYYY-MM-DD). */
+  baiViet?: { ngayDang: string; ngaySua: string };
+  /** Ảnh chia sẻ riêng của trang (ảnh của bài, đường dẫn tuyệt đối). Không có thì như mọi trang. Không đổi image của Restaurant. */
+  anhRieng?: { url: string; rong: number; cao: number; alt: string } | null;
 }
 
-const { ngonNgu, noiDung: nd, tieuDe, moTa, duongDan, khongLapChiMuc = false } = Astro.props;
+const { ngonNgu, noiDung: nd, tieuDe, moTa, duongDan, khongLapChiMuc = false, motThuTieng = false, baiViet, anhRieng } = Astro.props;
 const t = chu(ngonNgu);
 
 const goc = Astro.site?.origin ?? '';
@@ -98,6 +111,8 @@ const coAnhThat = !!(anh && anh.nguon === 'anh_that' && anh.url);
 const anhChiaSe = coAnhThat
   ? { url: anh!.url, rong: anh!.rong ?? 1200, cao: anh!.cao ?? 630, alt: anh!.alt }
   : { url: `${goc}/thuong-hieu/chia-se-1200x630.png`, rong: 1200, cao: 630, alt: t.altAnhChiaSe };
+// Thẻ og:image của trang: ảnh riêng của trang (bài kiến thức) nếu có; image của Restaurant vẫn là anhChiaSe.
+const anhOg = anhRieng ?? anhChiaSe;
 const lh = lienHe(nd);
 
 // Bản của trang này ở một ngôn ngữ. Chính nó thì giữ nguyên đường dẫn đang
@@ -105,7 +120,8 @@ const lh = lienHe(nd);
 const banCua = (n: NgonNgu) => (n === ngonNgu ? duongDan : duongDanTuongUng(duongDan, n));
 
 // Meta Pixel: tên trang theo bản tiếng Việt, một tên cho cả ba thứ tiếng. Trang 404 không gắn pixel.
-const tenTrang = khongLapChiMuc ? null : tenTrangPixel(banCua('vi'));
+// Bài kiến thức: một tên cho cả mục ('kien-thuc'); đường dẫn bài có "/" không hợp dạng tên trang của Pixel.
+const tenTrang = khongLapChiMuc ? null : tenTrangPixel(baiViet ? '/kien-thuc' : banCua('vi'));
 
 // Facebook cần mã vùng; mã ngôn ngữ trần thì nó bỏ qua.
 const OG_LOCALE: Record<NgonNgu, string> = { vi: 'vi_VN', en: 'en_US', ko: 'ko_KR' };
@@ -174,12 +190,14 @@ const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
     ) : (
       <>
         <link rel="canonical" href={duongDanDayDu} />
-        {NGON_NGU.map(n => <link rel="alternate" hreflang={n} href={goc + banCua(n)} />)}
-        <link rel="alternate" hreflang="x-default" href={goc + banCua('vi')} />
+        {!motThuTieng && NGON_NGU.map(n => <link rel="alternate" hreflang={n} href={goc + banCua(n)} />)}
+        {!motThuTieng && <link rel="alternate" hreflang="x-default" href={goc + banCua('vi')} />}
       </>
     )}
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={baiViet ? 'article' : 'website'} />
+    {baiViet && <meta property="article:published_time" content={baiViet.ngayDang} />}
+    {baiViet && <meta property="article:modified_time" content={baiViet.ngaySua} />}
     <meta property="og:site_name" content={THUONG_HIEU.ten} />
     <meta property="og:title" content={tieuDeTrang} />
     <meta property="og:description" content={moTaTrang} />
@@ -187,10 +205,10 @@ const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
     <meta property="og:locale" content={OG_LOCALE[ngonNgu]} />
     {goc && (
       <>
-        <meta property="og:image" content={anhChiaSe.url} />
-        <meta property="og:image:width" content={String(anhChiaSe.rong)} />
-        <meta property="og:image:height" content={String(anhChiaSe.cao)} />
-        {anhChiaSe.alt && <meta property="og:image:alt" content={anhChiaSe.alt} />}
+        <meta property="og:image" content={anhOg.url} />
+        <meta property="og:image:width" content={String(anhOg.rong)} />
+        <meta property="og:image:height" content={String(anhOg.cao)} />
+        {anhOg.alt && <meta property="og:image:alt" content={anhOg.alt} />}
         <meta name="twitter:card" content="summary_large_image" />
       </>
     )}

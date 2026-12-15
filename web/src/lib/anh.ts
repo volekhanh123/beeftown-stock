@@ -83,7 +83,8 @@ export type IdAnh = 'dau-trang-ban-nuong' | 'dau-trang-cat-bo' | 'hero-vi-gas' |
   | 'phan-bo-dau-than-ngoai' | 'phan-bo-de-suon' | 'phan-bo-diem-than' | 'phan-bo-nac-vai' | 'phan-bo-loi-vai'
   | 'phan-bo-loi-vai-nguyen-gan' | 'phan-bo-la-galbi'
   | 'quay-chon-bo' | 'mua-thit-mat' | 'mua-thit-dong-lanh' | 'mua-kim-chi'
-  | 'mat-tien' | 'tu-ben-kia-duong' | 'bien-hieu' | 'quay-tu-thit';
+  | 'mat-tien' | 'tu-ben-kia-duong' | 'bien-hieu' | 'quay-tu-thit'
+  | 'kt-thit-bo-mat-tam-thit' | 'kt-thit-bo-mat-nhiet-do';
 
 export interface MoTaAnh {
   /**
@@ -438,6 +439,27 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
       vi: 'Hai tủ mát cửa kính của Beeftown đặt sát bức tường gạch, các ngăn xếp những khay thịt bò.',
       en: 'Two glass door fridges at Beeftown against a brick wall, their shelves holding trays of beef.',
       ko: '벽돌 벽 앞에 놓인 Beeftown 유리문 냉장고 두 대로, 선반마다 소고기 트레이가 놓여 있어요.',
+    },
+  },
+
+  // --- Hình số liệu của bài kiến thức (id kt-<đường dẫn bài>-…, lib/kien-thuc.ts, 15/12/2026) -------------------------------
+  // Tranh màu nước ChatGPT vẽ (không chữ trong tranh), chữ và số dựng bằng code: minhHoa false (tranh màu nước không giống
+  // ảnh chụp, lib/kien-thuc.ts bước 2). Chỉ hiện ở bài tiếng Việt: alt vi chép đúng chữ alt trong file bài (kiểm thử so từng
+  // chữ); alt en, ko giữ cho đủ ba thứ tiếng như mọi ảnh. Số nằm ở bảng số gập dưới hình, alt chỉ nói hình so cái gì.
+  'kt-thit-bo-mat-tam-thit': {
+    minhHoa: false,
+    alt: {
+      vi: 'Mặt cắt đầu thăn ngoại có chấm đỏ ở giữa chỗ dày nhất, que đo và mũi tên chỉ lạnh từ ngoài vào, cùng ba mốc làm mát và nhiệt độ vận chuyển.',
+      en: 'A cut face of ribeye with a red dot in the middle of its thickest part, a probe and arrows of cold moving in from the outside, with the three cooling limits and the transport temperature.',
+      ko: '꽃등심 단면의 가장 두꺼운 부분 한가운데에 빨간 점이 있고, 온도 탐침과 바깥에서 안으로 들어오는 냉기 화살표, 냉각 기준 세 가지와 운송 온도가 함께 보여요.',
+    },
+  },
+  'kt-thit-bo-mat-nhiet-do': {
+    minhHoa: false,
+    alt: {
+      vi: 'Hình so sánh thịt nóng, thịt mát và thịt đông lạnh theo nhiệt độ.',
+      en: 'A chart comparing freshly slaughtered beef at room temperature, chilled beef and frozen beef by temperature.',
+      ko: '상온에 둔 갓 도축한 소고기, 냉장 소고기, 냉동 소고기를 온도별로 비교한 그림이에요.',
     },
   },
 };

@@ -15,7 +15,7 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
     '4x5': { rong: 1000, cao: 1250, cac: [480, 720, 1000], mau: '#8E775B' },
   },
   'phan-bo-dau-than-ngoai': {
-    '4x3': { rong: 640, cao: 480, cac: [200, 320, 400, 640], mau: '#7E645E' },
+    '4x3': { rong: 1080, cao: 810, cac: [200, 320, 400, 640, 720, 800, 1080], mau: '#7E645E' },
   },
   'phan-bo-de-suon': {
     '4x3': { rong: 640, cao: 480, cac: [200, 320, 400, 640], mau: '#73514C' },
@@ -118,5 +118,11 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
   },
   'quay-tu-thit': {
     '4x3': { rong: 960, cao: 720, cac: [400, 640, 960], mau: '#705A4C' },
+  },
+  'kt-thit-bo-mat-tam-thit': {
+    '4x5': { rong: 1080, cao: 1350, cac: [720, 800, 1080], mau: '#E3BEB5' },
+  },
+  'kt-thit-bo-mat-nhiet-do': {
+    '4x5': { rong: 1080, cao: 1350, cac: [720, 800, 1080], mau: '#E5C8BC' },
   },
 };
