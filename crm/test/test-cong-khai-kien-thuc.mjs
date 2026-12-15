@@ -22,6 +22,10 @@
  *   9. Số ngày ủ (Khánh quyết 15/12/2026): qua khi cùng câu hay cùng ô bảng có mã của một nguồn trong bài (nguồn của
  *      Beeftown không link cũng được); không mã, mã ở câu khác, chỗ in thẳng, tên tài liệu nguồn: bị chặn; trang khác
  *      (cả bộ quét bản build) vẫn chặn; chữ cấm khác không đổi.
+ *  10. Link tới mục từ trang khác (15/12/2026): chân trang (cột Thông tin, "Kiến thức thịt bò") và cuối khối hỏi đáp trang
+ *      Các phần thịt bò ("Đọc thêm" + tiêu đề bài). Chỉ trang tiếng Việt, chỉ khi có bài đã tới ngày đăng (không link tới
+ *      trang 404), chỉ chữ đã duyệt; không file nào khác của web đặt link tới mục mà chưa qua đây. Trang đã dựng:
+ *      web/kiem-tra/trinh-duyet.mjs nhóm 1 (cột Thông tin) và nhóm 14 (dòng Đọc thêm, chiều cao ở 390px).
  */
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -41,7 +45,7 @@ const doc = (...p) => readFileSync(join(...p), 'utf8');
 const kt = await nap('kien-thuc.ts');
 const {
   BAI_KIEN_THUC, CHU_KIEN_THUC, CO_ANH_BAI, DUONG_DAN_KIEN_THUC, baiDaDang, timBai, urlSitemapKienThuc, kiemTraBai, tachDong,
-  neoNguon, ngayKieuViet, baiJsonLd, vetDuongJsonLd, tieuDeTrangBai, cacHinh, hinhDaiDien,
+  neoNguon, ngayKieuViet, baiJsonLd, vetDuongJsonLd, tieuDeTrangBai, cacHinh, hinhDaiDien, BAI_DOC_THEM_PHAN_BO, baiDocThemPhanBo,
 } = kt;
 const { CAP_DUONG_DAN } = await nap('chu.ts');
 const { coAnh } = await nap('anh.ts');
@@ -403,6 +407,55 @@ await nhom('9 · SỐ NGÀY Ủ: CÓ MÃ NGUỒN TRONG BÀI THÌ QUA, KHÔNG MÃ
   // Thư mục hàm của trợ lý Trang giữ bản chép đúng từng byte (test-tro-ly-trang-ham.mjs): mẫu mới đi cùng.
   ok('Bản chép chuoi-cam.js của trợ lý Trang giống web/src/lib/chuoi-cam.js',
      doc(LIB, 'chuoi-cam.js') === doc(GOC, 'crm', 'supabase', 'functions', 'tro-ly-trang', 'chuoi-cam.js'));
+});
+
+// ===========================================================================
+await nhom('10 · LINK TỚI MỤC TỪ TRANG KHÁC: CHÂN TRANG VÀ TRANG CÁC PHẦN THỊT BÒ, CHỈ TIẾNG VIỆT, KHÔNG BAO GIỜ TỚI 404', async () => {
+  // Chân trang: cột Thông tin.
+  const chan = doc(SRC, 'components', 'ChanTrang.astro');
+  ok('Chân trang: link chỉ khi trang tiếng Việt VÀ có bài đã tới ngày đăng (baiDaDang: cùng điều kiện với trang /kien-thuc và sitemap)',
+     chan.includes("const coKienThuc = ngonNgu === 'vi' && baiDaDang().length > 0;")
+       && chan.includes("import { CHU_KIEN_THUC, DUONG_DAN_KIEN_THUC, baiDaDang } from '../lib/kien-thuc';"));
+  const thongTin = /<nav class="ct-cot" aria-labelledby="ct-thong-tin">([\s\S]*?)<\/nav>/.exec(chan)?.[1] ?? '';
+  ok('Chân trang: link nằm trong cột Thông tin, ngay sau Các phần thịt bò và trước Tuyển dụng; chữ là tên mục đã duyệt (CHU_KIEN_THUC.tenMuc), href /kien-thuc',
+     /<li><a href=\{duongDanTuongUng\('\/phan-thit-bo', ngonNgu\)\}>\{t\.phanThitBo\}<\/a><\/li>\s*\{coKienThuc && <li><a href=\{DUONG_DAN_KIEN_THUC\}>\{CHU_KIEN_THUC\.tenMuc\}<\/a><\/li>\}\s*<li><a href=\{duongDanTuongUng\('\/tuyen-dung', ngonNgu\)\}>/.test(thongTin)
+       && CHU_KIEN_THUC.tenMuc === 'Kiến thức thịt bò' && DUONG_DAN_KIEN_THUC === '/kien-thuc', thongTin);
+  ok('Chân trang: chỉ một chỗ nhắc mục (không thêm cột, nhóm hay link thứ hai)', (chan.match(/DUONG_DAN_KIEN_THUC/g) ?? []).length === 2);
+
+  // Trang Các phần thịt bò: dòng Đọc thêm cuối khối hỏi đáp.
+  const pb = doc(SRC, 'components', 'TrangPhanBo.astro');
+  ok('Các phần thịt bò: dòng "Đọc thêm" chỉ ở trang tiếng Việt, bài lấy từ baiDocThemPhanBo (đã tới ngày đăng); không bài thì không in',
+     pb.includes("const baiDocThem = ngonNgu === 'vi' ? baiDocThemPhanBo() : [];") && pb.includes('{baiDocThem.length > 0 && ('));
+  ok('Các phần thịt bò: tiêu đề dòng là chữ đã duyệt CHU_KIEN_THUC.docThem ("Đọc thêm"), mỗi bài một link .lien-ket tới duongDanBai, chữ link là tiêu đề bài',
+     /<nav class="pb-bai" aria-labelledby="pb-h-bai">\s*<h3 id="pb-h-bai">\{CHU_KIEN_THUC\.docThem\}<\/h3>/.test(pb) && CHU_KIEN_THUC.docThem === 'Đọc thêm'
+       && pb.includes('{baiDocThem.map(b => <li><a class="lien-ket" href={duongDanBai(b)}>{b.tieuDe}<BieuTuong ten="mui-ten" /></a></li>)}'));
+  const iCauHoi = pb.indexOf('<div class="cau-hoi">'), iDocThem = pb.indexOf('<nav class="pb-bai"'), iMoi = pb.indexOf('<section class="muc be-do pb-moi"');
+  ok('Các phần thịt bò: dòng "Đọc thêm" nằm trong khối hỏi đáp, sau danh sách câu hỏi, trước khối đặt bàn',
+     iCauHoi > -1 && iDocThem > iCauHoi && iDocThem < iMoi && !pb.slice(iCauHoi, iDocThem).includes('</section>'));
+  ok(`BAI_DOC_THEM_PHAN_BO (${BAI_DOC_THEM_PHAN_BO.join(', ')}): mỗi đường dẫn là một bài có trong BAI_KIEN_THUC, không trùng, một đến ba bài (trần chiều cao ở 390px)`,
+     BAI_DOC_THEM_PHAN_BO.length >= 1 && BAI_DOC_THEM_PHAN_BO.length <= 3 && new Set(BAI_DOC_THEM_PHAN_BO).size === BAI_DOC_THEM_PHAN_BO.length
+       && BAI_DOC_THEM_PHAN_BO.every(d => BAI_KIEN_THUC.some(b => b.duong === d)));
+  ok('baiDocThemPhanBo: trước ngày đăng của mọi bài thì rỗng (trang bài còn 404); sau đó đủ bài, đúng thứ tự danh sách; không có bài nào thì rỗng',
+     baiDocThemPhanBo(BAI_KIEN_THUC, '2000-01-01').length === 0
+       && JSON.stringify(baiDocThemPhanBo(BAI_KIEN_THUC, '2999-12-31').map(b => b.duong)) === JSON.stringify(BAI_DOC_THEM_PHAN_BO)
+       && baiDocThemPhanBo([], '2999-12-31').length === 0);
+  const sau = BAI_KIEN_THUC.map(b => ({ ...b, ngayDang: '2999-12-31', ngaySua: '2999-12-31' }));
+  ok('baiDocThemPhanBo: bài trong danh sách mà chưa tới ngày đăng thì không lên', baiDocThemPhanBo(sau, '2026-12-20').length === 0);
+
+  // Chỗ đặt link tới mục: chỉ hai chỗ trên (đã có điều kiện tiếng Việt và bài đã đăng). Chỗ mới phải qua nhóm này trước.
+  const choLink = [];
+  for (const thu of ['components', 'layouts', 'pages']) {
+    (function quet(d) {
+      for (const f of readdirSync(d, { withFileTypes: true })) {
+        if (f.isDirectory()) { if (f.name !== 'kien-thuc') quet(join(d, f.name)); continue; }
+        if (!/\.(astro|ts)$/.test(f.name) || /KienThuc\.astro$/.test(f.name)) continue;
+        const ma = readFileSync(join(d, f.name), 'utf8');
+        if (/href=\{[^}]*(?:DUONG_DAN_KIEN_THUC|duongDanBai|\/kien-thuc)[^}]*\}|href=["'][^"']*\/kien-thuc/.test(ma)) choLink.push(f.name);
+      }
+    })(join(SRC, thu));
+  }
+  ok('Chỉ ChanTrang.astro và TrangPhanBo.astro đặt link tới mục (ngoài các trang của chính mục)',
+     JSON.stringify(choLink.sort()) === JSON.stringify(['ChanTrang.astro', 'TrangPhanBo.astro']), choLink.join(', '));
 });
 
 process.exit(ketThuc('BÀI KIẾN THỨC'));

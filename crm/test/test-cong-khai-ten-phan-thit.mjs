@@ -192,6 +192,8 @@ await nhom('4 · LINK Ở CHÂN TRANG (CỘT THÔNG TIN) VÀ Ở TRANG CHỦ (D�
   const chan = doc('components', 'ChanTrang.astro');
   const cot = /<nav class="ct-cot" aria-labelledby="ct-thong-tin">[\s\S]*?<\/nav>/.exec(chan)?.[0] ?? '';
   const href = [...cot.matchAll(/<li><a href=\{duongDanTuongUng\('([^']+)', ngonNgu\)\}>\{t\.(\w+)\}<\/a><\/li>/g)].map(x => `${x[1]}:${x[2]}`);
+  // Trang tiếng Việt có thêm Kiến thức thịt bò ngay sau Các phần thịt bò khi mục có bài (link không qua duongDanTuongUng vì
+  // mục chỉ tiếng Việt): test-cong-khai-kien-thuc.mjs nhóm 10.
   ok('ChanTrang.astro: cột Thông tin có /phan-thit-bo (t.phanThitBo) đứng đầu, rồi Tuyển dụng, Xóa dữ liệu — link dựng bằng duongDanTuongUng nên đủ ba thứ tiếng',
      JSON.stringify(href) === JSON.stringify(['/phan-thit-bo:phanThitBo', '/tuyen-dung:tuyenDung', '/xoa-du-lieu:xoaDuLieu']), href.join(' | '));
 

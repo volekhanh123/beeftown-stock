@@ -10,7 +10,9 @@
  *     (logo-ngang-trang.svg — đầu bò khoét lộ nền đen; guideline trang 4 vẽ bản trắng trên đỏ); khối ĐẾN BEEFTOWN —
  *     địa chỉ, lối lên, giờ mở cửa (khi đã công bố), hai nút viền: gọi hotline (khi đã công bố) và Chỉ đường (khi link
  *     Google Maps đã công bố); hai nhóm link — các trang (cùng danh sách với đầu trang, dieuHuong) và Thông tin: Các
- *     phần thịt bò (trang trụ cột cho người tìm tên phần thịt — link từ chân trang để mọi trang đều dẫn tới nó), Tuyển
+ *     phần thịt bò (trang trụ cột cho người tìm tên phần thịt — link từ chân trang để mọi trang đều dẫn tới nó), Kiến
+ *     thức thịt bò (mục /kien-thuc, 15/12/2026: chỉ trang tiếng Việt, vì mục chưa có bản Anh, Hàn; và chỉ khi có bài đã tới
+ *     ngày đăng, vì mục rỗng là trang 404 — lib/kien-thuc.ts), Tuyển
  *     dụng, Xóa dữ liệu; mạng xã hội (khi đã công bố) và link viết đánh giá Google. Một bề mặt một dấu thương hiệu:
  *     không tem, không hoa văn chữ BEEFTOWN chìm sau chữ. Điện thoại: hai nhóm link đứng cạnh nhau thành 2 cột.
  *     Mọi dữ kiện đọc từ nguồn của trang (lienHe, diaChi, cauGioMoCua, chu.ts) — không chép chữ của bản mẫu.
@@ -38,6 +40,7 @@ import { namVn } from '../lib/gio-vn';
 import { cauGioMoCua, docGioMoCuaTrongLuot } from '../lib/gio-mo-cua';
 import { CHINH_SACH, THU_TU_CHINH_SACH, XAC_NHAN_CO_QUAN } from '../lib/chinh-sach';
 import { CHO_TRONG } from '../lib/cho-trong';
+import { CHU_KIEN_THUC, DUONG_DAN_KIEN_THUC, baiDaDang } from '../lib/kien-thuc';
 import BieuTuong from './BieuTuong.astro';
 
 interface Props { ngonNgu: NgonNgu; noiDung: NoiDung; duongDan?: string; }
@@ -50,6 +53,9 @@ const lh = lienHe(nd);
 const cauGio = cauGioMoCua(await docGioMoCuaTrongLuot(Astro.request, nd), ngonNgu);
 // Cùng danh sách với đầu trang: năm mục khi trang Mua thịt về mở, bốn mục khi chưa.
 const muc = dieuHuong(ngonNgu, nd);
+// Mục Kiến thức thịt bò: chỉ trang tiếng Việt (mục chưa có /en, /ko) và chỉ khi /kien-thuc có bài (cùng điều kiện với trang đó
+// và sitemap: baiDaDang, giờ Việt Nam) — chân trang không bao giờ trỏ tới trang 404.
+const coKienThuc = ngonNgu === 'vi' && baiDaDang().length > 0;
 const mangXaHoi = [
   { url: lh.facebook, ten: 'Facebook' },
   { url: lh.instagram, ten: 'Instagram' },
@@ -115,6 +121,7 @@ const c = dich(ngonNgu, {
         <h2 class="ct-tieu-de" id="ct-thong-tin">{t.thongTin}</h2>
         <ul>
           <li><a href={duongDanTuongUng('/phan-thit-bo', ngonNgu)}>{t.phanThitBo}</a></li>
+          {coKienThuc && <li><a href={DUONG_DAN_KIEN_THUC}>{CHU_KIEN_THUC.tenMuc}</a></li>}
           <li><a href={duongDanTuongUng('/tuyen-dung', ngonNgu)}>{t.tuyenDung}</a></li>
           <li><a href={duongDanTuongUng('/xoa-du-lieu', ngonNgu)}>{t.xoaDuLieu}</a></li>
         </ul>
