@@ -537,6 +537,8 @@ export function vetDuongJsonLd(goc: string, buoc: readonly { ten: string; duong:
 export const CHU_KIEN_THUC = {
   /** Tên mục: h1 của trang danh sách, bậc hai của đường dẫn vụn. */
   tenMuc: 'Kiến thức thịt bò',
+  /** Nhãn của mục trên hàng menu đầu trang (từ 1080px) — Khánh 15/12/2026 "Có, thêm vào menu" (mục "Kiến thức"). */
+  tenMenu: 'Kiến thức',
   /** <title> của trang danh sách. */
   tieuDeTrangMuc: 'Kiến thức thịt bò | Beeftown',
   /** Thẻ mô tả của trang danh sách. */

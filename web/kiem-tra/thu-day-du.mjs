@@ -1830,8 +1830,10 @@ try {
     };
     const dieuHuong = async (p, nn) => ({
       // Hàng điều hướng của đầu trang (hiện từ 1080px, luôn có trong HTML) cùng nút Đặt bàn — thay năm mục của menu gọn
-      // cũ (bỏ 07/12/2026). Thanh điều hướng đáy luôn đủ năm ô, kể cả khi Mua thịt về chưa mở (trang vẫn có).
-      so: await p.locator('header .dt-nav li').count() + await p.locator('header a.dt-hoi-ban').count(),
+      // cũ (bỏ 07/12/2026). Thanh điều hướng đáy luôn đủ năm ô, kể cả khi Mua thịt về chưa mở (trang vẫn có). Mục Kiến thức
+      // (chỉ trang tiếng Việt, 15/12/2026) không tính ở đây: trinh-duyet.mjs nhóm 1 kiểm nó.
+      so: await p.locator('header .dt-nav li').count() - await p.locator('header .dt-nav a[href="/kien-thuc"]').count()
+        + await p.locator('header a.dt-hoi-ban').count(),
       coMua: await p.locator(`header nav a[href="${duongMua(nn)}"]`).count() > 0,
     });
     // Thẻ hướng A (07/12/2026): ảnh hay khung trống, tên (nút mở hộp chi tiết), "N cỡ gói" hay nhãn của gói duy nhất,
