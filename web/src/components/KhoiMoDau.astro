@@ -156,6 +156,16 @@ const loiTat = [
 </section>
 
 <style>
+  /* Màn đầu nằm TRÊN thanh điều hướng đáy (35, DieuHuongDay.astro), dưới đầu trang dính (40), ở mọi màn có thanh (dưới
+     1080px): lúc mới mở trang, thanh không che link hay nút nào của màn đầu (PageSpeed 14/12/2026: link «Theo dõi
+     Beeftown» nằm dưới thanh ở 412 × 823, vùng chạm còn 15,6px). Trên điện thoại màn đầu cao hơn màn hình, nên lúc
+     chưa cuộn thanh nằm khuất sau nó; đáy màn đầu cuộn lên quá đáy màn hình thì thanh lộ ra, dính đáy như mọi trang.
+     Màn đầu đã có đường tới các ô của thanh: lối tắt Thực đơn (và Mua thịt về khi mở), dải đặt bàn, link Đến Beeftown.
+     Chỉ CSS, chạy cả khi tắt JavaScript. kiem-tra/trinh-duyet.mjs nhóm 5e giữ. */
+  @media (max-width: 1079.98px) {
+    .kmd { position: relative; z-index: 36; }
+  }
+
   /* --- Một cột (dưới 900px): ảnh dải 5:2 trên cùng, rồi phần chữ ------------------- */
   .kmd-luoi { padding-block: var(--k-3) var(--k-7); }
   .kmd-hinh { margin-bottom: var(--k-3); }

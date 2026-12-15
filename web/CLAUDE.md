@@ -80,6 +80,9 @@ Thêm một trang kho: làm đủ 8 bước của `KHO.md` mục 7. Câu databas
   `kiem-tra/trinh-duyet.mjs` nhóm 10b), dựng bằng `cong-cu/anh/tao-co-anh.py`. CSS nhúng trong trang
   (`build.inlineStylesheets: 'always'`, `kiem-tra/trinh-duyet.mjs`): không thêm file CSS riêng hay stylesheet ngoài
   (ngoại lệ duy nhất đã có: phông Noto Sans KR của Google Fonts, chỉ ở trang tiếng Hàn, `layouts/Trang.astro`).
+- Trang chủ lúc chưa cuộn: thanh điều hướng đáy không được đè lên link, nút hay ô chọn nào (PageSpeed 14/12/2026 trừ
+  điểm trợ năng vì link «Theo dõi Beeftown» nằm dưới thanh). Màn đầu (`.kmd`) nằm trên thanh bằng z-index; thêm thứ
+  bấm được vào màn đầu hay đổi z-index thì chạy `kiem-tra/trinh-duyet.mjs` nhóm 5e (`thu-day-du.mjs` nhóm 20 với dữ liệu).
 - `/noi-bo` và kho: trạng thái phân biệt bằng chữ, dấu, nét — không màu xanh hay vàng (skill thiết kế).
 - Beeftown Cân đóng gói cả `src/lib/gio-vn.ts` và một số file `src/lib/kho/` (`can-tma.ts`, `chung.ts`, `danh-muc.ts`,
   `danh-muc-can.ts`, `ma-giam.ts`, `tang.ts`, `anh.ts`): sửa chúng thì chạy cả kiểm thử của `can-app/` (`can-app/CLAUDE.md`).

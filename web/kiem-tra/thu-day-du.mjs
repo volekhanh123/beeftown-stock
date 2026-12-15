@@ -132,7 +132,8 @@
  *       bò, mỗi gói 150 g» chỉ với năm gói bò 150 g; dải đặt bàn nhanh (form mở) mở bằng «Gửi ngày, giờ, số người», GET
  *       như trước, đúng một nút gửi; đúng một ảnh tải ngay (dau-trang-ban-nuong), không ảnh nào của bốn ảnh minh họa đã bỏ;
  *       một h1, JSON-LD đọc được, không lỗi JavaScript. Bấm ô Mua thịt về → /mua-thit-ve. Thẻ nhãn khay và câu hỏi đóng
- *       sẵn, Enter mở / đóng. Màn đầu 390 × 844: hai ô lối tắt trên thanh điều hướng đáy (vi: cả nút gửi). Khối «Mua
+ *       sẵn, Enter mở / đóng. Màn đầu 390 × 844: hai ô lối tắt trên thanh điều hướng đáy (vi: cả nút gửi). Chưa cuộn
+ *       (412 × 823 máy đo PageSpeed, 360 × 740, 390 × 844): thanh không đè lên thứ bấm được nào, kể cả link Theo dõi. Khối «Mua
  *       thịt về» (U6c) chỉ khi trang đó nhận đơn, giữa ba bước và tầng 3: hai ô gói có ảnh thật, tên / cỡ / giá y như
  *       thẻ trang Mua thịt về, link tới #goi-<mã> có thật; không câu gọi hẹn, không dòng giá khi chưa có VNPay (như trang
  *       đó); không chữ đông lạnh trên trang chủ. Bấm ô gói → đúng thẻ gói.
@@ -4470,6 +4471,36 @@ try {
         });
         ok(`${duong} · 390 × 844: hai ô lối tắt nằm trọn trên thanh điều hướng đáy${nn === 'vi' ? ', cả nút gửi của dải đặt bàn' : ''} (đáy ô ${d.oTat}px, nút gửi ${d.nutGui}px, thanh ${d.thanh}px)`,
            d.oTat <= d.thanh && (nn !== 'vi' || d.nutGui <= d.thanh), JSON.stringify(d));
+      }
+
+      // Lúc CHƯA CUỘN thanh điều hướng đáy không đè lên thứ bấm được nào của trang (PageSpeed 14/12/2026, target-size:
+      // link «Theo dõi Beeftown» nằm dưới thanh ở 412 × 823; ở 360 × 740 thanh đè hai ô chọn của dải đặt bàn) — màn đầu
+      // nằm trên thanh (KhoiMoDau.astro). Đủ dữ liệu như trang thật: form mở, có link Theo dõi. Bản không database:
+      // trinh-duyet.mjs nhóm 5e (chín cỡ màn hình).
+      mayGia.datKichBan('mua-thit-nam-goi');
+      for (const [rong, cao] of [[412, 823], [360, 740], [390, 844]]) {
+        await page.setViewportSize({ width: rong, height: cao });
+        for (const nn of NGON_NGU) {
+          const duong = duongDanTuongUng('/', nn);
+          await page.goto(goc + duong, { waitUntil: 'load' });
+          await page.evaluate(() => document.fonts.ready);
+          const d = await page.evaluate(() => {
+            const nav = document.querySelector('nav.dieu-huong-day');
+            const che = [];
+            for (const el of document.querySelectorAll('main :is(a[href], button, select, input:not([type="hidden"]), textarea, summary)')) {
+              const k = el.getBoundingClientRect();
+              const tren = Math.max(k.top, 0), duoi = Math.min(k.bottom, innerHeight);
+              if (k.width === 0 || duoi <= tren || !el.checkVisibility()) continue;
+              const bi = [0.1, 0.5, 0.9].flatMap(ty => [0.1, 0.5, 0.9].map(tx => document.elementFromPoint(k.left + k.width * tx, tren + (duoi - tren) * ty)))
+                .filter(tc => tc && nav.contains(tc)).length;
+              if (bi) che.push(`<${el.tagName.toLowerCase()}> «${el.textContent.replace(/\s+/g, ' ').trim().slice(0, 30)}» ${Math.round(k.top)}–${Math.round(k.bottom)}px (${bi}/9 điểm)`);
+            }
+            const theoDoi = document.querySelector('.kmd-theo-doi a')?.getBoundingClientRect();
+            return { che, theoDoi: theoDoi ? Math.round(theoDoi.top) : null, form: !!document.querySelector('.kmd form.kmd-hoi') };
+          });
+          ok(`${duong} · ${rong} × ${cao}, chưa cuộn: thanh điều hướng đáy không đè lên thứ bấm được nào (dải đặt bàn mở, link Theo dõi ở ${d.theoDoi}px)`,
+             d.form && d.theoDoi !== null && d.che.length === 0, d.che.join(' | ') || JSON.stringify(d));
+        }
       }
     } finally {
       await page.setViewportSize({ width: 390, height: 844 });

@@ -65,7 +65,9 @@
  *      vòng focus; trang con của Mua thịt về → ô Mua về, aria-current="true". TẮT JavaScript các ô
  *      vẫn là link thường. Màn thấp (điện thoại xoay ngang, phóng to) VẪN có thanh: đủ năm nhãn,
  *      không tràn, --cao-dhd đúng chiều cao thật, Tab qua form Đặt bàn không bị che. Ẩn từ 1080px
- *      và khi in.
+ *      và khi in. 5e: trang chủ lúc chưa cuộn (PageSpeed 14/12/2026, target-size) — ở chín cỡ màn
+ *      hình × ba thứ tiếng không thứ bấm được nào của trang nằm dưới thanh (màn đầu nằm trên thanh);
+ *      cuộn qua màn đầu thì thanh lộ ra, bấm trúng ô của nó.
  *   6. Câu hỏi thường gặp: Enter và phím cách mở / đóng từng câu, vòng focus nhìn thấy.
  *   7. Màn cảm ứng ((hover: none)): con trỏ ở trên nút, link, hàng câu hỏi mà kiểu không
  *      đổi — chạm xong không còn màu di chuột; máy có chuột vẫn đổi kiểu khi di chuột;
@@ -1919,6 +1921,54 @@ try {
       await page.goto(goc + '/');
       await page.emulateMedia({ media: 'print' });
       ok('/ · 390px · bản in: thanh điều hướng đáy không in', !(await page.locator('nav.dieu-huong-day').isVisible()));
+      await ctx.close();
+    }
+
+    // 5e. Trang chủ lúc CHƯA CUỘN — lúc PageSpeed (Lighthouse) đo vùng chạm (target-size): thanh không được đè lên thứ
+    // bấm được nào của trang. 14/12/2026 ở 412 × 823 (máy đo của PageSpeed) link «Theo dõi Beeftown» nằm dưới thanh, vùng
+    // chạm còn 15,6px; ở 360 × 740 và 375 × 667 thanh đè cả hai ô chọn ngày, số người. Sửa: màn đầu (.kmd) nằm trên thanh
+    // (KhoiMoDau.astro). Chín điểm của mỗi link, nút, ô chọn trong <main> có phần nằm trong màn hình: điểm trên cùng phải
+    // là chính nó. Rồi cuộn để đáy màn đầu lên quá thanh: thanh lộ ra ở đáy màn hình, bấm giữa ô Thực đơn trúng đúng ô đó.
+    // Máy đo PageSpeed 412 × 823; điện thoại nhỏ, vừa, lớn; xoay ngang; máy tính bảng và ngay dưới mốc 1080px (màn đầu
+    // ngắn hơn màn hình: thanh hiện ngay, vẫn không được đè lên thứ gì).
+    for (const [rong, cao] of [[412, 823], [360, 740], [375, 667], [390, 844], [412, 915], [430, 932], [844, 390], [768, 1024], [1079, 900]]) {
+      const ctx = await trinhDuyet.newContext({ viewport: { width: rong, height: cao }, isMobile: rong < 900, hasTouch: rong < 900 });
+      const page = await ctx.newPage();
+      for (const nn of ['vi', 'en', 'ko']) {
+        const duong = duongDanTuongUng('/', nn);
+        await page.goto(goc + duong, { waitUntil: 'load' });
+        await page.evaluate(() => document.fonts.ready);
+        const d = await page.evaluate(() => {
+          const nav = document.querySelector('nav.dieu-huong-day');
+          const che = [];
+          let dem = 0;
+          for (const el of document.querySelectorAll('main :is(a[href], button, select, input:not([type="hidden"]), textarea, summary)')) {
+            const k = el.getBoundingClientRect();
+            const tren = Math.max(k.top, 0), duoi = Math.min(k.bottom, innerHeight);
+            if (k.width === 0 || duoi <= tren || !el.checkVisibility()) continue;
+            dem++;
+            const diem = [0.1, 0.5, 0.9].flatMap(ty => [0.1, 0.5, 0.9].map(tx => document.elementFromPoint(k.left + k.width * tx, tren + (duoi - tren) * ty)));
+            const bi = diem.filter(tc => tc && nav.contains(tc)).length;
+            if (bi) che.push(`<${el.tagName.toLowerCase()}> «${el.textContent.replace(/\s+/g, ' ').trim().slice(0, 30)}» ${Math.round(k.top)}–${Math.round(k.bottom)}px (${bi}/9 điểm)`);
+          }
+          const dinhThanh = innerHeight - nav.getBoundingClientRect().height;
+          return { che, dem, cuonToi: Math.max(0, Math.ceil(document.querySelector('.kmd').getBoundingClientRect().bottom + scrollY - dinhThanh)) };
+        });
+        const nhan = `${duong} · ${rong} × ${cao}px`;
+        const tot = [ok(`${nhan}, chưa cuộn: không thứ bấm được nào của trang nằm dưới thanh điều hướng đáy (${d.dem} thứ trong màn hình)`,
+          d.dem >= 1 && d.che.length === 0, d.che.join(' | '))];
+        // Cuộn qua màn đầu (thêm 40px), chờ hai khung hình: thanh lộ ra, ô Thực đơn bấm được.
+        await page.evaluate(y => scrollTo(0, y + 40), d.cuonToi);
+        await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const o = await page.evaluate(() => {
+          const a = document.querySelectorAll('nav.dieu-huong-day a')[1];
+          const k = a.getBoundingClientRect();
+          return { trung: a.contains(document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2)), day: Math.round(k.bottom), cao: innerHeight };
+        });
+        tot.push(ok(`${nhan}: cuộn qua màn đầu — thanh lộ ra ở đáy màn hình, bấm giữa ô «${NHAN_DHD[nn][1]}» trúng ô đó`,
+          o.trung && Math.abs(o.day - o.cao) <= 1, JSON.stringify(o)));
+        if (tot.includes(false)) await chupLoi(page, `dieu-huong-day-man-dau-${nn}-${rong}x${cao}`);
+      }
       await ctx.close();
     }
   });
