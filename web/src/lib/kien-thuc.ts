@@ -24,7 +24,7 @@
  *      BAI_KIEN_THUC ở cuối file này.
  *   2. Ảnh và hình số liệu đi đúng đường ảnh của trang công khai (THIET-KE.md mục 7, web/CLAUDE.md "Tốc độ trang"): thêm id
  *      vào IdAnh và DANH_MUC_ANH (lib/anh.ts, cờ minhHoa: ảnh AI giống ảnh chụp phải true; hình màu nước không giống ảnh
- *      chụp thì không cần), thêm dòng vào web/cong-cu/anh/danh-sach.json với đủ cỡ CO_ANH_BAI (480, 800, 1200), chạy
+ *      chụp thì không cần), thêm dòng vào web/cong-cu/anh/danh-sach.json với đủ cỡ CO_ANH_BAI (720, 800, 1080), chạy
  *      tao-co-anh.py, rồi thêm id vào các danh sách chép tay của crm/test/test-cong-khai-anh.mjs (ANH_DA_DAT, CO_GOC…).
  *      Ảnh đã có của trang khác (vd. ảnh khay phan-bo-… làm ảnh chính): không thêm ảnh mới, thêm các cỡ còn thiếu vào
  *      khung đó (danh sách cỡ là hợp của hai nơi; trình duyệt vẫn chọn theo sizes của từng trang).
@@ -54,11 +54,14 @@ import { BAI as BAI_THIT_BO_MAT } from './bai-kien-thuc/thit-bo-mat-la-gi.ts';
 export const DUONG_DAN_KIEN_THUC = '/kien-thuc';
 
 /**
- * Bề rộng (px) phải dựng cho mọi ảnh và hình số liệu của bài (avif + webp, tao-co-anh.py). Cột chữ của bài rộng tối đa
- * khoảng 720px: 480 cho điện thoại, 800 cho điện thoại màn nét và máy tính bảng, 1200 cho máy tính và cho Google (ảnh của
- * Article nên rộng ít nhất 1200px). Hình số liệu xuất 1200px ngang (kế hoạch mục 5).
+ * Bề rộng (px) phải dựng cho mọi ảnh và hình số liệu của bài (avif + webp, tao-co-anh.py). Ảnh nằm trong cột chữ: sizes
+ * "(min-width: 840px) 760px, calc(100vw - 40px)" (HinhKienThuc.astro). Trình duyệt lấy bản ĐẦU TIÊN có mật độ ≥ mật độ màn
+ * hình, và bản đó không được lớn hơn cỡ cần quá 15 % (PageSpeed, PR #278: crm/test/test-cong-khai-anh.mjs nhóm 8b). Cỡ cần:
+ * máy đo Lighthouse di động 412 px @1,75 cần 651 px, iPhone SE 670 → 720; Lighthouse máy tính 760 → 800; Android 360 px @3
+ * 960, Pixel 977, iPhone 390 px @3 1050 → 1080; màn lớn hơn (iPhone Pro Max 1170, máy tính @2 1520) lấy bản lớn nhất, 1080.
+ * Không có 1200: thư mục ảnh gần chạm trần 8 MB (web/THIET-KE.md, "Ngân sách ảnh").
  */
-export const CO_ANH_BAI: readonly number[] = [480, 800, 1200];
+export const CO_ANH_BAI: readonly number[] = [720, 800, 1080];
 
 // ---------------------------------------------------------------------------
 // KIỂU DỮ LIỆU CỦA MỘT BÀI

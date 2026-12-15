@@ -294,8 +294,12 @@ function doTrang() {
   const anhThieu = [...document.images]
     .filter(i => !i.hasAttribute('width') || !i.hasAttribute('height') || !i.hasAttribute('alt'))
     .map(i => `${i.getAttribute('src') ?? i.currentSrc} (thiếu ${['width', 'height', 'alt'].filter(a => !i.hasAttribute(a)).join(', ')})`);
+  // Ngoại lệ hẹp: ảnh chính của bài kiến thức (.kt-anh-chinh, 15/12/2026) luôn tải ngay vì là phần tử LCP ở mọi điện thoại
+  // từ 360 px; ở màn 320 × 568 nó lùi xuống dưới màn đầu chút ít, vẫn trong khoảng Chromium tải trước cả ảnh lazy (1250 px
+  // dưới màn hình), nên tải ngay không tốn thêm byte nào. Xa hơn khoảng đó thì vẫn bị bắt.
   const anhKhongLazy = [...document.querySelectorAll('figure.anh img')]
     .filter(i => i.getBoundingClientRect().top + scrollY >= innerHeight && i.getAttribute('loading') !== 'lazy')
+    .filter(i => !(i.closest('.kt-anh-chinh') && i.getBoundingClientRect().top + scrollY < innerHeight + 1250))
     .map(i => i.getAttribute('src') ?? i.currentSrc);
 
   // --- Tương phản (WCAG 2.2) ---
@@ -2330,6 +2334,45 @@ try {
     }
   });
 
+  // Bài kiến thức (15/12/2026): cùng luật với ảnh màn đầu, đo bằng Chromium thật trên trang bài dựng. Ảnh chính của bài
+  // là ảnh tải ngay duy nhất (fetchpriority="high", không lazy); mỗi hình trong thân bài lazy, cuộn tới thì tải. File
+  // Chromium lấy cho từng ảnh: 0,85 đến 1,15 lần bề rộng đang hiện × mật độ màn hình (crm/test/test-cong-khai-anh.mjs nhóm
+  // 8b tính cùng luật từ mã). Bài lấy từ sitemap: bài chưa tới ngày đăng thì chưa có gì để đo.
+  await nhom('10c · ẢNH CỦA BÀI KIẾN THỨC: CHROMIUM THẬT TẢI BẢN VỪA CỠ HIỂN THỊ (PageSpeed 15/12/2026)', async () => {
+    const cacBai = trang.filter(d => /^\/kien-thuc\/[a-z0-9-]+$/.test(d));
+    if (!cacBai.length) { ok('Chưa bài kiến thức nào tới ngày đăng (sitemap không có /kien-thuc/<bài>): không có ảnh bài để đo', true); return; }
+    for (const [ten, rong, cao, dpr] of [['Lighthouse di động', 412, 823, 1.75], ['iPhone SE', 375, 667, 2], ['Android', 360, 800, 3],
+      ['iPhone', 390, 844, 3], ['Pixel', 412, 915, 2.625], ['iPhone Pro Max', 430, 932, 3]]) {
+      const ctx = await trinhDuyet.newContext({ viewport: { width: rong, height: cao }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true });
+      const page = await ctx.newPage();
+      try {
+        for (const duong of cacBai) {
+          await page.goto(goc + duong, { waitUntil: 'load', timeout: 30000 });
+          const dau = await page.evaluate(() => {
+            const uu = [...document.querySelectorAll('img[fetchpriority="high"]')];
+            const a = document.querySelector('.kt-anh-chinh img');
+            return { so: uu.length, laAnhChinh: !!a && uu[0] === a, lazy: a?.getAttribute('loading') ?? null };
+          });
+          ok(`${ten} ${rong}×${cao}: ${duong} có đúng một ảnh tải ngay, là ảnh chính của bài (fetchpriority="high", không lazy)`,
+             dau.so === 1 && dau.laAnhChinh && dau.lazy === 'eager', JSON.stringify(dau));
+          const soAnh = await page.locator('.kt-hinh img').count();
+          for (let i = 0; i < soAnh; i++) {
+            const anh = page.locator('.kt-hinh img').nth(i);
+            await anh.scrollIntoViewIfNeeded();
+            await anh.evaluate(a => a.complete && a.naturalWidth > 0 ? null : new Promise(xong => { a.addEventListener('load', xong, { once: true }); a.addEventListener('error', xong, { once: true }); }));
+            const kq = await anh.evaluate(a => ({ file: a.currentSrc.replace(/^.*\/anh\//, ''), hien: a.getBoundingClientRect().width }));
+            const ban = Number(kq.file.match(/-(\d+)\.\w+$/)?.[1] ?? NaN);
+            const can = Math.round(kq.hien * dpr);
+            ok(`${ten} ${rong}×${cao} @${String(dpr).replace('.', ',')}: ${duong}, ảnh ${i + 1}/${soAnh} hiện ${Math.round(kq.hien)} px, cần ${can} px → Chromium tải ${kq.file || '?'} (0,85 đến 1,15 lần)`,
+               ban >= can * 0.85 && ban <= can * 1.15);
+          }
+        }
+      } finally {
+        await ctx.close();
+      }
+    }
+  });
+
   // =========================================================================
   // Trang Thực đơn (bản mẫu A, 07/12/2026): một trang dài, không tab; hàng chip "Các phần của thực đơn" dính dưới đầu
   // trang. Bản build không database: ba khối Món ăn (giới thiệu) → Đồ uống → Bò tại quầy, không ảnh nào. Bấm từng chip
@@ -2396,7 +2439,9 @@ try {
   await nhom('12 · META PIXEL: MÃ GỐC Ở MỌI TRANG CÔNG KHAI, SỰ KIỆN CHỈ KÈM TÊN TRANG VÀ THỨ TIẾNG, KHÔNG Ở TRANG 404', async () => {
     const MA_GOC = khoiMaPixel();
     const TRANG_THUC_DON = ['/thuc-don', '/en/menu', '/ko/menu'];
-    const tenTrangMong = duong => duongDanTuongUng(duong, 'vi').replace(/^\//, '') || 'trang-chu';
+    // Như layouts/Trang.astro: bài kiến thức (chỉ tiếng Việt, không nằm trong CAP_DUONG_DAN) mang một tên cho cả mục,
+    // 'kien-thuc', cả trang danh sách lẫn từng bài.
+    const tenTrangMong = duong => /^\/kien-thuc(\/|$)/.test(duong) ? 'kien-thuc' : (duongDanTuongUng(duong, 'vi').replace(/^\//, '') || 'trang-chu');
     const thamSo = (duong, nn) => ({ content_name: tenTrangMong(duong), language: nn });
     const toiMeta = [];   // lượt nào tới được Meta (có trả lời) — phải rỗng
     const ctx = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 } });

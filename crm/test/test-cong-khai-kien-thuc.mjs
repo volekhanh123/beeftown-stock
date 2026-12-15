@@ -67,8 +67,8 @@ await nhom('1 · DANH SÁCH BÀI THẬT: MỌI BÀI ĐẠT, KHÔNG BÀI MẪU N�
   const tepBai = existsSync(thuMucBai) ? readdirSync(thuMucBai).filter(f => f.endsWith('.ts')) : [];
   const chuaNap = tepBai.filter(f => !lib.includes(`./bai-kien-thuc/${f}`));
   ok(`File bài nào trong lib/bai-kien-thuc/ cũng được nạp vào BAI_KIEN_THUC (${tepBai.length} file)`, chuaNap.length === 0, chuaNap.join(', '));
-  ok(`Ảnh của bài dựng đúng ba bề rộng ${CO_ANH_BAI.join(', ')} (vừa cột chữ 760px, màn hình mật độ 2)`,
-     JSON.stringify(CO_ANH_BAI) === '[480,800,1200]');
+  ok(`Ảnh của bài dựng đúng ba bề rộng ${CO_ANH_BAI.join(', ')} (cột chữ 760px: máy đo Lighthouse di động, máy tính, điện thoại màn nét; luật cỡ ở test-cong-khai-anh nhóm 8b)`,
+     JSON.stringify(CO_ANH_BAI) === '[720,800,1080]');
 });
 
 // ===========================================================================
@@ -141,11 +141,11 @@ await nhom('2 · BÀI MẪU ĐẠT; BÀI HỎNG BỊ BẮT ĐÚNG LỖI', async 
   ok('Bắt được: hai bài cùng đường dẫn', loiCua(trung, [trung, saoBaiMau()]).some(l => l.includes('trùng với bài khác')));
   ok('Bắt được: ảnh chưa dựng cỡ (không có trong anh-tao-san.ts)', loiCua(saoBaiMau(), undefined, () => null).some(l => l.includes('chưa dựng cỡ')));
   ok('Bắt được: ảnh dựng cỡ của trang khác (400, 640, 960), không phải cỡ của bài',
-     loiCua(saoBaiMau(), undefined, () => ({ ...CO_ANH_MAU, cac: [400, 640, 960] })).some(l => l.includes('bài cần 480/800/1200')));
-  ok('Bắt được: ảnh thiếu một cỡ của bài (480, 800, không có 1200)',
-     loiCua(saoBaiMau(), undefined, () => ({ ...CO_ANH_MAU, cac: [480, 800] })).some(l => l.includes('bài cần 480/800/1200')));
-  ok('Ảnh dùng chung với trang khác (ảnh khay phan-bo-…: 200, 320, 400, 640 của trang Các phần thịt bò cộng 480, 800, 1200 của bài): không lỗi cỡ',
-     !loiCua(saoBaiMau(), undefined, () => ({ ...CO_ANH_MAU, cac: [200, 320, 400, 480, 640, 800, 1200] })).some(l => l.includes('bài cần')));
+     loiCua(saoBaiMau(), undefined, () => ({ ...CO_ANH_MAU, cac: [400, 640, 960] })).some(l => l.includes('bài cần 720/800/1080')));
+  ok('Bắt được: ảnh thiếu một cỡ của bài (720, 800, không có 1080)',
+     loiCua(saoBaiMau(), undefined, () => ({ ...CO_ANH_MAU, cac: [720, 800] })).some(l => l.includes('bài cần 720/800/1080')));
+  ok('Ảnh dùng chung với trang khác (ảnh khay phan-bo-…: 200, 320, 400, 640 của trang Các phần thịt bò cộng 720, 800, 1080 của bài): không lỗi cỡ',
+     !loiCua(saoBaiMau(), undefined, () => ({ ...CO_ANH_MAU, cac: [200, 320, 400, 640, 720, 800, 1080] })).some(l => l.includes('bài cần')));
   ok('Bắt được: ảnh không có trong DANH_MUC_ANH', loiCua(saoBaiMau(b => { b.anhChinh.anh = 'anh-khong-co'; return b; })).some(l => l.includes('DANH_MUC_ANH')));
 
   // Chữ được phép: dấu trừ (−18°C, U+2212), khoảng số viết bằng chữ "đến", link tới mục khác và tới bài khác.

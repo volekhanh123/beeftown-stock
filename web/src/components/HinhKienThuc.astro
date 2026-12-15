@@ -2,8 +2,9 @@
 /**
  * HÌNH CỦA BÀI KIẾN THỨC: ảnh chụp, hoặc hình số liệu (infographic) kèm bảng số dạng chữ (lib/kien-thuc.ts, HinhBai)
  *
- * Ảnh đi qua <Anh> như mọi ảnh của trang công khai: avif + webp, đủ cỡ CO_ANH_BAI (480, 800, 1200), width / height, alt,
- * lazy; nhãn "Ảnh minh họa" tự gắn khi DANH_MUC_ANH ghi minhHoa. Đây là chỗ gọi <Anh> bằng biểu thức duy nhất của mục
+ * Ảnh đi qua <Anh> như mọi ảnh của trang công khai: avif + webp, đủ cỡ CO_ANH_BAI (720, 800, 1080), width / height, alt,
+ * lazy (ảnh chính của bài: uuTien, tải ngay với fetchpriority="high" — trên điện thoại nó nằm ở màn đầu, thường là phần tử
+ * LCP); nhãn "Ảnh minh họa" tự gắn khi DANH_MUC_ANH ghi minhHoa. Đây là chỗ gọi <Anh> bằng biểu thức duy nhất của mục
  * (id={hinh.anh} khung={hinh.khung} alt={hinh.alt}): crm/test/test-cong-khai-anh.mjs nhóm 3 đọc id và khung từ BAI_KIEN_THUC.
  *
  * Dưới ảnh: chú thích (có mã nguồn) và, chỉ khi nguonAnh.ghiTenTrenTrang, dòng "Ảnh: <tác giả>". Nguồn ảnh không bao giờ in
@@ -16,15 +17,19 @@ import Anh from './Anh.astro';
 import BangKienThuc from './BangKienThuc.astro';
 import DongKienThuc from './DongKienThuc.astro';
 
-interface Props { hinh: HinhBai; }
-const { hinh } = Astro.props;
+interface Props {
+  hinh: HinhBai;
+  /** Chỉ ảnh chính của bài (TrangBaiKienThuc.astro): tải ngay, fetchpriority="high". Hình trong thân bài lazy. */
+  uuTien?: boolean;
+}
+const { hinh, uuTien = false } = Astro.props;
 // Cột chữ của bài là .khung-hep (rộng tối đa 760px).
 const SIZES_HINH = '(min-width: 840px) 760px, calc(100vw - 40px)';
 const ghiTen = hinh.nguonAnh.ghiTenTrenTrang === true;
 ---
-<div class:list={['kt-hinh', { 'kt-so-lieu': hinh.loai === 'so-lieu' }]}>
+<div class:list={['kt-hinh', { 'kt-so-lieu': hinh.loai === 'so-lieu', 'kt-anh-chinh': uuTien }]}>
   <figure>
-    <Anh id={hinh.anh} ngonNgu="vi" khung={hinh.khung} alt={hinh.alt} sizes={SIZES_HINH} />
+    <Anh id={hinh.anh} ngonNgu="vi" khung={hinh.khung} alt={hinh.alt} sizes={SIZES_HINH} uuTien={uuTien} />
     {(hinh.chuThich || ghiTen) && (
       <figcaption class="kt-chu-thich">{hinh.chuThich && <DongKienThuc chu={hinh.chuThich} />}{hinh.chuThich && ghiTen && ' '}{ghiTen && <span class="kt-anh-cua">{c.anh}: {hinh.nguonAnh.tacGia}</span>}</figcaption>
     )}

@@ -51,6 +51,7 @@
  *      từ ảnh quán chụp, nền trắng, không nhãn (Khánh quyết; nguồn ghi đúng là ChatGPT vẽ lại); F19, F26 tạm gỡ.
  *   8. Ảnh màn đầu trang chủ (PageSpeed 15/12/2026): đọc ảnh, khung và sizes ở KhoiMoDau.astro, tính bản Chrome chọn
  *      trên tám màn hình (Lighthouse di động và máy tính, các điện thoại phổ biến) — không quá 1,15 lần cỡ cần.
+ *   8b. Ảnh của bài kiến thức (15/12/2026): mọi hình của mọi bài, sizes của HinhKienThuc.astro, cùng luật 1,15 lần.
  *
  * Từ 07/12/2026 (bản mẫu A Khánh duyệt), "Bò tại quầy" ở Thực đơn là thẻ trắng (.the) trên nền kem, không
  * còn dải tối. Trang chủ hướng A (Khánh chọn 07/12/2026): màn đầu là MỘT ảnh thật (dau-trang-cat-bo, ảnh T10 của bếp;
@@ -568,8 +569,8 @@ await nhom('3 · ẢNH ĐÃ DỰNG KHỚP VỚI CHỖ DÙNG; KHÔNG ẢNH CHẾT
        && /\{khoi\.oGoi\.map\(\(\{ sanPham, idAnh, goiGia, motGoi \}\) =>/.test(doc(SRC, 'components', 'MuaThitTrangChu.astro'))
        && /const idAnh = anhGoi\(sp\);/.test(doc(SRC, 'lib', 'trang-chu.ts')),
      goiAnhGoi.map(g => `${g.file}: id={${g.idDong}} khung=${g.khung} khungNho=${g.khungNho} thayBang=${g.thayBang}`).join(' | '));
-  ok('Bài kiến thức: đúng MỘT chỗ gọi, HinhKienThuc.astro, id={hinh.anh} khung={hinh.khung} alt={hinh.alt}; không tải ngay (uuTien), không bỏ nhãn (nhanChung), không khung nhỏ, không hình thay',
-     goiAnhBai.length === 1 && goiAnhBai.every(g => g.khungDong === 'hinh.khung' && g.altDong === 'hinh.alt' && !g.khung && !g.uuTien && !g.uuTienDong
+  ok('Bài kiến thức: đúng MỘT chỗ gọi, HinhKienThuc.astro, id={hinh.anh} khung={hinh.khung} alt={hinh.alt}; uuTien={uuTien} (chỉ ảnh chính của bài, xem dưới), không bỏ nhãn (nhanChung), không khung nhỏ, không hình thay',
+     goiAnhBai.length === 1 && goiAnhBai.every(g => g.khungDong === 'hinh.khung' && g.altDong === 'hinh.alt' && !g.khung && g.uuTienDong === 'uuTien'
        && !g.nhanChung && !g.khungNho && !g.khungNhoDong && !g.thayBang),
      goiAnhBai.map(g => `${g.file}: id={${g.idDong}} khung={${g.khungDong}} alt={${g.altDong}}`).join(' | '));
   const nhanChungNgoai = goiAnh.filter(g => g.nhanChung && !FILE_ANH_MON.includes(g.file));
@@ -647,21 +648,28 @@ await nhom('4 · NHÃN "ẢNH MINH HỌA": TỰ GẮN, ĐỦ BA THỨ TIẾNG, �
   ok('Anh.astro: ảnh ưu tiên tải ngay (eager, fetchpriority="high"), mọi ảnh khác lazy; luôn có width, height, alt',
      /loading=\{uuTien \? 'eager' : 'lazy'\}/.test(anh) && /fetchpriority=\{uuTien \? 'high' : 'auto'\}/.test(anh)
        && /width=\{lon\.rong\}/.test(anh) && /height=\{lon\.cao\}/.test(anh) && /alt=\{alt \?\? altAnh\(id, ngonNgu\)\}/.test(anh));
-  // Ba chỗ gọi ảnh ưu tiên, mỗi trang tối đa một ảnh tải ngay: trang chủ là ảnh thật dau-trang-ban-nuong (14/12/2026,
+  // Bốn chỗ gọi ảnh ưu tiên, mỗi trang tối đa một ảnh tải ngay: trang chủ là ảnh thật dau-trang-ban-nuong (14/12/2026,
   // thay dau-trang-cat-bo của 07/12/2026, ảnh đó thay hero-vi-gas; luôn); trang Thực đơn là ảnh
   // của ô món ĐẦU TIÊN có ảnh — ThucDonO nhận uuTien từ TrangThucDon, nơi chỉ đúng một mã món (monUuTien) được bật, hàng
   // Bộ sốt không bao giờ tải ngay; thẻ Mua thịt về nhận uuTien từ trang, và trang chỉ bật cho sản phẩm đầu tiên có ảnh
-  // (maAnhDau) — đếm trên trang dựng: thu-day-du nhóm 12.
+  // (maAnhDau) — đếm trên trang dựng: thu-day-du nhóm 12. Trang bài kiến thức (15/12/2026): ảnh chính của bài, ngay dưới
+  // tiêu đề và đoạn mở đầu (phần tử LCP trên điện thoại) — HinhKienThuc nhận uuTien, TrangBaiKienThuc chỉ bật cho anhChinh,
+  // hình trong thân bài lazy.
   const uuTien = goiAnh.filter(g => g.uuTien);
+  const trangBai = doc(SRC, 'components', 'TrangBaiKienThuc.astro');
   const trangMua = doc(SRC, 'components', 'TrangMuaThitVe.astro');
   const tdNguon = doc(SRC, 'components', 'TrangThucDon.astro');
-  ok('Ba chỗ gọi ảnh ưu tiên (uuTien), mỗi trang tối đa một ảnh: dau-trang-ban-nuong trong KhoiMoDau.astro (luôn); ô món ThucDonO.astro (uuTien={uuTien}); ảnh thẻ MuaThitThe.astro (uuTien={uuTien}, trang bật cho đúng một sản phẩm: sp.ma === maAnhDau)',
-     uuTien.length === 3 && uuTien.some(g => g.id === 'dau-trang-ban-nuong' && g.file === 'components/KhoiMoDau.astro' && g.uuTienDong === null)
+  ok('Bốn chỗ gọi ảnh ưu tiên (uuTien), mỗi trang tối đa một ảnh: dau-trang-ban-nuong trong KhoiMoDau.astro (luôn); ô món ThucDonO.astro (uuTien={uuTien}); ảnh thẻ MuaThitThe.astro (uuTien={uuTien}, trang bật cho đúng một sản phẩm: sp.ma === maAnhDau); hình của bài HinhKienThuc.astro (uuTien={uuTien})',
+     uuTien.length === 4 && uuTien.some(g => g.id === 'dau-trang-ban-nuong' && g.file === 'components/KhoiMoDau.astro' && g.uuTienDong === null)
+       && uuTien.some(g => g.file === 'components/HinhKienThuc.astro' && g.uuTienDong === 'uuTien')
        && uuTien.some(g => g.file === 'components/ThucDonO.astro' && g.uuTienDong === 'uuTien')
        && uuTien.some(g => laAnhGoi(g) && g.uuTienDong === 'uuTien')
        && /uuTien=\{sp\.ma === maAnhDau\}/.test(trangMua) && (trangMua.match(/uuTien=/g) ?? []).length === 1
        && /const maAnhDau = menu\.nhom\.flatMap\(n => n\.sanPham\)\.find\(sp => anhGoi\(sp\)\)\?\.ma;/.test(trangMua),
      uuTien.map(g => `${g.file}: ${g.id ?? g.idDong} uuTien=${g.uuTienDong ?? 'true'}`).join(' | '));
+  ok('TrangBaiKienThuc.astro: chỉ ảnh chính của bài được uuTien (<HinhKienThuc hinh={bai.anhChinh} uuTien />), hình trong thân bài không',
+     trangBai.includes('<HinhKienThuc hinh={bai.anhChinh} uuTien />') && trangBai.includes('<HinhKienThuc hinh={k.hinh} />')
+       && (trangBai.match(/<HinhKienThuc\b/g) ?? []).length === 2 && (trangBai.match(/\buuTien\b/g) ?? []).length === 1);
   ok('TrangThucDon.astro: chỉ món đầu tiên có ảnh được uuTien (monUuTien), hàng Bộ sốt không uuTien',
      tdNguon.includes('const monUuTien = td.monAn.flatMap(n => n.mon).find(m => !!ANH_CUA_MON[m.ma])?.ma ?? null;')
        && tdNguon.includes('<ThucDonO mon={m} ngonNgu={ngonNgu} uuTien={m.ma === monUuTien} />')
@@ -967,6 +975,52 @@ await nhom('7 · ẢNH MÓN CỦA TRANG THỰC ĐƠN (ẢNH TRONG MENU CỦA QU�
   ok('ThucDonO (ô món có ảnh) chỉ nằm ở trang Thực đơn (TrangThucDon.astro)', JSON.stringify(dungO) === JSON.stringify(['components/TrangThucDon.astro']), dungO.join(', '));
 });
 
+// Nhóm 8 và 8b dùng chung: bề rộng hiển thị theo sizes, cách trình duyệt chọn trong srcset, các màn hình đo.
+// Bề rộng hiển thị (px CSS) theo sizes ở một khung nhìn: điều kiện min/max-width, min/max-height; độ dài px, vw,
+// calc(100vw - Npx). Gặp cú pháp khác thì trả null (phép kiểm đỏ, không đoán).
+const doDai = (s, rong) => {
+  s = s.trim();
+  let m;
+  if ((m = s.match(/^(\d+(?:\.\d+)?)px$/))) return Number(m[1]);
+  if ((m = s.match(/^(\d+(?:\.\d+)?)vw$/))) return rong * Number(m[1]) / 100;
+  if ((m = s.match(/^calc\(100vw - (\d+)px\)$/))) return rong - Number(m[1]);
+  return null;
+};
+// Điều kiện phải chỉ gồm các vế min/max-width/height nối bằng "and"; vế khác (orientation, resolution…) → null.
+const VE = /\((min|max)-(width|height):\s*(\d+)px\)/g;
+const dieuKien = (c, rong, cao) => {
+  if (c.replace(VE, '').replace(/\band\b/g, '').trim() !== '') return null;
+  return [...c.matchAll(VE)].every(([, mm, chieu, so]) => {
+    const v = chieu === 'width' ? rong : cao;
+    return mm === 'min' ? v >= Number(so) : v <= Number(so);
+  });
+};
+const beRongHien = (sizes, rong, cao) => {
+  for (const phan of sizes.split(/,(?![^(]*\))/)) {
+    const m = phan.trim().match(/^((?:\([^)]*\)\s*(?:and\s*)?)*)\s*(.+)$/);
+    if (!m) return null;
+    const khop = m[1] ? dieuKien(m[1], rong, cao) : true;
+    if (khop === null) return null;
+    if (khop) return doDai(m[2], rong);
+  }
+  return null;
+};
+// Cách trình duyệt chọn trong srcset theo w: mật độ = bề rộng file / bề rộng theo sizes; lấy bản ĐẦU TIÊN có mật độ ≥
+// mật độ màn hình (Chromium 156 và Safari). Đo thật 15/12/2026: ở 412 px @1,75 Chromium lấy 800 dù có 640 (mật độ 1,72,
+// thiếu chút ít) — bản mô phỏng cũ lùi về bản nhỏ hơn theo trung bình nhân, sai, nên PR #276 đạt mà PSI vẫn báo 800.
+// kiem-tra/trinh-duyet.mjs đo lại bằng Chromium thật trên CI.
+const chonChrome = (cac, hien, dpr) => cac.find(w => w / hien >= dpr) ?? cac.at(-1);
+// Lighthouse (Moto G Power) và các điện thoại, máy tính phổ biến. Bản trình duyệt chọn không lớn hơn cỡ cần quá 15 % —
+// Lighthouse gắn cờ khi file to hơn chỗ hiện và phần thừa đáng kể.
+// Hai dòng Lighthouse theo PSI ngày 15/12/2026 (Lighthouse 13.7.0): ảnh chụp toàn trang rộng 412 px (máy "moto g power
+// (2022)") và 1350 px (máy tính). PSI không trả mật độ; 1,75 và 1 là giả lập mặc định của Lighthouse, khớp phần thừa
+// ~13 KiB PSI báo cho bản 800. PageSpeed đổi máy giả lập thì sửa hai dòng đó.
+const MAN_HINH = [
+  ['Lighthouse di động 412×823 @1,75', 412, 823, 1.75], ['Android 360×800 @3', 360, 800, 3], ['iPhone 390×844 @3', 390, 844, 3],
+  ['iPhone SE 375×667 @2', 375, 667, 2], ['Pixel 412×915 @2,625', 412, 915, 2.625], ['iPhone Pro Max 430×932 @3', 430, 932, 3],
+  ['Lighthouse máy tính 1350×940 @1', 1350, 940, 1], ['Máy tính 1440×900 @2', 1440, 900, 2],
+];
+
 // PageSpeed 15/12/2026: điện thoại đo của Lighthouse (412 px, mật độ 1,75) hiện dải 5:2 rộng 372 px, cần ảnh 651 px, mà
 // bản gần nhất chỉ có 480 và 800 nên tải bản 800 ("Cải thiện việc phân phối hình ảnh", ~13 KiB). Luật đọc ẢNH, KHUNG và
 // sizes đang dùng ở KhoiMoDau.astro — đổi ảnh màn đầu về sau vẫn phải theo — rồi tính bản Chrome chọn trên vài màn hình.
@@ -982,58 +1036,39 @@ await nhom('8 · ẢNH MÀN ĐẦU TRANG CHỦ: TRÌNH DUYỆT CHỌN BẢN VỪ
   ok(`KhoiMoDau.astro: đọc được ảnh màn đầu (${id}), khung ${khung} / ${khungNho}, mốc ${mocNho}, sizes`,
      !!id && !!khung && !!ANH_TAO_SAN[id]?.[khung] && !!ANH_TAO_SAN[id]?.[khungNho] && sizes !== '100vw', the);
 
-  // Bề rộng hiển thị (px CSS) theo sizes ở một khung nhìn: điều kiện min/max-width, min/max-height; độ dài px, vw,
-  // calc(100vw - Npx). Gặp cú pháp khác thì trả null (phép kiểm đỏ, không đoán).
-  const doDai = (s, rong) => {
-    s = s.trim();
-    let m;
-    if ((m = s.match(/^(\d+(?:\.\d+)?)px$/))) return Number(m[1]);
-    if ((m = s.match(/^(\d+(?:\.\d+)?)vw$/))) return rong * Number(m[1]) / 100;
-    if ((m = s.match(/^calc\(100vw - (\d+)px\)$/))) return rong - Number(m[1]);
-    return null;
-  };
-  // Điều kiện phải chỉ gồm các vế min/max-width/height nối bằng "and"; vế khác (orientation, resolution…) → null.
-  const VE = /\((min|max)-(width|height):\s*(\d+)px\)/g;
-  const dieuKien = (c, rong, cao) => {
-    if (c.replace(VE, '').replace(/\band\b/g, '').trim() !== '') return null;
-    return [...c.matchAll(VE)].every(([, mm, chieu, so]) => {
-      const v = chieu === 'width' ? rong : cao;
-      return mm === 'min' ? v >= Number(so) : v <= Number(so);
-    });
-  };
-  const beRongHien = (rong, cao) => {
-    for (const phan of sizes.split(/,(?![^(]*\))/)) {
-      const m = phan.trim().match(/^((?:\([^)]*\)\s*(?:and\s*)?)*)\s*(.+)$/);
-      if (!m) return null;
-      const khop = m[1] ? dieuKien(m[1], rong, cao) : true;
-      if (khop === null) return null;
-      if (khop) return doDai(m[2], rong);
-    }
-    return null;
-  };
-  // Cách trình duyệt chọn trong srcset theo w: mật độ = bề rộng file / bề rộng theo sizes; lấy bản ĐẦU TIÊN có mật độ ≥
-  // mật độ màn hình (Chromium 156 và Safari). Đo thật 15/12/2026: ở 412 px @1,75 Chromium lấy 800 dù có 640 (mật độ 1,72,
-  // thiếu chút ít) — bản mô phỏng cũ lùi về bản nhỏ hơn theo trung bình nhân, sai, nên PR #276 đạt mà PSI vẫn báo 800.
-  // kiem-tra/trinh-duyet.mjs đo lại bằng Chromium thật trên CI.
-  const chonChrome = (cac, hien, dpr) => cac.find(w => w / hien >= dpr) ?? cac.at(-1);
-  // Lighthouse (Moto G Power) và các điện thoại, máy tính phổ biến. Bản trình duyệt chọn không lớn hơn cỡ cần quá 15 % —
-  // Lighthouse gắn cờ khi file to hơn chỗ hiện và phần thừa đáng kể.
-  // Hai dòng Lighthouse theo PSI ngày 15/12/2026 (Lighthouse 13.7.0): ảnh chụp toàn trang rộng 412 px (máy "moto g power
-  // (2022)") và 1350 px (máy tính). PSI không trả mật độ; 1,75 và 1 là giả lập mặc định của Lighthouse, khớp phần thừa
-  // ~13 KiB PSI báo cho bản 800. PageSpeed đổi máy giả lập thì sửa hai dòng đó.
-  const MAN_HINH = [
-    ['Lighthouse di động 412×823 @1,75', 412, 823, 1.75], ['Android 360×800 @3', 360, 800, 3], ['iPhone 390×844 @3', 390, 844, 3],
-    ['iPhone SE 375×667 @2', 375, 667, 2], ['Pixel 412×915 @2,625', 412, 915, 2.625], ['iPhone Pro Max 430×932 @3', 430, 932, 3],
-    ['Lighthouse máy tính 1350×940 @1', 1350, 940, 1], ['Máy tính 1440×900 @2', 1440, 900, 2],
-  ];
   for (const [ten, rong, cao, dpr] of MAN_HINH) {
     const kh = rong < mocNho ? khungNho : khung;
     const cac = [...(ANH_TAO_SAN[id]?.[kh]?.cac ?? [])].sort((a, b) => a - b);
-    const hien = beRongHien(rong, cao);
+    const hien = beRongHien(sizes, rong, cao);
     const can = hien === null ? null : Math.round(hien * dpr);
     const chon = hien === null || !cac.length ? null : chonChrome(cac, hien, dpr);
     ok(`${ten}: ${id} / ${kh} hiện ${hien === null ? '?' : Math.round(hien)} px, cần ${can ?? '?'} px → trình duyệt chọn bản ${chon ?? '?'} (không quá ${can ? Math.round(can * 1.15) : '?'})`,
        chon !== null && chon <= can * 1.15, `các bản: ${cac.join(', ')}`);
+  }
+});
+
+// Bài kiến thức (15/12/2026): mọi ảnh của bài, ảnh chính lẫn hình trong thân bài, nằm trong cột chữ với sizes của
+// HinhKienThuc.astro. Cùng luật với ảnh màn đầu: trên tám màn hình, bản trình duyệt chọn không lớn hơn cỡ cần quá 15 %
+// (Lighthouse tải cả hình trong thân bài khi nó nằm gần màn đầu). Cỡ dựng của bài: CO_ANH_BAI (lib/kien-thuc.ts).
+await nhom('8b · ẢNH CỦA BÀI KIẾN THỨC: TRÌNH DUYỆT CHỌN BẢN VỪA CỠ HIỂN THỊ (PageSpeed 15/12/2026)', async () => {
+  const hkt = doc(SRC, 'components', 'HinhKienThuc.astro');
+  const sizes = hkt.match(/const SIZES_HINH = '([^']+)';/)?.[1] ?? null;
+  ok(`HinhKienThuc.astro: đọc được sizes của cột chữ (${sizes}) và <Anh> dùng đúng nó, không khung nhỏ`,
+     !!sizes && /<Anh\s[^>]*\bsizes=\{SIZES_HINH\}/.test(hkt) && !/<Anh\s[^>]*\bkhungNho=/.test(hkt));
+  const hinh = BAI_KIEN_THUC.flatMap(b => cacHinh(b).map(h => [b.duong, h]));
+  ok(`Có hình để đo: ${hinh.length} hình của ${BAI_KIEN_THUC.length} bài`, hinh.length > 0);
+  const daDo = new Set();
+  for (const [duong, h] of hinh) {
+    if (daDo.has(`${h.anh}/${h.khung}`)) continue;
+    daDo.add(`${h.anh}/${h.khung}`);
+    const cac = [...(ANH_TAO_SAN[h.anh]?.[h.khung]?.cac ?? [])].sort((a, b) => a - b);
+    for (const [ten, rong, cao, dpr] of MAN_HINH) {
+      const hien = sizes ? beRongHien(sizes, rong, cao) : null;
+      const can = hien === null ? null : Math.round(hien * dpr);
+      const chon = hien === null || !cac.length ? null : chonChrome(cac, hien, dpr);
+      ok(`${duong}, ${h.anh} / ${h.khung}, ${ten}: hiện ${hien === null ? '?' : Math.round(hien)} px, cần ${can ?? '?'} px → trình duyệt chọn bản ${chon ?? '?'} (không quá ${can ? Math.round(can * 1.15) : '?'})`,
+         chon !== null && chon <= can * 1.15, `các bản: ${cac.join(', ')}`);
+    }
   }
 });
 

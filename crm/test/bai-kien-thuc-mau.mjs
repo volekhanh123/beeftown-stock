@@ -9,10 +9,10 @@
  * ([B1], nguồn của Beeftown không link) và ở một ô bảng số ([K5]). Số và mã ở đây là số giả.
  *
  * Ảnh: hai id ảnh đã có của trang công khai (quay-tu-thit, mat-tien), chỉ để có id hợp lệ. Kiểm thử truyền bảng cỡ ảnh giả
- * (CO_ANH_MAU) cho kiemTraBai, vì hai ảnh đó không dựng ở cỡ của bài (480, 800, 1200).
+ * (CO_ANH_MAU) cho kiemTraBai, vì hai ảnh đó không dựng ở cỡ của bài (720, 800, 1080).
  */
 
-export const CO_ANH_MAU = { rong: 1200, cao: 900, cac: [480, 800, 1200], mau: '#000000' };
+export const CO_ANH_MAU = { rong: 1080, cao: 810, cac: [720, 800, 1080], mau: '#000000' };
 
 /** Một hình số liệu mẫu: bảng số gập dưới hình. */
 const HINH_SO_LIEU = {

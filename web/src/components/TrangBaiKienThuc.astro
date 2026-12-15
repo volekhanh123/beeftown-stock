@@ -48,7 +48,7 @@ const jsonVet = vetDuongJsonLd(goc, [
   </header>
 
   <div class="khung-hep kt-than">
-    {bai.anhChinh && <HinhKienThuc hinh={bai.anhChinh} />}
+    {bai.anhChinh && <HinhKienThuc hinh={bai.anhChinh} uuTien />}
     {bai.noiDung.map(k => {
       switch (k.loai) {
         case 'doan': return <p><DongKienThuc chu={k.chu} /></p>;
