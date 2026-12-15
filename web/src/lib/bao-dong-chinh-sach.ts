@@ -72,6 +72,9 @@ export const NHOM: Readonly<Record<MaDenBaoDong, NhomDen>> = {
   // chưa tới nhóm Zalo / điện thoại nhân viên —
   // máy hỏng mà khách đang chờ được gọi lại: báo ngay như mọi đèn hệ thống (khách đặt bàn cả ban đêm).
   dat_ban_zalo: 'he_thong',
+  // Gửi menu qua Messenger (0134): đỏ khi lần gửi menu gần nhất lỗi trong 60 phút — khách đang chờ mà chỉ nhận một ảnh,
+  // nhân viên phải gửi tay. Máy hỏng (token, App Review, kho ảnh): báo ngay như mọi đèn hệ thống.
+  messenger_menu: 'he_thong',
   doc_so_lieu: 'he_thong',
   dat_ban: 'khach',
   tuyen_dung: 'khach',

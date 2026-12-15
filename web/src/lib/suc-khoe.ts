@@ -4,7 +4,7 @@
  *
  * Database (suc_khoe_he_thong, migration 0055; suc_khoe_sao_luu, 0058; 0060 thêm ô bao_dong; 0061 thêm ô can — đèn
  * Beeftown Cân của mỗi chi nhánh; 0074 thêm ô don_dep — đèn Dọn dữ liệu cá nhân; 0115 thêm ô vnpay — đèn Thanh toán
- * VNPay) chỉ trả SỐ LIỆU: số đếm và mốc giờ. File này
+ * VNPay; 0134 thêm ô messenger_menu — đèn Gửi menu qua Messenger) chỉ trả SỐ LIỆU: số đếm và mốc giờ. File này
  * quyết định MÀU và CÂU hai thứ tiếng; crm/test/test-suc-khoe-web.mjs thử từng ngưỡng bằng dữ
  * liệu giả, không cần database.
  *
@@ -170,6 +170,14 @@ export interface SucKhoeTho {
    */
   dat_ban_zalo?: { so_nhom: number; lan_chay_cuoi: string | null; loi_cuoi_luc: string | null; da_gui_24h: number;
                    hong_24h: number; chua_bao: number };
+  /**
+   * 0134 · Edge Function messenger-gui-menu: nhân viên trả lời mẫu "menu" trên Messenger → hàm gửi nốt các trang menu.
+   * Mốc của lượt mới nhất / lần gửi được gần nhất / lần lỗi gần nhất (lỗi = Meta, Storage từ chối, hay lượt "đang gửi"
+   * kẹt quá 5 phút); số lần gửi được và lỗi trong 7 ngày. Bảng chỉ giữ 30 ngày. Thiếu ô (database chưa chạy 0134) →
+   * "Chưa bật".
+   */
+  messenger_menu?: { lan_cuoi: string | null; gui_cuoi: string | null; loi_cuoi: string | null; gui_7_ngay: number;
+                     loi_7_ngay: number };
   /** Gắn thêm từ suc_khoe_sao_luu() (docSucKhoeVaSaoLuu). undefined: database chưa chạy 0058; null: không đọc được. */
   sao_luu?: SaoLuuTho | null;
   chi_nhanh: ChiNhanhTho[];
@@ -264,7 +272,7 @@ export async function docSucKhoeVaSaoLuu(client: Pick<SupabaseClient, 'rpc'>): P
 // -----------------------------------------------------------------------------
 export type MauDen = 'xanh' | 'vang' | 'do' | 'tat';
 export type MaDen = 'dat_ban' | 'ipos' | 'so_kho' | 'can' | 'tin_zalo' | 'tuyen_dung' | 'zalo' | 'messenger' | 'dich' | 'sao_luu' | 'bao_dong'
-  | 'don_dep' | 'vnpay' | 'tro_ly' | 'dat_ban_zalo';
+  | 'don_dep' | 'vnpay' | 'tro_ly' | 'dat_ban_zalo' | 'messenger_menu';
 
 export interface Den {
   ma: MaDen;
@@ -310,6 +318,7 @@ const TEN: Record<MaDen, Cau> = {
   vnpay:      { vi: 'Thanh toán VNPay', en: 'VNPay payments' },
   tro_ly:     { vi: 'Trợ lý Trang', en: 'Trang assistant' },
   dat_ban_zalo: { vi: 'Báo đặt bàn cho nhân viên', en: 'Booking alerts to staff' },
+  messenger_menu: { vi: 'Gửi menu qua Messenger', en: 'Messenger menu sending' },
 };
 
 export const TEN_THUONG_HIEU: Cau = { vi: 'Toàn thương hiệu', en: 'Whole brand' };
@@ -717,6 +726,35 @@ function denDatBanZalo(t: Partial<NonNullable<SucKhoeTho['dat_ban_zalo']>> | und
     en: `${nhom} destination${s(nhom)} receiving alerts (Zalo groups, each branch's phones); ${daGui} message${s(daGui)} delivered in the last 24 hours.` }, di, nn);
 }
 
+// --- Gửi đủ menu qua Messenger khi nhân viên trả lời mẫu "menu" (cả thương hiệu, 0134) -----------------------------
+/** Lần gửi menu gần nhất lỗi trong chừng này phút (và chưa có lần gửi được nào sau nó) → đỏ: khách vừa thiếu menu. */
+export const PHUT_LOI_GUI_MENU = 60;
+const XEM_LOG_GUI_MENU: Cau = {
+  vi: 'Báo người quản trị kỹ thuật xem log hàm messenger-gui-menu trên Supabase (web/README.md, mục "Gửi đủ menu qua Messenger")',
+  en: 'Ask the technical admin to check the messenger-gui-menu function logs in Supabase (web/README.md, "Messenger menu sending" section)',
+};
+function denGuiMenu(t: Partial<NonNullable<SucKhoeTho['messenger_menu']>> | undefined, bayGio: number, nn: NgonNguNB): Den {
+  if (!t) return denTat('messenger_menu', { vi: 'Chưa có số liệu — database chưa chạy migration 0134.', en: 'No data yet — the database has not run migration 0134.' }, null, nn);
+  const cuoi = ms(t.lan_cuoi), gui = ms(t.gui_cuoi), loi = ms(t.loi_cuoi), gui7 = so(t.gui_7_ngay), loi7 = so(t.loi_7_ngay);
+  if (cuoi === null) return denTat('messenger_menu', {
+    vi: 'Chưa gửi menu lần nào trong 30 ngày qua — chưa nối webhook, hay nhân viên chưa dùng câu trả lời mẫu "menu".',
+    en: 'No menu sent in the last 30 days — the webhook is not connected yet, or staff have not used the "menu" saved reply.' }, null, nn);
+  const vd: VanDe[] = [];
+  if (loi !== null && bayGio - loi <= PHUT_LOI_GUI_MENU * 60000 && (gui === null || loi >= gui)) vd.push({ muc: 'do', cau: {
+    vi: `Lần gửi menu gần nhất bị lỗi (${tuTruoc(bayGio, loi).vi}) — khách chỉ nhận câu trả lời mẫu và một ảnh; nhân viên gửi tay các trang menu còn lại. ${XEM_LOG_GUI_MENU.vi}`,
+    en: `The latest menu sending failed (${tuTruoc(bayGio, loi).en}) — the customer only got the saved reply and one image; staff should send the other menu pages by hand. ${XEM_LOG_GUI_MENU.en}` } });
+  else if (loi7 > 0) vd.push({ muc: 'vang', cau: {
+    vi: `${loi7} lần gửi menu bị lỗi trong 7 ngày qua — ${XEM_LOG_GUI_MENU.vi}`,
+    en: `${loi7} menu send${s(loi7)} failed in the last 7 days — ${XEM_LOG_GUI_MENU.en}` } });
+  else if (gui === null) vd.push({ muc: 'vang', cau: {
+    vi: `Chưa lần gửi menu nào thành công trong 30 ngày qua — ${XEM_LOG_GUI_MENU.vi}`,
+    en: `No menu sending succeeded in the last 30 days — ${XEM_LOG_GUI_MENU.en}` } });
+  return denTu('messenger_menu', vd, gui === null
+    ? { vi: 'Chưa lần gửi menu nào thành công.', en: 'No menu sending has succeeded yet.' }
+    : { vi: `Gửi menu bình thường — ${gui7} lần trong 7 ngày, lần gần nhất ${tuTruoc(bayGio, gui).vi}.`,
+        en: `Menu sending works — ${gui7} time${s(gui7)} in 7 days, last one ${tuTruoc(bayGio, gui).en}.` }, null, nn);
+}
+
 // --- Máy dịch (cả thương hiệu) ------------------------------------------------------
 function denDich(d: Partial<SucKhoeTho['dich']>, nn: NgonNguNB): Den {
   const loi = so(d.loi), cho = so(d.cho);
@@ -929,6 +967,7 @@ export function danhGiaSucKhoe(tho: SucKhoeTho, nn: NgonNguNB, laChu = false): S
         denVnpay(tho.vnpay, bayGio, nn),
         denTroLy(tho.tro_ly, bayGio, nn),
         denDatBanZalo(tho.dat_ban_zalo, bayGio, nn),
+        denGuiMenu(tho.messenger_menu, bayGio, nn),
         denDich(tho.dich ?? {}, nn),
         denBaoDong(tho.bao_dong ?? {}, bayGio, nn),
         denDonDep(tho.don_dep, laChu, nn),
