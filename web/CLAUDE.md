@@ -76,10 +76,14 @@ Thêm một trang kho: làm đủ 8 bước của `KHO.md` mục 7. Câu databas
 - Ghi dữ liệu và câu báo là **cùng một `await`**: mất mạng, hết giờ, lỗi 500 không bao giờ thành câu "đã lưu".
 - File `src/lib` mới đọc bảng: xếp vào `CHAY_DA_DANG_NHAP` (`crm/test/test-hop-dong-web.mjs`).
 - Tốc độ trang (PageSpeed 14/12/2026): ảnh có bản nhỏ cỡ ô nhỏ nhất — ảnh món 160 / 320 / 480 / 800, ảnh phần bò
-  200 / 320 / 400 / 640; ảnh màn đầu trang chủ: bản Chrome chọn theo `sizes` không quá 1,15 lần cỡ cần trên tám màn
-  hình (nhóm 8, `crm/test/test-cong-khai-anh.mjs`), dựng bằng `cong-cu/anh/tao-co-anh.py`. CSS nhúng trong trang
+  200 / 320 / 400 / 640; ảnh màn đầu trang chủ: bản trình duyệt chọn theo `sizes` (bản ĐẦU TIÊN đủ mật độ) không quá
+  1,15 lần cỡ cần trên tám màn hình (nhóm 8, `crm/test/test-cong-khai-anh.mjs`; Chromium thật đo lại ở
+  `kiem-tra/trinh-duyet.mjs` nhóm 10b), dựng bằng `cong-cu/anh/tao-co-anh.py`. CSS nhúng trong trang
   (`build.inlineStylesheets: 'always'`, `kiem-tra/trinh-duyet.mjs`): không thêm file CSS riêng hay stylesheet ngoài
   (ngoại lệ duy nhất đã có: phông Noto Sans KR của Google Fonts, chỉ ở trang tiếng Hàn, `layouts/Trang.astro`).
+- Trang chủ lúc chưa cuộn: thanh điều hướng đáy không được đè lên link, nút hay ô chọn nào (PageSpeed 14/12/2026 trừ
+  điểm trợ năng vì link «Theo dõi Beeftown» nằm dưới thanh). Màn đầu (`.kmd`) nằm trên thanh bằng z-index; thêm thứ
+  bấm được vào màn đầu hay đổi z-index thì chạy `kiem-tra/trinh-duyet.mjs` nhóm 5e (`thu-day-du.mjs` nhóm 20 với dữ liệu).
 - `/noi-bo` và kho: trạng thái phân biệt bằng chữ, dấu, nét — không màu xanh hay vàng (skill thiết kế).
 - Beeftown Cân đóng gói cả `src/lib/gio-vn.ts` và một số file `src/lib/kho/` (`can-tma.ts`, `chung.ts`, `danh-muc.ts`,
   `danh-muc-can.ts`, `ma-giam.ts`, `tang.ts`, `anh.ts`): sửa chúng thì chạy cả kiểm thử của `can-app/` (`can-app/CLAUDE.md`).
