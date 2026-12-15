@@ -229,6 +229,15 @@ const LINK_THONG_TIN = {
   ko: ['/ko/beef-cuts', '/ko/jobs', '/ko/data-deletion'],
 };
 const linkThongTin = (nn, coKienThuc) => (nn === 'vi' && coKienThuc ? ['/phan-thit-bo', '/kien-thuc', '/tuyen-dung', '/xoa-du-lieu'] : LINK_THONG_TIN[nn]);
+// Hàng menu đầu trang (hiện từ 1080px, luôn có trong HTML): trang tiếng Việt có mục Kiến thức (/kien-thuc) ngay trước Đến
+// Beeftown khi mục có bài đã tới ngày đăng (sitemap có /kien-thuc) — Khánh 15/12/2026 "Có, thêm vào menu". Trang danh
+// sách: aria-current="page"; trang bài: "true"; trang khác: không. Trang tiếng Anh, Hàn: không có mục.
+const menuKienThucDung = (menu, nn, duong, coKienThuc) => {
+  const i = menu.findIndex(m => m.href === '/kien-thuc');
+  if (!(nn === 'vi' && coKienThuc)) return !menu.some(m => /\/kien-thuc/.test(m.href ?? ''));
+  const mong = duong === '/kien-thuc' ? 'page' : duong.startsWith('/kien-thuc/') ? 'true' : null;
+  return menu.filter(m => m.href === '/kien-thuc').length === 1 && menu[i + 1]?.href === '/den-beeftown' && menu[i].dang === mong;
+};
 // Dòng «Đọc thêm» cuối khối hỏi đáp của trang Các phần thịt bò (BAI_DOC_THEM_PHAN_BO của lib/kien-thuc.ts): chỉ trang tiếng
 // Việt, chỉ bài đã tới ngày đăng (có trong sitemap). Chép tay.
 const BAI_DOC_THEM_PHAN_BO = ['/kien-thuc/thit-bo-mat-la-gi'];
@@ -442,6 +451,21 @@ try {
             coChan: !!chan,
             linkChinhSach: [...(chan?.querySelectorAll('nav[aria-labelledby="ct-chinh-sach"] a') ?? [])].map(a => a.getAttribute('href')),
             linkThongTin: [...(chan?.querySelectorAll('nav[aria-labelledby="ct-thong-tin"] a') ?? [])].map(a => a.getAttribute('href')),
+            menu: [...document.querySelectorAll('header .dt-nav a')].map(a => ({ href: a.getAttribute('href'), dang: a.getAttribute('aria-current') })),
+            // Từ 1080px hàng menu hiện: mọi link nằm giữa logo và cụm nút bên phải, một dòng, cụm nút không ra khỏi màn hình.
+            menuChat: (() => {
+              const nav = document.querySelector('header .dt-nav');
+              if (!nav || !nav.checkVisibility()) return null;
+              const logo = document.querySelector('header .dt-logo').getBoundingClientRect();
+              const phai = document.querySelector('header .dt-phai').getBoundingClientRect();
+              const k = [...nav.querySelectorAll('a')].map(a => a.getBoundingClientRect());
+              const sai = [];
+              if (k[0].left < logo.right - 0.5) sai.push(`link đầu (${k[0].left.toFixed(0)}px) đè logo (${logo.right.toFixed(0)}px)`);
+              if (k.at(-1).right > phai.left + 0.5) sai.push(`link cuối (${k.at(-1).right.toFixed(0)}px) đè cụm nút (${phai.left.toFixed(0)}px)`);
+              if (phai.right > window.innerWidth + 0.5) sai.push(`cụm nút ra khỏi màn hình (${phai.right.toFixed(0)}px)`);
+              if (k.some(r => Math.abs(r.top - k[0].top) > 0.5)) sai.push('link không cùng một dòng');
+              return sai;
+            })(),
             linkPhanBo: [...document.querySelectorAll('.bb-phan-bo a.lien-ket')].map(a => a.getAttribute('href')),
             // Có chữ trong HTML mà không đọc được thì cũng như không: bị ẩn, khung rỗng, chữ dưới 14px.
             chanAn: !!chan && [...chan.querySelectorAll('p')].some(p => {
@@ -478,6 +502,9 @@ try {
              `${kq.dongChan[iBanQuyen + 5] ?? '(không có dòng)'} · ${kq.linkChinhSach.join(' ')}`),
           ok(`${nhan}: chân trang — cột Thông tin có link trang Các phần thịt bò đứng đầu, ${ngonNguCua(duong) === 'vi' && trang.includes('/kien-thuc') ? 'rồi Kiến thức thịt bò (chỉ trang tiếng Việt, mục có bài), ' : 'rồi '}Tuyển dụng, Xóa dữ liệu, đúng thứ tiếng`,
              JSON.stringify(kq.linkThongTin) === JSON.stringify(linkThongTin(ngonNguCua(duong), trang.includes('/kien-thuc'))), kq.linkThongTin.join(' ')),
+          ok(`${nhan}: menu đầu trang — ${ngonNguCua(duong) === 'vi' && trang.includes('/kien-thuc') ? 'đúng một mục Kiến thức ngay trước Đến Beeftown, đánh dấu đang xem đúng trang' : 'không có mục Kiến thức (chỉ trang tiếng Việt, mục có bài)'}${kq.menuChat ? '; hàng menu một dòng, không đè logo hay cụm nút' : ''}`,
+             menuKienThucDung(kq.menu, ngonNguCua(duong), duong, trang.includes('/kien-thuc')) && !kq.menuChat?.length,
+             `${kq.menu.map(m => m.href + (m.dang ? `[${m.dang}]` : '')).join(' ')} ${kq.menuChat?.join(' | ') ?? ''}`),
           ok(`${nhan}: ${TRANG_CHU_BA[duong] ? 'khối ba bước kết thúc bằng đúng một link «Xem các phần thịt bò» sang trang Các phần thịt bò' : 'không có link cuối khối ba bước (chỉ trang chủ có)'}`,
              JSON.stringify(kq.linkPhanBo) === JSON.stringify(TRANG_CHU_BA[duong] ? [LINK_PHAN_BO_BA_BUOC[TRANG_CHU_BA[duong]]] : []), kq.linkPhanBo.join(' ')),
           ok(`${nhan}: đúng một <h1>`, them.soH1 === 1, `${them.soH1} thẻ h1`),

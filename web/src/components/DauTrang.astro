@@ -16,9 +16,13 @@
  * Hai bề rộng (thanh cao 64px; từ 1080px cao 80px — --cao-dau trong cong-khai.css):
  *   · dưới 1080px  logo | nút ngôn ngữ | nút "Gọi" (tel:, chỉ khi hotline đã công bố — lienHe). Không menu: năm trang
  *                  chính nằm ở thanh điều hướng đáy (DieuHuongDay.astro), các trang còn lại ở chân trang.
- *   · từ 1080px    logo | Trải nghiệm · Thực đơn · (Mua thịt về khi trang mở) · Đến Beeftown | nút ngôn ngữ | Đặt bàn.
+ *   · từ 1080px    logo | Trải nghiệm · Thực đơn · (Mua thịt về khi trang mở) · (Kiến thức) · Đến Beeftown | nút ngôn
+ *                  ngữ | Đặt bàn.
  * Danh sách mục: dieuHuong(ngonNgu, nd) — cùng danh sách với chân trang. Nút đỏ chọn theo đường dẫn Đặt bàn, không
- * theo vị trí.
+ * theo vị trí. Mục "Kiến thức" (/kien-thuc, Khánh 15/12/2026 "Có, thêm vào menu") không thuộc dieuHuong: chỉ trang tiếng
+ * Việt (mục chưa có bản Anh, Hàn) và chỉ khi mục có bài đã tới ngày đăng (mục rỗng là trang 404) — cùng điều kiện với
+ * chân trang; đứng ngay trước Đến Beeftown. Trang danh sách: aria-current="page"; trang bài: "true" (thuộc mục). Điện
+ * thoại không có mục này: thanh đáy giữ năm ô (Khánh 15/12/2026), vào mục qua chân trang.
  *
  * Nút ngôn ngữ (Khánh quyết 23/11/2026): MỘT nút quả địa cầu kèm mã thứ tiếng đang xem (VI / EN / KO); bấm thì thả xuống
  * danh sách ĐỦ ba thứ tiếng theo thứ tự cố định, mỗi cái ghi bằng chính thứ tiếng đó. Thứ tiếng đang xem không phải
@@ -27,6 +31,7 @@
  * bấm ra ngoài hoặc bấm một mục thì đóng, Tab ra khỏi mục cuối thì đóng. Không lớp phủ, không khoá cuộn.
  */
 import { chu, duongDanTuongUng } from '../lib/chu';
+import { CHU_KIEN_THUC, DUONG_DAN_KIEN_THUC, baiDaDang } from '../lib/kien-thuc';
 import { dieuHuong, lienHe } from '../lib/trang-cong-khai';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
 import BieuTuong from './BieuTuong.astro';
@@ -47,8 +52,15 @@ const goi = lienHe(nd).goi;
 // thì nút đỏ vẫn là Đặt bàn.
 const duongHoiBan = duongDanTuongUng('/dat-ban', ngonNgu);
 const hoiBan = muc.find(m => m.duong === duongHoiBan)!;
-const [traiNghiem, ...trang] = muc.filter(m => m !== hoiBan);
+const [traiNghiem, ...cacTrang] = muc.filter(m => m !== hoiBan);
 const hienTai = (duong: string) => duongDan.replace(/\/$/, '') === duong.replace(/\/$/, '');
+// Mục Kiến thức: chỉ tiếng Việt, chỉ khi có bài đã đăng (cùng điều kiện với ChanTrang.astro), ngay trước Đến Beeftown.
+const coKienThuc = ngonNgu === 'vi' && baiDaDang().length > 0;
+const kienThuc = coKienThuc ? [{ url: DUONG_DAN_KIEN_THUC, chu: CHU_KIEN_THUC.tenMenu, duong: DUONG_DAN_KIEN_THUC }] : [];
+const iDenQuan = cacTrang.findIndex(m => m.duong === duongDanTuongUng('/den-beeftown', ngonNgu));
+const trang = iDenQuan < 0 ? [...cacTrang, ...kienThuc] : [...cacTrang.slice(0, iDenQuan), ...kienThuc, ...cacTrang.slice(iDenQuan)];
+const dangXem = (duong: string) =>
+  hienTai(duong) ? 'page' : duong === DUONG_DAN_KIEN_THUC && duongDan.startsWith(`${DUONG_DAN_KIEN_THUC}/`) ? 'true' : undefined;
 ---
 <header class="dau-trang be-trang">
   <div class="khung dt-hang">
@@ -61,7 +73,7 @@ const hienTai = (duong: string) => duongDan.replace(/\/$/, '') === duong.replace
       <ul>
         <li><a href={traiNghiem.url}>{traiNghiem.chu}</a></li>
         {trang.map(m => (
-          <li><a href={m.url} aria-current={hienTai(m.duong) ? 'page' : undefined}>{m.chu}</a></li>
+          <li><a href={m.url} aria-current={dangXem(m.duong)}>{m.chu}</a></li>
         ))}
       </ul>
     </nav>
@@ -208,7 +220,8 @@ const hienTai = (duong: string) => duongDan.replace(/\/$/, '') === duong.replace
     .dt-goi { display: none; }
     .dt-hoi-ban { display: inline-flex; }
     .dt-nav { display: block; margin-inline: auto; }
-    /* Năm mục (khi trang Mua thịt về mở) vẫn một hàng từ 1080px: mỗi mục không xuống dòng, khe hẹp lại tới 1280px. */
+    /* Năm link (trang tiếng Việt khi Mua thịt về mở và mục Kiến thức có bài) cùng nút Đặt bàn vẫn một hàng từ 1080px:
+       mỗi mục không xuống dòng, khe hẹp lại tới 1280px. */
     .dt-nav ul { display: flex; gap: clamp(16px, 2.2vw - 8px, 36px); }
     .dt-nav a {
       white-space: nowrap;
@@ -217,13 +230,14 @@ const hienTai = (duong: string) => duongDan.replace(/\/$/, '') === duong.replace
       border-block: 2px solid transparent; transition: border-color var(--nhanh), color var(--nhanh);
     }
     @media (hover: hover) { .dt-nav a:hover { border-bottom-color: currentColor; } }
-    /* Trang đang xem: chữ đỏ đậm và gạch dưới đỏ 2px — khác mục khác bằng nét, không chỉ bằng màu. */
-    .dt-nav a[aria-current='page'] { color: var(--nhan-nho); border-bottom-color: var(--nhan); }
+    /* Trang đang xem (hay trang nằm trong mục, "true": bài kiến thức): chữ đỏ đậm và gạch dưới đỏ 2px — khác mục khác
+       bằng nét, không chỉ bằng màu. */
+    .dt-nav a[aria-current] { color: var(--nhan-nho); border-bottom-color: var(--nhan); }
     /* Tương phản cao (Windows): màu bị ép về màu hệ thống, gạch dưới trong suốt cũng hiện —
        mục đang mở phải khác bằng thứ không phải màu. */
     @media (forced-colors: active) {
       .dt-nav a { border-block-color: Canvas; }
-      .dt-nav a[aria-current='page'] { border-bottom-color: Highlight; border-bottom-width: 3px; }
+      .dt-nav a[aria-current] { border-bottom-color: Highlight; border-bottom-width: 3px; }
     }
   }
 </style>

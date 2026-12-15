@@ -22,8 +22,8 @@
  *   9. Số ngày ủ (Khánh quyết 15/12/2026): qua khi cùng câu hay cùng ô bảng có mã của một nguồn trong bài (nguồn của
  *      Beeftown không link cũng được); không mã, mã ở câu khác, chỗ in thẳng, tên tài liệu nguồn: bị chặn; trang khác
  *      (cả bộ quét bản build) vẫn chặn; chữ cấm khác không đổi.
- *  10. Link tới mục từ trang khác (15/12/2026): chân trang (cột Thông tin, "Kiến thức thịt bò") và cuối khối hỏi đáp trang
- *      Các phần thịt bò ("Đọc thêm" + tiêu đề bài). Chỉ trang tiếng Việt, chỉ khi có bài đã tới ngày đăng (không link tới
+ *  10. Link tới mục từ trang khác (15/12/2026): chân trang (cột Thông tin, "Kiến thức thịt bò"), hàng menu đầu trang trên
+ *      máy tính ("Kiến thức", ngay trước Đến Beeftown) và cuối khối hỏi đáp trang Các phần thịt bò ("Đọc thêm" + tiêu đề bài). Chỉ trang tiếng Việt, chỉ khi có bài đã tới ngày đăng (không link tới
  *      trang 404), chỉ chữ đã duyệt; không file nào khác của web đặt link tới mục mà chưa qua đây. Trang đã dựng:
  *      web/kiem-tra/trinh-duyet.mjs nhóm 1 (cột Thông tin) và nhóm 14 (dòng Đọc thêm, chiều cao ở 390px).
  */
@@ -300,6 +300,8 @@ await nhom('7 · CHỮ CỐ ĐỊNH CỦA MỤC (CHỜ KHÁNH DUYỆT)', async (
   // Chép tay: sửa một chữ ở lib/kien-thuc.ts mà không sửa ở đây thì phép thử đỏ. Chữ mới cần Khánh duyệt.
   const DUYET = {
     tenMuc: 'Kiến thức thịt bò',
+    // Nhãn trên hàng menu đầu trang: Khánh 15/12/2026 "Có, thêm vào menu" (mục "Kiến thức").
+    tenMenu: 'Kiến thức',
     tieuDeTrangMuc: 'Kiến thức thịt bò | Beeftown',
     moTaTrangMuc: 'Bài viết của Beeftown về thịt bò: thịt mát, ủ thịt và cách giữ thịt ở nhà. Số liệu nào cũng ghi nguồn.',
     vetDuong: 'Bạn đang ở',
@@ -410,7 +412,7 @@ await nhom('9 · SỐ NGÀY Ủ: CÓ MÃ NGUỒN TRONG BÀI THÌ QUA, KHÔNG MÃ
 });
 
 // ===========================================================================
-await nhom('10 · LINK TỚI MỤC TỪ TRANG KHÁC: CHÂN TRANG VÀ TRANG CÁC PHẦN THỊT BÒ, CHỈ TIẾNG VIỆT, KHÔNG BAO GIỜ TỚI 404', async () => {
+await nhom('10 · LINK TỚI MỤC TỪ TRANG KHÁC: CHÂN TRANG, MENU ĐẦU TRANG VÀ TRANG CÁC PHẦN THỊT BÒ, CHỈ TIẾNG VIỆT, KHÔNG BAO GIỜ TỚI 404', async () => {
   // Chân trang: cột Thông tin.
   const chan = doc(SRC, 'components', 'ChanTrang.astro');
   ok('Chân trang: link chỉ khi trang tiếng Việt VÀ có bài đã tới ngày đăng (baiDaDang: cùng điều kiện với trang /kien-thuc và sitemap)',
@@ -421,6 +423,20 @@ await nhom('10 · LINK TỚI MỤC TỪ TRANG KHÁC: CHÂN TRANG VÀ TRANG CÁC 
      /<li><a href=\{duongDanTuongUng\('\/phan-thit-bo', ngonNgu\)\}>\{t\.phanThitBo\}<\/a><\/li>\s*\{coKienThuc && <li><a href=\{DUONG_DAN_KIEN_THUC\}>\{CHU_KIEN_THUC\.tenMuc\}<\/a><\/li>\}\s*<li><a href=\{duongDanTuongUng\('\/tuyen-dung', ngonNgu\)\}>/.test(thongTin)
        && CHU_KIEN_THUC.tenMuc === 'Kiến thức thịt bò' && DUONG_DAN_KIEN_THUC === '/kien-thuc', thongTin);
   ok('Chân trang: chỉ một chỗ nhắc mục (không thêm cột, nhóm hay link thứ hai)', (chan.match(/DUONG_DAN_KIEN_THUC/g) ?? []).length === 2);
+
+  // Menu đầu trang (hàng link từ 1080px): mục Kiến thức, Khánh 15/12/2026 "Có, thêm vào menu". Điện thoại: thanh đáy giữ
+  // năm ô (Khánh chọn cùng ngày), không có mục này.
+  const dau = doc(SRC, 'components', 'DauTrang.astro');
+  ok('Menu đầu trang: mục chỉ khi trang tiếng Việt VÀ có bài đã tới ngày đăng (cùng điều kiện với chân trang)',
+     dau.includes("const coKienThuc = ngonNgu === 'vi' && baiDaDang().length > 0;")
+       && dau.includes("import { CHU_KIEN_THUC, DUONG_DAN_KIEN_THUC, baiDaDang } from '../lib/kien-thuc';"));
+  ok('Menu đầu trang: nhãn là chữ Khánh duyệt (CHU_KIEN_THUC.tenMenu = "Kiến thức"), href /kien-thuc, đứng ngay trước Đến Beeftown',
+     CHU_KIEN_THUC.tenMenu === 'Kiến thức'
+       && dau.includes('const kienThuc = coKienThuc ? [{ url: DUONG_DAN_KIEN_THUC, chu: CHU_KIEN_THUC.tenMenu, duong: DUONG_DAN_KIEN_THUC }] : [];')
+       && dau.includes("const iDenQuan = cacTrang.findIndex(m => m.duong === duongDanTuongUng('/den-beeftown', ngonNgu));")
+       && dau.includes('[...cacTrang.slice(0, iDenQuan), ...kienThuc, ...cacTrang.slice(iDenQuan)]'));
+  ok('Menu đầu trang: thanh đáy điện thoại không có mục (vẫn năm ô)', !doc(SRC, 'components', 'DieuHuongDay.astro').includes('kien-thuc')
+     && !doc(SRC, 'lib', 'trang-cong-khai.ts').includes('kien-thuc'));
 
   // Trang Các phần thịt bò: dòng Đọc thêm cuối khối hỏi đáp.
   const pb = doc(SRC, 'components', 'TrangPhanBo.astro');
@@ -450,12 +466,12 @@ await nhom('10 · LINK TỚI MỤC TỪ TRANG KHÁC: CHÂN TRANG VÀ TRANG CÁC 
         if (f.isDirectory()) { if (f.name !== 'kien-thuc') quet(join(d, f.name)); continue; }
         if (!/\.(astro|ts)$/.test(f.name) || /KienThuc\.astro$/.test(f.name)) continue;
         const ma = readFileSync(join(d, f.name), 'utf8');
-        if (/href=\{[^}]*(?:DUONG_DAN_KIEN_THUC|duongDanBai|\/kien-thuc)[^}]*\}|href=["'][^"']*\/kien-thuc/.test(ma)) choLink.push(f.name);
+        if (/href=\{[^}]*(?:DUONG_DAN_KIEN_THUC|duongDanBai|\/kien-thuc)[^}]*\}|href=["'][^"']*\/kien-thuc|url:\s*(?:DUONG_DAN_KIEN_THUC|duongDanBai)/.test(ma)) choLink.push(f.name);
       }
     })(join(SRC, thu));
   }
-  ok('Chỉ ChanTrang.astro và TrangPhanBo.astro đặt link tới mục (ngoài các trang của chính mục)',
-     JSON.stringify(choLink.sort()) === JSON.stringify(['ChanTrang.astro', 'TrangPhanBo.astro']), choLink.join(', '));
+  ok('Chỉ ChanTrang.astro, DauTrang.astro và TrangPhanBo.astro đặt link tới mục (ngoài các trang của chính mục)',
+     JSON.stringify(choLink.sort()) === JSON.stringify(['ChanTrang.astro', 'DauTrang.astro', 'TrangPhanBo.astro']), choLink.join(', '));
 });
 
 process.exit(ketThuc('BÀI KIẾN THỨC'));
