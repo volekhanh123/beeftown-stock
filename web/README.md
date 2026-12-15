@@ -918,17 +918,28 @@ chạy kiểm thử, deploy lại hàm, cùng lúc với câu mẫu.
 **Chạy thế nào.** Meta gọi hàm mỗi lần có tin trên Trang. Hàm kiểm chữ ký `X-Hub-Signature-256` bằng App Secret **trước**
 khi đọc gì (sai hay thiếu → 403), trả 200 ngay rồi chạy nền (`EdgeRuntime.waitUntil`): giữ chỗ theo mã tin của nhân viên
 (`messenger_menu_xin_gui`, 0134 — Meta giao lặp, hai lần giao song song: chỉ một lần gửi), liệt kê thư mục ảnh, gọi Send API
-**một lần** với mọi ảnh (`messaging_type: RESPONSE`, tối đa 30 ảnh), ghi kết quả (`messenger_menu_ghi_ket_qua`). Hỏng là
-hỏng: **không bao giờ gửi lại** (gửi lại có thể thành gửi hai lần), lỗi ghi vào bảng và đèn báo. Database không trả lời thì
-hàm không gửi (không chặn được gửi trùng). Graph API `v27.0` nằm trong một hằng `PHIEN_BAN_GRAPH`.
+**một lần** với mọi ảnh (`messaging_type: RESPONSE`, tối đa 30 ảnh), ghi kết quả (`messenger_menu_ghi_ket_qua`): **đã gửi**
+(Meta trả mã tin), **bị từ chối** (Meta hay kho ảnh — khách chưa nhận), **không chắc** (Meta không trả lời trong 30 giây, mất
+kết nối — có thể khách đã nhận), **quá 24 giờ** (bên dưới). Hỏng là hỏng: **không bao giờ gửi lại** (gửi lại có thể thành
+gửi hai lần). Database không trả lời thì hàm không gửi (không chặn được gửi trùng). Graph API `v27.0` nằm trong một hằng
+`PHIEN_BAN_GRAPH`.
+
+**Giới hạn 24 giờ của Meta:** App chỉ được trả lời trong 24 giờ kể từ tin gần nhất của khách. Hộp thư Trang cho nhân viên
+trả lời tới 7 ngày, nhưng App thì không (cần nhãn "nhân viên trả lời" — quyền `human_agent` phải xin Meta duyệt riêng; hàm
+này không dùng). Nhân viên gửi câu mẫu khi khách nhắn đã quá 24 giờ thì Meta từ chối các trang menu, hàm ghi "quá 24 giờ"
+(không tính là hỏng) — **những lần đó nhân viên gửi tay các trang còn lại**.
 
 **Dữ liệu:** bảng `messenger_menu_da_gui` giữ mã tin của nhân viên, PSID của khách **đã băm một chiều** (HMAC-SHA256 với App
-Secret), trạng thái, số ảnh, câu lỗi của Meta (không token, không địa chỉ ảnh); không lưu chữ của tin. Dòng quá 30 ngày tự
-xóa. Không vai nào đọc thẳng bảng; hai hàm chỉ khóa service_role của Edge Function gọi được.
+Secret), trạng thái, số ảnh, câu lỗi của Meta (không token, không địa chỉ ảnh); không lưu chữ của tin. Như phiên bot
+Messenger (0053), mỗi lần gửi menu xóa mọi dòng quá 30 ngày; ngưng dùng hẳn thì dòng cũ nằm lại tới lần gửi kế tiếp (muốn
+xóa ngay: SQL Editor `delete from messenger_menu_da_gui;`). Không vai nào đọc thẳng bảng; hai hàm chỉ khóa service_role của
+Edge Function gọi được.
 
-**Đèn "Gửi menu qua Messenger"** (bảng sức khỏe, khối Toàn thương hiệu; báo động xếp nhóm hệ thống): đỏ khi lần gửi gần nhất
-lỗi trong 60 phút qua (khách chỉ nhận câu mẫu và một ảnh, nhân viên gửi tay các trang còn lại); vàng khi có lỗi trong 7 ngày
-(lượt "đang gửi" kẹt quá 5 phút cũng tính là lỗi); chưa lượt nào trong 30 ngày thì "Chưa bật".
+**Đèn "Gửi menu qua Messenger"** (bảng sức khỏe, khối Toàn thương hiệu; báo động xếp nhóm hệ thống; chỉ đọc 30 ngày gần
+nhất): đỏ khi lần gửi gần nhất **bị từ chối** trong 60 phút qua và chưa lần nào gửi được sau đó (khách chỉ nhận câu mẫu và
+một ảnh, nhân viên gửi tay các trang còn lại); vàng khi có lần bị từ chối trong 7 ngày, hay lần **không chắc** (lượt "đang
+gửi" kẹt quá 5 phút cũng tính — xem lại cuộc trò chuyện); lần **quá 24 giờ** chỉ được kể trong câu, không đổi màu; chưa
+lượt nào trong 30 ngày thì "Chưa bật".
 
 ### Đưa lên chạy thật — việc của Khánh, theo thứ tự (sau khi PR được gộp)
 
@@ -969,8 +980,8 @@ lỗi trong 60 phút qua (khách chỉ nhận câu mẫu và một ảnh, nhân 
 lỗi 10) — khi đó cho App quyền trả lời trong phần định tuyến của Meta Business Suite; (b) Meta không ghi rõ echo của câu mẫu
 có ảnh đến thành một tin (chữ + ảnh) hay hai tin — hàm chỉ xét chữ nên cả hai cách đều chạy. Cả hai chỉ thấy khi thử ở bước 7.
 
-**Tạm dừng:** App → Messenger → Webhooks → bỏ đăng ký trường `message_echoes` (hay xóa bí mật `MESSENGER_PAGE_TOKEN`: hàm
-trả 503, không gửi gì). Nhân viên vẫn gửi câu mẫu như cũ.
+**Tạm dừng:** App → Messenger → Webhooks → bỏ đăng ký trường `message_echoes` của Trang. **Đừng** tạm dừng bằng cách xóa bí
+mật: hàm trả 503 cho mọi tin trên Trang, Meta coi webhook là hỏng và có thể tự tắt nó. Nhân viên vẫn gửi câu mẫu như cũ.
 
 Chi phí: mỗi tin trên Trang (của khách, của nhân viên) là một lượt gọi Edge Function (trong hạn mức gói Supabase); Send API
 miễn phí.

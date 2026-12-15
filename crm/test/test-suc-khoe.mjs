@@ -416,7 +416,7 @@ await nhom('11 · WEB ĐỌC ĐÚNG TÊN TỪNG Ô (database thật → lib/suc-
     // 0132: đèn Báo đặt bàn cho nhân viên (test-dat-ban-zalo.mjs thử từng ô; 0133 thêm điện thoại vào so_nhom).
     dat_ban_zalo: ['so_nhom', 'lan_chay_cuoi', 'loi_cuoi_luc', 'da_gui_24h', 'hong_24h', 'chua_bao'],
     // 0134: đèn Gửi menu qua Messenger (test-messenger-gui-menu.mjs nhóm 3 thử từng ô).
-    messenger_menu: ['lan_cuoi', 'gui_cuoi', 'loi_cuoi', 'gui_7_ngay', 'loi_7_ngay'],
+    messenger_menu: ['lan_cuoi', 'gui_cuoi', 'loi_cuoi', 'gui_7_ngay', 'loi_7_ngay', 'khong_ro_7_ngay', 'qua_24h_7_ngay'],
     chi_nhanh:  ['id', 'ma', 'ten', 'ipos', 'tin_zalo', 'dat_ban', 'tuyen_dung', 'so_kho', 'can'],
     ipos:       ['co_cau_hinh', 'bat', 'cau_hinh_du', 'den', 'mat_ket_noi', 'loi_tu_luc', 'nhan_hd_luc', 'gio_mat_ket_noi',
                  'dang_tru_kho', 'cho_xu_ly', 'dong_loi', 'bat_luc', 'cron_cuoi'],

@@ -15,8 +15,9 @@
  *   3. gio-vn — không áp dụng: không ngày giờ VN nào (dọn 30 ngày và đèn tính theo now(), khoảng thời gian tương đối).
  *   4. chu-va-so — câu mở đầu so sau khi chuẩn hóa NFC, gộp khoảng trắng, không phân biệt hoa thường; thiếu dấu thì không
  *      khớp; tên ảnh xếp theo từng ký tự ("02_…" trước "10_…").
- *   5. mat-mang — Meta từ chối (mã 10, 2018300), Meta 200 không message_id, mạng hỏng, Storage hỏng / trống, database
- *      hỏng: không ném lỗi, không gửi lại, token / PSID không lọt vào bảng hay log.
+ *   5. mat-mang — Meta từ chối (loi), quá 24 giờ (mã 10 / 2018278 → qua_24h), Meta 200 không message_id, mất kết nối,
+ *      hết giờ (khong_ro — có thể khách đã nhận, không nói chắc), Storage hỏng / trống, database hỏng: không ném lỗi,
+ *      không gửi lại, token / PSID / khóa database không lọt vào bảng hay log.
  *   6. ton-kho — không áp dụng: không đụng kho.
  *   7. cau-chu — không câu raise mới; không chữ nào hiện cho khách (hàm chỉ gửi ảnh).
  *   8. migration — 0134 chạy sau 0132: thân suc_khoe_so_lieu nguyên văn 0132, chỉ thêm ô messenger_menu.
@@ -35,8 +36,8 @@ const MIG = join(GOC, 'crm', 'supabase', 'migrations');
 const THU_MUC_HAM = join(GOC, 'crm', 'supabase', 'functions', 'messenger-gui-menu');
 const XL = await import(pathToFileURL(join(THU_MUC_HAM, 'xu-ly.ts')).href);
 const { xuLyYeuCau, tachTinMenu, laTinMenu, chuanHoaChu, kiemChuKy, bangNhauHang, xacMinhWebhook, bamPsid, chonAnh,
-        thanGuiAnh, moTaLoiMeta, lamSach, thieuBiMat, quenDaBao, diaChiAnh, CAU_MO_DAU_MENU, PHIEN_BAN_GRAPH, URL_GUI_TIN,
-        ANH_TOI_DA, KHO_ANH, THU_MUC_ANH, TIN_TOI_DA, BODY_TOI_DA } = XL;
+        thanGuiAnh, moTaLoiMeta, lamSach, thieuBiMat, quenDaBao, diaChiAnh, laQua24h, goiSendApi, CAU_MO_DAU_MENU,
+        PHIEN_BAN_GRAPH, URL_GUI_TIN, ANH_TOI_DA, KHO_ANH, THU_MUC_ANH, TIN_TOI_DA, BODY_TOI_DA, HET_GIO_META_MS } = XL;
 
 const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — GỬI ĐỦ MENU QUA MESSENGER (0134)');
 const { db, cnA, cnB, duoi, duoiAnon } = await dungDatabase();
@@ -58,7 +59,7 @@ const TEN_ANH = ['02_sot-kimchi.jpg', '03_tartare-salad.jpg', '04_com.jpg', '05_
 
 const HAM = [
   ['messenger_menu_xin_gui', `select messenger_menu_xin_gui('m.quyen', '${'a'.repeat(64)}') as r`],
-  ['messenger_menu_ghi_ket_qua', `select messenger_menu_ghi_ket_qua('m.quyen', true, 8, null) as r`],
+  ['messenger_menu_ghi_ket_qua', `select messenger_menu_ghi_ket_qua('m.quyen', 'da_gui', 8, null) as r`],
 ];
 const BANG = 'messenger_menu_da_gui';
 
@@ -199,22 +200,33 @@ await nhom('2 · GIỮ CHỖ VÀ GHI KẾT QUẢ — mỗi mid một lần', asy
   ok('Bảng không có cột chữ của tin hay PSID thô', JSON.stringify(cot.map(c => c.column_name))
     === '["mid","psid_bam","nhan_luc","trang_thai","so_anh","loi","xong_luc"]', JSON.stringify(cot));
 
-  r = await rpc('messenger_menu_ghi_ket_qua', { p_mid: 'm.a', p_ok: true, p_so_anh: 8, p_loi: 'bỏ qua khi ok' });
+  for (const kq of ['', 'xong', null, 'DA_GUI']) {
+    r = await rpc('messenger_menu_ghi_ket_qua', { p_mid: 'm.a', p_ket_qua: kq, p_so_anh: 8, p_loi: null });
+    ok(`Kết quả lạ ${JSON.stringify(kq)} → ok: false, ly_do sai, dòng vẫn dang_gui`, r.data?.ok === false && r.data.ly_do === 'sai'
+      && (await dong('m.a'))?.trang_thai === 'dang_gui', JSON.stringify(r));
+  }
+  r = await rpc('messenger_menu_ghi_ket_qua', { p_mid: 'm.a', p_ket_qua: 'da_gui', p_so_anh: 8, p_loi: 'bỏ qua khi ok' });
   const a1 = await dong('m.a');
   ok('Ghi ok → da_gui, 8 ảnh, không câu lỗi, có xong_luc', r.data?.ok === true && r.data.trang_thai === 'da_gui'
     && a1.trang_thai === 'da_gui' && a1.so_anh === 8 && a1.loi === null && a1.xong_luc !== null, JSON.stringify([r, a1]));
-  r = await rpc('messenger_menu_ghi_ket_qua', { p_mid: 'm.a', p_ok: false, p_so_anh: 1, p_loi: 'muộn' });
+  r = await rpc('messenger_menu_ghi_ket_qua', { p_mid: 'm.a', p_ket_qua: 'loi', p_so_anh: 1, p_loi: 'muộn' });
   const a2 = await dong('m.a');
   ok('Ghi lần hai (dòng đã xong) → ok: false, không đổi gì', r.data?.ok === false && a2.trang_thai === 'da_gui' && a2.so_anh === 8
     && a2.loi === null, JSON.stringify([r, a2]));
-  r = await rpc('messenger_menu_ghi_ket_qua', { p_mid: 'm.khong-co', p_ok: true, p_so_anh: 8, p_loi: null });
+  r = await rpc('messenger_menu_ghi_ket_qua', { p_mid: 'm.khong-co', p_ket_qua: 'da_gui', p_so_anh: 8, p_loi: null });
   ok('Ghi mid không có → ok: false', r.data?.ok === false, JSON.stringify(r));
-  r = await rpc('messenger_menu_ghi_ket_qua', { p_mid: 'm.song', p_ok: false, p_so_anh: 99, p_loi: 'x'.repeat(900) });
+  r = await rpc('messenger_menu_ghi_ket_qua', { p_mid: 'm.song', p_ket_qua: 'loi', p_so_anh: 99, p_loi: 'x'.repeat(900) });
   const s = await dong('m.song');
   ok('Ghi lỗi: số ảnh kẹp 30, câu lỗi cắt 500 ký tự', s.trang_thai === 'loi' && s.so_anh === 30 && s.loi.length === 500, JSON.stringify(s).slice(0, 200));
-  r = await rpc('messenger_menu_ghi_ket_qua', { p_mid: 'm.hoa', p_ok: false, p_so_anh: -3, p_loi: '   ' });
+  r = await rpc('messenger_menu_ghi_ket_qua', { p_mid: 'm.hoa', p_ket_qua: 'loi', p_so_anh: -3, p_loi: '   ' });
   const h = await dong('m.hoa');
   ok('Ghi lỗi không câu → "Lỗi không rõ", số ảnh âm → 0', h.trang_thai === 'loi' && h.loi === 'Lỗi không rõ' && h.so_anh === 0, JSON.stringify(h));
+  for (const kq of ['khong_ro', 'qua_24h']) {
+    await rpc('messenger_menu_xin_gui', { p_mid: `m.${kq}`, p_psid_bam: bam });
+    r = await rpc('messenger_menu_ghi_ket_qua', { p_mid: `m.${kq}`, p_ket_qua: ` ${kq} `, p_so_anh: 8, p_loi: 'câu của Meta' });
+    const k = await dong(`m.${kq}`);
+    ok(`Ghi ${kq} → trạng thái ${kq}, giữ câu lỗi`, r.data?.ok === true && k.trang_thai === kq && k.loi === 'câu của Meta', JSON.stringify(k));
+  }
 
   // Dọn 30 ngày ở mỗi lần giữ chỗ.
   await db.query(`insert into ${BANG} (mid, psid_bam, nhan_luc, trang_thai) values
@@ -228,22 +240,33 @@ await nhom('3 · ĐÈN SỨC KHỎE — ô messenger_menu của suc_khoe_so_lieu
   await donSach();
   let o = await oSucKhoe();
   ok('Bảng trống: mọi mốc null, 0 lượt', o && o.lan_cuoi === null && o.gui_cuoi === null && o.loi_cuoi === null
-    && o.gui_7_ngay === 0 && o.loi_7_ngay === 0, JSON.stringify(o));
+    && o.gui_7_ngay === 0 && o.loi_7_ngay === 0 && o.khong_ro_7_ngay === 0 && o.qua_24h_7_ngay === 0, JSON.stringify(o));
   const bam = 'c'.repeat(64);
   await db.query(`insert into ${BANG} (mid, psid_bam, nhan_luc, trang_thai) values
-    ('s.gui1h',  $1, now() - interval '1 hour', 'da_gui'),
-    ('s.gui8d',  $1, now() - interval '8 days', 'da_gui'),
-    ('s.loi2h',  $1, now() - interval '2 hours', 'loi'),
-    ('s.loi8d',  $1, now() - interval '8 days', 'loi'),
-    ('s.ket10p', $1, now() - interval '10 minutes', 'dang_gui'),
-    ('s.dang1p', $1, now() - interval '1 minute', 'dang_gui')`, [bam]);
+    ('s.gui1h',   $1, now() - interval '1 hour', 'da_gui'),
+    ('s.gui8d',   $1, now() - interval '8 days', 'da_gui'),
+    ('s.loi2h',   $1, now() - interval '2 hours', 'loi'),
+    ('s.loi8d',   $1, now() - interval '8 days', 'loi'),
+    ('s.ro3h',    $1, now() - interval '3 hours', 'khong_ro'),
+    ('s.q24h',    $1, now() - interval '4 hours', 'qua_24h'),
+    ('s.q24h8d',  $1, now() - interval '8 days', 'qua_24h'),
+    ('s.ket10p',  $1, now() - interval '10 minutes', 'dang_gui'),
+    ('s.dang1p',  $1, now() - interval '1 minute', 'dang_gui')`, [bam]);
   o = await oSucKhoe();
   const phut = t => (Date.now() - new Date(t).getTime()) / 60000;
   ok('gui_7_ngay = 1 (dòng 8 ngày không tính)', o.gui_7_ngay === 1, JSON.stringify(o));
-  ok('loi_7_ngay = 2: lỗi 2 giờ + "đang gửi" kẹt quá 5 phút; đang gửi 1 phút chưa là lỗi', o.loi_7_ngay === 2, JSON.stringify(o));
+  ok('loi_7_ngay = 1: chỉ lần bị từ chối 2 giờ (dòng 8 ngày không tính)', o.loi_7_ngay === 1, JSON.stringify(o));
+  ok('khong_ro_7_ngay = 2: không chắc 3 giờ + "đang gửi" kẹt quá 5 phút; đang gửi 1 phút chưa tính', o.khong_ro_7_ngay === 2, JSON.stringify(o));
+  ok('qua_24h_7_ngay = 1 (dòng 8 ngày không tính)', o.qua_24h_7_ngay === 1, JSON.stringify(o));
   ok('lan_cuoi = lượt mới nhất (1 phút)', Math.abs(phut(o.lan_cuoi) - 1) < 0.5, o.lan_cuoi);
   ok('gui_cuoi = 1 giờ trước', Math.abs(phut(o.gui_cuoi) - 60) < 0.5, o.gui_cuoi);
-  ok('loi_cuoi = lượt kẹt 10 phút (mới hơn lỗi 2 giờ)', Math.abs(phut(o.loi_cuoi) - 10) < 0.5, o.loi_cuoi);
+  ok('loi_cuoi = lần bị từ chối 2 giờ trước (lượt kẹt, không chắc, quá 24 giờ không tính)', Math.abs(phut(o.loi_cuoi) - 120) < 0.5, o.loi_cuoi);
+  await donSach();
+  // Chỉ 30 ngày gần nhất: ngưng dùng thì đèn về "Chưa bật", dù dòng cũ chưa bị dọn.
+  await db.query(`insert into ${BANG} (mid, psid_bam, nhan_luc, trang_thai) values
+    ('s.gui40d', $1, now() - interval '40 days', 'da_gui'), ('s.loi35d', $1, now() - interval '35 days', 'loi')`, [bam]);
+  o = await oSucKhoe();
+  ok('Dòng quá 30 ngày (chưa dọn) không vào ô: mọi mốc null', o.lan_cuoi === null && o.gui_cuoi === null && o.loi_cuoi === null, JSON.stringify(o));
   await donSach();
 });
 
@@ -259,7 +282,7 @@ await nhom('4 · MIGRATION — thân suc_khoe_so_lieu nguyên văn 0132, chỉ t
   const moi = than(tep('0134_'));
   ok('Thấy thân suc_khoe_so_lieu ở 0132 và 0134', !!cu && !!moi);
   const dau = moi.findIndex(l => l.includes('0134 · đèn'));
-  const cuoi = moi.findIndex(l => l.includes('from messenger_menu_da_gui g),'));
+  const cuoi = moi.findIndex(l => l.includes("where g.nhan_luc > now() - interval '30 days'),"));
   ok('Ô mới nằm ngay trước \'chi_nhanh\', v_ds', dau > 0 && cuoi > dau && moi[cuoi + 1] === "    'chi_nhanh', v_ds);");
   const bo = [...moi.slice(0, dau), ...moi.slice(cuoi + 1)];
   ok('Bỏ ô mới ra thì 0134 y hệt 0132 từng dòng', JSON.stringify(bo) === JSON.stringify(cu),
@@ -514,23 +537,40 @@ await nhom('11 · MẤT MẠNG, META TỪ CHỐI, KHO TRỐNG — không ném, k
     return { ...m, res, d: await dong(mid) };
   };
 
-  let t = await thu('m.ma10', { meta: () => Response.json({ error: { message: `(#10) This message is sent outside of allowed window. access_token=${PAGE_TOKEN}`,
-    type: 'OAuthException', code: 10, error_subcode: 2018300, fbtrace_id: 'Abc' } }, { status: 400 }) });
-  ok('Meta mã 10 / 2018300 → 200 cho Meta, gửi một lần, ghi loi kèm mã', t.res.status === 200 && t.goi.meta.length === 1
-    && t.d?.trang_thai === 'loi' && t.d.so_anh === 8 && t.d.loi.includes('mã 10/2018300') && t.d.loi.includes('Meta HTTP 400'), JSON.stringify(t.d));
+  let t = await thu('m.quyen', { meta: () => Response.json({ error: { message: `(#10) Application does not have permission for this action access_token=${PAGE_TOKEN}`,
+    type: 'OAuthException', code: 10, error_subcode: 2018065, fbtrace_id: 'Abc' } }, { status: 400 }) });
+  ok('Meta từ chối (mã 10 khác) → 200 cho Meta, gửi một lần, ghi loi kèm mã', t.res.status === 200 && t.goi.meta.length === 1
+    && t.d?.trang_thai === 'loi' && t.d.so_anh === 8 && t.d.loi.includes('mã 10/2018065') && t.d.loi.includes('Meta HTTP 400'), JSON.stringify(t.d));
   ok('Câu lỗi trong bảng không có token', !t.d.loi.includes(PAGE_TOKEN) && !t.d.loi.includes('EAA'), t.d.loi);
-  ok('Log có dòng Send API từ chối, không token', t.log.some(c => c.includes('Send API từ chối')) && !t.log.join('\n').includes(PAGE_TOKEN));
+  ok('Log có dòng Send API → loi, không token', t.log.some(c => c.includes('Send API (8 ảnh) → loi')) && !t.log.join('\n').includes(PAGE_TOKEN));
   const lai = taoMoiTruong();
-  await xuLyYeuCau(yeuCau(webhook([echo({ mid: 'm.ma10' })])), lai.pt);
+  await xuLyYeuCau(yeuCau(webhook([echo({ mid: 'm.quyen' })])), lai.pt);
   giuLog(lai.log);
-  ok('Meta giao lại tin đã lỗi → không gửi lại', lai.goi.meta.length === 0 && (await dong('m.ma10'))?.trang_thai === 'loi');
+  ok('Meta giao lại tin đã lỗi → không gửi lại', lai.goi.meta.length === 0 && (await dong('m.quyen'))?.trang_thai === 'loi');
+
+  t = await thu('m.qua24h', { meta: () => Response.json({ error: { message: '(#10) This message is sent outside of allowed window.',
+    type: 'OAuthException', code: 10, error_subcode: 2018278, fbtrace_id: 'Abc' } }, { status: 400 }) });
+  ok('Meta mã 10 / 2018278 (quá 24 giờ từ tin của khách) → qua_24h, không phải lỗi', t.d?.trang_thai === 'qua_24h'
+    && t.d.loi.includes('mã 10/2018278'), JSON.stringify(t.d));
+  ok('laQua24h: theo mã 10/2018278 hay theo câu "outside of allowed window"; mã 10 khác thì không',
+    laQua24h({ code: 10, error_subcode: 2018278 }) && laQua24h({ code: '10', error_subcode: '2018278' })
+    && laQua24h({ code: 10, message: '(#10) This message is sent outside of allowed window. Learn more…' })
+    && !laQua24h({ code: 10, error_subcode: 2018065, message: 'no permission' }) && !laQua24h(null) && !laQua24h('x'));
 
   t = await thu('m.khongid', { meta: () => Response.json({ recipient_id: PSID }) });
-  ok('Meta 200 nhưng không message_id → loi (không ghi "đã gửi" giả)', t.d?.trang_thai === 'loi' && t.d.loi.includes('message_id'), JSON.stringify(t.d));
+  ok('Meta 200 nhưng không message_id → khong_ro (không ghi "đã gửi" giả, cũng không nói chắc là chưa tới)',
+    t.d?.trang_thai === 'khong_ro' && t.d.loi.includes('message_id'), JSON.stringify(t.d));
 
   t = await thu('m.mang', { meta: () => { throw new TypeError(`fetch failed ${URL_GUI_TIN}?access_token=${encodeURIComponent(PAGE_TOKEN)}`); } });
-  ok('Mạng tới Meta hỏng → 200, loi "Không tới được Meta", không token', t.res.status === 200 && t.d?.trang_thai === 'loi'
-    && t.d.loi.startsWith('Không tới được Meta') && !t.d.loi.includes(PAGE_TOKEN) && !t.d.loi.includes(encodeURIComponent(PAGE_TOKEN)), JSON.stringify(t.d));
+  ok('Mất kết nối với Meta → 200, khong_ro "Mất kết nối với Meta", không token', t.res.status === 200 && t.d?.trang_thai === 'khong_ro'
+    && t.d.loi.startsWith('Mất kết nối với Meta') && !t.d.loi.includes(PAGE_TOKEN) && !t.d.loi.includes(encodeURIComponent(PAGE_TOKEN)), JSON.stringify(t.d));
+
+  // Hết giờ: Meta treo — fetch giả nghe signal như fetch thật.
+  const treo = (url, init) => new Promise((_, tu) => init.signal.addEventListener('abort', () => tu(init.signal.reason)));
+  const h = await goiSendApi(PAGE_TOKEN, thanGuiAnh(PSID, ['https://x/a.jpg']), treo, 50);
+  ok('Meta không trả lời kịp → khong_ro "không trả lời trong … giây", không ném', h.ok === false && h.ketQua === 'khong_ro'
+    && /^Meta không trả lời trong \d+ giây — không chắc khách đã nhận$/.test(h.cau), JSON.stringify(h));
+  ok(`Chờ Meta tối đa ${HET_GIO_META_MS / 1000} giây (Meta tải ảnh trước khi trả lời)`, HET_GIO_META_MS === 30_000);
 
   t = await thu('m.html', { meta: () => new Response('<html>502 Bad Gateway</html>', { status: 502 }) });
   ok('Meta trả HTML 502 → loi "Meta HTTP 502"', t.d?.trang_thai === 'loi' && t.d.loi === 'Meta HTTP 502', JSON.stringify(t.d));
@@ -543,6 +583,9 @@ await nhom('11 · MẤT MẠNG, META TỪ CHỐI, KHO TRỐNG — không ném, k
   t = await thu('m.kho400', { storage: () => Response.json({ statusCode: '404', error: 'Bucket not found', message: 'Bucket not found' }, { status: 400 }) });
   ok('Storage báo lỗi → không gọi Meta, loi "Storage: HTTP 400 …"', t.goi.meta.length === 0 && t.d?.trang_thai === 'loi'
     && t.d.loi.startsWith('Storage: HTTP 400') && t.d.loi.includes('Bucket not found'), JSON.stringify(t.d));
+  t = await thu('m.khokhoa', { storage: () => Response.json({ error: `Invalid JWT ${KHOA_DB} apikey=${KHOA_DB}` }, { status: 403 }) });
+  ok('Câu lỗi của Storage cũng đi qua lamSach: không khóa database', t.d?.trang_thai === 'loi' && t.d.loi.startsWith('Storage: HTTP 403')
+    && !t.d.loi.includes(KHOA_DB) && !t.log.join('\n').includes(KHOA_DB), JSON.stringify(t.d));
   t = await thu('m.khomang', { storage: () => { throw new TypeError('fetch failed'); } });
   ok('Mạng tới Storage hỏng → không gọi Meta, loi', t.goi.meta.length === 0 && t.d?.trang_thai === 'loi', JSON.stringify(t.d));
   t = await thu('m.khola', { storage: () => Response.json({ khong: 'phai danh sach' }) });

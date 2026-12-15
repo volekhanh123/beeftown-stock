@@ -15,13 +15,16 @@
 --   ứng với tin của khách — đây là nút bấm hộ nhân viên, không phải bot.
 --   · messenger_menu_xin_gui(): giữ chỗ theo mid của tin nhân viên (insert … on conflict do nothing). Meta giao lặp
 --     webhook, hai lần giao chạy song song: chỉ lần giữ được chỗ mới gửi. Cũng dọn dòng quá 30 ngày.
---   · messenger_menu_ghi_ket_qua(): sau lần gọi Send API — 'da_gui' (Meta trả message_id) hay 'loi' (mã và câu lỗi của
---     Meta, không token, không địa chỉ ảnh). Không bao giờ gửi lại: hỏng là hỏng, đèn sức khỏe báo.
+--   · messenger_menu_ghi_ket_qua(): sau lần gọi Send API — 'da_gui' (Meta trả message_id), 'loi' (Meta hay kho ảnh từ
+--     chối: khách chưa nhận), 'khong_ro' (hết giờ chờ, mất mạng, Meta không trả message_id: có thể khách đã nhận),
+--     'qua_24h' (Meta từ chối vì tin gần nhất của khách đã quá 24 giờ — giới hạn của Meta, không phải hỏng). Câu lỗi là
+--     mã và câu của Meta, không token, không địa chỉ ảnh. Không bao giờ gửi lại: gửi lại có thể thành gửi hai lần.
 --   Hai hàm CHỈ service_role gọi được (khóa Supabase tự cấp cho Edge Function); bảng không vai nào đọc / ghi thẳng.
 --
 -- DỮ LIỆU CÁ NHÂN: không lưu chữ của tin, không PSID thô — chỉ mid của tin nhân viên và psid_bam = HMAC-SHA256(PSID,
 --   MESSENGER_APP_SECRET), không đọc ngược ra tài khoản Facebook (đúng lời trang Quyền riêng tư: "mã nhận diện đã được mã
---   hóa một chiều", "tự xóa sau 30 ngày"). Mỗi dòng bị xóa 30 ngày sau lúc nhận.
+--   hóa một chiều"). Dọn như phiên Messenger (0053): mỗi lần giữ chỗ xóa mọi dòng quá 30 ngày; đèn chỉ đọc 30 ngày gần
+--   nhất. Ngưng dùng hẳn thì dòng cũ nằm lại tới lần gửi kế tiếp — muốn xóa ngay: delete from messenger_menu_da_gui.
 --
 -- ĐÈN SỨC KHỎE: suc_khoe_so_lieu thêm ô messenger_menu — đèn "Gửi menu qua Messenger" (web/src/lib/suc-khoe.ts).
 --
@@ -44,11 +47,12 @@ create table messenger_menu_da_gui (
   trang_thai  text not null default 'dang_gui',
   so_anh      integer not null default 0,            -- số ảnh đã gửi kèm (hay định gửi, khi lỗi)
   loi         text,                                  -- mã và câu lỗi của Meta / Storage — không token, không địa chỉ
+                                                     -- (mọi trạng thái trừ da_gui)
   xong_luc    timestamptz,                           -- lúc ghi kết quả
 
   constraint messenger_menu_da_gui_mid check (char_length(mid) between 1 and 300),
   constraint messenger_menu_da_gui_psid check (psid_bam ~ '^[0-9a-f]{64}$'),
-  constraint messenger_menu_da_gui_trang_thai check (trang_thai in ('dang_gui', 'da_gui', 'loi')),
+  constraint messenger_menu_da_gui_trang_thai check (trang_thai in ('dang_gui', 'da_gui', 'loi', 'khong_ro', 'qua_24h')),
   constraint messenger_menu_da_gui_so_anh check (so_anh between 0 and 30),
   constraint messenger_menu_da_gui_loi check (char_length(coalesce(loi, '')) <= 500)
 );
@@ -99,10 +103,11 @@ comment on function messenger_menu_xin_gui(text, text) is
 -- =============================================================================
 -- 3 · GHI KẾT QUẢ — sau lần gọi Send API
 -- =============================================================================
--- Chỉ dòng còn 'dang_gui' được ghi: gọi lại với dòng đã xong không đổi gì ({ ok: false }).
+-- p_ket_qua: 'da_gui' | 'loi' | 'khong_ro' | 'qua_24h' (đầu file). Chỉ dòng còn 'dang_gui' được ghi: gọi lại với dòng đã
+-- xong không đổi gì ({ ok: false }).
 create or replace function messenger_menu_ghi_ket_qua(
   p_mid text,
-  p_ok boolean,
+  p_ket_qua text,
   p_so_anh integer default 0,
   p_loi text default null
 )
@@ -113,12 +118,16 @@ security definer
 set search_path = public
 as $$
 declare
+  v_kq text := btrim(coalesce(p_ket_qua, ''));
   v_tt text;
 begin
+  if v_kq not in ('da_gui', 'loi', 'khong_ro', 'qua_24h') then
+    return jsonb_build_object('ok', false, 'ly_do', 'sai');
+  end if;
   update messenger_menu_da_gui
-     set trang_thai = case when p_ok then 'da_gui' else 'loi' end,
+     set trang_thai = v_kq,
          so_anh     = greatest(0, least(coalesce(p_so_anh, 0), 30)),
-         loi        = case when p_ok then null else left(coalesce(nullif(btrim(p_loi), ''), 'Lỗi không rõ'), 500) end,
+         loi        = case when v_kq = 'da_gui' then null else left(coalesce(nullif(btrim(p_loi), ''), 'Lỗi không rõ'), 500) end,
          xong_luc   = now()
    where mid = btrim(coalesce(p_mid, '')) and trang_thai = 'dang_gui'
   returning trang_thai into v_tt;
@@ -129,15 +138,15 @@ begin
 end;
 $$;
 
-comment on function messenger_menu_ghi_ket_qua(text, boolean, integer, text) is
-  'Edge Function messenger-gui-menu (0134, chỉ service_role): ghi kết quả một lần gửi menu — da_gui (Meta trả message_id) hay loi (câu lỗi đã sạch token). Chỉ dòng còn dang_gui; gọi lại không đổi gì.';
+comment on function messenger_menu_ghi_ket_qua(text, text, integer, text) is
+  'Edge Function messenger-gui-menu (0134, chỉ service_role): ghi kết quả một lần gửi menu — da_gui (Meta trả message_id), loi (bị từ chối), khong_ro (có thể đã tới khách), qua_24h (quá 24 giờ từ tin của khách); câu lỗi đã sạch token. Chỉ dòng còn dang_gui; gọi lại không đổi gì.';
 
 
 -- =============================================================================
 -- 4 · suc_khoe_so_lieu — THÊM Ô messenger_menu (đèn "Gửi menu qua Messenger")
 -- =============================================================================
--- Chép nguyên văn bản 0132, thêm một ô trước 'chi_nhanh'. Lượt 'dang_gui' quá 5 phút = hàm chết giữa chừng (không biết
--- khách đã nhận chưa): tính là lỗi. "Lần gần nhất hỏng" so loi_cuoi với gui_cuoi (cùng mốc nhan_luc).
+-- Chép nguyên văn bản 0132, thêm một ô trước 'chi_nhanh'. Chỉ đọc 30 ngày gần nhất. Lượt 'dang_gui' quá 5 phút = hàm chết
+-- giữa chừng (không biết khách đã nhận chưa): đếm như 'khong_ro'. "Lần gần nhất bị từ chối" so loi_cuoi với gui_cuoi.
 create or replace function suc_khoe_so_lieu(p_chi_nhanh_ids uuid[], p_lech jsonb default null)
 returns jsonb
 language plpgsql
@@ -339,18 +348,20 @@ begin
       from dat_ban_zalo_cau_hinh c
       where c.id = 1),
     -- 0134 · đèn "Gửi menu qua Messenger" — Edge Function messenger-gui-menu gửi thêm các trang menu khi nhân viên
-    -- trả lời mẫu "menu". Lượt 'dang_gui' quá 5 phút = hàm chết giữa chừng: tính là lỗi.
+    -- trả lời mẫu "menu". 30 ngày gần nhất; lượt 'dang_gui' quá 5 phút = hàm chết giữa chừng: đếm như khong_ro.
     'messenger_menu', (
       select jsonb_build_object(
-        'lan_cuoi',   max(g.nhan_luc),
-        'gui_cuoi',   max(g.nhan_luc) filter (where g.trang_thai = 'da_gui'),
-        'loi_cuoi',   max(g.nhan_luc) filter (where g.trang_thai = 'loi'
-                                                 or (g.trang_thai = 'dang_gui' and g.nhan_luc < now() - interval '5 minutes')),
-        'gui_7_ngay', count(*) filter (where g.trang_thai = 'da_gui' and g.nhan_luc > now() - interval '7 days'),
-        'loi_7_ngay', count(*) filter (where (g.trang_thai = 'loi'
-                                              or (g.trang_thai = 'dang_gui' and g.nhan_luc < now() - interval '5 minutes'))
-                                         and g.nhan_luc > now() - interval '7 days'))
-      from messenger_menu_da_gui g),
+        'lan_cuoi',        max(g.nhan_luc),
+        'gui_cuoi',        max(g.nhan_luc) filter (where g.trang_thai = 'da_gui'),
+        'loi_cuoi',        max(g.nhan_luc) filter (where g.trang_thai = 'loi'),
+        'gui_7_ngay',      count(*) filter (where g.trang_thai = 'da_gui' and g.nhan_luc > now() - interval '7 days'),
+        'loi_7_ngay',      count(*) filter (where g.trang_thai = 'loi' and g.nhan_luc > now() - interval '7 days'),
+        'khong_ro_7_ngay', count(*) filter (where (g.trang_thai = 'khong_ro'
+                                                   or (g.trang_thai = 'dang_gui' and g.nhan_luc < now() - interval '5 minutes'))
+                                              and g.nhan_luc > now() - interval '7 days'),
+        'qua_24h_7_ngay',  count(*) filter (where g.trang_thai = 'qua_24h' and g.nhan_luc > now() - interval '7 days'))
+      from messenger_menu_da_gui g
+      where g.nhan_luc > now() - interval '30 days'),
     'chi_nhanh', v_ds);
 end;
 $$;
@@ -372,13 +383,13 @@ end;
 $$;
 
 revoke execute on function messenger_menu_xin_gui(text, text) from public;
-revoke execute on function messenger_menu_ghi_ket_qua(text, boolean, integer, text) from public;
+revoke execute on function messenger_menu_ghi_ket_qua(text, text, integer, text) from public;
 do $$
 declare
   v_ham text;
   v_ds  text[] := array[
     'messenger_menu_xin_gui(text, text)',
-    'messenger_menu_ghi_ket_qua(text, boolean, integer, text)'];
+    'messenger_menu_ghi_ket_qua(text, text, integer, text)'];
 begin
   foreach v_ham in array v_ds loop
     if exists (select 1 from pg_roles where rolname = 'anon') then

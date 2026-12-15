@@ -172,12 +172,13 @@ export interface SucKhoeTho {
                    hong_24h: number; chua_bao: number };
   /**
    * 0134 · Edge Function messenger-gui-menu: nhân viên trả lời mẫu "menu" trên Messenger → hàm gửi nốt các trang menu.
-   * Mốc của lượt mới nhất / lần gửi được gần nhất / lần lỗi gần nhất (lỗi = Meta, Storage từ chối, hay lượt "đang gửi"
-   * kẹt quá 5 phút); số lần gửi được và lỗi trong 7 ngày. Bảng chỉ giữ 30 ngày. Thiếu ô (database chưa chạy 0134) →
+   * Chỉ 30 ngày gần nhất. Mốc của lượt mới nhất / lần gửi được gần nhất / lần bị từ chối gần nhất (Meta, kho ảnh — khách
+   * chưa nhận); trong 7 ngày: số lần gửi được, bị từ chối, không chắc (hết giờ chờ Meta, mất mạng, lượt "đang gửi" kẹt quá
+   * 5 phút — có thể khách đã nhận), quá 24 giờ (giới hạn của Meta, không phải hỏng). Thiếu ô (database chưa chạy 0134) →
    * "Chưa bật".
    */
   messenger_menu?: { lan_cuoi: string | null; gui_cuoi: string | null; loi_cuoi: string | null; gui_7_ngay: number;
-                     loi_7_ngay: number };
+                     loi_7_ngay: number; khong_ro_7_ngay: number; qua_24h_7_ngay: number };
   /** Gắn thêm từ suc_khoe_sao_luu() (docSucKhoeVaSaoLuu). undefined: database chưa chạy 0058; null: không đọc được. */
   sao_luu?: SaoLuuTho | null;
   chi_nhanh: ChiNhanhTho[];
@@ -735,24 +736,37 @@ const XEM_LOG_GUI_MENU: Cau = {
 };
 function denGuiMenu(t: Partial<NonNullable<SucKhoeTho['messenger_menu']>> | undefined, bayGio: number, nn: NgonNguNB): Den {
   if (!t) return denTat('messenger_menu', { vi: 'Chưa có số liệu — database chưa chạy migration 0134.', en: 'No data yet — the database has not run migration 0134.' }, null, nn);
-  const cuoi = ms(t.lan_cuoi), gui = ms(t.gui_cuoi), loi = ms(t.loi_cuoi), gui7 = so(t.gui_7_ngay), loi7 = so(t.loi_7_ngay);
+  const cuoi = ms(t.lan_cuoi), gui = ms(t.gui_cuoi), loi = ms(t.loi_cuoi);
+  const gui7 = so(t.gui_7_ngay), loi7 = so(t.loi_7_ngay), khongRo7 = so(t.khong_ro_7_ngay), qua24 = so(t.qua_24h_7_ngay);
   if (cuoi === null) return denTat('messenger_menu', {
     vi: 'Chưa gửi menu lần nào trong 30 ngày qua — chưa nối webhook, hay nhân viên chưa dùng câu trả lời mẫu "menu".',
     en: 'No menu sent in the last 30 days — the webhook is not connected yet, or staff have not used the "menu" saved reply.' }, null, nn);
   const vd: VanDe[] = [];
+  // Bị từ chối (Meta, kho ảnh): chắc chắn khách chưa nhận. Không đỏ khi sau đó đã gửi được — hàm đã chạy lại.
   if (loi !== null && bayGio - loi <= PHUT_LOI_GUI_MENU * 60000 && (gui === null || loi >= gui)) vd.push({ muc: 'do', cau: {
-    vi: `Lần gửi menu gần nhất bị lỗi (${tuTruoc(bayGio, loi).vi}) — khách chỉ nhận câu trả lời mẫu và một ảnh; nhân viên gửi tay các trang menu còn lại. ${XEM_LOG_GUI_MENU.vi}`,
-    en: `The latest menu sending failed (${tuTruoc(bayGio, loi).en}) — the customer only got the saved reply and one image; staff should send the other menu pages by hand. ${XEM_LOG_GUI_MENU.en}` } });
+    vi: `Lần gửi menu gần nhất bị từ chối (${tuTruoc(bayGio, loi).vi}) — khách chỉ nhận câu trả lời mẫu và một ảnh; nhân viên gửi tay các trang menu còn lại. ${XEM_LOG_GUI_MENU.vi}`,
+    en: `The latest menu sending was refused (${tuTruoc(bayGio, loi).en}) — the customer only got the saved reply and one image; staff should send the other menu pages by hand. ${XEM_LOG_GUI_MENU.en}` } });
   else if (loi7 > 0) vd.push({ muc: 'vang', cau: {
-    vi: `${loi7} lần gửi menu bị lỗi trong 7 ngày qua — ${XEM_LOG_GUI_MENU.vi}`,
-    en: `${loi7} menu send${s(loi7)} failed in the last 7 days — ${XEM_LOG_GUI_MENU.en}` } });
-  else if (gui === null) vd.push({ muc: 'vang', cau: {
+    vi: `${loi7} lần gửi menu bị từ chối trong 7 ngày qua — ${XEM_LOG_GUI_MENU.vi}`,
+    en: `${loi7} menu send${s(loi7)} refused in the last 7 days — ${XEM_LOG_GUI_MENU.en}` } });
+  if (khongRo7 > 0) vd.push({ muc: 'vang', cau: {
+    vi: `${khongRo7} lần trong 7 ngày qua không chắc khách đã nhận các trang menu (Meta không trả lời kịp, mất kết nối) — xem lại cuộc trò chuyện, chưa có thì gửi tay`,
+    en: `${khongRo7} time${s(khongRo7)} in the last 7 days it is unclear whether the customer got the menu pages (Meta did not answer in time, connection lost) — check the conversation and send by hand if missing` } });
+  // Chưa lần nào gửi được, lượt gần nhất không phải lượt đầu đang chạy, và không lý do nào ở trên (kể cả quá 24 giờ).
+  const dangChayLanDau = bayGio - cuoi <= 5 * 60000;
+  if (gui === null && vd.length === 0 && qua24 === 0 && !dangChayLanDau) vd.push({ muc: 'vang', cau: {
     vi: `Chưa lần gửi menu nào thành công trong 30 ngày qua — ${XEM_LOG_GUI_MENU.vi}`,
     en: `No menu sending succeeded in the last 30 days — ${XEM_LOG_GUI_MENU.en}` } });
+  const qua: Cau = qua24 > 0
+    ? { vi: ` ${qua24} lần không gửi được vì khách nhắn đã quá 24 giờ (giới hạn của Meta) — những lần đó nhân viên gửi tay.`,
+        en: ` ${qua24} time${s(qua24)} not sent because the customer's last message was over 24 hours old (a Meta limit) — staff send those by hand.` }
+    : { vi: '', en: '' };
   return denTu('messenger_menu', vd, gui === null
-    ? { vi: 'Chưa lần gửi menu nào thành công.', en: 'No menu sending has succeeded yet.' }
-    : { vi: `Gửi menu bình thường — ${gui7} lần trong 7 ngày, lần gần nhất ${tuTruoc(bayGio, gui).vi}.`,
-        en: `Menu sending works — ${gui7} time${s(gui7)} in 7 days, last one ${tuTruoc(bayGio, gui).en}.` }, null, nn);
+    ? (dangChayLanDau && qua24 === 0
+      ? { vi: 'Đang gửi menu lần đầu.', en: 'Sending the menu for the first time.' }
+      : { vi: `Chưa lần gửi menu nào thành công.${qua.vi}`, en: `No menu sending has succeeded yet.${qua.en}` })
+    : { vi: `Gửi menu bình thường — ${gui7} lần trong 7 ngày, lần gần nhất ${tuTruoc(bayGio, gui).vi}.${qua.vi}`,
+        en: `Menu sending works — ${gui7} time${s(gui7)} in 7 days, last one ${tuTruoc(bayGio, gui).en}.${qua.en}` }, null, nn);
 }
 
 // --- Máy dịch (cả thương hiệu) ------------------------------------------------------
