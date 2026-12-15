@@ -23,6 +23,11 @@
  * trang chưa khai viewport-fit=cover nên trình duyệt tự chừa vùng an toàn của iPhone — khai nó là việc để sau, khi đó thanh
  * và --cao-dhd cùng cao thêm đúng chừng đó.
  *
+ * Trang chủ (15/12/2026): màn đầu (KhoiMoDau.astro, z-index 36) nằm TRÊN thanh (35). Lúc chưa cuộn, thanh khuất sau màn
+ * đầu và không đè lên link hay nút nào của nó (PageSpeed 14/12/2026: link «Theo dõi Beeftown» nằm dưới thanh ở 412 × 823).
+ * Đáy màn đầu cuộn lên quá đáy màn hình thì thanh lộ ra. Đổi z-index ở đây thì phải giữ thanh thấp hơn màn đầu và đầu
+ * trang (40) — kiem-tra/trinh-duyet.mjs nhóm 5e.
+ *
  * Bề mặt trắng (.be-trang) như đầu trang. Chỉ có dưới 1080px (máy tính có hàng điều hướng trên đầu trang). Không in.
  */
 import { chu } from '../lib/chu';
