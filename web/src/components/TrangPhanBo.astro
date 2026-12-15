@@ -14,7 +14,8 @@
  * cho tìm trong trang). Thứ tự: mở đầu (đoạn đầu hiện, đoạn sau gập) → hàng chip các phần thịt, dính ngay dưới đầu
  * trang (màn thấp: dính mép trên) → "Chọn phần thịt theo khẩu vị" gập → mỗi phần một thẻ: ảnh, tên, tên gọi khác,
  * "Cảm giác khi ăn", "Hợp với ai", link gói Mua thịt về hiện sẵn; "Nằm ở đâu", "Ăn ra sao", "Cách nướng" và dòng
- * riêng của phần gập dưới «Xem thêm» → nướng chung → hỏi đáp → đặt bàn. Hình con bò (krypt, CC0) đã bỏ
+ * riêng của phần gập dưới «Xem thêm» → nướng chung → hỏi đáp (trang tiếng Việt: cuối khối có dòng "Đọc thêm" sang bài
+ * kiến thức, lib/kien-thuc.ts BAI_DOC_THEM_PHAN_BO, chỉ bài đã tới ngày đăng) → đặt bàn. Hình con bò (krypt, CC0) đã bỏ
  * như bản mẫu; dòng "Nằm ở đâu" giữ nguyên chữ. Chữ nút gập: «Xem thêm» khi đóng, «Thu gọn» khi mở (CSS theo [open]).
  * Kiểm: crm/test/test-cong-khai-phan-bo.mjs (mã) và web/kiem-tra/trinh-duyet.mjs nhóm 14 (trang đã dựng).
  *
@@ -33,6 +34,7 @@ import { coKenhHoiBan } from '../lib/trang-cong-khai';
 import { muaThitVeMo } from '../lib/dich-dat-hang';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
 import { CHU_PHAN_BO as c, PHAN_BO, type PhanBo } from '../lib/phan-bo';
+import { CHU_KIEN_THUC, baiDocThemPhanBo, duongDanBai } from '../lib/kien-thuc';
 import AnhPhanBo from './AnhPhanBo.astro';
 import BieuTuong from './BieuTuong.astro';
 
@@ -47,6 +49,9 @@ const t = chu(ngonNgu);
 const coKenh = coKenhHoiBan(nd);
 // Link tới gói trong trang Mua thịt về: chỉ khi trang đó đang mở (cùng công tắc với mục menu của đầu trang).
 const muaVeMo = muaThitVeMo(nd);
+// Dòng "Đọc thêm" cuối khối hỏi đáp: chỉ trang tiếng Việt (mục kiến thức chưa có bản Anh, Hàn) và chỉ bài đã tới ngày đăng
+// (bài chưa đăng là trang 404). Không bài nào thì không in dòng.
+const baiDocThem = ngonNgu === 'vi' ? baiDocThemPhanBo() : [];
 
 // Tên khác của một phần thịt = tên ở hai thứ tiếng còn lại, mỗi tên đánh dấu đúng thứ tiếng của nó.
 // Tên Hàn kèm phiên âm Latin để tìm được bằng bàn phím Việt / Anh — trừ khi "phiên âm" chính là tên Anh (플랫아이언 =
@@ -225,6 +230,14 @@ const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw
         </details>
       ))}
     </div>
+    {baiDocThem.length > 0 && (
+      <nav class="pb-bai" aria-labelledby="pb-h-bai">
+        <h3 id="pb-h-bai">{CHU_KIEN_THUC.docThem}</h3>
+        <ul role="list">
+          {baiDocThem.map(b => <li><a class="lien-ket" href={duongDanBai(b)}>{b.tieuDe}<BieuTuong ten="mui-ten" /></a></li>)}
+        </ul>
+      </nav>
+    )}
   </div>
 </section>
 
@@ -428,6 +441,14 @@ const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw
     color: var(--chu-chinh);
   }
   .pb-nuong-ds p { margin: 4px 0 0; max-width: 40ch; }
+
+  /* --- Đọc thêm (chỉ trang tiếng Việt) ----------------------------------------- */
+  /* Dưới câu hỏi cuối (đã có vạch đáy): tên nhỏ cỡ h3 như khối Đọc thêm của trang bài, rồi link chữ có mũi tên. Tiêu đề bài
+     dài xuống dòng trong cột chữ, mũi tên giữ 24px. Trang có trần chiều cao ở 390px (trinh-duyet.mjs nhóm 14). */
+  .pb-bai { margin-top: var(--k-6); }
+  .pb-bai h3 { margin: 0 0 var(--k-1); font-size: var(--co-h3); }
+  .pb-bai ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--k-1); }
+  .pb-bai a { max-width: 44ch; }
 
   /* --- Cuối trang ------------------------------------------------------------ */
   .pb-moi-chu h2 { max-width: 22ch; }

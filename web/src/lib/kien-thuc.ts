@@ -11,9 +11,15 @@
  *
  * BÀI ĐÃ CÓ: bài 1 "Thịt bò mát là gì?" (lib/bai-kien-thuc/thit-bo-mat-la-gi.ts), Khánh duyệt 15/12/2026; ngày đăng trong
  * file là ngày giữ chỗ, đổi thành ngày thật lúc Khánh cho merge. BAI_KIEN_THUC rỗng (hay mọi bài chưa tới ngày đăng) thì
- * /kien-thuc và mọi /kien-thuc/… trả trang 404, sitemap không có dòng nào của mục. Chưa trang nào khác link tới mục (menu,
- * chân trang): việc đó làm riêng. Kiểm thử còn dùng một bài mẫu chỉ nằm trong file kiểm thử
- * (crm/test/test-cong-khai-kien-thuc.mjs), không bao giờ lên trang.
+ * /kien-thuc và mọi /kien-thuc/… trả trang 404, sitemap không có dòng nào của mục. Kiểm thử còn dùng một bài mẫu chỉ nằm
+ * trong file kiểm thử (crm/test/test-cong-khai-kien-thuc.mjs), không bao giờ lên trang.
+ *
+ * LINK TỚI MỤC TỪ TRANG KHÁC (cùng điều kiện: chỉ trang tiếng Việt, chỉ bài đã tới ngày đăng, nên không bao giờ trỏ tới 404):
+ *   - Chân trang (ChanTrang.astro), cột Thông tin: "Kiến thức thịt bò" (CHU_KIEN_THUC.tenMuc) ngay sau Các phần thịt bò,
+ *     khi baiDaDang() có bài.
+ *   - Trang Các phần thịt bò (TrangPhanBo.astro), cuối khối hỏi đáp: "Đọc thêm" (CHU_KIEN_THUC.docThem) với các bài của
+ *     BAI_DOC_THEM_PHAN_BO (ở dưới) đã tới ngày đăng, chữ link là tiêu đề bài.
+ *   Menu đầu trang và thanh điều hướng đáy KHÔNG có mục này (năm mục cố định).
  *
  * CHỮ CỦA BÀI: không ai viết tay. Luật 05/12/2026: cầu nối GPT viết chữ tiếng Việt cho khách, Claude biên tập và gắn mã nguồn
  * cho từng số, Khánh duyệt. Không gạch ngang (-, –, —) trong chữ khách đọc: khoảng số viết "đến" (luật H014). Dấu trừ của
@@ -205,6 +211,21 @@ export function timBai(duong: string | undefined, ds: readonly BaiKienThuc[] = B
 
 export function duongDanBai(bai: Pick<BaiKienThuc, 'duong'>): string {
   return `${DUONG_DAN_KIEN_THUC}/${bai.duong}`;
+}
+
+/**
+ * Bài của dòng "Đọc thêm" cuối khối hỏi đáp trang Các phần thịt bò (chỉ bản tiếng Việt), theo đúng thứ tự này. Giữ ngắn,
+ * nhiều nhất ba bài: trang đó có trần chiều cao ở 390px (web/kiem-tra/trinh-duyet.mjs nhóm 14), mỗi bài thêm một link cao
+ * 48px trở lên. Đường dẫn phải là bài có trong BAI_KIEN_THUC (kiểm thử bắt chữ gõ sai).
+ */
+export const BAI_DOC_THEM_PHAN_BO: readonly string[] = ['thit-bo-mat-la-gi'];
+
+/** Bài của BAI_DOC_THEM_PHAN_BO đã tới ngày đăng, theo thứ tự danh sách. Rỗng thì trang không in dòng "Đọc thêm". */
+export function baiDocThemPhanBo(ds: readonly BaiKienThuc[] = BAI_KIEN_THUC, homNay: string = homNayVn()): BaiKienThuc[] {
+  return BAI_DOC_THEM_PHAN_BO.flatMap(d => {
+    const bai = timBai(d, ds, homNay);
+    return bai ? [bai] : [];
+  });
 }
 
 /**
@@ -531,7 +552,8 @@ export const CHU_KIEN_THUC = {
   xemBangSo: 'Xem số liệu dạng bảng',
   /** Chữ đứng trước tên người chụp (chỉ ảnh có ghiTenTrenTrang). */
   anh: 'Ảnh',
-  /** Tiêu đề khối link cuối bài tới Các phần thịt bò và Mua thịt về. */
+  /** Tiêu đề khối link cuối bài tới Các phần thịt bò và Mua thịt về; cũng là tiêu đề dòng link sang bài ở cuối khối hỏi
+   * đáp của trang Các phần thịt bò (BAI_DOC_THEM_PHAN_BO). */
   docThem: 'Đọc thêm',
 } as const;
 

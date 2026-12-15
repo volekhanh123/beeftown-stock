@@ -221,11 +221,17 @@ const LINK_CHINH_SACH = {
   ko: ['/ko/terms', '/ko/pricing', '/ko/payment', '/ko/delivery', '/ko/returns', '/ko/complaints', '/ko/conditions', '/ko/support', '/ko/privacy'],
 };
 // Cột Thông tin của chân trang: Các phần thịt bò đứng đầu (SEO 23/11/2026), rồi Tuyển dụng, Xóa dữ liệu. Chép tay.
+// Trang tiếng Việt có thêm Kiến thức thịt bò (/kien-thuc) ngay sau Các phần thịt bò khi mục có bài đã tới ngày đăng, tức là
+// khi sitemap có /kien-thuc (cùng điều kiện baiDaDang của lib/kien-thuc.ts): linkThongTin bên dưới.
 const LINK_THONG_TIN = {
   vi: ['/phan-thit-bo', '/tuyen-dung', '/xoa-du-lieu'],
   en: ['/en/beef-cuts', '/en/jobs', '/en/data-deletion'],
   ko: ['/ko/beef-cuts', '/ko/jobs', '/ko/data-deletion'],
 };
+const linkThongTin = (nn, coKienThuc) => (nn === 'vi' && coKienThuc ? ['/phan-thit-bo', '/kien-thuc', '/tuyen-dung', '/xoa-du-lieu'] : LINK_THONG_TIN[nn]);
+// Dòng «Đọc thêm» cuối khối hỏi đáp của trang Các phần thịt bò (BAI_DOC_THEM_PHAN_BO của lib/kien-thuc.ts): chỉ trang tiếng
+// Việt, chỉ bài đã tới ngày đăng (có trong sitemap). Chép tay.
+const BAI_DOC_THEM_PHAN_BO = ['/kien-thuc/thit-bo-mat-la-gi'];
 // Link «Xem các phần thịt bò» ở cuối khối ba bước (BaBuoc; trước 07/12/2026 ở dải Quầy chọn bò) — chỉ ở trang chủ.
 const TRANG_CHU_BA = { '/': 'vi', '/en': 'en', '/ko': 'ko' };
 const LINK_PHAN_BO_BA_BUOC = { vi: '/phan-thit-bo', en: '/en/beef-cuts', ko: '/ko/beef-cuts' };
@@ -470,8 +476,8 @@ try {
              iBanQuyen > -1 && (kq.dongChan[iBanQuyen + 5] ?? '').startsWith(`${NHAN_EMAIL[ngonNguCua(duong)]}: `)
                && JSON.stringify(kq.linkChinhSach) === JSON.stringify(LINK_CHINH_SACH[ngonNguCua(duong)]),
              `${kq.dongChan[iBanQuyen + 5] ?? '(không có dòng)'} · ${kq.linkChinhSach.join(' ')}`),
-          ok(`${nhan}: chân trang — cột Thông tin có link trang Các phần thịt bò đứng đầu, rồi Tuyển dụng, Xóa dữ liệu, đúng thứ tiếng`,
-             JSON.stringify(kq.linkThongTin) === JSON.stringify(LINK_THONG_TIN[ngonNguCua(duong)]), kq.linkThongTin.join(' ')),
+          ok(`${nhan}: chân trang — cột Thông tin có link trang Các phần thịt bò đứng đầu, ${ngonNguCua(duong) === 'vi' && trang.includes('/kien-thuc') ? 'rồi Kiến thức thịt bò (chỉ trang tiếng Việt, mục có bài), ' : 'rồi '}Tuyển dụng, Xóa dữ liệu, đúng thứ tiếng`,
+             JSON.stringify(kq.linkThongTin) === JSON.stringify(linkThongTin(ngonNguCua(duong), trang.includes('/kien-thuc'))), kq.linkThongTin.join(' ')),
           ok(`${nhan}: ${TRANG_CHU_BA[duong] ? 'khối ba bước kết thúc bằng đúng một link «Xem các phần thịt bò» sang trang Các phần thịt bò' : 'không có link cuối khối ba bước (chỉ trang chủ có)'}`,
              JSON.stringify(kq.linkPhanBo) === JSON.stringify(TRANG_CHU_BA[duong] ? [LINK_PHAN_BO_BA_BUOC[TRANG_CHU_BA[duong]]] : []), kq.linkPhanBo.join(' ')),
           ok(`${nhan}: đúng một <h1>`, them.soH1 === 1, `${them.soH1} thẻ h1`),
@@ -2849,6 +2855,12 @@ try {
         capTieuDe: [...document.querySelectorAll('main h1, main h2, main h3, main h4')].map(h => Number(h.tagName[1])),
         cauHoi: [...document.querySelectorAll('.cau-hoi details')].map(d => d.open),
         svgConBo: document.querySelectorAll('#pb-con, [id^="pb-vung-"], .pb-con-bo, main figure svg use').length,
+        docThem: [...document.querySelectorAll('main nav.pb-bai')].map(n => ({
+          ten: n.querySelector('h3')?.textContent.trim() ?? null,
+          href: [...n.querySelectorAll('a')].map(a => a.getAttribute('href')),
+          cao: Math.min(...[...n.querySelectorAll('a')].map(a => a.getBoundingClientRect().height)),
+          trongHoiDap: !!n.closest('section')?.querySelector('.cau-hoi'),
+        })),
       };
     });
     /** Thẻ của mỗi phần: thứ hiện sẵn, thứ trong <details>, trạng thái nút gập. */
@@ -2893,6 +2905,17 @@ try {
            CHU_GOC.boDiNguonAnh[nn].filter(k => chuMain.includes(k)).join(' | ')),
         ok(`${nhan}: cao ${t.cao} px khi mọi thứ gập — tối đa ${CAO_TOI_DA[nn].toLocaleString('vi-VN')} px; không tràn ngang`,
            t.cao <= CAO_TOI_DA[nn] && t.tran <= 0, `${t.cao} px, tràn ${t.tran} px`),
+        ...(() => {
+          const mong = nn === 'vi' ? BAI_DOC_THEM_PHAN_BO.filter(d => trang.includes(d)) : [];
+          const nd = t.docThem[0];
+          return [ok(mong.length
+            ? `${nhan}: cuối khối hỏi đáp đúng một dòng «Đọc thêm» với link ${mong.join(', ')} (bài kiến thức đã đăng), link cao ≥ 48 px`
+            : `${nhan}: không có dòng «Đọc thêm» sang bài kiến thức (${nn === 'vi' ? 'chưa bài nào trong danh sách tới ngày đăng' : 'mục kiến thức chỉ có tiếng Việt'})`,
+          mong.length
+            ? t.docThem.length === 1 && nd.ten === 'Đọc thêm' && JSON.stringify(nd.href) === JSON.stringify(mong) && nd.cao >= 48 && nd.trongHoiDap
+            : t.docThem.length === 0,
+          JSON.stringify(t.docThem))];
+        })(),
         ok(`${nhan}: một h1, không nhảy bậc tiêu đề; hỏi đáp vẫn ${SO_CAU_HOI} câu, đều gập`,
            t.h1 === 1 && t.capTieuDe.every((c, i) => i === 0 || c <= t.capTieuDe[i - 1] + 1)
              && t.cauHoi.length === SO_CAU_HOI && t.cauHoi.every(o => !o), `${t.h1} h1 · ${t.capTieuDe.join(',')} · ${t.cauHoi.length} câu`),
