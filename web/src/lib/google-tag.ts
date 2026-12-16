@@ -52,6 +52,13 @@
  *   Trong GA4 (Quản trị → Sự kiện chính) hai tên này được đánh dấu là sự kiện chính. Giữ TẮT "Thu thập dữ liệu do người
  *   dùng cung cấp" và Google Signals của tài sản — cùng lý do với Chuyển đổi nâng cao ở trên.
  *
+ * LƯỢT NỘI BỘ (Khánh 16/12/2026: "Lọc lượt truy cập nội bộ trong GA4 đi"). Máy nội bộ không tải gtag.js: đoạn chèn
+ * gtag.js đứng sau `if(!LA_MAY_NOI_BO)`. Máy nội bộ = localStorage có KHOA_LUOT_NOI_BO (trình duyệt đã mở một trang
+ * /noi-bo) hoặc máy thử (localhost, *.workers.dev). Ở đó dataLayer và gtag() vẫn dựng như mọi máy — sự kiện
+ * cuối trang chỉ đẩy vào mảng, không ném lỗi — nhưng không lượt nào tới GA4 hay Google Ads (nhân viên đặt bàn thử không
+ * thành chuyển đổi). Vì sao không gắn traffic_type cho bộ lọc của GA4, và vì sao theo máy chứ không theo IP: đầu file
+ * lib/luot-noi-bo.ts. Khách dùng Google Dịch (*.translate.goog) vẫn được đếm; localStorage bị chặn thì tính như khách.
+ *
  * File thuần (không import gì), như meta-pixel.ts.
  */
 
@@ -60,6 +67,19 @@ export const MA_THE_GOOGLE = 'AW-18599576014';
 
 /** Mã đo lường Google Analytics 4 của luồng web beeftown.vn (tài sản "beeftown.vn", tài khoản "Beeftown"). */
 export const MA_GA4 = 'G-3RMB7GNTKV';
+
+/**
+ * Khóa localStorage đánh dấu máy nội bộ — trùng KHOA_LUOT_NOI_BO của lib/luot-noi-bo.ts (file này không import gì nên
+ * chép lại; kiểm thử giữ hai chỗ khớp).
+ */
+export const KHOA_LUOT_NOI_BO = 'bt-luot-noi-bo';
+
+/**
+ * Biểu thức JS chạy ngay trong trang: true ở máy nội bộ (xem "LƯỢT NỘI BỘ" ở đầu file). localStorage bị chặn (duyệt riêng
+ * tư, cài đặt) thì try/catch trả false — máy đó tính như máy khách, thẻ tải như cũ. 127.0.0.1 KHÔNG tính là máy thử: kiểm
+ * thử trình duyệt (kiem-tra/trinh-duyet.mjs nhóm 12b) dựng trang ở 127.0.0.1 để chạy đúng đường của khách.
+ */
+export const LA_MAY_NOI_BO = `function(){try{return /^localhost$|\\.workers\\.dev$/.test(location.hostname)||!!localStorage.getItem('${KHOA_LUOT_NOI_BO}')}catch(e){return !1}}()`;
 
 /** Địa chỉ gtag.js của một mã thẻ — đúng địa chỉ Google đưa trong mã gốc. */
 export function urlGtag(id: string = MA_THE_GOOGLE): string {
@@ -70,9 +90,10 @@ export function urlGtag(id: string = MA_THE_GOOGLE): string {
  * Mã gốc thẻ Google (Google Ads → "Thiết lập thẻ Google" → "Cài đặt thẻ Google trong mã trang web của bạn"), khối nội
  * tuyến đúng từng chữ — chỉ thay mã thẻ và MỘT chỗ khác với bản Google đưa: dòng `<script async src=gtag.js></script>`
  * (tải gtag.js ngay lúc đọc <head>) được thay bằng đoạn chèn gtag.js sau sự kiện `load` của cửa sổ, đặt cuối khối nội
- * tuyến (xem "TẢI SAU TRANG" ở đầu file). gtag.js được chèn trước thẻ <script> đầu tiên của trang — đúng cách mã Meta
- * Pixel chèn fbevents.js. Dòng gtag('config') thứ hai là của GA4 (xem "GOOGLE ANALYTICS 4" ở đầu file) — y dòng cuối mã
- * Google đưa cho luồng web. Trang.astro in nguyên khối này trong <head>; kiểm thử so nó với bản Google đưa.
+ * tuyến (xem "TẢI SAU TRANG" ở đầu file), đứng sau `if(!LA_MAY_NOI_BO)` (xem "LƯỢT NỘI BỘ" ở đầu file). gtag.js được chèn
+ * trước thẻ <script> đầu tiên của trang — đúng cách mã Meta Pixel chèn fbevents.js. Dòng gtag('config') thứ hai là của
+ * GA4 (xem "GOOGLE ANALYTICS 4" ở đầu file) — y dòng cuối mã Google đưa cho luồng web. Trang.astro in nguyên khối này
+ * trong <head>; kiểm thử so nó với bản Google đưa.
  */
 export function khoiMaTheGoogle(id: string = MA_THE_GOOGLE, ga4: string = MA_GA4): string {
   if (!/^AW-\d{9,11}$/.test(id)) throw new Error(`Mã thẻ Google không đúng dạng: ${id}`);
@@ -85,6 +106,7 @@ export function khoiMaTheGoogle(id: string = MA_THE_GOOGLE, ga4: string = MA_GA4
 
   gtag('config', '${id}');
   gtag('config', '${ga4}');
+  if(!${LA_MAY_NOI_BO})
   !function(w,d,t,s){t=d.createElement('script');t.async=!0;
   t.src='${urlGtag(id)}';
   var c=function(){s=d.getElementsByTagName('script')[0];s.parentNode.insertBefore(t,s)},

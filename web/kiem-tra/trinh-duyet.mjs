@@ -98,7 +98,8 @@
  * 12b. Thẻ Google của Google Ads (src/lib/google-tag.ts; gtag.js bị chặn ở mọi nhóm — chan-meta.mjs, MAU_GOOGLE). Mọi
  *      trang công khai có đúng một khối mã gốc, đúng từng chữ, ngay trước Meta Pixel; dataLayer đúng js + config Google
  *      Ads + config GA4; gtag.js được chèn một lần, xin sau sự kiện load. Bấm link tel: → một bam_goi chỉ tới GA4 (Zalo,
- *      Messenger, link khác → không). Tắt JavaScript: không lượt nào ra Google. Trang 404 không có thẻ. Không
+ *      Messenger, link khác → không). Máy nội bộ (đã mở /noi-bo; máy thử localhost): không chèn, không xin gtag.js
+ *      (lib/luot-noi-bo.ts, 16/12/2026). Tắt JavaScript: không lượt nào ra Google. Trang 404 không có thẻ. Không
  *      lượt nào tới được Google. Chạy cả với --url; `--chi 12` chạy cả nhóm này.
  *  13. Nút ngôn ngữ trên thanh đầu trang (390, 768 và 1440 px, có và TẮT JavaScript; Khánh quyết 23/11/2026, từ
  *      07/12/2026 có cả trên điện thoại): một nút quả địa cầu ghi mã VI / EN / KO, lúc đầu đóng; bấm thì thả xuống
@@ -2709,6 +2710,50 @@ try {
       }
       ok(`${duong}: bấm tel: → một bam_goi chỉ tới ${MA_GA4}; Zalo, Messenger, link trong trang → không`, sai.length === 0, sai.join(' | '));
       await page.close();
+    }
+
+    // Máy nội bộ (16/12/2026, lib/luot-noi-bo.ts): trình duyệt đã mở một trang /noi-bo thì ở trang công khai không chèn,
+    // không xin gtag.js; dataLayer và gtag() vẫn dựng, không lỗi JavaScript. Khóa do chính trang /noi-bo/dang-nhap đã
+    // build ghi, không gắn tay. Chạy cả với --url.
+    {
+      const ctxNoiBo = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 } });
+      const page = await ctxNoiBo.newPage();
+      const loiJs = [];
+      page.on('pageerror', e => loiJs.push(e.message));
+      let goiGoogle = [];
+      page.on('request', r => { if (MAU_GOOGLE.test(r.url())) goiGoogle.push(r.url()); });
+      await page.goto(goc + '/noi-bo/dang-nhap', { waitUntil: 'load', timeout: 30000 });
+      const khoa = await page.evaluate(() => localStorage.getItem('bt-luot-noi-bo'));
+      ok('/noi-bo/dang-nhap: trang nội bộ ghi khóa bt-luot-noi-bo = "1" vào localStorage', khoa === '1', String(khoa));
+      for (const duong of ['/', '/en/menu', '/ko/book']) {
+        goiGoogle = [];
+        await page.goto(goc + duong, { waitUntil: 'load', timeout: 30000 });
+        await page.waitForTimeout(3500); // quá hạn 2,5 giây của requestIdleCallback: máy khách đã chèn gtag.js từ lâu
+        const lenh = await page.evaluate(docDataLayer);
+        const soScript = await page.evaluate(u => [...document.scripts].filter(s => s.src === u).length, urlGtag());
+        const coGtag = await page.evaluate(() => typeof window.gtag === 'function');
+        const tot = ok(`${duong} ở máy đã mở /noi-bo: không chèn, không xin gtag.js, không lượt nào gọi Google; dataLayer vẫn js + config + config, gtag() có, không lỗi JavaScript`,
+          soScript === 0 && goiGoogle.length === 0 && coGtag && !loiJs.length
+            && JSON.stringify(lenh) === JSON.stringify([['js', 'ngay'], ['config', MA_THE_GOOGLE], ['config', MA_GA4]]),
+          `${soScript} script · ${goiGoogle.join(' | ')} · ${JSON.stringify(lenh)} · ${loiJs.slice(0, 2).join(' | ')}`);
+        if (!tot) await chupLoi(page, `the-google-noi-bo${duong}`);
+      }
+      await ctxNoiBo.close();
+    }
+    // Máy thử: cùng máy chủ, gọi bằng tên localhost (astro dev) thay vì 127.0.0.1 → không xin gtag.js dù chưa có khóa.
+    if (!URL_NGOAI) {
+      const ctxThu = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 } });
+      const page = await ctxThu.newPage();
+      const goiGoogle = [];
+      page.on('request', r => { if (MAU_GOOGLE.test(r.url())) goiGoogle.push(r.url()); });
+      const gocThu = goc.replace('//127.0.0.1:', '//localhost:');
+      await page.goto(gocThu + '/', { waitUntil: 'load', timeout: 30000 });
+      await page.waitForTimeout(3500);
+      const kq = await page.evaluate(u => ({ soScript: [...document.scripts].filter(s => s.src === u).length,
+        khoa: localStorage.getItem('bt-luot-noi-bo'), may: location.hostname }), urlGtag());
+      ok(`${gocThu}/ (máy thử, chưa có khóa): không chèn, không xin gtag.js`,
+         gocThu !== goc && kq.may === 'localhost' && kq.khoa === null && kq.soScript === 0 && goiGoogle.length === 0, JSON.stringify(kq));
+      await ctxThu.close();
     }
 
     // Tắt JavaScript: thẻ Google không có <noscript> nào — không lượt nào ra Google.
