@@ -29,7 +29,9 @@
  *
  *   7. beeftown.vn/tiktok trả 302 về /dat-ban?utm_source=tiktok&utm_medium=social&utm_campaign=bio (GET và HEAD),
  *      không lưu đệm, noindex; đích là trang có thật, nguồn đọc ra "TikTok · bio"; mỗi link là file .ts dưới pages
- *      (không .astro), không trùng đường dẫn trang nào, không vào sitemap.
+ *      (không .astro), không trùng đường dẫn trang nào, không vào sitemap. Từ 16/12/2026 thêm beeftown.vn/fb, /ig,
+ *      /zalo (Khánh: "Gắn UTM cho link bio Facebook, Instagram, Zalo"): cùng đích, nguồn facebook / instagram / zalo,
+ *      hộp thư hiện "Facebook · bio", "Instagram · bio", "Zalo · bio".
  */
 
 import { readFileSync, existsSync } from 'node:fs';
@@ -200,7 +202,7 @@ await nhom('6 · Màn /noi-bo/dat-ban: đọc ba cột, in nguồn mỗi dòng v
 });
 
 // ===========================================================================
-await nhom('7 · Link ngắn beeftown.vn/tiktok: 302 về trang đặt bàn có utm', async () => {
+await nhom('7 · Link ngắn beeftown.vn/tiktok, /fb, /ig, /zalo: 302 về trang đặt bàn có utm', async () => {
   const PAGES = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'web', 'src', 'pages');
   const DICH_TIKTOK = '/dat-ban?utm_source=tiktok&utm_medium=social&utm_campaign=bio';
   ok('TEN_LINK_NGAN có tiktok', TEN_LINK_NGAN.includes('tiktok'), JSON.stringify(TEN_LINK_NGAN));
@@ -235,6 +237,31 @@ await nhom('7 · Link ngắn beeftown.vn/tiktok: 302 về trang đặt bàn có 
   }
   const moi = traLinkNgan('tiktok');
   ok('mỗi lượt một Response mới (không dùng chung một đối tượng đã đọc)', moi !== traLinkNgan('tiktok') && moi.status === 302);
+
+  // 16/12/2026: link bio Facebook, Instagram, Zalo OA. Đích chép tay, không suy từ bảng LINK_NGAN.
+  const BIO = [
+    ['fb', 'facebook', 'Facebook'],
+    ['ig', 'instagram', 'Instagram'],
+    ['zalo', 'zalo', 'Zalo'],
+  ];
+  ok('TEN_LINK_NGAN đúng bốn link: tiktok, fb, ig, zalo', giong([...TEN_LINK_NGAN].sort(), ['fb', 'ig', 'tiktok', 'zalo']),
+     JSON.stringify(TEN_LINK_NGAN));
+  for (const [ten, source, hien] of BIO) {
+    const dich = `/dat-ban?utm_source=${source}&utm_medium=social&utm_campaign=bio`;
+    ok(`${ten} → ${dich}`, dichLinkNgan(ten) === dich, dichLinkNgan(ten));
+    const n = nguonTuDiaChi(new URL(dichLinkNgan(ten), 'https://beeftown.vn'));
+    ok(`${ten}: trang đặt bàn đọc ra ${source} / social / bio, hộp thư hiện "${hien} · bio"`,
+       giong(n, { utm_source: source, utm_medium: 'social', utm_campaign: 'bio' }) && giong(nguonDatBan(n), { ten: hien, chienDich: 'bio' }),
+       JSON.stringify(n));
+    const tep = await import(pathToFileURL(join(PAGES, `${ten}.ts`)).href);
+    for (const cach of ['GET', 'HEAD']) {
+      const tl = await tep[cach]();
+      ok(`${cach} /${ten} → 302, Location ${dich}, Cache-Control no-store, X-Robots-Tag noindex, không thân`,
+         tl.status === 302 && tl.headers.get('location') === dich && tl.headers.get('cache-control') === 'no-store'
+           && tl.headers.get('x-robots-tag') === 'noindex' && tl.body === null,
+         `${tl.status} ${tl.headers.get('location')} ${tl.headers.get('cache-control')} ${tl.headers.get('x-robots-tag')}`);
+    }
+  }
 });
 
 process.exit(ketThuc('Nguồn khách đi từ địa chỉ trang tới dat_ban.utm_*, hộp thư đặt bàn và link ngắn'));
