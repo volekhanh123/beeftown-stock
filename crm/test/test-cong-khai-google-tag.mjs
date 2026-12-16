@@ -20,8 +20,9 @@
  *      gửi lượt nào lên tài khoản Google Ads thật.
  *
  * GA4 (Khánh giao 12/12/2026, mã đo lường G-3RMB7GNTKV) đi chung khối mã gốc: đúng một dòng gtag('config', 'G-…') ngay
- * sau dòng của Google Ads (nhóm 1, 1b). Hai sự kiện generate_lead (form đặt bàn "đã nhận", một lần mỗi mã) và bam_goi
- * (bấm link tel:) chỉ gửi tới GA4, không tham số nào khác (nhóm 1c). Trang Quyền riêng tư kể đúng GA4 nhận gì (nhóm 3).
+ * sau dòng của Google Ads (nhóm 1, 1b). Bốn sự kiện generate_lead (form đặt bàn "đã nhận", một lần mỗi mã), bam_goi
+ * (bấm link tel:), bam_zalo, bam_messenger (bấm Zalo, Messenger hay nút nhắn tin trỏ tới Trang Facebook — Khánh
+ * 17/12/2026) chỉ gửi tới GA4, không tham số nào khác (nhóm 1c). Trang Quyền riêng tư kể đúng GA4 nhận gì (nhóm 3).
  *
  * Lượt nội bộ (Khánh 16/12/2026: "Lọc lượt truy cập nội bộ trong GA4 đi"): đoạn chèn gtag.js đứng sau một dòng
  * `if(!…)`, chép tay ở DONG_CHAN dưới đây — máy đã mở một trang /noi-bo (localStorage có khóa bt-luot-noi-bo) và máy thử
@@ -272,11 +273,31 @@ await nhom('1d · LƯỢT NỘI BỘ: MÁY ĐÃ MỞ /noi-bo VÀ MÁY THỬ KHÔ
 });
 
 // ===========================================================================
-await nhom('1c · HAI SỰ KIỆN GA4 (generate_lead, bam_goi) VÀ CHUYỂN ĐỔI ĐẶT BÀN CỦA GOOGLE ADS — CHỈ send_to, KHÔNG NÉM LỖI', async () => {
-  const LINK = [['tel:+84283822123', 'bam_goi'], [' TEL:0901234567 ', 'bam_goi'], ['https://zalo.me/123', null], ['https://m.me/beeftown', null],
-    ['mailto:a@b.example', null], ['/dat-ban', null], ['', null], [null, null], [undefined, null]];
-  const saiLink = LINK.filter(([h, k]) => THE.suKienGa4CuaLink(h) !== k);
-  ok('suKienGa4CuaLink: chỉ link tel: là bam_goi; Zalo, Messenger, email, link trong trang, rỗng thì không', saiLink.length === 0, JSON.stringify(saiLink));
+await nhom('1c · BỐN SỰ KIỆN GA4 (generate_lead, bam_goi, bam_zalo, bam_messenger) VÀ CHUYỂN ĐỔI ĐẶT BÀN CỦA GOOGLE ADS — CHỈ send_to, KHÔNG NÉM LỖI', async () => {
+  // [href, sự kiện khi là link thường, sự kiện khi là nút nhắn tin (mang THUOC_TINH_NHAN_TIN)]
+  const FB = 'https://www.facebook.com/beeftownvn';
+  const LINK = [
+    ['tel:+84283822123', 'bam_goi', 'bam_goi'], [' TEL:0901234567 ', 'bam_goi', 'bam_goi'],
+    ['https://zalo.me/3030027075662095415', 'bam_zalo', 'bam_zalo'], ['https://ZALO.me/123', 'bam_zalo', 'bam_zalo'],
+    ['https://chat.zalo.me/', 'bam_zalo', 'bam_zalo'], ['http://zalo.me/123', 'bam_zalo', 'bam_zalo'],
+    ['https://m.me/beeftownvn', 'bam_messenger', 'bam_messenger'], ['https://www.messenger.com/t/beeftownvn', 'bam_messenger', 'bam_messenger'],
+    [FB, null, 'bam_messenger'], ['https://facebook.com/beeftownvn', null, 'bam_messenger'], ['https://m.facebook.com/beeftownvn', null, 'bam_messenger'],
+    ['https://www.instagram.com/beeftownvn/', null, null], ['https://www.tiktok.com/@beeftownvn', null, null],
+    ['https://zalo.me.example.com/1', null, null], ['https://notzalo.me/1', null, null], ['https://m.me.example.com/x', null, null],
+    ['https://facebook.com.example.com/x', null, null], ['https://example.com/?u=https://zalo.me/1', null, null],
+    ['zalo://chat', null, null], ['javascript:void(0)', null, null], ['mailto:a@b.example', null, null],
+    ['/dat-ban', null, null], ['', null, null], [null, null, null], [undefined, null, null]];
+  const saiLink = LINK.filter(([h, k, n]) => THE.suKienGa4CuaLink(h) !== k || THE.suKienGa4CuaLink(h, false) !== k
+    || THE.suKienGa4CuaLink(h, true) !== n);
+  ok('suKienGa4CuaLink: tel: → bam_goi; zalo.me → bam_zalo; m.me, messenger.com → bam_messenger; Facebook chỉ là bam_messenger khi là nút nhắn tin; máy chủ giả, email, link trong trang, rỗng → không',
+     saiLink.length === 0, JSON.stringify(saiLink));
+  ok('THUOC_TINH_NHAN_TIN là data-nhan-tin (thuộc tính dữ liệu, không đổi giao diện)', THE.THUOC_TINH_NHAN_TIN === 'data-nhan-tin');
+  const goiMoi = [];
+  ok('guiSuKienGa4 gửi bam_zalo, bam_messenger như bam_goi: event, tên, chỉ { send_to: G-3RMB7GNTKV }',
+     THE.guiSuKienGa4('bam_zalo', { gtag: (...a) => goiMoi.push(a) }) === true
+       && THE.guiSuKienGa4('bam_messenger', { gtag: (...a) => goiMoi.push(a) }) === true
+       && JSON.stringify(goiMoi) === JSON.stringify([['event', 'bam_zalo', { send_to: 'G-3RMB7GNTKV' }], ['event', 'bam_messenger', { send_to: 'G-3RMB7GNTKV' }]]),
+     JSON.stringify(goiMoi));
 
   const goi = [];
   const mt = { gtag: (...a) => goi.push(a) };
@@ -327,9 +348,33 @@ await nhom('1c · HAI SỰ KIỆN GA4 (generate_lead, bam_goi) VÀ CHUYỂN Đ�
      THE.guiChuyenDoiDatBanMotLan('BT-9', { gtag: (...a) => goi6.push(a), sessionStorage: chan }) === true && goi6.length === 1);
 
   const trang = boChuThich(doc('web/src/layouts/Trang.astro'));
-  ok('Trang.astro: script cuối trang gửi bam_goi ở cùng chỗ bắt link với Meta Pixel (click và auxclick, pha capture)',
-     /import \{ guiSuKienGa4, suKienGa4CuaLink \} from '\.\.\/lib\/google-tag';/.test(trang)
-       && /const suKienGa4 = lien \? suKienGa4CuaLink\(lien\.href\) : null;\s*if \(suKienGa4\) guiSuKienGa4\(suKienGa4\);\s*\};/.test(trang));
+  ok('Trang.astro: script cuối trang gửi bam_goi, bam_zalo, bam_messenger ở cùng chỗ bắt link với Meta Pixel (click và auxclick, pha capture), đọc thuộc tính nút nhắn tin',
+     /import \{ guiSuKienGa4, suKienGa4CuaLink, THUOC_TINH_NHAN_TIN \} from '\.\.\/lib\/google-tag';/.test(trang)
+       && /const suKienGa4 = lien \? suKienGa4CuaLink\(lien\.href, lien\.hasAttribute\(THUOC_TINH_NHAN_TIN\)\) : null;\s*if \(suKienGa4\) guiSuKienGa4\(suKienGa4\);\s*\};/.test(trang));
+
+  // Nút nhắn tin trỏ tới Trang Facebook mang data-nhan-tin; link Facebook để theo dõi (chân trang, "Theo dõi Beeftown") thì không.
+  const NUT_NHAN_TIN = [
+    ['web/src/components/TrangDatBan.astro', /<a\b[^>]*href=\{nutNhanTin\.url\}[^>]*>/g, 3],
+    ['web/src/components/TrangTuyenDung.astro', /<a\b[^>]*href=\{nutNhanTin\.url\}[^>]*>/g, 2],
+    ['web/src/components/FormUngTuyen.astro', /<a\b[^>]*href=\{nhanTin\.url\}[^>]*>/g, 1],
+    ['web/src/components/TrangDenBeeftown.astro', /<a\b[^>]*href=\{lh\.facebook\}[^>]*>/g, 1],
+  ];
+  const saiNut = NUT_NHAN_TIN.flatMap(([f, mau, so]) => {
+    const the = [...boChuThich(doc(f)).matchAll(mau)].map(m => m[0]);
+    return the.length === so && the.every(a => /\sdata-nhan-tin[\s>]/.test(a)) ? [] : [`${f}: ${the.length} link, ${JSON.stringify(the)}`];
+  });
+  ok('Mọi nút nhắn tin (nutNhanTin của TrangDatBan, TrangTuyenDung, FormUngTuyen; dòng Facebook của TrangDenBeeftown) mang data-nhan-tin',
+     saiNut.length === 0, saiNut.join(' | '));
+  const troLy = boChuThich(doc('web/src/components/TroLyTrang.astro'));
+  ok('TroLyTrang: chỉ nút "Nhắn qua Facebook" mang data-nhan-tin (Zalo, gọi điện tự có sự kiện theo link)',
+     /if \(nhanTin\) a\.setAttribute\('data-nhan-tin', ''\);/.test(troLy)
+       && /if \(facebook\) link\(facebook, CHU_TRO_LY\.nhanFacebook\[nn\], true, true\);/.test(troLy)
+       && /if \(zalo\) link\(zalo, CHU_TRO_LY\.nhanZalo\[nn\], true\);/.test(troLy)
+       && (troLy.match(/data-nhan-tin/g) ?? []).length === 1);
+  const theoDoi = ['web/src/components/ChanTrang.astro', 'web/src/components/KhoiMoDau.astro']
+    .filter(f => /data-nhan-tin/.test(boChuThich(doc(f))));
+  ok('Link Facebook để theo dõi (chân trang, "Theo dõi Beeftown" ở trang chủ) không mang data-nhan-tin: không thành bam_messenger',
+     theoDoi.length === 0, theoDoi.join(', '));
   const datBan = boChuThich(doc('web/src/components/TrangDatBan.astro'));
   ok('TrangDatBan.astro: generate_lead và chuyển đổi đặt bàn cùng nhánh "đã nhận" với Lead của Meta Pixel, khóa là mã đặt bàn',
      /import \{ guiSuKienGa4MotLan, guiChuyenDoiDatBanMotLan \} from '\.\.\/lib\/google-tag';/.test(datBan)
@@ -440,7 +485,8 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
      coEvent.join() === 'web/src/lib/google-tag.ts' && (the.match(/gtag\(\s*'event'/g) ?? []).length === 2
        && the.includes("gtag('event', ten, { send_to: MA_GA4 });")
        && the.includes("gtag('event', 'conversion', { send_to: NHAN_CHUYEN_DOI_DAT_BAN });"), coEvent.join(', '));
-  ok("SuKienGa4 đúng hai tên: generate_lead, bam_goi", /export type SuKienGa4 = 'generate_lead' \| 'bam_goi';/.test(the));
+  ok("SuKienGa4 đúng bốn tên: generate_lead, bam_goi, bam_zalo, bam_messenger",
+     /export type SuKienGa4 = 'generate_lead' \| 'bam_goi' \| 'bam_zalo' \| 'bam_messenger';/.test(the));
 });
 
 // ===========================================================================

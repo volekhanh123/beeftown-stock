@@ -97,8 +97,9 @@
  *      địa chỉ đo, trang vẫn đủ. Trang 404 không có pixel. Không lượt nào tới được Meta. Chạy cả với --url.
  * 12b. Thẻ Google của Google Ads (src/lib/google-tag.ts; gtag.js bị chặn ở mọi nhóm — chan-meta.mjs, MAU_GOOGLE). Mọi
  *      trang công khai có đúng một khối mã gốc, đúng từng chữ, ngay trước Meta Pixel; dataLayer đúng js + config Google
- *      Ads + config GA4; gtag.js được chèn một lần, xin sau sự kiện load. Bấm link tel: → một bam_goi chỉ tới GA4 (Zalo,
- *      Messenger, link khác → không). Máy nội bộ (đã mở /noi-bo; máy thử localhost): không chèn, không xin gtag.js
+ *      Ads + config GA4; gtag.js được chèn một lần, xin sau sự kiện load. Bấm link tel: → một bam_goi, Zalo → một
+ *      bam_zalo, Messenger hay nút nhắn tin trỏ tới Facebook (data-nhan-tin) → một bam_messenger, chỉ tới GA4 (link
+ *      Facebook để theo dõi, link khác → không; 17/12/2026). Máy nội bộ (đã mở /noi-bo; máy thử localhost): không chèn, không xin gtag.js
  *      (lib/luot-noi-bo.ts, 16/12/2026). Tắt JavaScript: không lượt nào ra Google. Trang 404 không có thẻ. Không
  *      lượt nào tới được Google. Chạy cả với --url; `--chi 12` chạy cả nhóm này.
  *  13. Nút ngôn ngữ trên thanh đầu trang (390, 768 và 1440 px, có và TẮT JavaScript; Khánh quyết 23/11/2026, từ
@@ -2682,33 +2683,47 @@ try {
       await page.close();
     }
 
-    // GA4 (12/12/2026): bấm link tel: → đúng một bam_goi, chỉ tới GA4; Zalo, Messenger, link khác → không (GA4 tự đếm
-    // link ra ngoài bằng đo lường nâng cao, khi gtag.js tải được). Link dựng thẳng vào trang như phần Contact của nhóm 12.
+    // GA4 (12/12/2026, thêm Zalo, Messenger 17/12/2026): bấm link tel: → đúng một bam_goi; Zalo → một bam_zalo; m.me hay
+    // nút nhắn tin trỏ tới Facebook (data-nhan-tin) → một bam_messenger; chỉ tới GA4. Link Facebook để theo dõi, link
+    // trong trang → không (GA4 tự đếm link ra ngoài bằng đo lường nâng cao, khi gtag.js tải được). Link dựng thẳng vào
+    // trang như phần Contact của nhóm 12. Bấm chuột giữa (auxclick) như bấm thường.
     for (const duong of ['/den-beeftown', '/en/visit', '/ko/visit']) {
       const page = await ctx.newPage();
       await page.goto(goc + duong, { waitUntil: 'load', timeout: 30000 });
-      const LINK_GA4 = [['tel:+84283822123', true], ['https://zalo.me/1234567890', false], ['https://m.me/beeftown', false], ['/thuc-don', false]];
+      // [href, có data-nhan-tin, sự kiện mong đợi]
+      const LINK_GA4 = [['tel:+84283822123', false, 'bam_goi'], ['https://zalo.me/1234567890', false, 'bam_zalo'],
+        ['https://m.me/beeftownvn', false, 'bam_messenger'], ['https://www.facebook.com/beeftownvn', true, 'bam_messenger'],
+        ['https://www.facebook.com/beeftownvn', false, null], ['mailto:a@b.example', true, null], ['/thuc-don', false, null]];
       await page.evaluate(ds => {
         const hop = document.createElement('div');
         hop.id = 'thu-ga4';
-        for (const [href] of ds) {
+        for (const [href, nhanTin] of ds) {
           const a = document.createElement('a');
           a.href = href;
+          if (nhanTin) a.setAttribute('data-nhan-tin', '');
           a.innerHTML = '<span>bấm</span>';
           a.addEventListener('click', e => e.preventDefault());
+          a.addEventListener('auxclick', e => e.preventDefault());
           hop.append(a);
         }
         document.querySelector('main').prepend(hop);
       }, LINK_GA4);
       const sai = [];
-      for (const [i, [href, laGoi]] of LINK_GA4.entries()) {
-        const truoc = (await page.evaluate(docDataLayer)).filter(l => l[0] === 'event').length;
-        await page.evaluate(j => document.querySelectorAll('#thu-ga4 a span')[j].click(), i);
-        const moi = (await page.evaluate(docDataLayer)).filter(l => l[0] === 'event').slice(truoc);
-        const dung = laGoi ? JSON.stringify(moi) === JSON.stringify([['event', 'bam_goi', { send_to: MA_GA4 }]]) : moi.length === 0;
-        if (!dung) sai.push(`${href}: ${JSON.stringify(moi)}`);
+      for (const [i, [href, nhanTin, suKien]] of LINK_GA4.entries()) {
+        for (const nut of ['click', 'auxclick']) {
+          const truoc = (await page.evaluate(docDataLayer)).filter(l => l[0] === 'event').length;
+          await page.evaluate(([j, n]) => {
+            const s = document.querySelectorAll('#thu-ga4 a span')[j];
+            if (n === 'click') s.click();
+            else s.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 }));
+          }, [i, nut]);
+          const moi = (await page.evaluate(docDataLayer)).filter(l => l[0] === 'event').slice(truoc);
+          const dung = suKien ? JSON.stringify(moi) === JSON.stringify([['event', suKien, { send_to: MA_GA4 }]]) : moi.length === 0;
+          if (!dung) sai.push(`${nut} ${href}${nhanTin ? ' (nhắn tin)' : ''}: ${JSON.stringify(moi)}`);
+        }
       }
-      ok(`${duong}: bấm tel: → một bam_goi chỉ tới ${MA_GA4}; Zalo, Messenger, link trong trang → không`, sai.length === 0, sai.join(' | '));
+      ok(`${duong}: bấm tel: → bam_goi, Zalo → bam_zalo, m.me và nút nhắn tin Facebook → bam_messenger, một lần, chỉ tới ${MA_GA4}; Facebook để theo dõi, email, link trong trang → không`,
+         sai.length === 0, sai.join(' | '));
       await page.close();
     }
 

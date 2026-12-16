@@ -141,7 +141,7 @@ const t = dich(ngonNgu, {
       <div class="ut-loi" role="alert" data-ket-qua="loi" tabindex="-1">
         <p><strong>{ketQua.cau}</strong></p>
         {nhanTin && (
-          <p class="nho">{t.nhanThang}<a href={nhanTin.url} rel="noopener">{nhanTin.chu}</a></p>
+          <p class="nho">{t.nhanThang}<a href={nhanTin.url} rel="noopener" data-nhan-tin>{nhanTin.chu}</a></p>
         )}
       </div>
     )}

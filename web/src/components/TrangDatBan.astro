@@ -295,7 +295,7 @@ const NGAY_NHANH = [
         {/* Cùng link, cùng chữ với khung lỗi bên dưới (nutNhanTin): khách muốn hỏi thêm thì nhắn thẳng. */}
         {nutNhanTin && (
           <div class="hang-nut hb-nhan-tin">
-            <a class="nut nut-vien" href={nutNhanTin.url} rel="noopener"><BieuTuong ten="tin-nhan" />{nutNhanTin.chu}</a>
+            <a class="nut nut-vien" href={nutNhanTin.url} rel="noopener" data-nhan-tin><BieuTuong ten="tin-nhan" />{nutNhanTin.chu}</a>
           </div>
         )}
         <a class="lien-ket" href={duongDanTuongUng('/thuc-don', ngonNgu)}>{tChung.xemMenu}<BieuTuong ten="mui-ten" /></a>
@@ -322,7 +322,7 @@ const NGAY_NHANH = [
         {(nutNhanTin || lh.goi) && (
           <div class="hang-nut">
             {nutNhanTin && (
-              <a class="nut nut-chinh" href={nutNhanTin.url} rel="noopener"><BieuTuong ten="tin-nhan" />{nutNhanTin.chu}</a>
+              <a class="nut nut-chinh" href={nutNhanTin.url} rel="noopener" data-nhan-tin><BieuTuong ten="tin-nhan" />{nutNhanTin.chu}</a>
             )}
             {lh.goi && (
               <a class="nut nut-vien" href={lh.goi}><BieuTuong ten="dien-thoai" />{tChung.goiNhaHang}</a>
@@ -340,7 +340,7 @@ const NGAY_NHANH = [
           <div class="hb-loi" role="alert" data-ket-qua={loiLuotGui.khongChac ? 'khong-chac' : 'loi'} tabindex="-1">
             <p><strong>{loiLuotGui.cau}</strong></p>
             {nutNhanTin && (
-              <p class="nho">{t.nhanThang}<a href={nutNhanTin.url} rel="noopener">{nutNhanTin.chu}</a></p>
+              <p class="nho">{t.nhanThang}<a href={nutNhanTin.url} rel="noopener" data-nhan-tin>{nutNhanTin.chu}</a></p>
             )}
           </div>
         )}
