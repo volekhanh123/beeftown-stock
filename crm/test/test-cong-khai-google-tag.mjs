@@ -22,6 +22,11 @@
  * GA4 (Khánh giao 12/12/2026, mã đo lường G-3RMB7GNTKV) đi chung khối mã gốc: đúng một dòng gtag('config', 'G-…') ngay
  * sau dòng của Google Ads (nhóm 1, 1b). Hai sự kiện generate_lead (form đặt bàn "đã nhận", một lần mỗi mã) và bam_goi
  * (bấm link tel:) chỉ gửi tới GA4, không tham số nào khác (nhóm 1c). Trang Quyền riêng tư kể đúng GA4 nhận gì (nhóm 3).
+ *
+ * Lượt nội bộ (Khánh 16/12/2026: "Lọc lượt truy cập nội bộ trong GA4 đi"): đoạn chèn gtag.js đứng sau một dòng
+ * `if(!…)`, chép tay ở DONG_CHAN dưới đây — máy đã mở một trang /noi-bo (localStorage có khóa bt-luot-noi-bo) và máy thử
+ * (localhost, *.workers.dev) không tải gtag.js, nên GA4 lẫn Google Ads không nhận lượt nào từ đó; mọi máy
+ * khác tải như cũ. Hai dòng config giữ y bản Google (nhóm 1). Chạy thử từng loại máy và chỗ ghi khóa (nhóm 1d).
 
 Chuyển đổi đặt bàn của Google Ads (Khánh giao 12/12/2026, hành động "Đặt bàn trên web beeftown.vn"): cùng nhánh "đã
 nhận" với generate_lead, một lần mỗi mã, chỉ send_to tới nhãn của hành động — không giá trị, không mã đặt bàn (nhóm 1c).
@@ -40,6 +45,7 @@ const GOC = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SRC = join(GOC, 'web', 'src');
 const nap = f => import(pathToFileURL(join(SRC, 'lib', f)).href);
 const THE = await nap('google-tag.ts');
+const LUOT = await nap('luot-noi-bo.ts');
 const { timChuoiCam } = await nap('chuoi-cam.js');
 const CHAN = await import(pathToFileURL(join(GOC, 'web', 'kiem-tra', 'chan-meta.mjs')).href);
 
@@ -69,6 +75,9 @@ const DONG_GOOGLE = '<script async src="https://www.googletagmanager.com/gtag/js
 const DONG_CONFIG = "  gtag('config', 'AW-18599576014');\n";
 // Dòng của GA4: y dòng cuối mã Google đưa cho luồng web beeftown.vn (Quản trị → Luồng dữ liệu → Xem hướng dẫn về thẻ).
 const DONG_GA4 = "  gtag('config', 'G-3RMB7GNTKV');\n";
+// Máy nội bộ không tải gtag.js (16/12/2026): dòng này đứng ngay trước DOAN_HOAN. Chép tay — không suy từ THE.LA_MAY_NOI_BO.
+const LA_MAY_NOI_BO = "function(){try{return /^localhost$|\\.workers\\.dev$/.test(location.hostname)||!!localStorage.getItem('bt-luot-noi-bo')}catch(e){return !1}}()";
+const DONG_CHAN = `  if(!${LA_MAY_NOI_BO})\n`;
 const DOAN_HOAN = `  !function(w,d,t,s){t=d.createElement('script');t.async=!0;
   t.src='https://www.googletagmanager.com/gtag/js?id=AW-18599576014';
   var c=function(){s=d.getElementsByTagName('script')[0];s.parentNode.insertBefore(t,s)},
@@ -77,7 +86,7 @@ const DOAN_HOAN = `  !function(w,d,t,s){t=d.createElement('script');t.async=!0;
 `;
 
 /** Chạy khối <script> của mã gốc trong một "cửa sổ" giả, ghi lại mọi thứ để kiểm thứ tự. */
-function chayMaGoc(ma, { rIC = true, daTai = false } = {}) {
+function chayMaGoc(ma, { rIC = true, daTai = false, them = {} } = {}) {
   const nhatKy = { chen: [], hen: [], tren: {}, setTimeout: [] };
   const dauTien = { parentNode: { insertBefore: (moi, truoc) => { nhatKy.chen.push({ moi, truoc }); } } };
   const cuaSo = {
@@ -91,6 +100,7 @@ function chayMaGoc(ma, { rIC = true, daTai = false } = {}) {
     createElement: ten => ({ ten }),
     getElementsByTagName: () => [dauTien],
   };
+  Object.assign(cuaSo, them); // location, localStorage giả (nhóm 1d); không có thì như trình duyệt chặn cả hai
   const maJs = /<script>([\s\S]*?)<\/script>/.exec(ma)?.[1] ?? '';
   vm.runInNewContext(maJs, cuaSo);
   return { cuaSo, nhatKy, dauTien };
@@ -105,18 +115,20 @@ await nhom('1 · MÃ GỐC ĐÚNG TỪNG CHỮ BẢN GOOGLE ĐƯA (TRỪ CHỖ H
   ok('MA_GA4 = G-3RMB7GNTKV (luồng web beeftown.vn của tài sản GA4 "beeftown.vn")', THE.MA_GA4 === 'G-3RMB7GNTKV');
   ok('urlGtag() đúng địa chỉ gtag.js trong mã Google đưa', MA_GOOGLE.includes(`src="${THE.urlGtag()}"`), THE.urlGtag());
   const ma = THE.khoiMaTheGoogle();
-  const maHoan = MA_GOOGLE.replace(DONG_GOOGLE, '').replace(DONG_CONFIG, DONG_CONFIG + DONG_GA4 + DOAN_HOAN);
+  const maHoan = MA_GOOGLE.replace(DONG_GOOGLE, '').replace(DONG_CONFIG, DONG_CONFIG + DONG_GA4 + DONG_CHAN + DOAN_HOAN);
   const lech = [...ma].findIndex((c, i) => c !== maHoan[i]);
-  ok('khoiMaTheGoogle() đúng từng ký tự mã Google đưa, chỉ khác hai chỗ: thêm dòng config của GA4, <script async src> thành đoạn chèn gtag.js sau load',
+  ok('khoiMaTheGoogle() đúng từng ký tự mã Google đưa, chỉ khác hai chỗ: thêm dòng config của GA4, <script async src> thành đoạn chèn gtag.js sau load (máy nội bộ bỏ qua)',
      MA_GOOGLE.includes(DONG_GOOGLE) && MA_GOOGLE.includes(DONG_CONFIG) && ma === maHoan,
      lech >= 0 ? `lệch từ ký tự ${lech}: «${ma.slice(lech, lech + 40)}»` : `dài ${ma.length} / ${maHoan.length}`);
-  ok('Bỏ đoạn hoãn và dòng GA4, đặt lại dòng <script async src> của Google thì ra đúng từng ký tự bản Google đưa',
-     ma.replace(DOAN_HOAN, '').replace(DONG_GA4, '').replace('<!-- Google tag (gtag.js) -->\n', '<!-- Google tag (gtag.js) -->\n' + DONG_GOOGLE) === MA_GOOGLE);
+  ok('Bỏ đoạn hoãn, dòng chặn máy nội bộ và dòng GA4, đặt lại dòng <script async src> của Google thì ra đúng từng ký tự bản Google đưa',
+     ma.replace(DOAN_HOAN, '').replace(DONG_CHAN, '').replace(DONG_GA4, '').replace('<!-- Google tag (gtag.js) -->\n', '<!-- Google tag (gtag.js) -->\n' + DONG_GOOGLE) === MA_GOOGLE);
   ok('Không thẻ <script src> nào trong HTML: gtag.js chỉ được chèn bằng mã, sau load', !/<script[^>]*\bsrc=/.test(ma));
   const js = /<script>([\s\S]*?)<\/script>/.exec(ma)[1];
   ok('Đúng hai gtag(\'config\'): Google Ads rồi GA4, mỗi dòng chỉ có mã — không tham số thứ ba (user_data, chuyển đổi nâng cao)',
      (js.match(/gtag\('config'/g) ?? []).length === 2 && js.includes("gtag('config', 'AW-18599576014');\n  gtag('config', 'G-3RMB7GNTKV');")
        && !/gtag\('config', '[^']*',/.test(js));
+  ok('Dòng chặn máy nội bộ đúng từng chữ bản chép tay, ngay trước đoạn chèn gtag.js; LA_MAY_NOI_BO của lib khớp',
+     THE.LA_MAY_NOI_BO === LA_MAY_NOI_BO && js.includes(DONG_CHAN + DOAN_HOAN) && (js.match(/\bif\(/g) ?? []).length === 1);
   ok('Không gtag(\'event\'), gtag(\'set\'), gtag(\'consent\') trong khối mã gốc — sự kiện GA4 gửi từ script cuối trang (nhóm 1c)',
      !/gtag\('(event|set|consent)'/.test(js));
   ok('Không chữ nào về dữ liệu khách: user_data, enhanced, email, phone, address',
@@ -171,9 +183,92 @@ await nhom('1b · gtag.js TẢI SAU TRANG; LỆNH TRONG dataLayer KHÔNG MẤT',
   const d = chayMaGoc(THE.khoiMaTheGoogle());
   const maJs = /<script>([\s\S]*?)<\/script>/.exec(THE.khoiMaTheGoogle())[1];
   d.cuaSo.dataLayer = [['cu']];
-  vm.runInNewContext(maJs.replace(/!function[\s\S]*$/, ''), d.cuaSo);
+  vm.runInNewContext(maJs.slice(0, maJs.indexOf(DONG_CHAN)), d.cuaSo); // bỏ dòng chặn máy nội bộ và đoạn chèn gtag.js
   ok('dataLayer có sẵn thì không bị thay: lệnh cũ còn, js + config nối sau',
      JSON.stringify(hang(d.cuaSo.dataLayer)) === JSON.stringify([['cu'], ['js', 'ngay'], ['config', ID], ['config', GA4]]), JSON.stringify(hang(d.cuaSo.dataLayer)));
+});
+
+// ===========================================================================
+await nhom('1d · LƯỢT NỘI BỘ: MÁY ĐÃ MỞ /noi-bo VÀ MÁY THỬ KHÔNG TẢI gtag.js, MÁY KHÁCH TẢI NHƯ CŨ', async () => {
+  const ID = THE.MA_THE_GOOGLE;
+  const GA4 = THE.MA_GA4;
+  const KHOA = 'bt-luot-noi-bo';
+  ok(`Khóa đánh dấu là ${KHOA}, google-tag.ts và luot-noi-bo.ts khớp nhau`,
+     THE.KHOA_LUOT_NOI_BO === KHOA && LUOT.KHOA_LUOT_NOI_BO === KHOA, `${THE.KHOA_LUOT_NOI_BO} / ${LUOT.KHOA_LUOT_NOI_BO}`);
+
+  /** localStorage giả: co = khóa có sẵn; nem = mọi lệnh ném lỗi (duyệt riêng tư, chặn lưu trữ). */
+  const kho = ({ co = [], nem = false } = {}) => {
+    const m = new Map(co.map(k => [k, '1']));
+    return {
+      m,
+      getItem: k => { if (nem) throw new Error('SecurityError'); return m.has(k) ? m.get(k) : null; },
+      setItem: (k, v) => { if (nem) throw new Error('QuotaExceededError'); m.set(k, String(v)); },
+    };
+  };
+  /** Chạy khối mã gốc ở một máy (trang chưa tải xong), rồi cho tới load và lúc rảnh: gtag.js có được chèn không. */
+  const chay = (hostname, ls) => {
+    const { cuaSo, nhatKy } = chayMaGoc(THE.khoiMaTheGoogle(), { them: { location: { hostname }, ...(ls ? { localStorage: ls } : {}) } });
+    const choLoad = Object.keys(nhatKy.tren).join();
+    nhatKy.tren.load?.();
+    nhatKy.hen.forEach(h => h.fn());
+    cuaSo.gtag('event', 'generate_lead', { send_to: GA4 }); // sự kiện cuối trang vẫn gọi được, không ném lỗi
+    return {
+      choLoad, chen: nhatKy.chen.map(c => c.moi.src),
+      dong: JSON.stringify(hang(cuaSo.dataLayer)),
+    };
+  };
+  const DONG = JSON.stringify([['js', 'ngay'], ['config', ID], ['config', GA4], ['event', 'generate_lead', { send_to: GA4 }]]);
+  const MAY = [
+    ['beeftown.vn, máy khách (chưa mở /noi-bo)', 'beeftown.vn', kho(), true],
+    ['beeftown.vn, máy đã mở /noi-bo', 'beeftown.vn', kho({ co: [KHOA] }), false],
+    ['beeftown.vn, khóa khác tên (bt-ga4-da-gui)', 'beeftown.vn', kho({ co: ['bt-ga4-da-gui'] }), true],
+    ['beeftown.vn, localStorage ném lỗi (tính như khách)', 'beeftown.vn', kho({ nem: true }), true],
+    ['beeftown.vn, không có localStorage (tính như khách)', 'beeftown.vn', null, true],
+    ['localhost (astro dev, kiểm thử)', 'localhost', kho(), false],
+    ['127.0.0.1 (máy chủ của kiểm thử trình duyệt: phải chạy đường của khách)', '127.0.0.1', kho(), true],
+    ['localhost:4321 có cổng vẫn là localhost (hostname không mang cổng)', 'localhost', kho(), false],
+    ['beeftown.localhost (tên khác đuôi .localhost)', 'beeftown.localhost', kho(), true],
+    ['bản xem trước *.workers.dev', 'beeftown.volekhanh.workers.dev', kho(), false],
+    ['localhost, localStorage ném lỗi', 'localhost', kho({ nem: true }), false],
+    ['khách dùng Google Dịch (*.translate.goog)', 'beeftown-vn.translate.goog', kho(), true],
+    ['tên miền giống mà khác (localhost.example.com)', 'localhost.example.com', kho(), true],
+    ['tên miền giống mà khác (workers.dev.example.com)', 'workers.dev.example.com', kho(), true],
+  ];
+  for (const [ten, host, ls, tai] of MAY) {
+    const k = chay(host, ls);
+    ok(`${ten}: ${tai ? 'chờ load rồi chèn đúng một gtag.js' : 'không chờ load, không chèn gtag.js — không lượt nào tới Google'}; dataLayer và gtag() vẫn dựng đủ`,
+       (tai ? k.choLoad === 'load' && k.chen.join() === THE.urlGtag() : k.choLoad === '' && k.chen.length === 0) && k.dong === DONG,
+       JSON.stringify(k));
+  }
+
+  // Phía ghi khóa: components/DanhDauLuotNoiBo.astro in LUOT.MA_DANH_DAU_LUOT_NOI_BO ở đầu mọi trang nội bộ.
+  ok('Mã đánh dấu đúng từng chữ: ghi khóa = "1" trong try/catch, không làm gì khác',
+     LUOT.MA_DANH_DAU_LUOT_NOI_BO === "try{localStorage.setItem('bt-luot-noi-bo','1')}catch(e){}", LUOT.MA_DANH_DAU_LUOT_NOI_BO);
+  const ls = kho();
+  vm.runInNewContext(LUOT.MA_DANH_DAU_LUOT_NOI_BO, { localStorage: ls });
+  ok('Chạy mã đánh dấu: localStorage có khóa, giá trị "1"; trang công khai sau đó ở máy này không chèn gtag.js',
+     ls.m.get(KHOA) === '1' && chay('beeftown.vn', ls).chen.length === 0);
+  let nem = null;
+  try { vm.runInNewContext(LUOT.MA_DANH_DAU_LUOT_NOI_BO, { localStorage: kho({ nem: true }) }); vm.runInNewContext(LUOT.MA_DANH_DAU_LUOT_NOI_BO, {}); }
+  catch (e) { nem = e; }
+  ok('localStorage ném lỗi hoặc không có: mã đánh dấu không ném lỗi (trang nội bộ chạy tiếp)', nem === null, String(nem));
+
+  const tp = doc('web/src/components/DanhDauLuotNoiBo.astro');
+  ok('DanhDauLuotNoiBo.astro: in thẳng MA_DANH_DAU_LUOT_NOI_BO (is:inline), import từ ../lib/luot-noi-bo.ts',
+     /<script is:inline set:html=\{MA_DANH_DAU_LUOT_NOI_BO\}><\/script>/.test(tp)
+       && /import \{ MA_DANH_DAU_LUOT_NOI_BO \} from '\.\.\/lib\/luot-noi-bo\.ts';/.test(tp));
+  for (const khung of ['web/src/layouts/NoiBo.astro', 'web/src/layouts/Kho.astro']) {
+    const m = doc(khung);
+    const iHead = m.indexOf('<head>'), iDau = m.indexOf('<DanhDauLuotNoiBo />'), iSau = m.indexOf('<SauDangXuat />'), iHet = m.indexOf('</head>');
+    ok(`${khung}: một <DanhDauLuotNoiBo /> trong <head>, ngay trước <SauDangXuat /> (dòng cuối <head>), không bọc điều kiện`,
+       (m.match(/<DanhDauLuotNoiBo \/>/g) ?? []).length === 1 && iHead > -1 && iHead < iDau && iDau < iSau && iSau < iHet
+         && /\n[ \t]*<DanhDauLuotNoiBo \/>\n[ \t]*<SauDangXuat \/>\n/.test(m)
+         && /^import DanhDauLuotNoiBo from '\.\.\/components\/DanhDauLuotNoiBo\.astro';$/m.test(m),
+       `${iHead} · ${iDau} · ${iSau} · ${iHet}`);
+  }
+  const congKhai = ['web/src/layouts/Trang.astro', ...moiFile(join(SRC, 'pages')).map(tuGoc).filter(f => !f.startsWith('web/src/pages/noi-bo/'))]
+    .filter(f => /\.(astro|ts)$/.test(f) && /DanhDauLuotNoiBo|MA_DANH_DAU_LUOT_NOI_BO|luot-noi-bo/.test(boChuThich(doc(f))));
+  ok('Trang công khai (Trang.astro, trang ngoài /noi-bo) không bao giờ ghi khóa: khách không thành nội bộ', congKhai.length === 0, congKhai.join(', '));
 });
 
 // ===========================================================================

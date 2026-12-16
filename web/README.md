@@ -485,7 +485,25 @@ Không thêm script nào, không đổi cách tải sau trang.
 - **Giữ Tắt** "Thu thập dữ liệu do người dùng cung cấp" và Google Signals của tài sản, cùng lý do với Chuyển đổi nâng
   cao của Google Ads.
 
-**Kiểm sau khi deploy:** mở [Tag Assistant](https://tagassistant.google.com) → Thêm miền `https://beeftown.vn` → trang
+### Máy nội bộ không gửi lượt nào (16/12/2026)
+
+Khánh: "Lọc lượt truy cập nội bộ trong GA4 đi". Mọi trang nội bộ (khung `NoiBo` và `Kho`, kể cả `/noi-bo/dang-nhap`) ghi
+khóa `bt-luot-noi-bo` vào localStorage của beeftown.vn (`components/DanhDauLuotNoiBo.astro`, `src/lib/luot-noi-bo.ts`).
+Trang công khai ở trình duyệt có khóa đó, hay ở máy thử (`localhost`, `*.workers.dev`), **không chèn
+`gtag.js`**: đoạn chèn đứng sau `if(!LA_MAY_NOI_BO)` trong `khoiMaTheGoogle()`. Không lượt nào tới GA4 lẫn Google Ads —
+nhân viên đặt bàn thử cũng không thành chuyển đổi. `dataLayer` và `gtag()` vẫn dựng, sự kiện cuối trang không ném lỗi.
+Meta Pixel không đổi.
+
+- **Không lọc theo IP:** WiFi khách (VLAN 50) đi chung đường FPT với mạng nội bộ, và IP PPPoE đổi theo nhà mạng.
+- **Không dùng `traffic_type` + bộ lọc "Internal Traffic" của GA4:** thử trên trình duyệt thật 16/12, thẻ
+  `G-3RMB7GNTKV` gửi `page_view` theo cài đặt của chính nó, bỏ qua tham số trên dòng `config` và cả `gtag('set')` có
+  trước — `page_view` không mang `tt=internal`, bộ lọc không bỏ được phiên.
+- **Máy mới cần tính là nội bộ** (máy nhân viên, trình duyệt dùng để kiểm tra trang): mở `beeftown.vn/noi-bo` một lần, không
+  cần đăng nhập. Xóa dữ liệu trình duyệt thì máy đó lại tính như khách cho tới lần mở `/noi-bo` kế tiếp.
+- Khách dùng Google Dịch (`*.translate.goog`) vẫn được đếm; localStorage bị chặn (duyệt riêng tư) thì tính như khách.
+
+**Kiểm sau khi deploy:** dùng trình duyệt **chưa từng mở `/noi-bo`** (cửa sổ ẩn danh mới) — trình duyệt nội bộ không tải
+thẻ nên Tag Assistant sẽ không thấy gì. Mở [Tag Assistant](https://tagassistant.google.com) → Thêm miền `https://beeftown.vn` → trang
 mở ra, đợi vài giây → thấy thẻ `AW-18599576014`, `G-3RMB7GNTKV` và lượt `page_view`; bấm một link gọi điện thì thấy `bam_goi`. Trong GA4,
 Báo cáo → Thời gian thực có lượt xem trong vài phút. Trong Google Ads, trạng thái thẻ (Mục tiêu → Tóm
 tắt, hoặc Công cụ → Nguồn dữ liệu → Thẻ Google) chuyển sang đang hoạt động trong khoảng 24 giờ. Tắt thẻ: gỡ dòng

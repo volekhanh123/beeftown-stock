@@ -472,7 +472,8 @@ const MA_CU = new RegExp(
   + `|rgba?\\(\\s*(?:${BO_BA_09_10.map(b => b.split(',').join('[\\s,]+')).join('|')})\\b`, 'gi');
 // Khu nội bộ — cùng danh sách với test-cong-khai-dinh-chu.mjs. Mã cũ ở khu này do test-noi-bo-bang-mau.mjs quét.
 const NOI_BO = ['pages/noi-bo/', 'components/kho/', 'layouts/Kho.astro', 'layouts/NoiBo.astro',
-  'components/SucKhoeHeThong.astro', 'components/BanDoChucNang.astro', 'components/OTimChucNang.astro'];
+  'components/SucKhoeHeThong.astro', 'components/BanDoChucNang.astro', 'components/OTimChucNang.astro',
+  'components/DanhDauLuotNoiBo.astro'];
 
 /** Độ sáng tương đối và tỷ lệ tương phản theo WCAG 2.2. Màu là '#RRGGBB'. */
 function doSang(hex) {
