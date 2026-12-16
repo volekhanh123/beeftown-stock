@@ -243,6 +243,7 @@ await nhom('2 · MỌI TRANG CÔNG KHAI KHÔNG CÓ CHỮ DÍNH (vi, en, ko)', as
     'components/kho/', 'layouts/Kho.astro', // kho: test-kho-tieng-anh.mjs nhóm 4
     'layouts/NoiBo.astro', 'components/SucKhoeHeThong.astro', // test-noi-bo-tieng-anh.mjs
     'components/BanDoChucNang.astro', 'components/OTimChucNang.astro', // Tất cả chức năng / Khác: test-noi-bo-tieng-anh.mjs
+    'components/DanhDauLuotNoiBo.astro', // chỉ in ở NoiBo, Kho; không có chữ: test-cong-khai-google-tag.mjs nhóm 1d
   ];
   const moiAstro = thu => readdirSync(join(WEB, thu)).sort().flatMap(f => {
     const duong = join(thu, f);
