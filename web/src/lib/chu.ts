@@ -254,9 +254,11 @@ const VI = {
   // Mô tả (meta description, og:description) của trang đặt bàn — trang-cong-khai.ts moTaTrangHoiBan()
   // chọn theo form có dựng được không. Form không dựng được thì KHÔNG hứa "gửi yêu cầu, nhà hàng gọi
   // lại" (kiểm site thật 07/10/2026): nói đúng điều thẻ "chưa mở" nói — nhắn qua Facebook.
+  // Câu khi form mở viết lại 16/12/2026 (Search Console 16/11 đến 15/12: /dat-ban 330 lượt hiển thị, 2 lượt bấm):
+  // mở đầu bằng việc khách làm trên trang, chữ qua cầu nối GPT, không gạch ngang (luật H014).
   moTaHoiBan:
-    'Đặt bàn tại Beeftown, nhà hàng bò nướng ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM. ' +
-    'Bạn gửi yêu cầu, nhà hàng kiểm tra rồi gọi lại để xác nhận.',
+    'Chọn ngày, giờ và số người rồi gửi yêu cầu đặt bàn tại Beeftown ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM. ' +
+    'Quán sẽ gọi lại xác nhận.',
   moTaHoiBanChuaMo:
     'Beeftown, nhà hàng bò nướng ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM, chưa mở đặt bàn trực tuyến. ' +
     'Muốn đặt bàn, bạn nhắn cho Beeftown qua Facebook.',
@@ -400,8 +402,8 @@ const EN: Bo = {
   datBanChuaMoGiaiThich:
     'To book a table, message Beeftown on Facebook — we will check and get back to you.',
   moTaHoiBan:
-    'Book a table at Beeftown. Send a request and we will call you back to confirm. ' +
-    'Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City.',
+    'Pick a date, time and party size; send a request. ' +
+    'Beeftown is at Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City. We will call you back to confirm.',
   moTaHoiBanChuaMo:
     'Beeftown is not taking table requests online yet. To book a table, message Beeftown on Facebook. ' +
     'Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City.',
