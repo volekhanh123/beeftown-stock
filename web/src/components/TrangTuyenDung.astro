@@ -303,7 +303,7 @@ const tRieng = dich(ngonNgu, {
             {(nutNhanTin || soGoi) && (
               <div class="hang-nut">
                 {nutNhanTin && (
-                  <a class="nut nut-chinh" href={nutNhanTin.url} rel="noopener"><BieuTuong ten="tin-nhan" />{nutNhanTin.chu}</a>
+                  <a class="nut nut-chinh" href={nutNhanTin.url} rel="noopener" data-nhan-tin><BieuTuong ten="tin-nhan" />{nutNhanTin.chu}</a>
                 )}
                 {soGoi && (
                   <a class="nut nut-vien" href={soGoi}><BieuTuong ten="dien-thoai" />{t.goiNhaHang}</a>
@@ -338,7 +338,7 @@ const tRieng = dich(ngonNgu, {
               {(nutNhanTin || soGoi) && (
                 <div class="hang-nut">
                   {nutNhanTin && (
-                    <a class="nut nut-chinh" href={nutNhanTin.url} rel="noopener"><BieuTuong ten="tin-nhan" />{nutNhanTin.chu}</a>
+                    <a class="nut nut-chinh" href={nutNhanTin.url} rel="noopener" data-nhan-tin><BieuTuong ten="tin-nhan" />{nutNhanTin.chu}</a>
                   )}
                   {soGoi && (
                     <a class="nut nut-vien" href={soGoi}><BieuTuong ten="dien-thoai" />{t.goiNhaHang}</a>

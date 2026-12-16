@@ -476,12 +476,21 @@ Không thêm script nào, không đổi cách tải sau trang.
   Messenger…), bắt đầu điền và gửi form (chỉ tên form, không chữ trong ô), tìm kiếm trên trang, xem video, tải file. Tắt
   bớt mục nào trong GA4 (Quản trị → Luồng dữ liệu → beeftown.vn → Đo lường nâng cao) thì sửa đoạn Google Analytics trên
   ba trang Quyền riêng tư cùng lúc.
-- **Hai sự kiện của Beeftown**, chỉ tới GA4 (`send_to: 'G-3RMB7GNTKV'`), không tham số nào khác — Google Ads không nhận:
-  `generate_lead` khi thẻ "đã nhận" của form đặt bàn hiện (`components/TrangDatBan.astro`, cùng chỗ Meta Pixel gửi
-  `Lead`, một lần cho mỗi mã đặt bàn — mã không tới Google) và `bam_goi` khi bấm link gọi điện `tel:`
-  (`layouts/Trang.astro`, cùng chỗ Meta Pixel gửi `Contact`). Hàm gửi: `guiSuKienGa4`, `guiSuKienGa4MotLan` trong
-  `src/lib/google-tag.ts`.
-- **Sự kiện chính:** trong GA4, Quản trị → Sự kiện chính, hai tên `generate_lead` và `bam_goi` được đánh dấu.
+- **Bốn sự kiện của Beeftown**, chỉ tới GA4 (`send_to: 'G-3RMB7GNTKV'`), không tham số nào khác — Google Ads không nhận:
+  - `generate_lead` khi thẻ "đã nhận" của form đặt bàn hiện (`components/TrangDatBan.astro`, cùng chỗ Meta Pixel gửi
+    `Lead`, một lần cho mỗi mã đặt bàn — mã không tới Google);
+  - `bam_goi` khi bấm link gọi điện `tel:`;
+  - `bam_zalo` khi bấm link `zalo.me` (chân trang, "Nhắn Zalo" của trợ lý Trang, đặt thịt qua Zalo);
+  - `bam_messenger` khi bấm link `m.me`, `messenger.com`, hoặc nút nhắn tin trỏ tới Trang Facebook: nút "Nhắn Beeftown"
+    và "Nhắn qua Facebook" mang thuộc tính `data-nhan-tin` (`THUOC_TINH_NHAN_TIN`). Link Facebook ở chân trang và
+    "Theo dõi Beeftown" không mang thuộc tính đó nên không tính (Khánh 17/12/2026: "Gắn sự kiện bấm Zalo, Messenger vào
+    GA4"). Thêm nút nhắn tin mới trỏ tới Facebook thì gắn `data-nhan-tin`.
+
+  Ba sự kiện bấm link bắt ở `layouts/Trang.astro`, cùng chỗ Meta Pixel gửi `Contact`, theo `suKienGa4CuaLink`. Hàm gửi:
+  `guiSuKienGa4`, `guiSuKienGa4MotLan` trong `src/lib/google-tag.ts`.
+- **Sự kiện chính:** trong GA4, Quản trị → Sự kiện → tab Sự kiện chính, `generate_lead` và `bam_goi` (từ 17/12) được
+  đánh dấu. Một tên chưa có lượt nào thì không hiện trong danh sách để gắn sao: dùng "Tạo sự kiện" → nhập đúng tên, bật
+  "Đánh dấu là sự kiện chính", "Tạo bằng mã", không đặt giá trị.
 - **Giữ Tắt** "Thu thập dữ liệu do người dùng cung cấp" và Google Signals của tài sản, cùng lý do với Chuyển đổi nâng
   cao của Google Ads.
 
@@ -504,7 +513,7 @@ Meta Pixel không đổi.
 
 **Kiểm sau khi deploy:** dùng trình duyệt **chưa từng mở `/noi-bo`** (cửa sổ ẩn danh mới) — trình duyệt nội bộ không tải
 thẻ nên Tag Assistant sẽ không thấy gì. Mở [Tag Assistant](https://tagassistant.google.com) → Thêm miền `https://beeftown.vn` → trang
-mở ra, đợi vài giây → thấy thẻ `AW-18599576014`, `G-3RMB7GNTKV` và lượt `page_view`; bấm một link gọi điện thì thấy `bam_goi`. Trong GA4,
+mở ra, đợi vài giây → thấy thẻ `AW-18599576014`, `G-3RMB7GNTKV` và lượt `page_view`; bấm một link gọi điện, Zalo hay nút "Nhắn Beeftown" thì thấy `bam_goi`, `bam_zalo`, `bam_messenger`. Trong GA4,
 Báo cáo → Thời gian thực có lượt xem trong vài phút. Trong Google Ads, trạng thái thẻ (Mục tiêu → Tóm
 tắt, hoặc Công cụ → Nguồn dữ liệu → Thẻ Google) chuyển sang đang hoạt động trong khoảng 24 giờ. Tắt thẻ: gỡ dòng
 `khoiMaTheGoogle()` trong `Trang.astro` rồi deploy.

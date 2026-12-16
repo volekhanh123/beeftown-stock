@@ -45,12 +45,17 @@
  * trên: thêm đúng một dòng gtag('config', 'G-3RMB7GNTKV') ngay sau dòng của Google Ads — một gtag.js chở cả hai đích, như
  * Google hướng dẫn khi trang đã có thẻ Google. Đo lường nâng cao của luồng để mặc định (Bật): GA4 tự đếm lượt xem trang,
  * cuộn trang, bấm link ra trang khác, bắt đầu điền và gửi form (chỉ tên form, không chữ trong ô), tìm kiếm trên trang,
- * xem video, tải file. Thêm hai sự kiện của Beeftown, chỉ gửi tới GA4 (send_to), không tham số nào:
+ * xem video, tải file. Thêm bốn sự kiện của Beeftown, chỉ gửi tới GA4 (send_to), không tham số nào:
  *   · generate_lead — thẻ "đã nhận" của form đặt bàn hiện (components/TrangDatBan.astro, cùng chỗ Meta Pixel gửi Lead),
  *     một lần cho mỗi mã đặt bàn trong thẻ trình duyệt; mã chỉ nằm trong sessionStorage, không tới Google.
  *   · bam_goi — bấm link gọi điện tel: (layouts/Trang.astro, cùng chỗ Meta Pixel gửi Contact).
- *   Trong GA4 (Quản trị → Sự kiện chính) hai tên này được đánh dấu là sự kiện chính. Giữ TẮT "Thu thập dữ liệu do người
- *   dùng cung cấp" và Google Signals của tài sản — cùng lý do với Chuyển đổi nâng cao ở trên.
+ *   · bam_zalo, bam_messenger (Khánh 17/12/2026: "Gắn sự kiện bấm Zalo, Messenger vào GA4") — cùng chỗ bắt link với
+ *     bam_goi, theo suKienGa4CuaLink dưới đây. Trang không có link m.me: nút nhắn tin ("Nhắn Beeftown", "Nhắn qua
+ *     Facebook" của trợ lý Trang) mở Trang Facebook, nên link Facebook mang thuộc tính THUOC_TINH_NHAN_TIN mới tính là
+ *     bam_messenger; link Facebook ở chân trang và "Theo dõi Beeftown" là theo dõi Trang, không tính.
+ *   Trong GA4 (Quản trị → Sự kiện chính) generate_lead và bam_goi được đánh dấu là sự kiện chính (bam_goi từ 17/12).
+ *   Giữ TẮT "Thu thập dữ liệu do người dùng cung cấp" và Google Signals của tài sản — cùng lý do với Chuyển đổi nâng
+ *   cao ở trên.
  *
  * LƯỢT NỘI BỘ (Khánh 16/12/2026: "Lọc lượt truy cập nội bộ trong GA4 đi"). Máy nội bộ không tải gtag.js: đoạn chèn
  * gtag.js đứng sau `if(!LA_MAY_NOI_BO)`. Máy nội bộ = localStorage có KHOA_LUOT_NOI_BO (trình duyệt đã mở một trang
@@ -118,12 +123,35 @@ export function khoiMaTheGoogle(id: string = MA_THE_GOOGLE, ga4: string = MA_GA4
 /** Nhãn hành động chuyển đổi "Đặt bàn trên web beeftown.vn" (Google Ads → Mục tiêu → Chuyển đổi, cách "Đoạn mã sự kiện"). */
 export const NHAN_CHUYEN_DOI_DAT_BAN = 'AW-18599576014/_iGHCJ2x9ModEM6D_KRF';
 
-/** Hai sự kiện Beeftown gửi tới GA4 (xem "GOOGLE ANALYTICS 4" ở đầu file). */
-export type SuKienGa4 = 'generate_lead' | 'bam_goi';
+/** Bốn sự kiện Beeftown gửi tới GA4 (xem "GOOGLE ANALYTICS 4" ở đầu file). */
+export type SuKienGa4 = 'generate_lead' | 'bam_goi' | 'bam_zalo' | 'bam_messenger';
 
-/** Link đáng một bam_goi: chỉ link gọi điện tel:. Zalo, Messenger, link khác: GA4 tự đếm là bấm link ra ngoài. */
-export function suKienGa4CuaLink(href: string | null | undefined): 'bam_goi' | null {
-  return typeof href === 'string' && /^tel:/i.test(href.trim()) ? 'bam_goi' : null;
+/**
+ * Thuộc tính đánh dấu nút nhắn tin trỏ tới Trang Facebook (nutNhanTin của TrangDatBan, TrangTuyenDung, FormUngTuyen;
+ * dòng Facebook của TrangDenBeeftown; "Nhắn qua Facebook" của TroLyTrang). Chỉ đổi nghĩa của link Facebook: trên link
+ * email (nutNhanTin khi Trang chưa có Facebook) thì không làm gì.
+ */
+export const THUOC_TINH_NHAN_TIN = 'data-nhan-tin';
+
+/**
+ * Sự kiện GA4 của một link được bấm: tel: → bam_goi; zalo.me → bam_zalo; m.me, messenger.com → bam_messenger; link
+ * Facebook là nút nhắn tin (nutNhanTin = link mang THUOC_TINH_NHAN_TIN) → bam_messenger. Link khác (Facebook để theo dõi,
+ * email, link trong trang): null — GA4 tự đếm link ra ngoài bằng đo lường nâng cao. Máy chủ so như suKienCuaLink của
+ * meta-pixel.ts: đúng tên hoặc tên con (chat.zalo.me), không bao giờ "zalo.me.example.com".
+ */
+export function suKienGa4CuaLink(href: string | null | undefined, nutNhanTin = false): 'bam_goi' | 'bam_zalo' | 'bam_messenger' | null {
+  if (typeof href !== 'string') return null;
+  const lien = href.trim();
+  if (/^tel:/i.test(lien)) return 'bam_goi';
+  let u: URL;
+  try { u = new URL(lien); } catch { return null; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  const may = u.hostname.toLowerCase();
+  const thuoc = (ten: string) => may === ten || may.endsWith('.' + ten);
+  if (thuoc('zalo.me')) return 'bam_zalo';
+  if (thuoc('m.me') || thuoc('messenger.com')) return 'bam_messenger';
+  if (nutNhanTin && (thuoc('facebook.com') || thuoc('fb.com'))) return 'bam_messenger';
+  return null;
 }
 
 /** Những gì guiSuKienGa4 đọc từ trình duyệt — kiểm thử truyền một bản giả. */
