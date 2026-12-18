@@ -15,6 +15,16 @@
  *      Beeftown (hdGiaH / hdGiaD) ở cả ba thứ tiếng: sửa một bên mà quên bên kia thì đỏ.
  *   4. IndexNow: file khóa public/<khóa>.txt có nội dung đúng bằng khóa trong web/cong-cu/indexnow.mjs, khóa là
  *      8 đến 128 ký tự [a-zA-Z0-9-], gitignore mở đúng file đó, và "npm run deploy" gọi script SAU wrangler deploy.
+ *
+ * GEO giai đoạn 1 (18/12/2026, chiều) thêm ba thứ, không đổi chữ khách đọc:
+ *   5. Product của trang Mua thịt về có `image` (Search Console 18/12 báo LỖI "Thiếu trường image" ở mục Thông tin người
+ *      bán, cả năm gói): đúng ảnh thẻ gói đang hiện (anhGoi), bản webp 4:3 rộng nhất đã dựng, file có thật trong
+ *      public/anh; CHỈ ảnh khay thật của quán (ANH_GOI_CUA_QUAN) — LA Galbi (ảnh Pixabay), kim chi, gói không có ảnh:
+ *      không image. Không truyền thông tin trang hay không biết tên miền: không image.
+ *   6. Sitemap ghi <lastmod> chỉ cho trang có ngày sửa thật (lib/ngay-sua-trang.ts): khóa là đường dẫn tiếng Việt có
+ *      trong CAP_DUONG_DAN, ngày có thật, không ở tương lai; /phan-thit-bo = NGAY_SUA_PHAN_BO; trang khác không lastmod.
+ *   7. JSON-LD Restaurant: form đặt bàn mở → acceptsReservations là URL trang Đặt bàn cùng thứ tiếng (/dat-ban, /en/book,
+ *      /ko/book); form chưa mở → false; không biết tên miền → true.
  */
 
 import { readFileSync, existsSync } from 'node:fs';
@@ -89,6 +99,78 @@ await nhom('4. IndexNow', () => {
   const goi = JSON.parse(doc(WEB, 'package.json')).scripts;
   for (const ten of ['deploy', 'deploy:khan-cap'])
     ok(`npm run ${ten}: indexnow chạy sau wrangler deploy`, /wrangler deploy && node cong-cu\/indexnow\.mjs$/.test(goi[ten] ?? ''), goi[ten]);
+});
+
+await nhom('5. Ảnh của Product (Mua thịt về): chỉ ảnh khay thật của quán', async () => {
+  const { ANH_GOI, ANH_GOI_CUA_QUAN, anhGoi } = await nap('anh-goi.ts');
+  const { DANH_MUC_ANH, coAnh } = await nap('anh.ts');
+  const { nhomMuaThitVe, chiaNhom, sanPhamJsonLd } = await nap('mua-thit-ve.ts');
+  ok('ANH_GOI_CUA_QUAN là tập con của ANH_GOI', [...ANH_GOI_CUA_QUAN].every(id => Object.values(ANH_GOI).includes(id)), [...ANH_GOI_CUA_QUAN].join());
+  ok('ANH_GOI_CUA_QUAN không có ảnh Pixabay (phan-bo-la-galbi, phan-bo-loi-vai)', !ANH_GOI_CUA_QUAN.has('phan-bo-la-galbi') && !ANH_GOI_CUA_QUAN.has('phan-bo-loi-vai'));
+  ok('Mọi ảnh của quán là ảnh thật (minhHoa false) và có khung 4:3 đã dựng',
+     [...ANH_GOI_CUA_QUAN].every(id => DANH_MUC_ANH[id]?.minhHoa === false && coAnh(id, '4x3')));
+  const nguonAnh = readFileSync(join(WEB, 'cong-cu', 'anh', 'NGUON-ANH-PHAN-BO.md'), 'utf8');
+  ok('NGUON-ANH-PHAN-BO.md ghi phan-bo-la-galbi là ảnh Pixabay (lý do không khai làm ảnh sản phẩm)',
+     /`phan-bo-la-galbi`[^\n]*Pixabay/.test(nguonAnh));
+
+  const dong = (ma, ten, them = {}) => ({ san_pham_ma: ma, loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten, ten_vi: ten, mo_ta: null, cach_dung: null, so_gam: 150, gia: 300000, tam_het: false, ...them });
+  const sp = nhomMuaThitVe([
+    dong('ribeye-with-cap', 'Ribeye with Cap'), dong('outside-skirt', 'Outside Skirt'), dong('top-blade', 'Top Blade'),
+    dong('galbisal', 'Galbisal'), dong('la-galbi', 'LA Galbi'), dong('goi-moi', 'Gói mới chưa có ảnh'),
+    dong('kim-chi', 'Kim chi', { loai: 'kim_chi', don_vi: 'hop' }),
+  ]);
+  const menu = { tinhTrang: 'co', sanPham: sp, nhom: chiaNhom(sp) };
+  const GOC = 'https://beeftown.vn';
+  for (const nn of ['vi', 'en', 'ko']) {
+    const duong = { vi: '/mua-thit-ve', en: '/en/buy-meat', ko: '/ko/buy-meat' }[nn];
+    const doiTra = { vi: '/doi-tra-hoan-tien', en: '/en/returns', ko: '/ko/returns' }[nn];
+    const g = sanPhamJsonLd(menu, 'mo', 'Beeftown', nn, { goc: GOC, duongTrang: duong, duongDoiTra: doiTra, phiGiaoDaGom: true })['@graph'];
+    const coAnhSku = g.filter(p => 'image' in p).map(p => p.sku).join();
+    ok(`[${nn}] image ở đúng bốn gói có ảnh khay của quán`, coAnhSku === 'ribeye-with-cap,outside-skirt,top-blade,galbisal', coAnhSku);
+    for (const p of g.filter(x => 'image' in x)) {
+      const goc = sp.find(s => s.ma === p.sku);
+      const id = anhGoi(goc);
+      const co = coAnh(id, '4x3');
+      ok(`[${nn}] ${p.sku}: image = ảnh thẻ đang hiện (${id}), webp 4:3 rộng nhất (${co?.rong}px), đường dẫn tuyệt đối`,
+         p.image === `${GOC}/anh/${id}-4x3-${co?.rong}.webp`, p.image);
+      ok(`[${nn}] ${p.sku}: file ảnh có thật trong web/public/anh`, existsSync(join(WEB, 'public', 'anh', `${id}-4x3-${co?.rong}.webp`)));
+    }
+    ok(`[${nn}] LA Galbi (Pixabay), gói chưa có ảnh, kim chi: không image`,
+       ['la-galbi', 'goi-moi', 'kim-chi'].every(m => !('image' in (g.find(p => p.sku === m) ?? { image: 1 })))) ;
+  }
+  ok('Không truyền thông tin trang → không image', !JSON.stringify(sanPhamJsonLd(menu, 'mo', 'Beeftown', 'vi')).includes('"image"'));
+  ok('Không biết tên miền (goc rỗng) → không image',
+     !JSON.stringify(sanPhamJsonLd(menu, 'mo', 'Beeftown', 'vi', { goc: '', duongTrang: '/mua-thit-ve', duongDoiTra: '/doi-tra-hoan-tien', phiGiaoDaGom: true })).includes('"image"'));
+  ok('Vẫn không đánh giá, không xếp hạng (không bịa review)',
+     !/"(aggregateRating|review)"/.test(JSON.stringify(sanPhamJsonLd(menu, 'mo', 'Beeftown', 'vi', { goc: GOC, duongTrang: '/mua-thit-ve', duongDoiTra: '/doi-tra-hoan-tien', phiGiaoDaGom: true }))));
+});
+
+await nhom('6. Sitemap: lastmod chỉ cho trang có ngày sửa thật', async () => {
+  const { NGAY_SUA_THEO_TRANG } = await nap('ngay-sua-trang.ts');
+  const { CAP_DUONG_DAN } = await nap('chu.ts');
+  const viCoThat = new Set(CAP_DUONG_DAN.map(([vi]) => vi));
+  const homNay = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  ok('NGAY_SUA_THEO_TRANG["/phan-thit-bo"] = NGAY_SUA_PHAN_BO', NGAY_SUA_THEO_TRANG['/phan-thit-bo'] === NGAY_SUA_PHAN_BO);
+  for (const [duong, ngay] of Object.entries(NGAY_SUA_THEO_TRANG)) {
+    ok(`${duong}: là đường dẫn tiếng Việt của CAP_DUONG_DAN`, viCoThat.has(duong));
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ngay);
+    const d = m && new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    ok(`${duong}: ngày ${ngay} có thật, không ở tương lai (giờ VN)`, !!d && d.getUTCDate() === +m[3] && d.getUTCMonth() === +m[2] - 1 && ngay <= homNay);
+  }
+  const sm = doc(SRC, 'pages', 'sitemap.xml.ts');
+  ok('sitemap.xml.ts đọc NGAY_SUA_THEO_TRANG từ lib/ngay-sua-trang', /import \{ NGAY_SUA_THEO_TRANG \} from '\.\.\/lib\/ngay-sua-trang';/.test(sm));
+  ok('sitemap.xml.ts in <lastmod> chỉ khi trang có ngày (không ngày build, không ngày hôm nay)',
+     /const ngaySua = NGAY_SUA_THEO_TRANG\[vi\];/.test(sm) && /\(ngaySua \? `    <lastmod>\$\{ngaySua\}<\/lastmod>\\n` : ''\)/.test(sm)
+       && !/new Date\(|homNayVn|Date\.now/.test(sm));
+});
+
+await nhom('7. acceptsReservations: URL trang Đặt bàn khi form mở', async () => {
+  const { duongDanTuongUng } = await nap('chu.ts');
+  ok('Đặt bàn ba thứ tiếng: /dat-ban, /en/book, /ko/book',
+     duongDanTuongUng('/dat-ban', 'vi') === '/dat-ban' && duongDanTuongUng('/dat-ban', 'en') === '/en/book' && duongDanTuongUng('/dat-ban', 'ko') === '/ko/book');
+  const trang = doc(SRC, 'layouts', 'Trang.astro');
+  ok('Trang.astro: mở → goc + duongDanTuongUng(\'/dat-ban\', ngonNgu); không biết tên miền → true; chưa mở → false',
+     trang.includes("acceptsReservations: nd.form_dat_ban_dang_mo === true ? (goc ? goc + duongDanTuongUng('/dat-ban', ngonNgu) : true) : false,"));
 });
 
 process.exit(ketThuc('TÍN HIỆU GEO'));
