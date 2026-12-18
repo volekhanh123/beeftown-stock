@@ -516,8 +516,8 @@ try {
           ok(`${nhan}: ảnh minh họa dưới màn hình đầu có loading="lazy"`, !them.anhKhongLazy.length, them.anhKhongLazy.slice(0, 3).join(' | ')),
           ...Object.entries(PHEP_DO).map(([khoa, ten]) =>
             ok(`${nhan}: ${ten}`, giaoDien[khoa]?.length === 0, (giaoDien[khoa] ?? ['không đo được']).slice(0, 4).join(' | '))),
-          ok(`${nhan}: chân trang có địa chỉ "${DUONG_NHA_HANG}" kèm khu vực "Quận 1 cũ" (bản build không database) và câu chỉ đường`,
-             them.chuChan.includes(DUONG_NHA_HANG) && (URL_NGOAI || them.chuChan.includes('Quận 1 cũ'))
+          ok(`${nhan}: chân trang có địa chỉ "${DUONG_NHA_HANG}" kèm "phường Sài Gòn" (bản build không database; địa chỉ đầy đủ không còn vế "Quận 1 cũ", Khánh chốt 18/12/2026) và câu chỉ đường`,
+             them.chuChan.includes(DUONG_NHA_HANG) && (URL_NGOAI || them.chuChan.includes('phường Sài Gòn'))
                && motDong(them.chuChan).includes(CAU_CHI_DUONG[ngonNguCua(duong)]),
              motDong(them.chuChan).slice(0, 200)),
           // SEO 23/11/2026: phông Montserrat tự phát (preload bộ latin, không stylesheet Google cho Montserrat); JSON-LD

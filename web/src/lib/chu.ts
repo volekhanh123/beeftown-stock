@@ -93,13 +93,20 @@ export const PHAP_NHAN = {
  * là "Tầng 3, 63 Hồ Tùng Mậu" vì schema.org không có trường quận (addressLocality là chỗ của phường).
  *
  * PHƯỜNG SÀI GÒN — ĐƯỢC GHI (Khánh xác nhận 12/12/2026: "Đúng, phường Sài Gòn"). Từ đợt sáp nhập
- * tháng 7/2025, 63 Hồ Tùng Mậu thuộc phường Sài Gòn; hồ sơ Google của quán cũng ghi Sài Gòn. Địa chỉ in
- * trên trang là "Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, Quận 1 cũ, TP.HCM": phường mới đứng trước, "Quận 1
- * cũ" giữ lại vì khách vẫn tìm bằng "Quận 1". JSON-LD khai addressLocality "Phường Sài Gòn"
- * (diaChiCoCauTruc() trong lib/trang-cong-khai.ts). Chỉ đúng cách viết tiếng Việt "phường Sài Gòn" được qua
- * luật PHUONG_QUAN (web/kiem-tra/mau-dia-diem.mjs); "P. Sài Gòn", "Saigon Ward", phường hay quận nào khác
- * vẫn bị bắt. Màn đầu trang chủ bỏ vế phường cho gọn (diaChiManDau). Bản ngắn diaChiNgan, tiêu đề và thẻ
- * mô tả không ghi phường. Địa chỉ này KHÔNG liên quan tới PHAP_NHAN.diaChi ở trên.
+ * tháng 7/2025, 63 Hồ Tùng Mậu thuộc phường Sài Gòn; hồ sơ Google của quán cũng ghi Sài Gòn.
+ * ĐỊA CHỈ ĐẦY ĐỦ (Khánh chốt 18/12/2026): "Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, TP.HCM" — khối địa chỉ,
+ * chân trang, mọi chỗ in DIA_CHI_NHA_HANG; JSON-LD khai streetAddress "Tầng 3, 63 Hồ Tùng Mậu", addressLocality
+ * "Phường Sài Gòn" (diaChiCoCauTruc() trong lib/trang-cong-khai.ts). Địa chỉ đầy đủ KHÔNG còn vế "Quận 1 cũ".
+ * "Quận 1 cũ" vẫn ở những chỗ nói khu vực, vì khách tìm bằng "Quận 1": dòng địa chỉ màn đầu trang chủ
+ * (DIA_CHI_MAN_DAU: "63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM", Khánh duyệt 18/12/2026), câu đầu đoạn giới thiệu trang
+ * chủ, tiêu đề, thẻ mô tả, bản en ("former District 1") và ko ("구 1군"). Chỉ đúng cách viết tiếng Việt
+ * "phường Sài Gòn" được qua luật PHUONG_QUAN (web/kiem-tra/mau-dia-diem.mjs); "P. Sài Gòn", "Saigon Ward",
+ * phường hay quận nào khác vẫn bị bắt. Bản ngắn diaChiNgan, tiêu đề và thẻ mô tả không ghi phường. Địa chỉ
+ * này KHÔNG liên quan tới PHAP_NHAN.diaChi ở trên.
+ *
+ * Bản công bố trong /noi-bo (khóa dia_chi_hien_thi) vẫn thắng mọi chỗ in địa chỉ (diaChi() của
+ * lib/trang-cong-khai.ts). Ngày 18/12/2026 trang thật chưa có bản công bố (JSON-LD streetAddress là bản tách
+ * từ hằng này), nên hằng dưới đây là địa chỉ khách thấy.
  *
  * Điều đã biết về đường đến chỉ có: lối vào riêng ngay cạnh GS25 (Khánh quyết
  * 09/10/2026), khách đi thang máy lên tầng 3 (Khánh xác nhận 11/10/2026: địa điểm có
@@ -113,7 +120,9 @@ export const DIA_CHI_PHAN = {
   khu: 'Quận 1 cũ',
   thanhPho: 'TP.HCM',
 } as const;
-export const DIA_CHI_NHA_HANG = `${DIA_CHI_PHAN.duong}, ${DIA_CHI_PHAN.phuong}, ${DIA_CHI_PHAN.khu}, ${DIA_CHI_PHAN.thanhPho}`;
+export const DIA_CHI_NHA_HANG = `${DIA_CHI_PHAN.duong}, ${DIA_CHI_PHAN.phuong}, ${DIA_CHI_PHAN.thanhPho}`;
+/** Dòng địa chỉ màn đầu trang chủ khi chưa có bản công bố: bỏ "Tầng 3" (đã in đậm ngay trước), giữ khu vực. */
+export const DIA_CHI_MAN_DAU = `${DIA_CHI_PHAN.duong.replace(/^Tầng 3,\s*/u, '')}, ${DIA_CHI_PHAN.khu}, ${DIA_CHI_PHAN.thanhPho}`;
 
 /**
  * Mọi ngôn ngữ của trang công khai. Thứ tự này cũng là thứ tự cột của
@@ -159,8 +168,10 @@ const VI = {
   // không trên ảnh: đoạn dài ở màn đầu đẩy ảnh tải ngay xuống dưới màn hình đầu 360 × 740px (do-giao-dien.mjs). "{diaChi}"
   // (chỉ bản tiếng Việt) được thay bằng địa chỉ đang in trên trang — bản công bố trong /noi-bo nếu có (diaChi, lib/trang-cong-khai.ts).
   gioiThieuNhaHang:
-    'Beeftown là nhà hàng bò nướng tại bàn ở {diaChi}. Bạn chọn khay bò đã cắt sẵn tại quầy, xem giá trên nhãn từng khay ' +
-    'rồi cả bàn cùng nướng kiểu Hàn Quốc tại bàn. Nhân viên quầy gợi ý phần hợp gu khi bạn cần.',
+    // Câu Khánh đưa 18/12/2026, dùng nguyên văn; vế địa chỉ giữ "{diaChi}" (bản công bố trong /noi-bo thắng) nên đọc
+    // ra "Nhà hàng nằm ở Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, TP.HCM." thay cho "tầng 3, số 63 Hồ Tùng Mậu, phường Sài Gòn".
+    'Beeftown là nhà hàng bò nướng kiểu Hàn Quốc tại khu vực Quận 1 cũ, TP.HCM. Nhà hàng nằm ở {diaChi}. ' +
+    'Bạn tự chọn những khay thịt bò đã cắt sẵn tại quầy, xem trọng lượng và giá trên từng nhãn rồi cùng nhau nướng tại bàn.',
   // Màn đầu: thanh đặt bàn nhanh (ngày, số người → trang Đặt bàn).
   hoiBanNhanh: 'Đặt bàn nhanh',
   ngayDen: 'Ngày đến',

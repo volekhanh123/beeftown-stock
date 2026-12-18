@@ -7,7 +7,7 @@
  * Facebook thì không có nút Facebook; chưa có Maps thì không có nút Chỉ đường —
  * một nút dẫn tới hư không tệ hơn là không có nút.
  */
-import { DIA_CHI_NHA_HANG, DIA_CHI_PHAN, chu, duongDanTuongUng, type BaThuTieng } from './chu.ts';
+import { DIA_CHI_MAN_DAU, DIA_CHI_NHA_HANG, DIA_CHI_PHAN, chu, duongDanTuongUng, type BaThuTieng } from './chu.ts';
 import { muaThitVeMo } from './dich-dat-hang.ts';
 import { congNgay, homNayVn, laNgayCoThat } from './gio-vn.ts';
 import type { NgonNgu, NoiDung } from './noi-dung.ts';
@@ -135,7 +135,9 @@ export function diaChiSauTang(nd: NoiDung): string {
 
 /**
  * Địa chỉ ngắn nhất, cho dòng địa chỉ ở màn đầu trang chủ: sau chữ "Tầng 3" đậm chỉ còn số
- * nhà, tên đường, thành phố. Bản công bố trong /noi-bo có ghi phường ("…, phường X, …" hay
+ * nhà, tên đường, khu vực, thành phố. Chưa có bản công bố: DIA_CHI_MAN_DAU ("63 Hồ Tùng Mậu, Quận 1 cũ,
+ * TP.HCM" — Khánh duyệt 18/12/2026: màn đầu giữ khu vực Quận 1 cũ, địa chỉ đầy đủ ở chỗ khác thì có phường,
+ * không có khu vực). Bản công bố trong /noi-bo có ghi phường ("…, phường X, …" hay
  * "…, P. X, …") thì bỏ vế phường đi — dòng đó phải nằm gọn trên điện thoại; khối địa chỉ, chân
  * trang và JSON-LD vẫn in đủ bản công bố.
  *   · Chỉ bỏ khi "phường" mở đầu một vế (đứng sau dấu phẩy): tên đường có chữ "Phường" thì giữ.
@@ -144,6 +146,8 @@ export function diaChiSauTang(nd: NoiDung): string {
  *   · Bỏ xong mà hết chữ thì trả lại diaChiSauTang() — không bao giờ rỗng.
  */
 export function diaChiManDau(nd: NoiDung): string {
+  const congBo = typeof nd.dia_chi_hien_thi === 'string' ? nd.dia_chi_hien_thi.trim() : '';
+  if (!congBo) return DIA_CHI_MAN_DAU;
   const sauTang = diaChiSauTang(nd);
   return sauTang.replace(/,\s*(?:phường\s+|p\.(?!\s*\d)\s*)[^,]+/iu, '') || sauTang;
 }

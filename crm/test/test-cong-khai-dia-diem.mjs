@@ -259,10 +259,10 @@ await nhom('4 · JSON-LD: streetAddress ĐÚNG, PHƯỜNG SÀI GÒN (KHÁNH XÁC
   ok('DIA_CHI_PHAN: phuong là "phường Sài Gòn", khu là "Quận 1 cũ", ngoài hai khóa đó không giá trị nào là tên phường hay quận',
      DIA_CHI_PHAN.phuong === 'phường Sài Gòn' && DIA_CHI_PHAN.khu === 'Quận 1 cũ'
        && !Object.entries(DIA_CHI_PHAN).filter(([k]) => k !== 'khu' && k !== 'phuong').some(([, v]) => /phường|quận|\bP\.\s*\S|\bQ\.?\s*\d/iu.test(v)), JSON.stringify(DIA_CHI_PHAN));
-  ok('DIA_CHI_NHA_HANG là "Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, Quận 1 cũ, TP.HCM"', DIA_CHI_NHA_HANG === 'Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, Quận 1 cũ, TP.HCM', DIA_CHI_NHA_HANG);
-  ok('Chưa nối database: trang in đúng địa chỉ đó; sau chữ "Tầng 3" đậm là "63 Hồ Tùng Mậu, phường Sài Gòn, Quận 1 cũ, TP.HCM"',
-     diaChi(NEN) === 'Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, Quận 1 cũ, TP.HCM' && diaChiSauTang(NEN) === '63 Hồ Tùng Mậu, phường Sài Gòn, Quận 1 cũ, TP.HCM', `${diaChi(NEN)} | ${diaChiSauTang(NEN)}`);
-  ok('Màn đầu: bản ngắn của địa chỉ cố định bỏ vế "phường Sài Gòn", giữ "Quận 1 cũ"', diaChiManDau(NEN) === '63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM', diaChiManDau(NEN));
+  ok('DIA_CHI_NHA_HANG là "Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, TP.HCM" (Khánh chốt 18/12/2026: địa chỉ đầy đủ không còn vế "Quận 1 cũ")', DIA_CHI_NHA_HANG === 'Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, TP.HCM' && !DIA_CHI_NHA_HANG.includes('Quận 1'), DIA_CHI_NHA_HANG);
+  ok('Chưa nối database: trang in đúng địa chỉ đó; sau chữ "Tầng 3" đậm là "63 Hồ Tùng Mậu, phường Sài Gòn, TP.HCM"',
+     diaChi(NEN) === 'Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, TP.HCM' && diaChiSauTang(NEN) === '63 Hồ Tùng Mậu, phường Sài Gòn, TP.HCM', `${diaChi(NEN)} | ${diaChiSauTang(NEN)}`);
+  ok('Màn đầu trang chủ (chưa công bố): "63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM", giữ khu vực, không phường (Khánh duyệt 18/12/2026)', diaChiManDau(NEN) === '63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM', diaChiManDau(NEN));
 
   const layout = docSrc('layouts', 'Trang.astro');
   ok('Trang.astro: địa chỉ của JSON-LD lấy từ diaChiCoCauTruc(nd), mô tả nhà hàng lấy từ câu nền moTaNgan',
