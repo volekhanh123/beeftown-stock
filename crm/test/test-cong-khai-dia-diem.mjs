@@ -76,9 +76,9 @@ const CAU_CHI_DUONG = {
   ko: 'GS25 바로 옆 전용 입구로 들어와 엘리베이터로 3층까지 올라오세요.',
 };
 const MO_TA_DEN_BEEFTOWN = {
-  vi: `Beeftown ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM. ${CAU_CHI_DUONG.vi}`,
-  en: `Beeftown is on Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City. ${CAU_CHI_DUONG.en}`,
-  ko: `Beeftown은 호치민시 구 1군 Hồ Tùng Mậu 63, 3층에 있어요. ${CAU_CHI_DUONG.ko}`,
+  vi: `Beeftown là quán nướng Hàn Quốc ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM. ${CAU_CHI_DUONG.vi}`,
+  en: `Beeftown Korean BBQ is on Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City. ${CAU_CHI_DUONG.en}`,
+  ko: `한국식 고기구이 Beeftown은 호치민시 구 1군 Hồ Tùng Mậu 63, 3층에 있어요. ${CAU_CHI_DUONG.ko}`,
 };
 const PHAP_NHAN_DUNG = {
   ten: 'CÔNG TY TNHH SLK GROUP',
@@ -304,11 +304,11 @@ await nhom('6 · CÁCH GHI ĐỊA ĐIỂM TỪNG THỨ TIẾNG; KHÔNG GỌI LÀ
     ok(`chu.ts [${nn}]: bản ngắn là "${DIA_CHI_NGAN[nn]}"`, chu(nn).diaChiNgan === DIA_CHI_NGAN[nn], chu(nn).diaChiNgan);
   }
   const tieuDe = f => docSrc('pages', ...f).match(/\btieuDe="([^"]*)"/)?.[1] ?? '';
-  // Tiêu đề trang Đến Beeftown (SEO 23/11/2026): có đường dẫn, địa chỉ, khu vực, thành phố — chép tay từng chữ.
+  // Tiêu đề trang Đến Beeftown (SEO 23/11/2026, thêm cụm Hàn Quốc 18/12/2026): có địa chỉ, khu vực, thành phố — chép tay từng chữ.
   const TIEU_DE_DEN = {
-    vi: 'Đường đến Beeftown — 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM',
-    en: 'Visit Beeftown — 63 Hồ Tùng Mậu, Former District 1, HCMC',
-    ko: '오시는 길 — Beeftown, 호치민 구 1군 Hồ Tùng Mậu 63',
+    vi: 'Beeftown | nướng Hàn, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM',
+    en: 'Visit Beeftown Korean BBQ | 63 Hồ Tùng Mậu, Former District 1',
+    ko: '한국식 고기구이 Beeftown 오시는 길, 호치민 구 1군 Hồ Tùng Mậu 63',
   };
   for (const [nn, f] of [['vi', ['den-beeftown.astro']], ['en', ['en', 'visit.astro']], ['ko', ['ko', 'visit.astro']]]) {
     ok(`pages/${f.join('/')}: tiêu đề "${TIEU_DE_DEN[nn]}"`, tieuDe(f) === TIEU_DE_DEN[nn], tieuDe(f));
