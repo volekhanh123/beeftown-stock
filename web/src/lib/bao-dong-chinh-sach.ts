@@ -68,6 +68,13 @@ export const NHOM: Readonly<Record<MaDenBaoDong, NhomDen>> = {
   // Trợ lý Trang (0126): đỏ khi phần lớn tin khách trong 24 giờ không được trả lời — khóa Claude hỏng hay hết tiền. Máy
   // hỏng: báo ngay như mọi đèn hệ thống (ban đêm vẫn có khách nhắn).
   tro_ly: 'he_thong',
+  // Báo đặt bàn cho nhân viên (0132 nhóm Zalo, 0133 điện thoại): đỏ khi hàm dat-ban-zalo dừng hay yêu cầu đặt bàn quá 10 phút
+  // chưa tới nhóm Zalo / điện thoại nhân viên —
+  // máy hỏng mà khách đang chờ được gọi lại: báo ngay như mọi đèn hệ thống (khách đặt bàn cả ban đêm).
+  dat_ban_zalo: 'he_thong',
+  // Gửi menu qua Messenger (0134): đỏ khi lần gửi menu gần nhất bị Meta / kho ảnh từ chối trong 60 phút — khách đang chờ
+  // mà chỉ nhận một ảnh, nhân viên phải gửi tay. Máy hỏng (token, App Review, kho ảnh): báo ngay như mọi đèn hệ thống.
+  messenger_menu: 'he_thong',
   doc_so_lieu: 'he_thong',
   dat_ban: 'khach',
   tuyen_dung: 'khach',

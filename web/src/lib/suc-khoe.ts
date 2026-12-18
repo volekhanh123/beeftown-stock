@@ -4,7 +4,7 @@
  *
  * Database (suc_khoe_he_thong, migration 0055; suc_khoe_sao_luu, 0058; 0060 thêm ô bao_dong; 0061 thêm ô can — đèn
  * Beeftown Cân của mỗi chi nhánh; 0074 thêm ô don_dep — đèn Dọn dữ liệu cá nhân; 0115 thêm ô vnpay — đèn Thanh toán
- * VNPay) chỉ trả SỐ LIỆU: số đếm và mốc giờ. File này
+ * VNPay; 0134 thêm ô messenger_menu — đèn Gửi menu qua Messenger) chỉ trả SỐ LIỆU: số đếm và mốc giờ. File này
  * quyết định MÀU và CÂU hai thứ tiếng; crm/test/test-suc-khoe-web.mjs thử từng ngưỡng bằng dữ
  * liệu giả, không cần database.
  *
@@ -162,6 +162,23 @@ export interface SucKhoeTho {
    * giờ. Thiếu ô (database chưa chạy 0126) → "Chưa bật", không bao giờ xanh.
    */
   tro_ly?: { bat: boolean; luot_24h: number; loi_24h: number; luot_cuoi: string | null };
+  /**
+   * 0132 · bot Zalo báo đặt bàn vào nhóm nhân viên (Edge Function dat-ban-zalo, chạy mỗi phút); 0133 · cùng hàm đẩy
+   * thông báo tới điện thoại nhân viên — so_nhom đếm cả nơi nhận kênh push (mỗi chi nhánh có máy bật là một nơi).
+   * chua_bao: yêu cầu khách tự gửi quá 10 phút, vẫn chờ xác nhận, mà chưa tin nào tới nơi nhận. Thiếu ô (database chưa
+   * chạy 0132) → "Chưa nối".
+   */
+  dat_ban_zalo?: { so_nhom: number; lan_chay_cuoi: string | null; loi_cuoi_luc: string | null; da_gui_24h: number;
+                   hong_24h: number; chua_bao: number };
+  /**
+   * 0134 · Edge Function messenger-gui-menu: nhân viên trả lời mẫu "menu" trên Messenger → hàm gửi nốt các trang menu.
+   * Chỉ 30 ngày gần nhất. Mốc của lượt mới nhất / lần gửi được gần nhất / lần bị từ chối gần nhất (Meta, kho ảnh — khách
+   * chưa nhận); trong 7 ngày: số lần gửi được, bị từ chối, không chắc (hết giờ chờ Meta, mất mạng, lượt "đang gửi" kẹt quá
+   * 5 phút — có thể khách đã nhận), quá 24 giờ (giới hạn của Meta, không phải hỏng). Thiếu ô (database chưa chạy 0134) →
+   * "Chưa bật".
+   */
+  messenger_menu?: { lan_cuoi: string | null; gui_cuoi: string | null; loi_cuoi: string | null; gui_7_ngay: number;
+                     loi_7_ngay: number; khong_ro_7_ngay: number; qua_24h_7_ngay: number };
   /** Gắn thêm từ suc_khoe_sao_luu() (docSucKhoeVaSaoLuu). undefined: database chưa chạy 0058; null: không đọc được. */
   sao_luu?: SaoLuuTho | null;
   chi_nhanh: ChiNhanhTho[];
@@ -256,7 +273,7 @@ export async function docSucKhoeVaSaoLuu(client: Pick<SupabaseClient, 'rpc'>): P
 // -----------------------------------------------------------------------------
 export type MauDen = 'xanh' | 'vang' | 'do' | 'tat';
 export type MaDen = 'dat_ban' | 'ipos' | 'so_kho' | 'can' | 'tin_zalo' | 'tuyen_dung' | 'zalo' | 'messenger' | 'dich' | 'sao_luu' | 'bao_dong'
-  | 'don_dep' | 'vnpay' | 'tro_ly';
+  | 'don_dep' | 'vnpay' | 'tro_ly' | 'dat_ban_zalo' | 'messenger_menu';
 
 export interface Den {
   ma: MaDen;
@@ -301,6 +318,8 @@ const TEN: Record<MaDen, Cau> = {
   don_dep:    { vi: 'Dọn dữ liệu cá nhân', en: 'Personal data clean-up' },
   vnpay:      { vi: 'Thanh toán VNPay', en: 'VNPay payments' },
   tro_ly:     { vi: 'Trợ lý Trang', en: 'Trang assistant' },
+  dat_ban_zalo: { vi: 'Báo đặt bàn cho nhân viên', en: 'Booking alerts to staff' },
+  messenger_menu: { vi: 'Gửi menu qua Messenger', en: 'Messenger menu sending' },
 };
 
 export const TEN_THUONG_HIEU: Cau = { vi: 'Toàn thương hiệu', en: 'Whole brand' };
@@ -670,6 +689,86 @@ function denTroLy(t: Partial<NonNullable<SucKhoeTho['tro_ly']>> | undefined, bay
         en: `Trang answers normally — ${luot} message${s(luot)} in 24 hours, last one ${tuTruoc(bayGio, cuoi).en}.` }, di, nn);
 }
 
+// --- Báo đặt bàn cho nhân viên — nhóm Zalo (0132) và thông báo trên điện thoại (0133), cả thương hiệu -----------
+/** Edge Function dat-ban-zalo chạy mỗi phút: quá chừng này phút không có lượt nào xong là lịch chạy hay hàm đã dừng. */
+export const PHUT_DUNG_DAT_BAN_ZALO = 10;
+const XEM_LOG_DAT_BAN_ZALO: Cau = {
+  vi: 'Báo người quản trị kỹ thuật xem log hàm dat-ban-zalo trên Supabase (web/README.md, mục "Báo đặt bàn cho nhân viên")',
+  en: 'Ask the technical admin to check the dat-ban-zalo function logs in Supabase (web/README.md, "Booking alerts to staff" section)',
+};
+function denDatBanZalo(t: Partial<NonNullable<SucKhoeTho['dat_ban_zalo']>> | undefined, bayGio: number, nn: NgonNguNB): Den {
+  const di = '/noi-bo/dat-ban';
+  if (!t) return denTat('dat_ban_zalo', { vi: 'Chưa có số liệu — database chưa chạy migration 0132.', en: 'No data yet — the database has not run migration 0132.' }, di, nn);
+  const nhom = so(t.so_nhom), cuoi = ms(t.lan_chay_cuoi), loiTu = ms(t.loi_cuoi_luc);
+  const chuaBao = so(t.chua_bao), hong = so(t.hong_24h), daGui = so(t.da_gui_24h);
+  if (nhom === 0 && cuoi === null) return denTat('dat_ban_zalo', {
+    vi: 'Chưa nối nhóm Zalo nào, chưa điện thoại nào bật thông báo — yêu cầu đặt bàn mới chỉ hiện ở màn Đặt bàn. Cách nối: web/README.md, mục "Báo đặt bàn cho nhân viên".',
+    en: 'No Zalo group connected and no phone has notifications on — new booking requests only show on the Bookings screen. How to connect: web/README.md, "Booking alerts to staff" section.' }, di, nn);
+  const vd: VanDe[] = [];
+  if (chuaBao > 0) vd.push({ muc: 'do', cau: {
+    vi: `${chuaBao} yêu cầu đặt bàn quá 10 phút chưa báo được tới nhóm Zalo hay điện thoại nhân viên — mở Đặt bàn gọi khách ngay. ${XEM_LOG_DAT_BAN_ZALO.vi}`,
+    en: `${chuaBao} booking request${s(chuaBao)} not delivered to the Zalo group or staff phones after 10 min — open Bookings and call now. ${XEM_LOG_DAT_BAN_ZALO.en}` } });
+  if (nhom > 0 && (cuoi === null || bayGio - cuoi > PHUT_DUNG_DAT_BAN_ZALO * 60000)) vd.push({ muc: 'do', cau: cuoi === null
+    ? { vi: `Đã có nơi nhận tin (nhóm Zalo, điện thoại) nhưng hàm dat-ban-zalo chưa chạy lượt nào — lịch chạy mỗi phút chưa cài. ${XEM_LOG_DAT_BAN_ZALO.vi}`,
+        en: `Alerts are switched on (Zalo group or phones) but the dat-ban-zalo function has never run — the every-minute schedule is not set up. ${XEM_LOG_DAT_BAN_ZALO.en}` }
+    : { vi: `Hàm dat-ban-zalo không chạy từ ${tuTruoc(bayGio, cuoi).vi} — yêu cầu đặt bàn mới không tới nhóm Zalo, điện thoại nhân viên. ${XEM_LOG_DAT_BAN_ZALO.vi}`,
+        en: `The dat-ban-zalo function has not run since ${tuTruoc(bayGio, cuoi).en} — new booking requests do not reach the Zalo group or staff phones. ${XEM_LOG_DAT_BAN_ZALO.en}` } });
+  if (loiTu !== null) vd.push({ muc: 'vang', cau: {
+    vi: `Lượt gửi gần nhất báo lỗi (từ ${tuTruoc(bayGio, loiTu).vi}) — thường là token bot Zalo sai hay chưa đặt, hay dịch vụ thông báo của điện thoại không nhận. ${XEM_LOG_DAT_BAN_ZALO.vi}`,
+    en: `The latest run reported an error (since ${tuTruoc(bayGio, loiTu).en}) — usually a wrong or missing Zalo bot token, or the phones' push service refusing. ${XEM_LOG_DAT_BAN_ZALO.en}` } });
+  if (hong > 0) vd.push({ muc: 'vang', cau: {
+    vi: `${hong} tin trong 24 giờ qua Zalo từ chối hẳn (bot bị mời ra khỏi nhóm, mã nhóm sai…) — chủ quán tag bot trong nhóm và gõ "bật" lại`,
+    en: `${hong} message${s(hong)} in the last 24 hours refused for good by Zalo (bot removed from the group, wrong group id…) — the owner tags the bot in the group and sends the turn-on command again` } });
+  if (nhom === 0) vd.push({ muc: 'vang', cau: {
+    vi: 'Hàm báo đặt bàn đang chạy nhưng chưa nơi nào nhận tin — bấm "Bật thông báo" ở màn Đặt bàn trên điện thoại nhân viên, hay tag bot trong nhóm Zalo nhân viên và gõ "bật"',
+    en: 'The alert function runs but nothing receives alerts — tap "Turn on notifications" on the Bookings screen on a staff phone, or tag the bot in the staff Zalo group and send the turn-on command' } });
+  return denTu('dat_ban_zalo', vd, {
+    vi: `${nhom} nơi đang nhận tin (nhóm Zalo, điện thoại của từng chi nhánh); ${daGui} tin đã tới trong 24 giờ qua.`,
+    en: `${nhom} destination${s(nhom)} receiving alerts (Zalo groups, each branch's phones); ${daGui} message${s(daGui)} delivered in the last 24 hours.` }, di, nn);
+}
+
+// --- Gửi đủ menu qua Messenger khi nhân viên trả lời mẫu "menu" (cả thương hiệu, 0134) -----------------------------
+/** Lần gửi menu gần nhất lỗi trong chừng này phút (và chưa có lần gửi được nào sau nó) → đỏ: khách vừa thiếu menu. */
+export const PHUT_LOI_GUI_MENU = 60;
+const XEM_LOG_GUI_MENU: Cau = {
+  vi: 'Báo người quản trị kỹ thuật xem log hàm messenger-gui-menu trên Supabase (web/README.md, mục "Gửi đủ menu qua Messenger")',
+  en: 'Ask the technical admin to check the messenger-gui-menu function logs in Supabase (web/README.md, "Messenger menu sending" section)',
+};
+function denGuiMenu(t: Partial<NonNullable<SucKhoeTho['messenger_menu']>> | undefined, bayGio: number, nn: NgonNguNB): Den {
+  if (!t) return denTat('messenger_menu', { vi: 'Chưa có số liệu — database chưa chạy migration 0134.', en: 'No data yet — the database has not run migration 0134.' }, null, nn);
+  const cuoi = ms(t.lan_cuoi), gui = ms(t.gui_cuoi), loi = ms(t.loi_cuoi);
+  const gui7 = so(t.gui_7_ngay), loi7 = so(t.loi_7_ngay), khongRo7 = so(t.khong_ro_7_ngay), qua24 = so(t.qua_24h_7_ngay);
+  if (cuoi === null) return denTat('messenger_menu', {
+    vi: 'Chưa gửi menu lần nào trong 30 ngày qua — chưa nối webhook, hay nhân viên chưa dùng câu trả lời mẫu "menu".',
+    en: 'No menu sent in the last 30 days — the webhook is not connected yet, or staff have not used the "menu" saved reply.' }, null, nn);
+  const vd: VanDe[] = [];
+  // Bị từ chối (Meta, kho ảnh): chắc chắn khách chưa nhận. Không đỏ khi sau đó đã gửi được — hàm đã chạy lại.
+  if (loi !== null && bayGio - loi <= PHUT_LOI_GUI_MENU * 60000 && (gui === null || loi >= gui)) vd.push({ muc: 'do', cau: {
+    vi: `Lần gửi menu gần nhất bị từ chối (${tuTruoc(bayGio, loi).vi}) — khách chỉ nhận câu trả lời mẫu và một ảnh; nhân viên gửi tay các trang menu còn lại. ${XEM_LOG_GUI_MENU.vi}`,
+    en: `The latest menu sending was refused (${tuTruoc(bayGio, loi).en}) — the customer only got the saved reply and one image; staff should send the other menu pages by hand. ${XEM_LOG_GUI_MENU.en}` } });
+  else if (loi7 > 0) vd.push({ muc: 'vang', cau: {
+    vi: `${loi7} lần gửi menu bị từ chối trong 7 ngày qua — ${XEM_LOG_GUI_MENU.vi}`,
+    en: `${loi7} menu send${s(loi7)} refused in the last 7 days — ${XEM_LOG_GUI_MENU.en}` } });
+  if (khongRo7 > 0) vd.push({ muc: 'vang', cau: {
+    vi: `${khongRo7} lần trong 7 ngày qua không chắc khách đã nhận các trang menu (Meta không trả lời kịp, mất kết nối) — xem lại cuộc trò chuyện, chưa có thì gửi tay`,
+    en: `${khongRo7} time${s(khongRo7)} in the last 7 days it is unclear whether the customer got the menu pages (Meta did not answer in time, connection lost) — check the conversation and send by hand if missing` } });
+  // Chưa lần nào gửi được, lượt gần nhất không phải lượt đầu đang chạy, và không lý do nào ở trên (kể cả quá 24 giờ).
+  const dangChayLanDau = bayGio - cuoi <= 5 * 60000;
+  if (gui === null && vd.length === 0 && qua24 === 0 && !dangChayLanDau) vd.push({ muc: 'vang', cau: {
+    vi: `Chưa lần gửi menu nào thành công trong 30 ngày qua — ${XEM_LOG_GUI_MENU.vi}`,
+    en: `No menu sending succeeded in the last 30 days — ${XEM_LOG_GUI_MENU.en}` } });
+  const qua: Cau = qua24 > 0
+    ? { vi: ` ${qua24} lần không gửi được vì khách nhắn đã quá 24 giờ (giới hạn của Meta) — những lần đó nhân viên gửi tay.`,
+        en: ` ${qua24} time${s(qua24)} not sent because the customer's last message was over 24 hours old (a Meta limit) — staff send those by hand.` }
+    : { vi: '', en: '' };
+  return denTu('messenger_menu', vd, gui === null
+    ? (dangChayLanDau && qua24 === 0
+      ? { vi: 'Đang gửi menu lần đầu.', en: 'Sending the menu for the first time.' }
+      : { vi: `Chưa lần gửi menu nào thành công.${qua.vi}`, en: `No menu sending has succeeded yet.${qua.en}` })
+    : { vi: `Gửi menu bình thường — ${gui7} lần trong 7 ngày, lần gần nhất ${tuTruoc(bayGio, gui).vi}.${qua.vi}`,
+        en: `Menu sending works — ${gui7} time${s(gui7)} in 7 days, last one ${tuTruoc(bayGio, gui).en}.${qua.en}` }, null, nn);
+}
+
 // --- Máy dịch (cả thương hiệu) ------------------------------------------------------
 function denDich(d: Partial<SucKhoeTho['dich']>, nn: NgonNguNB): Den {
   const loi = so(d.loi), cho = so(d.cho);
@@ -881,6 +980,8 @@ export function danhGiaSucKhoe(tho: SucKhoeTho, nn: NgonNguNB, laChu = false): S
         denMessenger(tho.messenger ?? {}, bayGio, nn),
         denVnpay(tho.vnpay, bayGio, nn),
         denTroLy(tho.tro_ly, bayGio, nn),
+        denDatBanZalo(tho.dat_ban_zalo, bayGio, nn),
+        denGuiMenu(tho.messenger_menu, bayGio, nn),
         denDich(tho.dich ?? {}, nn),
         denBaoDong(tho.bao_dong ?? {}, bayGio, nn),
         denDonDep(tho.don_dep, laChu, nn),

@@ -10,8 +10,11 @@
  * vuốt ngang. Trên máy tính là ba cột; một nét kẻ mảnh chạy từ biểu tượng của bước này
  * sang bước sau làm dấu nối (thay cho nhánh rosemary của bản trước — nó đứng sát con số
  * và đọc thành "~02"). Số thứ tự vừa phải: không lấn tiêu đề của bước.
+ *
+ * Kết khối: link «Xem các phần thịt bò» sang trang trụ cột Các phần thịt bò (từ 07/12/2026; trước đó nằm trong dải
+ * tối Quầy chọn bò — dải đó đã rời trang chủ).
  */
-import { THUONG_HIEU, dich } from '../lib/chu';
+import { THUONG_HIEU, dich, duongDanTuongUng } from '../lib/chu';
 import type { NgonNgu } from '../lib/noi-dung';
 import BieuTuong, { type TenBieuTuong } from './BieuTuong.astro';
 
@@ -38,6 +41,8 @@ const t = dich(ngonNgu, {
     en: 'Everyone grills on the gas grill at your table. Want more during the meal? Just ask our staff.',
     ko: '테이블의 가스 그릴에서 다 함께 구워요. 식사 중에 더 고르고 싶으면 언제든 직원을 불러 주세요.',
   },
+  // Link sang trang Các phần thịt bò (/phan-thit-bo): trang trụ cột cho người tìm tên phần thịt (đầu thăn ngoại, dẻ sườn bò…).
+  xemPhanBo: { vi: 'Xem các phần thịt bò', en: 'See the beef cuts', ko: '소고기 부위 보기' },
 });
 const BUOC: { ten: string; chu: string; bieuTuong: TenBieuTuong }[] = [
   { ten: t.b1, chu: t.b1Chu, bieuTuong: 'khay' },
@@ -63,6 +68,7 @@ const BUOC: { ten: string; chu: string; bieuTuong: TenBieuTuong }[] = [
         </li>
       ))}
     </ol>
+    <p class="bb-phan-bo"><a class="lien-ket" href={duongDanTuongUng('/phan-thit-bo', ngonNgu)}>{t.xemPhanBo}<BieuTuong ten="mui-ten" /></a></p>
   </div>
 </section>
 
@@ -87,6 +93,7 @@ const BUOC: { ten: string; chu: string; bieuTuong: TenBieuTuong }[] = [
   .bb-bieu-tuong :global(svg) { width: 24px; height: 24px; }
   .bb-buoc h3 { margin-bottom: var(--k-2); text-wrap: balance; }
   .bb-buoc p { margin: 0; color: var(--chu-chinh); }
+  .bb-phan-bo { margin: var(--k-6) 0 0; }
 
   /* Máy tính bảng dọc (600–899px): mỗi bước một hàng — số và biểu tượng bên trái, chữ bên phải. Ba cột thì
      mỗi cột chỉ còn ~200px, chữ gãy vụn; xếp như điện thoại thì nửa phải màn hình trống. */

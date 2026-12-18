@@ -746,7 +746,10 @@ function tinHoiGio(d: DuLieu): Tin {
   if (tong <= GIO_TOI_DA) {
     return { chu: CAU_BOT.hoiGio(tieuDeNgay), nutNhanh: [...k.trua, ...k.toi].map((g): NutNhanh => ({ tieuDe: g, payload: PAYLOAD.gio + g })).concat(cuoi) };
   }
-  const buoi = d.buoi && k[d.buoi].length ? d.buoi : null;
+  // Chỉ một buổi còn khung (quán không mở ca trưa — 0131, hay trưa đã hết chỗ): hỏi giờ của buổi đó luôn, không bắt
+  // khách bấm một nút "Buổi tối" duy nhất.
+  const motBuoi = !k.trua.length ? 'toi' : !k.toi.length ? 'trua' : null;
+  const buoi = d.buoi && k[d.buoi].length ? d.buoi : motBuoi;
   if (!buoi) {
     const nut: NutNhanh[] = [];
     if (k.trua.length) nut.push({ tieuDe: 'Buổi trưa', payload: PAYLOAD.buoi + 'trua' });

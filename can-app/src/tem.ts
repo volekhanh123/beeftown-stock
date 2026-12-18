@@ -830,7 +830,7 @@ export const MAU_BEEFTOWN: MauTemFile = {
     { loai: 'thanh-tien', x: 320, y: 140, w: 140, h: 52, coChu: 4, canh: 4, khiNaoIn: 1 },
     { loai: 'ngay-in', x: 4, y: 216, w: 154, h: 52, coChu: 4, canh: 4, khiNaoIn: 1 },
     { loai: 'hsd', x: 162, y: 216, w: 154, h: 52, coChu: 4, canh: 4, khiNaoIn: 9 },
-    { loai: 'chu', chu: 'Khối lượng (kg)', x: 4, y: 122, w: 154, h: 18, coChu: 0, canh: 4, khiNaoIn: 2 },
+    { loai: 'chu', chu: 'Khối lượng (kg)', x: 4, y: 122, w: 154, h: 18, coChu: 0, canh: 4, khiNaoIn: 2 },   // NHAN_KHOI_LUONG_KG; 2.20: theo gam → NHAN_KHOI_LUONG_G
     { loai: 'chu', chu: 'Số lượng', x: 4, y: 122, w: 154, h: 18, coChu: 0, canh: 4, khiNaoIn: 3 },
     { loai: 'chu', chu: 'Đơn giá (đ/kg)', x: 162, y: 122, w: 154, h: 18, coChu: 0, canh: 4, khiNaoIn: 2 },   // NHAN_DON_GIA_KG; 2.17: theo 100 g → NHAN_DON_GIA_100G
     { loai: 'chu', chu: 'Đơn giá', x: 162, y: 122, w: 154, h: 18, coChu: 0, canh: 4, khiNaoIn: 3 },
@@ -987,10 +987,20 @@ export const NHAN_DON_GIA_KG = 'Đơn giá (đ/kg)';
  */
 export const NHAN_DON_GIA_100G = 'Giá (đ/100g)';
 
-/** 2.17 — mẫu Beeftown theo cân: giá theo 100 g thì nhãn đơn giá hàng cân ký là NHAN_DON_GIA_100G, còn lại như MAU_BEEFTOWN. */
-export function mauBeeftownTheoCan(file: Pick<FileCan, 'giaTheo100g'>): MauTemFile {
-  if (!file.giaTheo100g) return MAU_BEEFTOWN;
-  return { ...MAU_BEEFTOWN, o: MAU_BEEFTOWN.o.map(o => (o.loai === 'chu' && o.chu === NHAN_DON_GIA_KG ? { ...o, chu: NHAN_DON_GIA_100G } : o)) };
+/** Nhãn khối lượng hàng cân ký của MAU_BEEFTOWN khi cân để khối lượng theo kg. */
+export const NHAN_KHOI_LUONG_KG = 'Khối lượng (kg)';
+/** 2.20 — nhãn khối lượng khi cân hiện, in khối lượng bằng gam (thông số 212 = 4, FileCan.khoiLuongTheoGam — can-tma.ts). */
+export const NHAN_KHOI_LUONG_G = 'Khối lượng (g)';
+
+/**
+ * Mẫu Beeftown theo cân: 2.17 giá theo 100 g thì nhãn đơn giá hàng cân ký là NHAN_DON_GIA_100G; 2.20 khối lượng theo gam
+ * thì nhãn khối lượng là NHAN_KHOI_LUONG_G. Không có gì đổi thì trả đúng MAU_BEEFTOWN.
+ */
+export function mauBeeftownTheoCan(file: Pick<FileCan, 'giaTheo100g' | 'khoiLuongTheoGam'>): MauTemFile {
+  if (!file.giaTheo100g && !file.khoiLuongTheoGam) return MAU_BEEFTOWN;
+  const nhan = (chu: string | undefined) => (file.giaTheo100g && chu === NHAN_DON_GIA_KG ? NHAN_DON_GIA_100G
+    : file.khoiLuongTheoGam && chu === NHAN_KHOI_LUONG_KG ? NHAN_KHOI_LUONG_G : chu);
+  return { ...MAU_BEEFTOWN, o: MAU_BEEFTOWN.o.map(o => (o.loai === 'chu' && nhan(o.chu) !== o.chu ? { ...o, chu: nhan(o.chu) } : o)) };
 }
 
 /** Nút "Xếp tem theo mẫu Beeftown" (2.12): apMauTem với mẫu Beeftown theo cân (2.17: nhãn đơn giá theo đơn vị của đơn giá). */

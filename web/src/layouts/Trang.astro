@@ -46,6 +46,10 @@
  * Mã gốc của Google (gtag.js, AW-18599576014) in nguyên khối trong <head>, ngay trước Meta
  * Pixel, mọi trang trừ 404. Chỉ có lượt xem trang; chưa có sự kiện chuyển đổi nào.
  *
+ * BÀI KIẾN THỨC (lib/kien-thuc.ts, từ 15/12/2026): chỉ có tiếng Việt, nên motThuTieng bỏ hreflang (canonical vẫn có);
+ * baiViet đổi og:type thành article, thêm article:published_time / article:modified_time; anhRieng là ảnh của bài cho
+ * og:image (image của Restaurant không đổi). JSON-LD Article và BreadcrumbList do trang bài tự in (TrangBaiKienThuc.astro).
+ *
  * TRANG KHÔNG LẬP CHỈ MỤC (khongLapChiMuc — trang 404, pages/404.astro):
  * noindex, không canonical, không hreflang, không og:url, không JSON-LD, không Meta Pixel, không
  * thẻ Google. Trang đó dựng cho MỌI đường dẫn lạ: không có bản chính nào để trỏ về, và /en không phải
@@ -55,7 +59,7 @@
  */
 import '../styles/chung.css';
 import '../styles/cong-khai.css';
-import { THUONG_HIEU, NGON_NGU, TEN_NGON_NGU, chu, duongDanTuongUng } from '../lib/chu';
+import { THUONG_HIEU, TRIPADVISOR_URL, NGON_NGU, TEN_NGON_NGU, chu, duongDanTuongUng } from '../lib/chu';
 import { KHOANG_GIA_MOI_NGUOI, diaChiCoCauTruc, jsonTrongScript, lienHe, soDienThoaiE164, toaDoCoCauTruc } from '../lib/trang-cong-khai';
 import { docGioMoCuaTrongLuot, gioMoCuaJsonLd } from '../lib/gio-mo-cua';
 import { khoiMaPixel, tenTrangPixel } from '../lib/meta-pixel';
@@ -63,7 +67,7 @@ import { khoiMaTheGoogle } from '../lib/google-tag';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
 import DauTrang from '../components/DauTrang.astro';
 import ChanTrang from '../components/ChanTrang.astro';
-import ThanhHanhDong from '../components/ThanhHanhDong.astro';
+import DieuHuongDay from '../components/DieuHuongDay.astro';
 
 interface Props {
   ngonNgu: NgonNgu;
@@ -73,9 +77,18 @@ interface Props {
   duongDan: string;
   /** Trang 404: noindex, bỏ canonical / hreflang / og:url / JSON-LD. */
   khongLapChiMuc?: boolean;
+  /**
+   * Trang chỉ có một thứ tiếng (mục Kiến thức thịt bò, lib/kien-thuc.ts: chỉ tiếng Việt): không khai hreflang. Khai thì
+   * Google hiểu trang chủ /en, /ko là bản dịch của bài, vì trang không có trong CAP_DUONG_DAN thì duongDanTuongUng về trang chủ.
+   */
+  motThuTieng?: boolean;
+  /** Trang là một bài viết (bài kiến thức): og:type article kèm ngày đăng, ngày sửa (YYYY-MM-DD). */
+  baiViet?: { ngayDang: string; ngaySua: string };
+  /** Ảnh chia sẻ riêng của trang (ảnh của bài, đường dẫn tuyệt đối). Không có thì như mọi trang. Không đổi image của Restaurant. */
+  anhRieng?: { url: string; rong: number; cao: number; alt: string } | null;
 }
 
-const { ngonNgu, noiDung: nd, tieuDe, moTa, duongDan, khongLapChiMuc = false } = Astro.props;
+const { ngonNgu, noiDung: nd, tieuDe, moTa, duongDan, khongLapChiMuc = false, motThuTieng = false, baiViet, anhRieng } = Astro.props;
 const t = chu(ngonNgu);
 
 const goc = Astro.site?.origin ?? '';
@@ -98,6 +111,8 @@ const coAnhThat = !!(anh && anh.nguon === 'anh_that' && anh.url);
 const anhChiaSe = coAnhThat
   ? { url: anh!.url, rong: anh!.rong ?? 1200, cao: anh!.cao ?? 630, alt: anh!.alt }
   : { url: `${goc}/thuong-hieu/chia-se-1200x630.png`, rong: 1200, cao: 630, alt: t.altAnhChiaSe };
+// Thẻ og:image của trang: ảnh riêng của trang (bài kiến thức) nếu có; image của Restaurant vẫn là anhChiaSe.
+const anhOg = anhRieng ?? anhChiaSe;
 const lh = lienHe(nd);
 
 // Bản của trang này ở một ngôn ngữ. Chính nó thì giữ nguyên đường dẫn đang
@@ -105,7 +120,8 @@ const lh = lienHe(nd);
 const banCua = (n: NgonNgu) => (n === ngonNgu ? duongDan : duongDanTuongUng(duongDan, n));
 
 // Meta Pixel: tên trang theo bản tiếng Việt, một tên cho cả ba thứ tiếng. Trang 404 không gắn pixel.
-const tenTrang = khongLapChiMuc ? null : tenTrangPixel(banCua('vi'));
+// Bài kiến thức: một tên cho cả mục ('kien-thuc'); đường dẫn bài có "/" không hợp dạng tên trang của Pixel.
+const tenTrang = khongLapChiMuc ? null : tenTrangPixel(baiViet ? '/kien-thuc' : banCua('vi'));
 
 // Facebook cần mã vùng; mã ngôn ngữ trần thì nó bỏ qua.
 const OG_LOCALE: Record<NgonNgu, string> = { vi: 'vi_VN', en: 'en_US', ko: 'ko_KR' };
@@ -122,7 +138,7 @@ const duLieuCoCauTruc: Record<string, unknown> = {
   // Mô tả NHÀ HÀNG, không phải của trang đang mở (trang quyền riêng tư không được
   // thành "nhà hàng thu thập thông tin cá nhân như thế nào").
   description: nd.mo_ta_og ?? t.moTaNgan,
-  servesCuisine: { vi: ['Bò nướng', 'Barbecue'], en: ['Grilled beef', 'Barbecue'], ko: ['소고기 구이', '바비큐'] }[ngonNgu],
+  servesCuisine: { vi: ['Bò nướng', 'Korean', 'Barbecue'], en: ['Grilled beef', 'Korean', 'Barbecue'], ko: ['소고기 구이', '한식', '바비큐'] }[ngonNgu],
   // Form đặt bàn chưa mở thì đây đúng là false — thuộc tính này sinh ra để
   // nói điều đó.
   acceptsReservations: nd.form_dat_ban_dang_mo === true,
@@ -149,7 +165,8 @@ if (gioJson.length) duLieuCoCauTruc.openingHoursSpecification = gioJson;
 // Khi đã công bố món, chính trang đó in khối JSON-LD Menu (url = địa chỉ này, @id = địa chỉ này + "#thuc-don").
 if (goc) duLieuCoCauTruc.hasMenu = goc + duongDanTuongUng('/thuc-don', ngonNgu);
 // Mạng xã hội và Zalo OA: mỗi cái chỉ khi đã công bố trong /noi-bo (lienHe — link không an toàn coi như chưa công bố).
-const sameAs = [lh.facebook, lh.instagram, lh.tiktok, lh.zalo].filter(Boolean);
+// Tripadvisor (lib/chu.ts TRIPADVISOR_URL, 18/12/2026): hằng số trong mã, luôn có.
+const sameAs = [lh.facebook, lh.instagram, lh.tiktok, lh.zalo, TRIPADVISOR_URL].filter(Boolean);
 if (sameAs.length) duLieuCoCauTruc.sameAs = sameAs;
 // Nút WebSite: một trang web, ba thứ tiếng; publisher trỏ về nhà hàng bằng @id. Khối riêng (như khối Product của Mua thịt về).
 const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
@@ -174,12 +191,14 @@ const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
     ) : (
       <>
         <link rel="canonical" href={duongDanDayDu} />
-        {NGON_NGU.map(n => <link rel="alternate" hreflang={n} href={goc + banCua(n)} />)}
-        <link rel="alternate" hreflang="x-default" href={goc + banCua('vi')} />
+        {!motThuTieng && NGON_NGU.map(n => <link rel="alternate" hreflang={n} href={goc + banCua(n)} />)}
+        {!motThuTieng && <link rel="alternate" hreflang="x-default" href={goc + banCua('vi')} />}
       </>
     )}
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={baiViet ? 'article' : 'website'} />
+    {baiViet && <meta property="article:published_time" content={baiViet.ngayDang} />}
+    {baiViet && <meta property="article:modified_time" content={baiViet.ngaySua} />}
     <meta property="og:site_name" content={THUONG_HIEU.ten} />
     <meta property="og:title" content={tieuDeTrang} />
     <meta property="og:description" content={moTaTrang} />
@@ -187,10 +206,10 @@ const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
     <meta property="og:locale" content={OG_LOCALE[ngonNgu]} />
     {goc && (
       <>
-        <meta property="og:image" content={anhChiaSe.url} />
-        <meta property="og:image:width" content={String(anhChiaSe.rong)} />
-        <meta property="og:image:height" content={String(anhChiaSe.cao)} />
-        {anhChiaSe.alt && <meta property="og:image:alt" content={anhChiaSe.alt} />}
+        <meta property="og:image" content={anhOg.url} />
+        <meta property="og:image:width" content={String(anhOg.rong)} />
+        <meta property="og:image:height" content={String(anhOg.cao)} />
+        {anhOg.alt && <meta property="og:image:alt" content={anhOg.alt} />}
         <meta name="twitter:card" content="summary_large_image" />
       </>
     )}
@@ -199,11 +218,11 @@ const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/bieu-tuong.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/thuong-hieu/bieu-tuong-180.png" />
-    {/* Màu thanh trình duyệt: đen như đầu trang (DauTrang.astro, bề mặt .be-toi). */}
-    <meta name="theme-color" content="#000000" />
-    {/* Logo đầu trang (logo phụ trắng của DauTrang.astro): tải sớm cùng CSS để không nháy ô trống.
+    {/* Màu thanh trình duyệt: trắng như đầu trang (DauTrang.astro, bề mặt .be-trang — bản mẫu A, 07/12/2026). */}
+    <meta name="theme-color" content="#FFFFFF" />
+    {/* Logo đầu trang (logo phụ đỏ của DauTrang.astro): tải sớm cùng CSS để không nháy ô trống.
         Ảnh hero preload qua slot "dau". */}
-    <link rel="preload" href="/thuong-hieu/chu-beeftown-trang.svg" as="image" type="image/svg+xml" />
+    <link rel="preload" href="/thuong-hieu/chu-beeftown-do.svg" as="image" type="image/svg+xml" />
     <slot name="dau" />
 
     {/* Montserrat TỰ PHÁT (@font-face ở chung.css, file ở public/phong/, bản biến thiên 100–900, OFL): không còn
@@ -233,7 +252,7 @@ const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
     {!khongLapChiMuc && <script type="application/ld+json" set:html={jsonTrongScript(duLieuCoCauTruc)} is:inline />}
     {!khongLapChiMuc && duLieuTrangWeb && <script type="application/ld+json" set:html={jsonTrongScript(duLieuTrangWeb)} is:inline />}
 
-    {/* Mã gốc thẻ Google của Google Ads, đúng từng chữ của Google trừ chỗ hoãn tải gtag.js; trang 404 không có. */}
+    {/* Mã gốc thẻ Google (Google Ads và GA4), đúng từng chữ của Google trừ chỗ hoãn tải gtag.js; trang 404 không có. */}
     {!khongLapChiMuc && <Fragment set:html={khoiMaTheGoogle()} />}
 
     {/* Mã gốc Meta Pixel, đúng từng chữ của Meta, cuối <head> như Meta hướng dẫn (Astro còn chèn CSS của trang sau nó). */}
@@ -254,14 +273,17 @@ const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
 
     <ChanTrang ngonNgu={ngonNgu} noiDung={nd} duongDan={duongDan} />
     {/* Sau chân trang: dính đáy màn hình điện thoại khi cuộn, cuối trang thì đứng ngay sau chân trang. */}
-    <ThanhHanhDong ngonNgu={ngonNgu} noiDung={nd} duongDan={duongDan} />
+    <DieuHuongDay ngonNgu={ngonNgu} duongDan={duongDan} />
 
     <script>
       // Meta Pixel (lib/meta-pixel.ts): ViewContent khi mở trang Thực đơn; Contact khi bấm link gọi điện, Zalo,
       // Messenger — bắt ở pha capture trên document nên link nào trên trang cũng được, kể cả link script dựng sau; bấm
       // chuột giữa (mở thẻ mới) chỉ phát auxclick nên nghe cả nó. Trang không gắn pixel (404) hay script của Meta bị
       // chặn: guiSuKien không làm gì.
+      // GA4 (lib/google-tag.ts): bam_goi, bam_zalo, bam_messenger khi bấm link gọi điện, Zalo, Messenger hay nút nhắn
+      // tin trỏ tới Trang Facebook (THUOC_TINH_NHAN_TIN), cùng chỗ bắt link với Meta Pixel.
       import { guiSuKien, suKienCuaLink, suKienMoTrang } from '../lib/meta-pixel';
+      import { guiSuKienGa4, suKienGa4CuaLink, THUOC_TINH_NHAN_TIN } from '../lib/google-tag';
 
       const moTrang = suKienMoTrang(document.body.dataset.pixelTrang);
       if (moTrang) guiSuKien(moTrang);
@@ -271,6 +293,8 @@ const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
         const lien = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href]') : null;
         const suKien = lien ? suKienCuaLink(lien.href) : null;
         if (suKien) guiSuKien(suKien);
+        const suKienGa4 = lien ? suKienGa4CuaLink(lien.href, lien.hasAttribute(THUOC_TINH_NHAN_TIN)) : null;
+        if (suKienGa4) guiSuKienGa4(suKienGa4);
       };
       document.addEventListener('click', baoLink, true);
       document.addEventListener('auxclick', baoLink, true);

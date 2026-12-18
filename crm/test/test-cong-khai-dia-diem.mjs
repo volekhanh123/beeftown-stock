@@ -22,10 +22,11 @@
  *      Beeftown của cả ba thứ tiếng: trong khối địa chỉ (LenTang3) và trong thẻ mô tả của trang.
  *   4. JSON-LD: streetAddress là "Tầng 3, 63 Hồ Tùng Mậu"; không có tên phường nào — phường của
  *      63 Hồ Tùng Mậu chưa có giấy xác nhận nên không ghi.
- *   5. Dòng pháp nhân còn nguyên từng ký tự. Địa chỉ chép theo mục 4 giấy chứng nhận đăng ký địa điểm
- *      kinh doanh (thay đổi lần 2 ngày 20/10/2026), cùng số điện thoại, khớp Thông tin doanh nghiệp trên
- *      Meta (Meta sửa 26/10/2026) cho hồ sơ xác minh doanh nghiệp; đổi nó là việc Khánh quyết, không
- *      phải việc của một PR sửa địa điểm nhà hàng.
+ *   5. Dòng pháp nhân còn nguyên từng ký tự. Địa chỉ là trụ sở chính, chép theo mục 2 giấy chứng nhận
+ *      đăng ký doanh nghiệp, đăng ký thay đổi lần 1 ngày 01/12/2026 (Khánh gửi 13/12/2026); số điện thoại
+ *      khớp Thông tin doanh nghiệp trên Meta (Meta sửa 26/10/2026). Trụ sở cũ trên giấy lần đầu không được
+ *      quay lại, kể cả ở chân trang. Đổi dòng này là việc Khánh quyết, không phải việc của một PR sửa địa
+ *      điểm nhà hàng.
  *   6. Cách ghi địa điểm từng thứ tiếng đúng như Khánh đã quyết; không gọi 63 Hồ Tùng Mậu là "tòa
  *      nhà"; hình và biểu tượng lối lên là thang máy.
  *   7. Bản công bố trong /noi-bo (khóa dia_chi_hien_thi) tới được MỌI chỗ in địa chỉ: không component
@@ -75,16 +76,18 @@ const CAU_CHI_DUONG = {
   ko: 'GS25 바로 옆 전용 입구로 들어와 엘리베이터로 3층까지 올라오세요.',
 };
 const MO_TA_DEN_BEEFTOWN = {
-  vi: `Beeftown ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM. ${CAU_CHI_DUONG.vi}`,
-  en: `Beeftown is on Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City. ${CAU_CHI_DUONG.en}`,
-  ko: `Beeftown은 호치민시 구 1군 Hồ Tùng Mậu 63, 3층에 있어요. ${CAU_CHI_DUONG.ko}`,
+  vi: `Beeftown là quán nướng Hàn Quốc ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM. ${CAU_CHI_DUONG.vi}`,
+  en: `Beeftown Korean BBQ is on Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City. ${CAU_CHI_DUONG.en}`,
+  ko: `한국식 고기구이 Beeftown은 호치민시 구 1군 Hồ Tùng Mậu 63, 3층에 있어요. ${CAU_CHI_DUONG.ko}`,
 };
 const PHAP_NHAN_DUNG = {
   ten: 'CÔNG TY TNHH SLK GROUP',
   maSoThue: '0319712805',
-  diaChi: '53 Võ Trường Toản, Phường An Khánh, Thành phố Hồ Chí Minh',
+  diaChi: '38 Đường 49-BTT, Phường Bình Trưng, Thành phố Hồ Chí Minh',
   dienThoai: '0961 245 124',
 };
+// Trụ sở cũ (giấy chứng nhận đăng ký doanh nghiệp lần đầu): không còn là địa chỉ của công ty, cấm ở mọi chỗ.
+const TRU_SO_CU = '53 Võ Trường Toản, Phường An Khánh, Thành phố Hồ Chí Minh';
 // Nhãn trước số điện thoại ở chân trang: dịch theo thứ tiếng, số giữ nguyên.
 const NHAN_DIEN_THOAI = { vi: 'Điện thoại', en: 'Phone', ko: '전화' };
 const DONG_PHAP_NHAN_TRONG_MA = `  diaChi: '${PHAP_NHAN_DUNG.diaChi}',`;
@@ -157,7 +160,7 @@ await nhom('1 · KHÔNG FILE NÀO CỦA TRANG CÔNG KHAI CÒN ĐỊA CHỈ KHÁC
   ok(`Quét ${FILE_CONG_KHAI.length} file của trang công khai, tìm theo đồ thị import từ ${TRANG_GOC.length} trang (có component, câu chung, CSS, SVG thương hiệu)`,
      FILE_CONG_KHAI.length >= 70 && TRANG_GOC.length >= 21
        && ['web/src/lib/chu.ts', 'web/src/lib/trang-cong-khai.ts', 'web/src/components/ChanTrang.astro', 'web/src/components/KhoiMoDau.astro',
-         'web/src/components/DiCungNhom.astro', 'web/src/pages/ko/visit.astro', 'web/src/styles/cong-khai.css', 'web/src/layouts/Trang.astro',
+         'web/src/components/BaBuoc.astro', 'web/src/lib/trang-chu.ts', 'web/src/pages/ko/visit.astro', 'web/src/styles/cong-khai.css', 'web/src/layouts/Trang.astro',
          'web/public/bieu-tuong.svg'].every(f => tenFile.includes(f)),
      `${FILE_CONG_KHAI.length} file`);
   const lac = tenFile.filter(f => /^web\/src\/(?:pages\/noi-bo|components\/kho|lib\/kho)\/|^web\/public\/kho\//.test(f));
@@ -166,7 +169,7 @@ await nhom('1 · KHÔNG FILE NÀO CỦA TRANG CÔNG KHAI CÒN ĐỊA CHỈ KHÁC
   const thay = timDong(FILE_CONG_KHAI, TEN_DIA_CHI_KHAC);
   const ngoaiLe = thay.filter(d => d.file === 'web/src/lib/chu.ts' && d.chu === DONG_PHAP_NHAN_TRONG_MA);
   const sai = thay.filter(d => !ngoaiLe.includes(d));
-  ok('Không dòng nào ghi tên đường hay tên phường của địa chỉ khác (Hàm Nghi, Nguyễn Thái Học, Cầu Ông Lãnh, phường Sài Gòn, Võ Trường Toản…)',
+  ok('Không dòng nào ghi tên đường hay tên phường của địa chỉ khác (Hàm Nghi, Nguyễn Thái Học, Cầu Ông Lãnh, phường Sài Gòn, Võ Trường Toản, 49-BTT, phường Bình Trưng…)',
      sai.length === 0, `${sai.length} dòng: ${inDong(sai)}`);
   ok('Ngoại lệ duy nhất là ĐÚNG MỘT dòng: PHAP_NHAN.diaChi trong web/src/lib/chu.ts', ngoaiLe.length === 1,
      `${ngoaiLe.length} dòng khớp`);
@@ -229,8 +232,8 @@ await nhom('3 · BA CÂU CHỈ ĐƯỜNG ĐANG DÙNG (CHỜ KHÁNH DUYỆT CHỮ
   const kmd = docSrc('components', 'KhoiMoDau.astro');
   ok('KhoiMoDau.astro: màn đầu in câu chỉ đường (từng vế của t.loiLen) ngay dưới dòng địa chỉ',
      kmd.includes('const veLoiLen = t.loiLen.split(')
-       && kmd.includes(`<li class="kmd-loi-len">{veLoiLen.map((ve, i) => <>{i > 0 && ' '}<span>{ve}</span></>)}</li>`)
-       && kmd.indexOf('class="kmd-dia-chi"') > -1 && kmd.indexOf('class="kmd-dia-chi"') < kmd.indexOf('<li class="kmd-loi-len">'));
+       && kmd.includes(`<p class="kmd-loi-len">{veLoiLen.map((ve, i) => <>{i > 0 && ' '}<span>{ve}</span></>)}</p>`)
+       && kmd.indexOf('class="kmd-dia-chi"') > -1 && kmd.indexOf('class="kmd-dia-chi"') < kmd.indexOf('<p class="kmd-loi-len">'));
   ok('ChanTrang.astro: chân trang in câu chỉ đường ngay dưới địa chỉ nhà hàng',
      docSrc('components', 'ChanTrang.astro').includes('<p class="ct-loi-len"><BieuTuong ten="thang-may" /><span>{t.loiLen}</span></p>'));
   ok('CauHoi.astro: câu trả lời "ở tầng mấy, có thang máy không" in địa chỉ rồi tới câu chỉ đường',
@@ -287,7 +290,12 @@ await nhom('5 · DÒNG PHÁP NHÂN Ở CHÂN TRANG CÒN NGUYÊN TỪNG KÝ TỰ'
   ok('web/kiem-tra/trinh-duyet.mjs vẫn so chân trang của từng trang với đúng dòng đó và số điện thoại',
      trinhDuyet.includes(`'${PHAP_NHAN_DUNG.diaChi}',`) && trinhDuyet.includes(`: ${PHAP_NHAN_DUNG.dienThoai}\``));
   ok('Địa chỉ nhà hàng và địa chỉ pháp nhân là hai hằng riêng: sửa cái này không đụng cái kia',
-     DIA_CHI_NHA_HANG !== PHAP_NHAN.diaChi && !DIA_CHI_NHA_HANG.includes('Võ Trường Toản') && !DIA_CHI_NHA_HANG.includes('An Khánh'));
+     DIA_CHI_NHA_HANG !== PHAP_NHAN.diaChi && !DIA_CHI_NHA_HANG.includes('49-BTT') && !DIA_CHI_NHA_HANG.includes('Bình Trưng')
+       && !DIA_CHI_NHA_HANG.includes('Võ Trường Toản') && !DIA_CHI_NHA_HANG.includes('An Khánh'));
+  ok('Trụ sở cũ (53 Võ Trường Toản, giấy lần đầu) không còn ở dòng pháp nhân, và luật địa chỉ khác vẫn bắt nó',
+     PHAP_NHAN.diaChi !== TRU_SO_CU && TEN_DIA_CHI_KHAC.tim(TRU_SO_CU) !== null);
+  ok('Luật địa chỉ khác bắt dòng pháp nhân mới khi nó nằm ngoài chân trang (chỉ chân trang được ghi)',
+     TEN_DIA_CHI_KHAC.tim(PHAP_NHAN_DUNG.diaChi) !== null);
 });
 
 // ===========================================================================
@@ -296,11 +304,11 @@ await nhom('6 · CÁCH GHI ĐỊA ĐIỂM TỪNG THỨ TIẾNG; KHÔNG GỌI LÀ
     ok(`chu.ts [${nn}]: bản ngắn là "${DIA_CHI_NGAN[nn]}"`, chu(nn).diaChiNgan === DIA_CHI_NGAN[nn], chu(nn).diaChiNgan);
   }
   const tieuDe = f => docSrc('pages', ...f).match(/\btieuDe="([^"]*)"/)?.[1] ?? '';
-  // Tiêu đề trang Đến Beeftown (SEO 23/11/2026): có đường dẫn, địa chỉ, khu vực, thành phố — chép tay từng chữ.
+  // Tiêu đề trang Đến Beeftown (SEO 23/11/2026, thêm cụm Hàn Quốc 18/12/2026): có địa chỉ, khu vực, thành phố — chép tay từng chữ.
   const TIEU_DE_DEN = {
-    vi: 'Đường đến Beeftown — 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM',
-    en: 'Visit Beeftown — 63 Hồ Tùng Mậu, Former District 1, HCMC',
-    ko: '오시는 길 — Beeftown, 호치민 구 1군 Hồ Tùng Mậu 63',
+    vi: 'Beeftown | nướng Hàn, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM',
+    en: 'Visit Beeftown Korean BBQ | 63 Hồ Tùng Mậu, Former District 1',
+    ko: '한국식 고기구이 Beeftown 오시는 길, 호치민 구 1군 Hồ Tùng Mậu 63',
   };
   for (const [nn, f] of [['vi', ['den-beeftown.astro']], ['en', ['en', 'visit.astro']], ['ko', ['ko', 'visit.astro']]]) {
     ok(`pages/${f.join('/')}: tiêu đề "${TIEU_DE_DEN[nn]}"`, tieuDe(f) === TIEU_DE_DEN[nn], tieuDe(f));
@@ -345,7 +353,10 @@ await nhom('6 · CÁCH GHI ĐỊA ĐIỂM TỪNG THỨ TIẾNG; KHÔNG GỌI LÀ
   ok("KhungAnh.astro: năm loại hình là 'quay' | 'khay' | 'thang-may' | 'loi-vao' | 'ban-nuong'",
      loai === "'quay' | 'khay' | 'thang-may' | 'loi-vao' | 'ban-nuong'", loai);
   ok("KhungAnh.astro: có hình vẽ cho loại 'thang-may'", /\{loai === 'thang-may' && \(\s*<g>[\s\S]*?<path d="/.test(khungAnh));
-  ok('TrangDenBeeftown.astro: bước 2 dùng hình thang máy', /<KhungAnh loai="thang-may" /.test(docSrc('components', 'TrangDenBeeftown.astro')));
+  // Từ 07/12/2026 (bản mẫu A6) bước 2 là ảnh chụp thật biển hiệu, không còn hình vẽ thang máy; lời bước 2 vẫn là đi thang máy.
+  ok('TrangDenBeeftown.astro: bước 2 vẫn nói đi thang máy lên tầng 3, ảnh của bước là biển hiệu chụp thật, không hình vẽ cầu thang hay lối khác',
+     /<Anh id="bien-hieu"(?:(?!<\/li>)[\s\S])*<h3>\{c\.b2TieuDe\}<\/h3>/.test(docSrc('components', 'TrangDenBeeftown.astro'))
+       && /b2TieuDe: \{ vi: 'Đi thang máy lên tầng\\u00a03'/.test(docSrc('components', 'TrangDenBeeftown.astro')));
   const bieuTuong = docSrc('components', 'BieuTuong.astro');
   ok("BieuTuong.astro: có biểu tượng 'thang-may' (nét vẽ khai trong NET)", /\|\s*'thang-may'/.test(bieuTuong) && /^\s*'thang-may':\s*'M[^']+',$/m.test(bieuTuong));
   for (const f of ['LenTang3.astro', 'ChanTrang.astro', 'KhoiMoDau.astro']) {
@@ -361,7 +372,7 @@ await nhom('7 · BẢN CÔNG BỐ TRONG /noi-bo TỚI ĐƯỢC MỌI CHỖ IN Đ
   const CONG_BO = 'Tầng 3, 63 Hồ Tùng Mậu, phường Thử, TP. Hồ Chí Minh';   // "phường Thử": tên giả, chỉ để thử
   const nd = { ...NEN, dia_chi_hien_thi: `  ${CONG_BO}  ` };
   ok('Hàm: có bản công bố → khối địa chỉ, chân trang, câu hỏi thường gặp in nguyên bản công bố', diaChi(nd) === CONG_BO, diaChi(nd));
-  ok('Hàm: có bản công bố → menu gọn in bản công bố sau chữ "Tầng 3"', diaChiSauTang(nd) === '63 Hồ Tùng Mậu, phường Thử, TP. Hồ Chí Minh', diaChiSauTang(nd));
+  ok('Hàm: có bản công bố → phần sau chữ "Tầng 3" (diaChiSauTang, gốc của dòng màn đầu) là bản công bố', diaChiSauTang(nd) === '63 Hồ Tùng Mậu, phường Thử, TP. Hồ Chí Minh', diaChiSauTang(nd));
   ok('Hàm: có bản công bố → màn đầu in bản công bố, bỏ vế phường', diaChiManDau(nd) === '63 Hồ Tùng Mậu, TP. Hồ Chí Minh', diaChiManDau(nd));
   ok('Hàm: có bản công bố → JSON-LD để cả dòng ở streetAddress',
      JSON.stringify(diaChiCoCauTruc(nd)) === JSON.stringify({ '@type': 'PostalAddress', streetAddress: CONG_BO, addressCountry: 'VN' }), JSON.stringify(diaChiCoCauTruc(nd)));
@@ -375,11 +386,12 @@ await nhom('7 · BẢN CÔNG BỐ TRONG /noi-bo TỚI ĐƯỢC MỌI CHỖ IN Đ
   ok('KhoiMoDau.astro (màn đầu): dòng địa chỉ in diaChiManDau(nd)',
      kmd.includes('const cumDc = cumDiaChi(diaChiManDau(nd));')
        && /<a class="kmd-dia-chi"[^\n]*<strong>\{t\.tang3\}<\/strong> · <span lang="vi">\{cumDc\.map\(/.test(kmd));
-  ok('DauTrang.astro (menu gọn): in diaChiSauTang(nd)', comp('DauTrang.astro').includes('<span lang="vi">{diaChiSauTang(nd)}</span>'));
+  // Menu gọn của đầu trang (từng in diaChiSauTang) bỏ ngày 07/12/2026: địa chỉ ở khối "Đến Beeftown" của chân trang.
+  ok('DauTrang.astro: không còn in địa chỉ (menu gọn đã bỏ), không đọc hằng địa chỉ', !/diaChi|DIA_CHI/.test(comp('DauTrang.astro')));
   const lt3 = comp('LenTang3.astro');
   ok('LenTang3.astro (khối địa chỉ, bản đầy đủ và bản gọn; nút sao chép): in diaChi(nd)',
      lt3.includes('const dc = diaChi(nd);') && (lt3.match(/<span lang="vi">\{cumDiaChi\(dc\)\.map\(/g) ?? []).length === 2 && lt3.includes('data-sao-chep={dc}'));
-  ok('ChanTrang.astro (chân trang): in diaChi(nd)', comp('ChanTrang.astro').includes('<p lang="vi">{cumDiaChi(diaChi(nd)).map('));
+  ok('ChanTrang.astro (chân trang, khối "Đến Beeftown"): in diaChi(nd)', comp('ChanTrang.astro').includes('<p class="ct-dc" lang="vi">{cumDiaChi(diaChi(nd)).map('));
   ok('CauHoi.astro (câu hỏi thường gặp): in diaChi(nd)', comp('CauHoi.astro').includes('const cumDc = cumDiaChi(diaChi(nd));'));
   const tdb = comp('TrangDenBeeftown.astro');
   ok('TrangDenBeeftown.astro (bước 1, "Địa chỉ đầy đủ"): in diaChi(nd)',

@@ -190,7 +190,7 @@ await nhom('3 · FILE CỦA QUY TRÌNH CÓ MẶT VÀ ĐƯỢC GIT THEO DÕI', as
   // vẫn phải xanh mới gộp. Lượt đêm bỏ hai job đó khi main không đổi — job co-doi (tên ở web/kiem-tra/ket-qua-ci.mjs).
   // Phần điều kiện của một job: từ dòng khóa job tới dòng "steps:".
   const khoiJob = ten => yml.match(new RegExp(`\\n  ${ten}:\\n((?:    .*\\n|\\s*\\n)*?)    steps:`))?.[1] ?? '';
-  const JOB_KIEM_MA = ['database-va-can', 'web'];
+  const JOB_KIEM_MA = ['database-va-can', 'web', 'web-day-du'];
   ok('Workflow kiểm thử: PR nháp bỏ qua job kiểm mã, "Ready for review" thì chạy',
      /\n  pull_request:\n    types: \[opened, synchronize, reopened, ready_for_review\]\n/.test(yml)
        && JOB_KIEM_MA.every(t => /github\.event\.pull_request\.draft/.test(khoiJob(t))));

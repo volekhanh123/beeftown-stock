@@ -314,6 +314,16 @@ export const TEN_BAO_QUAN: Record<BaoQuan, HaiThuTieng> = {
   dong_lanh: { vi: 'Đông lạnh', en: 'Frozen' },
 };
 
+/**
+ * 07/12/2026 · Khánh: quán không giao thịt đông lạnh. Trang Mua thịt về bỏ mọi sản phẩm đông lạnh (luật giaoDuoc của
+ * lib/mua-thit-ve.ts), kể cả khi sản phẩm đang bán ở đây. Một dòng cho nhân viên, ở ô Bảo quản của trang sửa và dưới
+ * dòng bảo quản của sản phẩm đông lạnh trong danh sách — để không ai đi tìm vì sao gói đang bán mà trang không có.
+ */
+export const GHI_CHU_DONG_LANH: HaiThuTieng = {
+  vi: 'Sản phẩm đông lạnh không hiện ở trang Mua thịt về vì quán không giao thịt đông lạnh.',
+  en: 'Frozen products are not shown on the Take home page because we do not deliver frozen meat.',
+};
+
 export const TRANG_THAI_BAN_LE: Record<TrangThaiBanLe, { ten: HaiThuTieng; lop: string }> = {
   dang_ban:  { ten: { vi: 'Đang bán', en: 'On sale' }, lop: 'song' },
   tam_ngung: { ten: { vi: 'Tạm ngưng', en: 'Paused' }, lop: 'tat' },

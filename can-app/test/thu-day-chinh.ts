@@ -6,7 +6,10 @@
  *     ("SAN"), báo lỗi cổng (dòng LOI), quá giờ mở, đóng luồng thì tiến trình thoát; LENH_CAU_NOI cài cổng như hãng;
  *   - nghiep-vu.ts đường dây (duongCan 'day'): chọn dây (bắt tay, nhớ mã máy, mã khác thì không đổi), gửi giá / đọc lại / giờ
  *     / kiểm tra kết nối đi qua dây, không bao giờ qua WiFi hay cổng 33571, cân không ở màn hình P43 thì báo và không ghi
- *     nhận gì, không giữ kết nối, quyền; về lại WiFi.
+ *     nhận gì, không giữ kết nối, quyền; về lại WiFi;
+ *   - 2.20.1 cổng COM thả chậm (thấy ở quán 09/12/2026): cầu nối giả giữ "cổng" bằng file khoá như Windows (một tiến trình
+ *     một lúc, đóng xong còn giữ thêm một lúc) — mở ngay sau khi đóng thì bận; moCauNoiChoCong chờ cầu nối trước thoát, thử
+ *     lại khi bận, chờ có hạn; choCongRoiChay cho kịch bản PowerShell.
  *
  *     cd can-app && npx bun test/thu-day-chinh.ts
  *
@@ -20,7 +23,10 @@ import * as path from 'node:path';
 import { spawn, type ChildProcess } from 'node:child_process';
 import type { Duplex } from 'node:stream';
 import { LoiGiaoThuc, moKetNoi, moKetNoiQuaLuong, type TuyChonKetNoi } from '../src/giao-thuc.ts';
-import { LENH_CAU_NOI, LoiDay, moCauNoiPowerShell, moCauNoiTienTrinh, moKetNoiDay, type ChayPs, type MoCauNoi } from '../src/day-rs232.ts';
+import {
+  LENH_CAU_NOI, LoiDay, choCongRoiChay, laCongBan, moCauNoiChoCong, moCauNoiPowerShell, moCauNoiTienTrinh, moKetNoiDay, nhoCauNoi,
+  type ChayPs, type MoCauNoi,
+} from '../src/day-rs232.ts';
 import { LoiKhacMay, UngDung, quyenCuaVai, type DanhMucKho, type NguoiDung } from '../src/nghiep-vu.ts';
 import { docFileCan, type HangKho } from '../../web/src/lib/kho/can-tma.ts';
 import { chuoiByte, moCanGia, type CanGia } from './can-gia-hai-chieu.ts';
@@ -65,8 +71,40 @@ s.on('connect', () => {
 s.on('close', () => process.exit(0));
 s.on('error', () => process.exit(3));
 `;
-const chayBun = (ma: string, env: Record<string, string> = {}) => () =>
+export const chayBun = (ma: string, env: Record<string, string> = {}) => () =>
   spawn(process.execPath, ['-e', ma], { env: { ...process.env, ...env }, stdio: ['pipe', 'pipe', 'pipe'] });
+
+/**
+ * 2.20.1 — cầu nối giả giữ "cổng" như Windows: chỉ một tiến trình giữ được một cổng (file khoá KHOA); không giữ được thì báo
+ * LOI UnauthorizedAccess như PowerShell; stdin hết thì còn giữ cổng thêm THA_MS mới thả rồi thoát (như cầu nối thật: đẩy nốt
+ * byte, nghỉ 300 ms, Close). CONG: nối tới cân giả; không có thì chỉ mở cổng (SAN) rồi chờ.
+ */
+export const CAU_NOI_KHOA = `
+const fs = require('node:fs');
+const net = require('node:net');
+let fd;
+try { fd = fs.openSync(process.env.KHOA, 'wx'); } catch {
+  process.stderr.write('LOI\\tUnauthorizedAccessException\\tAccess to the port ' + process.env.COM + ' is denied.\\r\\n');
+  process.exit(2);
+}
+const tha = () => { try { fs.closeSync(fd); fs.unlinkSync(process.env.KHOA); } catch {} };
+const s = process.env.CONG ? net.createConnection({ host: '127.0.0.1', port: Number(process.env.CONG) }) : null;
+const san = () => {
+  process.stderr.write('SAN\\r\\n');
+  process.stdin.on('data', (b) => { if (s) s.write(b); });
+  process.stdin.on('end', () => { if (s) s.end(); setTimeout(() => { tha(); process.exit(0); }, Number(process.env.THA_MS || 0)); });
+  process.stdin.resume();
+};
+if (s) { s.on('connect', san); s.on('data', (b) => process.stdout.write(b)); s.on('error', () => { tha(); process.exit(3); }); }
+else san();
+`;
+const ngu = (ms: number) => new Promise<void>((xong) => setTimeout(xong, ms));
+/** Chờ file khoá của cầu nối giả biến mất (cổng đã thả). */
+export const choThaKhoa = async (khoa: string, ms = 5000) => {
+  const het = Date.now() + ms;
+  while (fs.existsSync(khoa) && Date.now() < het) await ngu(20);
+  return !fs.existsSync(khoa);
+};
 const choThoat = (con: ChildProcess, ms = 3000) => new Promise<boolean>((xong) => {
   if (con.exitCode !== null || con.signalCode !== null) { xong(true); return; }
   const hen = setTimeout(() => xong(false), ms);
@@ -339,6 +377,88 @@ export async function thuDayChinh(ok: Ok, h: TroGiup): Promise<void> {
         && /laDay\(\) \? undefined : kiemTraCan\(\)/.test(gd) && /laDay\(\) \? 'Dây ' \+ ch\.com/.test(gd));
       ok('README và hướng dẫn: dây làm đường chính, phải vào Prog → 4 → 3 mỗi lần, chưa thử đọc / ghi qua dây trên cân thật',
         rd.includes('Dùng dây làm đường chính') && hd.includes('Dùng dây làm đường chính') && /2\.10/.test(rd));
+    }
+
+    console.log('6m5 · 2.20.1 — cổng COM thả chậm: chờ cầu nối trước thả cổng, thử lại khi bận, chờ có hạn');
+    {
+      // Mỗi việc một tên cổng riêng: bộ nhớ cầu nối theo cổng là của cả chương trình.
+      const khoaCua = (com: string) => path.join(tam, `khoa-${com}`);
+      const taoKhoa = (com: string, thaMs: number, dem?: { n: number }) => {
+        const tao = chayBun(CAU_NOI_KHOA, { KHOA: khoaCua(com), COM: com, THA_MS: String(thaMs) });
+        return () => { if (dem) dem.n++; return tao(); };
+      };
+
+      // Như 2.20.0: đóng cầu nối (đóng stdin) rồi mở ngay cầu nối khác trên cùng cổng.
+      const l1 = await moCauNoiTienTrinh('COM21', taoKhoa('COM21', 1000));
+      l1.end();
+      const eCu = await loiCua(() => moCauNoiTienTrinh('COM21', taoKhoa('COM21', 1000)));
+      ok('HỒI QUY 09/12 (cách mở của 2.20.0): mở cổng ngay sau khi vừa đóng cầu nối trước → "đang bị chương trình khác dùng"',
+        laCongBan(eCu), eCu?.message);
+      ok('… cầu nối trước thả cổng sau đó (không treo)', await choThaKhoa(khoaCua('COM21')));
+
+      const l2 = await moCauNoiChoCong('COM22', taoKhoa('COM22', 600));
+      l2.end();
+      const t2 = Date.now();
+      const l3 = await loiCua(async () => { const l = await moCauNoiChoCong('COM22', taoKhoa('COM22', 0), { soLanThu: 0 }); l.end(); });
+      ok('2.20.1: mở cổng ngay sau khi vừa đóng cầu nối trước → chờ cầu nối đó thoát rồi mới mở (không cần thử lại), mở được',
+        l3 === null && Date.now() - t2 >= 400, `${l3?.message} sau ${Date.now() - t2} ms`);
+      ok('… cổng được thả sau khi đóng', await choThaKhoa(khoaCua('COM22')));
+
+      // Cổng bị giữ bởi thứ không phải cầu nối của mình (driver chưa thả, chương trình khác vừa đóng): thử lại.
+      fs.writeFileSync(khoaCua('COM23'), '');
+      setTimeout(() => fs.rmSync(khoaCua('COM23'), { force: true }), 500);
+      const dem23 = { n: 0 };
+      const e23 = await loiCua(async () => { const l = await moCauNoiChoCong('COM23', taoKhoa('COM23', 0, dem23), { nhipMs: 100 }); l.end(); });
+      ok('2.20.1: cổng còn bận một lúc rồi rảnh → thử lại cách nhau một nhịp, mở được', e23 === null && dem23.n > 1, `${e23?.message} · ${dem23.n} lần`);
+      ok('… cổng được thả sau khi đóng', await choThaKhoa(khoaCua('COM23')));
+
+      fs.writeFileSync(khoaCua('COM24'), '');
+      const dem24 = { n: 0 };
+      const e24 = await loiCua(() => moCauNoiChoCong('COM24', taoKhoa('COM24', 0, dem24), { nhipMs: 50, soLanThu: 2 }));
+      fs.rmSync(khoaCua('COM24'), { force: true });
+      ok('2.20.1: cổng bận mãi (chương trình khác giữ thật) → thử đủ số lần rồi báo "đang bị chương trình khác dùng", không treo',
+        laCongBan(e24) && dem24.n === 3, `${e24?.message} · ${dem24.n} lần`);
+
+      const eKhac = await loiCua(() => moCauNoiChoCong('COM25', chayBun(
+        "process.stderr.write('LOI\\tIOException\\tThe port COM25 does not exist.\\r\\n'); process.exit(2);"), { nhipMs: 50 }));
+      ok('2.20.1: lỗi khác cổng bận (không có cổng) → báo ngay, không thử lại', eKhac instanceof LoiDay && /Không thấy cổng COM25/.test(eKhac.message), eKhac?.message);
+
+      // Cầu nối trước treo (không thoát): chờ có hạn rồi đi tiếp.
+      const treo = chayBun('setInterval(() => {}, 1000);')();
+      nhoCauNoi('COM26', treo);
+      const t6 = Date.now();
+      const e26 = await loiCua(async () => { const l = await moCauNoiChoCong('COM26', taoKhoa('COM26', 0), { choThaMs: 300 }); l.end(); });
+      ok('2.20.1: cầu nối trước treo không thoát → chờ tối đa choThaMs rồi vẫn mở', e26 === null && Date.now() - t6 >= 250, `${e26?.message} sau ${Date.now() - t6} ms`);
+      treo.kill();
+      ok('… cổng được thả sau khi đóng', await choThaKhoa(khoaCua('COM26')) && await choThoat(treo));
+
+      // Kịch bản PowerShell (Kiểm tra dây, gửi cả file qua dây): cũng chờ cổng.
+      const BAN = 'LOI\tUnauthorizedAccessException\tAccess to the port is denied.\r\n';
+      const psBan = (soLanBan: number) => {
+        const g = { n: 0, chay: null as unknown as ChayPs };
+        g.chay = async () => { g.n++; return g.n <= soLanBan ? BAN : 'OK\t12\r\n'; };
+        return g;
+      };
+      const p1 = psBan(2);
+      const r1 = await choCongRoiChay(p1.chay, { nhipMs: 10 })('lệnh', { BT_COM: 'COM27' }, 1000);
+      ok('2.20.1 kịch bản trên cổng COM: PowerShell báo cổng bận hai lần rồi được → chạy lại, trả kết quả OK', r1.startsWith('OK') && p1.n === 3, `${r1} · ${p1.n}`);
+      const p2 = psBan(99);
+      const r2 = await choCongRoiChay(p2.chay, { nhipMs: 1, soLanThu: 3 })('lệnh', { BT_COM: 'COM27' }, 1000);
+      ok('… bận mãi → thử đủ số lần rồi trả dòng LOI (docKetQua báo cổng bận)', r2.startsWith('LOI') && p2.n === 4, `${p2.n}`);
+      const p3 = psBan(1);
+      const r3 = await choCongRoiChay(p3.chay, { nhipMs: 1 })('lệnh', {}, 1000);
+      ok('… lệnh không có BT_COM (cập nhật, danh sách cổng) → chạy đúng một lần, không thử lại', r3 === BAN && p3.n === 1);
+      const cho = chayBun('setTimeout(() => process.exit(0), 400);')();
+      nhoCauNoi('COM28', cho);
+      let thoatLuc = 0, chayLuc = 0;
+      cho.once('close', () => { thoatLuc = Date.now(); });
+      await choCongRoiChay(async () => { chayLuc = Date.now(); return 'OK\r\n'; })('lệnh', { BT_COM: 'COM28' }, 1000);
+      ok('… kịch bản chờ cầu nối đang giữ cổng đó thoát rồi mới chạy', thoatLuc > 0 && chayLuc >= thoatLuc, `${thoatLuc} / ${chayLuc}`);
+
+      const goc = path.join(import.meta.dir, '..');
+      const dr = fs.readFileSync(path.join(goc, 'src/day-rs232.ts'), 'utf8');
+      ok('Cầu nối PowerShell thật mở qua moCauNoiChoCong; chayPowerShell thật bọc choCongRoiChay',
+        /return moCauNoiChoCong\(com, \(\) => spawn\('powershell\.exe'/.test(dr) && /export const chayPowerShell: ChayPs = choCongRoiChay\(chayPowerShellMotLan\)/.test(dr));
     }
   } finally {
     for (const c of cacCan) await c.dong();

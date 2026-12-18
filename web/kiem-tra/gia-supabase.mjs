@@ -32,7 +32,9 @@
  *
  * KỊCH BẢN (đổi lúc đang chạy: POST /__kich-ban {"ten": "…", "cham": ms} — đồng thời xóa bộ đếm;
  * "cham": tao_dat_ban và nop_ho_so_ung_tuyen chờ chừng ấy mili giây rồi mới trả lời, như database
- * ở xa / mạng 4G chậm — để kịp bấm lần hai trong lúc lần một còn đang chạy):
+ * ở xa / mạng 4G chậm — để kịp bấm lần hai trong lúc lần một còn đang chạy. Dùng như module còn có
+ * datKichBan(ten, { lich: { 'YYYY-MM-DD': ['18:00:00', …] } }): ngày có trong bảng chỉ còn chỗ ở đúng các giờ đó, mảng
+ * rỗng = cả ngày hết chỗ — để thấy khung giờ trên trang là của ngày nào (thu-day-du.mjs nhóm 18, 19)):
  *   rong          database nối rồi nhưng CHƯA công bố gì: mọi khóa null, thực đơn rỗng
  *   day-du        Facebook, Maps, hotline, email đã công bố; form hỏi bàn mở; thực đơn
  *                 và đồ uống có cồn bật; thực đơn = thực đơn chốt 01/12/2026 của migration 0129
@@ -82,6 +84,8 @@
  *   mua-thit-treo       true; mua_thit_ve_cong_khai không trả lời trong 10 giây
  *   mua-thit-dat-loi    như mua-thit-mo; tao_don_mua_thit trả 400 P0001 "Giá vừa đổi…" (database từ chối — CHƯA ghi)
  *   mua-thit-dat-dut    như mua-thit-mo; tao_don_mua_thit cắt kết nối không trả lời (KHÔNG CHẮC đã ghi)
+ *   mua-thit-nam-goi    như mua-thit-mo nhưng menu MENU_NAM_GOI: đúng năm gói bò, gói nào cũng 150 g, và một hộp kim chi
+ *                       500 g (kim chi không phải gói bò) — ô Mua thịt về của màn đầu trang chủ ghi dòng phụ bản A
  *
  * GET /__dem → { tên hàm: số lần gọi } — để kiểm "bấm đúp → tao_dat_ban đúng một lần". Lượt đọc / ghi bảng đếm theo
  * "<cách> <bảng>" ("GET nhan_su", "PATCH video_dao_tao"); mọi lượt gọi /auth/v1/token (đăng nhập, cả đổi refresh
@@ -148,9 +152,13 @@ export const KICH_BAN = ['rong', 'day-du', 'dat-ban-dong', 'dat-ban-loi', 'dat-b
   'tuyen-dung-mo', 'tuyen-dung-dut', 'tuyen-dung-loi', 'sap-mo', 'da-mo', 'da-mo-chua-doi-cau', 'khong-con-tat', 'thuc-don-thu-suc',
   'mua-thit-mo', 'mua-thit-giao', 'mua-thit-het-quay', 'mua-thit-rong', 'mua-thit-khong-zalo',
   'mua-thit-lech', 'mua-thit-loi', 'mua-thit-dut', 'mua-thit-treo', 'mua-thit-dat-loi', 'mua-thit-dat-dut', 'mua-thit-trang',
+  // Trang chủ hướng A (07/12/2026): ô Mua thịt về của màn đầu ghi «5 gói bò, mỗi gói 150 g» chỉ với đúng năm gói bò 150 g.
+  'mua-thit-nam-goi',
   // Giờ mở cửa hiện trên trang (23/11/2026): cả hai công tắc bật · chỉ chi nhánh chốt giờ mà cổng nội dung tắt (không in) ·
   // cổng nội dung bật mà chi nhánh chưa chốt (không in, chi_nhanh_cong_khai giấu bốn mốc như hàm thật).
-  'gio-cong-bo', 'gio-tat', 'gio-chua-chot'];
+  // Không mở ca trưa (0131, quán tạm nghỉ trưa từ 07/12/2026): như gio-cong-bo nhưng hai mốc trưa null và lịch đặt bàn
+  // chỉ có khung tối — như khung_gio_trong_ngay thật khi cột trưa null.
+  'gio-cong-bo', 'gio-tat', 'gio-chua-chot', 'gio-khong-trua'];
 
 // Liên hệ "đã công bố" của kịch bản day-du. Đường dẫn thử, không phải trang thật của nhà hàng.
 export const LIEN_HE_THU = {
@@ -218,7 +226,7 @@ export const GIAO_HANG_THU = ba(
 );
 /** Kịch bản có menu (mua_thit_ve_cong_khai trả MENU_THU). */
 const KICH_BAN_CO_MENU = new Set(['mua-thit-mo', 'mua-thit-giao', 'mua-thit-het-quay', 'mua-thit-khong-zalo',
-  'mua-thit-dat-loi', 'mua-thit-dat-dut', 'mua-thit-trang']);
+  'mua-thit-dat-loi', 'mua-thit-dat-dut', 'mua-thit-trang', 'mua-thit-nam-goi']);
 
 /** Khóa nhóm "Mua thịt về" của một kịch bản (rỗng với kịch bản cũ: mọi khóa null). */
 function noiDungMuaThit(kichBan, n) {
@@ -229,7 +237,7 @@ function noiDungMuaThit(kichBan, n) {
     hien_mua_thit_ve: kichBan !== 'mua-thit-rong',
     zalo_oa_url: kichBan === 'mua-thit-khong-zalo' ? null : ZALO_OA_THU,
   };
-  if (['mua-thit-mo', 'mua-thit-giao', 'mua-thit-het-quay', 'mua-thit-trang'].includes(kichBan)) nd.mua_thit_gio_nhan = GIO_NHAN_THU[n];
+  if (['mua-thit-mo', 'mua-thit-giao', 'mua-thit-het-quay', 'mua-thit-trang', 'mua-thit-nam-goi'].includes(kichBan)) nd.mua_thit_gio_nhan = GIO_NHAN_THU[n];
   if (kichBan === 'mua-thit-giao') Object.assign(nd, { mua_thit_giao_hang: GIAO_HANG_THU[n], hotline: null });
   // 0126 · khung nhắn tin Trang bật (công tắc hien_tro_ly_trang) — Edge Function giả ở traLoiTroLy bên dưới.
   if (kichBan === 'mua-thit-trang') nd.hien_tro_ly_trang = true;
@@ -276,7 +284,7 @@ export function noiDung(kichBan, nn = 'vi') {
     hien_thuc_don: true,
     hien_do_uong_co_con: kichBan !== 'khong-con-tat',
     ...(kichBan === 'dia-chi-cong-bo' ? { dia_chi_hien_thi: DIA_CHI_CONG_BO_THU } : {}),
-    ...(['gio-cong-bo', 'gio-chua-chot'].includes(kichBan) ? { gio_phuc_vu_da_chot: true } : {}),
+    ...(['gio-cong-bo', 'gio-chua-chot', 'gio-khong-trua'].includes(kichBan) ? { gio_phuc_vu_da_chot: true } : {}),
     ...(kichBan === 'sap-mo' ? { ngay_khai_truong: ngaySapMoThu(), dong_trang_thai: TRANG_THAI_THU['sap-mo'] } : {}),
     ...(kichBan === 'da-mo' ? { ngay_khai_truong: NGAY_DA_MO_THU, dong_trang_thai: TRANG_THAI_THU['da-mo'] } : {}),
     ...(kichBan === 'da-mo-chua-doi-cau' ? { ngay_khai_truong: NGAY_DA_MO_THU } : {}),
@@ -287,9 +295,13 @@ export function noiDung(kichBan, nn = 'vi') {
 // ---------------------------------------------------------------------------
 // Menu mua thịt về thử — hình dạng của mua_thit_ve_cong_khai() (0101), giá THỬ (không phải giá của quán; số nguyên
 // chia hết cho 1.000 như ràng buộc giá của 0099). Thứ tự như database: thịt trước kim chi, gói theo số gam tăng
-// dần. Đủ các ca trang phải chịu: thịt mát / đông lạnh / giữ lạnh, gói 1000 g, một gói "Tạm hết ở quầy", sản phẩm
-// một gói, tên en / ko giống tên tiếng Việt (LA Galbi — thẻ phải gắn lang="vi"), hộp kim chi, và một sản phẩm tên
-// dài đúng 120 ký tự, mô tả dài đúng 500 ký tự (giới hạn của ban_le_san_pham, 0099) cho phép đo 320px.
+// dần. Đủ các ca trang phải chịu: thịt mát / giữ lạnh, gói 1000 g, một gói "Tạm hết ở quầy", sản phẩm một gói, tên
+// en / ko giống tên tiếng Việt (Top Blade — thẻ phải gắn lang="vi"), hộp kim chi, một sản phẩm tên dài đúng 120 ký tự,
+// mô tả dài đúng 500 ký tự (giới hạn của ban_le_san_pham, 0099) cho phép đo 320px; LA Galbi là thịt mát như ở quầy
+// (Khánh 07/12/2026: "LA Galbi không phải đông lạnh nhé, bỏ vụ bán đông lạnh đi"), nên lên trang và đặt được; và một
+// sản phẩm ĐÔNG LẠNH bịa rõ ("Thịt thử đông lạnh", không phải hàng của quán) đang bán mà trang giao tận nơi không được
+// liệt kê, không được nhận đơn — quán không giao thịt đông lạnh. Database giả, như database thật, vẫn trả và vẫn nhận
+// gói đó: luật nằm ở web (giaoDuoc của mua-thit-ve.ts).
 // thu-day-du.mjs nhóm 12 tính đơn và tin đơn mong đợi từ chính dữ liệu này (qua lib của trang).
 // ---------------------------------------------------------------------------
 export const MENU_THU = [
@@ -314,11 +326,23 @@ export const MENU_THU = [
     cachDung: ba('Lát mỏng nên chín nhanh, nướng từng lát.', 'Thin slices cook fast: grill one slice at a time.',
                  '얇아서 빨리 익으니 한 장씩 구워 주세요.'),
     goi: [{ soGam: 200, gia: 180000 }, { soGam: 400, gia: 360000, tamHet: true }] },
-  { ma: 'la-galbi', loai: 'thit', donVi: 'goi', baoQuan: 'dong_lanh',
+  { ma: 'top-blade', loai: 'thit', donVi: 'goi', baoQuan: 'mat',
+    ten: ba('Top Blade', 'Top Blade', 'Top Blade'),
+    moTa: ba('Lõi vai, có một đường gân chạy giữa.', 'Shoulder cut with a line of sinew through the middle.', '가운데에 힘줄이 한 줄 있는 어깨 부위예요.'),
+    cachDung: ba('Thái lát vừa, nướng trên vỉ nóng vừa.', 'Slice medium thick and grill on a medium-hot grill.',
+                 '적당한 두께로 썰어 중간 정도로 달군 그릴에서 구워 주세요.'),
+    goi: [{ soGam: 400, gia: 360000 }] },
+  { ma: 'la-galbi', loai: 'thit', donVi: 'goi', baoQuan: 'mat',
     ten: ba('LA Galbi', 'LA Galbi', 'LA Galbi'),
     moTa: ba('Sườn cắt ngang, có xương, đã ướp sẵn.', 'Cross-cut short ribs on the bone, already marinated.', '뼈째 가로로 썰어 미리 양념한 갈비예요.'),
-    cachDung: ba('Rã đông trong ngăn mát, nướng trên vỉ nóng vừa.', 'Thaw in the fridge, then grill on a medium-hot grill.',
-                 '냉장실에서 해동한 뒤 중간 정도로 달군 그릴에서 구워 주세요.'),
+    cachDung: ba('Nướng trên vỉ nóng vừa.', 'Grill on a medium-hot grill.',
+                 '중간 정도로 달군 그릴에서 구워 주세요.'),
+    goi: [{ soGam: 400, gia: 360000 }] },
+  // Bịa để thử luật "không giao thịt đông lạnh" — không phải hàng của quán, không tên phần thịt nào của trang kia.
+  { ma: 'thit-thu-dong-lanh', loai: 'thit', donVi: 'goi', baoQuan: 'dong_lanh',
+    ten: ba('Thịt thử đông lạnh', 'Frozen test beef', '냉동 시험 소고기'),
+    moTa: ba('Sản phẩm thử, không có thật.', 'A test product that does not exist.', '실제로 없는 시험 상품이에요.'),
+    cachDung: null,
     goi: [{ soGam: 400, gia: 360000 }] },
   { ma: 'than-lung-cat-day', loai: 'thit', donVi: 'goi', baoQuan: 'giu_lanh',
     ten: ba('Thăn lưng bò Mỹ cắt dày để nướng tại nhà, chia gói vừa cho hai người, kèm cách bảo quản và cách nướng trên chảo rất nóng',
@@ -346,6 +370,22 @@ export const MENU_THU = [
     cachDung: ba('Giữ lạnh, dùng kèm thịt nướng hoặc nấu canh.', 'Keep cold; serve with grilled beef or cook it into a stew.',
                  '냉장 보관하고, 구운 고기와 함께 드시거나 찌개에 넣어 드세요.'),
     goi: [{ soGam: 500, gia: 90000 }] },
+];
+
+/**
+ * Menu của kịch bản mua-thit-nam-goi: năm phần thịt của MENU_THU, mỗi phần MỘT gói 150 g (như quầy bán từ 04/12/2026),
+ * thêm hộp kim chi 500 g của MENU_THU. Giá thử.
+ */
+const spThu = ma => {
+  const sp = MENU_THU.find(s => s.ma === ma);
+  if (!sp) throw new Error(`MENU_NAM_GOI: MENU_THU không còn sản phẩm "${ma}" — sửa danh sách của kịch bản mua-thit-nam-goi`);
+  return sp;
+};
+export const MENU_NAM_GOI = [
+  ...['ribeye-cap', 'than-ngoai', 'ba-chi-bo-my', 'top-blade', 'la-galbi'].map((ma, i) => ({
+    ...spThu(ma), goi: [{ soGam: 150, gia: 210000 + i * 30000 }],
+  })),
+  spThu('kim-chi-cai-thao'),
 ];
 
 /**
@@ -385,7 +425,7 @@ export function menuMuaThitVe(kichBan, nn = 'vi') {
   if (!KICH_BAN_CO_MENU.has(kichBan)) return [];
   const n = NN.includes(nn) ? nn : 'vi';
   const hetQuay = kichBan === 'mua-thit-het-quay';
-  return MENU_THU.flatMap(sp => sp.goi.map(g => ({
+  return (kichBan === 'mua-thit-nam-goi' ? MENU_NAM_GOI : MENU_THU).flatMap(sp => sp.goi.map(g => ({
     san_pham_ma: sp.ma,
     loai: sp.loai,
     don_vi: sp.donVi,
@@ -551,12 +591,14 @@ export function thucDon(kichBan, nn) {
 // hai trạng thái. Không bao giờ có số bàn — lich_trong_theo_ma() chỉ trả có / không.
 const GIO_TRUA = ['11:00:00', '11:30:00', '12:00:00', '12:30:00', '13:00:00'];
 const GIO_TOI = ['17:30:00', '18:00:00', '18:30:00', '19:00:00', '19:30:00', '20:00:00'];
-function lichTrong(kichBan) {
+function lichTrong(kichBan, conChoNgay = null) {
   if (kichBan === 'rong') return [];
-  return [
-    ...GIO_TRUA.map(gio => ({ gio, buoi: 'trua', con_cho: true, da_qua: false })),
+  const khung = [
+    ...(kichBan === 'gio-khong-trua' ? [] : GIO_TRUA).map(gio => ({ gio, buoi: 'trua', con_cho: true, da_qua: false })),
     ...GIO_TOI.map(gio => ({ gio, buoi: 'toi', con_cho: gio !== '20:00:00', da_qua: false })),
   ];
+  // Lịch riêng của một ngày (datKichBan(…, { lich })): chỉ các giờ trong danh sách còn chỗ.
+  return Array.isArray(conChoNgay) ? khung.map(k => ({ ...k, con_cho: conChoNgay.includes(k.gio) })) : khung;
 }
 
 // Hai tin tuyển dụng "đã công bố" của kịch bản tuyen-dung-mo — hình dạng của tin_tuyen_dung_cong_khai()
@@ -725,6 +767,7 @@ export async function batMayGia({ cong = CONG_MAC_DINH, kichBan = 'day-du', im =
   if (!KICH_BAN.includes(kichBan)) throw new Error(`Kịch bản lạ: ${kichBan} — chọn một trong ${KICH_BAN.join(', ')}`);
   let hienTai = kichBan;
   let cham = 0;
+  let lichTheoNgay = null;
   let dem = {};
   let nhatKy = [];
   let soDatBan = 0;
@@ -754,9 +797,9 @@ export async function batMayGia({ cong = CONG_MAC_DINH, kichBan = 'day-du', im =
     return { cuoc: id, ...cc, tin: [...cc.tin] };
   }
 
-  const datKichBan = (ten, { cham: ms = 0 } = {}) => {
+  const datKichBan = (ten, { cham: ms = 0, lich = null } = {}) => {
     if (!KICH_BAN.includes(ten)) throw new Error(`Kịch bản lạ: ${ten}`);
-    hienTai = ten; cham = Math.max(0, Number(ms) || 0); dem = {}; nhatKy = [];
+    hienTai = ten; cham = Math.max(0, Number(ms) || 0); lichTheoNgay = lich; dem = {}; nhatKy = [];
   };
 
   // --- Supabase Auth giả và bảng (/noi-bo) — đầu file, mục "/noi-bo — ĐĂNG NHẬP THẬT" -------------------------
@@ -929,14 +972,15 @@ export async function batMayGia({ cong = CONG_MAC_DINH, kichBan = 'day-du', im =
         case 'noi_dung_cong_khai': return tra(200, noiDung(hienTai, nn));
         case 'thuc_don_cong_khai': return tra(200, thucDon(hienTai, nn));
         case 'chi_nhanh_cong_khai': {
-          const chot = ['gio-cong-bo', 'gio-tat'].includes(hienTai);
-          return tra(200, [{ ma: CHI_NHANH_THU.ma, gio_da_chot: chot, trua_bat_dau: chot ? '11:00:00' : null, trua_ket_thuc: chot ? '14:00:00' : null,
+          const chot = ['gio-cong-bo', 'gio-tat', 'gio-khong-trua'].includes(hienTai);
+          const coTrua = chot && hienTai !== 'gio-khong-trua';
+          return tra(200, [{ ma: CHI_NHANH_THU.ma, gio_da_chot: chot, trua_bat_dau: coTrua ? '11:00:00' : null, trua_ket_thuc: coTrua ? '14:00:00' : null,
             toi_bat_dau: chot ? '17:00:00' : null, toi_ket_thuc: chot ? '23:00:00' : null }]);
         }
         case 'tin_tuyen_dung_cong_khai': return tra(200, tinTuyenDung(hienTai, nn));
         case 'lich_trong_theo_ma':
           if (hienTai === 'dat-ban-sap') return tra(500, loiPostgrest('XX000', 'upstream request timeout'));
-          return tra(200, lichTrong(hienTai));
+          return tra(200, lichTrong(hienTai, lichTheoNgay?.[thamSo.p_ngay]));
         case 'tao_dat_ban': {
           if (cham > 0) return void setTimeout(() => taoDatBan(thamSo), cham);
           return taoDatBan(thamSo);

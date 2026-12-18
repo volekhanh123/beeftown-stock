@@ -1,0 +1,45 @@
+---
+/**
+ * BẢNG SỐ CỦA BÀI KIẾN THỨC (lib/kien-thuc.ts, BangSo)
+ *
+ * Bảng HTML thật (caption, thead, th scope) để Google và AI đọc được số: bảng so sánh trong bài, hoặc bảng chữ gập dưới
+ * hình số liệu (HinhKienThuc.astro). Ô đầu mỗi hàng là tên hàng (th scope="row"). Dưới bảng: "Nguồn: [K5] [K6]", mã nào
+ * cũng là link tới danh sách nguồn cuối bài. Điện thoại hẹp: bảng cuộn ngang trong khung của nó, trang không tràn.
+ */
+import type { BangSo } from '../lib/kien-thuc';
+import { CHU_KIEN_THUC as c } from '../lib/kien-thuc';
+import DongKienThuc from './DongKienThuc.astro';
+
+interface Props { bang: BangSo; }
+const { bang } = Astro.props;
+---
+<div class="kt-bang-khung" tabindex="0" role="region" aria-label={bang.ten}>
+  <table class="kt-bang">
+    <caption>{bang.ten}</caption>
+    <thead>
+      <tr>{bang.cot.map(ten => <th scope="col">{ten}</th>)}</tr>
+    </thead>
+    <tbody>
+      {bang.hang.map(hang => (
+        <tr>{hang.map((o, i) => i === 0 ? <th scope="row"><DongKienThuc chu={o} /></th> : <td><DongKienThuc chu={o} /></td>)}</tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<p class="kt-bang-nguon">{c.nguon}: <DongKienThuc chu={bang.nguon.map(ma => `[${ma}]`).join(' ')} /></p>
+
+<style>
+  /* Bảng đọc được trên điện thoại: khung cuộn ngang khi bảng rộng hơn cột chữ (trang không tràn); vòng focus khi Tab vào. */
+  .kt-bang-khung { margin: var(--k-6) 0 0; overflow-x: auto; }
+  .kt-bang-khung:focus-visible { outline: 3px solid var(--vong-focus); outline-offset: 2px; }
+  .kt-bang { width: 100%; border-collapse: collapse; border-top: 2px solid var(--chu-chinh); font-variant-numeric: tabular-nums; }
+  .kt-bang caption { caption-side: top; text-align: left; padding-bottom: var(--k-3); font-weight: 700; font-size: var(--co-h3); line-height: 1.3; }
+  .kt-bang thead th {
+    text-align: left; padding: var(--k-3) var(--k-4) var(--k-3) 0; vertical-align: bottom;
+    font-size: var(--co-ti); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--nhan-nho);
+    border-bottom: 1px solid var(--vien);
+  }
+  .kt-bang tbody th, .kt-bang tbody td { padding: var(--k-3) var(--k-4) var(--k-3) 0; border-bottom: 1px solid var(--vien); text-align: left; vertical-align: top; }
+  .kt-bang tbody th { font-weight: 700; }
+  .kt-bang-nguon { margin: var(--k-2) 0 0; font-size: var(--co-nho); color: var(--chu-phu); }
+</style>

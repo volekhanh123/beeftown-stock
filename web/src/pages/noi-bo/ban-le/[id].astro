@@ -24,7 +24,7 @@ import {
   docSanPham, docMatHangChon, docCaiDat, luuSanPham, chotGia, luuGu, chonChiNhanhBanLe, dongGoiDaGo, cauLoiDoc, cauCanhBao, giaGoi,
   cungChu, canhBaoDauTrang, dongGiaDeChot, tenKieu,
   VAI_XEM_BAN_LE, VAI_SUA_BAN_LE, VAI_CHOT_GIA, KIEU_SAN_PHAM, CANH_BAO_BAN_LE, TEN_LOAI_BAN_LE,
-  TEN_BAO_QUAN, TRANG_THAI_BAN_LE, NGUON_GOI, O_DICH_BAN_LE, SO_GOI_TOI_DA,
+  TEN_BAO_QUAN, GHI_CHU_DONG_LANH, TRANG_THAI_BAN_LE, NGUON_GOI, O_DICH_BAN_LE, SO_GOI_TOI_DA,
   type SanPhamBanLe, type MatHangBanLe, type ChiNhanhBanLe, type GoiBanLe, type KetQuaLuu, type DongGoiDaGo,
 } from '../../../lib/ban-le-noi-bo';
 import { dichBu, chayNen, oDangCho, moTaO, cauTomTat } from '../../../lib/ban-dich';
@@ -407,6 +407,7 @@ const lyDoAn = !sp ? null
               </label>
               <label class="nb-o">
                 <span>{t.baoQuan}</span>
+                <small data-ghi-chu-dong-lanh>{GHI_CHU_DONG_LANH[nn]}</small>
                 <select name="bao_quan">
                   {Object.entries(TEN_BAO_QUAN).map(([ma, ten]) => <option value={ma} selected={go('bao_quan', sp.bao_quan) === ma}>{ten[nn]}</option>)}
                 </select>

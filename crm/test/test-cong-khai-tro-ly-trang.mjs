@@ -140,7 +140,10 @@ await nhom('3 · THẺ ĐƠN: TRANG TỰ TÍNH TIỀN BẰNG GIỎ CỦA TRANG',
   ok('Script in tiền chỉ qua oTien (dinhDangTien trong span data-tien); không innerHTML', /function oTien\(n: number\) \{ const s = el\('span', '', dinhDangTien\(n\)\); s\.dataset\.tien = ''/.test(tp)
     && !/innerHTML|insertAdjacentHTML|outerHTML/.test(tp));
   ok('"Cho vào đơn" đặt số gói vào ô chọn có sẵn của form rồi phát change (luồng đặt hàng cũ)',
-    /select\[name="\$\{CSS\.escape\(khoa\)\}"\]/.test(tp) && /formDat\.dispatchEvent\(new Event\('change', \{ bubbles: true \}\)\)/.test(tp));
+    // Hướng A (07/12/2026): ô chọn nằm trong thẻ gói NGOÀI thẻ <form>, gắn bằng form="…" — chỉ form.elements thấy được;
+    // change phát từ form nổi lên khối gốc của trang, nơi trang nghe.
+    /const s = formDat\.elements\.namedItem\(khoa\);\s*if \(s instanceof HTMLSelectElement\) s\.value = String\(n\);/.test(tp)
+      && /formDat\.dispatchEvent\(new Event\('change', \{ bubbles: true \}\)\)/.test(tp));
 });
 
 await nhom('4 · ĐỌC TRẢ LỜI CỦA EDGE FUNCTION: KHÔNG TIN DỮ LIỆU NGOÀI', async () => {

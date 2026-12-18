@@ -1,0 +1,110 @@
+---
+/**
+ * TRANG MỘT BÀI KIẾN THỨC — /kien-thuc/<đường dẫn bài> (chỉ tiếng Việt; chữ và luật: lib/kien-thuc.ts)
+ *
+ * Thứ tự: đường dẫn vụn (Trang chủ › Kiến thức thịt bò) → tiêu đề → đoạn trả lời ngay (sapo, câu Google và AI trích) →
+ * người viết và ngày → hình đầu bài → nội dung theo khối → danh sách nguồn → "Đọc thêm" (Các phần thịt bò; Mua thịt về khi
+ * trang đó đang mở, cùng công tắc với mục menu của đầu trang) → JSON-LD Article và BreadcrumbList.
+ *
+ * Bề mặt: kem ấm cả trang, chữ trong cột .khung-hep (760px) cho dễ đọc; không thẻ, không dải màu: một trang để đọc.
+ * `compressHTML`: thẻ nội dòng (<a>, <time>, <span>) nằm giữa dòng, không đứng đầu hay cuối dòng cạnh chữ.
+ */
+import { THUONG_HIEU, chu } from '../lib/chu';
+import { muaThitVeMo } from '../lib/dich-dat-hang';
+import type { NoiDung } from '../lib/noi-dung';
+import { jsonTrongScript } from '../lib/trang-cong-khai';
+import {
+  CHU_KIEN_THUC as c, DUONG_DAN_KIEN_THUC, baiJsonLd, duongDanBai, ngayKieuViet, vetDuongJsonLd, type BaiKienThuc,
+} from '../lib/kien-thuc';
+import BangKienThuc from './BangKienThuc.astro';
+import BieuTuong from './BieuTuong.astro';
+import DongKienThuc from './DongKienThuc.astro';
+import HinhKienThuc from './HinhKienThuc.astro';
+import NguonKienThuc from './NguonKienThuc.astro';
+
+interface Props { bai: BaiKienThuc; noiDung: NoiDung; }
+const { bai, noiDung: nd } = Astro.props;
+const t = chu('vi');
+const goc = Astro.site?.origin ?? '';
+const muaVeMo = muaThitVeMo(nd);
+const tacGia = bai.nguoiViet ? `${bai.nguoiViet.ten}${bai.nguoiViet.vaiTro ? `, ${bai.nguoiViet.vaiTro}` : ''}` : THUONG_HIEU.ten;
+const jsonBai = baiJsonLd(bai, goc);
+const jsonVet = vetDuongJsonLd(goc, [
+  { ten: t.trangChu, duong: '/' },
+  { ten: c.tenMuc, duong: DUONG_DAN_KIEN_THUC },
+  { ten: bai.tieuDe, duong: duongDanBai(bai) },
+]);
+---
+<article class="be-kem kt-bai" aria-labelledby="kt-tieu-de">
+  <header class="mo-dau-trang kt-dau">
+    <div class="khung-hep">
+      <nav class="kt-vet" aria-label={c.vetDuong}>
+        <ol role="list"><li><a href="/">{t.trangChu}</a></li><li><a href={DUONG_DAN_KIEN_THUC}>{c.tenMuc}</a></li></ol>
+      </nav>
+      <h1 id="kt-tieu-de">{bai.tieuDe}</h1>
+      <p class="dan kt-sapo"><DongKienThuc chu={bai.sapo} /></p>
+      <p class="kt-ngay">{tacGia} · {c.dangNgay} <time datetime={bai.ngayDang}>{ngayKieuViet(bai.ngayDang)}</time>{bai.ngaySua !== bai.ngayDang && <> · {c.capNhat} <time datetime={bai.ngaySua}>{ngayKieuViet(bai.ngaySua)}</time></>}</p>
+    </div>
+  </header>
+
+  <div class="khung-hep kt-than">
+    {bai.anhChinh && <HinhKienThuc hinh={bai.anhChinh} uuTien />}
+    {bai.noiDung.map(k => {
+      switch (k.loai) {
+        case 'doan': return <p><DongKienThuc chu={k.chu} /></p>;
+        case 'muc': return <h2 id={k.id}>{k.chu}</h2>;
+        case 'muc-nho': return <h3>{k.chu}</h3>;
+        case 'danh-sach': return k.danhSo
+          ? <ol>{k.muc.map(m => <li><DongKienThuc chu={m} /></li>)}</ol>
+          : <ul>{k.muc.map(m => <li><DongKienThuc chu={m} /></li>)}</ul>;
+        case 'bang': return <BangKienThuc bang={k.bang} />;
+        case 'hinh': return <HinhKienThuc hinh={k.hinh} />;
+        case 'hoi-dap': return (
+          <div class="kt-hoi-dap">{k.cau.map(q => <><h3>{q.hoi}</h3><p><DongKienThuc chu={q.dap} /></p></>)}</div>
+        );
+      }
+    })}
+
+    <NguonKienThuc nguon={bai.nguon} />
+
+    <nav class="kt-doc-them" aria-labelledby="kt-h-doc-them">
+      <h2 id="kt-h-doc-them">{c.docThem}</h2>
+      <ul role="list">
+        <li><a class="lien-ket" href="/phan-thit-bo">{t.phanThitBo}<BieuTuong ten="mui-ten" /></a></li>
+        {muaVeMo && <li><a class="lien-ket" href="/mua-thit-ve">{t.muaThitVe}<BieuTuong ten="mui-ten" /></a></li>}
+      </ul>
+    </nav>
+  </div>
+</article>
+
+{jsonBai && <script type="application/ld+json" set:html={jsonTrongScript(jsonBai)} is:inline></script>}
+{jsonVet && <script type="application/ld+json" set:html={jsonTrongScript(jsonVet)} is:inline></script>}
+
+<style>
+  /* Mở đầu: đệm như mở đầu các trang khác (.mo-dau-trang), cột hẹp. */
+  .kt-dau { padding-bottom: var(--k-5); }
+  .kt-dau h1 { margin: var(--k-3) 0 0; max-width: 24ch; }
+  .kt-sapo { margin: var(--k-5) 0 0; max-width: 62ch; }
+  .kt-ngay { margin: var(--k-4) 0 0; font-size: var(--co-nho); color: var(--chu-phu); }
+
+  /* Đường dẫn vụn: dòng nhỏ trên tiêu đề, link cao đủ chạm (48px) mà không đẩy tiêu đề xa. */
+  .kt-vet ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--k-2); margin: 0; padding: 0; list-style: none; }
+  .kt-vet li { display: flex; align-items: center; gap: var(--k-2); font-size: var(--co-nho); font-weight: 600; }
+  .kt-vet li + li::before { content: '›'; color: var(--chu-phu); }
+  .kt-vet a { display: inline-flex; align-items: center; min-height: var(--cham); color: var(--chu-chinh); text-decoration: underline; text-underline-offset: .25em; }
+  @media (hover: hover) { .kt-vet a:hover { color: var(--nhan); } }
+
+  /* Thân bài: nhịp đọc dài — đoạn rộng tối đa 68 ký tự, mục cách xa đoạn trước hơn đoạn sau. */
+  .kt-than { padding-bottom: var(--k-9); }
+  .kt-than > p, .kt-than > ul, .kt-than > ol { max-width: 68ch; margin: 0 0 var(--k-4); }
+  .kt-than > ul, .kt-than > ol { padding-left: 1.3em; }
+  .kt-than > ul li, .kt-than > ol li { margin-bottom: var(--k-2); }
+  .kt-than > h2 { margin: var(--k-8) 0 var(--k-4); max-width: 28ch; scroll-margin-top: calc(var(--cao-dau) + 16px); }
+  .kt-than > h3, .kt-hoi-dap h3 { margin: var(--k-6) 0 var(--k-2); font-size: var(--co-h3); max-width: 40ch; }
+  .kt-hoi-dap p { max-width: 68ch; margin: 0 0 var(--k-4); }
+
+  /* Đọc thêm: hai link chữ có mũi tên, cách danh sách nguồn một vạch kẻ. */
+  .kt-doc-them { margin-top: var(--k-8); padding-top: var(--k-6); border-top: 1px solid var(--vien); }
+  .kt-doc-them h2 { margin: 0 0 var(--k-3); font-size: var(--co-h3); }
+  .kt-doc-them ul { display: flex; flex-wrap: wrap; gap: var(--k-2) var(--k-6); margin: 0; padding: 0; list-style: none; }
+</style>

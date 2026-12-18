@@ -236,6 +236,9 @@ const CHAY_DA_DANG_NHAP = [
   'web/src/lib/vnpay-hook.ts',
   // Video đào tạo (0117) — chỉ /noi-bo/dao-tao gọi, sau middleware, bằng client của nhân sự đang đăng nhập.
   'web/src/lib/video-dao-tao.ts',
+  // Thông báo đặt bàn trên điện thoại (0133) — chỉ POST /noi-bo/dat-ban/thong-bao gọi, sau middleware, bằng client
+  // của nhân sự đang đăng nhập; ba hàm dat_ban_push_* tự kiểm vai (như crm_cn_duoc).
+  'web/src/lib/thong-bao-day.ts',
 ];
 
 function laAnon(g) {

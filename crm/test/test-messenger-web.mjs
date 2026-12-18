@@ -141,9 +141,12 @@ function mayGia({ dangBat = true, phut = 60, loiChao = 'Chào bạn! Beeftown c�
 // ---------------------------------------------------------------------------
 const TRUA = ['11:00', '11:30', '12:00', '12:30', '13:00', '13:30'];
 const TOI = ['17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30'];
+// Không mở ca trưa (0131, quán tạm nghỉ trưa từ 07/12/2026): chỉ ca tối 17:00–23:00 như production — 12 khung, hơn 11 nút.
+const TOI_23 = [...TOI, '22:00', '22:30'];
 
-function anonGia({ kin = [], loiDatBan = null, formMo = true, gioChot = true, hienThucDon = false, nemLoi = false, khoaTra = false } = {}) {
+function anonGia({ kin = [], loiDatBan = null, formMo = true, gioChot = true, hienThucDon = false, nemLoi = false, khoaTra = false, khongTrua = false } = {}) {
   const st = { goi: [], datBan: new Map(), soMa: 0, loiDatBan, formMo, gioChot, hienThucDon, kin: new Set(kin), bayGio: BAY_GIO, khoaTra };
+  const truaLich = khongTrua ? [] : TRUA, toiLich = khongTrua ? TOI_23 : TOI;
   // 0084: database tự khoá tra / hủy (kể cả IP null — theo số điện thoại và trần toàn cục).
   const KHOA_TRA = { data: null, error: { message: 'Tra cứu bị tạm khoá, vui lòng gọi nhà hàng', code: '23514' } };
   const MA = ['K7M2QX', 'P3R8TW', 'H4N6VZ'];
@@ -155,7 +158,7 @@ function anonGia({ kin = [], loiDatBan = null, formMo = true, gioChot = true, hi
       const gioNay = M.gioVnHienTai(st.bayGio);
       switch (ten) {
         case 'lich_trong_theo_ma':
-          return { data: [...TRUA.map(g => [g, 'trua']), ...TOI.map(g => [g, 'toi'])].map(([g, b]) => ({
+          return { data: [...truaLich.map(g => [g, 'trua']), ...toiLich.map(g => [g, 'toi'])].map(([g, b]) => ({
             gio: g + ':00', buoi: b, con_cho: !st.kin.has(ts.p_ngay), da_qua: ts.p_ngay < homNay || (ts.p_ngay === homNay && g <= gioNay),
           })), error: null };
         case 'tao_dat_ban': {
@@ -187,8 +190,8 @@ function anonGia({ kin = [], loiDatBan = null, formMo = true, gioChot = true, hi
             dia_chi_hien_thi: '12 Đường Thử, Quận 1, TP.HCM', hotline: '0281234567', google_maps_url: 'https://maps.app.goo.gl/thu' }, error: null };
         case 'chi_nhanh_cong_khai':
           return { data: [{ ma: 'q1', ten: 'Beeftown Quận 1', dia_chi: '12 Đường Thử', dien_thoai: '0281234567', gio_da_chot: st.gioChot,
-            trua_bat_dau: st.gioChot ? '11:00:00' : null, trua_ket_thuc: st.gioChot ? '14:00:00' : null,
-            toi_bat_dau: st.gioChot ? '17:00:00' : null, toi_ket_thuc: st.gioChot ? '22:00:00' : null }], error: null };
+            trua_bat_dau: st.gioChot && !khongTrua ? '11:00:00' : null, trua_ket_thuc: st.gioChot && !khongTrua ? '14:00:00' : null,
+            toi_bat_dau: st.gioChot ? '17:00:00' : null, toi_ket_thuc: st.gioChot ? (khongTrua ? '23:00:00' : '22:00:00') : null }], error: null };
       }
       return { data: null, error: { message: `permission denied for function ${ten}`, code: '42501' } };
     },
@@ -688,6 +691,28 @@ await nhom('9 · GIỜ MỞ CỬA, ĐỊA CHỈ, THỰC ĐƠN', async () => {
   r = await x.gui(suTin(PSID.h, 'xóa dữ liệu'), 'xóa dữ liệu');
   ok('"xóa dữ liệu" → xóa phần đang lưu dở + báo nhân viên (tạm dừng)', /đã xóa thông tin bot đang lưu dở/.test(r.chu)
      && cuoiCung(x.goi('mess_luu_phien')).ts.p_tam_dung_phut === 60 && JSON.stringify(cuoiCung(x.goi('mess_luu_phien')).ts.p_du_lieu) === '{}');
+});
+
+// ===========================================================================
+await nhom('9c · KHÔNG MỞ CA TRƯA (0131, tạm nghỉ trưa từ 07/12/2026): chỉ giờ tối, không nút buổi', async () => {
+  const c = taoCuoc({ ten: 'Không mở ca trưa', anon: anonGia({ khongTrua: true }) });
+  await c.gui(suNut(PSID.g, M.PAYLOAD.datBan), '[Đặt bàn]');
+  let r = await c.gui(suNut(PSID.g, 'BT_NGAY:2026-10-03'), '[T7 3/10] (chỉ ca tối, 12 khung)');
+  const qr = r.body[0].message.quick_replies.map(q => q.title);
+  ok('KHÔNG TRƯA: chọn ngày → hỏi giờ tối LUÔN (11 nút 17:00…22:00 + Đổi ngày + Hủy), không có nút "Buổi trưa" / "Buổi tối"',
+     qr.length === 13 && qr[0] === '17:00' && qr[10] === '22:00' && qr.at(-2) === 'Đổi ngày' && qr.at(-1) === 'Hủy'
+     && !qr.some(t => /Buổi/.test(t)) && !/trưa/.test(r.chu), qr.join('|'));
+  ok('KHÔNG TRƯA: khung tối thứ 12 không vừa nút → nêu trong chữ để khách gõ (22:30)', /Còn nhận thêm \(gõ giờ để chọn\): 22:30$/m.test(r.chu), r.chu);
+  r = await c.gui(suTin(PSID.g, '12:00'), '12:00 (giờ trưa)');
+  ok('KHÔNG TRƯA: gõ giờ trưa "12:00" → "không có trong các giờ còn nhận", chưa sang bước số khách',
+     /Giờ 12:00 không có trong các giờ còn nhận/.test(r.chu) && !/mấy người/.test(r.chu), r.chu);
+  r = await c.gui(suTin(PSID.g, '22:30'), '22:30');
+  ok('KHÔNG TRƯA: gõ "22:30" (khung không có nút) → nhận, hỏi số khách', /mấy người/.test(r.chu), r.chu);
+
+  const h = taoCuoc({ anon: anonGia({ khongTrua: true }) });
+  r = await h.gui(suNut(PSID.h, M.PAYLOAD.gioMo), '[Giờ mở cửa & địa chỉ] (không mở ca trưa)');
+  ok('KHÔNG TRƯA: giờ mở cửa → "Giờ phục vụ: tối 17:00–23:00", không chữ "trưa", không "chưa được công bố"',
+     /Giờ phục vụ: tối 17:00–23:00/.test(r.chu) && !/trưa/.test(r.chu) && !/chưa được công bố/.test(r.chu), r.chu);
 });
 
 // ===========================================================================

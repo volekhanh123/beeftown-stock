@@ -21,6 +21,8 @@
  *
  * 2.11: phần dựng nằm trong `moGiaoDienGia` — test/thu-trinh-duyet.ts mở trang này trong Chromium cho từng vai.
  */
+// TRƯỚC mọi import: không nối ra mạng thật (cân thật của quán) — test/chan-mang-that.ts.
+import './chan-mang-that.ts';
 import * as fs from 'node:fs';
 import * as net from 'node:net';
 import * as os from 'node:os';

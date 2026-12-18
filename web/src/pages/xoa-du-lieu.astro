@@ -2,8 +2,9 @@
 /* Hướng dẫn xóa dữ liệu — Meta bắt buộc có đường dẫn này (cùng trang Quyền
    riêng tư) khi xin quyền pages_messaging cho bot Messenger. Nói đúng những gì
    bot và database thật sự làm (0053): không lưu nội dung tin nhắn, mã khách đã
-   băm một chiều, phiên tự xóa sau 30 ngày. Sửa bản này thì sửa cả
-   /en/data-deletion và /ko/data-deletion. */
+   băm một chiều, phiên tự xóa sau 30 ngày. Đoạn cuối mục Messenger: ứng dụng
+   gửi menu (messenger-gui-menu, 0134), mã tin + PSID băm HMAC, xóa sau 30 ngày
+   (16/12/2026). Sửa bản này thì sửa cả /en/data-deletion và /ko/data-deletion. */
 import Trang from '../layouts/Trang.astro';
 import TrangVanBan from '../components/TrangVanBan.astro';
 import { docNoiDung } from '../lib/noi-dung';
@@ -22,6 +23,10 @@ const nd = await docNoiDung('vi');
       <p>Muốn xóa ngay: nhắn <strong>xóa dữ liệu</strong> cho Trang Beeftown trên
         Messenger. Trợ lý xóa thông tin đang điền dở và báo nhân viên xử lý phần
         còn lại.</p>
+      <p>Khi bạn xin menu qua Messenger, ứng dụng gửi menu của Beeftown chỉ giữ mã
+        của tin nhân viên vừa gửi và một mã nhận diện của bạn đã được mã hóa một
+        chiều, để không gửi menu hai lần. Hai mã này <strong>tự xóa sau 30 ngày</strong>,
+        bạn không cần làm gì.</p>
 
       <h2>Thông tin đặt bàn, đơn mua thịt và hồ sơ ứng tuyển</h2>
       <p>Yêu cầu đặt bàn (dù gửi trên website hay qua Messenger), đơn mua thịt

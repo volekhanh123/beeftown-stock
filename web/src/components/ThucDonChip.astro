@@ -1,0 +1,90 @@
+---
+/**
+ * HÀNG NÚT NHÓM CỦA TRANG THỰC ĐƠN — mỗi nhóm đang hiện một link neo (#id của khối nhóm)
+ *
+ * Link neo thật: không JavaScript vẫn nhảy đúng nhóm. Hàng dính ngay dưới đầu trang dính (top: --cao-dau);
+ * màn thấp (≤ 500px, điện thoại xoay ngang) dính sát mép trên. Điện thoại hẹp: hàng cuộn ngang trong chính
+ * nó (trang không cuộn ngang). Trang đặt scroll-padding-top của html = đầu trang + hàng này (65px, TrangThucDon):
+ * nhảy tới nhóm hay Tab tới một ô thì thứ đó nằm ngay dưới đầu trang và hàng này.
+ *
+ * Có JavaScript (chỉ là phần thêm): nút của nhóm đang xem nền đen chữ trắng đậm 800 — như nút lọc .chon-loc đang
+ * chọn — và aria-current="true"; hàng tự cuộn ngang cho nút đó nằm trong tầm nhìn.
+ */
+interface Props {
+  nhan: string;
+  cacNhom: readonly { id: string; ten: string }[];
+}
+const { nhan, cacNhom } = Astro.props;
+---
+<nav class="td-chip be-kem" aria-label={nhan} data-td-chip>
+  <ul class="td-chip-ds" role="list">
+    {cacNhom.map(n => <li><a href={`#${n.id}`}>{n.ten}</a></li>)}
+  </ul>
+</nav>
+
+<script>
+  const hang = document.querySelector<HTMLElement>('[data-td-chip]');
+  const ds = hang?.querySelector<HTMLElement>('.td-chip-ds');
+  const cacLink = hang ? Array.from(hang.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) : [];
+  const cacKhoi = cacLink.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  if (hang && ds && cacLink.length > 0 && cacKhoi.every(k => k instanceof HTMLElement)) {
+    let dang = -1;
+    const danhDau = () => {
+      // Vạch đọc: ngay dưới hàng nút (và đầu trang dính) cộng một khoảng nhỏ.
+      const vach = hang.getBoundingClientRect().bottom + 24;
+      let i = 0;
+      cacKhoi.forEach((k, j) => { if ((k as HTMLElement).getBoundingClientRect().top <= vach) i = j; });
+      // Cuối trang: khối cuối không bao giờ chạm vạch đọc nếu nó ngắn — chọn nó khi đã cuộn hết trang.
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) i = cacKhoi.length - 1;
+      if (i === dang) return;
+      dang = i;
+      cacLink.forEach((a, j) => { if (j === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      const a = cacLink[i];
+      const trai = a.offsetLeft - ds.offsetLeft;
+      if (trai < ds.scrollLeft || trai + a.offsetWidth > ds.scrollLeft + ds.clientWidth) {
+        ds.scrollLeft = trai - (ds.clientWidth - a.offsetWidth) / 2;
+      }
+    };
+    let cho = false;
+    const henDanhDau = () => {
+      if (cho) return;
+      cho = true;
+      requestAnimationFrame(() => { cho = false; danhDau(); });
+    };
+    addEventListener('scroll', henDanhDau, { passive: true });
+    addEventListener('resize', henDanhDau);
+    danhDau();
+  }
+</script>
+
+<style>
+  .td-chip {
+    position: sticky; top: var(--cao-dau); z-index: 30;
+    border-bottom: 1px solid var(--vien);
+  }
+  /* Màn thấp: đầu trang và hàng nút cùng dính thì ăn gần nửa màn hình — hàng nút dính sát mép trên. */
+  @media (max-height: 500px) { .td-chip { top: 0; } }
+  /* Cuộn ngang trong hàng; đệm hai bên bằng lề của khung (nút đầu thẳng hàng với chữ của trang), đệm trên dưới
+     chừa chỗ cho vòng focus (3px + 3px) không bị cắt. */
+  .td-chip-ds {
+    display: flex; gap: var(--k-2); margin: 0; list-style: none;
+    padding: var(--k-2) max(var(--le), (100% - var(--rong-ck)) / 2);
+    overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  .td-chip-ds::-webkit-scrollbar { display: none; }
+  .td-chip-ds li { flex: none; }
+  /* Hình của nút lọc .chon-loc (cong-khai.css): viền 1,5px màu chữ, cao 48px, bo 4px. */
+  .td-chip-ds a {
+    display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--k-4);
+    font-weight: 700; font-size: 15px; line-height: 1.2; white-space: nowrap;
+    color: var(--chu-chinh); text-decoration: none;
+    border: 1.5px solid var(--chu-chinh); border-radius: var(--bo);
+  }
+  /* Không transition màu: script đổi nút đang xem ngay khi cuộn, màu chuyển dở (chữ xám trên nền xám) thì đọc khó. */
+  .td-chip-ds a[aria-current='true'] { background: var(--chu-chinh); color: var(--nen); font-weight: 800; }
+  .td-chip-ds a:not([aria-current='true']):active { background: var(--vien); }
+  @media (hover: hover) { .td-chip-ds a:not([aria-current='true']):hover { background: var(--vien); } }
+  @media (forced-colors: active) {
+    .td-chip-ds a[aria-current='true'] { border-width: 3px; text-decoration: underline; text-underline-offset: .25em; }
+  }
+</style>

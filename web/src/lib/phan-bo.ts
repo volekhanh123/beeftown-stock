@@ -14,7 +14,7 @@
  *      của từng phần (tra 13/11/2026, nguồn từng tên ở ten-tieng-viet-phan-thit.md của thư mục
  *      video đào tạo thịt bò trên OneDrive — không nằm trong repo).
  *   3. Gói của trang Mua thịt về (thêm 23/11/2026, không có trong tài liệu đào tạo): mô tả của chính quán
- *      trên /mua-thit-ve (JSON-LD: LA Galbi "sườn bò cắt ngang còn xương, đã ướp sẵn, cấp đông"; Ribeye with Cap "giữ
+ *      trên /mua-thit-ve (JSON-LD: LA Galbi "sườn bò cắt ngang còn xương, đã ướp sẵn"; Ribeye with Cap "giữ
  *      phần nắp bên ngoài, đóng skin-pack trên khay đen") cùng nguồn công khai: Wikipedia "Galbi" (mục LA galbi: kiểu
  *      flanken, cắt ngang xương, ướp xì dầu, tỏi, đường) và "Short ribs" (sườn bò lấy từ vùng ức, vai, bụng dưới hoặc
  *      sườn). Vẫn không có xuất xứ, cấp hạng, giá, ngày ủ.
@@ -24,6 +24,9 @@
  *      bản đã lọc gân gọi theo tên Anh 플랫아이언.
  *
  * ĐÃ BỎ ngày 04/12/2026: mục Ba chỉ bò (không nằm trong sáu phần ở quầy, trang Mua thịt về không còn gói ba chỉ).
+ * ĐỔI ngày 07/12/2026: LA Galbi là thịt mát, không phải hàng đông lạnh (Khánh: "LA Galbi không phải đông lạnh nhé, bỏ vụ
+ *   bán đông lạnh đi"; chọn "bán như thịt mát"). Bỏ chữ cấp đông / frozen / 냉동; dòng "Mua về nhà", link và câu mở đầu
+ *   như trước PR #243 (9a9220a). Quán không giao thịt đông lạnh vẫn đúng (giaoDuoc của lib/mua-thit-ve.ts).
  *
  * KHÔNG viết, dù tài liệu có nhắc, vì chữ này bị chặn trên trang công khai hoặc chưa ai xác nhận
  * cho đúng sản phẩm bán trong ngày: giống bò, cấp hạng, xuất xứ, số ngày ủ, giá, khối lượng khay
@@ -242,9 +245,9 @@ export const PHAN_BO: readonly PhanBo[] = [
       ko: '소갈비를 뼈를 가로질러 플랭큰 방식으로 자른 것으로, 얇은 고기의 긴 가장자리를 따라 잘린 뼈가 붙어 있어요. 소갈비는 가슴, 어깨, 배, 갈비 부위 등에서 나올 수 있어요.',
     },
     an: {
-      vi: 'Lát cắt mỏng nên thịt chín nhanh. Gia vị ướp kiểu galbi thường có xì dầu, tỏi và đường, tạo vị ngọt mặn. Gói LA Galbi (sườn bò cắt ngang) của Beeftown đã ướp sẵn và cấp đông, dễ ăn cho cả nhà.',
-      en: 'The thin cut cooks quickly. Galbi marinade usually contains soy sauce, garlic and sugar, giving a sweet-savoury flavour. Beeftown’s LA galbi pack is already marinated and frozen, and is easy for the whole family to enjoy.',
-      ko: '얇게 썰어서 빨리 익어요. 갈비 양념에는 보통 간장, 마늘, 설탕이 들어가 달콤짭짤한 맛이 나요. Beeftown의 LA갈비는 미리 양념해 냉동한 상품으로, 온 가족이 편하게 즐길 수 있어요.',
+      vi: 'Lát cắt mỏng nên thịt chín nhanh. Gia vị ướp kiểu galbi thường có xì dầu, tỏi và đường, tạo vị ngọt mặn. Gói LA Galbi (sườn bò cắt ngang) của Beeftown đã ướp sẵn, dễ ăn cho cả nhà.',
+      en: 'The thin cut cooks quickly. Galbi marinade usually contains soy sauce, garlic and sugar, giving a sweet-savoury flavour. Beeftown’s LA galbi pack is already marinated, and is easy for the whole family to enjoy.',
+      ko: '얇게 썰어서 빨리 익어요. 갈비 양념에는 보통 간장, 마늘, 설탕이 들어가 달콤짭짤한 맛이 나요. Beeftown의 LA갈비는 미리 양념한 상품으로, 온 가족이 편하게 즐길 수 있어요.',
     },
     nuong: {
       vi: 'Nướng trên vỉ đã làm nóng và canh kỹ vì lát mỏng mau chín. Gia vị ướp có thể cháy nên dùng lửa vừa và lật thịt để tránh cháy đen. Nên nướng sau các phần nguyên vị; nếu nướng thịt nguyên vị sau đó, hãy kiểm tra và làm sạch vỉ khi cần.',
@@ -259,19 +262,29 @@ export const PHAN_BO: readonly PhanBo[] = [
     them: {
       nhan: { vi: 'Mua về nhà', en: 'To take home', ko: '집에서 즐기기' },
       chu: {
-        vi: 'LA Galbi (sườn bò cắt ngang) có trên trang Mua thịt về, còn xương, đã ướp sẵn và cấp đông.',
-        en: 'LA galbi is available on the Take home page as bone-in beef ribs cut across the bones, already marinated and frozen.',
-        ko: 'LA갈비는 뼈가 붙은 소갈비를 가로로 자른 상품이에요. 포장 구매 페이지에서 미리 양념해 냉동한 상태로 판매해요.',
+        vi: 'LA Galbi (sườn bò cắt ngang) có trên trang Mua thịt về, còn xương, đã ướp sẵn.',
+        en: 'LA galbi is available on the Take home page as bone-in beef ribs cut across the bones, already marinated.',
+        ko: 'LA갈비는 뼈가 붙은 소갈비를 가로로 자른 상품이에요. 포장 구매 페이지에서 미리 양념한 상태로 판매해요.',
       },
     },
     coGoiMuaVe: true,
   },
 ];
 
+/**
+ * NGÀY SỬA CHỮ CỦA TRANG (YYYY-MM-DD). In dưới khối hỏi đáp ("Cập nhật 15/12/2026") và làm `dateModified` của khối
+ * JSON-LD WebPage (components/TrangPhanBo.astro), để người đọc và trợ lý AI biết thông tin còn mới (GEO 18/12/2026).
+ * Sửa chữ của bất kỳ phần thịt nào trong file này, hay của CHU_PHAN_BO, thì đổi ngày này theo ngày sửa. 15/12/2026 =
+ * lần sửa chữ gần nhất (dòng "Đọc thêm" sang bài kiến thức).
+ */
+export const NGAY_SUA_PHAN_BO = '2026-12-15';
+
 /** Chữ của trang ngoài các phần thịt. Đủ vi / en / ko. */
 export const CHU_PHAN_BO = {
   // --- Mở đầu ---------------------------------------------------------------
   hieu: { vi: 'Các phần thịt bò', en: 'Beef cuts', ko: '소고기 부위' },
+  /** Chữ đứng trước ngày sửa (cùng chữ "Cập nhật" của bài kiến thức). */
+  capNhat: { vi: 'Cập nhật', en: 'Updated', ko: '업데이트' },
   tieuDe: { vi: 'Các phần thịt bò ở Beeftown', en: 'Beef cuts at Beeftown', ko: 'Beeftown의 소고기 부위' },
   dan: {
     vi: 'Đầu thăn ngoại, dẻ sườn bò, diềm thăn bò, nạc vai bò, lõi vai bò và lõi vai bò nguyên gân: mỗi phần nằm ở đâu trên con bò, ăn ra sao và nên nướng thế nào trên vỉ gas tại bàn.',
@@ -329,9 +342,9 @@ export const CHU_PHAN_BO = {
       ko: '지방이 비교적 적고, 가운데 힘줄이 있어 씹는 맛이 뚜렷해요',
     },
     'la-galbi': {
-      vi: 'Lát mỏng cắt ngang xương, chín nhanh; đã ướp sẵn và cấp đông',
-      en: 'Thin strips cut across the bones, quick to cook; marinated and frozen',
-      ko: '뼈를 가로질러 얇게 썰어 빨리 익고, 미리 양념해 냉동한 상품이에요',
+      vi: 'Lát mỏng cắt ngang xương, chín nhanh; đã ướp sẵn',
+      en: 'Thin strips cut across the bones, quick to cook; marinated',
+      ko: '뼈를 가로질러 얇게 썰어 빨리 익고, 미리 양념한 상품이에요',
     },
   } satisfies Record<IdPhanBo, BaThuTieng>,
   bangGhiChu: {
@@ -365,13 +378,10 @@ export const CHU_PHAN_BO = {
   // SEO 24/11/2026: link tới ĐÚNG gói của phần thịt (neo #goi-<mã> trên trang Mua thịt về cùng thứ tiếng), chỉ hiện khi gói có trong menu.
   muaGoiNay: { vi: 'Mua gói này về nhà', en: 'Buy this pack to take home', ko: '이 팩 포장 구매하기' },
   nhanHop: { vi: 'Hợp với ai', en: 'Who it suits', ko: '추천 대상' },
-  // Hình con bò nhỏ ở dòng "Nằm ở đâu" (lib/so-do-con-bo.ts). {ten} = tên phần thịt theo thứ tiếng của trang.
-  hinhConBo: {
-    vi: 'Con bò nhìn nghiêng, đầu bên phải. Vùng tô đỏ là vị trí tương đối của {ten}.',
-    en: 'Side view of the animal, head on the right. The red area is the approximate position of the {ten}.',
-    ko: '소의 옆모습으로 머리는 오른쪽이에요. 빨간 부분이 {ten}의 대략적인 위치예요.',
-  },
-  viTri: { vi: 'Vị trí tương đối trên con bò', en: 'Approximate position on the animal', ko: '소에서의 대략적인 위치' },
+  // Nút gập chi tiết (<summary>, 07/12/2026 theo bản mẫu A4): «Xem thêm» khi đóng, «Thu gọn» khi mở — chữ Việt đã duyệt ở
+  // bộ lời văn giao diện 07/12/2026 (bản A); bản Anh, Hàn là tương đương ngắn. Hình con bò ở dòng "Nằm ở đâu" bỏ cùng ngày.
+  xemThem: { vi: 'Xem thêm', en: 'Show more', ko: '더 보기' },
+  thuGon: { vi: 'Thu gọn', en: 'Show less', ko: '접기' },
   // Chú thích thứ tiếng của tên khác: "ribeye (tiếng Anh)".
   ngonNguVi: { vi: 'tiếng Việt', en: 'Vietnamese', ko: '베트남어' },
   ngonNguEn: { vi: 'tiếng Anh', en: 'English', ko: '영어' },
@@ -526,33 +536,4 @@ export const CHU_PHAN_BO = {
     en: 'Beef you pick at the counter, plus dishes and drinks for the whole table.',
     ko: '정육 코너에서 고르는 소고기와 테이블에서 함께 나누는 요리, 음료가 있어요.',
   },
-
-  // --- Nguồn ảnh -----------------------------------------------------------
-  nguonTieuDe: { vi: 'Nguồn ảnh', en: 'Photo credits', ko: '사진 출처' },
-  // Tên tác giả theo thứ tự trên trang. Chỉ tên người chụp: ảnh nào cũng giấy phép cho dùng lại;
-  // riêng ảnh diềm thăn là CC BY 2.0, bắt buộc ghi tên, giấy phép và việc đã chỉnh.
-  nguonDan: {
-    vi: 'Ảnh các phần thịt do Tiago Morheto, BlackRiv và 홍대앞고깃집 chụp, dùng theo giấy phép của từng ảnh.',
-    en: 'Photos of the cuts by Tiago Morheto, BlackRiv and 홍대앞고깃집, used under each photo’s licence.',
-    ko: '부위 사진은 Tiago Morheto, BlackRiv, 홍대앞고깃집의 작품이며 각 사진의 라이선스에 따라 사용했어요.',
-  },
-  // Câu nguồn ảnh diềm thăn: [truoc] + link "Yazawa cut harami" + [giua] + link "CC BY 2.0" + [sau].
-  nguonDiemThanTruoc: { vi: 'Ảnh diềm thăn bò: ', en: 'Outside skirt photo: ', ko: '안창살 사진: ' },
-  nguonDiemThanGiua: { vi: ' của T.Tseng, giấy phép ', en: ' by T.Tseng, licence ', ko: ' (T.Tseng), 라이선스 ' },
-  nguonDiemThanSau: {
-    vi: ' (Wikimedia Commons), đã cắt khung và chỉnh sửa bằng AI (sửa màu, bỏ hơi nước trên vỉ).',
-    en: ' (Wikimedia Commons), cropped and retouched with AI (colour corrected, steam haze removed).',
-    ko: ' (Wikimedia Commons), 사진을 자르고 AI로 색 보정과 수증기 제거를 했어요.',
-  },
-  nguonConBo: {
-    vi: 'Hình con bò: krypt (CC0, openclipart.org), đã đổi màu và bỏ chú thích.',
-    en: 'Cow diagram: krypt (CC0, openclipart.org), recoloured, labels removed.',
-    ko: '소 그림: krypt (CC0, openclipart.org), 색을 바꾸고 설명 글을 뺐어요.',
-  },
-} as const;
-
-/** Trang gốc của ảnh diềm thăn (CC BY 2.0 — phải dẫn nguồn) và giấy phép của nó. */
-export const NGUON_ANH_DIEM_THAN = {
-  trang: 'https://commons.wikimedia.org/wiki/File:Yazawa_cut_harami_(sliced_outside_skirt)_(24034830974).jpg',
-  giayPhep: 'https://creativecommons.org/licenses/by/2.0/',
 } as const;

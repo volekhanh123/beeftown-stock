@@ -11,22 +11,33 @@
  *
  * boTienDaChot(html, duongDan) — CHỖ MIỄN DUY NHẤT của luật "không số tiền nào trên trang công khai"
  * (web/src/lib/chuoi-cam.js, mẫu cuối). Trang Mua thịt về (PR 2, migration 0101) in giá gói chủ đã chốt ở
- * /noi-bo/ban-le; trang Thực đơn (migration 0129) in giá món đã duyệt (gia_da_duyet). Luật chữ cấm KHÔNG đổi,
- * bộ quét chỉ bỏ qua đúng những số tiền đó trước khi quét:
- *   · chỉ trên sáu đường dẫn DUONG_DAN_HIEN_GIA (dòng /mua-thit-ve và /thuc-don của CAP_DUONG_DAN, chép tay — kiểm
- *     thử so hai bên);
+ * /noi-bo/ban-le; trang Thực đơn (migration 0129) in giá món đã duyệt (gia_da_duyet); trang chủ (08/12/2026) in giá
+ * đã duyệt của sáu món ở khối Cả bữa (cùng dữ liệu trang Thực đơn). Luật chữ cấm KHÔNG đổi, bộ quét chỉ bỏ qua đúng
+ * những số tiền đó trước khi quét:
+ *   · chỉ trên chín đường dẫn DUONG_DAN_HIEN_GIA (dòng /, /mua-thit-ve và /thuc-don của CAP_DUONG_DAN, chép tay —
+ *     kiểm thử so hai bên);
  *   · <span data-tien>X</span>: X là chữ trơn và đúng một số tiền dạng "400.000 đ" (dấu cách thường hoặc không ngắt)
  *     → bỏ X. Chữ khác, dạng tiền khác ("400.000đ", "400,000 ₫", "400.000 VND"), thẻ lồng bên trong → giữ, vẫn bị báo;
  *   · <textarea data-tien> (tin đơn): bỏ từng số tiền đúng dạng đó, phần chữ còn lại vẫn quét ("Wagyu" vẫn bị báo);
  *   · số tiền ở mọi chỗ khác — mô tả món, ô chữ công bố, tiêu đề, thẻ meta, JSON-LD, trang khác — vẫn bị báo.
  * Thêm trang in giá khác thì thêm đường dẫn ở đây và kiểm thử cùng PR; đừng nới mẫu trong chuoi-cam.js.
+ *
+ * chuCamBaiKienThuc(html) — chữ cấm của MỘT BÀI KIẾN THỨC đã dựng (laBaiKienThuc: /kien-thuc/<đường dẫn bài>). Như mọi
+ * trang, trừ số ngày ủ nằm cùng câu với mã nguồn của bài (timChuoiCamBai của chuoi-cam.js, Khánh quyết 15/12/2026). Mã
+ * của bài: các neo id="nguon-…" của danh sách nguồn. Mỗi thẻ khối (đoạn, dòng danh sách, ô bảng, chú thích, tiêu đề…) kết
+ * thúc một câu, để mã ở ô bảng bên cạnh hay đoạn khác không mở ngoại lệ. Danh sách nguồn cuối bài quét theo luật chung:
+ * dòng nào ở đó cũng có mã, tên tài liệu không được nhờ mã của chính nó. Trang khác, kể cả /kien-thuc: timChuoiCam.
  */
+import { timChuoiCam, timChuoiCamBai } from '../src/lib/chuoi-cam.js';
 
 /**
- * Sáu đường dẫn được in giá đã chốt — chép tay dòng /mua-thit-ve và /thuc-don của CAP_DUONG_DAN (web/src/lib/chu.ts).
- * Trang Thực đơn: giá món đã duyệt (0129); bò tại quầy vẫn không giá — đó là luật của trang, không của bộ quét.
+ * Chín đường dẫn được in giá đã chốt — chép tay dòng /, /mua-thit-ve và /thuc-don của CAP_DUONG_DAN
+ * (web/src/lib/chu.ts). Trang Thực đơn: giá món đã duyệt (0129); bò tại quầy vẫn không giá — đó là luật của trang,
+ * không của bộ quét. Trang chủ: giá đã duyệt của các ô món (lib/mon-trang-chu.ts), cùng giá trang Thực đơn in, và
+ * giá các ô gói của khối Mua thịt về (lib/trang-chu.ts, U6c), cùng giá thẻ gói trang Mua thịt về in.
  */
 export const DUONG_DAN_HIEN_GIA = Object.freeze([
+  '/', '/en', '/ko',
   '/mua-thit-ve', '/en/buy-meat', '/ko/buy-meat',
   '/thuc-don', '/en/menu', '/ko/menu',
 ]);
@@ -80,7 +91,7 @@ function chuanDuongDan(duongDan) {
   return d.replace(/\/+$/, '') || '/';
 }
 
-/** Trang này được in giá đã chốt (một trong sáu đường dẫn của DUONG_DAN_HIEN_GIA). */
+/** Trang này được in giá đã chốt (một trong chín đường dẫn của DUONG_DAN_HIEN_GIA). */
 export function laTrangHienGia(duongDan) {
   return DUONG_DAN_HIEN_GIA.includes(chuanDuongDan(duongDan));
 }
@@ -111,7 +122,7 @@ const MOT_SO_TIEN = /^\d{1,3}(?:\.\d{3})+[  ]đ$/;
 const SO_TIEN_TRONG_CHU = /(?<![\p{N}.,])\d{1,3}(?:\.\d{3})+[  ]đ(?![\p{L}\p{N}])/gu;
 
 /**
- * HTML của trang sau khi bỏ số tiền đã chốt ở đúng các phần tử data-tien — chỉ trên trang Mua thịt về và Thực đơn; trang khác
+ * HTML của trang sau khi bỏ số tiền đã chốt ở đúng các phần tử data-tien — chỉ trên trang chủ, Mua thịt về và Thực đơn; trang khác
  * trả nguyên văn. Không ném lỗi: html không phải chuỗi → chuỗi rỗng.
  */
 export function boTienDaChot(html, duongDan) {
@@ -126,4 +137,32 @@ export function boTienDaChot(html, duongDan) {
     if (!coDataTien(ttTextarea)) return ca;
     return `<textarea${ttTextarea}>${giaiMaCachKhongNgat(chuTextarea).replace(SO_TIEN_TRONG_CHU, ' ')}</textarea>`;
   });
+}
+
+// -----------------------------------------------------------------------------
+// BÀI KIẾN THỨC: SỐ NGÀY Ủ CÓ MÃ NGUỒN
+// -----------------------------------------------------------------------------
+
+/** Đường dẫn một bài kiến thức (dạng đường dẫn bài của web/src/lib/kien-thuc.ts). Trang danh sách /kien-thuc không phải. */
+const DUONG_BAI_KIEN_THUC = /^\/kien-thuc\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Trang này là một bài kiến thức. */
+export function laBaiKienThuc(duongDan) {
+  return DUONG_BAI_KIEN_THUC.test(chuanDuongDan(duongDan));
+}
+
+/** Cuối một thẻ khối: chữ hai bên không chung một câu. */
+const HET_KHOI = /<\/(?:p|li|h[1-6]|td|th|caption|figcaption|summary|dt|dd|div|section|header|footer|nav|figure|table|tr|ol|ul|main|article|aside)\s*>|<br\b[^>]*>/gi;
+/** Danh sách nguồn cuối bài (components/NguonKienThuc.astro). */
+const DANH_SACH_NGUON = /<section\b[^>]*\bclass="[^"]*\bkt-nguon\b[^"]*"[^>]*>[\s\S]*?<\/section\s*>/i;
+const MA_NGUON_TRONG_CHU = /\[([A-Z]{1,3}\d{1,3})\]/g;
+
+/** Chữ cấm của một bài kiến thức đã dựng (xem đầu file). Trả như timChuoiCam: rỗng là sạch. */
+export function chuCamBaiKienThuc(html) {
+  const s = typeof html === 'string' ? html : '';
+  const maNguon = [...s.matchAll(/\bid="nguon-([a-z0-9]+)"/g)].map(m => m[1].toUpperCase());
+  const dsNguon = s.match(DANH_SACH_NGUON)?.[0] ?? '';
+  const than = s.replace(DANH_SACH_NGUON, ' ').replace(HET_KHOI, '$&\n');
+  const chuNguon = chuHienRa(dsNguon).replace(MA_NGUON_TRONG_CHU, (ca, ma) => (maNguon.includes(ma) ? ' ' : ca));
+  return [...timChuoiCamBai(chuHienRa(than), maNguon), ...timChuoiCam(chuNguon)];
 }

@@ -12,7 +12,7 @@ Nhiều thư mục ảnh gốc: tìm file gốc lần lượt trong từng thư 
 
 Đầu vào:
   · danh-sach.json (cùng thư mục) — mỗi id của IdAnh (web/src/lib/anh.ts): file gốc, các khung cần
-    cắt ('16x9', '4x5', '3x2', '4x3', '1x1'), điểm lấy nét fx, fy và các bề rộng cần xuất. Mục "anh" là
+    cắt ('16x9', '4x5', '3x2', '4x3', '1x1', '5x2'), điểm lấy nét fx, fy và các bề rộng cần xuất. Mục "anh" là
     ảnh đang đặt trên trang (được dựng); mục "du_phong" là ảnh có file gốc nhưng chưa đặt ở trang nào
     (KHÔNG dựng — không để file ảnh chết trong repo).
   · <thu-muc-anh-goc> — file ảnh gốc (PNG của công cụ tạo ảnh, WebP / PNG tách nền, hoặc ảnh chụp), đặt
@@ -88,7 +88,9 @@ FILE_TAO_SAN = THU_MUC_WEB / 'src' / 'lib' / 'anh-tao-san.ts'
 FILE_ID_ANH = THU_MUC_WEB / 'src' / 'lib' / 'anh.ts'
 FILE_DANH_SACH = Path(__file__).resolve().with_name('danh-sach.json')
 
-KHUNG_HOP_LE = {'16x9': (16, 9), '4x5': (4, 5), '3x2': (3, 2), '4x3': (4, 3), '1x1': (1, 1)}
+# 5x2: dải ảnh thấp của màn đầu trang chủ trên điện thoại (07/12/2026) — ảnh chỉ cao chừng 156 px ở 390 px,
+# chừa chỗ cho câu chính, hai ô lối tắt và dải đặt bàn nhanh trong màn đầu.
+KHUNG_HOP_LE = {'16x9': (16, 9), '4x5': (4, 5), '3x2': (3, 2), '4x3': (4, 3), '1x1': (1, 1), '5x2': (5, 2)}
 DUOI = ('avif', 'webp')
 # (chất lượng bắt đầu, chất lượng sàn) — hạ từng nấc BUOC_HA khi file quá TOI_DA_MOT_FILE.
 CHAT_LUONG = {'avif': (55, 30), 'webp': (75, 45)}
@@ -482,7 +484,8 @@ def viet_tao_san(da_dung):
     if FILE_TAO_SAN.exists() and FILE_TAO_SAN.read_text(encoding='utf-8') == noi_dung:
         return False
     tam = FILE_TAO_SAN.with_name(FILE_TAO_SAN.name + '.tam')
-    tam.write_text(noi_dung, encoding='utf-8')
+    # newline='\n': trên Windows write_text mặc định ghi CRLF, git thấy cả file đổi (PageSpeed 14/12/2026).
+    tam.write_text(noi_dung, encoding='utf-8', newline='\n')
     tam.replace(FILE_TAO_SAN)
     return True
 
@@ -497,6 +500,11 @@ def chua_ghi_nguon(mo_ta):
 
 # ---------------------------------------------------------------------------
 def main():
+    # Bảng tóm tắt và --help in chữ có dấu: console Windows (cp1252) ném UnicodeEncodeError SAU khi đã ghi hết file, nên lần chạy
+    # trông như hỏng. python -I bỏ qua PYTHONIOENCODING, nên đặt UTF-8 ngay trong file.
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
+        sys.stderr.reconfigure(encoding='utf-8')
     p = argparse.ArgumentParser(description='Dựng cỡ ảnh của trang công khai (avif + webp) và ghi anh-tao-san.ts.')
     p.add_argument('thu_muc_goc', type=Path, nargs='+',
                    help='thư mục chứa ảnh gốc, tên file đúng trường "goc" của danh-sach.json (nhiều thư mục: tìm lần lượt)')

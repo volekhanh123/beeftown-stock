@@ -172,14 +172,14 @@ await nhom('4 · TAGLINE "Pick it, grill it, love it!" Ở MỌI NƠI', async ()
      tep.length > 200 && conCu.length === 0, conCu.slice(0, 6).join(' | '));
   ok('…phép tìm bắt cả hai cách viết cũ (kể cả chữ hoa của logo cũ), không bắt tagline mới',
      TAGLINE_CU.test('Pick it. Grill it. Love it.') && TAGLINE_CU.test('PICK IT – GRILL IT – LOVE IT') && !TAGLINE_CU.test(TAGLINE) && !TAGLINE_CU.test(TAGLINE.toUpperCase()));
-  // Màn đầu tách tagline thành từng vế (mỗi vế không xuống dòng giữa chừng) theo dấu câu: tách theo dấu chấm như bản
-  // cũ thì câu mới (chỉ phẩy) thành một khối nowrap duy nhất — tràn ngang ở màn 320px.
+  // Hướng A (07/12/2026): dải đỏ tagline của màn đầu cũ bỏ cùng hai ảnh minh họa — tagline còn đúng một chỗ trên
+  // trang chủ: dòng hiệu của khối ba bước (BaBuoc.astro), chữ đọc từ THUONG_HIEU.khauHieu, không gõ lại.
   const moDau = doc('web/src/components/KhoiMoDau.astro');
-  const tach = moDau.match(/khauHieu\.split\((\/[^\n]*?\/[gimsuy]*)\)/)?.[1];
-  let ve = [];
-  try { ve = tach ? TAGLINE.split(new Function(`return ${tach}`)()) : []; } catch { ve = []; }
-  ok(`KhoiMoDau.astro: dải tagline tách vế theo dấu câu [,.!] — «${TAGLINE}» thành 3 vế`,
-     !!tach && /\[,\.!\]|\[\.,!\]|\[!,\.\]/.test(tach) && ve.length === 3, tach ? `${tach} → ${JSON.stringify(ve)}` : 'không thấy THUONG_HIEU.khauHieu.split(…)');
+  const baBuoc = doc('web/src/components/BaBuoc.astro');
+  ok('KhoiMoDau.astro: màn đầu không còn dải tagline (không đọc THUONG_HIEU.khauHieu, không lớp kmd-khau-hieu)',
+     !/khauHieu|kmd-khau-hieu/.test(moDau));
+  ok('BaBuoc.astro: tagline in ở dòng hiệu khối ba bước, đọc từ THUONG_HIEU.khauHieu',
+     /THUONG_HIEU\.khauHieu/.test(baBuoc) && !baBuoc.includes(TAGLINE), (baBuoc.match(/.*khauHieu.*/) ?? [''])[0].trim());
 });
 
 // ===========================================================================

@@ -6,10 +6,19 @@
    27/10/2026 bật cho mọi người, không hỏi đồng ý, nên trang phải nói đúng Meta
    nhận gì. Đổi sự kiện của pixel thì sửa danh sách nút ở đây, en/privacy, ko/privacy.
    Cùng mục: thẻ Google của Google Ads (lib/google-tag.ts, Khánh giao 01/12/2026) —
-   hiện chỉ đo lượt xem trang; thêm sự kiện chuyển đổi thì kể nút ở đây và hai bản dịch.
+   đo lượt xem trang và một chuyển đổi: gửi yêu cầu đặt bàn (Khánh giao 12/12/2026), không kèm mã
+   hay chữ trong form; thêm chuyển đổi khác thì kể nút ở đây và hai bản dịch.
+   Google Analytics 4 đi chung thẻ (Khánh giao 12/12/2026): đo lường nâng cao của luồng
+   và bốn sự kiện bam_goi, bam_zalo, bam_messenger (17/12/2026), generate_lead — đoạn "Google
+   Analytics còn nhận" kể đúng những thứ đó (bấm Zalo, Messenger, nút nhắn tin là "link bạn bấm để
+   sang trang khác"); đổi sự kiện hay tắt bớt đo lường nâng cao thì sửa ở đây và hai bản dịch.
    Mục "Ai giữ thông tin của bạn" (Khánh giao 16/11/2026, hồ sơ thông báo website thương mại điện tử): tên,
    mã số thuế, số điện thoại lấy từ PHAP_NHAN; địa chỉ đăng ký chỉ in ở chân trang (đúng một lần mỗi trang —
-   web/kiem-tra/trinh-duyet.mjs); email và thời hạn giữ đơn mua thịt còn chờ trả lời (lib/cho-trong.ts). */
+   web/kiem-tra/trinh-duyet.mjs); email và thời hạn giữ đơn mua thịt còn chờ trả lời (lib/cho-trong.ts).
+   Mục Messenger, đoạn gửi menu (Khánh giao 16/12/2026): ứng dụng Meta "Beeftown Gửi Menu"
+   (crm/supabase/functions/messenger-gui-menu, migration 0134) chỉ chạy khi Trang gửi mẫu trả lời
+   "menu", lưu mã tin của Trang và PSID đã băm HMAC, xóa sau 30 ngày. Đổi cách chạy thì sửa đoạn này,
+   hai bản dịch và ba trang xóa dữ liệu. */
 import Trang from '../layouts/Trang.astro';
 import TrangVanBan from '../components/TrangVanBan.astro';
 import { docNoiDung } from '../lib/noi-dung';
@@ -52,7 +61,16 @@ const nd = await docNoiDung('vi');
         xem, trang đã dẫn bạn tới đây, địa chỉ IP, loại trình duyệt và một mã
         cookie. Beeftown dùng các số này để biết quảng cáo trên Google và
         YouTube đưa bao nhiêu người tới trang, và để hiện quảng cáo của
-        Beeftown cho người đã ghé trang.</p>
+        Beeftown cho người đã ghé trang. Khi bạn gửi yêu cầu đặt bàn, thẻ còn
+        báo cho Google Ads biết có một lượt đặt bàn (không kèm mã đặt bàn hay
+        chữ bạn điền), để Beeftown biết quảng cáo đưa tới bao nhiêu lượt đặt
+        bàn.</p>
+      <p>Cùng thẻ đó, Beeftown dùng Google Analytics, công cụ đếm lượt xem
+        trang của Google, để biết bao nhiêu người ghé trang và họ xem gì. Ngoài
+        những thứ kể trên, Google Analytics còn nhận cách bạn dùng trang: bạn
+        cuộn tới đâu, link nào bạn bấm để sang trang khác (như Zalo, Messenger),
+        lúc bạn bắt đầu điền và gửi một form (chỉ tên form, không có chữ bạn
+        điền), lúc bạn bấm gọi điện và lúc bạn gửi yêu cầu đặt bàn.</p>
       <p>Beeftown <strong>không gửi cho Google</strong> tên, số điện thoại hay
         bất kỳ thông tin nào bạn điền vào form. Google xử lý dữ liệu này theo
         chính sách quyền riêng tư của Google, và có thể lưu trên máy chủ ở
@@ -78,6 +96,14 @@ const nd = await docNoiDung('vi');
         (tin nhắn, đặt bàn, gặp nhân viên) để biết trợ lý có chạy tốt không —
         không kèm tên, số điện thoại hay nội dung. Beeftown không dùng Messenger
         để gửi quảng cáo.</p>
+      <p>Khi bạn xin menu qua Messenger, nhân viên Beeftown trả lời bằng một tin
+        soạn sẵn kèm trang đầu của menu. Ngay sau đó, một ứng dụng của Beeftown tự
+        gửi tiếp các trang còn lại của menu vào cùng cuộc trò chuyện và không gửi gì
+        khác. Ứng dụng này chỉ chạy khi nhân viên gửi tin soạn sẵn đó, tin bạn nhắn
+        không làm nó chạy. Nó <strong>không lưu nội dung tin nhắn</strong>: để không
+        gửi menu hai lần, nó chỉ lưu mã của tin nhân viên vừa gửi và một mã nhận diện
+        của bạn đã được mã hóa một chiều (không đọc ngược ra được tài khoản Facebook
+        của bạn); cả hai <strong>tự xóa sau 30 ngày</strong>.</p>
       <p>Cách xóa dữ liệu: xem <a href="/xoa-du-lieu">hướng dẫn xóa dữ liệu</a>.</p>
 
       <h2 id="tro-ly-trang">Khi bạn nhắn Trang ở trang Mua thịt về</h2>

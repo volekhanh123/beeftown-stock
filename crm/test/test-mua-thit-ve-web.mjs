@@ -14,7 +14,8 @@
  *      gọi; đọc xong thì hẹn giờ đã xóa. Gọi đúng hàm, viết đủ tên hai tham số p_ngon_ngu, p_chi_nhanh_ma.
  *   2. Lớp chặn thứ hai sau database (nhomMuaThitVe): dòng hỏng bị bỏ; giá không phải số nguyên dương → bỏ gói đó;
  *      tên (ten hoặc ten_vi) dính chữ cấm hay ngoặc vuông → bỏ cả sản phẩm; mô tả, cách dùng dính → null; gói
- *      trùng → giữ một; gom ba nhóm Thịt mát / Thịt đông lạnh / Kim chi.
+ *      trùng → giữ một; sản phẩm đông lạnh → bỏ (quán không giao thịt đông lạnh, Khánh 07/12/2026), mã của nó vào
+ *      khongGiao; gom hai nhóm Thịt mát / Kim chi.
  *   3. chu-va-so: "400.000 đ" (dấu cách thường) ở mọi thứ tiếng, đúng như toLocaleString('vi-VN'); số gam in không
  *      dấu ngăn ("1000 g"); "Gói 200 g" (quyết định 2 của Khánh, 26/10/2026, bỏ chữ "khoảng" 16/11/2026); ô số gói chỉ nhận 0–10 viết đúng
  *      kiểu ("1.000", "1,5", "01" bị bỏ — không thành 1000 gói hay 1 gói); khóa gói ASCII; giỏ lên địa chỉ trang
@@ -78,7 +79,11 @@ const dong = (them = {}) => ({
   so_gam: 200, gia: 400000, tam_het: false, ...them,
 });
 const BA_CHI = { san_pham_ma: 'ba-chi-bo-my', ten: 'Ba chỉ bò Mỹ', ten_vi: 'Ba chỉ bò Mỹ', mo_ta: null, cach_dung: null };
-const LA_GALBI = { san_pham_ma: 'la-galbi', bao_quan: 'dong_lanh', ten: 'LA Galbi', ten_vi: 'LA Galbi', mo_ta: null, cach_dung: null };
+const OUTSIDE_SKIRT = { san_pham_ma: 'outside-skirt', ten: 'Outside Skirt', ten_vi: 'Outside Skirt', mo_ta: null, cach_dung: null };
+// Database vẫn trả gói đông lạnh đang bán (kho, cân, màn nội bộ giữ loại bảo quản này); trang giao tận nơi bỏ nó —
+// quán không giao thịt đông lạnh (Khánh 07/12/2026, giaoDuoc của mua-thit-ve.ts). Sản phẩm bịa, không phải hàng của
+// quán: LA Galbi là thịt mát (Khánh 07/12/2026: "LA Galbi không phải đông lạnh nhé, bỏ vụ bán đông lạnh đi").
+const THIT_DONG = { san_pham_ma: 'thit-thu-dong-lanh', bao_quan: 'dong_lanh', ten: 'Thịt thử đông lạnh', ten_vi: 'Thịt thử đông lạnh', mo_ta: null, cach_dung: null };
 const KIM_CHI = {
   san_pham_ma: 'kim-chi-cai-thao', loai: 'kim_chi', don_vi: 'hop', bao_quan: 'giu_lanh',
   ten: 'Kim chi cải thảo', ten_vi: 'Kim chi cải thảo', mo_ta: 'Cải thảo muối kiểu Hàn.', cach_dung: 'Ăn kèm thịt nướng.',
@@ -88,7 +93,8 @@ const DONG_THU = [
   dong({ so_gam: 400, gia: 800000 }),
   dong({ ...BA_CHI, so_gam: 200, gia: 180000 }),
   dong({ ...BA_CHI, so_gam: 400, gia: 360000, tam_het: true }),
-  dong({ ...LA_GALBI, so_gam: 400, gia: 360000 }),
+  dong({ ...OUTSIDE_SKIRT, so_gam: 400, gia: 360000 }),
+  dong({ ...THIT_DONG, so_gam: 150, gia: 150000 }),
   dong({ ...KIM_CHI, so_gam: 500, gia: 90000 }),
 ];
 // Trang en / ko: ten đã dịch (bản dịch còn hiệu lực), ten_vi vẫn là tên tiếng Việt — tin đơn dùng ten_vi.
@@ -104,7 +110,7 @@ function donTu(thamSo, menu = MENU) {
   const { gio, boTamHet } = DON.docGio(thamSo, menu);
   return DON.tinhDon(gio, menu, boTamHet);
 }
-const GIO_MAU = [['ribeye-cap_200', '2'], ['la-galbi_400', '1'], ['kim-chi-cai-thao_500', '1']];
+const GIO_MAU = [['ribeye-cap_200', '2'], ['outside-skirt_400', '1'], ['kim-chi-cai-thao_500', '1']];
 
 /** Menu đã đọc (MenuMuaThit) từ một client giả trả đúng các dòng này. */
 const menuTu = async (dongs, nn = 'vi') => MTV.docMuaThitVe(nn, { rpc: async () => ({ data: dongs, error: null }) });
@@ -127,8 +133,10 @@ await nhom('1 · ĐỌC RPC: KHÔNG BAO GIỜ NÉM, LỖI THÌ ĐÚNG MỘT DÒN
     ok(`[${nn}] Gọi đúng hàm mua_thit_ve_cong_khai với đúng hai tham số p_ngon_ngu, p_chi_nhanh_ma (viết đủ tên, không rút gọn)`,
        goi?.ham === 'mua_thit_ve_cong_khai'
        && JSON.stringify(goi.ts) === JSON.stringify({ p_ngon_ngu: nn, p_chi_nhanh_ma: maChiNhanh() }), JSON.stringify(goi));
-    ok(`[${nn}] Database trả dữ liệu → tinhTrang co, đủ bốn sản phẩm, không log`,
+    ok(`[${nn}] Database trả dữ liệu → tinhTrang co, đủ bốn sản phẩm giao được, không log`,
        r.kq.tinhTrang === 'co' && r.kq.sanPham.length === 4 && r.dong.length === 0, r.dong.join(' | '));
+    ok(`[${nn}] Gói đông lạnh database trả về: không có trong sanPham, có trong khongGiao (lượt đặt hàng từ chối nó)`,
+       !r.kq.sanPham.some(sp => sp.ma === 'thit-thu-dong-lanh') && JSON.stringify(r.kq.khongGiao) === '["thit-thu-dong-lanh"]', JSON.stringify(r.kq.khongGiao));
   }
   // test-hop-dong-web.mjs đọc tên tham số từ mã nguồn (p_…:) để đối chiếu với hàm trong database.
   ok('Mã nguồn viết đủ { p_ngon_ngu: ngonNgu, p_chi_nhanh_ma: maChiNhanh() } trong lời gọi rpc (test-hop-dong-web.mjs đọc được)',
@@ -229,7 +237,14 @@ await nhom('1 · ĐỌC RPC: KHÔNG BAO GIỜ NÉM, LỖI THÌ ĐÚNG MỘT DÒN
 // ===========================================================================
 await nhom('2 · LỚP CHẶN THỨ HAI (nhomMuaThitVe)', async () => {
   const ma = sp => sp.map(s => s.ma).join(',');
-  ok('Dữ liệu chuẩn → bốn sản phẩm, giữ thứ tự database', ma(MENU) === 'ribeye-cap,ba-chi-bo-my,la-galbi,kim-chi-cai-thao', ma(MENU));
+  ok('Dữ liệu chuẩn → bốn sản phẩm, giữ thứ tự database; gói đông lạnh bị bỏ (luật giao hàng)',
+     ma(MENU) === 'ribeye-cap,ba-chi-bo-my,outside-skirt,kim-chi-cai-thao', ma(MENU));
+  ok('Luật giao hàng: giaoDuoc chỉ chặn đông lạnh; maKhongGiao trả đúng mã sản phẩm đông lạnh, không ném với dữ liệu hỏng',
+     MTV.giaoDuoc('mat') && MTV.giaoDuoc('giu_lanh') && !MTV.giaoDuoc('dong_lanh')
+     && JSON.stringify(MTV.maKhongGiao(DONG_THU)) === '["thit-thu-dong-lanh"]'
+     && [null, {}, 'x', [null, 1, 'x', { bao_quan: 'dong_lanh' }]].every(v => Array.isArray(MTV.maKhongGiao(v)) && MTV.maKhongGiao(v).length === 0));
+  ok('Sản phẩm đông lạnh dựng tay (không qua nhomMuaThitVe) cũng không vào nhóm nào của trang',
+     MTV.chiaNhom([{ ...MENU[0], ma: 'x', baoQuan: 'dong_lanh' }]).length === 0);
   ok('Đổi tên cột của database sang tên trong mã: ma, loai, donVi, baoQuan, ten, tenVi, moTa, cachDung, goi { khoa, soGam, gia, tamHet }',
      JSON.stringify(MENU[0]) === JSON.stringify({
        ma: 'ribeye-cap', loai: 'thit', donVi: 'goi', baoQuan: 'mat', ten: 'Ribeye with Cap', tenVi: 'Ribeye with Cap',
@@ -296,13 +311,13 @@ await nhom('2 · LỚP CHẶN THỨ HAI (nhomMuaThitVe)', async () => {
   ok('Tên có xuống dòng, tab, nhiều dấu cách → một dòng (tin đơn không vỡ dòng)',
      xuongDong[0]?.ten === 'Ribeye with Cap' && xuongDong[0]?.tenVi === 'Ribeye with Cap', JSON.stringify(xuongDong[0]?.ten));
 
-  // Gom nhóm: database trả kim chi trước, đông lạnh, rồi thịt mát — trang vẫn Thịt mát → Đông lạnh → Kim chi.
-  const m = await menuTu([dong({ ...KIM_CHI, so_gam: 500, gia: 90000 }), dong({ ...LA_GALBI, gia: 360000, so_gam: 400 }),
+  // Gom nhóm: database trả kim chi trước, đông lạnh, rồi thịt mát — trang Thịt mát → Kim chi, không nhóm đông lạnh.
+  const m = await menuTu([dong({ ...KIM_CHI, so_gam: 500, gia: 90000 }), dong({ ...THIT_DONG, gia: 360000, so_gam: 400 }),
     dong({ san_pham_ma: 'than-ngoai', ten: 'Thăn ngoại', ten_vi: 'Thăn ngoại' }), dong({ ...BA_CHI, gia: 180000 })]);
-  ok('Gom nhóm Thịt mát / Thịt đông lạnh / Kim chi, giữ thứ tự database trong nhóm',
-     m.nhom.map(n => `${n.loai}:${n.sanPham.map(s => s.ma).join('+')}`).join(' | ') === 'mat:than-ngoai+ba-chi-bo-my | dong_lanh:la-galbi | kim_chi:kim-chi-cai-thao',
+  ok('Gom nhóm Thịt mát / Kim chi, giữ thứ tự database trong nhóm; không có nhóm Thịt đông lạnh',
+     m.nhom.map(n => `${n.loai}:${n.sanPham.map(s => s.ma).join('+')}`).join(' | ') === 'mat:than-ngoai+ba-chi-bo-my | kim_chi:kim-chi-cai-thao',
      m.nhom.map(n => `${n.loai}:${n.sanPham.map(s => s.ma).join('+')}`).join(' | '));
-  ok('… sanPham của menu giữ thứ tự database', ma(m.sanPham) === 'kim-chi-cai-thao,la-galbi,than-ngoai,ba-chi-bo-my');
+  ok('… sanPham của menu giữ thứ tự database, không có gói đông lạnh', ma(m.sanPham) === 'kim-chi-cai-thao,than-ngoai,ba-chi-bo-my');
   const chiKimChi = await menuTu([dong({ ...KIM_CHI, so_gam: 500, gia: 90000 })]);
   ok('Bỏ nhóm rỗng', chiKimChi.nhom.length === 1 && chiKimChi.nhom[0].loai === 'kim_chi', JSON.stringify(chiKimChi.nhom.map(n => n.loai)));
   ok('Thịt giữ lạnh (không phải đông lạnh) vào nhóm Thịt mát',
@@ -357,14 +372,14 @@ await nhom('3 · TIỀN, SỐ GAM VÀ GIỎ (chu-va-so)', async () => {
      don.dong.length === 3 && don.dong.every(d => d.thanhTien === d.soLuong * d.goi.gia)
      && don.tamTinh === don.dong.reduce((t, d) => t + d.thanhTien, 0) && don.tamTinh === 1250000, JSON.stringify(don.dong.map(d => d.thanhTien)));
   ok('tinhDon: dòng đơn theo thứ tự menu, không theo thứ tự chọn',
-     don.dong.map(d => d.goi.khoa).join(',') === 'ribeye-cap_200,la-galbi_400,kim-chi-cai-thao_500');
+     don.dong.map(d => d.goi.khoa).join(',') === 'ribeye-cap_200,outside-skirt_400,kim-chi-cai-thao_500');
   ok('tinhDon: giỏ rỗng → không dòng, tạm tính 0; không còn cách nhận (chỉ giao tận nơi)',
      (() => { const r = DON.tinhDon(new Map(), MENU); return r.dong.length === 0 && r.tamTinh === 0 && r.soGoi === 0 && r.soHop === 0 && !('cachNhan' in r); })());
-  const tinhTay = DON.tinhDon(new Map([['ba-chi-bo-my_400', 2], ['ribeye-cap_200', 11], ['ribeye-cap_400', 2.5], ['la-galbi_400', 0], ['kim-chi-cai-thao_500', 1]]), MENU);
+  const tinhTay = DON.tinhDon(new Map([['ba-chi-bo-my_400', 2], ['ribeye-cap_200', 11], ['ribeye-cap_400', 2.5], ['outside-skirt_400', 0], ['kim-chi-cai-thao_500', 1]]), MENU);
   ok('tinhDon (giỏ không qua docGio): gói tạm hết bị bỏ và đếm; số ngoài 1–10 hay số lẻ bị bỏ',
      tinhTay.dong.map(d => d.goi.khoa).join(',') === 'kim-chi-cai-thao_500' && tinhTay.boTamHet === 1, JSON.stringify(tinhTay.dong.map(d => d.goi.khoa)));
 
-  ok('Đếm gói và hộp riêng: 2 Ribeye + 1 LA Galbi + 1 hộp kim chi → 3 gói, 1 hộp', don.soGoi === 3 && don.soHop === 1, `${don.soGoi} gói, ${don.soHop} hộp`);
+  ok('Đếm gói và hộp riêng: 2 Ribeye + 1 Outside Skirt + 1 hộp kim chi → 3 gói, 1 hộp', don.soGoi === 3 && don.soHop === 1, `${don.soGoi} gói, ${don.soHop} hộp`);
   const DEM = {
     vi: ['3 gói · 1 hộp', '1 gói', '2 hộp', ''], en: ['3 packs · 1 box', '1 pack', '2 boxes', ''], ko: ['3팩 · 1통', '1팩', '2통', ''],
   };
@@ -380,12 +395,12 @@ await nhom('3 · TIỀN, SỐ GAM VÀ GIỎ (chu-va-so)', async () => {
 
   // gioThanhDiaChi: database từ chối đơn → khách về trang kèm giỏ trên địa chỉ (lib/xu-ly-form.ts luotDatHang).
   const gio = DON.docGio(GIO_MAU, MENU).gio;
-  ok('gioThanhDiaChi: "ribeye-cap_200=2&la-galbi_400=1&kim-chi-cai-thao_500=1"; đọc lại bằng docGio ra đúng giỏ',
-     DON.gioThanhDiaChi(gio) === 'ribeye-cap_200=2&la-galbi_400=1&kim-chi-cai-thao_500=1'
+  ok('gioThanhDiaChi: "ribeye-cap_200=2&outside-skirt_400=1&kim-chi-cai-thao_500=1"; đọc lại bằng docGio ra đúng giỏ',
+     DON.gioThanhDiaChi(gio) === 'ribeye-cap_200=2&outside-skirt_400=1&kim-chi-cai-thao_500=1'
      && JSON.stringify([...DON.docGio([...new URLSearchParams(DON.gioThanhDiaChi(gio))], MENU).gio]) === JSON.stringify([...gio]),
      DON.gioThanhDiaChi(gio));
   ok('gioThanhDiaChi bỏ khóa không phải khóa gói (ho_ten, sdt, chữ có dấu) và số ngoài 1–10 — địa chỉ trang không bao giờ mang họ tên, số điện thoại',
-     DON.gioThanhDiaChi(new Map([['ho_ten', 1], ['sdt', 2], ['bò_200', 1], ['ribeye-cap_200', 11], ['ribeye-cap_400', 0], ['la-galbi_400', 3]])) === 'la-galbi_400=3'
+     DON.gioThanhDiaChi(new Map([['ho_ten', 1], ['sdt', 2], ['bò_200', 1], ['ribeye-cap_200', 11], ['ribeye-cap_400', 0], ['outside-skirt_400', 3]])) === 'outside-skirt_400=3'
      && DON.gioThanhDiaChi(new Map()) === '');
 });
 

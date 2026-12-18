@@ -1,5 +1,5 @@
 /**
- * MUA THỊT VỀ — SEO BÁN THỊT (24/11/2026): JSON-LD ĐỦ TRƯỜNG, "XEM CÁC GÓI", DÒNG GIAO HÀNG, LINK TỪ PHẦN THỊT TỚI GÓI
+ * MUA THỊT VỀ — SEO BÁN THỊT (24/11/2026): JSON-LD ĐỦ TRƯỜNG, NEO GÓI, LINK GIAO HÀNG, LINK TỪ PHẦN THỊT TỚI GÓI
  * =====================================================================================================
  * Chạy: node test/test-cong-khai-seo-ban-thit.mjs
  *
@@ -9,11 +9,12 @@
  *      thật của từng gói); gọi không kèm `trang` thì đầu ra y như trước.
  *   2. Phí giao 0 đồng CHỈ khi trang in "Giá gói đã gồm phí giao" (traVnpay); đổi trả lấy từ trang Đổi trả và hoàn tiền —
  *      MerchantReturnNotPermitted, không bịa số ngày — và mọi chữ làm căn cứ có thật trong lib/chinh-sach.ts / trang.
- *   3. Neo: thẻ gói có id goi-<mã>; link "Xem các gói" (ba thứ tiếng) dẫn tới thẻ đầu; một dòng giao hàng đúng chữ trang Giao hàng.
+ *   3. Neo: thẻ gói có id goi-<mã>. Hướng A (07/12/2026) bỏ link "Xem các gói" và dòng giao hàng tóm tắt ở đầu trang: hàng
+ *      gói đầu tự nằm trong màn đầu, và một dòng riêng "Chi tiết giao hàng" dẫn sang trang Giao hàng cùng thứ tiếng.
  *   4. duongGoiTheoPhan: phần thịt có gói trong menu → /mua-thit-ve#goi-<mã> cùng thứ tiếng; không có gói → không link; trang
  *      chưa mở hay lỗi → không link. TrangPhanBo hiện "Mua gói này về nhà" (ba thứ tiếng) đúng chỗ đó.
  *   5. Câu VAT của trang Mua thịt về không đổi; không tên phường, không chữ cấm.
- * Trang dựng thật (neo tồn tại trong HTML, link bấm được, màn đầu 375×812): web/kiem-tra/thu-day-du.mjs nhóm 12.
+ * Trang dựng thật (neo tồn tại trong HTML, link bấm được, hàng gói đầu trong màn đầu 390 × 844): web/kiem-tra/thu-day-du.mjs nhóm 12.
  */
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -25,7 +26,7 @@ const SRC = join(GOC, 'web', 'src');
 const nap = f => import(pathToFileURL(join(SRC, 'lib', f)).href);
 const doc = (...p) => readFileSync(join(SRC, ...p), 'utf8').replace(/\r\n/g, '\n');
 
-const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — SEO BÁN THỊT (JSON-LD, XEM CÁC GÓI, GIAO HÀNG, LINK TỪ PHẦN THỊT)');
+const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — SEO BÁN THỊT (JSON-LD, NEO GÓI, GIAO HÀNG, LINK TỪ PHẦN THỊT)');
 
 const { nhomMuaThitVe, chiaNhom, sanPhamJsonLd, duongGoiTheoPhan, idNeoGoi } = await nap('mua-thit-ve.ts');
 const { mucPhanThit } = await nap('ten-phan-thit.ts');
@@ -41,10 +42,15 @@ const dong = (ma, ten, soGam, gia, them = {}) => ({
   san_pham_ma: ma, loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten, ten_vi: ten, mo_ta: null, cach_dung: null, so_gam: soGam, gia, tam_het: false, ...them,
 });
 const menuTu = dongs => { const sanPham = nhomMuaThitVe(dongs); return { tinhTrang: 'co', sanPham, nhom: chiaNhom(sanPham) }; };
+// LA Galbi là thịt mát (Khánh 07/12/2026: "LA Galbi không phải đông lạnh nhé, bỏ vụ bán đông lạnh đi"): có Product, có
+// link từ trang Các phần thịt bò. "Thịt thử đông lạnh" (bịa, không phải hàng của quán) vẫn Đang bán trong database,
+// nhưng trang giao tận nơi bỏ nó: quán không giao thịt đông lạnh (giaoDuoc của mua-thit-ve.ts) — nên không Product,
+// không Offer, không link.
 const MENU = menuTu([
   dong('ribeye-cap', 'Ribeye with Cap', 200, 400000), dong('ribeye-cap', 'Ribeye with Cap', 400, 800000),
-  dong('la-galbi', 'LA Galbi', 400, 360000, { bao_quan: 'dong_lanh' }),
-  dong('ba-chi-bo', 'Ba chỉ bò', 300, 180000, { bao_quan: 'dong_lanh', so_gam: 300 }),
+  dong('la-galbi', 'LA Galbi', 400, 360000),
+  dong('thit-thu-dong-lanh', 'Thịt thử đông lạnh', 400, 360000, { bao_quan: 'dong_lanh' }),
+  dong('ba-chi-bo', 'Ba chỉ bò', 300, 180000, { bao_quan: 'giu_lanh', so_gam: 300 }),
   dong('than-ngoai', 'Thăn ngoại', 200, 300000, { bao_quan: 'mat' }),
   dong('kim-chi', 'Kim chi cải thảo', 500, 59000, { loai: 'kim_chi', don_vi: 'hop' }),
 ]);
@@ -54,13 +60,16 @@ const TRANG_BA = Object.fromEntries(['vi', 'en', 'ko'].map(nn => [nn, TRANG(duon
 
 // ===========================================================================
 await nhom('1 · JSON-LD: url (neo), sku, giá không đổi, không ảnh', async () => {
-  ok('Menu thử dựng đủ năm sản phẩm', MENU.sanPham.length === 5, MENU.sanPham.map(s => s.ma).join());
+  ok('Menu thử dựng đủ năm sản phẩm giao được (có LA Galbi, thịt mát); gói Thịt thử đông lạnh bị bỏ', MENU.sanPham.length === 5
+     && MENU.sanPham.map(s => s.ma).join() === 'ribeye-cap,la-galbi,ba-chi-bo,than-ngoai,kim-chi', MENU.sanPham.map(s => s.ma).join());
   for (const nn of BA) {
     const json = sanPhamJsonLd(MENU, 'mo', 'Beeftown', nn, TRANG_BA[nn]);
     const lai = JSON.parse(jsonTrongScript(json));   // đúng đường in ra trang: jsonTrongScript rồi trình duyệt parse
     const sp = lai['@graph'];
     const tiento = `${GOC_WEB}${TRANG_BA[nn].duongTrang}#`;
-    ok(`[${nn}] JSON parse được; đủ năm Product`, lai['@context'] === 'https://schema.org' && sp.length === 5 && sp.every(p => p['@type'] === 'Product'));
+    ok(`[${nn}] JSON parse được; đủ năm Product (có LA Galbi), không Product nào cho gói đông lạnh`, lai['@context'] === 'https://schema.org' && sp.length === 5
+       && sp.every(p => p['@type'] === 'Product') && sp.some(p => p.sku === 'la-galbi')
+       && !sp.some(p => p.sku === 'thit-thu-dong-lanh' || /Thịt thử/.test(p.name)));
     ok(`[${nn}] Mọi Product có url = trang + #goi-<mã> và sku = mã sản phẩm`,
        sp.every((p, i) => p.sku === MENU.sanPham[i].ma && p.url === `${tiento}goi-${MENU.sanPham[i].ma}`), JSON.stringify(sp.map(p => [p.sku, p.url])));
     const offers = sp.flatMap((p, i) => p.offers.map((o, j) => ({ o, goi: MENU.sanPham[i].goi[j], ma: MENU.sanPham[i].ma, url: p.url })));
@@ -129,37 +138,43 @@ await nhom('2 · PHÍ GIAO 0 ĐỒNG VÀ ĐỔI TRẢ: CHỈ KHI CÓ CHỮ LÀM 
 });
 
 // ===========================================================================
-await nhom('3 · NEO CỦA THẺ GÓI, LINK "XEM CÁC GÓI" VÀ DÒNG GIAO HÀNG', async () => {
+await nhom('3 · NEO CỦA THẺ GÓI, ĐẦU TRANG KHÔNG LINK, DÒNG "CHI TIẾT GIAO HÀNG"', async () => {
   const the = doc('components', 'MuaThitThe.astro');
   ok('MuaThitThe.astro: thẻ <article> mang id={idNeoGoi(sanPham.ma)} (cùng hàm với url của JSON-LD)',
      /<article class:list=\{\['the', 'mtv-the'[^\n]*\}\]\} id=\{idNeoGoi\(sanPham\.ma\)\} data-mtv-the=\{sanPham\.ma\}>/.test(the) && the.includes("import { idNeoGoi } from '../lib/mua-thit-ve';"));
   ok('Thẻ có scroll-margin-top (đầu trang dính không che thẻ khi nhảy tới neo)', /\.mtv-the \{ scroll-margin-top: var\(--cao-dau\); \}/.test(the));
 
   const thanh = doc('components', 'TrangMuaThitVe.astro');
-  ok('"Xem các gói" / "See the packs" / "팩 보기"', thanh.includes("xemGoi: { vi: 'Xem các gói', en: 'See the packs', ko: '팩 보기' }"));
-  ok('Link nằm trong màn đầu (khối mtv-dau), ngay sau đoạn dẫn và dòng giao hàng, trước dải ba điều, và trỏ tới thẻ ĐẦU TIÊN (nhóm đầu, sản phẩm đầu)',
-     /const goiDau = menu\.nhom\[0\]\?\.sanPham\[0\];/.test(thanh)
-       && /<p class="dan">[^\n]*<\/p>[\s\S]{0,400}data-mtv-giao-tom[\s\S]{0,500}href=\{`#\$\{idNeoGoi\(goiDau\.ma\)\}`\} data-mtv-xem-goi[\s\S]{0,200}<ul class="mtv-ba-dieu"/.test(thanh));
-  ok('Link là nút phụ (nut-vien), không phải nút chính: trang chỉ có một hành động chính là Đặt hàng', /<a class="nut nut-vien" href=\{`#\$\{idNeoGoi\(goiDau\.ma\)\}`\}/.test(thanh));
+  // Hướng A (07/12/2026): đầu trang chỉ h1, đoạn dẫn, dòng giá (khi có) — không nút "Xem các gói", không câu giao hàng tóm
+  // tắt; hàng gói đầu tự nằm trong màn đầu (đo ở thu-day-du.mjs). Neo goi-<mã> vẫn là đích của JSON-LD và trang phần thịt.
+  const dauTrang = /<section class="mo-dau-trang be-kem mtv-dau"[\s\S]*?<\/section>/.exec(thanh)?.[0] ?? '';
+  ok('Hướng A: không còn chữ "Xem các gói" (xemGoi), không link tự trỏ tới thẻ đầu (data-mtv-xem-goi, goiDau)',
+     dauTrang !== '' && !thanh.includes('xemGoi') && !thanh.includes('data-mtv-xem-goi') && !/const goiDau\b/.test(thanh));
+  ok('Hướng A: khối đầu trang (mtv-dau) chỉ có h1, đoạn dẫn, dòng giá, câu tạm hết — không <a>, không <button>',
+     /<h1 id="mtv-tieu-de">\{c\.h1\}<\/h1>\s*<p class="dan">/.test(dauTrang) && !/<a\b|<button\b/.test(dauTrang) && !dauTrang.includes('mtv-giao-tom'));
+  ok('Hướng A: ngay sau đầu trang là lưới gói (#chon-goi), rồi dải ba điều và dòng "Chi tiết giao hàng" — gói trước chữ',
+     /<\/section>\s*<div class="muc be-kem mtv-cua-hang" data-mtv-goc>\s*<div class:list=\{[^\n]*\}>\s*<section id="chon-goi"/.test(thanh)
+       && thanh.indexOf('id="chon-goi"') < thanh.indexOf('<ul class="mtv-ba-dieu"') && thanh.indexOf('<ul class="mtv-ba-dieu"') < thanh.indexOf('<p class="mtv-chi-tiet-giao">'));
 
-  // Dòng giao hàng: dựng từ đúng hằng của trang Giao hàng.
-  const giaoHang = JSON.stringify(CHINH_SACH.giaoHang);
+  // Không câu giao hàng tóm tắt nữa: khu vực và giờ giao chỉ ở trang Giao hàng (và dòng phụ chủ công bố của dải ba điều);
+  // trang này chỉ dẫn sang đó, cùng thứ tiếng.
   for (const nn of BA) {
-    ok(`[${nn}] Dòng giao hàng dùng VUNG_GIAO và GIO_GIAO của CHO_TRONG — đúng chữ trang Giao hàng đang in`,
-       thanh.includes('${CHO_TRONG.VUNG_GIAO.' + nn + '}') && thanh.includes('${CHO_TRONG.GIO_GIAO.' + nn + '}')
-         && giaoHang.includes(CHO_TRONG.VUNG_GIAO[nn]) && giaoHang.includes(CHO_TRONG.GIO_GIAO[nn]));
+    ok(`[${nn}] Không câu giao hàng tự viết (không CHO_TRONG.VUNG_GIAO / GIO_GIAO trên trang); link "Chi tiết giao hàng" dẫn ${duongDanTuongUng(CHINH_SACH.giaoHang.duong, nn)}`,
+       !thanh.includes('CHO_TRONG.VUNG_GIAO') && !thanh.includes('CHO_TRONG.GIO_GIAO')
+         && duongDanTuongUng(CHINH_SACH.giaoHang.duong, nn) === { vi: '/giao-hang', en: '/en/delivery', ko: '/ko/delivery' }[nn]);
   }
-  ok('Dòng giao hàng nói quán gọi hẹn giờ (trang Giao hàng: "Quán gọi số điện thoại bạn ghi để hẹn giờ"), không thêm số liệu nào',
-     thanh.includes('. Quán gọi hẹn giờ giao.`') && thanh.includes('We call to arrange a delivery time.`') && thanh.includes('매장에서 전화로 배달 시간을 함께 정해요.`') && giaoHang.includes('Quán gọi số điện thoại bạn ghi để hẹn giờ.'));
-  ok('Dòng giao hàng có link sang trang Giao hàng cùng thứ tiếng: "Chi tiết giao hàng" / "Delivery details" / "배달 안내 보기"',
+  ok('Không chữ "hẹn giờ giao" tự viết trên trang (giaoTom bỏ): trang Giao hàng vẫn nói "Quán gọi số điện thoại bạn ghi để hẹn giờ"',
+     !thanh.includes('giaoTom') && !thanh.includes('Quán gọi hẹn giờ giao.') && JSON.stringify(CHINH_SACH.giaoHang).includes('Quán gọi số điện thoại bạn ghi để hẹn giờ.'));
+  ok('Dòng riêng "Chi tiết giao hàng" / "Delivery details" / "배달 안내 보기": link sang trang Giao hàng cùng thứ tiếng, chữ và mũi tên một dòng (nowrap)',
      thanh.includes("chiTietGiao: { vi: 'Chi tiết giao hàng', en: 'Delivery details', ko: '배달 안내 보기' }")
        && thanh.includes('const duongGiaoHang = duongDanTuongUng(CHINH_SACH.giaoHang.duong, nn);')
-       && /<p class="mtv-giao-tom" data-mtv-giao-tom>\{c\.giaoTom\} <a class="lien-ket" href=\{duongGiaoHang\}>\{c\.chiTietGiao\}<\/a><\/p>/.test(thanh));
+       && /<p class="mtv-chi-tiet-giao"><a class="lien-ket" href=\{duongGiaoHang\}>\{c\.chiTietGiao\}<BieuTuong ten="mui-ten" \/><\/a><\/p>/.test(thanh)
+       && /\.mtv-chi-tiet-giao \.lien-ket \{ white-space: nowrap; \}/.test(thanh));
   ok('Dòng giao hàng không có số (giá, ngày, giờ, km): chỉ khu vực, giờ làm việc, hẹn giờ',
      BA.every(nn => !/\d/.test(`${CHO_TRONG.VUNG_GIAO[nn]} ${CHO_TRONG.GIO_GIAO[nn]}`.replace(/TP\.HCM/g, ''))));
   ok('Câu VAT giữ nguyên chữ ở cả ba thứ tiếng', thanh.includes("vat: { vi: `VAT: ${CHO_TRONG.VAT.vi}.`, en: `VAT: ${CHO_TRONG.VAT.en}.`, ko: `VAT: ${CHO_TRONG.VAT.ko}.` }")
      && CHO_TRONG.VAT.vi === 'giá gói chưa gồm VAT' && CHO_TRONG.VAT.en === 'pack prices do not include VAT' && CHO_TRONG.VAT.ko === '팩 가격에는 VAT가 포함되어 있지 않아요');
-  ok('Chữ mới không dính chữ cấm', ['Xem các gói', 'See the packs', '팩 보기', 'Chi tiết giao hàng', 'Delivery details', '배달 안내 보기'].every(s => timChuoiCam(s).length === 0));
+  ok('Chữ của link giao hàng không dính chữ cấm', ['Chi tiết giao hàng', 'Delivery details', '배달 안내 보기'].every(s => timChuoiCam(s).length === 0));
 });
 
 // ===========================================================================
@@ -167,7 +182,7 @@ await nhom('4 · TỪ PHẦN THỊT TỚI GÓI: duongGoiTheoPhan VÀ NÚT "MUA G
   for (const nn of BA) {
     const m = duongGoiTheoPhan(MENU, 'mo', nn);
     const buy = duongDanTuongUng('/mua-thit-ve', nn);
-    ok(`[${nn}] Đúng hai phần có gói: đầu thăn ngoại (Ribeye with Cap), la-galbi — đúng neo, đúng đường dẫn thứ tiếng (gói Ba chỉ bò không link: trang bỏ mục ba chỉ 04/12/2026)`,
+    ok(`[${nn}] Đúng hai phần có gói: đầu thăn ngoại (Ribeye with Cap), la-galbi (thịt mát) — đúng neo, đúng đường dẫn thứ tiếng (gói Ba chỉ bò không link: trang bỏ mục ba chỉ 04/12/2026; Thịt thử đông lạnh không link: quán không giao thịt đông lạnh 07/12/2026)`,
        JSON.stringify(m) === JSON.stringify({ 'dau-than-ngoai': `${buy}#goi-ribeye-cap`, 'la-galbi': `${buy}#goi-la-galbi` })
          || false, JSON.stringify(m));
   }

@@ -17,14 +17,20 @@
  *
  * 19/10/2026: lượt đêm của ngày main không đổi bỏ qua hai job kiểm mã (đỡ phút CI) — "lượt mới nhất" thành
  * "lượt mới nhất CÓ kiểm mã" (nhóm 5).
+ *
+ * 15/12/2026 (Khánh: CI "mỗi lần vậy lâu quá", "Làm cả ba"): commit gộp PR có mã giống từng byte với đầu nhánh PR đã
+ * xanh thì không chờ lượt của main (nhóm 6 — repo git thật dựng tạm; nhóm 7 — cổng chỉ dùng đường tắt khi lượt của
+ * main còn chạy hay chưa có, không bao giờ khi đã đỏ).
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { taoBoDem } from './kho-chung.mjs';
 
 const GOC = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const { xetLuotCi, JOB_QUET_TRANG_THAT, JOB_XEM_DOI } = await import(pathToFileURL(join(GOC, 'web', 'kiem-tra', 'ket-qua-ci.mjs')).href);
+const { xetLuotCi, dauNhanhCungMa, JOB_QUET_TRANG_THAT, JOB_XEM_DOI } = await import(pathToFileURL(join(GOC, 'web', 'kiem-tra', 'ket-qua-ci.mjs')).href);
 
 const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — CỔNG TRƯỚC KHI DEPLOY: ĐỌC KẾT QUẢ CI');
 
@@ -144,6 +150,64 @@ await nhom('5 · LƯỢT ĐÊM KHÔNG KIỂM MÃ (MAIN KHÔNG ĐỔI) KHÔNG CÓ
   ok('Chỉ lượt ĐÊM mới được bỏ qua: lượt chạy tay đỏ mà mọi job kiểm mã bỏ qua → vẫn CHẶN',
      xetLuotCi([luot(84), luot(85, { event: 'workflow_dispatch', conclusion: 'failure' })],
                giaJobs({ 1085: [job(JOB_MA[0], 'skipped'), job(JOB_MA[1], 'skipped'), job(JOB_QUET_TRANG_THAT, 'failure')] })).kq === 'do');
+});
+
+// ===========================================================================
+// Repo git thật dựng tạm: main A → nhánh B (từ A) → các kiểu gộp. Không chạm repo Beeftown.
+await nhom('6 · COMMIT GỘP CÓ MÃ GIỐNG TỪNG BYTE VỚI ĐẦU NHÁNH PR (dauNhanhCungMa, git thật)', async () => {
+  const thuMuc = mkdtempSync(join(tmpdir(), 'beeftown-cong-deploy-'));
+  const git = args => execFileSync('git', ['-c', 'user.name=Thu', '-c', 'user.email=thu@vi.du', '-c', 'commit.gpgsign=false', ...args],
+    { cwd: thuMuc, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const ghi = (tep, chu) => writeFileSync(join(thuMuc, tep), chu);
+  const commit = (thongDiep) => { git(['add', '-A']); git(['commit', '-q', '-m', thongDiep]); return git(['rev-parse', 'HEAD']); };
+  try {
+    git(['init', '-q', '-b', 'main']);
+    ghi('a.txt', 'a\n'); const A = commit('A');
+    git(['checkout', '-q', '-b', 'nhanh']); ghi('b.txt', 'b\n'); const B = commit('B');
+    // 1. Nhánh B cập nhật main (A) rồi gộp bằng "Create a merge commit" → dùng được CI của B.
+    git(['checkout', '-q', 'main']); git(['merge', '-q', '--no-ff', '-m', 'gộp B', B]); const M1 = git(['rev-parse', 'HEAD']);
+    const r1 = dauNhanhCungMa(git, M1);
+    ok('Gộp nhánh đã có main cũ, mã giống hệt → đầu nhánh là B', r1.dauNhanh === B, JSON.stringify(r1));
+    // 2. Main đi tiếp (C), nhánh D tách từ A chưa cập nhật main → mã sau gộp chưa ai thử.
+    ghi('c.txt', 'c\n'); const C = commit('C');
+    git(['checkout', '-q', '-b', 'nhanh-cu', A]); ghi('d.txt', 'd\n'); const D = commit('D');
+    git(['checkout', '-q', 'main']); git(['merge', '-q', '--no-ff', '-m', 'gộp D', D]); const M2 = git(['rev-parse', 'HEAD']);
+    const r2 = dauNhanhCungMa(git, M2);
+    ok('Nhánh chưa cập nhật main trước khi gộp → không dùng CI của PR, nói rõ lý do', !r2.dauNhanh && /chưa cập nhật main/.test(r2.ly_do ?? ''), JSON.stringify(r2));
+    // 3. Nhánh E cập nhật main (gộp main vào nhánh) rồi mới gộp vào main → dùng được.
+    git(['checkout', '-q', '-b', 'nhanh-moi', M2]); ghi('e.txt', 'e\n'); git(['add', '-A']); git(['commit', '-q', '-m', 'E1']);
+    git(['checkout', '-q', 'main']); ghi('f.txt', 'f\n'); const F = commit('F');
+    git(['checkout', '-q', 'nhanh-moi']); git(['merge', '-q', '--no-ff', '-m', 'gộp main vào nhánh', F]); const E = git(['rev-parse', 'HEAD']);
+    git(['checkout', '-q', 'main']); git(['merge', '-q', '--no-ff', '-m', 'gộp E', E]); const M3 = git(['rev-parse', 'HEAD']);
+    const r3 = dauNhanhCungMa(git, M3);
+    ok('Nhánh đã gộp main mới nhất vào rồi mới gộp (như PR #273) → đầu nhánh là E', r3.dauNhanh === E, JSON.stringify(r3));
+    // 4. Commit một cha (squash, rebase, commit thẳng) → chờ CI của main.
+    const r4 = dauNhanhCungMa(git, F);
+    ok('Commit một cha (squash / rebase / commit thẳng lên main) → không dùng CI của PR', !r4.dauNhanh && /không phải commit gộp/.test(r4.ly_do ?? ''), JSON.stringify(r4));
+    // 5. Commit gộp hai cha, nhánh có main cũ, nhưng cây thư mục khác đầu nhánh (sửa thêm lúc gộp) → không dùng.
+    const cayA = git(['rev-parse', `${A}^{tree}`]);
+    const M5 = git(['commit-tree', cayA, '-p', A, '-p', B, '-m', 'gộp mà cây khác']);
+    const r5 = dauNhanhCungMa(git, M5);
+    ok('Cây thư mục của commit gộp khác đầu nhánh (thêm sửa lúc gộp) → không dùng', !r5.dauNhanh && /khác mã/.test(r5.ly_do ?? ''), JSON.stringify(r5));
+    // 6. Không đọc được commit (sha lạ) → không dùng, không ném lỗi.
+    const r6 = dauNhanhCungMa(git, '0000000000000000000000000000000000000001');
+    ok('Commit không có trong repo → không dùng, không ném lỗi', !r6.dauNhanh && typeof r6.ly_do === 'string', JSON.stringify(r6));
+  } finally {
+    rmSync(thuMuc, { recursive: true, force: true });
+  }
+});
+
+// ===========================================================================
+await nhom('7 · CỔNG: ĐƯỜNG TẮT CHỈ KHI LƯỢT CỦA MAIN CÒN CHẠY / CHƯA CÓ, VÀ PHẢI LÀ LƯỢT PR XANH', async () => {
+  const cong = readFileSync(join(GOC, 'web', 'kiem-tra', 'truoc-deploy.mjs'), 'utf8');
+  const nhanh = /\nif \(ci\.kq === 'dang-chay' \|\| ci\.kq === 'chua-co'\) \{\n([\s\S]*?)\n\}\n/.exec(cong)?.[1] ?? '';
+  ok('truoc-deploy.mjs gọi dauNhanhCungMa CHỈ trong nhánh "main còn chạy / chưa có" (main đỏ thì không xét PR)',
+     nhanh.includes('dauNhanhCungMa(') && (cong.match(/dauNhanhCungMa\(/g) ?? []).length === 1 && !/'do'/.test(nhanh), nhanh.slice(0, 120));
+  ok('…hỏi lượt CI của ĐẦU NHÁNH, chỉ lượt pull_request, và chỉ đi tiếp khi lượt đó xanh',
+     /hoiCi\(pr\.dauNhanh, 'pull_request'\)/.test(nhanh) && /if \(ciPr\.kq === 'xanh'\) \{[\s\S]*?process\.exit\(0\)/.test(nhanh)
+       && /`&event=\$\{suKien\}`/.test(cong));
+  ok('…đường tắt nằm TRƯỚC các dòng chặn đỏ / đang chạy, và lượt main đỏ vẫn chặn như cũ',
+     cong.indexOf('dauNhanhCungMa(') < cong.indexOf("if (ci.kq === 'do') tuChoi(") && cong.indexOf("if (ci.kq === 'do') tuChoi(") > 0);
 });
 
 process.exit(ketThuc('CỔNG TRƯỚC KHI DEPLOY'));

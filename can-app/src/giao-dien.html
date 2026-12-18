@@ -1420,7 +1420,10 @@
     const [hn, ht, hd] = hm.hsd === null ? [] : congNgayIso(ngayVnIso(Date.now()), hm.hsd).split('-').map(Number);
     const hsd = hm.hsd === null ? null : ngayTheoKieu({ nam: hn, thang: ht, ngay: hd }, kieu);
     const so = (n) => n == null ? '' : Math.round(n).toLocaleString('vi-VN');
-    const thanhTien = hm.theoGoi ? hm.gia : Math.round((hm.gia || 0) * kg);
+    // 2.20: giá hàng mẫu cân ký là giá 100 g khi cân để giá theo 100 g (nghiep-vu tem(), cờ gia100g) — thành tiền nhân lại 10.
+    // Hàng mẫu bán theo cái mà xem "cân ký", hay chưa có hàng (845.000 / kg): giá theo kg, không nhân.
+    const thanhTien = hm.theoGoi ? hm.gia : Math.round((hm.gia || 0) * kg * (hm.gia100g ? 10 : 1));
+    const gam = !!temDL.khoiLuongTheoGam;   // 2.20: cân để khối lượng theo gam (thông số 212 = 4): in 215, đơn vị g
     const coChu = temDL.danhMuc.coChu;
     for (const o of dsO()) {
       if (!oBat(o)) continue;
@@ -1437,7 +1440,8 @@
       else if (o.loai === '6' && anhLogo() && o.chu === temDL.danhMuc.logo.id) { const a = document.createElement('img'); a.className = 'logo-tem'; a.alt = 'Logo Beeftown'; a.draggable = false; a.src = anhLogo(); el.append(a); }
       else if (o.loai === '3') { chu = o.moi ? o.chuMoi : chuO(o.cot); if (!o.moi) el.dataset.cot = o.cot; }
       else if (o.loai === '1') {
-        chu = { 0: hm.ten, 1: hm.theoGoi ? '1' : kg.toFixed(3), 4: so(hm.gia), 6: String(hm.so), 10: hm.maCan || '', 15: hsd, 24: hm.theoGoi ? 'cái' : 'kg' }[o.duLieu] ?? null;
+        chu = { 0: hm.ten, 1: hm.theoGoi ? '1' : gam ? String(Math.round(kg * 1000)) : kg.toFixed(3), 4: so(hm.gia), 6: String(hm.so), 10: hm.maCan || '', 15: hsd,
+          24: hm.theoGoi ? 'cái' : gam ? 'g' : 'kg' }[o.duLieu] ?? null;
         if (o.duLieu === 0) el.classList.add('dam');
       } else if (o.loai === '2') {
         chu = { 0: 'Tên quán', 3: ngay, 4: `${p2(bay.gio)}:${p2(bay.phut)}`, 16: 'đ', 27: so(thanhTien) }[o.chu] ?? null;
@@ -2362,7 +2366,17 @@
       const capNhat = () => { if (i.value === '' || cungGiaTri(i.value, m.giaTri)) delete tsSua[m.id]; else tsSua[m.id] = i.value; };
       // Chọn: vẽ lại (hiện cảnh báo của lựa chọn). Ô số: cập nhật khi gõ, không vẽ lại — vẽ lại lúc ô mất focus
       // (bấm Gửi) sẽ thay nút Gửi dưới con trỏ và cú bấm đó bị mất.
-      if (i.tagName === 'SELECT') i.onchange = () => { capNhat(); veThongSo(); };
+      // 2.20: lựa chọn có "kem" (thong-so.ts LuaChon.kem — đơn vị khối lượng gam kéo theo số lẻ khối lượng, bì, mã vạch)
+      // đổi luôn các thông số đó trong phần đang sửa; người dùng vẫn sửa lại được trước khi gửi.
+      const doiKem = () => {
+        const lc = (m.luaChon || []).find(l => cungGiaTri(l.gt, i.value));
+        for (const [id, v] of Object.entries((lc && lc.kem) || {})) {
+          const mk = canDL.muc.find(x => x.id === Number(id));
+          if (!mk || mk.chiXem) continue;
+          if (cungGiaTri(v, mk.giaTri)) delete tsSua[mk.id]; else tsSua[mk.id] = v;
+        }
+      };
+      if (i.tagName === 'SELECT') i.onchange = () => { capNhat(); doiKem(); veThongSo(); };
       else i.oninput = () => { capNhat(); i.closest('.ts').classList.toggle('doi', m.id in tsSua); capNutTs(); };
     }
     $('nut-bo-ts').onclick = () => { tsSua = {}; veThongSo(); };

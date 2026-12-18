@@ -114,13 +114,48 @@ await nhom('1 · TIÊU ĐỀ VÀ MÔ TẢ: ĐỘ DÀI, TỪ KHÓA, CHỮ CẤM, 
 
   // Trang xếp hạng được: có từ khóa người ta tìm, theo từng thứ tiếng.
   const co = (trang, nn, re) => re.test(meta(trang, nn).tieuDe);
-  ok('Tiêu đề trang chủ tiếng Việt (SEO 24/11/2026): "Beeftown — Nhà hàng bò nướng tại bàn, Quận 1 cũ, TP.HCM"',
-     meta('home', 'vi').tieuDe === 'Beeftown — Nhà hàng bò nướng tại bàn, Quận 1 cũ, TP.HCM', meta('home', 'vi').tieuDe);
+  ok('Tiêu đề trang chủ tiếng Việt (SEO 18/12/2026, thêm Korean BBQ): "Beeftown | nhà hàng bò nướng tại bàn, Korean BBQ, Quận 1 cũ"',
+     meta('home', 'vi').tieuDe === 'Beeftown | nhà hàng bò nướng tại bàn, Korean BBQ, Quận 1 cũ', meta('home', 'vi').tieuDe);
+
+  // SEO 18/12/2026 (Khánh đổi ý so với 24/11: muốn người tìm "korean bbq", "nướng Hàn Quốc" thấy Beeftown): tiêu đề và
+  // mô tả của trang chủ, Thực đơn, Đến Beeftown ở cả ba thứ tiếng có một cụm Hàn Quốc; không gạch ngang, không chữ về rượu.
+  const HAN = { vi: /Korean BBQ|kiểu Hàn|nướng Hàn|Hàn Quốc/u, en: /Korean BBQ/u, ko: /한국식/u };
+  const RUOU = /nhậu|rượu|\bbia\b|soju|bia hơi|beer|alcohol|\bwine\b|소주|맥주|술/iu;
+  for (const trang of ['home', 'menu', 'visit']) {
+    for (const nn of NGON_NGU) {
+      const { tieuDe, moTa } = meta(trang, nn);
+      ok(`${trang} [${nn}]: tiêu đề có cụm Hàn Quốc (Korean BBQ / kiểu Hàn / 한국식)`, HAN[nn].test(tieuDe), tieuDe);
+      ok(`${trang} [${nn}]: mô tả có cụm Hàn Quốc`, HAN[nn].test(moTa ?? ''), moTa);
+      ok(`${trang} [${nn}]: tiêu đề và mô tả không có gạch ngang (-, –, —)`, !/[-–—]/u.test(tieuDe + (moTa ?? '')), `${tieuDe} | ${moTa}`);
+      ok(`${trang} [${nn}]: tiêu đề và mô tả không nhắc rượu, bia, nhậu (Nghị định 81)`, !RUOU.test(tieuDe + (moTa ?? '')), `${tieuDe} | ${moTa}`);
+      ok(`${trang} [${nn}]: không nhắc "vỉ gas" ở tiêu đề, mô tả`, !/vỉ gas/iu.test(tieuDe + (moTa ?? '')), moTa);
+    }
+  }
+  for (const nn of NGON_NGU) {
+    const g = chu(nn).gioiThieuNhaHang;
+    ok(`[${nn}] đoạn giới thiệu trang chủ nói nướng kiểu Hàn, không nhắc rượu`, HAN[nn].test(g) && !RUOU.test(g), g);
+  }
+  // JSON-LD Restaurant: servesCuisine có món Hàn và Barbecue ở cả ba thứ tiếng.
+  const tc = doc(SRC, 'layouts', 'Trang.astro');
+  ok('Trang.astro: servesCuisine vi/en có "Korean" và "Barbecue", ko có "한식" và "바비큐"',
+     tc.includes("servesCuisine: { vi: ['Bò nướng', 'Korean', 'Barbecue'], en: ['Grilled beef', 'Korean', 'Barbecue'], ko: ['소고기 구이', '한식', '바비큐'] }[ngonNgu],"),
+     tc.match(/servesCuisine:[^\n]*/)?.[0]);
   for (const trang of ['home', 'menu', 'book', 'jobs']) ok(`${trang} [vi]: tiêu đề có "bò nướng"`, co(trang, 'vi', /bò nướng/iu), meta(trang, 'vi').tieuDe);
   ok('menu [vi]: tiêu đề có "chọn bò tại quầy" và "Quận 1 cũ"', co('menu', 'vi', /chọn bò tại quầy/iu) && co('menu', 'vi', /Quận 1 cũ/u), meta('menu', 'vi').tieuDe);
   ok('visit [vi]: tiêu đề có "63 Hồ Tùng Mậu", "Quận 1 cũ", "TP.HCM"', co('visit', 'vi', /63 Hồ Tùng Mậu/u) && co('visit', 'vi', /Quận 1 cũ/u) && co('visit', 'vi', /TP\.HCM/u), meta('visit', 'vi').tieuDe);
   ok('book [vi]: tiêu đề có "Đặt bàn"', co('book', 'vi', /Đặt bàn/u), meta('book', 'vi').tieuDe);
   ok('book [en]: tiêu đề có nhãn "Book a Table"', co('book', 'en', /Book a Table/u), meta('book', 'en').tieuDe);
+  // SEO 16/12/2026 (Search Console 16/11 đến 15/12: /dat-ban 330 lượt hiển thị, 2 lượt bấm; /en/book 125 và 0): tiêu đề và
+  // mô tả trang đặt bàn vi, en viết lại qua cầu nối GPT. Không gạch ngang (luật H014: -, –, —), mô tả mở đầu bằng việc
+  // khách làm trên trang (chọn ngày, giờ, số người) và giữ lời hứa gọi lại xác nhận.
+  for (const nn of ['vi', 'en']) {
+    const { tieuDe, moTa } = meta('book', nn);
+    ok(`book [${nn}]: tiêu đề và mô tả không có gạch ngang (-, –, —)`, !/[-–—]/u.test(tieuDe + moTa), `${tieuDe} | ${moTa}`);
+  }
+  ok('book [vi]: mô tả mở đầu bằng "Chọn ngày, giờ và số người" và còn "gọi lại xác nhận"',
+     /^Chọn ngày, giờ và số người\b/u.test(meta('book', 'vi').moTa) && /gọi lại xác nhận/u.test(meta('book', 'vi').moTa), meta('book', 'vi').moTa);
+  ok('book [en]: mô tả mở đầu bằng "Pick a date, time and party size" và còn "call you back to confirm"',
+     /^Pick a date, time and party size\b/u.test(meta('book', 'en').moTa) && /call you back to confirm/u.test(meta('book', 'en').moTa), meta('book', 'en').moTa);
   for (const trang of ['home', 'menu', 'jobs']) ok(`${trang} [en]: tiêu đề có "Beef" hoặc "Grilled"`, co(trang, 'en', /beef|grill/iu), meta(trang, 'en').tieuDe);
   for (const trang of ['home', 'visit', 'menu', 'book', 'jobs', 'buy']) ok(`${trang} [ko]: tiêu đề có "호치민"`, co(trang, 'ko', /호치민/u), meta(trang, 'ko').tieuDe);
   ok('home [ko]: tiêu đề có "소고기 전문점" và "구 1군"', co('home', 'ko', /소고기 전문점/u) && co('home', 'ko', /구 1군/u), meta('home', 'ko').tieuDe);
@@ -299,6 +334,14 @@ await nhom('4c · GIỜ MỞ CỬA HIỆN TRÊN TRANG: CÙNG DỮ LIỆU, CÙNG 
   ok('Câu dựng từ DỮ LIỆU, không từ chữ viết sẵn: khung khác → giờ khác ("09:30–12:00"; một khung không có "và")',
      cauGioMoCua([{ mo: '09:30', dong: '12:00' }], 'vi') === 'Mở cửa mỗi ngày: 09:30–12:00' && cauGioMoCua([{ mo: '09:30', dong: '12:00' }], 'en') === 'Open every day: 09:30–12:00');
   ok('Không khung → null (không in gì, không giờ mặc định)', NGON_NGU.every(nn => cauGioMoCua([], nn) === null));
+  // Không mở ca trưa (0131, quán tạm nghỉ trưa từ 07/12/2026): chi_nhanh_cong_khai trả null cho hai mốc trưa.
+  const CHI_TOI = { vi: 'Mở cửa mỗi ngày: 17:00–23:00', en: 'Open every day: 17:00–23:00', ko: '매일 영업: 17:00–23:00' };
+  const khungToi = khungGioCongBo(BAT, { ...DONG, trua_bat_dau: null, trua_ket_thuc: null });
+  for (const nn of NGON_NGU) ok(`[${nn}] Không mở ca trưa → chỉ in giờ tối «${CHI_TOI[nn]}», không giờ trưa, không chữ nối`,
+    cauGioMoCua(khungToi, nn) === CHI_TOI[nn], cauGioMoCua(khungToi, nn));
+  ok('Không mở ca trưa → JSON-LD đúng một khung 17:00–23:00 cho cả bảy ngày',
+     JSON.stringify(gioMoCuaJsonLd(khungToi).map(x => [x.opens, x.closes, x.dayOfWeek.length])) === JSON.stringify([['17:00', '23:00', 7]]),
+     JSON.stringify(gioMoCuaJsonLd(khungToi)));
   ok('Câu giờ không chữ cấm, không tên phường, không luật địa điểm nào bị phạm',
      NGON_NGU.every(nn => timChuoiCam(MONG[nn]).length === 0 && LUAT_CHU_KHACH_DOC.every(l => !l.tim(MONG[nn]))));
 
@@ -477,9 +520,16 @@ await nhom('8 · HOTLINE: LINK tel: BẤM ĐƯỢC Ở CHÂN TRANG', async () =>
   ok('Hotline "0961 245 124" → câu hiện nguyên văn, tel:0961245124', lh.hotline === '0961 245 124' && lh.goi === 'tel:0961245124', JSON.stringify(lh));
   ok('Chưa công bố hotline → không có link tel:', lienHe(nd()).goi === null && lienHe(nd({ hotline: 'gọi chủ quán' })).goi === null);
   const ct = doc(SRC, 'components', 'ChanTrang.astro');
-  ok('ChanTrang.astro: link tel: của hotline CHỈ khi đã công bố (lh.goi && lh.hotline), có biểu tượng điện thoại', ct.includes('{lh.goi && lh.hotline && <p class="ct-goi"><a href={lh.goi}><BieuTuong ten="dien-thoai" /><span>{lh.hotline}</span></a></p>}'));
+  ok('ChanTrang.astro: nút tel: của hotline CHỈ khi đã công bố (lh.goi && lh.hotline), có biểu tượng điện thoại, trong khối "Đến Beeftown"',
+     ct.includes('{lh.goi && lh.hotline && <a class="nut nut-vien nut-nho ct-goi" href={lh.goi}><BieuTuong ten="dien-thoai" /><span>{lh.hotline}</span></a>}'));
+  ok('ChanTrang.astro: nút Chỉ đường CHỈ khi đã công bố link Maps, mũi tên sau chữ',
+     ct.includes('{lh.maps && <a class="nut nut-vien nut-nho ct-chi-duong" href={lh.maps} rel="noopener"><span>{t.chiDuong}</span><BieuTuong ten="mui-ten" /></a>}'));
   ok('Chân trang vẫn in số điện thoại PHÁP NHÂN như chữ thường (không phải hotline, không link)', ct.includes('{PHAP_NHAN.dienThoai}</span></p>') && !ct.includes('href={`tel:${PHAP_NHAN'));
-  ok('Trang Đến Beeftown và thanh hành động dưới đáy điện thoại đã có link tel: cho hotline đã công bố', doc(SRC, 'components', 'TrangDenBeeftown.astro').includes('href={lh.goi}') && doc(SRC, 'components', 'ThanhHanhDong.astro').includes('href={thanh.goi}'));
+  // Thanh hành động cũ (Gọi ở đáy điện thoại) bỏ ngày 07/12/2026: nút "Gọi" giờ ở đầu trang điện thoại, mọi trang.
+  const dau = doc(SRC, 'components', 'DauTrang.astro');
+  ok('Trang Đến Beeftown và nút "Gọi" của đầu trang điện thoại có link tel: cho hotline đã công bố (chỉ khi đã công bố)',
+     doc(SRC, 'components', 'TrangDenBeeftown.astro').includes('href={lh.goi}') && dau.includes('const goi = lienHe(nd).goi;')
+       && dau.includes('{goi && <a class="nut nut-vien nut-nho dt-goi" href={goi}><BieuTuong ten="dien-thoai" /><span>{t.goi}</span></a>}'));
 });
 
 process.exit(ketThuc('SEO TRANG CÔNG KHAI'));

@@ -18,7 +18,8 @@
  *      biến `--…` nhắc tới có khai ở đâu đó trong web/src.
  *      Website có MỘT bảng màu (bảng 22/10/2026: đỏ, đen, trắng cùng màu pha màn hình 25/10/2026) khai ở
  *      HAI nơi chưa gộp: khối `.ck` đầu tiên của cong-khai.css (trang công khai) và các khối `:root` của
- *      chung.css (/noi-bo, kho). Hai nơi phải cùng bộ biến màu, cùng giá trị. SKILL.md có một bảng token,
+ *      chung.css (/noi-bo, kho). Hai nơi phải cùng bộ biến màu, cùng giá trị — trừ hai nền kem ấm chỉ của trang
+ *      công khai (--kem-am, --kem-am-sau; Khánh duyệt 07/12/2026), không khai ở :root. SKILL.md có một bảng token,
  *      so hai chiều với CẢ hai nơi; cặp token–mã ghi ở bất kỳ file nào của skill cũng phải đúng mã đó.
  *      Tên màu thương hiệu (Đỏ, Đen, Trắng) đứng trước một mã thì mã đó là của bảng; năm tên của bảng
  *      09/10/2026 (Beef Red, Cream…) không còn đứng trước mã nào. Không file nào của skill còn ghi mã của
@@ -191,11 +192,17 @@ await nhom('3 · MÃ MÀU VÀ BIẾN CSS GHI TRONG SKILL CÓ THẬT, ĐÚNG GIÁ
   ok('Đọc được màu của khối .ck đầu tiên (cong-khai.css) và của :root (chung.css)',
      NGUON['cong-khai'].mau.size >= 10 && NGUON['noi-bo'].mau.size >= 10,
      `.ck ${NGUON['cong-khai'].mau.size} biến màu · :root ${NGUON['noi-bo'].mau.size} biến màu`);
+  // Ngoại lệ duy nhất, Khánh duyệt 07/12/2026 ("Giữ nhận diện, làm ấm hơn"): hai nền kem ấm CHỈ của trang công khai.
+  // /noi-bo và kho giữ nguyên :root — hai biến này không được khai ở đó, và không biến nào khác được lệch.
+  const CHI_CONG_KHAI = new Map([['--kem-am', '#FAF4EA'], ['--kem-am-sau', '#EFE5D3']]);
   const moiBien = [...new Set(Object.values(NGUON).flatMap(n => [...n.mau.keys()]))];
-  const lechNhau = moiBien.filter(b => NGUON['cong-khai'].mau.get(b) !== NGUON['noi-bo'].mau.get(b));
-  ok('Khối .ck và :root khai cùng bộ biến màu, cùng giá trị — cả website một bảng màu, nên skill chỉ có một bảng token',
+  const lechNhau = moiBien.filter(b => !CHI_CONG_KHAI.has(b) && NGUON['cong-khai'].mau.get(b) !== NGUON['noi-bo'].mau.get(b));
+  ok('Khối .ck và :root khai cùng bộ biến màu, cùng giá trị (trừ hai nền kem ấm chỉ của trang công khai) — skill một bảng token',
      moiBien.length >= 10 && lechNhau.length === 0,
      lechNhau.map(b => `${b}: .ck ${NGUON['cong-khai'].mau.get(b) ?? 'không khai'} · :root ${NGUON['noi-bo'].mau.get(b) ?? 'không khai'}`).join(' | '));
+  const saiKemAm = [...CHI_CONG_KHAI].filter(([b, hex]) => NGUON['cong-khai'].mau.get(b) !== hex || NGUON['noi-bo'].mau.has(b));
+  ok('--kem-am #FAF4EA và --kem-am-sau #EFE5D3 khai ở khối .ck, KHÔNG khai ở :root (/noi-bo, kho không đổi)', saiKemAm.length === 0,
+     saiKemAm.map(([b]) => `${b}: .ck ${NGUON['cong-khai'].mau.get(b) ?? 'không khai'} · :root ${NGUON['noi-bo'].mau.get(b) ?? 'không khai'}`).join(' | '));
 
   /** Phần của một file .md dưới tiêu đề ### mở đầu bằng `tieuDe`, tới tiêu đề ## / ### kế tiếp. */
   const mucCua = (md, tieuDe) => {
@@ -227,6 +234,7 @@ await nhom('3 · MÃ MÀU VÀ BIẾN CSS GHI TRONG SKILL CÓ THẬT, ĐÚNG GIÁ
   ok(`SKILL.md, bảng "${TIEU_DE_BANG}": mỗi biến đúng một dòng`, dong.length > 0 && trungDong.length === 0, trungDong.join(', '));
   for (const { mau, ten } of Object.values(NGUON)) {
     for (const [, bien, o] of dong) {
+      if (mau === NGUON['noi-bo'].mau && CHI_CONG_KHAI.has(bien)) continue; // chỉ của trang công khai, so ở trên
       const mong = giaTriMongDoi(o, mau);
       ok(`SKILL.md, bảng "${TIEU_DE_BANG}": ${bien} = ${o.replace(/`/g, '')} đúng như ${ten}`,
          !!mong && mau.get(bien) === mong,

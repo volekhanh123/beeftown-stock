@@ -165,8 +165,8 @@ await nhom('1b · fbevents.js TẢI SAU TRANG; KHÔNG SỰ KIỆN NÀO XẾP HÀ
 // ===========================================================================
 await nhom('2 · GẮN Ở ĐÂU: CHỈ TRANG.ASTRO, TRỪ 404; MỌI LỜI GỌI FBQ QUA guiSuKien', async () => {
   const trang = doc('web/src/layouts/Trang.astro');
-  ok('Trang.astro: tên trang null khi khongLapChiMuc (trang 404 không gắn pixel)',
-     /const tenTrang = khongLapChiMuc \? null : tenTrangPixel\(banCua\('vi'\)\);/.test(trang));
+  ok('Trang.astro: tên trang null khi khongLapChiMuc (trang 404 không gắn pixel); mọi bài kiến thức chung một tên "kien-thuc"',
+     /const tenTrang = khongLapChiMuc \? null : tenTrangPixel\(baiViet \? '\/kien-thuc' : banCua\('vi'\)\);/.test(trang));
   ok('Trang.astro: một chỗ in mã gốc, chỉ khi có tên trang, là thẻ cuối Trang.astro viết trong <head>',
      (trang.match(/khoiMaPixel\(\)/g) ?? []).length === 1
        && /\{tenTrang && <Fragment set:html=\{khoiMaPixel\(\)\} \/>\}\s*<\/head>/.test(trang));
@@ -217,10 +217,10 @@ await nhom('2 · GẮN Ở ĐÂU: CHỈ TRANG.ASTRO, TRỪ 404; MỌI LỜI GỌ
   const datBan = doc('web/src/components/TrangDatBan.astro');
   ok('TrangDatBan.astro: data-ma chỉ nằm trên thẻ "đã nhận", trong nhánh {daNhanYeuCau && ketQua && (…)}',
      (datBan.match(/data-ma=/g) ?? []).length === 1
-       && /\{daNhanYeuCau && ketQua && \(\s*<div class="hb-the hb-da-nhan" data-ket-qua="da-nhan" data-ma=\{ketQua\.ma\}/.test(datBan)
+       && /\{daNhanYeuCau && ketQua && \(\s*<div class="the hb-the hb-da-nhan" data-ket-qua="da-nhan" data-ma=\{ketQua\.ma\}/.test(datBan)
        && /const daNhanYeuCau = ketQua\?\.ok === true;/.test(datBan));
   ok('TrangDatBan.astro: Lead chỉ khi khung kết quả là "da-nhan" và có mã, một lần cho mỗi mã',
-     /if \(khungKetQua\?\.dataset\.ketQua === 'da-nhan' && khungKetQua\.dataset\.ma\) guiSuKienMotLan\('Lead', khungKetQua\.dataset\.ma\);/.test(datBan));
+     /if \(khungKetQua\?\.dataset\.ketQua === 'da-nhan' && khungKetQua\.dataset\.ma\) \{\s*guiSuKienMotLan\('Lead', khungKetQua\.dataset\.ma\);/.test(datBan));
   const mua = doc('web/src/components/TrangMuaThitVe.astro');
   // 0113: khách đặt thẳng trên website — InitiateCheckout khi bấm Đặt hàng với giỏ có gói (đã qua chặn giỏ rỗng và
   // chặn bấm đúp), một lần cho mỗi giỏ. Mã đơn và thông tin khách không tới Meta.

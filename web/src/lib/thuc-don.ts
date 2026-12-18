@@ -150,6 +150,14 @@ export async function docThucDon(
   }
 }
 
+/**
+ * Neo (id) của khối một nhóm trên trang Thực đơn: "nhom-" + mã nhóm (ký tự lạ thành "-"). Một hàm cho trang Thực đơn
+ * (id của khối, chip) và các ô món của trang chủ (link tới đúng nhóm của món).
+ */
+export function idNhomThucDon(maNhom: string): string {
+  return `nhom-${maNhom.replace(/[^a-z0-9-]/gi, '-')}`;
+}
+
 /** 125000 → "125.000 đ" — số kiểu Việt, dấu chấm ngăn nghìn, cùng kiểu với trang Mua thịt về. In trong <span data-tien>. */
 export function dinhDangGia(n: number): string {
   return dinhDangTien(n);

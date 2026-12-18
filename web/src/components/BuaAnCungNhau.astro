@@ -1,122 +1,130 @@
 ---
 /**
- * CẢ BỮA, CHO CẢ BÀN — món đi cùng và đồ uống
+ * CẢ BỮA, CHO CẢ BÀN — khối Thực đơn của trang chủ: sáu món có ảnh và giá
  *
- * Giúp người rủ nhóm hình dung cả bữa. Chỉ nhắc các NHÓM món của cuốn menu bản sáng
- * Khánh chốt 11/10/2026 (nhom_mon trong migration 0096). Tên từng món, mô tả,
- * giá nằm ở trang Thực đơn và chỉ hiện khi Khánh công bố — không lặp ở đây.
- * Không dựng combo, khẩu phần hay giá từ một mức chi tiêu dự kiến.
+ * Giúp người rủ nhóm hình dung cả bữa bằng món THẬT của thực đơn đã công bố: nhãn «Thực đơn», tiêu đề, câu dẫn
+ * (g03 của lời văn giao diện), các ô món, dòng chung về ảnh minh họa khi cần, nút "Xem thực đơn".
  *
- * Đồ uống có cồn chỉ được nhắc khi công tắc hien_do_uong_co_con bật — cùng công
- * tắc database dùng để ẩn chúng khỏi thực đơn (luật quảng cáo rượu bia).
+ * Ô món: chọn theo MỘT danh sách ứng viên và luật của lib/mon-trang-chu.ts (chonMonTrangChu) — sáu, bốn hoặc không ô
+ * nào. Tên và giá lấy nguyên từ thuc_don_cong_khai() (docThucDon, ba file pages/ đọc), ảnh từ ANH_CUA_MON — cùng dữ
+ * liệu, cùng ảnh trang Thực đơn dùng. Mỗi ô là MỘT link tới nhóm của món trên trang Thực đơn (idNhomThucDon); tên món
+ * là chữ của link, ảnh alt rỗng (trình đọc màn hình đọc tên một lần); không tấm chi tiết ở đây. Giá chỉ trong
+ * <span data-tien> như trang Thực đơn. Không nhãn trên ảnh: dòng chung «Ảnh món là ảnh minh họa.»
+ * (GHI_ANH_MON_MINH_HOA) dưới các ô, chỉ khi một ô đang hiện ảnh minh họa (coGhiAnhMinhHoaTrangChu).
  *
- * Ảnh mon-an-chia-se là ẢNH MINH HỌA một bữa ăn chung (Khánh cho dùng ngày 11/10/2026):
- * trong ảnh có kim chi và mấy chén món phụ, nhưng câu chữ ở đây KHÔNG kể tên và không hứa
- * món phụ nào — chỉ các nhóm món đã xác nhận bán.
+ * Không danh sách nhóm món, không câu luật rượu bia ở đây (từ 08/12/2026): những thứ đó ở trang Thực đơn. Thực đơn
+ * rỗng hay đọc lỗi: khối vẫn đủ nhãn, tiêu đề, câu dẫn và nút.
  *
- * Bố cục: lời mở và nút "Xem thực đơn" (nút nằm sát đoạn giới thiệu) cạnh ảnh; danh sách
- * nhóm món thành một dải ngang phía dưới. Điện thoại: lời mở → nút → ảnh → danh sách.
+ * Bố cục: điện thoại một cột — lời mở → ô món (hai cột) → dòng ảnh minh họa → nút. Từ 900px: lời mở và nút bên trái,
+ * ô món ba cột bên phải (bốn ô thì bốn cột: không ô lẻ).
  */
 import { chu, dich, duongDanTuongUng } from '../lib/chu';
-import type { NgonNgu, NoiDung } from '../lib/noi-dung';
-import { coAnh } from '../lib/anh';
+import type { NgonNgu } from '../lib/noi-dung';
+import { GHI_ANH_MON_MINH_HOA } from '../lib/anh';
+import { dinhDangGia, idNhomThucDon, type ThucDon } from '../lib/thuc-don';
+import { chonMonTrangChu, coGhiAnhMinhHoaTrangChu } from '../lib/mon-trang-chu';
 import Anh from './Anh.astro';
 import BieuTuong from './BieuTuong.astro';
 
-interface Props { ngonNgu: NgonNgu; noiDung: NoiDung; }
-const { ngonNgu, noiDung: nd } = Astro.props;
+interface Props { ngonNgu: NgonNgu; thucDon: ThucDon; }
+const { ngonNgu, thucDon } = Astro.props;
 const tChung = chu(ngonNgu);
-const coCon = nd.hien_do_uong_co_con === true;
-// Ảnh chưa dựng cỡ: KHÔNG dựng khung chờ ảnh (khung xám --kem-dam trên dải xám nhạt chỉ là một vùng
-// trống không nói gì) — lời mở khi đó trải hết bề ngang.
-const coAnhBua = !!coAnh('mon-an-chia-se', '3x2');
 const t = dich(ngonNgu, {
   hieu: { vi: 'Thực đơn', en: 'The menu', ko: '메뉴' },
-  // \u00a0: "for the" không tách — "for" không đứng một mình cuối dòng.
-  tieuDe: { vi: 'Cả bữa, cho cả bàn', en: 'A whole meal, for\u00a0the whole table', ko: '테이블 모두를 위한 한 끼' },
+  //  : "for the" không tách — "for" không đứng một mình cuối dòng.
+  tieuDe: { vi: 'Cả bữa, cho cả bàn', en: 'A whole meal, for the whole table', ko: '테이블 모두를 위한 한 끼' },
+  // vi: g03 của lời văn giao diện (bo_gach → dung, 07/12/2026). en, ko giữ như trước (không dấu gạch).
   dan: {
-    vi: 'Bên cạnh bò nướng, Beeftown có món ăn kiểu Hàn – Âu và đồ uống để cả bàn cùng gọi, cùng chia.',
+    vi: 'Bên cạnh bò nướng, Beeftown có món ăn kiểu Hàn và kiểu Âu, có cả đồ uống để cả bàn cùng gọi, cùng chia.',
     en: 'Alongside the grill, Beeftown has Korean and Western dishes and drinks for the whole table to order and share.',
     ko: '구이와 함께 곁들일 한식·양식 메뉴와 음료도 있어요. 테이블에서 함께 주문해 나눠 드세요.',
   },
-  // Cùng tên cột với trang Thực đơn ("요리" ở tiếng Hàn).
-  monAn: { vi: 'Món ăn', en: 'Dishes', ko: '요리' },
-  doUong: { vi: 'Đồ uống', en: 'Drinks', ko: '음료' },
-  goiThem: { vi: 'Gọi thêm', en: 'Add-ons', ko: '추가 주문' },
 });
-// Tên nhóm lấy từ lib/chu.ts — MỘT bộ tên cho trang chủ và trang Thực đơn (thực đơn chốt 01/12/2026, migration
-// 0129), đúng thứ tự nhóm của thực đơn. Không lẩu, không soju.
-const MON_AN = [tChung.nhomSalad, tChung.nhomCom, tChung.nhomMi, tChung.nhomMien, tChung.nhomCanh, tChung.nhomMonThem];
-const DO_UONG = [tChung.nhomNuocEp, tChung.nhomNuocNgot, tChung.nhomNuocSuoi,
-  ...(coCon ? [tChung.nhomSignature, tChung.nhomBia] : [])];
+const urlThucDon = duongDanTuongUng('/thuc-don', ngonNgu);
+const cacO = chonMonTrangChu(thucDon);
+const ghiAnh = coGhiAnhMinhHoaTrangChu(cacO);
 // Tiêu đề tách ở dấu phẩy: mỗi vế không gãy giữa chừng ("Cả bữa," / "cho cả bàn").
 const veTieuDe = t.tieuDe.split(/(?<=,)\s+/u);
+// Bề rộng ô thật sự hiện ra (khung 1200px, lề clamp(20px, 5vw, 40px), khe 12px): 2 cột dưới 900px; từ 900px ô món
+// chiếm 7/11 khung (trừ khe cột 64px), 3 cột (4 cột khi bốn ô).
+const SIZES = '(min-width: 1280px) 230px, (min-width: 900px) 19vw, calc(50vw - 26px)';
 ---
 <section class="muc be-kem-dam bacn" aria-labelledby="bacn-tieu-de">
-  <div class:list={['khung', 'bacn-luoi', { 'khong-anh': !coAnhBua }]}>
+  <div class:list={['khung', 'bacn-luoi', { 'khong-mon': cacO.length === 0 }]}>
     <div class="bacn-mo">
       <p class="hieu">{t.hieu}</p>
       <h2 id="bacn-tieu-de">{veTieuDe.map((ve, i) => <>{i > 0 && ' '}<span class="cau">{ve}</span></>)}</h2>
       <p class="dan">{t.dan}</p>
-      <div class="hang-nut">
-        <a class="nut nut-chinh" href={duongDanTuongUng('/thuc-don', ngonNgu)}>{tChung.xemMenu}<BieuTuong ten="mui-ten" /></a>
-      </div>
     </div>
-    {coAnhBua && (
-      <div class="bacn-anh">
-        <Anh id="mon-an-chia-se" ngonNgu={ngonNgu} khung="3x2" khungNho="4x3" thayBang="ban-nuong"
-             sizes="(min-width: 1280px) 620px, (min-width: 900px) 50vw, calc(100vw - 40px)" />
-      </div>
+    {cacO.length > 0 && (
+      <ul class:list={['bacn-mon', { 'bon-o': cacO.length === 4 }]} role="list" data-bacn-mon>
+        {cacO.map(({ mon, nhomMa, idAnh }) => (
+          <li>
+            <a class="the bacn-o" href={`${urlThucDon}#${idNhomThucDon(nhomMa)}`} data-bacn-o={mon.ma}>
+              <Anh id={idAnh} ngonNgu={ngonNgu} khung="1x1" sizes={SIZES} alt="" nhanChung />
+              <span class="bacn-o-chu">
+                <span class="bacn-o-ten">{mon.ten}</span>{' '}
+                {mon.gia !== null && <span class="bacn-o-gia"><span data-tien>{dinhDangGia(mon.gia)}</span></span>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
     )}
-    <div class="bacn-nhom">
-      <div class="bacn-mon-an">
-        <h3>{t.monAn}</h3>
-        <ul>{MON_AN.map(m => <li>{m}</li>)}</ul>
-      </div>
-      <div class="bacn-do-uong">
-        <h3>{t.doUong}</h3>
-        <ul>{DO_UONG.map(m => <li>{m}</li>)}</ul>
-        {coCon && <p class="nho bacn-luat">{tChung.luatRuou}</p>}
-      </div>
-      <div>
-        <h3>{t.goiThem}</h3>
-        <ul><li>{tChung.setSot}</li></ul>
-      </div>
+    {ghiAnh && <p class="nho bacn-ghi-anh" data-bacn-ghi-anh>{GHI_ANH_MON_MINH_HOA[ngonNgu]}</p>}
+    <div class="hang-nut bacn-nut">
+      <a class="nut nut-chinh" href={urlThucDon}>{tChung.xemMenu}<BieuTuong ten="mui-ten" /></a>
     </div>
   </div>
 </section>
 
 <style>
-  /* Một cột: lời mở + nút → ảnh → danh sách nhóm món. */
-  .bacn-luoi { display: grid; gap: var(--k-6); grid-template-columns: minmax(0, 1fr); }
+  /* Điện thoại một cột: lời mở → ô món → dòng ảnh minh họa → nút. */
+  .bacn-luoi {
+    display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--k-5);
+    grid-template-areas: "mo" "mon" "ghi" "nut";
+  }
+  /* Không có ô món: chỉ hai vùng, để hai hàng rỗng không cộng thêm hai khoảng cách giữa lời mở và nút. */
+  .bacn-luoi.khong-mon { grid-template-areas: "mo" "nut"; }
+  .bacn-mo { grid-area: mo; }
   .bacn-mo h2 .cau { display: inline-block; }
-  .bacn-mo .dan { margin: 0 0 var(--k-5); }
+  .bacn-mo .dan { margin: 0; }
+  .bacn-mon { grid-area: mon; }
+  .bacn-ghi-anh { grid-area: ghi; margin: calc(-1 * var(--k-2)) 0 0; color: var(--chu-phu); }
+  .bacn-nut { grid-area: nut; }
 
-  /* Danh sách nhóm món: nét đỏ phía trên, đọc như mục lục của tờ thực đơn.
-     Điện thoại hai cột: Món ăn bên trái; Đồ uống và Gọi thêm xếp chồng bên phải. */
-  .bacn-nhom {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--k-5);
-    padding-top: var(--k-5); border-top: 2px solid var(--do);
+  /* Ô món: thẻ không đệm, ảnh vuông sát mép trên, tên rồi giá đỏ. Hai cột; các ô cùng hàng cao bằng nhau. */
+  .bacn-mon {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--k-3);
   }
-  .bacn-mon-an { grid-row: 1 / span 2; }
-  .bacn-nhom h3 {
-    font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
-    color: var(--do-sau); margin: 0 0 var(--k-3);
+  .bacn-mon li { display: flex; min-width: 0; }
+  .bacn-o {
+    display: flex; flex-direction: column; flex: 1; min-width: 0;
+    padding: 0; overflow: clip; text-decoration: none; color: var(--chu-chinh);
   }
-  .bacn-nhom h3:lang(ko) { letter-spacing: .04em; }   /* chữ Hangul không giãn như chữ in hoa Latin */
-  .bacn-nhom ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  .bacn-nhom li { font-weight: 600; line-height: 1.4; }
-  .bacn-luat { margin: var(--k-3) 0 0; max-width: 32ch; }
+  .bacn-o :global(.anh) { border-radius: 0; }
+  /* Phần chữ đệm như ô món trang Thực đơn (.tdo-chu): 12px dưới 600px, 16px từ 600px (do-giao-dien.mjs, mục 6). */
+  .bacn-o-chu { display: flex; flex-direction: column; gap: var(--k-1); padding: var(--k-3); flex: 1; }
+  @media (min-width: 600px) { .bacn-o-chu { padding: var(--k-4); } }
+  .bacn-o-ten { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .bacn-o-gia { margin-top: auto; font-weight: 700; color: var(--nhan); white-space: nowrap; }
+  .bacn-o:focus-visible { outline: 3px solid var(--vong-focus); outline-offset: 3px; }
+  .bacn-o:active { border-color: var(--chu-chinh); }
+  @media (hover: hover) { .bacn-o:hover { border-color: var(--chu-chinh); } .bacn-o:hover .bacn-o-ten { text-decoration: underline; } }
+  @media (forced-colors: active) { .bacn-o:focus-visible { outline-color: Highlight; } }
 
   @media (min-width: 900px) {
-    /* Lời mở bên trái, ảnh bên phải (cân giữa theo chiều dọc); danh sách thành dải ngang dưới cả hai. */
-    .bacn-luoi { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--k-8); row-gap: var(--k-7); align-items: center; }
-    .bacn-luoi.khong-anh { grid-template-columns: minmax(0, 1fr); }
-    .bacn-nhom { grid-column: 1 / -1; grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1.2fr); gap: var(--k-7); padding-top: var(--k-6); }
-    .bacn-mon-an { grid-row: auto; }
-    /* Sáu nhóm món ăn và các nhóm đồ uống (ba, hay bảy khi công tắc đồ uống có cồn bật) chia hai cột con,
-       đọc hết cột trái rồi sang cột phải — dải ngang thấp, không kéo dài khối. */
-    :is(.bacn-mon-an, .bacn-do-uong) ul { display: block; columns: 2; column-gap: var(--k-5); }
-    :is(.bacn-mon-an, .bacn-do-uong) li { break-inside: avoid; margin-bottom: 6px; }
+    /* Lời mở và nút bên trái; ô món bên phải, dòng ảnh minh họa ngay dưới ô món. */
+    .bacn-luoi {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: var(--k-8); row-gap: var(--k-5);
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas: "mo mon" "nut mon" ". ghi";
+    }
+    .bacn-luoi.khong-mon { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "mo" "nut"; }
+    .bacn-nut { align-self: start; }
+    .bacn-ghi-anh { margin: 0; }
+    .bacn-mon { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--k-4); }
+    .bacn-mon.bon-o { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 </style>

@@ -17,17 +17,21 @@ thẳng file `.ts` của `src/lib/`. Tìm test của một file: `cd crm && npm 
 | Mua thịt về trả trước qua VNPay (IPN, trang kết quả, đèn Thanh toán VNPay) | `README.md`, "VNPay cho Mua thịt về" | `src/lib/vnpay.ts`, `src/lib/vnpay-hook.ts`, `src/lib/xu-ly-form.ts` (`luotDatHang`, `luotTraLai`, `xuLyKetQuaVnpay`), `src/components/TrangKetQuaVnpay.astro`, `src/pages/hook/vnpay-ipn.ts` |
 | Trợ lý Trang — khung nhắn tin tư vấn chọn bò ở Mua thịt về (Claude trong Edge Function, sổ học `/noi-bo/tro-ly`, đèn Trợ lý Trang) | `README.md`, "Trợ lý Trang" | `src/lib/tro-ly-trang.ts`, `src/components/TroLyTrang.astro`, `src/lib/tieng-viet-trang.ts` (chép đúng từng byte sang thư mục hàm), `src/lib/tro-ly-noi-bo.ts`, `src/pages/noi-bo/tro-ly.astro`; lời dặn và một lượt: `crm/supabase/functions/tro-ly-trang/` |
 | Đặt bàn, tuyển dụng | `README.md`, "Cấu trúc" | `src/lib/dat-ban.ts`, `src/lib/nop-ho-so.ts`, `src/lib/xu-ly-form.ts` |
-| Trang Các phần thịt bò (`/phan-thit-bo`: tên, vị trí, cách nướng sáu phần bò ở quầy (bảng giá 04/12/2026) và gói LA Galbi — trang Mua thịt về trỏ tới `#pb-<id>` qua `src/lib/ten-phan-thit.ts`, gói Top Blade tới `#pb-loi-vai-nguyen-gan`; ảnh thật của người khác, nguồn và giấy phép) | đầu file `src/lib/phan-bo.ts` (nguồn sự thật và chữ không được viết), `cong-cu/anh/NGUON-ANH-PHAN-BO.md`, `THIET-KE.md` mục 7 "Ảnh các phần thịt" | `src/lib/phan-bo.ts` (chữ vi/en/ko), `src/components/TrangPhanBo.astro`, `AnhPhanBo.astro`, `src/lib/so-do-con-bo.ts`; kiểm thử `crm/test/test-cong-khai-phan-bo.mjs` |
+| Link ngắn cho tiểu sử mạng xã hội (`beeftown.vn/tiktok`, `/fb`, `/ig`, `/zalo` → đặt bàn có utm) | đầu file `src/lib/link-ngan.ts` | `src/lib/link-ngan.ts`, `src/pages/tiktok.ts`, `fb.ts`, `ig.ts`, `zalo.ts` |
+| Trang Các phần thịt bò (`/phan-thit-bo`: tên, vị trí, cách nướng sáu phần bò ở quầy (bảng giá 04/12/2026) và gói LA Galbi — trang Mua thịt về trỏ tới `#pb-<id>` qua `src/lib/ten-phan-thit.ts`, gói Top Blade tới `#pb-loi-vai-nguyen-gan`; ảnh thật của người khác, nguồn và giấy phép) | đầu file `src/lib/phan-bo.ts` (nguồn sự thật và chữ không được viết), `cong-cu/anh/NGUON-ANH-PHAN-BO.md`, `THIET-KE.md` mục 7 "Ảnh các phần thịt" | `src/lib/phan-bo.ts` (chữ vi/en/ko), `src/components/TrangPhanBo.astro` (hàng chip, thẻ gập — `THIET-KE.md` mục 1, "Trang Các phần thịt bò"), `AnhPhanBo.astro`; kiểm thử `crm/test/test-cong-khai-phan-bo.mjs`, `kiem-tra/trinh-duyet.mjs` nhóm 14 với danh sách câu `kiem-tra/chu-phan-thit-bo.json` |
+| Bài kiến thức (`/kien-thuc`, `/kien-thuc/<bài>`: chỉ tiếng Việt; chưa có bài đã tới ngày đăng thì 404 và không vào sitemap; chữ bài đi qua cầu nối GPT rồi Khánh duyệt, không viết tay) | đầu file `src/lib/kien-thuc.ts` (cách thêm một bài, luật kiemTraBai, ảnh dựng 720/800/1080 theo luật cỡ PageSpeed, ảnh chính tải ngay, số ngày ủ chỉ được khi cùng câu có mã nguồn: `timChuoiCamBai` của `src/lib/chuoi-cam.js`, bộ quét `kiem-tra/chu-hien-ra.mjs`) | file bài `src/lib/bai-kien-thuc/<bài>.ts` nạp vào `BAI_KIEN_THUC`; khung `src/components/TrangBaiKienThuc.astro`, `HinhKienThuc.astro` (hình và bảng số gập), `NguonKienThuc.astro`; link từ trang khác (chỉ trang tiếng Việt, chỉ khi có bài đã đăng): chân trang `ChanTrang.astro` cột Thông tin, mục "Kiến thức" trên hàng menu máy tính của `DauTrang.astro`, dòng "Đọc thêm" cuối hỏi đáp của `TrangPhanBo.astro` (`BAI_DOC_THEM_PHAN_BO`); kiểm thử `crm/test/test-cong-khai-kien-thuc.mjs` (bài mẫu `crm/test/bai-kien-thuc-mau.mjs`) |
 | Màn `/noi-bo` (CRM) | `README.md`, "Giao diện nội bộ", "Tiếng Anh ở giao diện nội bộ" | `src/pages/noi-bo/`, `src/lib/gui-noi-bo.ts`, `src/lib/cau-noi-bo.ts` |
 | Kho | bảng "Kho" bên dưới | `src/pages/noi-bo/kho/`, `src/lib/kho/` |
 | Zalo OA | `README.md`, "Zalo" | `src/lib/zalo.ts`, `src/lib/zalo-gui.ts`, `src/pages/noi-bo/zalo/` |
 | Messenger | `README.md`, "Messenger" | `src/pages/hook/messenger.ts`, `src/lib/messenger.ts` |
+| Gửi đủ menu qua Messenger (nhân viên trả lời mẫu "menu" → Edge Function gửi nốt các trang menu; đèn Gửi menu qua Messenger) | `README.md`, "Gửi đủ menu qua Messenger" | `crm/supabase/functions/messenger-gui-menu/xu-ly.ts` (`CAU_MO_DAU_MENU`, `PHIEN_BAN_GRAPH`), migration `0134`; đèn: `src/lib/suc-khoe.ts` |
 | iPOS / FABi | `KHO.md` mục 3j | `src/pages/hook/ipos/`, `src/lib/kho/ipos.ts`, `src/lib/kho/ipos-hook.ts`, `src/lib/kho/ipos-dong-bo.ts`; file nhập món `mon-fabi.xlsx.ts` (`?da_co=` của extension `mo-rong-fabi/README.md`) |
 | Sức khỏe hệ thống, báo động | `README.md`, "Sức khỏe hệ thống", "Báo động" | `src/lib/suc-khoe.ts`, `src/lib/bao-dong-chinh-sach.ts`, `src/components/SucKhoeHeThong.astro` |
 | Việc chạy theo giờ (cron) | `wrangler.toml` | `src/worker.ts` (hàm `scheduled`) |
 | Bản dịch tự động Anh / Hàn | `README.md`, "Bản dịch tự động" | `src/lib/may-dich.ts`, `src/lib/ban-dich.ts` |
 | Meta Pixel | `README.md`, "Meta Pixel" | `src/lib/meta-pixel.ts` |
 | Thẻ Google của Google Ads (gtag.js) | `README.md`, "Thẻ Google" | `src/lib/google-tag.ts` |
+| Máy nội bộ không tải thẻ Google (trình duyệt đã mở `/noi-bo`, máy thử: không lượt nào tới GA4, Google Ads) | `README.md`, "Máy nội bộ không gửi lượt nào"; đầu file `src/lib/luot-noi-bo.ts` | `src/lib/luot-noi-bo.ts`, `src/components/DanhDauLuotNoiBo.astro` (in ở `layouts/NoiBo.astro`, `layouts/Kho.astro`), `LA_MAY_NOI_BO` trong `src/lib/google-tag.ts`; kiểm thử `crm/test/test-cong-khai-google-tag.mjs` nhóm 1d |
 | SEO trang công khai (tiêu đề, mô tả, JSON-LD giờ mở cửa và Product + Offer, HSTS, Cache-Control, phông tự phát) | đầu file từng file bên cạnh; `crm/test/test-cong-khai-seo.mjs` liệt kê điều đang được giữ | tiêu đề, mô tả: `src/pages/*.astro` và `src/lib/chu.ts` (`tieuDeTrangChu`, `moTaNgan`); `src/layouts/Trang.astro`; `src/lib/gio-mo-cua.ts`, `src/lib/mua-thit-ve.ts` (`sanPhamJsonLd`), `src/lib/trang-cong-khai.ts` (`dongTrangThai`, `tinhTrangKhaiTruong`); `src/lib/header-https.ts` + `src/worker.ts` (trả lời của Worker); `public/_headers` (file tĩnh); `public/phong/` + `src/styles/chung.css` (phông) |
 | Video đào tạo (YouTube Không công khai, nhúng cho nhân viên; tài khoản học viên chỉ mở trang này) | `README.md`, "Video đào tạo" | `src/lib/video-dao-tao.ts`, `src/pages/noi-bo/dao-tao.astro`; học viên: `src/middleware.ts`, `src/lib/dieu-huong-noi-bo.ts` (`chuyenHuongHocVien`), `src/lib/kho/nhan-vien.ts` |
 
@@ -73,6 +77,15 @@ Thêm một trang kho: làm đủ 8 bước của `KHO.md` mục 7. Câu databas
 - Giờ Việt Nam: `src/lib/gio-vn.ts` (`homNayVn`, `namVn`, `congNgay`, `docGioVnDiaPhuong`). Không tự cộng 7 tiếng.
 - Ghi dữ liệu và câu báo là **cùng một `await`**: mất mạng, hết giờ, lỗi 500 không bao giờ thành câu "đã lưu".
 - File `src/lib` mới đọc bảng: xếp vào `CHAY_DA_DANG_NHAP` (`crm/test/test-hop-dong-web.mjs`).
+- Tốc độ trang (PageSpeed 14/12/2026): ảnh có bản nhỏ cỡ ô nhỏ nhất — ảnh món 160 / 320 / 480 / 800, ảnh phần bò
+  200 / 320 / 400 / 640; ảnh màn đầu trang chủ: bản trình duyệt chọn theo `sizes` (bản ĐẦU TIÊN đủ mật độ) không quá
+  1,15 lần cỡ cần trên tám màn hình (nhóm 8, `crm/test/test-cong-khai-anh.mjs`; Chromium thật đo lại ở
+  `kiem-tra/trinh-duyet.mjs` nhóm 10b), dựng bằng `cong-cu/anh/tao-co-anh.py`. CSS nhúng trong trang
+  (`build.inlineStylesheets: 'always'`, `kiem-tra/trinh-duyet.mjs`): không thêm file CSS riêng hay stylesheet ngoài
+  (ngoại lệ duy nhất đã có: phông Noto Sans KR của Google Fonts, chỉ ở trang tiếng Hàn, `layouts/Trang.astro`).
+- Trang chủ lúc chưa cuộn: thanh điều hướng đáy không được đè lên link, nút hay ô chọn nào (PageSpeed 14/12/2026 trừ
+  điểm trợ năng vì link «Theo dõi Beeftown» nằm dưới thanh). Màn đầu (`.kmd`) nằm trên thanh bằng z-index; thêm thứ
+  bấm được vào màn đầu hay đổi z-index thì chạy `kiem-tra/trinh-duyet.mjs` nhóm 5e (`thu-day-du.mjs` nhóm 20 với dữ liệu).
 - `/noi-bo` và kho: trạng thái phân biệt bằng chữ, dấu, nét — không màu xanh hay vàng (skill thiết kế).
 - Beeftown Cân đóng gói cả `src/lib/gio-vn.ts` và một số file `src/lib/kho/` (`can-tma.ts`, `chung.ts`, `danh-muc.ts`,
   `danh-muc-can.ts`, `ma-giam.ts`, `tang.ts`, `anh.ts`): sửa chúng thì chạy cả kiểm thử của `can-app/` (`can-app/CLAUDE.md`).
@@ -85,6 +98,7 @@ npm run quet                                 # build KHÔNG database rồi quét
 npm run thu-trinh-duyet -- --khong-build     # trình duyệt thật, không database (sau npm run quet)
 npm run thu-day-du                           # trình duyệt thật, Supabase giả (đã nối database)
 npm run thu-day-du -- --chi 12               # chỉ vài nhóm (cả thu-trinh-duyet) — sửa nhanh một chỗ; CI chạy hết
+npm run thu-day-du -- --phan 2/3             # một phần trong ba (CI chạy ba phần trên ba máy; PHAN_CI trong file)
 ```
 
 `--khong-build` chỉ dùng ngay sau `npm run quet`. `npm run quet` và `npm run thu-trinh-duyet` (không kèm

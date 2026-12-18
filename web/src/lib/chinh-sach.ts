@@ -98,9 +98,9 @@ export const CHINH_SACH: Readonly<Record<KhoaChinhSach, TrangChinhSach>> = {
           ko: '이 약관은 beeftown.vn의 [포장 구매](/mua-thit-ve) 페이지에서 하신 주문에 적용돼요. 주문하기를 누르시면 이 약관에 동의하시는 거예요.',
         },
         {
-          vi: 'Hàng bán qua web: thịt bò mát, thịt bò đông lạnh và kim chi cải thảo hộp 500 g.',
-          en: 'Sold on the website: chilled beef, frozen beef and napa cabbage kimchi in 500 g boxes.',
-          ko: '웹사이트에서 판매하는 상품은 냉장 소고기, 냉동 소고기, 500 g 통 배추김치예요.',
+          vi: 'Hàng bán qua web: thịt bò mát và kim chi cải thảo hộp 500 g.',
+          en: 'Sold on the website: chilled beef and napa cabbage kimchi in 500 g boxes.',
+          ko: '웹사이트에서 판매하는 상품은 냉장 소고기, 500 g 통 배추김치예요.',
         },
       ] },
       { tieuDe: { vi: 'Bên bán', en: 'The seller', ko: '판매자' }, khoi: [

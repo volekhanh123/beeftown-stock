@@ -396,9 +396,19 @@ const yeuCau = form => new Request('https://beeftown.vn/mua-thit-ve', {
   method: 'POST', body: new URLSearchParams([...form].map(([k, v]) => [k, String(v)])),
   headers: { 'content-type': 'application/x-www-form-urlencoded', 'cf-connecting-ip': '203.0.113.9' },
 });
+/**
+ * Menu trang của gói trong formMau: lượt đặt đọc lại menu trước khi ghi (không giao thịt đông lạnh —
+ * test-mua-thit-khong-giao-dong-lanh.mjs). Gói này giao được; mọi kiểm tra dưới đây vẫn nói về lời gọi ghi đơn.
+ */
+const MENU_DONG = [{ san_pham_ma: 'ribeye-cap', loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten: 'Ribeye with Cap',
+  ten_vi: 'Ribeye with Cap', mo_ta: null, cach_dung: null, so_gam: 200, gia: 400000, tam_het: false }];
 function clientGia(traLoi) {
   const goiDb = [];
-  return { goiDb, client: { rpc: async (ham, ts) => { goiDb.push({ ham, ts }); return traLoi; } } };
+  return { goiDb, client: { rpc: async (ham, ts) => {
+    if (ham === 'mua_thit_ve_cong_khai') return { data: MENU_DONG, error: null };
+    goiDb.push({ ham, ts });
+    return traLoi;
+  } } };
 }
 async function imLog(fn) {
   const cu = console.error;
@@ -463,7 +473,14 @@ await nhom('9 · MẤT MẠNG: supabase-js THẬT TRÊN FETCH GIẢ (mat-mang)',
   const goiFetch = [];
   const clientThat = () => createClient('https://thu-khong-that.supabase.co', 'khoa-anon-gia', {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: { fetch: async (url, init) => { goiFetch.push({ url: String(url), than: init?.body }); return traLoiGia(init); } },
+    global: { fetch: async (url, init) => {
+      // Menu trang (đọc lại trước khi ghi) luôn trả lời đúng: các kiểu hỏng dưới đây là của lời gọi ghi đơn.
+      if (String(url).endsWith('/rest/v1/rpc/mua_thit_ve_cong_khai')) {
+        return new Response(JSON.stringify(MENU_DONG), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      goiFetch.push({ url: String(url), than: init?.body });
+      return traLoiGia(init);
+    } },
   });
   const duong = nn => (nn === 'vi' ? '/mua-thit-ve' : `/${nn}/buy-meat`);
 

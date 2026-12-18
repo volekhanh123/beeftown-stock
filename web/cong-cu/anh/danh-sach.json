@@ -6,25 +6,532 @@
     "fx, fy (0..1): điểm lấy nét — tâm của vùng cắt, tính trên ảnh gốc (0,0 là góc trên trái). Đã chỉnh sau khi xem ảnh đã cắt.",
     "rong: các bề rộng cần xuất, không lớn hơn vùng cắt của ảnh gốc (script không phóng to; crm/test/test-cong-khai-anh.mjs kiểm).",
     "tach_nen { le, duoi }: ảnh đã tách nền (kênh trong suốt) — KHÔNG cắt: script cắt sát phần có hình rồi đặt vào khung trong suốt đúng tỷ lệ,",
-    "chừa lề 'le' ở trên, trái, phải và dải trống 'duoi' ở đáy (phần của chiều cao khung) cho nhãn 'Ảnh minh họa' nằm ngay dưới món.",
-    "Một khung có thể khai 'tach_nen' riêng (le, duoi) đè lên mục chung: khung 1x1 bề rộng 200/320 của ảnh món là ảnh nhỏ 128px của hàng món gọn",
-    "trên điện thoại (dưới 600px) — dải đáy 20 % (≈ 26px) vừa nhãn một dòng (≈ 22px). Hai ảnh tartare (ảnh có nền) có khung 4x5 nhỏ cắt sát đáy ảnh:",
-    "nhãn nằm trên phần mặt bàn dưới đĩa.",
+    "chừa lề 'le' ở trên, trái, phải và dải trống 'duoi' ở đáy (phần của chiều cao khung); một khung có thể khai 'tach_nen' riêng đè lên mục chung.",
+    "Từ 07/12/2026 không ảnh nào trên trang dùng tach_nen (ảnh món tách nền của cuốn menu cũ đã bỏ). Ngày 14/12/2026 14 ảnh món quán chụp tách nền",
+    "bằng code đi qua đường này rồi được thay cùng ngày bằng ảnh ChatGPT vẽ lại trên nền trắng (đợt 6); script vẫn giữ đường này.",
     "Mục 'anh': ảnh đang đặt trên trang — script dựng cỡ. Mục 'du_phong': ảnh đã có file gốc nhưng CHƯA đặt ở trang nào —",
     "script KHÔNG dựng cỡ (không để file ảnh chết trong repo). Đặt ảnh dự phòng lên trang: chuyển nó sang mục 'anh', khai khung, chạy lại script.",
     "nguon, đợt 1 (bảy ảnh hero-vi-gas … bo-xeo-vi): ChatGPT tạo ngày 11/10/2026, gọi qua Codex CLI bằng gói Plus của Khánh; ảnh mẫu đưa cho",
     "ChatGPT là ảnh minh họa trong Brand Guideline (bàn gỗ sáng, bát đĩa màu kem, ghế đỏ, vỉ gas viền thép). File PNG gốc nằm NGOÀI repo, trên máy",
     "Khánh: thư mục Beeftown_Web_Redesign_2026-10-11/03_Anh-ChatGPT. Khánh cho đưa lên trang ngày 11/10/2026: bàn tay người thì được, mặt người thì không.",
-    "nguon, đợt 2 (26 ảnh mon-…, uong-… của trang Thực đơn): lấy từ artifact 'Beeftown — Menu' (cuốn menu in bản sáng, Cuốn C nền sáng, Version 45,",
-    "Khánh chốt 11/10/2026). Ảnh món ăn và ảnh ba ly không cồn là ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026 rồi tách nền; ba ly signature và",
-    "hai món tartare lấy từ menu chuẩn 29/09/2026 của quán (ghi chú dự án gọi là 'ảnh đã duyệt', CHƯA rõ ảnh chụp thật hay ảnh dựng). File gốc nằm NGOÀI repo.",
+    "nguon, đợt 2 (26 ảnh mon-…, uong-… của cuốn menu bản sáng 11/10/2026): BỎ ngày 07/12/2026 cùng ảnh sot-cham; bo-cat-lat chuyển sang 'du_phong'.",
     "nguon, đợt 3 (bốn ảnh tạm quay-chon-bo, mua-thit-mat, mua-thit-dong-lanh, mua-kim-chi): ChatGPT tạo ngày 10/11/2026, gọi qua Codex CLI bằng",
     "tài khoản ChatGPT của Khánh (Codex chạy trong phiên Claude Code trên cloud, Khánh đăng nhập bằng mã thiết bị); ảnh mẫu phong cách là bo-cat-lat.",
     "Khánh quyết cùng ngày: quầy và ảnh sản phẩm Mua thịt về dùng ảnh AI tạm tới khi có ảnh chụp thật; lối vào, thang máy vẫn là khung đồ họa.",
     "File PNG gốc nằm NGOÀI repo (thư mục tạm của phiên; bản gửi Khánh kèm PR).",
-    "Toàn bộ là ẢNH MINH HỌA: trang luôn ghi 'Ảnh minh họa' (DANH_MUC_ANH.minhHoa = true). Danh sách tài sản: web/THIET-KE.md, mục 7."
+    "Từ 07/12/2026 ba ảnh mua-thit-mat, mua-thit-dong-lanh, mua-kim-chi nằm ở mục 'du_phong': thẻ Mua thịt về dùng ảnh chụp thật của trang Các phần thịt bò",
+    "hay khung trống (bảng web/src/lib/anh-goi.ts), không dùng ảnh minh họa.",
+    "nguon, đợt 4 (24 ảnh mon-menu-… của trang Thực đơn, 07/12/2026, Khánh: 'Lấy các ảnh trong menu đi'): 21 ảnh trong menu in (ảnh món cắt từ menu in",
+    "ngày 26/11/2026, ô vuông 800 px nền giấy kem, cũng là ảnh trên menu QR), 1 ảnh trong menu QR (rau cuốn) và 2 ảnh quán chụp 24/10 (F04, F09).",
+    "File gốc nằm NGOÀI repo, tên <id>.jpg. Một khung 1x1 cho cả ô lưới (160, 480) lẫn tấm chi tiết món (800, hiện trong khung 4:3).",
+    "Ảnh minh họa: trang ghi 'Ảnh minh họa' trên ảnh (DANH_MUC_ANH.minhHoa = true); riêng trang Thực đơn ghi MỘT dòng chung sau nhóm cuối có ảnh",
+    "(Khánh 07/12/2026), không nhãn trên từng ảnh món. Danh sách tài sản: web/THIET-KE.md, mục 7.",
+    "Màn đầu trang chủ (07/12/2026): ảnh thật dau-trang-cat-bo (T10) thay hero-vi-gas; trang chủ bỏ dải Quầy chọn bò và dải Rủ cả nhà,",
+    "nên hero-vi-gas, bo-van-mo-can, bua-an-cung-ban chuyển sang 'du_phong' (file gốc vẫn ở ngoài repo, file đã dựng đã xóa).",
+    "Khối Cả bữa của trang chủ đổi sang sáu ô món có ảnh và giá (08/12/2026): mon-an-chia-se chuyển sang 'du_phong' (file đã dựng đã xóa).",
+    "Trang Đến Beeftown (07/12/2026): bước 3 chỉ còn chữ, nên quay-chon-bo cũng chuyển sang 'du_phong' (file đã dựng đã xóa).",
+    "nguon, đợt 5 (12/12/2026, Khánh: 'Bạn bắt đầu replace các ảnh trong thư viện vào nhé'): ảnh chụp thật lấy từ thư viện ảnh của quán",
+    "(Google Drive Beeftown_Footage, chụp 07 đến 11/12/2026) thay 13 ảnh món của trang Thực đơn, 4 ảnh phan-bo-… của người khác và thêm",
+    "phan-bo-loi-vai-nguyen-gan, quay-tu-thit (bước 3 trang Đến Beeftown có lại ảnh, ảnh thật, không dùng lại quay-chon-bo). File gốc cắt sẵn",
+    "nằm NGOÀI repo: Claude outputs/Anh_that_web_2026-12-12/goc, tên <id>-<khung>.jpg (sRGB, không EXIF, cạnh dài 1600 px).",
+    "nguon, đợt 6 (14/12/2026, Khánh: 'Duyệt, vẽ đủ 24'; 'Không, đừng ghi ảnh minh họa', 'Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ'):",
+    "22 ảnh món đang bán của trang Thực đơn là ảnh ChatGPT vẽ lại (cầu nối Codex, gpt-6-luna) TỪ ẢNH QUÁN CHỤP trong thư viện ảnh của quán: cùng món,",
+    "cùng đồ đựng, chụp thẳng từ trên xuống (bánh gạo chụp chéo để thấy sợi phô mai), nền trắng. Code đẩy nền về trắng tinh và canh món (kể cả bóng)",
+    "chiếm 88 % ô, 1200 × 1200, tên <id>.png, không kênh trong suốt. Không nhãn (minhHoa false) là quyết định của Khánh: ảnh AI vẽ lại từ ảnh thật",
+    "của chính món đó. F19 và F26 tạm gỡ khỏi trang cùng ngày (chưa có ảnh quán chụp), giữ ảnh ChatGPT vẽ 12/12/2026, có nhãn.",
+    "File gốc NGOÀI repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web.",
+    "14/12/2026 (PageSpeed): 24 ảnh món thêm bề rộng 320 (ô Bữa ăn cùng nhau rộng 177 đến 230 px phải tải bản 480 vì chỉ có 160 và 480);",
+    "năm ảnh phần bò quán chụp thêm 200 và 320 (ô gói ở trang chủ rộng 104 hoặc 128 px phải tải bản 400). phan-bo-loi-vai, phan-bo-la-galbi",
+    "(ảnh Pixabay) giữ 400 / 640: file gốc không có trên máy lúc dựng. Hai mon-menu .jpg lấy từ Claude outputs/Anh_that_web_2026-12-12/goc.",
+    "Màn đầu trang chủ từ 14/12/2026 (Khánh: \"Tôi nghĩ ảnh này cần thay về ảnh nướng và các phần ăn\", rồi \"Chọn A\"): ảnh thật dau-trang-ban-nuong",
+    "(bàn nướng đầy món, thư viện ảnh của quán) thay dau-trang-cat-bo; dau-trang-cat-bo chuyển sang 'du_phong' (file gốc ở ngoài repo, file đã dựng đã xóa).",
+    "Đổi ảnh là đổi id (tên file mới): trình duyệt giữ ảnh /anh/ một ngày theo tên file (web/public/_headers), ghi đè cùng tên thì khách cũ còn thấy ảnh cũ.",
+    "15/12/2026 (PageSpeed): dải 5x2 của ảnh màn đầu thêm 640 và 960. Điện thoại đo của Lighthouse (412 px, mật độ 1,75) hiện dải rộng 372 px, cần 651 px, mà chỉ có 480 / 800 / 1200 nên tải bản 800. Nhóm 8 của crm/test/test-cong-khai-anh.mjs tính bản Chrome chọn từ sizes của KhoiMoDau.astro trên tám màn hình: đổi ảnh màn đầu về sau cũng phải qua. Thêm 720 và 1080 cùng ngày: đo bằng Chromium thật, trình duyệt lấy bản ĐẦU TIÊN đủ mật độ (không lùi về bản nhỏ hơn), nên ở 412 px @1,75 vẫn lấy 800 dù có 640; 720 vừa cho máy đo (cần 651) và iPhone SE (cần 670), 1080 cho Pixel (cần 977) và iPhone 390 px (cần 1050)."
   ],
   "anh": {
+    "dau-trang-ban-nuong": {
+      "mo_ta": "Bàn nướng của quán nhìn từ trên xuống: bếp nướng tròn âm bàn có bò đang nướng và các chén sốt, quanh là mì lạnh, tartare bò, cơm chiên, cơm trộn bát đá, miến xào, canh và rau — màn đầu trang chủ (KhoiMoDau) từ 14/12/2026: dải thấp 5:2 trên điện thoại, khung 4:5 từ 900px. Ảnh thật của quán, không thấy mặt người.",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_BanDayMon_Anh10.jpg, bộ ảnh chụp tại quán ngày 11/12/2026): đổi sang sRGB, bỏ EXIF, thu về 1600 × 2400, thành dau-trang-ban-nuong.jpg (ngoài repo: Claude outputs/Anh_dau_trang_2026-12-14/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh, không chỉnh màu",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ ảnh này cần thay về ảnh nướng và các phần ăn\" (ảnh dau-trang-cat-bo), rồi chọn A trong bốn ảnh của bộ BanDayMon (bảng Claude outputs/Anh_dau_trang_2026-12-14/00_BANG_CHON_ANH_DAU_TRANG.jpg): \"Chọn A\""
+      },
+      "goc": "dau-trang-ban-nuong.jpg",
+      "khung": {
+        "5x2": { "fx": 0.5, "fy": 0.47, "rong": [480, 640, 720, 800, 960, 1080, 1200] },
+        "4x5": { "fx": 0.5, "fy": 0.5, "rong": [480, 720, 1000] }
+      }
+    },
+    "phan-bo-dau-than-ngoai": {
+      "mo_ta": "Khay đầu thăn ngoại của quán, tem cân Beeftown ghi \"Đầu thăn ngoại\": ảnh chụp thật của quán; trang Các phần thịt bò và thẻ gói Ribeye with Cap của Mua thịt về",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-05_6KhayTrenBan_Anh01.jpg): khay giữa hàng dưới, nắn thẳng phối cảnh theo bốn góc khay, xoay khay nằm ngang, khung 4:3 cho cạnh ngắn của khay vừa chiều cao ảnh (cả năm khay một kiểu), cân màu theo giấy tem trắng, thành phan-bo-dau-than-ngoai-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-dau-than-ngoai-4x3_nguyen.jpg cùng thư mục; bản cắt trước ngày làm đồng bộ ở goc/_truoc_khay_dong_bo",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\", rồi Khánh 12/12/2026: \"Căn bản là các phần thịt nhìn chưa đồng bộ kìa\" (cả bộ ảnh phần thịt cùng một kiểu khay); thay ảnh của Tiago Morheto (Pexels)"
+      },
+      "goc": "phan-bo-dau-than-ngoai-4x3.jpg",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [200, 320, 400, 640, 720, 800, 1080] }
+      }
+    },
+    "phan-bo-de-suon": {
+      "mo_ta": "Khay dẻ sườn bò của quán nhìn từ trên xuống, tem cân Beeftown ghi \"Dẻ sườn bò (Finger Ribs)\": ảnh chụp thật của quán; trang Các phần thịt bò và thẻ gói Galbisal của Mua thịt về",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-05_6KhayTrenBan_Anh01.jpg): khay trái hàng trên, nắn thẳng phối cảnh theo bốn góc khay, xoay khay nằm ngang, khung 4:3 cho cạnh ngắn của khay vừa chiều cao ảnh (cả năm khay một kiểu), cân màu theo giấy tem trắng, thành phan-bo-de-suon-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-de-suon-4x3_nguyen.jpg cùng thư mục; bản cắt trước ngày làm đồng bộ ở goc/_truoc_khay_dong_bo",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\", rồi Khánh 12/12/2026: \"Căn bản là các phần thịt nhìn chưa đồng bộ kìa\" (cả bộ ảnh phần thịt cùng một kiểu khay); thay ảnh của 홍대앞고깃집 (Pixabay)"
+      },
+      "goc": "phan-bo-de-suon-4x3.jpg",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [200, 320, 400, 640] }
+      }
+    },
+    "phan-bo-diem-than": {
+      "mo_ta": "Khay diềm thăn bò thái lát của quán nhìn từ trên xuống, tem cân Beeftown ghi \"(Outside Skirt)\": ảnh chụp thật của quán; trang Các phần thịt bò và thẻ gói Outside Skirt của Mua thịt về",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-09_KhayTrongBep_Anh01.jpg): khay phải hàng giữa, nắn thẳng phối cảnh theo bốn góc khay, xoay khay nằm ngang, khung 4:3 cho cạnh ngắn của khay vừa chiều cao ảnh (cả năm khay một kiểu), cân màu theo giấy tem trắng, thành phan-bo-diem-than-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-diem-than-4x3_nguyen.jpg cùng thư mục; bản cắt trước ngày làm đồng bộ ở goc/_truoc_khay_dong_bo",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\", rồi Khánh 12/12/2026: \"Căn bản là các phần thịt nhìn chưa đồng bộ kìa\" (cả bộ ảnh phần thịt cùng một kiểu khay); thay ảnh của T.Tseng (CC BY 2.0) đã chỉnh bằng AI"
+      },
+      "goc": "phan-bo-diem-than-4x3.jpg",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [200, 320, 400, 640] }
+      }
+    },
+    "phan-bo-nac-vai": {
+      "mo_ta": "Khay nạc vai bò của quán nhìn từ trên xuống, tem cân Beeftown ghi \"Nạc vai bò (Chuck Eye Roll)\": ảnh chụp thật của quán; trang Các phần thịt bò",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh01.jpg): khay duy nhất, nắn thẳng phối cảnh theo bốn góc khay, xoay khay nằm ngang, khung 4:3 cho cạnh ngắn của khay vừa chiều cao ảnh (cả năm khay một kiểu), cân màu theo giấy tem trắng, thành phan-bo-nac-vai-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-nac-vai-4x3_nguyen.jpg cùng thư mục; bản cắt trước ngày làm đồng bộ ở goc/_truoc_khay_dong_bo",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\", rồi Khánh 12/12/2026: \"Căn bản là các phần thịt nhìn chưa đồng bộ kìa\" (cả bộ ảnh phần thịt cùng một kiểu khay); thay ảnh của BlackRiv (Pixabay)"
+      },
+      "goc": "phan-bo-nac-vai-4x3.jpg",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [200, 320, 400, 640] }
+      }
+    },
+    "phan-bo-loi-vai": {
+      "mo_ta": "Miếng lõi vai bò đã lọc gân — ảnh chụp thật (xem NGUON-ANH-PHAN-BO.md)",
+      "nguon": {
+        "cong_cu": "Ảnh chụp thật của người khác, giấy phép cho dùng lại — web/cong-cu/anh/NGUON-ANH-PHAN-BO.md",
+        "da_chon": "cắt 4:3 từ ảnh tải về; không qua công cụ tạo ảnh"
+      },
+      "goc": "phan-bo-loi-vai-4x3.jpg",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
+      }
+    },
+    "phan-bo-loi-vai-nguyen-gan": {
+      "mo_ta": "Khay lõi vai bò nguyên gân của quán, tem cân Beeftown ghi \"Lõi vai bò nguyên gân (Oyster Blade)\": ảnh chụp thật của quán; trang Các phần thịt bò (mục lõi vai bò nguyên gân, trước đây là khung trống) và thẻ gói Top Blade của Mua thịt về",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-05_6KhayTrenBan_Anh01.jpg): khay trái hàng dưới, nắn thẳng phối cảnh theo bốn góc khay, xoay khay nằm ngang, khung 4:3 cho cạnh ngắn của khay vừa chiều cao ảnh (cả năm khay một kiểu), cân màu theo giấy tem trắng, thành phan-bo-loi-vai-nguyen-gan-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-loi-vai-nguyen-gan-4x3_nguyen.jpg cùng thư mục; bản cắt trước ngày làm đồng bộ ở goc/_truoc_khay_dong_bo",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\", rồi Khánh 12/12/2026: \"Căn bản là các phần thịt nhìn chưa đồng bộ kìa\" (cả bộ ảnh phần thịt cùng một kiểu khay); trước đây chưa có ảnh"
+      },
+      "goc": "phan-bo-loi-vai-nguyen-gan-4x3.jpg",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [200, 320, 400, 640] }
+      }
+    },
+    "phan-bo-la-galbi": {
+      "mo_ta": "Những lát thịt bò đã ướp trên khay đen — ảnh chụp thật (xem NGUON-ANH-PHAN-BO.md)",
+      "nguon": {
+        "cong_cu": "Ảnh chụp thật của người khác, giấy phép cho dùng lại — web/cong-cu/anh/NGUON-ANH-PHAN-BO.md",
+        "da_chon": "cắt 4:3 từ ảnh tải về; không qua công cụ tạo ảnh"
+      },
+      "chat_luong": { "avif": 45, "webp": 60 },
+      "goc": "phan-bo-la-galbi-4x3.jpg",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
+      }
+    },
+    "mat-tien": {
+      "mo_ta": "Mặt tiền tòa nhà 63 Hồ Tùng Mậu nhìn từ dưới đường: biển đỏ Beeftown trên cùng, GS25 ở tầng trệt — khối Địa chỉ và lối lên của trang Đến Beeftown (LenTang3, anhMatTien). Ảnh chụp thật của quán, không người, không món.",
+      "nguon": {
+        "cong_cu": "Ảnh chụp thật tại 63 Hồ Tùng Mậu, 01/12/2026 (file gốc 1500 × 2000 ngoài repo: Claude outputs/Anh_mat_tien_2026-12-01/beeftown-mat-tien-63-ho-tung-mau-loi-vao-canh-gs25.jpg — chép thành mat-tien-3x4.jpg trước khi chạy script)",
+        "da_chon": "cắt 4:5 giữa ảnh (bỏ một dải trời và vỉa hè), giữ cả biển Beeftown lẫn biển GS25; không qua công cụ tạo ảnh"
+      },
+      "goc": "mat-tien-3x4.jpg",
+      "khung": {
+        "4x5": { "fx": 0.5, "fy": 0.5, "rong": [400, 640, 960] }
+      }
+    },
+    "mon-menu-tartare": {
+      "mo_ta": "Tartare bò hoa tuyết (F03): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_TartareBoHoaTuyet_Anh05.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-tartare.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
+      },
+      "goc": "mon-menu-tartare.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-caesar": {
+      "mo_ta": "Caesar Salad (F01): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CaesarSalad_Anh05.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-caesar.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
+      },
+      "goc": "mon-menu-caesar.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-salad-bo": {
+      "mo_ta": "Salad bò (F24): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_SaladBo_Anh10.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-salad-bo.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
+      },
+      "goc": "mon-menu-salad-bo.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-com-trung-ca": {
+      "mo_ta": "Cơm trứng cá phô mai (F04): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_ComTrungCaPhoMai_Anh07.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-com-trung-ca.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
+      },
+      "goc": "mon-menu-com-trung-ca.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-com-tron-bo-song": {
+      "mo_ta": "Cơm trộn bò sống cay (F19): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu in của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; thịt bò sống vẽ theo ảnh Beeftown_Footage/03_MonAn/2026-12-11_BoSongTronCay_Anh01.jpg của thư viện; ảnh vuông 1024 × 1024 thành mon-menu-com-tron-bo-song.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
+        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu in"
+      },
+      "goc": "mon-menu-com-tron-bo-song.jpg",
+      "khung": {
+        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-com-tron-han": {
+      "mo_ta": "Cơm trộn Hàn Quốc (F05): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_ComTronHanQuoc_Anh04.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-com-tron-han.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
+      },
+      "goc": "mon-menu-com-tron-han.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-com-chien": {
+      "mo_ta": "Cơm chiên kimchi bò (F06): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_ComChienKimchiBo_Anh05.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-com-chien.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
+      },
+      "goc": "mon-menu-com-chien.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-mi-y-bulgogi": {
+      "mo_ta": "Mì Ý sốt kem bò Bulgogi (F25): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MiY_KemBoBulgogi_Anh06.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-mi-y-bulgogi.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
+      },
+      "goc": "mon-menu-mi-y-bulgogi.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-mi-y-bo-bam": {
+      "mo_ta": "Mì Ý bò bằm sốt cà chua (F09): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MiY_BoBamSotCaChua_Anh07.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-mi-y-bo-bam.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
+      },
+      "goc": "mon-menu-mi-y-bo-bam.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-mi-y-tom": {
+      "mo_ta": "Mì Ý tôm sốt kem cà chua (F26): ảnh ChatGPT vẽ, ảnh minh họa; trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "ChatGPT vẽ ngày 12/12/2026 (cầu nối Codex, gpt-6-luna): món và chén bát theo ảnh món trong menu in của quán, góc chụp từ trên xuống, bàn gỗ sáng và ánh sáng theo ảnh quán chụp 11/12/2026; ảnh vuông 1024 × 1024 thành mon-menu-mi-y-tom.jpg (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ChatGPT (công cụ tạo ảnh, qua Codex CLI), rồi cân màu bằng code như ảnh quán; ảnh AI nên là ảnh minh họa (minhHoa: true, trang có dòng chung «Ảnh món là ảnh minh họa.»)",
+        "da_chon": "Khánh 12/12/2026: \"ChatGPT vẽ món thiếu\"; thay ảnh trong menu in"
+      },
+      "goc": "mon-menu-mi-y-tom.jpg",
+      "khung": {
+        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-mien-xao": {
+      "mo_ta": "Miến xào chảo nóng (F10): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MienXaoChaoNong_Anh04.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-mien-xao.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
+      },
+      "goc": "mon-menu-mien-xao.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-mi-lanh": {
+      "mo_ta": "Mì lạnh cay đặc trưng (F11): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_MiLanhCay_Anh06.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-mi-lanh.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
+      },
+      "goc": "mon-menu-mi-lanh.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-canh-kimchi": {
+      "mo_ta": "Canh kimchi (F12): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CanhKimchi_Anh11.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-canh-kimchi.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
+      },
+      "goc": "mon-menu-canh-kimchi.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-canh-mala": {
+      "mo_ta": "Canh đậu phụ mala (F27): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CanhDauPhuMala_Anh05.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-canh-mala.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
+      },
+      "goc": "mon-menu-canh-mala.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-canh-tuong-dau": {
+      "mo_ta": "Canh tương đậu (F13): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_CanhTuongDau_Anh10.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-canh-tuong-dau.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
+      },
+      "goc": "mon-menu-canh-tuong-dau.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-khoai-tay": {
+      "mo_ta": "Khoai tây chiên kimchi bò (F28): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_KhoaiTayChienKimchiBo_Anh11.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-khoai-tay.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
+      },
+      "goc": "mon-menu-khoai-tay.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-kem": {
+      "mo_ta": "Kem (F30): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-12-11_Kem_Anh08.jpg): ảnh chụp món thật từ trên xuống ngày 11/12/2026, kèm ảnh cận cảnh 2026-12-11_Kem_Anh02.jpg cùng thư mục, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-kem.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
+      },
+      "goc": "mon-menu-kem.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-banh-gao": {
+      "mo_ta": "Bánh gạo phô mai (F29): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/03_MonAn/2026-10-24_BanhGaoPhoMai_Clip03.mp4): khung hình cảnh dao nhấc sợi phô mai của video quay món thật ngày 24/10/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-banh-gao.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp chéo để thấy sợi phô mai, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\""
+      },
+      "goc": "mon-menu-banh-gao.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-rau-cuon": {
+      "mo_ta": "Rau cuốn (S02): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/02_Kimchi/2026-12-11_BoRauCuon4Sot_Anh02.jpg): hộp rau trong ảnh bộ rau cuốn, kimchi và bốn chén sốt chụp ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-rau-cuon.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\"; \"Hình như kimchi và 4 loại sốt có ảnh đó bạn kiếm lại\""
+      },
+      "goc": "mon-menu-rau-cuon.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-sot-pho-mai": {
+      "mo_ta": "Sốt phô mai (S03): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/02_Kimchi/2026-12-11_BoRauCuon4Sot_Anh02.jpg): chén sốt trắng trong ảnh bộ rau cuốn, kimchi và bốn chén sốt chụp ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-sot-pho-mai.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\"; \"Hình như kimchi và 4 loại sốt có ảnh đó bạn kiếm lại\""
+      },
+      "goc": "mon-menu-sot-pho-mai.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-sot-tare": {
+      "mo_ta": "Sốt Tare Nhật Bản (S04): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/02_Kimchi/2026-12-11_BoRauCuon4Sot_Anh02.jpg): chén sốt nâu sẫm trong ảnh bộ rau cuốn, kimchi và bốn chén sốt chụp ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-sot-tare.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\"; \"Hình như kimchi và 4 loại sốt có ảnh đó bạn kiếm lại\""
+      },
+      "goc": "mon-menu-sot-tare.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-sot-ssamjang": {
+      "mo_ta": "Sốt Ssamjang Hàn Quốc (S05): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/02_Kimchi/2026-12-11_BoRauCuon4Sot_Anh02.jpg): chén sốt đỏ cam trong ảnh bộ rau cuốn, kimchi và bốn chén sốt chụp ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-sot-ssamjang.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\"; \"Hình như kimchi và 4 loại sốt có ảnh đó bạn kiếm lại\""
+      },
+      "goc": "mon-menu-sot-ssamjang.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-dau-ot": {
+      "mo_ta": "Dầu ớt cay (S06): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/02_Kimchi/2026-12-11_BoRauCuon4Sot_Anh02.jpg): chén dầu ớt trong ảnh bộ rau cuốn, kimchi và bốn chén sốt chụp ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-dau-ot.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\"; \"Hình như kimchi và 4 loại sốt có ảnh đó bạn kiếm lại\""
+      },
+      "goc": "mon-menu-dau-ot.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "mon-menu-kimchi": {
+      "mo_ta": "Kimchi (S07): ảnh quán chụp, ChatGPT vẽ lại cho đồng bộ (nền trắng); trang Thực đơn, ô vuông của lưới món và tấm chi tiết món",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/02_Kimchi/2026-12-11_BoRauCuon4Sot_Anh02.jpg): chén kimchi trong ảnh bộ rau cuốn, kimchi và bốn chén sốt chụp ngày 11/12/2026, là ảnh mẫu đưa cho ChatGPT; ảnh vẽ lại thành mon-menu-kimchi.png 1200 × 1200 (nền trắng, không kênh trong suốt; ngoài repo: Claude outputs/Anh_mon_web_2026-12-13/goc_web)",
+        "cong_cu": "ChatGPT vẽ lại ngày 14/12/2026 (cầu nối Codex, gpt-6-luna) từ ảnh quán chụp: cùng món, cùng đồ đựng, chụp thẳng từ trên xuống, nền trắng, sáng từ trên trái; code đẩy nền về trắng tinh và canh khung. Ảnh AI vẽ lại từ ảnh thật của chính món này; không nhãn là quyết định của Khánh (da_chon)",
+        "da_chon": "Khánh 14/12/2026: \"Tôi nghĩ thay vì xài code, thì cứ dựa vào chatGPT … prompt ra ảnh mới cũng được\", \"Duyệt, vẽ đủ 24\", \"Không, đừng ghi ảnh minh họa\", \"Vì nó vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ\"; \"Hình như kimchi và 4 loại sốt có ảnh đó bạn kiếm lại\""
+      },
+      "goc": "mon-menu-kimchi.png",
+      "khung": {
+        "1x1": { "rong": [160, 320, 480, 800] }
+      }
+    },
+    "tu-ben-kia-duong": {
+      "mo_ta": "63 Hồ Tùng Mậu nhìn từ bên kia đường: biển đỏ Beeftown trên cùng, GS25 ở tầng trệt — bước 1 của \"Ba bước tới bàn\", trang Đến Beeftown (TrangDenBeeftown). Ảnh chụp thật của quán, không người, không món.",
+      "nguon": {
+        "cong_cu": "Ảnh chụp thật tại 63 Hồ Tùng Mậu, 01/12/2026 (file 2000 × 1235 ngoài repo: Claude outputs/UI_Beeftown_2026-12-07/2_AnhThat/chon/mat-tien-nhin-tu-duong__MT03.jpg — cắt vùng x 713, y 170, 1288 × 966 thành tu-ben-kia-duong-4x3.jpg trước khi chạy script)",
+        "da_chon": "vùng 4:3 giữ biển Beeftown ở trên và biển GS25 ở đáy; bỏ biển cho thuê văn phòng, ban công nhà bên và màn hình quảng cáo có số điện thoại của nơi khác; không qua công cụ tạo ảnh"
+      },
+      "goc": "tu-ben-kia-duong-4x3.jpg",
+      "chat_luong": { "avif": 45, "webp": 62 },
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640, 960] }
+      }
+    },
+    "bien-hieu": {
+      "mo_ta": "Hai biển đỏ của Beeftown ở hai tầng trên cùng, nhìn từ dưới đường — bước 2 của \"Ba bước tới bàn\", trang Đến Beeftown (TrangDenBeeftown). Ảnh chụp thật của quán, không người, không món.",
+      "nguon": {
+        "cong_cu": "Ảnh chụp thật tại 63 Hồ Tùng Mậu, 01/12/2026 (file 2000 × 1500 ngoài repo: Claude outputs/UI_Beeftown_2026-12-07/2_AnhThat/chon/bien-hieu-den-beeftown__MT02.jpg — chép thành bien-hieu-4x3.jpg trước khi chạy script)",
+        "da_chon": "giữ nguyên khung 4:3; bề rộng lớn nhất 960 px: dòng chữ pháp lý nhỏ trên biển không đọc được; không qua công cụ tạo ảnh"
+      },
+      "goc": "bien-hieu-4x3.jpg",
+      "chat_luong": { "avif": 45, "webp": 62 },
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640, 960] }
+      }
+    },
+    "quay-tu-thit": {
+      "mo_ta": "Hai tủ mát cửa kính của quán xếp đầy khay thịt bò, tường gạch phía sau: bước 3 của \"Ba bước tới bàn\", trang Đến Beeftown (TrangDenBeeftown). Ảnh chụp thật của quán, không người, không món.",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-07_TuThit_Anh01.jpg): cắt 4:3 thành quay-tu-thit-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 12/12/2026: \"Bạn bắt đầu replace các ảnh trong thư viện vào nhé\"; vùng 4:3 giữ trọn hai tủ và bức tường gạch, bỏ phần sàn; bước 3 trước đây chỉ có chữ"
+      },
+      "goc": "quay-tu-thit-4x3.jpg",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640, 960] }
+      }
+    },
+    "kt-thit-bo-mat-tam-thit": {
+      "mo_ta": "Hình số liệu \"Tâm thịt ở đâu?\" của bài kiến thức Thịt bò mát là gì (/kien-thuc/thit-bo-mat-la-gi), ngay sau đoạn đầu mục 1: mặt cắt đầu thăn ngoại, chấm đỏ ở tâm thịt, que đo, mũi tên lạnh từ ngoài vào, ba mốc làm mát và nhiệt độ khi chở (TCVN 12429-2:2020).",
+      "nguon": {
+        "tu": "Bộ infographic của bài 1 (ngoài repo: .beeftown-noidung/infographic/B1b_tam_thit, bản ra/B1b_tam_thit_2160x2700.png), chép thành kt-thit-bo-mat-tam-thit-4x5.png 2160 × 2700 (ngoài repo: .beeftown-noidung/infographic/goc_web)",
+        "cong_cu": "tranh màu nước ChatGPT vẽ ngày 15/12/2026 (cầu nối Codex, không chữ trong tranh); chữ, số, logo và khung dựng bằng code (dung/build.py, HTML chụp thành PNG)",
+        "da_chon": "Khánh duyệt bài 1 ngày 15/12/2026: \"Duyệt rồi, đưa bài lên PR #277 nhé\"; minhHoa false: tranh màu nước, không giống ảnh chụp (lib/kien-thuc.ts, THÊM MỘT BÀI bước 2)"
+      },
+      "chat_luong": { "avif": 45, "webp": 55 },
+      "goc": "kt-thit-bo-mat-tam-thit-4x5.png",
+      "khung": {
+        "4x5": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
+      }
+    },
+    "kt-thit-bo-mat-nhiet-do": {
+      "mo_ta": "Hình số liệu thang nhiệt độ của bài kiến thức Thịt bò mát là gì (/kien-thuc/thit-bo-mat-la-gi), sau đoạn thịt đông lạnh của mục 1: thịt nóng, thịt mát, thịt đông lạnh theo nhiệt độ (TCVN 12429-2:2020, TCVN 7047:2020); bản web, không câu mời đọc bài.",
+      "nguon": {
+        "tu": "Bộ infographic của bài 1 (ngoài repo: .beeftown-noidung/infographic/B1_thang_nhiet_do, bản ra/B1_thang_nhiet_do_web_2160x2700.png), chép thành kt-thit-bo-mat-nhiet-do-4x5.png 2160 × 2700 (ngoài repo: .beeftown-noidung/infographic/goc_web)",
+        "cong_cu": "ba tranh màu nước ChatGPT vẽ ngày 15/12/2026 (cầu nối Codex, gpt-6-luna, ảnh mẫu là ảnh đầu thăn ngoại; không chữ trong tranh); chữ, số, logo và khung dựng bằng code (dung/build.py, HTML chụp thành PNG)",
+        "da_chon": "Khánh duyệt bài 1 ngày 15/12/2026: \"Duyệt rồi, đưa bài lên PR #277 nhé\"; minhHoa false: tranh màu nước, không giống ảnh chụp (lib/kien-thuc.ts, THÊM MỘT BÀI bước 2)"
+      },
+      "chat_luong": { "avif": 45, "webp": 55 },
+      "goc": "kt-thit-bo-mat-nhiet-do-4x5.png",
+      "khung": {
+        "4x5": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
+      }
+    }
+  },
+  "du_phong": {
+    "dau-trang-cat-bo": {
+      "mo_ta": "Bàn tay đeo găng giữ khối thịt bò tươi có vân mỡ trên thớt đỏ, con dao cắt lát từ bên trái — từng ở màn đầu trang chủ (KhoiMoDau) từ 07/12 tới 14/12/2026, thay bằng dau-trang-ban-nuong. Ảnh thật của quán, không thấy mặt người.",
+      "nguon": {
+        "cong_cu": "Ảnh chụp thật trong bếp Beeftown, bếp gửi qua Zalo (tháng 11/2026); bản 1500 × 2000 trong bộ ảnh thật đã chọn (T10)",
+        "da_chon": "T10 — đang cắt lát, thấy vân mỡ và lưỡi dao; tên phần thịt chưa được bếp xác nhận nên mô tả và alt không gọi tên phần"
+      },
+      "goc": "dau-trang-cat-bo.jpg",
+      "khung": {
+        "5x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] },
+        "4x5": { "fx": 0.5, "fy": 0.5, "rong": [480, 720, 1000] }
+      }
+    },
+    "mon-an-chia-se": {
+      "mo_ta": "Đĩa bò nướng cắt lát giữa bàn gỗ sáng, nhìn từ trên xuống; quanh là salad, cơm, canh, kim chi, hai chén rau trộn, hai chén sốt — từng ở khối Cả bữa của trang chủ (BuaAnCungNhau) tới 08/12/2026, khi khối đó đổi sang sáu ô món có ảnh và giá. Các món phụ là hình minh họa, trang không hứa món nào.",
+      "nguon": {
+        "cong_cu": "ChatGPT · gọi qua Codex CLI · 11/10/2026",
+        "da_chon": "lần tạo duy nhất"
+      },
+      "goc": "mon-an-chia-se-3x2.png",
+      "khung": {
+        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] },
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
+      }
+    },
     "hero-vi-gas": {
       "mo_ta": "Bàn tay cầm kẹp đặt lát bò sống lên vỉ gas tròn viền thép giữa bàn gỗ sáng; đĩa bò sống, chén sốt, rau xà lách — màn đầu trang chủ (KhoiMoDau). Bản ngang và bản dọc cùng một cảnh: vỉ lưới thép, bàn tay từ bên trái; bản dọc tạo lại từ bản ngang làm ảnh mẫu.",
       "nguon": {
@@ -51,40 +558,6 @@
         "1x1": { "fx": 0.5, "fy": 0.535, "rong": [480, 800, 1122] }
       }
     },
-    "bo-cat-lat": {
-      "mo_ta": "Những lát bò sống có vân mỡ xếp trên đĩa sứ màu kem, cạnh chiếc kẹp gắp, mặt bàn gỗ sáng — phần Bò tại quầy của trang Thực đơn",
-      "nguon": {
-        "cong_cu": "ChatGPT · gọi qua Codex CLI · 11/10/2026",
-        "da_chon": "lần tạo duy nhất"
-      },
-      "goc": "bo-cat-lat-3x2.png",
-      "khung": {
-        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
-      }
-    },
-    "sot-cham": {
-      "mo_ta": "Ba chén sốt chấm đặt trước đĩa bò nướng cắt lát và lá xà lách, có đôi đũa gỗ — nhóm Món ăn của trang Thực đơn (alt trên trang KHÔNG ghi số chén: set sốt thật chưa chốt số loại)",
-      "nguon": {
-        "cong_cu": "ChatGPT · gọi qua Codex CLI · 11/10/2026",
-        "da_chon": "lần tạo duy nhất"
-      },
-      "goc": "sot-cham-4x3.png",
-      "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
-      }
-    },
-    "mon-an-chia-se": {
-      "mo_ta": "Đĩa bò nướng cắt lát giữa bàn gỗ sáng, nhìn từ trên xuống; quanh là salad, cơm, canh, kim chi, hai chén rau trộn, hai chén sốt — khối Cả bữa của trang chủ (BuaAnCungNhau). Các món phụ là hình minh họa, trang không hứa món nào.",
-      "nguon": {
-        "cong_cu": "ChatGPT · gọi qua Codex CLI · 11/10/2026",
-        "da_chon": "lần tạo duy nhất"
-      },
-      "goc": "mon-an-chia-se-3x2.png",
-      "khung": {
-        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] },
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
-      }
-    },
     "bua-an-cung-ban": {
       "mo_ta": "Nhiều bàn tay cùng gắp bò nướng trên vỉ gas tròn giữa bàn gỗ sáng, không thấy mặt ai; quanh là cơm, rau cuốn, kim chi, các chén món phụ và ba ly nước màu vàng nhạt — dải đỏ Rủ cả nhà, cả nhóm của trang chủ (DiCungNhom). Các món phụ là hình minh họa, trang không hứa món nào.",
       "nguon": {
@@ -97,366 +570,8 @@
         "4x3": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
       }
     },
-    "mon-tartare-bo-hoa-tuyet": {
-      "mo_ta": "Tartare bò hoa tuyết (F03): lát bò sống xếp như cánh hoa trên đĩa gốm kem, phủ phô mai bào, lòng đỏ ở giữa; ảnh chữ nhật đứng có nền bàn gỗ — cắt vuông quanh đĩa (bỏ phần nền phía trên); khung 4:5 nhỏ cho hàng món gọn trên điện thoại: cắt sát đáy ảnh để nhãn nằm trên mặt bàn, không đè lên món. Trang Thực đơn, nhóm Món đặc trưng",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-tartare-bo-hoa-tuyet.jpg",
-        "cong_cu": "lấy từ menu chuẩn 29/09/2026 của quán — ghi chú dự án gọi là \"ảnh đã duyệt\", CHƯA rõ là ảnh chụp thật hay ảnh dựng (vì vậy vẫn gắn nhãn \"Ảnh minh họa\")",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-tartare-bo-hoa-tuyet.jpg",
-      "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.5, "rong": [480, 800] },
-        "4x5": { "fx": 0.5, "fy": 1, "rong": [200, 320] }
-      }
-    },
-    "mon-com-tron-tartare-bo-cay": {
-      "mo_ta": "Cơm trộn tartare bò cay (F19): bát gốm kem với cơm, bò sống băm phủ lòng đỏ, rau củ, sốt ớt; ảnh chữ nhật đứng có nền bàn gỗ — cắt vuông quanh bát; khung 4:5 nhỏ cho hàng món gọn trên điện thoại: cắt sát đáy ảnh để nhãn nằm trên mặt bàn, không đè lên món. Trang Thực đơn, nhóm Món đặc trưng",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-com-tron-tartare-bo-cay.jpg",
-        "cong_cu": "lấy từ menu chuẩn 29/09/2026 của quán — ghi chú dự án gọi là \"ảnh đã duyệt\", CHƯA rõ là ảnh chụp thật hay ảnh dựng (vì vậy vẫn gắn nhãn \"Ảnh minh họa\")",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-com-tron-tartare-bo-cay.jpg",
-      "khung": {
-        "1x1": { "fx": 0.5, "fy": 0.47, "rong": [480, 800] },
-        "4x5": { "fx": 0.5, "fy": 1, "rong": [200, 320] }
-      }
-    },
-    "mon-lau-kim-chi": {
-      "mo_ta": "Lẩu kim chi (F15) trong nồi inox — trang Thực đơn, nhóm Lẩu",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-lau-kim-chi.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-lau-kim-chi.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-lau-bo-bulgogi": {
-      "mo_ta": "Lẩu bò bulgogi (F16) trong nồi inox — trang Thực đơn, nhóm Lẩu",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-lau-bo-bulgogi.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-lau-bo-bulgogi.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-lau-nam": {
-      "mo_ta": "Lẩu nấm (F20) trong nồi inox — trang Thực đơn, nhóm Lẩu",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-lau-nam.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-lau-nam.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-set-4-sot": {
-      "mo_ta": "Set 4 sốt (S01): khay đen với các chén sốt, rau cuốn, rau củ cắt que, kim chi — trang Thực đơn, dải Bò tại quầy (nhóm Gọi thêm tùy chọn). Alt không đếm số chén, không kể tên kim chi",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-set-4-sot.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-set-4-sot.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-salad-nam": {
-      "mo_ta": "Salad nấm (F21) trong bát kem — trang Thực đơn, nhóm Salad",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-salad-nam.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-salad-nam.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-caesar-salad": {
-      "mo_ta": "Caesar salad (F01) trong bát kem — trang Thực đơn, nhóm Salad",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-caesar-salad.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-caesar-salad.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-mien-tron-han": {
-      "mo_ta": "Miến trộn Hàn (F10) trên chảo đen đặt trên đế gỗ — trang Thực đơn, nhóm Salad",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-mien-tron-han.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-mien-tron-han.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-trung-hap-nui-lua": {
-      "mo_ta": "Trứng hấp núi lửa (F22) trong thố đá — trang Thực đơn, nhóm Món thêm",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-trung-hap-nui-lua.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-trung-hap-nui-lua.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-khoai-tay-chien-sot-bo": {
-      "mo_ta": "Khoai tây chiên sốt bò (F23) kèm cốc sốt phô mai — trang Thực đơn, nhóm Món thêm",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-khoai-tay-chien-sot-bo.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-khoai-tay-chien-sot-bo.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-banh-gao-chien-pho-mai": {
-      "mo_ta": "Bánh gạo chiên phô mai (F18) trên đĩa đen — trang Thực đơn, nhóm Món thêm",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-banh-gao-chien-pho-mai.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-banh-gao-chien-pho-mai.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-canh-kim-chi": {
-      "mo_ta": "Canh kim chi (F12) trong thố đá — trang Thực đơn, nhóm Canh. Alt không viết chữ \"kim chi\" (luật alt không kể tên món phụ)",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-canh-kim-chi.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-canh-kim-chi.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-dau-phu-ham": {
-      "mo_ta": "Đậu phụ hầm (F14) trong thố đá — trang Thực đơn, nhóm Canh",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-dau-phu-ham.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-dau-phu-ham.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-canh-tuong-dau": {
-      "mo_ta": "Canh tương đậu (F13) trong thố đá — trang Thực đơn, nhóm Canh",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-canh-tuong-dau.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-canh-tuong-dau.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-com-kim-chi-bo": {
-      "mo_ta": "Cơm kim chi bò (F06) trên đĩa kem, trứng ốp la — trang Thực đơn, nhóm Cơm",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-com-kim-chi-bo.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-com-kim-chi-bo.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-com-tron-han": {
-      "mo_ta": "Cơm trộn Hàn (F05) trong bát đá, kèm chén tương ớt — trang Thực đơn, nhóm Cơm",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-com-tron-han.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-com-tron-han.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-com-tron-trung-ca": {
-      "mo_ta": "Cơm trộn trứng cá (F04) trong bát đá — trang Thực đơn, nhóm Cơm",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-com-tron-trung-ca.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-com-tron-trung-ca.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-mi-lanh-cay": {
-      "mo_ta": "Mì lạnh cay (F11) trong bát inox — trang Thực đơn, nhóm Mì",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-mi-lanh-cay.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-mi-lanh-cay.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-mi-toowoomba": {
-      "mo_ta": "Mì Toowoomba (F08) trên đĩa đen — trang Thực đơn, nhóm Mì",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-mi-toowoomba.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-mi-toowoomba.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-mi-carbonara": {
-      "mo_ta": "Mì carbonara (F07) trên đĩa đen — trang Thực đơn, nhóm Mì",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-mi-carbonara.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-mi-carbonara.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "mon-mi-bo-sot-ca": {
-      "mo_ta": "Mì bò sốt cà (F09) trên đĩa đen — trang Thực đơn, nhóm Mì",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file mon-mi-bo-sot-ca.webp",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "mon-mi-bo-sot-ca.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.13 },
-      "khung": {
-        "4x3": { "rong": [400, 800] },
-        "1x1": { "rong": [200, 320], "tach_nen": {"le": 0.05, "duoi": 0.2} }
-      }
-    },
-    "uong-milky-cloud-makgeolli": {
-      "mo_ta": "Milky Cloud Makgeolli (D13): ly chân thấp, thức uống trắng sữa, kẹo nghiền, bạc hà — trang Thực đơn, nhóm Signature (đồ uống có cồn, chỉ hiện khi công tắc hien_do_uong_co_con bật)",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file uong-milky-cloud-makgeolli.webp",
-        "cong_cu": "lấy từ menu chuẩn 29/09/2026 của quán — ghi chú dự án gọi là \"ảnh đã duyệt\", CHƯA rõ là ảnh chụp thật hay ảnh dựng (vì vậy vẫn gắn nhãn \"Ảnh minh họa\")",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "uong-milky-cloud-makgeolli.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.12 },
-      "khung": {
-        "4x5": { "rong": [400, 640] }
-      }
-    },
-    "uong-strawberry-crush": {
-      "mo_ta": "Strawberry Crush (D01): ly cao, nước hồng đỏ có ga, dâu sấy, bạc hà — trang Thực đơn, nhóm Signature (đồ uống có cồn)",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file uong-strawberry-crush.webp",
-        "cong_cu": "lấy từ menu chuẩn 29/09/2026 của quán — ghi chú dự án gọi là \"ảnh đã duyệt\", CHƯA rõ là ảnh chụp thật hay ảnh dựng (vì vậy vẫn gắn nhãn \"Ảnh minh họa\")",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "uong-strawberry-crush.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.12 },
-      "khung": {
-        "4x5": { "rong": [400, 640] }
-      }
-    },
-    "uong-berry-rouge-highball": {
-      "mo_ta": "Berry Rouge Highball (D14): ly cao, nước đỏ đậm có ga, bạc hà — trang Thực đơn, nhóm Signature (đồ uống có cồn)",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file uong-berry-rouge-highball.webp",
-        "cong_cu": "lấy từ menu chuẩn 29/09/2026 của quán — ghi chú dự án gọi là \"ảnh đã duyệt\", CHƯA rõ là ảnh chụp thật hay ảnh dựng (vì vậy vẫn gắn nhãn \"Ảnh minh họa\")",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "uong-berry-rouge-highball.webp",
-      "tach_nen": { "le": 0.04, "duoi": 0.12 },
-      "khung": {
-        "4x5": { "rong": [400, 640] }
-      }
-    },
-    "uong-khong-con-ba-ly": {
-      "mo_ta": "Ade chanh dây, ade chanh, nước cam đứng cạnh nhau — ảnh của cả phần Đồ uống trên trang Thực đơn (không gắn với một món; hiện cả khi chưa công bố món nào)",
-      "nguon": {
-        "tu": "artifact \"Beeftown — Menu\" (cuốn C nền sáng, Version 45, Khánh chốt 11/10/2026), file uong-khong-con-ba-ly.png",
-        "cong_cu": "ảnh AI tạo qua cầu nối Codex ngày 09–11/10/2026, rồi tách nền",
-        "da_chon": "ảnh của cuốn menu bản sáng"
-      },
-      "goc": "uong-khong-con-ba-ly.png",
-      "tach_nen": { "le": 0.03, "duoi": 0.14 },
-      "khung": {
-        "3x2": { "rong": [480, 800] }
-      }
-    },
     "quay-chon-bo": {
-      "mo_ta": "Tủ kính mát bày các phần bò sống đóng skin-pack trên khay đen phẳng (quán đóng skin-pack, khay đen), mỗi khay một nhãn trắng không chữ — ảnh tạm cho bước 3 'Ghé quầy chọn bò' của trang Đến Beeftown (TrangDenBeeftown), tới khi có ảnh quầy chụp thật",
+      "mo_ta": "Tủ kính mát bày các phần bò sống đóng skin-pack trên khay đen phẳng (quán đóng skin-pack, khay đen), mỗi khay một nhãn trắng không chữ — ảnh tạm của quầy, dự phòng từ 07/12/2026: màn đầu trang chủ và bước 3 trang Đến Beeftown đều bỏ, không trang nào dùng",
       "nguon": {
         "cong_cu": "ChatGPT · gọi qua Codex CLI · 10/11/2026 (sửa khay đen, skin-pack 11/11/2026)",
         "da_chon": "bản bốn (11/11/2026): sửa từ bản ba (cùng bố cục), chỉ đổi cách đóng gói thành skin-pack thật (khay đen phẳng, màng ôm sát và dán xuống khay) — Khánh nhắc quán đóng skin-pack. Bản ba: đổi khay nhựa trong thành khay đen (Khánh xác nhận khay thật màu đen). Bản hai: sửa từ bản một, chỉ đổi vân mỡ cho vừa như bò Úc nuôi hạt — bản một vân mỡ dày kiểu wagyu, đẹp hơn thịt quán bán, đã bỏ"
@@ -466,8 +581,30 @@
         "4x3": { "fx": 0.5, "fy": 0.5, "rong": [480, 800] }
       }
     },
+    "bo-xeo-vi": {
+      "mo_ta": "Những lát bò đang chín trên vỉ gas tròn viền thép, có một làn hơi nóng — ảnh dự phòng, chưa đặt ở trang nào",
+      "nguon": {
+        "cong_cu": "ChatGPT · gọi qua Codex CLI · 11/10/2026",
+        "da_chon": "lần tạo duy nhất"
+      },
+      "goc": "bo-xeo-vi-4x3.png",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
+      }
+    },
+    "bo-cat-lat": {
+      "mo_ta": "Những lát bò sống có vân mỡ xếp trên đĩa sứ màu kem, cạnh chiếc kẹp gắp, mặt bàn gỗ sáng — phần Bò tại quầy của trang Thực đơn",
+      "nguon": {
+        "cong_cu": "ChatGPT · gọi qua Codex CLI · 11/10/2026",
+        "da_chon": "lần tạo duy nhất"
+      },
+      "goc": "bo-cat-lat-3x2.png",
+      "khung": {
+        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
+      }
+    },
     "mua-thit-mat": {
-      "mo_ta": "Một miếng bò sống (kiểu ribeye, vân mỡ vừa) đóng skin-pack trên khay đen phẳng, nhãn trắng không chữ, trên bàn gỗ sáng cạnh khăn vải kem — ảnh tạm của thẻ sản phẩm thịt mát trang Mua thịt về (MuaThitThe)",
+      "mo_ta": "Một miếng bò sống (kiểu ribeye, vân mỡ vừa) đóng skin-pack trên khay đen phẳng, nhãn trắng không chữ, trên bàn gỗ sáng cạnh khăn vải kem — ảnh tạm cũ của thẻ sản phẩm thịt mát trang Mua thịt về; từ 07/12/2026 là ảnh dự phòng, chưa đặt ở trang nào (thẻ dùng ảnh chụp thật hay khung trống: web/src/lib/anh-goi.ts)",
       "nguon": {
         "cong_cu": "ChatGPT · gọi qua Codex CLI · 10/11/2026 (sửa skin-pack 11/11/2026)",
         "da_chon": "bản hai (11/11/2026): sửa từ bản một (cùng bố cục), chỉ đổi cách đóng gói thành skin-pack thật (khay đen phẳng, màng ôm sát và dán xuống khay) — Khánh nhắc quán đóng skin-pack"
@@ -479,7 +616,7 @@
       }
     },
     "mua-thit-dong-lanh": {
-      "mo_ta": "Những cuộn bò thái mỏng đông lạnh đóng skin-pack trên khay đen phẳng, màng phủ chút sương giá, nhãn trắng không chữ, trên bàn gỗ sáng — ảnh tạm của thẻ sản phẩm thịt đông lạnh trang Mua thịt về (MuaThitThe)",
+      "mo_ta": "Những cuộn bò thái mỏng đông lạnh đóng skin-pack trên khay đen phẳng, màng phủ chút sương giá, nhãn trắng không chữ, trên bàn gỗ sáng — ảnh tạm cũ của thẻ sản phẩm thịt đông lạnh trang Mua thịt về; từ 07/12/2026 là ảnh dự phòng, chưa đặt ở trang nào (quán không giao thịt đông lạnh)",
       "nguon": {
         "cong_cu": "ChatGPT · gọi qua Codex CLI · 10/11/2026 (sửa skin-pack 11/11/2026)",
         "da_chon": "bản hai (11/11/2026): sửa từ bản một, đổi túi hút chân không thành skin-pack trên khay đen phẳng — Khánh nhắc quán đóng skin-pack"
@@ -491,7 +628,7 @@
       }
     },
     "mua-kim-chi": {
-      "mo_ta": "Kim chi cải thảo trong hộp nhựa trong, nắp đặt bên cạnh, đĩa sứ kem có vài miếng kim chi và đôi đũa inox, trên bàn gỗ sáng — ảnh tạm của thẻ kim chi trang Mua thịt về (MuaThitThe)",
+      "mo_ta": "Kim chi cải thảo trong hộp nhựa trong, nắp đặt bên cạnh, đĩa sứ kem có vài miếng kim chi và đôi đũa inox, trên bàn gỗ sáng — ảnh tạm cũ của thẻ kim chi trang Mua thịt về; từ 07/12/2026 là ảnh dự phòng, chưa đặt ở trang nào (thẻ kim chi là khung trống: web/src/lib/anh-goi.ts)",
       "nguon": {
         "cong_cu": "ChatGPT · gọi qua Codex CLI · 10/11/2026",
         "da_chon": "lần tạo duy nhất"
@@ -500,99 +637,6 @@
       "khung": {
         "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 800] },
         "1x1": { "fx": 0.5, "fy": 0.5, "rong": [200, 320] }
-      }
-    },
-    "phan-bo-dau-than-ngoai": {
-      "mo_ta": "Miếng đầu thăn ngoại (ribeye) sống trên thớt gỗ — ảnh chụp thật (xem NGUON-ANH-PHAN-BO.md)",
-      "nguon": {
-        "cong_cu": "Ảnh chụp thật của người khác, giấy phép cho dùng lại — web/cong-cu/anh/NGUON-ANH-PHAN-BO.md",
-        "da_chon": "cắt 4:3 từ ảnh tải về; không qua công cụ tạo ảnh"
-      },
-      "chat_luong": { "avif": 50, "webp": 65 },
-      "goc": "phan-bo-dau-than-ngoai-4x3.jpg",
-      "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
-      }
-    },
-    "phan-bo-de-suon": {
-      "mo_ta": "Dẻ sườn bò sống trong tô inox — ảnh chụp thật (xem NGUON-ANH-PHAN-BO.md)",
-      "nguon": {
-        "cong_cu": "Ảnh chụp thật của người khác, giấy phép cho dùng lại — web/cong-cu/anh/NGUON-ANH-PHAN-BO.md",
-        "da_chon": "cắt 4:3 từ ảnh tải về; không qua công cụ tạo ảnh"
-      },
-      "goc": "phan-bo-de-suon-4x3.jpg",
-      "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
-      }
-    },
-    "phan-bo-diem-than": {
-      "mo_ta": "Lát diềm thăn bò trên vỉ nướng tròn — ảnh chụp thật của T.Tseng (CC BY 2.0), đã chỉnh sửa bằng AI (xem NGUON-ANH-PHAN-BO.md)",
-      "nguon": {
-        "cong_cu": "Ảnh chụp thật của người khác (CC BY 2.0), đã chỉnh sửa bằng AI (GPT qua cầu nối Codex, 23/11/2026: sửa màu, bỏ hơi nước) — web/cong-cu/anh/NGUON-ANH-PHAN-BO.md",
-        "da_chon": "bản GPT 1448×1086 sửa từ ảnh cắt 4:3 của T.Tseng; Khánh quyết 23/11/2026 dùng bản này, không nhãn minh họa"
-      },
-      "chat_luong": { "avif": 45, "webp": 60 },
-      "goc": "phan-bo-diem-than-4x3.png",
-      "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
-      }
-    },
-    "phan-bo-nac-vai": {
-      "mo_ta": "Khối nạc vai bò nguyên miếng — ảnh chụp thật (xem NGUON-ANH-PHAN-BO.md)",
-      "nguon": {
-        "cong_cu": "Ảnh chụp thật của người khác, giấy phép cho dùng lại — web/cong-cu/anh/NGUON-ANH-PHAN-BO.md",
-        "da_chon": "cắt 4:3 từ ảnh tải về; không qua công cụ tạo ảnh"
-      },
-      "goc": "phan-bo-nac-vai-4x3.jpg",
-      "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
-      }
-    },
-    "phan-bo-loi-vai": {
-      "mo_ta": "Miếng lõi vai bò đã lọc gân — ảnh chụp thật (xem NGUON-ANH-PHAN-BO.md)",
-      "nguon": {
-        "cong_cu": "Ảnh chụp thật của người khác, giấy phép cho dùng lại — web/cong-cu/anh/NGUON-ANH-PHAN-BO.md",
-        "da_chon": "cắt 4:3 từ ảnh tải về; không qua công cụ tạo ảnh"
-      },
-      "goc": "phan-bo-loi-vai-4x3.jpg",
-      "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
-      }
-    },
-    "phan-bo-la-galbi": {
-      "mo_ta": "Những lát thịt bò đã ướp trên khay đen — ảnh chụp thật (xem NGUON-ANH-PHAN-BO.md)",
-      "nguon": {
-        "cong_cu": "Ảnh chụp thật của người khác, giấy phép cho dùng lại — web/cong-cu/anh/NGUON-ANH-PHAN-BO.md",
-        "da_chon": "cắt 4:3 từ ảnh tải về; không qua công cụ tạo ảnh"
-      },
-      "chat_luong": { "avif": 45, "webp": 60 },
-      "goc": "phan-bo-la-galbi-4x3.jpg",
-      "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [400, 640] }
-      }
-    },
-    "mat-tien": {
-      "mo_ta": "Mặt tiền tòa nhà 63 Hồ Tùng Mậu nhìn từ dưới đường: biển đỏ Beeftown trên cùng, GS25 ở tầng trệt — khối Địa chỉ và lối lên của trang Đến Beeftown (LenTang3, anhMatTien). Ảnh chụp thật của quán, không người, không món.",
-      "nguon": {
-        "cong_cu": "Ảnh chụp thật tại 63 Hồ Tùng Mậu, 01/12/2026 (file gốc 1500 × 2000 ngoài repo: Claude outputs/Anh_mat_tien_2026-12-01/beeftown-mat-tien-63-ho-tung-mau-loi-vao-canh-gs25.jpg — chép thành mat-tien-3x4.jpg trước khi chạy script)",
-        "da_chon": "cắt 4:5 giữa ảnh (bỏ một dải trời và vỉa hè), giữ cả biển Beeftown lẫn biển GS25; không qua công cụ tạo ảnh"
-      },
-      "goc": "mat-tien-3x4.jpg",
-      "khung": {
-        "4x5": { "fx": 0.5, "fy": 0.5, "rong": [400, 640, 960] }
-      }
-    }
-  },
-  "du_phong": {
-    "bo-xeo-vi": {
-      "mo_ta": "Những lát bò đang chín trên vỉ gas tròn viền thép, có một làn hơi nóng — ảnh dự phòng, chưa đặt ở trang nào",
-      "nguon": {
-        "cong_cu": "ChatGPT · gọi qua Codex CLI · 11/10/2026",
-        "da_chon": "lần tạo duy nhất"
-      },
-      "goc": "bo-xeo-vi-4x3.png",
-      "khung": {
-        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [480, 800, 1200] }
       }
     }
   }
