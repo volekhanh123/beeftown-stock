@@ -281,9 +281,10 @@ const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
       // chuột giữa (mở thẻ mới) chỉ phát auxclick nên nghe cả nó. Trang không gắn pixel (404) hay script của Meta bị
       // chặn: guiSuKien không làm gì.
       // GA4 (lib/google-tag.ts): bam_goi, bam_zalo, bam_messenger khi bấm link gọi điện, Zalo, Messenger hay nút nhắn
-      // tin trỏ tới Trang Facebook (THUOC_TINH_NHAN_TIN), cùng chỗ bắt link với Meta Pixel.
+      // tin trỏ tới Trang Facebook (THUOC_TINH_NHAN_TIN), cùng chỗ bắt link với Meta Pixel; bam_chi_duong khi bấm link
+      // Google Maps; bam_dat_ban khi bấm link tới trang Đặt bàn hay gửi thanh hỏi bàn nhanh (form GET tới trang đó).
       import { guiSuKien, suKienCuaLink, suKienMoTrang } from '../lib/meta-pixel';
-      import { guiSuKienGa4, suKienGa4CuaLink, THUOC_TINH_NHAN_TIN } from '../lib/google-tag';
+      import { guiSuKienGa4, suKienGa4CuaForm, suKienGa4CuaLink, THUOC_TINH_NHAN_TIN } from '../lib/google-tag';
 
       const moTrang = suKienMoTrang(document.body.dataset.pixelTrang);
       if (moTrang) guiSuKien(moTrang);
@@ -293,11 +294,16 @@ const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
         const lien = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href]') : null;
         const suKien = lien ? suKienCuaLink(lien.href) : null;
         if (suKien) guiSuKien(suKien);
-        const suKienGa4 = lien ? suKienGa4CuaLink(lien.href, lien.hasAttribute(THUOC_TINH_NHAN_TIN)) : null;
+        const suKienGa4 = lien ? suKienGa4CuaLink(lien.href, lien.hasAttribute(THUOC_TINH_NHAN_TIN), location.href) : null;
         if (suKienGa4) guiSuKienGa4(suKienGa4);
       };
       document.addEventListener('click', baoLink, true);
       document.addEventListener('auxclick', baoLink, true);
+      document.addEventListener('submit', e => {
+        const form = e.target instanceof HTMLFormElement ? e.target : null;
+        const suKienForm = form ? suKienGa4CuaForm(form.action, form.method, location.href) : null;
+        if (suKienForm) guiSuKienGa4(suKienForm);
+      }, true);
     </script>
   </body>
 </html>
