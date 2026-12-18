@@ -114,8 +114,32 @@ await nhom('1 · TIÊU ĐỀ VÀ MÔ TẢ: ĐỘ DÀI, TỪ KHÓA, CHỮ CẤM, 
 
   // Trang xếp hạng được: có từ khóa người ta tìm, theo từng thứ tiếng.
   const co = (trang, nn, re) => re.test(meta(trang, nn).tieuDe);
-  ok('Tiêu đề trang chủ tiếng Việt (SEO 24/11/2026): "Beeftown — Nhà hàng bò nướng tại bàn, Quận 1 cũ, TP.HCM"',
-     meta('home', 'vi').tieuDe === 'Beeftown — Nhà hàng bò nướng tại bàn, Quận 1 cũ, TP.HCM', meta('home', 'vi').tieuDe);
+  ok('Tiêu đề trang chủ tiếng Việt (SEO 18/12/2026, thêm Korean BBQ): "Beeftown | nhà hàng bò nướng tại bàn, Korean BBQ, Quận 1 cũ"',
+     meta('home', 'vi').tieuDe === 'Beeftown | nhà hàng bò nướng tại bàn, Korean BBQ, Quận 1 cũ', meta('home', 'vi').tieuDe);
+
+  // SEO 18/12/2026 (Khánh đổi ý so với 24/11: muốn người tìm "korean bbq", "nướng Hàn Quốc" thấy Beeftown): tiêu đề và
+  // mô tả của trang chủ, Thực đơn, Đến Beeftown ở cả ba thứ tiếng có một cụm Hàn Quốc; không gạch ngang, không chữ về rượu.
+  const HAN = { vi: /Korean BBQ|kiểu Hàn|nướng Hàn|Hàn Quốc/u, en: /Korean BBQ/u, ko: /한국식/u };
+  const RUOU = /nhậu|rượu|\bbia\b|soju|bia hơi|beer|alcohol|\bwine\b|소주|맥주|술/iu;
+  for (const trang of ['home', 'menu', 'visit']) {
+    for (const nn of NGON_NGU) {
+      const { tieuDe, moTa } = meta(trang, nn);
+      ok(`${trang} [${nn}]: tiêu đề có cụm Hàn Quốc (Korean BBQ / kiểu Hàn / 한국식)`, HAN[nn].test(tieuDe), tieuDe);
+      ok(`${trang} [${nn}]: mô tả có cụm Hàn Quốc`, HAN[nn].test(moTa ?? ''), moTa);
+      ok(`${trang} [${nn}]: tiêu đề và mô tả không có gạch ngang (-, –, —)`, !/[-–—]/u.test(tieuDe + (moTa ?? '')), `${tieuDe} | ${moTa}`);
+      ok(`${trang} [${nn}]: tiêu đề và mô tả không nhắc rượu, bia, nhậu (Nghị định 81)`, !RUOU.test(tieuDe + (moTa ?? '')), `${tieuDe} | ${moTa}`);
+      ok(`${trang} [${nn}]: không nhắc "vỉ gas" ở tiêu đề, mô tả`, !/vỉ gas/iu.test(tieuDe + (moTa ?? '')), moTa);
+    }
+  }
+  for (const nn of NGON_NGU) {
+    const g = chu(nn).gioiThieuNhaHang;
+    ok(`[${nn}] đoạn giới thiệu trang chủ nói nướng kiểu Hàn, không nhắc rượu`, HAN[nn].test(g) && !RUOU.test(g), g);
+  }
+  // JSON-LD Restaurant: servesCuisine có món Hàn và Barbecue ở cả ba thứ tiếng.
+  const tc = doc(SRC, 'layouts', 'Trang.astro');
+  ok('Trang.astro: servesCuisine vi/en có "Korean" và "Barbecue", ko có "한식" và "바비큐"',
+     tc.includes("servesCuisine: { vi: ['Bò nướng', 'Korean', 'Barbecue'], en: ['Grilled beef', 'Korean', 'Barbecue'], ko: ['소고기 구이', '한식', '바비큐'] }[ngonNgu],"),
+     tc.match(/servesCuisine:[^\n]*/)?.[0]);
   for (const trang of ['home', 'menu', 'book', 'jobs']) ok(`${trang} [vi]: tiêu đề có "bò nướng"`, co(trang, 'vi', /bò nướng/iu), meta(trang, 'vi').tieuDe);
   ok('menu [vi]: tiêu đề có "chọn bò tại quầy" và "Quận 1 cũ"', co('menu', 'vi', /chọn bò tại quầy/iu) && co('menu', 'vi', /Quận 1 cũ/u), meta('menu', 'vi').tieuDe);
   ok('visit [vi]: tiêu đề có "63 Hồ Tùng Mậu", "Quận 1 cũ", "TP.HCM"', co('visit', 'vi', /63 Hồ Tùng Mậu/u) && co('visit', 'vi', /Quận 1 cũ/u) && co('visit', 'vi', /TP\.HCM/u), meta('visit', 'vi').tieuDe);

@@ -23,9 +23,9 @@ mục 0–2; chữ, ảnh, địa điểm giữ từ guideline 09/10/2026: mục
   "Tầng 3, 63 Hồ Tùng Mậu" (không kèm tên phường, quận; chỉ đường thì dùng đúng câu trong
   [cau-chu.md](cau-chu.md), mục "Dữ kiện cố định"). Muốn thêm câu khác: câu đó phải đúng sự thật và qua
   được danh sách chữ cấm của web (`web/src/lib/chuoi-cam.js` áp dụng nguyên cho campaign).
-- **Không viết**: rẻ, buffet, cao cấp, Korean BBQ, nướng Hàn, grade khi chưa có chứng nhận, số ngày ủ
+- **Không viết**: rẻ, buffet, cao cấp, grade khi chưa có chứng nhận, số ngày ủ
   khi chưa có hồ sơ, chữ về than, lửa, khói, số phần trăm khi chưa có phép thử. Không câu "Thịt chuẩn
-  - Giá thật". **Không ngày, không giá, không ưu đãi, không đếm ngược** khi chưa được công bố.
+  - Giá thật". **Không ngày, không giá, không ưu đãi, không đếm ngược** khi chưa được công bố. Từ 18/12/2026 Khánh cho dùng "Korean BBQ", "nướng kiểu Hàn", "quán nướng Hàn Quốc" (en "Korean BBQ", ko "한국식 고기구이") làm từ khóa định vị: mỗi tiêu đề, mô tả một cụm, không nhồi; vẫn không nhắc rượu, "nhậu", tên đồ uống (Nghị định 81), không hứa mâm banchan.
 - Ảnh AI chỉ để minh họa, luôn ghi **"Ảnh minh họa"**, chỉ cho ảnh không khí món và bữa ăn; **quảng
   cáo và thực đơn dùng ảnh chụp thật** — không bao giờ AI cho quầy, khay, không gian, lối vào, thang
   máy, mặt người (bàn tay người thì được: Khánh quyết ngày 11/10/2026 cho website).
