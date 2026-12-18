@@ -78,7 +78,7 @@ await nhom('1 · JSON-LD RESTAURANT VÀ WEBSITE', async () => {
   ok('Trang.astro: ảnh dự phòng của og:image có thật trong bản build (web/public/thuong-hieu/chia-se-1200x630.png)', (() => {
     try { return readFileSync(join(WEB, 'public', 'thuong-hieu', 'chia-se-1200x630.png')).length > 1000 && trang.includes('/thuong-hieu/chia-se-1200x630.png'); } catch { return false; }
   })());
-  ok('Trang.astro: sameAs có Zalo OA (lh.zalo) cùng cổng với Facebook, Instagram, TikTok', /const sameAs = \[lh\.facebook, lh\.instagram, lh\.tiktok, lh\.zalo\]\.filter\(Boolean\);/.test(trang));
+  ok('Trang.astro: sameAs có Zalo OA (lh.zalo) cùng cổng với Facebook, Instagram, TikTok; Tripadvisor (PR #289) đứng cuối', /const sameAs = \[lh\.facebook, lh\.instagram, lh\.tiktok, lh\.zalo, TRIPADVISOR_URL\]\.filter\(Boolean\);/.test(trang));
   ok('lienHe: Zalo OA chỉ nhận https khi đã công bố; link không an toàn thì coi như chưa công bố',
      lienHe(nd({ zalo_oa_url: 'https://zalo.me/1234567890' })).zalo === 'https://zalo.me/1234567890'
        && lienHe(nd({ zalo_oa_url: 'javascript:alert(1)' })).zalo === null && lienHe(nd({ zalo_oa_url: null })).zalo === null);
@@ -248,4 +248,4 @@ await nhom('7 · FILE MỚI KHÔNG BỊ .gitignore CHẶN', async () => {
   ok('crm/test/test-cong-khai-seo-chung.mjs không bị chặn', !biChan('crm/test/test-cong-khai-seo-chung.mjs'));
 });
 
-ketThuc();
+process.exit(ketThuc('TRANG CÔNG KHAI: SEO CHUNG'));

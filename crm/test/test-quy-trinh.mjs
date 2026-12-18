@@ -316,6 +316,12 @@ await nhom('3 · FILE CỦA QUY TRÌNH CÓ MẶT VÀ ĐƯỢC GIT THEO DÕI', as
   const pkg = JSON.parse(readFileSync(join(GOC, 'crm', 'package.json'), 'utf8'));
   ok('npm test chạy bằng chay-tat-ca.mjs (file test mới tự được chạy)', /chay-tat-ca\.mjs/.test(pkg.scripts?.test ?? ''),
      pkg.scripts?.test);
+  // chay-tat-ca.mjs chấm theo mã thoát. Gọi ketThuc() trơn thì file in "HỎNG" mà vẫn thoát 0, CI xanh (19/12: kiểm tra
+  // sameAs của test-cong-khai-seo-chung.mjs hỏng từ PR #289 mà không ai thấy). Phải dùng process.exit(ketThuc(...)).
+  const ketThucTron = readdirSync(THU_MUC).filter(f => f.endsWith('.mjs'))
+    .filter(f => /^[ \t]*ketThuc\(/m.test(readFileSync(join(THU_MUC, f), 'utf8')));
+  ok('File test nào cũng thoát theo kết quả: không gọi ketThuc() trơn (hỏng mà thoát 0 thì CI vẫn xanh)', ketThucTron.length === 0,
+     ketThucTron.join(', '));
 });
 
 // ===========================================================================
