@@ -38,7 +38,7 @@
  *      không còn chữ về cầu thang bộ. Mẫu tìm chữ sai: mau-dia-diem.mjs.
  *      SEO 23/11/2026: mọi trang preload phông Montserrat tự phát (không stylesheet Google
  *      cho Montserrat), JSON-LD không khai giờ khi giờ chưa công bố, trang chủ có dòng hiệu
- *      đúng tiếng của trang.
+ *      đúng tiếng của trang. PageSpeed 14/12/2026: CSS nhúng trong trang, không file /_astro/*.css.
  *   2. Trang đặt bàn / tuyển dụng / Mua thịt về chưa có database: KHÔNG có form nào, không có chữ
  *      "thành công" / "success" / "성공". Trang hỏi bàn: meta description, og:description
  *      và đoạn mở đầu không hứa "gửi yêu cầu, nhà hàng gọi lại" khi form đóng.
@@ -66,7 +66,9 @@
  *      vòng focus; trang con của Mua thịt về → ô Mua về, aria-current="true". TẮT JavaScript các ô
  *      vẫn là link thường. Màn thấp (điện thoại xoay ngang, phóng to) VẪN có thanh: đủ năm nhãn,
  *      không tràn, --cao-dhd đúng chiều cao thật, Tab qua form Đặt bàn không bị che. Ẩn từ 1080px
- *      và khi in.
+ *      và khi in. 5e: trang chủ lúc chưa cuộn (PageSpeed 14/12/2026, target-size) — ở chín cỡ màn
+ *      hình × ba thứ tiếng không thứ bấm được nào của trang nằm dưới thanh (màn đầu nằm trên thanh);
+ *      cuộn qua màn đầu thì thanh lộ ra, bấm trúng ô của nó.
  *   6. Câu hỏi thường gặp: Enter và phím cách mở / đóng từng câu, vòng focus nhìn thấy.
  *   7. Màn cảm ứng ((hover: none)): con trỏ ở trên nút, link, hàng câu hỏi mà kiểu không
  *      đổi — chạm xong không còn màu di chuột; máy có chuột vẫn đổi kiểu khi di chuột;
@@ -96,8 +98,10 @@
  *      địa chỉ đo, trang vẫn đủ. Trang 404 không có pixel. Không lượt nào tới được Meta. Chạy cả với --url.
  * 12b. Thẻ Google của Google Ads (src/lib/google-tag.ts; gtag.js bị chặn ở mọi nhóm — chan-meta.mjs, MAU_GOOGLE). Mọi
  *      trang công khai có đúng một khối mã gốc, đúng từng chữ, ngay trước Meta Pixel; dataLayer đúng js + config Google
- *      Ads + config GA4; gtag.js được chèn một lần, xin sau sự kiện load. Bấm link tel: → một bam_goi chỉ tới GA4 (Zalo,
- *      Messenger, link khác → không). Tắt JavaScript: không lượt nào ra Google. Trang 404 không có thẻ. Không
+ *      Ads + config GA4; gtag.js được chèn một lần, xin sau sự kiện load. Bấm link tel: → một bam_goi, Zalo → một
+ *      bam_zalo, Messenger hay nút nhắn tin trỏ tới Facebook (data-nhan-tin) → một bam_messenger, chỉ tới GA4 (link
+ *      Facebook để theo dõi, link khác → không; 17/12/2026). Máy nội bộ (đã mở /noi-bo; máy thử localhost): không chèn, không xin gtag.js
+ *      (lib/luot-noi-bo.ts, 16/12/2026). Tắt JavaScript: không lượt nào ra Google. Trang 404 không có thẻ. Không
  *      lượt nào tới được Google. Chạy cả với --url; `--chi 12` chạy cả nhóm này.
  *  13. Nút ngôn ngữ trên thanh đầu trang (390, 768 và 1440 px, có và TẮT JavaScript; Khánh quyết 23/11/2026, từ
  *      07/12/2026 có cả trên điện thoại): một nút quả địa cầu ghi mã VI / EN / KO, lúc đầu đóng; bấm thì thả xuống
@@ -195,8 +199,9 @@ const ngonNguCua = duong => (duong.startsWith('/en') ? 'en' : duong.startsWith('
 const motDong = chu => chu.replace(/\s+/g, ' ').trim();
 
 // Chân trang: ngay dưới dòng © là pháp nhân, bằng CHỮ trong HTML (không phải ảnh), tên công ty,
-// địa chỉ và số điện thoại đúng từng ký tự ở cả ba thứ tiếng — khớp Thông tin doanh nghiệp trên Meta
-// (sửa 26/10/2026) cho hồ sơ xác minh doanh nghiệp. Chép tay ở đây, KHÔNG đọc PHAP_NHAN trong
+// địa chỉ và số điện thoại đúng từng ký tự ở cả ba thứ tiếng. Địa chỉ là trụ sở chính theo giấy chứng nhận
+// đăng ký doanh nghiệp thay đổi lần 1 ngày 01/12/2026 (Khánh gửi 13/12/2026); số điện thoại khớp Thông tin
+// doanh nghiệp trên Meta (sửa 26/10/2026). Chép tay ở đây, KHÔNG đọc PHAP_NHAN trong
 // lib/chu.ts — sửa nhầm một ký tự ở đó thì phép thử này đỏ.
 const DONG_BAN_QUYEN = /^© \d{4} Beeftown · Beef Specialty Restaurant$/;
 const NHAN_MA_SO_THUE = { vi: 'Mã số thuế', en: 'Tax code', ko: '세금 코드' };
@@ -207,7 +212,7 @@ const NHAN_TRU_SO = { vi: 'Trụ sở công ty', en: 'Company office', ko: '회�
 const dongPhapNhan = nn => [
   NHAN_TRU_SO[nn],
   `CÔNG TY TNHH SLK GROUP · ${NHAN_MA_SO_THUE[nn]}: 0319712805`,
-  '53 Võ Trường Toản, Phường An Khánh, Thành phố Hồ Chí Minh',
+  '38 Đường 49-BTT, Phường Bình Trưng, Thành phố Hồ Chí Minh',
   `${NHAN_DIEN_THOAI[nn]}: 0961 245 124`,
 ];
 // Dòng thứ tư dưới dòng ©: email (Khánh giao 16/11/2026; địa chỉ email còn chờ trả lời — chỉ so nhãn).
@@ -219,11 +224,26 @@ const LINK_CHINH_SACH = {
   ko: ['/ko/terms', '/ko/pricing', '/ko/payment', '/ko/delivery', '/ko/returns', '/ko/complaints', '/ko/conditions', '/ko/support', '/ko/privacy'],
 };
 // Cột Thông tin của chân trang: Các phần thịt bò đứng đầu (SEO 23/11/2026), rồi Tuyển dụng, Xóa dữ liệu. Chép tay.
+// Trang tiếng Việt có thêm Kiến thức thịt bò (/kien-thuc) ngay sau Các phần thịt bò khi mục có bài đã tới ngày đăng, tức là
+// khi sitemap có /kien-thuc (cùng điều kiện baiDaDang của lib/kien-thuc.ts): linkThongTin bên dưới.
 const LINK_THONG_TIN = {
   vi: ['/phan-thit-bo', '/tuyen-dung', '/xoa-du-lieu'],
   en: ['/en/beef-cuts', '/en/jobs', '/en/data-deletion'],
   ko: ['/ko/beef-cuts', '/ko/jobs', '/ko/data-deletion'],
 };
+const linkThongTin = (nn, coKienThuc) => (nn === 'vi' && coKienThuc ? ['/phan-thit-bo', '/kien-thuc', '/tuyen-dung', '/xoa-du-lieu'] : LINK_THONG_TIN[nn]);
+// Hàng menu đầu trang (hiện từ 1080px, luôn có trong HTML): trang tiếng Việt có mục Kiến thức (/kien-thuc) ngay trước Đến
+// Beeftown khi mục có bài đã tới ngày đăng (sitemap có /kien-thuc) — Khánh 15/12/2026 "Có, thêm vào menu". Trang danh
+// sách: aria-current="page"; trang bài: "true"; trang khác: không. Trang tiếng Anh, Hàn: không có mục.
+const menuKienThucDung = (menu, nn, duong, coKienThuc) => {
+  const i = menu.findIndex(m => m.href === '/kien-thuc');
+  if (!(nn === 'vi' && coKienThuc)) return !menu.some(m => /\/kien-thuc/.test(m.href ?? ''));
+  const mong = duong === '/kien-thuc' ? 'page' : duong.startsWith('/kien-thuc/') ? 'true' : null;
+  return menu.filter(m => m.href === '/kien-thuc').length === 1 && menu[i + 1]?.href === '/den-beeftown' && menu[i].dang === mong;
+};
+// Dòng «Đọc thêm» cuối khối hỏi đáp của trang Các phần thịt bò (BAI_DOC_THEM_PHAN_BO của lib/kien-thuc.ts): chỉ trang tiếng
+// Việt, chỉ bài đã tới ngày đăng (có trong sitemap). Chép tay.
+const BAI_DOC_THEM_PHAN_BO = ['/kien-thuc/thit-bo-mat-la-gi'];
 // Link «Xem các phần thịt bò» ở cuối khối ba bước (BaBuoc; trước 07/12/2026 ở dải Quầy chọn bò) — chỉ ở trang chủ.
 const TRANG_CHU_BA = { '/': 'vi', '/en': 'en', '/ko': 'ko' };
 const LINK_PHAN_BO_BA_BUOC = { vi: '/phan-thit-bo', en: '/en/beef-cuts', ko: '/ko/beef-cuts' };
@@ -293,8 +313,12 @@ function doTrang() {
   const anhThieu = [...document.images]
     .filter(i => !i.hasAttribute('width') || !i.hasAttribute('height') || !i.hasAttribute('alt'))
     .map(i => `${i.getAttribute('src') ?? i.currentSrc} (thiếu ${['width', 'height', 'alt'].filter(a => !i.hasAttribute(a)).join(', ')})`);
+  // Ngoại lệ hẹp: ảnh chính của bài kiến thức (.kt-anh-chinh, 15/12/2026) luôn tải ngay vì là phần tử LCP ở mọi điện thoại
+  // từ 360 px; ở màn 320 × 568 nó lùi xuống dưới màn đầu chút ít, vẫn trong khoảng Chromium tải trước cả ảnh lazy (1250 px
+  // dưới màn hình), nên tải ngay không tốn thêm byte nào. Xa hơn khoảng đó thì vẫn bị bắt.
   const anhKhongLazy = [...document.querySelectorAll('figure.anh img')]
     .filter(i => i.getBoundingClientRect().top + scrollY >= innerHeight && i.getAttribute('loading') !== 'lazy')
+    .filter(i => !(i.closest('.kt-anh-chinh') && i.getBoundingClientRect().top + scrollY < innerHeight + 1250))
     .map(i => i.getAttribute('src') ?? i.currentSrc);
 
   // --- Tương phản (WCAG 2.2) ---
@@ -376,6 +400,9 @@ function doTrang() {
     // SEO 23/11/2026: phông Montserrat tự phát (preload, không stylesheet Google cho Montserrat) và dòng hiệu của trang chủ.
     phongPreload: [...document.querySelectorAll('link[rel="preload"][as="font"]')].map(l => l.getAttribute('href')),
     coGoogleMontserrat: [...document.querySelectorAll('link[rel="stylesheet"]')].some(l => /family=Montserrat/.test(l.href)),
+    // PageSpeed 14/12/2026: CSS của trang nhúng trong <head> (astro.config.mjs, build.inlineStylesheets) — không file
+    // /_astro/*.css nào chặn hiển thị.
+    cssRieng: [...document.querySelectorAll('link[rel="stylesheet"]')].map(l => l.getAttribute('href') ?? '').filter(h => h.startsWith('/_astro/')),
     dongHieu: (document.querySelector('main .kmd .hieu')?.textContent ?? '').trim(),
   };
 }
@@ -428,6 +455,21 @@ try {
             coChan: !!chan,
             linkChinhSach: [...(chan?.querySelectorAll('nav[aria-labelledby="ct-chinh-sach"] a') ?? [])].map(a => a.getAttribute('href')),
             linkThongTin: [...(chan?.querySelectorAll('nav[aria-labelledby="ct-thong-tin"] a') ?? [])].map(a => a.getAttribute('href')),
+            menu: [...document.querySelectorAll('header .dt-nav a')].map(a => ({ href: a.getAttribute('href'), dang: a.getAttribute('aria-current') })),
+            // Từ 1080px hàng menu hiện: mọi link nằm giữa logo và cụm nút bên phải, một dòng, cụm nút không ra khỏi màn hình.
+            menuChat: (() => {
+              const nav = document.querySelector('header .dt-nav');
+              if (!nav || !nav.checkVisibility()) return null;
+              const logo = document.querySelector('header .dt-logo').getBoundingClientRect();
+              const phai = document.querySelector('header .dt-phai').getBoundingClientRect();
+              const k = [...nav.querySelectorAll('a')].map(a => a.getBoundingClientRect());
+              const sai = [];
+              if (k[0].left < logo.right - 0.5) sai.push(`link đầu (${k[0].left.toFixed(0)}px) đè logo (${logo.right.toFixed(0)}px)`);
+              if (k.at(-1).right > phai.left + 0.5) sai.push(`link cuối (${k.at(-1).right.toFixed(0)}px) đè cụm nút (${phai.left.toFixed(0)}px)`);
+              if (phai.right > window.innerWidth + 0.5) sai.push(`cụm nút ra khỏi màn hình (${phai.right.toFixed(0)}px)`);
+              if (k.some(r => Math.abs(r.top - k[0].top) > 0.5)) sai.push('link không cùng một dòng');
+              return sai;
+            })(),
             linkPhanBo: [...document.querySelectorAll('.bb-phan-bo a.lien-ket')].map(a => a.getAttribute('href')),
             // Có chữ trong HTML mà không đọc được thì cũng như không: bị ẩn, khung rỗng, chữ dưới 14px.
             chanAn: !!chan && [...chan.querySelectorAll('p')].some(p => {
@@ -462,8 +504,11 @@ try {
              iBanQuyen > -1 && (kq.dongChan[iBanQuyen + 5] ?? '').startsWith(`${NHAN_EMAIL[ngonNguCua(duong)]}: `)
                && JSON.stringify(kq.linkChinhSach) === JSON.stringify(LINK_CHINH_SACH[ngonNguCua(duong)]),
              `${kq.dongChan[iBanQuyen + 5] ?? '(không có dòng)'} · ${kq.linkChinhSach.join(' ')}`),
-          ok(`${nhan}: chân trang — cột Thông tin có link trang Các phần thịt bò đứng đầu, rồi Tuyển dụng, Xóa dữ liệu, đúng thứ tiếng`,
-             JSON.stringify(kq.linkThongTin) === JSON.stringify(LINK_THONG_TIN[ngonNguCua(duong)]), kq.linkThongTin.join(' ')),
+          ok(`${nhan}: chân trang — cột Thông tin có link trang Các phần thịt bò đứng đầu, ${ngonNguCua(duong) === 'vi' && trang.includes('/kien-thuc') ? 'rồi Kiến thức thịt bò (chỉ trang tiếng Việt, mục có bài), ' : 'rồi '}Tuyển dụng, Xóa dữ liệu, đúng thứ tiếng`,
+             JSON.stringify(kq.linkThongTin) === JSON.stringify(linkThongTin(ngonNguCua(duong), trang.includes('/kien-thuc'))), kq.linkThongTin.join(' ')),
+          ok(`${nhan}: menu đầu trang — ${ngonNguCua(duong) === 'vi' && trang.includes('/kien-thuc') ? 'đúng một mục Kiến thức ngay trước Đến Beeftown, đánh dấu đang xem đúng trang' : 'không có mục Kiến thức (chỉ trang tiếng Việt, mục có bài)'}${kq.menuChat ? '; hàng menu một dòng, không đè logo hay cụm nút' : ''}`,
+             menuKienThucDung(kq.menu, ngonNguCua(duong), duong, trang.includes('/kien-thuc')) && !kq.menuChat?.length,
+             `${kq.menu.map(m => m.href + (m.dang ? `[${m.dang}]` : '')).join(' ')} ${kq.menuChat?.join(' | ') ?? ''}`),
           ok(`${nhan}: ${TRANG_CHU_BA[duong] ? 'khối ba bước kết thúc bằng đúng một link «Xem các phần thịt bò» sang trang Các phần thịt bò' : 'không có link cuối khối ba bước (chỉ trang chủ có)'}`,
              JSON.stringify(kq.linkPhanBo) === JSON.stringify(TRANG_CHU_BA[duong] ? [LINK_PHAN_BO_BA_BUOC[TRANG_CHU_BA[duong]]] : []), kq.linkPhanBo.join(' ')),
           ok(`${nhan}: đúng một <h1>`, them.soH1 === 1, `${them.soH1} thẻ h1`),
@@ -481,6 +526,8 @@ try {
              them.phongPreload.includes('/phong/montserrat-5.3.0-latin-wght.woff2') && !them.coGoogleMontserrat,
              `preload: ${them.phongPreload.join(', ') || '(không có)'} · stylesheet Google Montserrat: ${them.coGoogleMontserrat}`),
           ...(URL_NGOAI ? [] : [ok(`${nhan}: JSON-LD chưa công bố giờ phục vụ → không có openingHoursSpecification`, them.coGioJsonLd === false, String(them.coGioJsonLd))]),
+          ...(URL_NGOAI ? [] : [ok(`${nhan}: CSS nhúng trong trang — không file /_astro/*.css chặn hiển thị (PageSpeed 14/12/2026)`,
+              them.cssRieng.length === 0, them.cssRieng.join(', '))]),
           ...(duongDanTuongUng('/', ngonNguCua(duong)) === duong
             ? [ok(`${nhan}: dòng hiệu trên câu chính là "${chu(ngonNguCua(duong)).dongHieu}" (đúng tiếng của trang, không còn "Beef Specialty Restaurant")`,
                   them.dongHieu === chu(ngonNguCua(duong)).dongHieu && !/Beef Specialty/i.test(them.dongHieu), them.dongHieu)]
@@ -1916,6 +1963,54 @@ try {
       ok('/ · 390px · bản in: thanh điều hướng đáy không in', !(await page.locator('nav.dieu-huong-day').isVisible()));
       await ctx.close();
     }
+
+    // 5e. Trang chủ lúc CHƯA CUỘN — lúc PageSpeed (Lighthouse) đo vùng chạm (target-size): thanh không được đè lên thứ
+    // bấm được nào của trang. 14/12/2026 ở 412 × 823 (máy đo của PageSpeed) link «Theo dõi Beeftown» nằm dưới thanh, vùng
+    // chạm còn 15,6px; ở 360 × 740 và 375 × 667 thanh đè cả hai ô chọn ngày, số người. Sửa: màn đầu (.kmd) nằm trên thanh
+    // (KhoiMoDau.astro). Chín điểm của mỗi link, nút, ô chọn trong <main> có phần nằm trong màn hình: điểm trên cùng phải
+    // là chính nó. Rồi cuộn để đáy màn đầu lên quá thanh: thanh lộ ra ở đáy màn hình, bấm giữa ô Thực đơn trúng đúng ô đó.
+    // Máy đo PageSpeed 412 × 823; điện thoại nhỏ, vừa, lớn; xoay ngang; máy tính bảng và ngay dưới mốc 1080px (màn đầu
+    // ngắn hơn màn hình: thanh hiện ngay, vẫn không được đè lên thứ gì).
+    for (const [rong, cao] of [[412, 823], [360, 740], [375, 667], [390, 844], [412, 915], [430, 932], [844, 390], [768, 1024], [1079, 900]]) {
+      const ctx = await trinhDuyet.newContext({ viewport: { width: rong, height: cao }, isMobile: rong < 900, hasTouch: rong < 900 });
+      const page = await ctx.newPage();
+      for (const nn of ['vi', 'en', 'ko']) {
+        const duong = duongDanTuongUng('/', nn);
+        await page.goto(goc + duong, { waitUntil: 'load' });
+        await page.evaluate(() => document.fonts.ready);
+        const d = await page.evaluate(() => {
+          const nav = document.querySelector('nav.dieu-huong-day');
+          const che = [];
+          let dem = 0;
+          for (const el of document.querySelectorAll('main :is(a[href], button, select, input:not([type="hidden"]), textarea, summary)')) {
+            const k = el.getBoundingClientRect();
+            const tren = Math.max(k.top, 0), duoi = Math.min(k.bottom, innerHeight);
+            if (k.width === 0 || duoi <= tren || !el.checkVisibility()) continue;
+            dem++;
+            const diem = [0.1, 0.5, 0.9].flatMap(ty => [0.1, 0.5, 0.9].map(tx => document.elementFromPoint(k.left + k.width * tx, tren + (duoi - tren) * ty)));
+            const bi = diem.filter(tc => tc && nav.contains(tc)).length;
+            if (bi) che.push(`<${el.tagName.toLowerCase()}> «${el.textContent.replace(/\s+/g, ' ').trim().slice(0, 30)}» ${Math.round(k.top)}–${Math.round(k.bottom)}px (${bi}/9 điểm)`);
+          }
+          const dinhThanh = innerHeight - nav.getBoundingClientRect().height;
+          return { che, dem, cuonToi: Math.max(0, Math.ceil(document.querySelector('.kmd').getBoundingClientRect().bottom + scrollY - dinhThanh)) };
+        });
+        const nhan = `${duong} · ${rong} × ${cao}px`;
+        const tot = [ok(`${nhan}, chưa cuộn: không thứ bấm được nào của trang nằm dưới thanh điều hướng đáy (${d.dem} thứ trong màn hình)`,
+          d.dem >= 1 && d.che.length === 0, d.che.join(' | '))];
+        // Cuộn qua màn đầu (thêm 40px), chờ hai khung hình: thanh lộ ra, ô Thực đơn bấm được.
+        await page.evaluate(y => scrollTo(0, y + 40), d.cuonToi);
+        await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const o = await page.evaluate(() => {
+          const a = document.querySelectorAll('nav.dieu-huong-day a')[1];
+          const k = a.getBoundingClientRect();
+          return { trung: a.contains(document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2)), day: Math.round(k.bottom), cao: innerHeight };
+        });
+        tot.push(ok(`${nhan}: cuộn qua màn đầu — thanh lộ ra ở đáy màn hình, bấm giữa ô «${NHAN_DHD[nn][1]}» trúng ô đó`,
+          o.trung && Math.abs(o.day - o.cao) <= 1, JSON.stringify(o)));
+        if (tot.includes(false)) await chupLoi(page, `dieu-huong-day-man-dau-${nn}-${rong}x${cao}`);
+      }
+      await ctx.close();
+    }
   });
 
   // =========================================================================
@@ -2191,7 +2286,7 @@ try {
     // Khung của từng ảnh theo bề rộng màn hình [dưới 600px, 600–899px, từ 900px]: thường dưới 600px là khung điện thoại
     // (khungNho), từ 600px khung chính; ảnh màn đầu trang chủ (mocNho={900}) giữ dải 5:2 tới hết 899px.
     const KHUNG_MONG = {
-      'dau-trang-cat-bo': ['5x2', '5x2', '4x5'],
+      'dau-trang-ban-nuong': ['5x2', '5x2', '4x5'],
       // mon-an-chia-se (khối Cả bữa) rời trang chủ 08/12/2026: khối đó là ô món, ảnh món chỉ hiện khi đã công bố món —
       // đo ở thu-day-du.mjs nhóm 20 (Supabase giả); bản build không database ở đây không có ô món nào.
       // Ảnh chụp thật mặt tiền (Đến Beeftown, khối Địa chỉ và lối lên): dọc 4:5 ở mọi cỡ màn.
@@ -2246,6 +2341,70 @@ try {
           tha();
           await ctx.close();
         }
+      }
+    }
+  });
+
+  // PageSpeed 15/12/2026: crm/test/test-cong-khai-anh.mjs nhóm 8 tính bản trình duyệt chọn bằng một mô hình; lần đầu mô
+  // hình sai (lùi về bản nhỏ hơn theo trung bình nhân) nên PR #276 đạt mà Chromium thật vẫn tải bản 800 ở máy đo của
+  // Lighthouse. Ở đây Chromium thật chọn: ảnh tải ngay (fetchpriority="high") của trang chủ, file nó lấy không quá 1,15 lần
+  // bề rộng đang hiện × mật độ màn hình.
+  await nhom('10b · ẢNH MÀN ĐẦU TRANG CHỦ: CHROMIUM THẬT TẢI BẢN VỪA CỠ HIỂN THỊ (PageSpeed 15/12/2026)', async () => {
+    for (const [ten, rong, cao, dpr] of [['Lighthouse di động', 412, 823, 1.75], ['iPhone SE', 375, 667, 2], ['Android', 360, 800, 3],
+      ['iPhone', 390, 844, 3], ['Pixel', 412, 915, 2.625], ['iPhone Pro Max', 430, 932, 3]]) {
+      const ctx = await trinhDuyet.newContext({ viewport: { width: rong, height: cao }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true });
+      const page = await ctx.newPage();
+      try {
+        await page.goto(goc + '/', { waitUntil: 'load', timeout: 30000 });
+        const kq = await page.evaluate(() => {
+          const a = [...document.querySelectorAll('img[fetchpriority="high"]')];
+          return { so: a.length, file: (a[0]?.currentSrc ?? '').replace(/^.*\/anh\//, ''), hien: a[0]?.getBoundingClientRect().width ?? 0 };
+        });
+        const ban = Number(kq.file.match(/-(\d+)\.\w+$/)?.[1] ?? NaN);
+        const can = Math.round(kq.hien * dpr);
+        ok(`${ten} ${rong}×${cao} @${String(dpr).replace('.', ',')}: ảnh màn đầu hiện ${Math.round(kq.hien)} px, cần ${can} px → Chromium tải ${kq.file || '?'} (không quá ${Math.round(can * 1.15)})`,
+           kq.so === 1 && ban >= can * 0.85 && ban <= can * 1.15, `${kq.so} ảnh fetchpriority="high"`);
+      } finally {
+        await ctx.close();
+      }
+    }
+  });
+
+  // Bài kiến thức (15/12/2026): cùng luật với ảnh màn đầu, đo bằng Chromium thật trên trang bài dựng. Ảnh chính của bài
+  // là ảnh tải ngay duy nhất (fetchpriority="high", không lazy); mỗi hình trong thân bài lazy, cuộn tới thì tải. File
+  // Chromium lấy cho từng ảnh: 0,85 đến 1,15 lần bề rộng đang hiện × mật độ màn hình (crm/test/test-cong-khai-anh.mjs nhóm
+  // 8b tính cùng luật từ mã). Bài lấy từ sitemap: bài chưa tới ngày đăng thì chưa có gì để đo.
+  await nhom('10c · ẢNH CỦA BÀI KIẾN THỨC: CHROMIUM THẬT TẢI BẢN VỪA CỠ HIỂN THỊ (PageSpeed 15/12/2026)', async () => {
+    const cacBai = trang.filter(d => /^\/kien-thuc\/[a-z0-9-]+$/.test(d));
+    if (!cacBai.length) { ok('Chưa bài kiến thức nào tới ngày đăng (sitemap không có /kien-thuc/<bài>): không có ảnh bài để đo', true); return; }
+    for (const [ten, rong, cao, dpr] of [['Lighthouse di động', 412, 823, 1.75], ['iPhone SE', 375, 667, 2], ['Android', 360, 800, 3],
+      ['iPhone', 390, 844, 3], ['Pixel', 412, 915, 2.625], ['iPhone Pro Max', 430, 932, 3]]) {
+      const ctx = await trinhDuyet.newContext({ viewport: { width: rong, height: cao }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true });
+      const page = await ctx.newPage();
+      try {
+        for (const duong of cacBai) {
+          await page.goto(goc + duong, { waitUntil: 'load', timeout: 30000 });
+          const dau = await page.evaluate(() => {
+            const uu = [...document.querySelectorAll('img[fetchpriority="high"]')];
+            const a = document.querySelector('.kt-anh-chinh img');
+            return { so: uu.length, laAnhChinh: !!a && uu[0] === a, lazy: a?.getAttribute('loading') ?? null };
+          });
+          ok(`${ten} ${rong}×${cao}: ${duong} có đúng một ảnh tải ngay, là ảnh chính của bài (fetchpriority="high", không lazy)`,
+             dau.so === 1 && dau.laAnhChinh && dau.lazy === 'eager', JSON.stringify(dau));
+          const soAnh = await page.locator('.kt-hinh img').count();
+          for (let i = 0; i < soAnh; i++) {
+            const anh = page.locator('.kt-hinh img').nth(i);
+            await anh.scrollIntoViewIfNeeded();
+            await anh.evaluate(a => a.complete && a.naturalWidth > 0 ? null : new Promise(xong => { a.addEventListener('load', xong, { once: true }); a.addEventListener('error', xong, { once: true }); }));
+            const kq = await anh.evaluate(a => ({ file: a.currentSrc.replace(/^.*\/anh\//, ''), hien: a.getBoundingClientRect().width }));
+            const ban = Number(kq.file.match(/-(\d+)\.\w+$/)?.[1] ?? NaN);
+            const can = Math.round(kq.hien * dpr);
+            ok(`${ten} ${rong}×${cao} @${String(dpr).replace('.', ',')}: ${duong}, ảnh ${i + 1}/${soAnh} hiện ${Math.round(kq.hien)} px, cần ${can} px → Chromium tải ${kq.file || '?'} (0,85 đến 1,15 lần)`,
+               ban >= can * 0.85 && ban <= can * 1.15);
+          }
+        }
+      } finally {
+        await ctx.close();
       }
     }
   });
@@ -2316,7 +2475,9 @@ try {
   await nhom('12 · META PIXEL: MÃ GỐC Ở MỌI TRANG CÔNG KHAI, SỰ KIỆN CHỈ KÈM TÊN TRANG VÀ THỨ TIẾNG, KHÔNG Ở TRANG 404', async () => {
     const MA_GOC = khoiMaPixel();
     const TRANG_THUC_DON = ['/thuc-don', '/en/menu', '/ko/menu'];
-    const tenTrangMong = duong => duongDanTuongUng(duong, 'vi').replace(/^\//, '') || 'trang-chu';
+    // Như layouts/Trang.astro: bài kiến thức (chỉ tiếng Việt, không nằm trong CAP_DUONG_DAN) mang một tên cho cả mục,
+    // 'kien-thuc', cả trang danh sách lẫn từng bài.
+    const tenTrangMong = duong => /^\/kien-thuc(\/|$)/.test(duong) ? 'kien-thuc' : (duongDanTuongUng(duong, 'vi').replace(/^\//, '') || 'trang-chu');
     const thamSo = (duong, nn) => ({ content_name: tenTrangMong(duong), language: nn });
     const toiMeta = [];   // lượt nào tới được Meta (có trả lời) — phải rỗng
     const ctx = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 } });
@@ -2523,34 +2684,92 @@ try {
       await page.close();
     }
 
-    // GA4 (12/12/2026): bấm link tel: → đúng một bam_goi, chỉ tới GA4; Zalo, Messenger, link khác → không (GA4 tự đếm
-    // link ra ngoài bằng đo lường nâng cao, khi gtag.js tải được). Link dựng thẳng vào trang như phần Contact của nhóm 12.
+    // GA4 (12/12/2026, thêm Zalo, Messenger 17/12/2026): bấm link tel: → đúng một bam_goi; Zalo → một bam_zalo; m.me hay
+    // nút nhắn tin trỏ tới Facebook (data-nhan-tin) → một bam_messenger; chỉ tới GA4. Link Facebook để theo dõi, link
+    // trong trang → không (GA4 tự đếm link ra ngoài bằng đo lường nâng cao, khi gtag.js tải được). Link dựng thẳng vào
+    // trang như phần Contact của nhóm 12. Bấm chuột giữa (auxclick) như bấm thường.
     for (const duong of ['/den-beeftown', '/en/visit', '/ko/visit']) {
       const page = await ctx.newPage();
       await page.goto(goc + duong, { waitUntil: 'load', timeout: 30000 });
-      const LINK_GA4 = [['tel:+84283822123', true], ['https://zalo.me/1234567890', false], ['https://m.me/beeftown', false], ['/thuc-don', false]];
+      // [href, có data-nhan-tin, sự kiện mong đợi]
+      const LINK_GA4 = [['tel:+84283822123', false, 'bam_goi'], ['https://zalo.me/1234567890', false, 'bam_zalo'],
+        ['https://m.me/beeftownvn', false, 'bam_messenger'], ['https://www.facebook.com/beeftownvn', true, 'bam_messenger'],
+        ['https://www.facebook.com/beeftownvn', false, null], ['mailto:a@b.example', true, null], ['/thuc-don', false, null]];
       await page.evaluate(ds => {
         const hop = document.createElement('div');
         hop.id = 'thu-ga4';
-        for (const [href] of ds) {
+        for (const [href, nhanTin] of ds) {
           const a = document.createElement('a');
           a.href = href;
+          if (nhanTin) a.setAttribute('data-nhan-tin', '');
           a.innerHTML = '<span>bấm</span>';
           a.addEventListener('click', e => e.preventDefault());
+          a.addEventListener('auxclick', e => e.preventDefault());
           hop.append(a);
         }
         document.querySelector('main').prepend(hop);
       }, LINK_GA4);
       const sai = [];
-      for (const [i, [href, laGoi]] of LINK_GA4.entries()) {
-        const truoc = (await page.evaluate(docDataLayer)).filter(l => l[0] === 'event').length;
-        await page.evaluate(j => document.querySelectorAll('#thu-ga4 a span')[j].click(), i);
-        const moi = (await page.evaluate(docDataLayer)).filter(l => l[0] === 'event').slice(truoc);
-        const dung = laGoi ? JSON.stringify(moi) === JSON.stringify([['event', 'bam_goi', { send_to: MA_GA4 }]]) : moi.length === 0;
-        if (!dung) sai.push(`${href}: ${JSON.stringify(moi)}`);
+      for (const [i, [href, nhanTin, suKien]] of LINK_GA4.entries()) {
+        for (const nut of ['click', 'auxclick']) {
+          const truoc = (await page.evaluate(docDataLayer)).filter(l => l[0] === 'event').length;
+          await page.evaluate(([j, n]) => {
+            const s = document.querySelectorAll('#thu-ga4 a span')[j];
+            if (n === 'click') s.click();
+            else s.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 }));
+          }, [i, nut]);
+          const moi = (await page.evaluate(docDataLayer)).filter(l => l[0] === 'event').slice(truoc);
+          const dung = suKien ? JSON.stringify(moi) === JSON.stringify([['event', suKien, { send_to: MA_GA4 }]]) : moi.length === 0;
+          if (!dung) sai.push(`${nut} ${href}${nhanTin ? ' (nhắn tin)' : ''}: ${JSON.stringify(moi)}`);
+        }
       }
-      ok(`${duong}: bấm tel: → một bam_goi chỉ tới ${MA_GA4}; Zalo, Messenger, link trong trang → không`, sai.length === 0, sai.join(' | '));
+      ok(`${duong}: bấm tel: → bam_goi, Zalo → bam_zalo, m.me và nút nhắn tin Facebook → bam_messenger, một lần, chỉ tới ${MA_GA4}; Facebook để theo dõi, email, link trong trang → không`,
+         sai.length === 0, sai.join(' | '));
       await page.close();
+    }
+
+    // Máy nội bộ (16/12/2026, lib/luot-noi-bo.ts): trình duyệt đã mở một trang /noi-bo thì ở trang công khai không chèn,
+    // không xin gtag.js; dataLayer và gtag() vẫn dựng, không lỗi JavaScript. Khóa do chính trang /noi-bo/dang-nhap đã
+    // build ghi, không gắn tay. Chạy cả với --url.
+    {
+      const ctxNoiBo = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 } });
+      const page = await ctxNoiBo.newPage();
+      const loiJs = [];
+      page.on('pageerror', e => loiJs.push(e.message));
+      let goiGoogle = [];
+      page.on('request', r => { if (MAU_GOOGLE.test(r.url())) goiGoogle.push(r.url()); });
+      await page.goto(goc + '/noi-bo/dang-nhap', { waitUntil: 'load', timeout: 30000 });
+      const khoa = await page.evaluate(() => localStorage.getItem('bt-luot-noi-bo'));
+      ok('/noi-bo/dang-nhap: trang nội bộ ghi khóa bt-luot-noi-bo = "1" vào localStorage', khoa === '1', String(khoa));
+      for (const duong of ['/', '/en/menu', '/ko/book']) {
+        goiGoogle = [];
+        await page.goto(goc + duong, { waitUntil: 'load', timeout: 30000 });
+        await page.waitForTimeout(3500); // quá hạn 2,5 giây của requestIdleCallback: máy khách đã chèn gtag.js từ lâu
+        const lenh = await page.evaluate(docDataLayer);
+        const soScript = await page.evaluate(u => [...document.scripts].filter(s => s.src === u).length, urlGtag());
+        const coGtag = await page.evaluate(() => typeof window.gtag === 'function');
+        const tot = ok(`${duong} ở máy đã mở /noi-bo: không chèn, không xin gtag.js, không lượt nào gọi Google; dataLayer vẫn js + config + config, gtag() có, không lỗi JavaScript`,
+          soScript === 0 && goiGoogle.length === 0 && coGtag && !loiJs.length
+            && JSON.stringify(lenh) === JSON.stringify([['js', 'ngay'], ['config', MA_THE_GOOGLE], ['config', MA_GA4]]),
+          `${soScript} script · ${goiGoogle.join(' | ')} · ${JSON.stringify(lenh)} · ${loiJs.slice(0, 2).join(' | ')}`);
+        if (!tot) await chupLoi(page, `the-google-noi-bo${duong}`);
+      }
+      await ctxNoiBo.close();
+    }
+    // Máy thử: cùng máy chủ, gọi bằng tên localhost (astro dev) thay vì 127.0.0.1 → không xin gtag.js dù chưa có khóa.
+    if (!URL_NGOAI) {
+      const ctxThu = await trinhDuyet.newContext({ viewport: { width: 390, height: 844 } });
+      const page = await ctxThu.newPage();
+      const goiGoogle = [];
+      page.on('request', r => { if (MAU_GOOGLE.test(r.url())) goiGoogle.push(r.url()); });
+      const gocThu = goc.replace('//127.0.0.1:', '//localhost:');
+      await page.goto(gocThu + '/', { waitUntil: 'load', timeout: 30000 });
+      await page.waitForTimeout(3500);
+      const kq = await page.evaluate(u => ({ soScript: [...document.scripts].filter(s => s.src === u).length,
+        khoa: localStorage.getItem('bt-luot-noi-bo'), may: location.hostname }), urlGtag());
+      ok(`${gocThu}/ (máy thử, chưa có khóa): không chèn, không xin gtag.js`,
+         gocThu !== goc && kq.may === 'localhost' && kq.khoa === null && kq.soScript === 0 && goiGoogle.length === 0, JSON.stringify(kq));
+      await ctxThu.close();
     }
 
     // Tắt JavaScript: thẻ Google không có <noscript> nào — không lượt nào ra Google.
@@ -2724,6 +2943,12 @@ try {
         capTieuDe: [...document.querySelectorAll('main h1, main h2, main h3, main h4')].map(h => Number(h.tagName[1])),
         cauHoi: [...document.querySelectorAll('.cau-hoi details')].map(d => d.open),
         svgConBo: document.querySelectorAll('#pb-con, [id^="pb-vung-"], .pb-con-bo, main figure svg use').length,
+        docThem: [...document.querySelectorAll('main nav.pb-bai')].map(n => ({
+          ten: n.querySelector('h3')?.textContent.trim() ?? null,
+          href: [...n.querySelectorAll('a')].map(a => a.getAttribute('href')),
+          cao: Math.min(...[...n.querySelectorAll('a')].map(a => a.getBoundingClientRect().height)),
+          trongHoiDap: !!n.closest('section')?.querySelector('.cau-hoi'),
+        })),
       };
     });
     /** Thẻ của mỗi phần: thứ hiện sẵn, thứ trong <details>, trạng thái nút gập. */
@@ -2768,6 +2993,17 @@ try {
            CHU_GOC.boDiNguonAnh[nn].filter(k => chuMain.includes(k)).join(' | ')),
         ok(`${nhan}: cao ${t.cao} px khi mọi thứ gập — tối đa ${CAO_TOI_DA[nn].toLocaleString('vi-VN')} px; không tràn ngang`,
            t.cao <= CAO_TOI_DA[nn] && t.tran <= 0, `${t.cao} px, tràn ${t.tran} px`),
+        ...(() => {
+          const mong = nn === 'vi' ? BAI_DOC_THEM_PHAN_BO.filter(d => trang.includes(d)) : [];
+          const nd = t.docThem[0];
+          return [ok(mong.length
+            ? `${nhan}: cuối khối hỏi đáp đúng một dòng «Đọc thêm» với link ${mong.join(', ')} (bài kiến thức đã đăng), link cao ≥ 48 px`
+            : `${nhan}: không có dòng «Đọc thêm» sang bài kiến thức (${nn === 'vi' ? 'chưa bài nào trong danh sách tới ngày đăng' : 'mục kiến thức chỉ có tiếng Việt'})`,
+          mong.length
+            ? t.docThem.length === 1 && nd.ten === 'Đọc thêm' && JSON.stringify(nd.href) === JSON.stringify(mong) && nd.cao >= 48 && nd.trongHoiDap
+            : t.docThem.length === 0,
+          JSON.stringify(t.docThem))];
+        })(),
         ok(`${nhan}: một h1, không nhảy bậc tiêu đề; hỏi đáp vẫn ${SO_CAU_HOI} câu, đều gập`,
            t.h1 === 1 && t.capTieuDe.every((c, i) => i === 0 || c <= t.capTieuDe[i - 1] + 1)
              && t.cauHoi.length === SO_CAU_HOI && t.cauHoi.every(o => !o), `${t.h1} h1 · ${t.capTieuDe.join(',')} · ${t.cauHoi.length} câu`),

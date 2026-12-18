@@ -21,11 +21,13 @@
  *   3. Ba câu chỉ đường đang dùng (vi, en, ko) là câu chung của chu.ts, và có mặt ở trang Đến
  *      Beeftown của cả ba thứ tiếng: trong khối địa chỉ (LenTang3) và trong thẻ mô tả của trang.
  *   4. JSON-LD: streetAddress là "Tầng 3, 63 Hồ Tùng Mậu", addressLocality "Phường Sài Gòn" (Khánh
- *      xác nhận 12/12/2026); địa chỉ in trên trang có vế "phường Sài Gòn", màn đầu thì bỏ.
- *   5. Dòng pháp nhân còn nguyên từng ký tự. Địa chỉ chép theo mục 4 giấy chứng nhận đăng ký địa điểm
- *      kinh doanh (thay đổi lần 2 ngày 20/10/2026), cùng số điện thoại, khớp Thông tin doanh nghiệp trên
- *      Meta (Meta sửa 26/10/2026) cho hồ sơ xác minh doanh nghiệp; đổi nó là việc Khánh quyết, không
- *      phải việc của một PR sửa địa điểm nhà hàng.
+ *      xác nhận 12/12/2026); địa chỉ in trên trang là "Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, TP.HCM"
+ *      (Khánh chốt 18/12/2026), màn đầu thì bỏ vế phường.
+ *   5. Dòng pháp nhân còn nguyên từng ký tự. Địa chỉ là trụ sở chính, chép theo mục 2 giấy chứng nhận
+ *      đăng ký doanh nghiệp, đăng ký thay đổi lần 1 ngày 01/12/2026 (Khánh gửi 13/12/2026); số điện thoại
+ *      khớp Thông tin doanh nghiệp trên Meta (Meta sửa 26/10/2026). Trụ sở cũ trên giấy lần đầu không được
+ *      quay lại, kể cả ở chân trang. Đổi dòng này là việc Khánh quyết, không phải việc của một PR sửa địa
+ *      điểm nhà hàng.
  *   6. Cách ghi địa điểm từng thứ tiếng đúng như Khánh đã quyết; không gọi 63 Hồ Tùng Mậu là "tòa
  *      nhà"; hình và biểu tượng lối lên là thang máy.
  *   7. Bản công bố trong /noi-bo (khóa dia_chi_hien_thi) tới được MỌI chỗ in địa chỉ: không component
@@ -76,16 +78,18 @@ const CAU_CHI_DUONG = {
   ko: 'GS25 바로 옆 전용 입구로 들어와 엘리베이터로 3층까지 올라오세요.',
 };
 const MO_TA_DEN_BEEFTOWN = {
-  vi: `Beeftown ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM. ${CAU_CHI_DUONG.vi}`,
-  en: `Beeftown is on Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City. ${CAU_CHI_DUONG.en}`,
-  ko: `Beeftown은 호치민시 구 1군 Hồ Tùng Mậu 63, 3층에 있어요. ${CAU_CHI_DUONG.ko}`,
+  vi: `Beeftown là quán nướng Hàn Quốc ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM. ${CAU_CHI_DUONG.vi}`,
+  en: `Beeftown Korean BBQ is on Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City. ${CAU_CHI_DUONG.en}`,
+  ko: `한국식 고기구이 Beeftown은 호치민시 구 1군 Hồ Tùng Mậu 63, 3층에 있어요. ${CAU_CHI_DUONG.ko}`,
 };
 const PHAP_NHAN_DUNG = {
   ten: 'CÔNG TY TNHH SLK GROUP',
   maSoThue: '0319712805',
-  diaChi: '53 Võ Trường Toản, Phường An Khánh, Thành phố Hồ Chí Minh',
+  diaChi: '38 Đường 49-BTT, Phường Bình Trưng, Thành phố Hồ Chí Minh',
   dienThoai: '0961 245 124',
 };
+// Trụ sở cũ (giấy chứng nhận đăng ký doanh nghiệp lần đầu): không còn là địa chỉ của công ty, cấm ở mọi chỗ.
+const TRU_SO_CU = '53 Võ Trường Toản, Phường An Khánh, Thành phố Hồ Chí Minh';
 // Nhãn trước số điện thoại ở chân trang: dịch theo thứ tiếng, số giữ nguyên.
 const NHAN_DIEN_THOAI = { vi: 'Điện thoại', en: 'Phone', ko: '전화' };
 const DONG_PHAP_NHAN_TRONG_MA = `  diaChi: '${PHAP_NHAN_DUNG.diaChi}',`;
@@ -167,7 +171,7 @@ await nhom('1 · KHÔNG FILE NÀO CỦA TRANG CÔNG KHAI CÒN ĐỊA CHỈ KHÁC
   const thay = timDong(FILE_CONG_KHAI, TEN_DIA_CHI_KHAC);
   const ngoaiLe = thay.filter(d => d.file === 'web/src/lib/chu.ts' && d.chu === DONG_PHAP_NHAN_TRONG_MA);
   const sai = thay.filter(d => !ngoaiLe.includes(d));
-  ok('Không dòng nào ghi tên đường hay tên phường của địa chỉ khác (Hàm Nghi, Nguyễn Thái Học, Cầu Ông Lãnh, Võ Trường Toản…)',
+  ok('Không dòng nào ghi tên đường hay tên phường của địa chỉ khác (Hàm Nghi, Nguyễn Thái Học, Cầu Ông Lãnh, Võ Trường Toản, 49-BTT, phường Bình Trưng…)',
      sai.length === 0, `${sai.length} dòng: ${inDong(sai)}`);
   ok('Ngoại lệ duy nhất là ĐÚNG MỘT dòng: PHAP_NHAN.diaChi trong web/src/lib/chu.ts', ngoaiLe.length === 1,
      `${ngoaiLe.length} dòng khớp`);
@@ -287,7 +291,12 @@ await nhom('5 · DÒNG PHÁP NHÂN Ở CHÂN TRANG CÒN NGUYÊN TỪNG KÝ TỰ'
   ok('web/kiem-tra/trinh-duyet.mjs vẫn so chân trang của từng trang với đúng dòng đó và số điện thoại',
      trinhDuyet.includes(`'${PHAP_NHAN_DUNG.diaChi}',`) && trinhDuyet.includes(`: ${PHAP_NHAN_DUNG.dienThoai}\``));
   ok('Địa chỉ nhà hàng và địa chỉ pháp nhân là hai hằng riêng: sửa cái này không đụng cái kia',
-     DIA_CHI_NHA_HANG !== PHAP_NHAN.diaChi && !DIA_CHI_NHA_HANG.includes('Võ Trường Toản') && !DIA_CHI_NHA_HANG.includes('An Khánh'));
+     DIA_CHI_NHA_HANG !== PHAP_NHAN.diaChi && !DIA_CHI_NHA_HANG.includes('49-BTT') && !DIA_CHI_NHA_HANG.includes('Bình Trưng')
+       && !DIA_CHI_NHA_HANG.includes('Võ Trường Toản') && !DIA_CHI_NHA_HANG.includes('An Khánh'));
+  ok('Trụ sở cũ (53 Võ Trường Toản, giấy lần đầu) không còn ở dòng pháp nhân, và luật địa chỉ khác vẫn bắt nó',
+     PHAP_NHAN.diaChi !== TRU_SO_CU && TEN_DIA_CHI_KHAC.tim(TRU_SO_CU) !== null);
+  ok('Luật địa chỉ khác bắt dòng pháp nhân mới khi nó nằm ngoài chân trang (chỉ chân trang được ghi)',
+     TEN_DIA_CHI_KHAC.tim(PHAP_NHAN_DUNG.diaChi) !== null);
 });
 
 // ===========================================================================
@@ -296,11 +305,11 @@ await nhom('6 · CÁCH GHI ĐỊA ĐIỂM TỪNG THỨ TIẾNG; KHÔNG GỌI LÀ
     ok(`chu.ts [${nn}]: bản ngắn là "${DIA_CHI_NGAN[nn]}"`, chu(nn).diaChiNgan === DIA_CHI_NGAN[nn], chu(nn).diaChiNgan);
   }
   const tieuDe = f => docSrc('pages', ...f).match(/\btieuDe="([^"]*)"/)?.[1] ?? '';
-  // Tiêu đề trang Đến Beeftown (SEO 23/11/2026): có đường dẫn, địa chỉ, khu vực, thành phố — chép tay từng chữ.
+  // Tiêu đề trang Đến Beeftown (SEO 23/11/2026, thêm cụm Hàn Quốc 18/12/2026): có địa chỉ, khu vực, thành phố — chép tay từng chữ.
   const TIEU_DE_DEN = {
-    vi: 'Đường đến Beeftown — 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM',
-    en: 'Visit Beeftown — 63 Hồ Tùng Mậu, Former District 1, HCMC',
-    ko: '오시는 길 — Beeftown, 호치민 구 1군 Hồ Tùng Mậu 63',
+    vi: 'Beeftown | nướng Hàn, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM',
+    en: 'Visit Beeftown Korean BBQ | 63 Hồ Tùng Mậu, Former District 1',
+    ko: '한국식 고기구이 Beeftown 오시는 길, 호치민 구 1군 Hồ Tùng Mậu 63',
   };
   for (const [nn, f] of [['vi', ['den-beeftown.astro']], ['en', ['en', 'visit.astro']], ['ko', ['ko', 'visit.astro']]]) {
     ok(`pages/${f.join('/')}: tiêu đề "${TIEU_DE_DEN[nn]}"`, tieuDe(f) === TIEU_DE_DEN[nn], tieuDe(f));

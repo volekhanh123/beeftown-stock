@@ -1,0 +1,60 @@
+---
+/**
+ * HÌNH CỦA BÀI KIẾN THỨC: ảnh chụp, hoặc hình số liệu (infographic) kèm bảng số dạng chữ (lib/kien-thuc.ts, HinhBai)
+ *
+ * Ảnh đi qua <Anh> như mọi ảnh của trang công khai: avif + webp, đủ cỡ CO_ANH_BAI (720, 800, 1080), width / height, alt,
+ * lazy (ảnh chính của bài: uuTien, tải ngay với fetchpriority="high" — trên điện thoại nó nằm ở màn đầu, thường là phần tử
+ * LCP); nhãn "Ảnh minh họa" tự gắn khi DANH_MUC_ANH ghi minhHoa. Đây là chỗ gọi <Anh> bằng biểu thức duy nhất của mục
+ * (id={hinh.anh} khung={hinh.khung} alt={hinh.alt}): crm/test/test-cong-khai-anh.mjs nhóm 3 đọc id và khung từ BAI_KIEN_THUC.
+ *
+ * Dưới ảnh: chú thích (có mã nguồn) và, chỉ khi nguonAnh.ghiTenTrenTrang, dòng "Ảnh: <tác giả>". Nguồn ảnh không bao giờ in
+ * lên ảnh. Hình số liệu: bảng số gập trong <details> ngay dưới hình (chữ gập vẫn nằm trong trang cho Google, AI, trình đọc
+ * màn hình và tìm trong trang; tắt JavaScript vẫn mở được).
+ */
+import type { HinhBai } from '../lib/kien-thuc';
+import { CHU_KIEN_THUC as c } from '../lib/kien-thuc';
+import Anh from './Anh.astro';
+import BangKienThuc from './BangKienThuc.astro';
+import DongKienThuc from './DongKienThuc.astro';
+
+interface Props {
+  hinh: HinhBai;
+  /** Chỉ ảnh chính của bài (TrangBaiKienThuc.astro): tải ngay, fetchpriority="high". Hình trong thân bài lazy. */
+  uuTien?: boolean;
+}
+const { hinh, uuTien = false } = Astro.props;
+// Cột chữ của bài là .khung-hep (rộng tối đa 760px).
+const SIZES_HINH = '(min-width: 840px) 760px, calc(100vw - 40px)';
+const ghiTen = hinh.nguonAnh.ghiTenTrenTrang === true;
+---
+<div class:list={['kt-hinh', { 'kt-so-lieu': hinh.loai === 'so-lieu', 'kt-anh-chinh': uuTien }]}>
+  <figure>
+    <Anh id={hinh.anh} ngonNgu="vi" khung={hinh.khung} alt={hinh.alt} sizes={SIZES_HINH} uuTien={uuTien} />
+    {(hinh.chuThich || ghiTen) && (
+      <figcaption class="kt-chu-thich">{hinh.chuThich && <DongKienThuc chu={hinh.chuThich} />}{hinh.chuThich && ghiTen && ' '}{ghiTen && <span class="kt-anh-cua">{c.anh}: {hinh.nguonAnh.tacGia}</span>}</figcaption>
+    )}
+  </figure>
+  {hinh.bangSo && (
+    <details class="kt-gap">
+      <summary>{c.xemBangSo}</summary>
+      <BangKienThuc bang={hinh.bangSo} />
+    </details>
+  )}
+</div>
+
+<style>
+  /* Hình nằm trong cột chữ, cách đoạn trước và sau một nhịp rộng. Chú thích nhỏ, màu chữ phụ, ngay dưới hình. */
+  .kt-hinh { margin: var(--k-7) 0; }
+  .kt-hinh figure { margin: 0; }
+  .kt-chu-thich { margin: var(--k-2) 0 0; font-size: var(--co-nho); color: var(--chu-phu); max-width: 68ch; }
+  .kt-anh-cua { white-space: nowrap; }
+  /* Nút gập bảng số: chữ gạch chân đậm, cao 48px (như «Xem thêm» của trang Các phần thịt bò); dấu tam giác của trình duyệt giữ nguyên. */
+  .kt-gap { margin-top: var(--k-3); }
+  .kt-gap > summary {
+    display: list-item; min-height: var(--cham); padding-block: var(--k-3); box-sizing: border-box;
+    font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .3em;
+    color: var(--chu-chinh); cursor: pointer;
+  }
+  .kt-gap > summary:active { color: var(--nhan); }
+  @media (hover: hover) { .kt-gap > summary:hover { color: var(--nhan); } }
+</style>

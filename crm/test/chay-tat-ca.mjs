@@ -39,6 +39,8 @@ const THU_MUC = dirname(fileURLToPath(import.meta.url));
 const THU_VIEN = new Set([
   'chay-tat-ca.mjs', 'chay-kho.mjs', 'kho-chung.mjs', 'dinh-chu.mjs', 'kiem-nn.mjs',
   'quet-chu-viet.mjs', 'dong-ho-gia.mjs', 'thu-tai.mjs', 'doi-chieu-production.mjs', 'gio-utc.mjs', 'mau-css.mjs',
+  // Bài kiến thức mẫu: chỉ test-cong-khai-kien-thuc.mjs đọc, không bao giờ lên trang.
+  'bai-kien-thuc-mau.mjs',
   // Công cụ cho phiên làm việc và workflow mo-ta-pr.yml — kiểm ở test-quy-trinh-ban-do.mjs.
   'doc-sql.mjs', 'tim.mjs', 'tom-tat-pr.mjs', 'kiem-mo-ta-pr.mjs',
 ]);

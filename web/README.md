@@ -48,7 +48,7 @@ Mở http://localhost:4321. Không cần Supabase.
 | `npm run dev` | Chạy thử trên máy |
 | `npm run build` | Dựng bản deploy vào `dist/` |
 | `npm run kiem-tra` | Kiểm tra kiểu dữ liệu (`astro check`) |
-| `npm run deploy` | **Cổng kiểm thử** (`kiem-tra/truoc-deploy.mjs`: chỉ commit đã có CI xanh) → quét chữ cấm → build → đẩy lên Cloudflare |
+| `npm run deploy` | **Cổng kiểm thử** (`kiem-tra/truoc-deploy.mjs`: chỉ commit đã có CI xanh — hoặc commit gộp PR có mã giống từng byte với đầu nhánh PR đã xanh) → quét chữ cấm → build → đẩy lên Cloudflare |
 | `npm run deploy:khan-cap` | Như trên nhưng bỏ qua cổng kiểm thử — chỉ khi khẩn cấp |
 | `npm run thu-trinh-duyet` | Kiểm thử bằng trình duyệt thật (Chromium): 24 trang công khai ở 320 / 360 / 390 / 430 / 768 / 800 / 1024 / 1366 / 1440px — một `h1`, ảnh đủ kích thước và alt, tương phản, thành phần và khung trang (`kiem-tra/do-giao-dien.mjs`: vùng chạm ≥ 48px, đầu trang 64 / 80px, bộ chọn ngôn ngữ, nền chỉ màu của bảng, logo đúng bản cho nền, nút, thẻ, hàng câu hỏi ≥ 56px, biểu tượng 24px, chữ 16/24px và h1 32 → 48px, chân trang chữ ≥ 14px; ảnh AI có nhãn "Ảnh minh họa" và không bị gì đè lên, thẻ đọc nhãn khay thẳng và đủ 5 trường, màn đầu và các khối của trang chủ, trang Thực đơn), ảnh về chậm thì khung vẫn giữ chỗ và trang không xô lệch, trang Thực đơn bấm từng tab rồi đo lại ảnh và thành phần của phần vừa mở (ảnh `sot-cham` ở tab "Món ăn", `uong-khong-con-ba-ly` ở tab "Đồ uống" ẩn lúc tải trang), địa điểm (câu chỉ đường đúng từng chữ, JSON-LD, không còn địa chỉ nào khác ngoài dòng pháp nhân, không ghi phường hay quận nào ngoài "phường Sài Gòn" và "Quận 1 cũ", không chữ về cầu thang bộ — mẫu tìm chữ sai ở `kiem-tra/mau-dia-diem.mjs`), thanh điều hướng đáy (năm ô, đúng một ô đang xem ở sáu trang chính × ba thứ tiếng, không che thứ đang nhận tiêu điểm, chạy khi tắt JavaScript, ẩn từ 1080px, ở màn thấp và khi in); nút ngôn ngữ trên thanh (quả địa cầu + VI / EN / KO) thả xuống ba thứ tiếng, chạy cả khi tắt JavaScript; ô và nhãn trong form không đè lên nhau; câu hỏi thường gặp mở / đóng bằng bàn phím; màn cảm ứng không giữ màu di chuột sau khi chạm; máy có thanh cuộn kiểu cổ điển mở danh sách ngôn ngữ không xô lệch trang; form không bao giờ báo thành công khi chưa ghi được; trang đặt bàn không hứa "nhà hàng gọi lại" khi form đóng; trang 404 (mã 404, đúng thứ tiếng, link về `/`, `/en`, `/ko` — nhóm này chạy cả với `-- --url`); Meta Pixel (mã gốc đúng từng chữ trên mọi trang, sự kiện chỉ kèm tên trang và thứ tiếng, không ở trang 404 — Meta bị chặn ở mọi nhóm, `kiem-tra/chan-meta.mjs`); đường dẫn lạ dưới `/noi-bo` khi chưa đăng nhập về trang đăng nhập (đã đăng nhập thì hiện trang 404 nội bộ — kiểm ở `crm/test/test-noi-bo-khong-co.mjs`). Luôn build **không database** (đặt rỗng `PUBLIC_SUPABASE_*`, kể cả khi máy có sẵn hai biến này) — `npm run quet` cũng vậy. `-- --chi 5,7` chỉ chạy vài nhóm (`kiem-tra/chon-nhom.mjs`, dùng chung với `thu-day-du`; gõ sai số nhóm thì đỏ, dòng tổng ghi rõ chỉ chạy một phần; CI chạy hết) |
 | `npm run thu-day-du` | Kiểm thử trang công khai ở trạng thái **đã nối database** (`kiem-tra/thu-day-du.mjs`): bật Supabase giả `kiem-tra/gia-supabase.mjs` cùng `astro dev`, rồi thử trạng thái đầy đủ (Facebook, Maps, thực đơn đã công bố, form mở), mô tả và đoạn mở đầu trang đặt bàn khi form mở / đóng, bấm gửi hai lần (chỉ một yêu cầu), database báo lỗi 500, mạng đứt giữa chừng (không bao giờ "đã nhận", dữ liệu đã gõ còn nguyên), địa chỉ đã công bố trong `/noi-bo` (bản công bố tới được mọi chỗ in địa chỉ, màn đầu bỏ vế phường), thành phần của form đặt bàn và form nộp hồ sơ (ô một dòng, kể cả ô ngày, cao đúng 48px nền trắng; ô giờ đang chọn; câu lỗi màu `#8F0000`), màn đầu trang chủ ở ba trạng thái của ngày khai trương — chưa có ngày, sắp mở (kịch bản `sap-mo`), đã mở (`da-mo`), kèm dòng trạng thái dài hai câu — ở 390 / 900 / 1024 / 1440px (câu chỉ đường dính dưới dòng địa chỉ, ngày trên một dòng, không tràn khung), trang Thực đơn chốt 01/12/2026 (kịch bản `day-du` trả đúng 33 món của migration 0129; bấm từng tab ở 320 → 1440px: mọi món hiện đúng tên và đúng giá trong `[data-tien]`, ảnh món có alt và nhãn, món sống có cảnh báo, bò tại quầy không giá, không số tiền nào khác; `khong-con-tat`: ba ly signature và bia không hiện; `thuc-don-thu-suc`: món không ảnh, tên và mô tả rất dài, giá bảy chữ số, nhóm lạ), Meta Pixel (`Lead` chỉ sau khi database trả mã, kể cả bấm đúp; không `Lead` khi lỗi; `Contact`, `InitiateCheckout`; địa chỉ trang sau khi gửi không mang số điện thoại), khu nội bộ với đăng nhập thật qua Supabase Auth giả (bấm nút Đăng xuất rồi Quay lại: trang cũ không hiện, được xin lại; phiên bị thu hồi rồi Quay lại về trang kết quả của form: không lượt POST nào ra mạng). Thêm `-- --chup` để chụp mọi trang ở 360 / 390 / 768 / 1024 / 1440px vào `kiem-tra/anh-chup/` (không commit); `-- --chi 3,6` chỉ chạy vài nhóm (nhóm 0 luôn chạy) |
@@ -476,17 +476,44 @@ Không thêm script nào, không đổi cách tải sau trang.
   Messenger…), bắt đầu điền và gửi form (chỉ tên form, không chữ trong ô), tìm kiếm trên trang, xem video, tải file. Tắt
   bớt mục nào trong GA4 (Quản trị → Luồng dữ liệu → beeftown.vn → Đo lường nâng cao) thì sửa đoạn Google Analytics trên
   ba trang Quyền riêng tư cùng lúc.
-- **Hai sự kiện của Beeftown**, chỉ tới GA4 (`send_to: 'G-3RMB7GNTKV'`), không tham số nào khác — Google Ads không nhận:
-  `generate_lead` khi thẻ "đã nhận" của form đặt bàn hiện (`components/TrangDatBan.astro`, cùng chỗ Meta Pixel gửi
-  `Lead`, một lần cho mỗi mã đặt bàn — mã không tới Google) và `bam_goi` khi bấm link gọi điện `tel:`
-  (`layouts/Trang.astro`, cùng chỗ Meta Pixel gửi `Contact`). Hàm gửi: `guiSuKienGa4`, `guiSuKienGa4MotLan` trong
-  `src/lib/google-tag.ts`.
-- **Sự kiện chính:** trong GA4, Quản trị → Sự kiện chính, hai tên `generate_lead` và `bam_goi` được đánh dấu.
+- **Bốn sự kiện của Beeftown**, chỉ tới GA4 (`send_to: 'G-3RMB7GNTKV'`), không tham số nào khác — Google Ads không nhận:
+  - `generate_lead` khi thẻ "đã nhận" của form đặt bàn hiện (`components/TrangDatBan.astro`, cùng chỗ Meta Pixel gửi
+    `Lead`, một lần cho mỗi mã đặt bàn — mã không tới Google);
+  - `bam_goi` khi bấm link gọi điện `tel:`;
+  - `bam_zalo` khi bấm link `zalo.me` (chân trang, "Nhắn Zalo" của trợ lý Trang, đặt thịt qua Zalo);
+  - `bam_messenger` khi bấm link `m.me`, `messenger.com`, hoặc nút nhắn tin trỏ tới Trang Facebook: nút "Nhắn Beeftown"
+    và "Nhắn qua Facebook" mang thuộc tính `data-nhan-tin` (`THUOC_TINH_NHAN_TIN`). Link Facebook ở chân trang và
+    "Theo dõi Beeftown" không mang thuộc tính đó nên không tính (Khánh 17/12/2026: "Gắn sự kiện bấm Zalo, Messenger vào
+    GA4"). Thêm nút nhắn tin mới trỏ tới Facebook thì gắn `data-nhan-tin`.
+
+  Ba sự kiện bấm link bắt ở `layouts/Trang.astro`, cùng chỗ Meta Pixel gửi `Contact`, theo `suKienGa4CuaLink`. Hàm gửi:
+  `guiSuKienGa4`, `guiSuKienGa4MotLan` trong `src/lib/google-tag.ts`.
+- **Sự kiện chính:** trong GA4, Quản trị → Sự kiện → tab Sự kiện chính, `generate_lead` và `bam_goi` (từ 17/12) được
+  đánh dấu. Một tên chưa có lượt nào thì không hiện trong danh sách để gắn sao: dùng "Tạo sự kiện" → nhập đúng tên, bật
+  "Đánh dấu là sự kiện chính", "Tạo bằng mã", không đặt giá trị.
 - **Giữ Tắt** "Thu thập dữ liệu do người dùng cung cấp" và Google Signals của tài sản, cùng lý do với Chuyển đổi nâng
   cao của Google Ads.
 
-**Kiểm sau khi deploy:** mở [Tag Assistant](https://tagassistant.google.com) → Thêm miền `https://beeftown.vn` → trang
-mở ra, đợi vài giây → thấy thẻ `AW-18599576014`, `G-3RMB7GNTKV` và lượt `page_view`; bấm một link gọi điện thì thấy `bam_goi`. Trong GA4,
+### Máy nội bộ không gửi lượt nào (16/12/2026)
+
+Khánh: "Lọc lượt truy cập nội bộ trong GA4 đi". Mọi trang nội bộ (khung `NoiBo` và `Kho`, kể cả `/noi-bo/dang-nhap`) ghi
+khóa `bt-luot-noi-bo` vào localStorage của beeftown.vn (`components/DanhDauLuotNoiBo.astro`, `src/lib/luot-noi-bo.ts`).
+Trang công khai ở trình duyệt có khóa đó, hay ở máy thử (`localhost`, `*.workers.dev`), **không chèn
+`gtag.js`**: đoạn chèn đứng sau `if(!LA_MAY_NOI_BO)` trong `khoiMaTheGoogle()`. Không lượt nào tới GA4 lẫn Google Ads —
+nhân viên đặt bàn thử cũng không thành chuyển đổi. `dataLayer` và `gtag()` vẫn dựng, sự kiện cuối trang không ném lỗi.
+Meta Pixel không đổi.
+
+- **Không lọc theo IP:** WiFi khách (VLAN 50) đi chung đường FPT với mạng nội bộ, và IP PPPoE đổi theo nhà mạng.
+- **Không dùng `traffic_type` + bộ lọc "Internal Traffic" của GA4:** thử trên trình duyệt thật 16/12, thẻ
+  `G-3RMB7GNTKV` gửi `page_view` theo cài đặt của chính nó, bỏ qua tham số trên dòng `config` và cả `gtag('set')` có
+  trước — `page_view` không mang `tt=internal`, bộ lọc không bỏ được phiên.
+- **Máy mới cần tính là nội bộ** (máy nhân viên, trình duyệt dùng để kiểm tra trang): mở `beeftown.vn/noi-bo` một lần, không
+  cần đăng nhập. Xóa dữ liệu trình duyệt thì máy đó lại tính như khách cho tới lần mở `/noi-bo` kế tiếp.
+- Khách dùng Google Dịch (`*.translate.goog`) vẫn được đếm; localStorage bị chặn (duyệt riêng tư) thì tính như khách.
+
+**Kiểm sau khi deploy:** dùng trình duyệt **chưa từng mở `/noi-bo`** (cửa sổ ẩn danh mới) — trình duyệt nội bộ không tải
+thẻ nên Tag Assistant sẽ không thấy gì. Mở [Tag Assistant](https://tagassistant.google.com) → Thêm miền `https://beeftown.vn` → trang
+mở ra, đợi vài giây → thấy thẻ `AW-18599576014`, `G-3RMB7GNTKV` và lượt `page_view`; bấm một link gọi điện, Zalo hay nút "Nhắn Beeftown" thì thấy `bam_goi`, `bam_zalo`, `bam_messenger`. Trong GA4,
 Báo cáo → Thời gian thực có lượt xem trong vài phút. Trong Google Ads, trạng thái thẻ (Mục tiêu → Tóm
 tắt, hoặc Công cụ → Nguồn dữ liệu → Thẻ Google) chuyển sang đang hoạt động trong khoảng 24 giờ. Tắt thẻ: gỡ dòng
 `khoiMaTheGoogle()` trong `Trang.astro` rồi deploy.
@@ -897,6 +924,97 @@ App → **App Review → Permissions and features** → `pages_messaging` → Re
 - App ở chế độ **Live** sau khi được duyệt.
 
 Kiểm thử: `node crm/test/test-messenger.mjs` (database) và `node crm/test/test-messenger-web.mjs` (phần web: chữ ký, hội thoại trọn vòng với client giả + một vòng thật trên PGlite; `IN_HOI_THOAI=1` in bản hội thoại mẫu). Không gọi Meta thật.
+
+---
+
+## Gửi đủ menu qua Messenger
+
+Khánh 15/12/2026: nhân viên trả lời khách trong hộp thư Trang Facebook (Meta Business Suite, máy tính và điện thoại) bằng
+câu trả lời mẫu **menu**: câu mở đầu "Em xin phép gửi Menu quán em ạ, riêng về phần bò thì mình sẽ chọn ở quầy…", dòng
+`beeftown.vn/thuc-don` và **một** ảnh (trang thịt bò). Facebook chỉ cho một ảnh mỗi câu trả lời mẫu, và trên ứng dụng điện
+thoại chạm vào câu mẫu là gửi ngay, nên nhân viên không gắn thêm được 8 trang menu còn lại. Edge Function
+`messenger-gui-menu` (`crm/supabase/functions/messenger-gui-menu/`: `xu-ly.ts` phần xử lý, `index.ts` nối Deno) gửi nốt các
+trang đó cho đúng khách, trong **một** tin, vài giây sau câu mẫu.
+
+**Không phải bot.** Hàm chỉ phản ứng với **tin của chính Trang** (sự kiện `message_echoes`) có chữ **bắt đầu** bằng
+"Em xin phép gửi Menu quán em ạ" (không phân biệt chữ hoa thường, khoảng trắng thừa, xuống dòng; dấu tiếng Việt phải đủ).
+Tin của khách (kể cả khách gõ đúng câu đó), ảnh, tin khác của nhân viên: bỏ qua. **Sửa câu trả lời mẫu thì giữ nguyên câu mở
+đầu ở đầu tin** — đổi câu đó thì khách không nhận thêm menu nữa. Muốn đổi câu: sửa hằng `CAU_MO_DAU_MENU` đầu `xu-ly.ts`,
+chạy kiểm thử, deploy lại hàm, cùng lúc với câu mẫu.
+
+**Chạy thế nào.** Meta gọi hàm mỗi lần có tin trên Trang. Hàm kiểm chữ ký `X-Hub-Signature-256` bằng App Secret **trước**
+khi đọc gì (sai hay thiếu → 403), trả 200 ngay rồi chạy nền (`EdgeRuntime.waitUntil`): giữ chỗ theo mã tin của nhân viên
+(`messenger_menu_xin_gui`, 0134 — Meta giao lặp, hai lần giao song song: chỉ một lần gửi), liệt kê thư mục ảnh, gọi Send API
+**một lần** với mọi ảnh (`messaging_type: RESPONSE`, tối đa 30 ảnh), ghi kết quả (`messenger_menu_ghi_ket_qua`): **đã gửi**
+(Meta trả mã tin), **bị từ chối** (Meta hay kho ảnh — khách chưa nhận), **không chắc** (Meta không trả lời trong 30 giây, mất
+kết nối — có thể khách đã nhận), **quá 24 giờ** (bên dưới). Hỏng là hỏng: **không bao giờ gửi lại** (gửi lại có thể thành
+gửi hai lần). Database không trả lời thì hàm không gửi (không chặn được gửi trùng). Graph API `v27.0` nằm trong một hằng
+`PHIEN_BAN_GRAPH`.
+
+**Giới hạn 24 giờ của Meta:** App chỉ được trả lời trong 24 giờ kể từ tin gần nhất của khách. Hộp thư Trang cho nhân viên
+trả lời tới 7 ngày, nhưng App thì không (cần nhãn "nhân viên trả lời" — quyền `human_agent` phải xin Meta duyệt riêng; hàm
+này không dùng). Nhân viên gửi câu mẫu khi khách nhắn đã quá 24 giờ thì Meta từ chối các trang menu, hàm ghi "quá 24 giờ"
+(không tính là hỏng) — **những lần đó nhân viên gửi tay các trang còn lại**.
+
+**Dữ liệu:** bảng `messenger_menu_da_gui` giữ mã tin của nhân viên, PSID của khách **đã băm một chiều** (HMAC-SHA256 với App
+Secret), trạng thái, số ảnh, câu lỗi của Meta (không token, không địa chỉ ảnh); không lưu chữ của tin. Như phiên bot
+Messenger (0053), mỗi lần gửi menu xóa mọi dòng quá 30 ngày; ngưng dùng hẳn thì dòng cũ nằm lại tới lần gửi kế tiếp (muốn
+xóa ngay: SQL Editor `delete from messenger_menu_da_gui;`). Không vai nào đọc thẳng bảng; hai hàm chỉ khóa service_role của
+Edge Function gọi được.
+
+**Đèn "Gửi menu qua Messenger"** (bảng sức khỏe, khối Toàn thương hiệu; báo động xếp nhóm hệ thống; chỉ đọc 30 ngày gần
+nhất): đỏ khi lần gửi gần nhất **bị từ chối** trong 60 phút qua và chưa lần nào gửi được sau đó (khách chỉ nhận câu mẫu và
+một ảnh, nhân viên gửi tay các trang còn lại); vàng khi có lần bị từ chối trong 7 ngày, hay lần **không chắc** (lượt "đang
+gửi" kẹt quá 5 phút cũng tính — xem lại cuộc trò chuyện); lần **quá 24 giờ** chỉ được kể trong câu, không đổi màu; chưa
+lượt nào trong 30 ngày thì "Chưa bật".
+
+### Đưa lên chạy thật — việc của Khánh, theo thứ tự (sau khi PR được gộp)
+
+1. Chạy `crm/supabase/migrations/0134_messenger_gui_menu.sql` ở SQL Editor (cả file một lần), rồi `npm run doi-chieu` báo KHỚP.
+2. **Ảnh menu:** Supabase → Storage → bucket `beeftown-cong-khai` → tạo thư mục `menu-messenger` → tải lên 8 ảnh JPG (mỗi ảnh
+   dưới 10 MB, giới hạn của bucket; nên dưới 1 MB cho khách tải nhanh), đặt tên đúng thứ tự trang: `02_sot-kimchi.jpg`,
+   `03_tartare-salad.jpg`, `04_com.jpg`, `05_mi-y.jpg`, `06_mien-mi.jpg`, `07_canh-han-quoc.jpg`,
+   `08_mon-kem-trang-mieng.jpg`, `09_do-uong.jpg`. Trang thịt bò không đưa lên (đã đi cùng câu mẫu). Hàm gửi mọi file
+   `.jpg` / `.jpeg` / `.png` trong thư mục, xếp theo tên. Mở thử một ảnh:
+   `https://bzfzutyuqwxjarlsmgjt.supabase.co/storage/v1/object/public/beeftown-cong-khai/menu-messenger/02_sot-kimchi.jpg`.
+   **Đổi ảnh:** tải ảnh mới với **tên mới** (ví dụ `03_tartare-salad-v2.jpg`) rồi xóa file cũ — Supabase và Facebook có thể
+   giữ bản cũ theo tên một lúc.
+3. **Meta App:** một App Meta chỉ có **một** địa chỉ webhook. Bot đặt bàn của web (`/hook/messenger`, mục Messenger ở trên)
+   cũng cần một địa chỉ — nên tạo App **riêng** cho hàm này: developers.facebook.com → tạo App loại **Business** (ví dụ "Beeftown
+   Gửi menu") → thêm sản phẩm **Messenger** → nối với Trang Beeftown → tạo Page Access Token (quyền `pages_messaging`).
+4. Supabase → Edge Functions → Secrets (không ghi vào repo, chat hay log):
+   `MESSENGER_APP_SECRET` (App → App settings → Basic → App Secret), `MESSENGER_PAGE_TOKEN` (Page Access Token bước 3),
+   `MESSENGER_VERIFY_TOKEN` (chuỗi ngẫu nhiên ≥ 32 ký tự tự đặt, `openssl rand -hex 24`). Thiếu cái nào hàm trả 503 `chua_cai`
+   và không làm gì.
+5. Deploy hàm `messenger-gui-menu` với **verify_jwt = false** (webhook của Meta không mang khóa Supabase; hàm tự kiểm chữ ký):
+   hai file `index.ts`, `xu-ly.ts`, entrypoint `index.ts`.
+6. App → Messenger → **Webhooks**: *Callback URL*
+   `https://bzfzutyuqwxjarlsmgjt.supabase.co/functions/v1/messenger-gui-menu`, *Verify token* = `MESSENGER_VERIFY_TOKEN` →
+   **Verify and save**. Đăng ký cho Trang hai trường: **`messages`**, **`message_echoes`**.
+7. **Thử** bằng tài khoản Facebook có vai trò trong App (quản trị, nhà phát triển, người thử — trước khi App được duyệt, Meta
+   chỉ cho gửi tới những người này): nhắn Trang một câu, nhân viên trả lời bằng câu mẫu **menu** → vài giây sau tài khoản đó
+   nhận 8 ảnh, đúng thứ tự. Xem kết quả: SQL Editor
+   `select trang_thai, so_anh, loi, nhan_luc from messenger_menu_da_gui order by nhan_luc desc limit 5;` hay Edge Functions →
+   `messenger-gui-menu` → Logs.
+8. **App Review:** App → App Review → `pages_messaging` (như mục "Xin quyền `pages_messaging`" ở trên): video quay nhân viên
+   gửi câu mẫu và khách nhận các trang menu; nói rõ hàm chỉ gửi ảnh menu khi nhân viên vừa trả lời, trong 24 giờ, không quảng
+   cáo; Privacy Policy `https://beeftown.vn/quyen-rieng-tu`, Data Deletion `https://beeftown.vn/xoa-du-lieu`. Được duyệt thì
+   chuyển App sang **Live**. Trước đó, khách thật chỉ nhận câu mẫu và một ảnh, và mỗi lần như vậy đèn đỏ (Meta từ chối) —
+   đúng, vì khách chưa nhận đủ menu.
+
+**Chưa thử với Meta thật:** (a) Trang bật định tuyến cuộc trò chuyện (Conversation Routing) và hộp thư Meta Business Suite
+đang giữ cuộc trò chuyện thì tin echo có thể đến qua `standby` (hàm đọc cả hai) và Meta có thể từ chối App này trả lời (mã
+lỗi 10) — khi đó cho App quyền trả lời trong phần định tuyến của Meta Business Suite; (b) Meta không ghi rõ echo của câu mẫu
+có ảnh đến thành một tin (chữ + ảnh) hay hai tin — hàm chỉ xét chữ nên cả hai cách đều chạy. Cả hai chỉ thấy khi thử ở bước 7.
+
+**Tạm dừng:** App → Messenger → Webhooks → bỏ đăng ký trường `message_echoes` của Trang. **Đừng** tạm dừng bằng cách xóa bí
+mật: hàm trả 503 cho mọi tin trên Trang, Meta coi webhook là hỏng và có thể tự tắt nó. Nhân viên vẫn gửi câu mẫu như cũ.
+
+Chi phí: mỗi tin trên Trang (của khách, của nhân viên) là một lượt gọi Edge Function (trong hạn mức gói Supabase); Send API
+miễn phí.
+
+Kiểm thử: `crm/test/test-messenger-gui-menu.mjs` (database, chữ ký, câu mở đầu, Meta và Storage giả, giao lặp, lỗi từng
+kiểu), `test-suc-khoe-web.mjs` nhóm 21 (đèn). Không gọi Meta thật.
 
 ---
 

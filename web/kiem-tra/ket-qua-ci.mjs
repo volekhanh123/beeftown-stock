@@ -23,6 +23,9 @@
  * kiểm gì che mất lượt push đỏ. Lượt đêm xanh mà không đọc được job (không biết có kiểm mã không) cũng bỏ qua;
  * lượt đỏ không đọc được job → vẫn chặn. Job xem đổi đó không phải job kiểm mã: nó hỏng (đã continue-on-error)
  * không làm chặn commit có mọi job kiểm mã xanh.
+ *
+ * COMMIT GỘP PR CÓ MÃ GIỐNG TỪNG BYTE VỚI ĐẦU NHÁNH ĐÃ XANH (15/12/2026): không phải chờ lượt của main — dauNhanhCungMa
+ * ở cuối file.
  */
 
 /** Phải trùng `name:` của job quet-trang-that trong .github/workflows/kiem-thu.yml (kiểm thử canh). */
@@ -79,4 +82,37 @@ export function xetLuotCi(luot, jobsCua) {
     return { kq: 'do', link, ly_do: jobDo.length ? `${l.conclusion}: ${jobDo.join(', ')}` : l.conclusion };
   }
   return { kq: 'chua-co' };
+}
+
+/**
+ * KHÔNG CHỜ CI CỦA MAIN KHI MÃ GIỐNG TỪNG BYTE VỚI PR ĐÃ XANH (15/12/2026, Khánh: "mỗi lần vậy lâu quá", "Làm cả ba")
+ *
+ * Gộp một PR xong, CI chạy lại cả bộ trên commit gộp của main (~8 đến 18 phút) dù mã y hệt mã PR vừa chạy xanh. Cổng
+ * deploy được dùng kết quả CI của PR thay cho lượt đó khi ĐỦ ba điều, đều kiểm bằng git trên máy:
+ *   1. commit đang deploy là commit gộp hai cha: cha 1 là main cũ, cha 2 là đầu nhánh PR (nút "Create a merge commit";
+ *      squash / rebase không có cha 2 → chờ CI của main như cũ);
+ *   2. đầu nhánh đã chứa main cũ (nhánh cập nhật main trước khi gộp) — CI của PR chạy trên "PR gộp với main" lúc đó,
+ *      mà main chỉ tiến lên, nên bản CI đã thử có đúng cây thư mục của đầu nhánh;
+ *   3. cây thư mục (tree) của commit gộp TRÙNG cây của đầu nhánh: từng file, từng byte như nhau.
+ * Rồi lượt PR (event pull_request) của đầu nhánh phải xanh theo đúng luật của xetLuotCi. Thiếu điều nào thì cổng chờ CI
+ * của main như trước. Lượt của main vẫn chạy (lỗi chỉ hiện ở push, như trùng số migration, vẫn được báo), và lượt
+ * của main đã ĐỎ thì cổng chặn, không xét PR (truoc-deploy.mjs).
+ *
+ * @param git (args: string[]) => string — chạy git ở gốc repo, trả stdout đã trim, NÉM LỖI khi git thoát khác 0
+ * @param sha commit đang deploy
+ * @returns {{ dauNhanh: string } | { ly_do: string }}
+ */
+export function dauNhanhCungMa(git, sha) {
+  let cha;
+  try { cha = git(['rev-list', '--parents', '-n', '1', sha]).split(/\s+/).slice(1); }
+  catch { return { ly_do: 'không đọc được commit đang deploy' }; }
+  if (cha.length !== 2) return { ly_do: 'không phải commit gộp PR (squash, rebase, hay commit thẳng lên main)' };
+  const [mainCu, dauNhanh] = cha;
+  try { git(['merge-base', '--is-ancestor', mainCu, dauNhanh]); }
+  catch { return { ly_do: 'nhánh PR chưa cập nhật main trước khi gộp — mã sau khi gộp chưa ai thử' }; }
+  let cay, cayNhanh;
+  try { cay = git(['rev-parse', `${sha}^{tree}`]); cayNhanh = git(['rev-parse', `${dauNhanh}^{tree}`]); }
+  catch { return { ly_do: 'không đọc được cây thư mục của commit' }; }
+  if (!cay || cay !== cayNhanh) return { ly_do: 'mã sau khi gộp khác mã đầu nhánh PR' };
+  return { dauNhanh };
 }

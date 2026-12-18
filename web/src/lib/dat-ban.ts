@@ -200,6 +200,50 @@ export function nguonTuDiaChi(url: URL): Record<KhoaNguon, string | null> {
 }
 
 /**
+ * NGUỒN HIỆN Ở HỘP THƯ ĐẶT BÀN (/noi-bo/dat-ban, Khánh 12/12/2026). Link đặt bàn của TikTok, Google Maps… mang
+ * utm_*; trước đây database ghi nhưng màn nội bộ không hiện, nên muốn biết kênh nào ra khách phải chạy SQL.
+ *
+ * Tên thương hiệu đọc theo utm_source (không phân biệt hoa thường); Google kèm utm_medium=maps là "Google Maps" (link
+ * "Tìm bàn" của Google Business). Nguồn lạ hiện nguyên chữ đã làm sạch: ai cũng tự gõ được ?utm_source=, nên đây chỉ
+ * là chữ (Astro in ra dạng chữ, không thành HTML). Ba cột trống → null: yêu cầu gửi từ website qua link không gắn nguồn.
+ * Dòng Messenger do bot ghi utm_source='messenger', utm_medium='chatbot' (messenger-anon.ts) nên hiện "Messenger".
+ */
+const TEN_NGUON: Record<string, string> = {
+  tiktok: 'TikTok', google: 'Google', facebook: 'Facebook', fb: 'Facebook', instagram: 'Instagram', ig: 'Instagram',
+  messenger: 'Messenger', zalo: 'Zalo', youtube: 'YouTube', threads: 'Threads',
+};
+
+export type NguonDatBan = { ten: string; chienDich: string | null };
+
+/** Nguồn của một dòng dat_ban để hiện cho nhân viên; không có nguồn thì null. */
+export function nguonDatBan(dong: { utm_source?: unknown; utm_medium?: unknown; utm_campaign?: unknown }): NguonDatBan | null {
+  const source = chuNguon(dong.utm_source);
+  const medium = chuNguon(dong.utm_medium);
+  const chienDich = chuNguon(dong.utm_campaign);
+  const goc = source ?? medium;
+  if (!goc) return chienDich ? { ten: chienDich, chienDich: null } : null;
+  const khoa = goc.toLowerCase();
+  // Object.hasOwn: ?utm_source=constructor / __proto__ không được lấy thành viên của Object.prototype.
+  const ten = khoa === 'google' && medium?.toLowerCase() === 'maps' ? 'Google Maps'
+    : (Object.hasOwn(TEN_NGUON, khoa) ? TEN_NGUON[khoa] : goc);
+  return { ten, chienDich: chienDich && chienDich.toLowerCase() !== ten.toLowerCase() ? chienDich : null };
+}
+
+/**
+ * Đếm số yêu cầu theo nguồn trong danh sách đang hiện: nhiều trước, bằng nhau thì theo tên; nhóm không nguồn (ten
+ * null) luôn đứng cuối. Đếm theo tên đã hiện, nên "TikTok" và "tiktok" là một.
+ */
+export function demNguon(ds: { utm_source?: unknown; utm_medium?: unknown; utm_campaign?: unknown }[]): { ten: string | null; so: number }[] {
+  const dem = new Map<string | null, number>();
+  for (const d of ds) {
+    const ten = nguonDatBan(d)?.ten ?? null;
+    dem.set(ten, (dem.get(ten) ?? 0) + 1);
+  }
+  return [...dem].map(([ten, so]) => ({ ten, so }))
+    .sort((a, b) => (a.ten === null ? 1 : 0) - (b.ten === null ? 1 : 0) || b.so - a.so || String(a.ten).localeCompare(String(b.ten), 'vi'));
+}
+
+/**
  * Gửi yêu cầu đặt bàn.
  *
  * "Thành công" ở đây nghĩa là DATABASE ĐÃ GHI, không hơn. Câu trả lời nói

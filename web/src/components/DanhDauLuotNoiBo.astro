@@ -1,0 +1,10 @@
+---
+/**
+ * ĐÁNH DẤU MÁY NỘI BỘ — đoạn mã nhỏ ở đầu MỌI trang nội bộ (hai khung NoiBo và Kho), ngay trước <SauDangXuat />.
+ *
+ * Ghi một khóa vào localStorage để lượt xem trang công khai từ máy này không tính vào số liệu web. Vì sao và cách
+ * hoạt động: đầu file lib/luot-noi-bo.ts. In thẳng (is:inline) như SauDangXuat: có trang là có mã, không tải file riêng.
+ */
+import { MA_DANH_DAU_LUOT_NOI_BO } from '../lib/luot-noi-bo.ts';
+---
+<script is:inline set:html={MA_DANH_DAU_LUOT_NOI_BO}></script>

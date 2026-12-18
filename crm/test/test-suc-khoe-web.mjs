@@ -26,7 +26,7 @@ const {
   danhGiaSucKhoe, bangSucKhoe, cauTomTat, docSucKhoe, docSaoLuu, docSucKhoeVaSaoLuu, laSucKhoeTho, laThieuHam, khoangThoiGian, tuTruoc,
   PHUT_NHIP_TIM, GIO_KHONG_CO_TIN, PHUT_TIN_KET, GIO_SAO_LUU, GIO_KHONG_GUI_BAO_DONG,
   PHUT_MAY_CAN_IM, PHUT_CAN_KHONG_TRA_LOI, PHUT_LECH_CAN, GIO_MAY_CAN_THOI_DUNG, NGAY_CHO_BAM_DON, LUOT_LOI_DO_TRO_LY,
-  PHUT_DUNG_DAT_BAN_ZALO,
+  PHUT_DUNG_DAT_BAN_ZALO, PHUT_LOI_GUI_MENU,
 } = await import(join(WEB, 'lib', 'suc-khoe.ts'));
 
 const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — SỨC KHỎE HỆ THỐNG, PHÍA WEB');
@@ -800,6 +800,62 @@ await nhom('20 · BÁO ĐẶT BÀN CHO NHÂN VIÊN (0132 nhóm Zalo, 0133 điệ
   }
   ok('Tiếng Anh: số ít / số nhiều đúng', /^1 destination receiving alerts .*; 1 message delivered/.test(dz({ da_gui_24h: 1 }, 'en').cau)
      && /^2 destinations receiving alerts .*; 0 messages/.test(dz({ so_nhom: 2 }, 'en').cau), dz({ da_gui_24h: 1 }, 'en').cau);
+});
+
+await nhom('21 · GỬI MENU QUA MESSENGER (0134) — nhân viên trả lời mẫu "menu", hàm gửi nốt các trang menu', async () => {
+  const goc = { lan_cuoi: truoc(30), gui_cuoi: truoc(30), loi_cuoi: null, gui_7_ngay: 4, loi_7_ngay: 0, khong_ro_7_ngay: 0, qua_24h_7_ngay: 0 };
+  const gm = (o, nn = 'vi') => den(voi(t => { t.messenger_menu = { ...goc, ...o }; }), 'messenger_menu', nn);
+  let d = den(thoGoc(), 'messenger_menu');
+  ok('Database chưa chạy 0134 (thiếu ô) → "Chưa bật", nói rõ migration — không bao giờ xanh', d?.mau === 'tat' && /migration 0134/.test(d.cau), tom(d));
+  d = gm({ lan_cuoi: null, gui_cuoi: null, gui_7_ngay: 0 });
+  ok('Chưa lượt nào trong 30 ngày → "Chưa bật", nói webhook / câu trả lời mẫu, không mở màn nào, ở khối "Toàn thương hiệu"',
+     d.mau === 'tat' && /Chưa gửi menu lần nào trong 30 ngày qua/.test(d.cau) && d.di === null
+     && danhGiaSucKhoe(voi(t => { t.messenger_menu = { ...goc }; }), 'vi', true).khoi[0].den.some(x => x.ma === 'messenger_menu'), tom(d));
+  d = gm({});
+  ok('Gửi được 30 phút trước → xanh, nói số lần trong 7 ngày và lần gần nhất', d.mau === 'xanh'
+     && /^Gửi menu bình thường — 4 lần trong 7 ngày, lần gần nhất 30 phút trước\.$/.test(d.cau), tom(d));
+  d = gm({ lan_cuoi: truoc(2), loi_cuoi: truoc(2), loi_7_ngay: 1 });
+  ok('Lần gần nhất bị từ chối 2 phút trước (sau lần gửi được) → ĐỎ, bảo nhân viên gửi tay, chỉ chỗ xem log', d.mau === 'do'
+     && /^Lần gửi menu gần nhất bị từ chối \(2 phút trước\)/.test(d.cau) && /gửi tay/.test(d.cau) && /messenger-gui-menu/.test(d.cau)
+     && /web\/README\.md/.test(d.cau), tom(d));
+  d = gm({ lan_cuoi: truoc(PHUT_LOI_GUI_MENU), loi_cuoi: truoc(PHUT_LOI_GUI_MENU), gui_cuoi: truoc(PHUT_LOI_GUI_MENU + 5), loi_7_ngay: 1 });
+  ok(`Bị từ chối đúng ${PHUT_LOI_GUI_MENU} phút trước → vẫn đỏ`, d.mau === 'do', tom(d));
+  d = gm({ lan_cuoi: truoc(PHUT_LOI_GUI_MENU + 1), loi_cuoi: truoc(PHUT_LOI_GUI_MENU + 1), gui_cuoi: truoc(PHUT_LOI_GUI_MENU + 5), loi_7_ngay: 1 });
+  ok(`Bị từ chối quá ${PHUT_LOI_GUI_MENU} phút → chỉ vàng, đếm 7 ngày`, d.mau === 'vang' && /^1 lần gửi menu bị từ chối trong 7 ngày qua/.test(d.cau), tom(d));
+  d = gm({ lan_cuoi: truoc(1), gui_cuoi: truoc(1), loi_cuoi: truoc(10), loi_7_ngay: 2 });
+  ok('Bị từ chối 10 phút trước nhưng lần sau đó gửi được → không đỏ, chỉ vàng (đã chạy lại)', d.mau === 'vang' && /^2 lần gửi menu bị từ chối/.test(d.cau), tom(d));
+  d = gm({ gui_cuoi: null, loi_cuoi: truoc(5), loi_7_ngay: 1, gui_7_ngay: 0 });
+  ok('Chưa lần nào gửi được, bị từ chối 5 phút trước → ĐỎ (App chưa được duyệt, token sai… lộ ra ngay lần đầu)', d.mau === 'do', tom(d));
+  d = gm({ lan_cuoi: truoc(3), khong_ro_7_ngay: 1 });
+  ok('Hết giờ chờ Meta / mất kết nối (không chắc) → chỉ vàng, KHÔNG nói khách chưa nhận, bảo xem lại cuộc trò chuyện', d.mau === 'vang'
+     && /^1 lần trong 7 ngày qua không chắc khách đã nhận các trang menu/.test(d.cau) && /xem lại cuộc trò chuyện/.test(d.cau)
+     && !/khách chỉ nhận/.test(d.cau), tom(d));
+  d = gm({ lan_cuoi: truoc(3), loi_cuoi: truoc(3), loi_7_ngay: 1, khong_ro_7_ngay: 2 });
+  ok('Bị từ chối và không chắc cùng lúc → đỏ, câu đỏ trước', d.mau === 'do' && d.cau.indexOf('bị từ chối') < d.cau.indexOf('không chắc'), tom(d));
+  d = gm({ lan_cuoi: truoc(3), qua_24h_7_ngay: 2 });
+  ok('Quá 24 giờ (giới hạn của Meta) → vẫn xanh, nói số lần và việc gửi tay', d.mau === 'xanh'
+     && /2 lần không gửi được vì khách nhắn đã quá 24 giờ \(giới hạn của Meta\)/.test(d.cau), tom(d));
+  d = gm({ lan_cuoi: truoc(3), gui_cuoi: null, gui_7_ngay: 0, qua_24h_7_ngay: 1 });
+  ok('Chỉ có lần quá 24 giờ, chưa lần nào gửi được → không vàng "báo kỹ thuật", nói quá 24 giờ', d.mau === 'xanh'
+     && /^Chưa lần gửi menu nào thành công\. 1 lần không gửi được vì khách nhắn đã quá 24 giờ/.test(d.cau), tom(d));
+  d = gm({ lan_cuoi: truoc(1), gui_cuoi: null, gui_7_ngay: 0 });
+  ok('Lượt đầu tiên đang chạy (1 phút, chưa xong) → không vàng giả, "Đang gửi menu lần đầu."', d.mau === 'xanh' && d.cau === 'Đang gửi menu lần đầu.', tom(d));
+  d = gm({ gui_cuoi: null, loi_cuoi: truoc(8 * 24 * 60), loi_7_ngay: 0, gui_7_ngay: 0, lan_cuoi: truoc(8 * 24 * 60) });
+  ok('Chỉ có lần bị từ chối cũ hơn 7 ngày, chưa lần nào gửi được → vàng, không bao giờ xanh', d.mau === 'vang'
+     && /Chưa lần gửi menu nào thành công trong 30 ngày qua/.test(d.cau), tom(d));
+  d = gm({ gui_7_ngay: 'x', loi_7_ngay: null, khong_ro_7_ngay: undefined, qua_24h_7_ngay: 'y' });
+  ok('Số lạ → coi là 0, không vỡ trang', d.mau === 'xanh' && /0 lần trong 7 ngày/.test(d.cau), tom(d));
+  for (const o of [{}, { lan_cuoi: truoc(2), loi_cuoi: truoc(2), loi_7_ngay: 1 }, { loi_cuoi: truoc(300), loi_7_ngay: 3 },
+                   { lan_cuoi: null, gui_cuoi: null }, { gui_cuoi: null, loi_cuoi: truoc(9000), loi_7_ngay: 0 },
+                   { khong_ro_7_ngay: 2 }, { qua_24h_7_ngay: 1 }, { lan_cuoi: truoc(1), gui_cuoi: null },
+                   { lan_cuoi: truoc(3), gui_cuoi: null, qua_24h_7_ngay: 2 }]) {
+    const en = gm(o, 'en');
+    ok(`Tiếng Anh (${JSON.stringify(o)}): tên và câu không lẫn chữ Việt`, en.ten === 'Messenger menu sending' && !VIET.test(en.cau), tom(en));
+  }
+  ok('Tiếng Anh: số ít / số nhiều đúng', /— 1 time in 7 days/.test(gm({ gui_7_ngay: 1 }, 'en').cau)
+     && /^3 menu sends refused/.test(gm({ loi_cuoi: truoc(300), loi_7_ngay: 3 }, 'en').cau)
+     && /^1 menu send refused/.test(gm({ loi_cuoi: truoc(300), loi_7_ngay: 1 }, 'en').cau)
+     && / 1 time not sent because/.test(gm({ qua_24h_7_ngay: 1 }, 'en').cau), gm({ gui_7_ngay: 1 }, 'en').cau);
 });
 
 process.exit(ketThuc('SỨC KHỎE HỆ THỐNG PHÍA WEB'));

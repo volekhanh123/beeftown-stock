@@ -5,8 +5,10 @@
  *     npm run thu-day-du                 ← bật Supabase giả + astro dev, chạy thử
  *     npm run thu-day-du -- --chup       ← chụp thêm toàn trang mọi route × 5 cỡ × (rong, day-du)
  *                                          vào kiem-tra/anh-chup/<kịch bản>/ (không commit)
- *     npm run thu-day-du -- --chi 2,3    ← chỉ chạy nhóm 2 và 3 (sửa nhanh một chỗ — nhóm 0 luôn chạy, CI chạy
- *                                          hết; gõ sai số nhóm thì đỏ: kiem-tra/chon-nhom.mjs)
+ *     npm run thu-day-du -- --chi 2,3    ← chỉ chạy nhóm 2 và 3 (sửa nhanh một chỗ — nhóm 0 luôn chạy; gõ sai
+ *                                          số nhóm thì đỏ: kiem-tra/chon-nhom.mjs)
+ *     npm run thu-day-du -- --phan 2/3   ← phần 2 trong 3 phần (PHAN_CI bên dưới). CI chạy ba phần trên ba máy
+ *                                          cùng lúc (kiem-thu.yml, job web-day-du): cộng lại đúng cả bộ.
  *
  * trinh-duyet.mjs chạy KHÔNG có database — trạng thái CI giữ đúng nhất. Nhưng phần
  * lớn chỗ hỏng thật nằm ở trạng thái còn lại: Facebook / Maps đã công bố, thực đơn
@@ -128,9 +130,10 @@
  *  20. Trang chủ hướng A (Khánh chọn 07/12/2026) ở 390 × 844 — rong, day-du, dat-ban-dong, mua-thit-mo, -nam-goi,
  *       -het-quay, -loi × vi/en/ko: ô lối tắt Thực đơn luôn có, ô Mua thịt về chỉ khi trang đó nhận đơn, dòng phụ «5 gói
  *       bò, mỗi gói 150 g» chỉ với năm gói bò 150 g; dải đặt bàn nhanh (form mở) mở bằng «Gửi ngày, giờ, số người», GET
- *       như trước, đúng một nút gửi; đúng một ảnh tải ngay (dau-trang-cat-bo), không ảnh nào của bốn ảnh minh họa đã bỏ;
+ *       như trước, đúng một nút gửi; đúng một ảnh tải ngay (dau-trang-ban-nuong), không ảnh nào của bốn ảnh minh họa đã bỏ;
  *       một h1, JSON-LD đọc được, không lỗi JavaScript. Bấm ô Mua thịt về → /mua-thit-ve. Thẻ nhãn khay và câu hỏi đóng
- *       sẵn, Enter mở / đóng. Màn đầu 390 × 844: hai ô lối tắt trên thanh điều hướng đáy (vi: cả nút gửi). Khối «Mua
+ *       sẵn, Enter mở / đóng. Màn đầu 390 × 844: hai ô lối tắt trên thanh điều hướng đáy (vi: cả nút gửi). Chưa cuộn
+ *       (412 × 823 máy đo PageSpeed, 360 × 740, 390 × 844): thanh không đè lên thứ bấm được nào, kể cả link Theo dõi. Khối «Mua
  *       thịt về» (U6c) chỉ khi trang đó nhận đơn, giữa ba bước và tầng 3: hai ô gói có ảnh thật, tên / cỡ / giá y như
  *       thẻ trang Mua thịt về, link tới #goi-<mã> có thật; không câu gọi hẹn, không dòng giá khi chưa có VNPay (như trang
  *       đó); không chữ đông lạnh trên trang chủ. Bấm ô gói → đúng thẻ gói.
@@ -208,9 +211,15 @@ function ok(ten, dieuKien, chiTiet = '') {
   }
   return dieuKien;
 }
-// --chi 1,3: chỉ chạy các nhóm này (chon-nhom.mjs; nhóm 0 luôn chạy) — để sửa nhanh một chỗ; CI chạy hết.
-// Gõ sai (thiếu số, có mục không phải số): dừng ngay, chưa bật Supabase giả hay astro dev.
-const CHON_NHOM = taoChonNhom(process.argv, { luonChay: ['0'] });
+// --chi 1,3: chỉ chạy các nhóm này (chon-nhom.mjs; nhóm 0 luôn chạy) — để sửa nhanh một chỗ.
+// --phan i/3: một phần của bộ (CI, ba máy cùng lúc — 15/12/2026, Khánh: "Làm cả ba"). PHAN_CI xếp các nhóm lâu nhất vào
+// phần 1 và 2 (đo lượt CI ngày 14/12/2026: nhóm 12 ≈ 2 phút 50, nhóm 5 ≈ 1 phút 10; nhóm 11, 18, 21, 17 ≈ 1 phút mỗi
+// nhóm); phần 3 là MỌI nhóm còn lại, cả nhóm thêm về sau — không cần xếp, không bao giờ bị sót. Phần nào chạy quá lâu
+// thì chuyển nhóm sang phần khác; nhóm nào cũng tự đặt kịch bản của Supabase giả (datKichBan) nên chạy riêng được.
+// Thêm hay bớt một phần: sửa cả matrix `phan` và số "/3" trong kiem-thu.yml (crm/test/test-web-chon-nhom.mjs giữ khớp).
+// Gõ sai (thiếu số, có mục không phải số, sai số phần): dừng ngay, chưa bật Supabase giả hay astro dev.
+const PHAN_CI = [['5', '12'], ['11', '17', '18', '21']];
+const CHON_NHOM = taoChonNhom(process.argv, { luonChay: ['0'], chiaPhan: PHAN_CI });
 if (CHON_NHOM.loi) { console.error(`\x1b[31m${CHON_NHOM.loi}\x1b[0m`); process.exit(1); }
 async function nhom(ten, fn) {
   if (!CHON_NHOM.chay(ten)) return;
@@ -1081,8 +1090,8 @@ try {
       ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => s.textContent).join('\n'),
     }));
     ok('/den-beeftown: tiêu đề, mô tả, canonical giữ nguyên; dữ liệu cấu trúc không có FAQPage / Question',
-       seo.title === 'Đường đến Beeftown — 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM'
-         && seo.moTa === 'Beeftown ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM. Lối vào riêng ngay cạnh GS25, đi thang máy lên tầng 3.'
+       seo.title === 'Beeftown | nướng Hàn, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM'
+         && seo.moTa === 'Beeftown là quán nướng Hàn Quốc ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM. Lối vào riêng ngay cạnh GS25, đi thang máy lên tầng 3.'
          && seo.chinhTac === 'https://beeftown.vn/den-beeftown' && seo.ld.includes('"Restaurant"') && !/FAQPage|"Question"/.test(seo.ld),
        JSON.stringify({ ...seo, ld: seo.ld.length }));
   });
@@ -1821,8 +1830,10 @@ try {
     };
     const dieuHuong = async (p, nn) => ({
       // Hàng điều hướng của đầu trang (hiện từ 1080px, luôn có trong HTML) cùng nút Đặt bàn — thay năm mục của menu gọn
-      // cũ (bỏ 07/12/2026). Thanh điều hướng đáy luôn đủ năm ô, kể cả khi Mua thịt về chưa mở (trang vẫn có).
-      so: await p.locator('header .dt-nav li').count() + await p.locator('header a.dt-hoi-ban').count(),
+      // cũ (bỏ 07/12/2026). Thanh điều hướng đáy luôn đủ năm ô, kể cả khi Mua thịt về chưa mở (trang vẫn có). Mục Kiến thức
+      // (chỉ trang tiếng Việt, 15/12/2026) không tính ở đây: trinh-duyet.mjs nhóm 1 kiểm nó.
+      so: await p.locator('header .dt-nav li').count() - await p.locator('header .dt-nav a[href="/kien-thuc"]').count()
+        + await p.locator('header a.dt-hoi-ban').count(),
       coMua: await p.locator(`header nav a[href="${duongMua(nn)}"]`).count() > 0,
     });
     // Thẻ hướng A (07/12/2026): ảnh hay khung trống, tên (nút mở hộp chi tiết), "N cỡ gói" hay nhãn của gói duy nhất,
@@ -4376,8 +4387,8 @@ try {
                !kq.form || (kq.form.dau === t.phuDatBan && kq.form.method === 'get' && kq.form.action === `${duongDanTuongUng('/dat-ban', nn)}#hb-gio`
                  && JSON.stringify(kq.form.ten) === '["ngay","so_khach"]' && JSON.stringify(kq.form.nut) === '["button.nut nut-chinh"]'),
                JSON.stringify(kq.form)),
-            ok(`${nhan}: đúng một ảnh tải ngay, là ảnh đầu trang dau-trang-cat-bo (dải 5:2 ở 390px)`,
-               kq.taiNgay.length === 1 && /\/anh\/dau-trang-cat-bo-5x2-/.test(kq.taiNgay[0]), kq.taiNgay.join(' | ')),
+            ok(`${nhan}: đúng một ảnh tải ngay, là ảnh đầu trang dau-trang-ban-nuong (dải 5:2 ở 390px)`,
+               kq.taiNgay.length === 1 && /\/anh\/dau-trang-ban-nuong-5x2-/.test(kq.taiNgay[0]), kq.taiNgay.join(' | ')),
             ok(`${nhan}: không ảnh nào của ${ANH_DA_BO.join(', ')}; không khối Quầy chọn bò, Đi cùng nhóm`,
                !ANH_DA_BO.some(id => kq.moiAnh.includes(`/anh/${id}-`)) && !kq.coQcbDcn),
             (() => {
@@ -4462,6 +4473,36 @@ try {
         });
         ok(`${duong} · 390 × 844: hai ô lối tắt nằm trọn trên thanh điều hướng đáy${nn === 'vi' ? ', cả nút gửi của dải đặt bàn' : ''} (đáy ô ${d.oTat}px, nút gửi ${d.nutGui}px, thanh ${d.thanh}px)`,
            d.oTat <= d.thanh && (nn !== 'vi' || d.nutGui <= d.thanh), JSON.stringify(d));
+      }
+
+      // Lúc CHƯA CUỘN thanh điều hướng đáy không đè lên thứ bấm được nào của trang (PageSpeed 14/12/2026, target-size:
+      // link «Theo dõi Beeftown» nằm dưới thanh ở 412 × 823; ở 360 × 740 thanh đè hai ô chọn của dải đặt bàn) — màn đầu
+      // nằm trên thanh (KhoiMoDau.astro). Đủ dữ liệu như trang thật: form mở, có link Theo dõi. Bản không database:
+      // trinh-duyet.mjs nhóm 5e (chín cỡ màn hình).
+      mayGia.datKichBan('mua-thit-nam-goi');
+      for (const [rong, cao] of [[412, 823], [360, 740], [390, 844]]) {
+        await page.setViewportSize({ width: rong, height: cao });
+        for (const nn of NGON_NGU) {
+          const duong = duongDanTuongUng('/', nn);
+          await page.goto(goc + duong, { waitUntil: 'load' });
+          await page.evaluate(() => document.fonts.ready);
+          const d = await page.evaluate(() => {
+            const nav = document.querySelector('nav.dieu-huong-day');
+            const che = [];
+            for (const el of document.querySelectorAll('main :is(a[href], button, select, input:not([type="hidden"]), textarea, summary)')) {
+              const k = el.getBoundingClientRect();
+              const tren = Math.max(k.top, 0), duoi = Math.min(k.bottom, innerHeight);
+              if (k.width === 0 || duoi <= tren || !el.checkVisibility()) continue;
+              const bi = [0.1, 0.5, 0.9].flatMap(ty => [0.1, 0.5, 0.9].map(tx => document.elementFromPoint(k.left + k.width * tx, tren + (duoi - tren) * ty)))
+                .filter(tc => tc && nav.contains(tc)).length;
+              if (bi) che.push(`<${el.tagName.toLowerCase()}> «${el.textContent.replace(/\s+/g, ' ').trim().slice(0, 30)}» ${Math.round(k.top)}–${Math.round(k.bottom)}px (${bi}/9 điểm)`);
+            }
+            const theoDoi = document.querySelector('.kmd-theo-doi a')?.getBoundingClientRect();
+            return { che, theoDoi: theoDoi ? Math.round(theoDoi.top) : null, form: !!document.querySelector('.kmd form.kmd-hoi') };
+          });
+          ok(`${duong} · ${rong} × ${cao}, chưa cuộn: thanh điều hướng đáy không đè lên thứ bấm được nào (dải đặt bàn mở, link Theo dõi ở ${d.theoDoi}px)`,
+             d.form && d.theoDoi !== null && d.che.length === 0, d.che.join(' | ') || JSON.stringify(d));
+        }
       }
     } finally {
       await page.setViewportSize({ width: 390, height: 844 });
@@ -5191,7 +5232,8 @@ try {
   tatAstro(mayWeb);
   await mayGia?.dong();
 }
-// --chi xin một số mà không nhóm nào mang số đó được chạy (gõ nhầm, nhóm 6 thiếu --chup): đỏ, không bao giờ đạt suông.
+// --chi xin một số mà không nhóm nào mang số đó được chạy (gõ nhầm, nhóm 6 thiếu --chup), hay PHAN_CI ghi một nhóm
+// bộ không còn: đỏ, không bao giờ đạt suông.
 CHON_NHOM.baoNhomThieu(ok, 'nhóm chỉ chạy kèm cờ khác (nhóm 6: --chup)');
 
 console.log('\n' + '='.repeat(60));

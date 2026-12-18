@@ -23,6 +23,7 @@ import BieuTuong from '../components/kho/BieuTuong.astro';
 import type { NhanSu } from '../lib/phien';
 import { dichNB, nhanNB, nnCua, linkDoiNgonNgu, type HaiThuTieng } from '../lib/ngon-ngu-noi-bo';
 import { thanhTrenNoiBo, thanhDayNoiBo, dangONoiBo } from '../lib/dieu-huong-noi-bo';
+import DanhDauLuotNoiBo from '../components/DanhDauLuotNoiBo.astro';
 import SauDangXuat from '../components/SauDangXuat.astro';
 
 interface Props {
@@ -73,6 +74,7 @@ const day = thanhDayNoiBo(nhanSu?.vai_tro);
     <meta name="theme-color" content="#000000" />
     {/* Trang riêng thêm thẻ đầu trang ở đây — vd. /noi-bo/dat-ban: manifest để thêm ra màn hình chính (0133). */}
     <slot name="dau" />
+    <DanhDauLuotNoiBo />
     <SauDangXuat />
   </head>
 

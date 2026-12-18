@@ -45,6 +45,7 @@ import OTimChucNang from '../components/OTimChucNang.astro';
 import { TEN_VAI_KHO_NB } from '../lib/kho/chung.ts';
 import { laVaiMay, laCheDoMay, DUONG_MAY } from '../lib/kho/may-chung.ts';
 import { dichNB, nhanNB, nnCua, linkDoiNgonNgu, type HaiThuTieng } from '../lib/ngon-ngu-noi-bo.ts';
+import DanhDauLuotNoiBo from '../components/DanhDauLuotNoiBo.astro';
 import SauDangXuat from '../components/SauDangXuat.astro';
 import XoaThanPost from '../components/kho/XoaThanPost.astro';
 
@@ -128,6 +129,7 @@ const doiChiNhanh = (vai === 'chu_so_huu' ? k.cacChiNhanh.filter(c => c.id !== k
     <meta name="apple-mobile-web-app-title" content={t.tenApp} />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="theme-color" content="#000000" />
+    <DanhDauLuotNoiBo />
     <SauDangXuat />
   </head>
 

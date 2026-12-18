@@ -16,6 +16,9 @@
  *      Đỏ CHỈ vì job quét beeftown.vn đang chạy thật (bản cũ, trang mới còn 404) → đi tiếp, kèm
  *      cảnh báo quét lại site sau deploy. Lượt đêm không kiểm mã (main không đổi) bị bỏ qua, xét lượt
  *      trước nó (ket-qua-ci.mjs).
+ *      Lượt của main còn chạy (hay chưa có) mà commit là commit gộp PR có mã giống từng byte với đầu nhánh PR, và
+ *      lượt PR của đầu nhánh đã xanh → đi tiếp luôn, không chờ main (15/12/2026; dauNhanhCungMa trong ket-qua-ci.mjs).
+ *      Lượt của main đã ĐỎ thì vẫn chặn.
  *      Không có `gh` / mất mạng / commit chưa có lượt CI → tự chạy kiểm thử ngay trên máy
  *      (astro check + toàn bộ test crm, vài phút) thay cho CI.
  *
@@ -27,7 +30,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { xetLuotCi, JOB_QUET_TRANG_THAT } from './ket-qua-ci.mjs';
+import { xetLuotCi, dauNhanhCungMa, JOB_QUET_TRANG_THAT } from './ket-qua-ci.mjs';
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GOC = join(WEB, '..');
@@ -93,13 +96,18 @@ function khoRepo() {
   return m ? `${m[1]}/${m[2]}` : null;
 }
 
-/** 'xanh' | 'do' | 'dang-chay' | 'chua-co' | 'khong-hoi-duoc' + link */
-function hoiCi() {
+/**
+ * 'xanh' | 'do' | 'dang-chay' | 'chua-co' | 'khong-hoi-duoc' + link
+ * @param commit commit cần hỏi (mặc định commit đang deploy)
+ * @param suKien chỉ xét lượt của sự kiện này (pull_request: lượt PR của đầu nhánh), mặc định mọi lượt
+ */
+function hoiCi(commit = sha, suKien = null) {
   const repo = khoRepo();
   if (!repo) return { kq: 'khong-hoi-duoc', ly_do: 'origin không phải GitHub' };
   let json;
   try {
-    json = chay('gh', ['api', `repos/${repo}/actions/workflows/${WORKFLOW}/runs?head_sha=${sha}&per_page=20`], { timeout: 30000 });
+    const loc = suKien ? `&event=${suKien}` : '';
+    json = chay('gh', ['api', `repos/${repo}/actions/workflows/${WORKFLOW}/runs?head_sha=${commit}${loc}&per_page=20`], { timeout: 30000 });
   } catch (e) {
     const khongCo = e.code === 'ENOENT';
     return { kq: 'khong-hoi-duoc', ly_do: khongCo ? 'máy chưa cài gh (winget install GitHub.cli, rồi gh auth login)' : 'gh không hỏi được GitHub (chưa gh auth login, hoặc mất mạng)' };
@@ -113,7 +121,25 @@ function hoiCi() {
   return xetLuotCi(JSON.parse(json).workflow_runs, jobsCua);
 }
 
-const ci = hoiCi();
+let ci = hoiCi();
+// Lượt của main còn chạy / chưa có: commit gộp PR có mã giống từng byte với đầu nhánh PR đã xanh thì không phải chờ.
+// Lượt của main đã đỏ thì không xét (vẫn chặn ở dưới).
+if (ci.kq === 'dang-chay' || ci.kq === 'chua-co') {
+  const gitNem = args => chay('git', args, { timeout: 20000 });
+  const pr = dauNhanhCungMa(gitNem, sha);
+  if (pr.dauNhanh) {
+    const ciPr = hoiCi(pr.dauNhanh, 'pull_request');
+    if (ciPr.kq === 'xanh') {
+      console.log(XANH(`  ✓ Mã của commit ${sha.slice(0, 7)} giống từng byte với đầu nhánh PR ${pr.dauNhanh.slice(0, 7)}, lượt CI của PR đã xanh`)
+        + `  ${ciPr.link}`);
+      console.log(VANG(`    Lượt CI của main ${ci.kq === 'dang-chay' ? `còn chạy (${ci.link})` : 'chưa có'} — không chờ. Đỏ về sau thì xem link đó.`));
+      process.exit(0);
+    }
+    console.log(VANG(`  ! Mã giống đầu nhánh PR ${pr.dauNhanh.slice(0, 7)} nhưng lượt CI của PR chưa xanh (${ciPr.kq}) — xét CI của main như thường`));
+  } else {
+    console.log(VANG(`  ! Không dùng được CI của PR thay cho main: ${pr.ly_do}`));
+  }
+}
 if (ci.kq === 'xanh' && ci.chiTrangThatDo) {
   console.log(XANH(`  ✓ Mọi job kiểm mã xanh cho commit ${sha.slice(0, 7)}`) + `  ${ci.link}`);
   console.log(VANG(`  ! Lượt ${ci.linkQuetThat && ci.linkQuetThat !== ci.link ? `đêm ${ci.linkQuetThat} ` : 'đó '}đỏ chỉ vì job "${JOB_QUET_TRANG_THAT}" — nó quét bản ĐANG chạy`));
@@ -127,7 +153,7 @@ if (ci.kq === 'xanh') {
   process.exit(0);
 }
 if (ci.kq === 'do') tuChoi(`CI ĐỎ cho commit ${sha.slice(0, 7)} (${ci.ly_do}): ${ci.link}`, 'Sửa cho xanh rồi deploy.');
-if (ci.kq === 'dang-chay') tuChoi(`CI đang chạy cho commit ${sha.slice(0, 7)} — đợi khoảng 10 phút rồi chạy lại: ${ci.link}`);
+if (ci.kq === 'dang-chay') tuChoi(`CI đang chạy cho commit ${sha.slice(0, 7)} — đợi khoảng 8 phút rồi chạy lại: ${ci.link}`);
 
 // Không hỏi được CI, hoặc commit chưa có lượt CI (chưa đẩy lên GitHub): tự kiểm ngay trên máy.
 console.log(VANG(`  ! ${ci.kq === 'chua-co' ? `Commit ${sha.slice(0, 7)} chưa có lượt CI (đã đẩy lên GitHub chưa?)` : `Không hỏi được CI: ${ci.ly_do}`}`));

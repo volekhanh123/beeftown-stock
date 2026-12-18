@@ -34,9 +34,12 @@
  *    thật của quán có tem cân Beeftown (dau-than-ngoai, de-suon, diem-than, nac-vai, loi-vai-nguyen-gan), lấy từ thư viện
  *    ảnh của quán; hai ảnh còn lại (loi-vai, la-galbi) vẫn là ảnh chụp của người khác trên Pixabay, giấy phép cho dùng
  *    lại không cần ghi tên, alt không nói đây là ảnh của quán. Không nhãn "Ảnh minh họa" (Khánh quyết 23/11/2026).
- *    Ảnh AI chỉnh từ ảnh thật vẫn là ảnh AI: phải có nhãn (ảnh diềm thăn chỉnh bằng AI trước 12/12 đã bỏ).
- *    Màn đầu trang chủ (07/12/2026): dau-trang-cat-bo, ảnh thật bếp chụp (T10: tay đeo găng, dao cắt lát bò trên
- *    thớt đỏ, không mặt người), không nhãn.
+ *    Ảnh AI chỉnh từ ảnh thật vẫn là ảnh AI: phải có nhãn (ảnh diềm thăn chỉnh bằng AI trước 12/12 đã bỏ). Ngoại lệ
+ *    duy nhất: ảnh món của trang Thực đơn từ 14/12/2026 (ChatGPT vẽ lại từ ảnh quán chụp, không nhãn do Khánh quyết; xem dưới).
+ *    Màn đầu trang chủ từ 14/12/2026: dau-trang-ban-nuong, ảnh thật của quán (thư viện ảnh của quán, bàn nướng đầy món
+ *    nhìn từ trên xuống, không mặt người), không nhãn — Khánh: "Tôi nghĩ ảnh này cần thay về ảnh nướng và các phần ăn",
+ *    "Chọn A". Trước đó (07/12 tới 14/12/2026) là dau-trang-cat-bo, ảnh thật bếp chụp (T10: tay đeo găng, dao cắt lát
+ *    bò trên thớt đỏ), nay là ảnh dự phòng. Đổi ảnh là đổi id: trình duyệt giữ /anh/ một ngày theo tên file.
  *
  * ẢNH MÓN CỦA TRANG THỰC ĐƠN (24 id mon-menu-…, từ 07/12/2026) — Khánh: "Lấy các ảnh trong menu đi",
  * "Có thể ưu tiên ảnh thật nếu có angle tốt". 21 ảnh trong menu in (ảnh món cắt từ menu in ngày
@@ -44,7 +47,14 @@
  * (S02 rau cuốn) và 2 ảnh quán chụp 24/10 (F04, F09: minhHoa false). Từ 12/12/2026 (Khánh: "Bạn bắt đầu
  * replace các ảnh trong thư viện vào nhé") 13 món dùng ảnh quán chụp 11/12 trong thư viện ảnh của quán
  * (minhHoa false): F01, F03, F04, F05, F06, F09, F10, F11, F12, F13, F24, F25, F28; F04 và F09 đổi sang ảnh
- * mới vì cách bày món đã khác. Mỗi ảnh một khung 1x1 dùng cho cả ô
+ * mới vì cách bày món đã khác. Từ 14/12/2026 (Khánh: "Duyệt, vẽ đủ 24"; "Không, đừng ghi ảnh minh họa", "Vì nó
+ * vẫn là ảnh tôi chụp mà, chỉ là chỉnh cho đồng bộ") 22 món đang bán dùng ảnh ChatGPT VẼ LẠI TỪ ẢNH QUÁN CHỤP của
+ * chính món đó (thư viện ảnh của quán; kimchi, bốn loại sốt và rau cuốn lấy từ ảnh bộ rau cuốn 11/12): cùng món, cùng
+ * đồ đựng, chụp thẳng từ trên xuống (F29 bánh gạo chụp chéo, thấy sợi phô mai), nền trắng tinh, món chiếm 88 % ô.
+ * minhHoa false, không nhãn: quyết định của Khánh, ngoại lệ của luật ảnh AI ở trên; danh-sach.json ghi rõ ChatGPT
+ * vẽ lại. tachNen: true = ảnh món trên nền trắng: khung trong suốt, món nằm thẳng trên thẻ trắng, tấm chi tiết hiện
+ * trọn ảnh (không cắt 4:3). F19 và F26 tạm gỡ khỏi trang ngày 14/12/2026 (chưa có ảnh quán chụp), giữ ảnh ChatGPT vẽ
+ * 12/12, có nhãn. Mỗi ảnh một khung 1x1 dùng cho cả ô
  * lưới món và tấm chi tiết món. Trang Thực đơn KHÔNG gắn nhãn lên từng ảnh món: một dòng chung "Ảnh món là
  * ảnh minh họa." sau nhóm cuối có ảnh (Khánh 07/12/2026; THIET-KE.md mục 7); dòng này chỉ hiện khi trên trang
  * còn ảnh món minh họa (nhomGhiAnhMinhHoa). Alt của ảnh món là TÊN MÓN
@@ -63,7 +73,7 @@ import type { BaThuTieng } from './chu';
 import type { NgonNgu } from './noi-dung';
 import { ANH_TAO_SAN, type CoAnh } from './anh-tao-san.ts';
 
-export type IdAnh = 'dau-trang-cat-bo' | 'hero-vi-gas' | 'bo-van-mo-can' | 'bo-cat-lat' | 'mon-an-chia-se' | 'bua-an-cung-ban' | 'bo-xeo-vi'
+export type IdAnh = 'dau-trang-ban-nuong' | 'dau-trang-cat-bo' | 'hero-vi-gas' | 'bo-van-mo-can' | 'bo-cat-lat' | 'mon-an-chia-se' | 'bua-an-cung-ban' | 'bo-xeo-vi'
   | 'mon-menu-tartare' | 'mon-menu-caesar' | 'mon-menu-salad-bo' | 'mon-menu-com-trung-ca'
   | 'mon-menu-com-tron-bo-song' | 'mon-menu-com-tron-han' | 'mon-menu-com-chien' | 'mon-menu-mi-y-bulgogi'
   | 'mon-menu-mi-y-bo-bam' | 'mon-menu-mi-y-tom' | 'mon-menu-mien-xao' | 'mon-menu-mi-lanh'
@@ -73,7 +83,8 @@ export type IdAnh = 'dau-trang-cat-bo' | 'hero-vi-gas' | 'bo-van-mo-can' | 'bo-c
   | 'phan-bo-dau-than-ngoai' | 'phan-bo-de-suon' | 'phan-bo-diem-than' | 'phan-bo-nac-vai' | 'phan-bo-loi-vai'
   | 'phan-bo-loi-vai-nguyen-gan' | 'phan-bo-la-galbi'
   | 'quay-chon-bo' | 'mua-thit-mat' | 'mua-thit-dong-lanh' | 'mua-kim-chi'
-  | 'mat-tien' | 'tu-ben-kia-duong' | 'bien-hieu' | 'quay-tu-thit';
+  | 'mat-tien' | 'tu-ben-kia-duong' | 'bien-hieu' | 'quay-tu-thit'
+  | 'kt-thit-bo-mat-tam-thit' | 'kt-thit-bo-mat-nhiet-do';
 
 export interface MoTaAnh {
   /**
@@ -84,7 +95,8 @@ export interface MoTaAnh {
   /**
    * Ảnh tách nền (kênh trong suốt, bóng đổ có sẵn trong ảnh): khung không có nền chờ, không bo góc;
    * tao-co-anh.py chừa sẵn một dải trống ở đáy khung — nhãn "Ảnh minh họa" nằm trong dải đó, ngay dưới
-   * món, không đè lên món.
+   * món, không đè lên món. Ảnh thật tách nền (14 ảnh món quán chụp, 14/12/2026) không nhãn nên dải đáy chỉ
+   * bằng lề. Tấm chi tiết món của trang Thực đơn hiện trọn ảnh tách nền trên nền trắng (không cắt 4:3).
    */
   tachNen?: boolean;
   /** Mô tả cho trình đọc màn hình. Tả món, không nói đây là ảnh chụp tại quán. */
@@ -92,8 +104,19 @@ export interface MoTaAnh {
 }
 
 export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
-  // Màn đầu trang chủ từ 07/12/2026: ảnh thật T10 của bếp. Alt vi đã duyệt (lời văn giao diện, vòng 2), không gọi
-  // tên phần thịt (bếp chưa xác nhận tên phần).
+  // Màn đầu trang chủ từ 14/12/2026: ảnh thật của quán, bàn nướng đầy món (thư viện ảnh của quán, BanDayMon_Anh10).
+  // Alt ba thứ tiếng do ChatGPT viết (cầu nối Codex, bản A; Claude bỏ chữ đếm chén sốt theo luật SO_LUONG), không gọi
+  // tên phần thịt (bếp chưa xác nhận tên phần), không nói đây là ảnh của quán.
+  'dau-trang-ban-nuong': {
+    minhHoa: false,
+    alt: {
+      vi: 'Bàn ăn nhìn từ trên xuống, bếp nướng âm bàn ở giữa có bò đang nướng và các chén sốt inox, xung quanh là mì lạnh và cơm trộn.',
+      en: 'A top down view shows a table centered on a built in grill with beef cooking and small stainless steel sauce bowls, alongside cold noodles and mixed rice.',
+      ko: '위에서 내려다본 식탁 중앙에는 둥근 매립형 구이판이 있고, 그 위에서 소고기를 굽고 있으며 주변에는 스테인리스 소스 그릇과 냉면, 비빔밥이 놓여 있어요.',
+    },
+  },
+  // Màn đầu trang chủ từ 07/12 tới 14/12/2026 (nay dự phòng): ảnh thật T10 của bếp. Alt vi đã duyệt (lời văn giao diện,
+  // vòng 2), không gọi tên phần thịt (bếp chưa xác nhận tên phần).
   'dau-trang-cat-bo': {
     minhHoa: false,
     alt: {
@@ -197,22 +220,27 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
   },
 
   // --- Ảnh món của trang Thực đơn (ảnh trong menu của quán, 07/12/2026) — xem đầu file. Alt = tên món. ----------
-  // minhHoa false: ảnh quán chụp 11/12/2026 trong thư viện ảnh của quán (12/12/2026). minhHoa true: ảnh trong menu,
-  // còn chờ ảnh chụp thật (danh sách cần chụp: Claude outputs/UI_Beeftown_2026-12-07/00_DANH_SACH_CAN_CHUP.md).
+  // minhHoa false + tachNen true (14/12/2026): ChatGPT vẽ lại từ ảnh quán chụp của chính món đó, nền trắng, không nhãn
+  // (Khánh quyết, xem đầu file). minhHoa true: F19, F26 (tạm gỡ khỏi trang): ảnh ChatGPT vẽ 12/12, còn chờ ảnh chụp thật
+  // (danh sách cần chụp: Claude outputs/UI_Beeftown_2026-12-07/00_DANH_SACH_CAN_CHUP.md).
   'mon-menu-tartare': {
     minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Tartare bò hoa tuyết', en: 'Snow Flower Flank Tartare', ko: '눈꽃치즈 소고기 타르타르' },
   },
   'mon-menu-caesar': {
     minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Caesar Salad', en: 'Caesar Salad', ko: '시저 샐러드' },
   },
   'mon-menu-salad-bo': {
     minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Salad bò', en: 'Beef Salad', ko: 'Beef Salad' },
   },
   'mon-menu-com-trung-ca': {
     minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Cơm trứng cá phô mai', en: 'Cheese Al-bap', ko: '치즈 알밥' },
   },
   'mon-menu-com-tron-bo-song': {
@@ -221,18 +249,22 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
   },
   'mon-menu-com-tron-han': {
     minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Cơm trộn Hàn Quốc', en: 'Bibimbap', ko: '비빔밥' },
   },
   'mon-menu-com-chien': {
     minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Cơm chiên kimchi bò', en: 'Beef Kimchi Fried Rice', ko: '소고기 김치볶음밥' },
   },
   'mon-menu-mi-y-bulgogi': {
     minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Mì Ý sốt kem bò Bulgogi', en: 'Bulgogi Carbonara', ko: 'Bulgogi Carbonara' },
   },
   'mon-menu-mi-y-bo-bam': {
     minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Mì Ý bò bằm sốt cà chua', en: 'Bolognese', ko: '비프 토마토 파스타' },
   },
   'mon-menu-mi-y-tom': {
@@ -241,58 +273,72 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
   },
   'mon-menu-mien-xao': {
     minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Miến xào chảo nóng', en: 'Hot Plate Japchae', ko: '철판 잡채' },
   },
   'mon-menu-mi-lanh': {
     minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Mì lạnh cay đặc trưng', en: 'Signature Spicy Cold Noodles', ko: '시그니처 매운 냉면' },
   },
   'mon-menu-canh-kimchi': {
     minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Canh kimchi', en: 'Kimchi Jjigae', ko: '김치찌개' },
   },
   'mon-menu-canh-mala': {
     minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Canh đậu phụ mala', en: 'Korean Mala Tofu Stew', ko: 'Korean Mala Tofu Stew' },
   },
   'mon-menu-canh-tuong-dau': {
     minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Canh tương đậu', en: 'Doenjang Jjigae', ko: '된장찌개' },
   },
   'mon-menu-khoai-tay': {
     minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Khoai tây chiên kimchi bò', en: 'Beef Kimchi Fries', ko: 'Beef Kimchi Fries' },
   },
   'mon-menu-kem': {
-    minhHoa: true,
+    minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Kem', en: 'Ice Cream', ko: 'Ice Cream' },
   },
   'mon-menu-banh-gao': {
     minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Bánh gạo phô mai', en: 'Cheesy Rice Cake', ko: 'Cheesy Rice Cake' },
   },
   'mon-menu-rau-cuon': {
-    minhHoa: true,
+    minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Rau cuốn', en: 'Vegetable Set', ko: 'Vegetable Set' },
   },
   'mon-menu-sot-pho-mai': {
-    minhHoa: true,
+    minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Sốt phô mai', en: 'Cheese Fondue', ko: 'Cheese Fondue' },
   },
   'mon-menu-sot-tare': {
-    minhHoa: true,
+    minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Sốt Tare Nhật Bản', en: 'Japanese Tare Sauce', ko: 'Japanese Tare Sauce' },
   },
   'mon-menu-sot-ssamjang': {
-    minhHoa: true,
+    minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Sốt Ssamjang Hàn Quốc', en: 'Korean Ssamjang', ko: 'Korean Ssamjang' },
   },
   'mon-menu-dau-ot': {
-    minhHoa: true,
+    minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Dầu ớt cay', en: 'Spicy Chili Oil', ko: 'Spicy Chili Oil' },
   },
   'mon-menu-kimchi': {
-    minhHoa: true,
+    minhHoa: false,
+    tachNen: true,
     alt: { vi: 'Kimchi', en: 'House-made Kimchi', ko: 'House-made Kimchi' },
   },
 
@@ -395,11 +441,32 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
       ko: '벽돌 벽 앞에 놓인 Beeftown 유리문 냉장고 두 대로, 선반마다 소고기 트레이가 놓여 있어요.',
     },
   },
+
+  // --- Hình số liệu của bài kiến thức (id kt-<đường dẫn bài>-…, lib/kien-thuc.ts, 15/12/2026) -------------------------------
+  // Tranh màu nước ChatGPT vẽ (không chữ trong tranh), chữ và số dựng bằng code: minhHoa false (tranh màu nước không giống
+  // ảnh chụp, lib/kien-thuc.ts bước 2). Chỉ hiện ở bài tiếng Việt: alt vi chép đúng chữ alt trong file bài (kiểm thử so từng
+  // chữ); alt en, ko giữ cho đủ ba thứ tiếng như mọi ảnh. Số nằm ở bảng số gập dưới hình, alt chỉ nói hình so cái gì.
+  'kt-thit-bo-mat-tam-thit': {
+    minhHoa: false,
+    alt: {
+      vi: 'Mặt cắt đầu thăn ngoại có chấm đỏ ở giữa chỗ dày nhất, que đo và mũi tên chỉ lạnh từ ngoài vào, cùng ba mốc làm mát và nhiệt độ vận chuyển.',
+      en: 'A cut face of ribeye with a red dot in the middle of its thickest part, a probe and arrows of cold moving in from the outside, with the three cooling limits and the transport temperature.',
+      ko: '꽃등심 단면의 가장 두꺼운 부분 한가운데에 빨간 점이 있고, 온도 탐침과 바깥에서 안으로 들어오는 냉기 화살표, 냉각 기준 세 가지와 운송 온도가 함께 보여요.',
+    },
+  },
+  'kt-thit-bo-mat-nhiet-do': {
+    minhHoa: false,
+    alt: {
+      vi: 'Hình so sánh thịt nóng, thịt mát và thịt đông lạnh theo nhiệt độ.',
+      en: 'A chart comparing freshly slaughtered beef at room temperature, chilled beef and frozen beef by temperature.',
+      ko: '상온에 둔 갓 도축한 소고기, 냉장 소고기, 냉동 소고기를 온도별로 비교한 그림이에요.',
+    },
+  },
 };
 
 /**
  * ẢNH CỦA TỪNG MÓN trên trang Thực đơn — khóa là MÃ MÓN (mon_an.ma, cột mon_ma của
- * thuc_don_cong_khai()). Mỗi ảnh một khung vuông 1x1 (160, 480, 800 px): ô lưới món, ảnh nhỏ của hàng
+ * thuc_don_cong_khai()). Mỗi ảnh một khung vuông 1x1 (160, 320, 480, 800 px): ô lưới món, ảnh nhỏ của hàng
  * Bộ sốt và tấm chi tiết món (800 px trong khung 4:3, cắt giữa) cùng dùng một file. Món không có ở đây thì
  * thẻ món chỉ có chữ (không khung thay thế, không ô trống). Đồ uống không có ảnh. Đổi ảnh của một món:
  * sửa ở đây và danh-sach.json, chạy lại tao-co-anh.py. Ảnh chỉ hiện khi món đã công bố — bảng này không

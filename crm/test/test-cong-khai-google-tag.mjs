@@ -10,18 +10,27 @@
  *
  *   1. Khối nội tuyến đúng từng chữ bản Google đưa (chép tay dưới đây), chỉ khác một chỗ: thẻ <script async src=gtag.js>
  *      bỏ đi, thay bằng đoạn chèn gtag.js sau sự kiện load. gtag('config') chỉ có mã thẻ; không gtag('event'),
- *      gtag('set'), không user_data — đợt này chưa có sự kiện chuyển đổi nào.
+ *      gtag('set'), không user_data — sự kiện chỉ gửi từ script trang (nhóm 1c), không từ khối gốc.
  *   1b. gtag.js tải sau trang: lúc đọc <head> chỉ có dataLayer (js, config); chèn gtag.js sau load + lúc rảnh.
  *   2. Chỉ khung trang công khai Trang.astro in mã gốc, trong <head>, ngay trước Meta Pixel, trừ trang 404. Không ở
  *      /noi-bo, kho, /hook, /mini-app, Beeftown Cân, Mini App Zalo.
  *   3. Ba trang Quyền riêng tư: trong mục "Khi bạn xem trang web này", có đoạn thẻ Google kể đúng Google nhận gì, câu
- *      "không gửi cho Google", cách tắt quảng cáo cá nhân hóa — và KHÔNG kể nút nào (thẻ chưa gửi sự kiện nút nào).
+ *      "không gửi cho Google", cách tắt quảng cáo cá nhân hóa — và chỉ kể đúng một chuyển đổi: gửi yêu cầu đặt bàn.
  *   4. Kiểm thử trình duyệt chặn gtag.js và mọi đường đo của Google (MAU_GOOGLE, web/kiem-tra/chan-meta.mjs) — CI không
  *      gửi lượt nào lên tài khoản Google Ads thật.
  *
  * GA4 (Khánh giao 12/12/2026, mã đo lường G-3RMB7GNTKV) đi chung khối mã gốc: đúng một dòng gtag('config', 'G-…') ngay
- * sau dòng của Google Ads (nhóm 1, 1b). Hai sự kiện generate_lead (form đặt bàn "đã nhận", một lần mỗi mã) và bam_goi
- * (bấm link tel:) chỉ gửi tới GA4, không tham số nào khác (nhóm 1c). Trang Quyền riêng tư kể đúng GA4 nhận gì (nhóm 3).
+ * sau dòng của Google Ads (nhóm 1, 1b). Bốn sự kiện generate_lead (form đặt bàn "đã nhận", một lần mỗi mã), bam_goi
+ * (bấm link tel:), bam_zalo, bam_messenger (bấm Zalo, Messenger hay nút nhắn tin trỏ tới Trang Facebook — Khánh
+ * 17/12/2026) chỉ gửi tới GA4, không tham số nào khác (nhóm 1c). Trang Quyền riêng tư kể đúng GA4 nhận gì (nhóm 3).
+ *
+ * Lượt nội bộ (Khánh 16/12/2026: "Lọc lượt truy cập nội bộ trong GA4 đi"): đoạn chèn gtag.js đứng sau một dòng
+ * `if(!…)`, chép tay ở DONG_CHAN dưới đây — máy đã mở một trang /noi-bo (localStorage có khóa bt-luot-noi-bo) và máy thử
+ * (localhost, *.workers.dev) không tải gtag.js, nên GA4 lẫn Google Ads không nhận lượt nào từ đó; mọi máy
+ * khác tải như cũ. Hai dòng config giữ y bản Google (nhóm 1). Chạy thử từng loại máy và chỗ ghi khóa (nhóm 1d).
+
+Chuyển đổi đặt bàn của Google Ads (Khánh giao 12/12/2026, hành động "Đặt bàn trên web beeftown.vn"): cùng nhánh "đã
+nhận" với generate_lead, một lần mỗi mã, chỉ send_to tới nhãn của hành động — không giá trị, không mã đặt bàn (nhóm 1c).
  *
  * Form có ô họ tên, số điện thoại là POST (URL không mang chúng): test-cong-khai-meta-pixel.mjs nhóm 4, chung cho cả hai
  * thẻ. Trang dựng thật: web/kiem-tra/trinh-duyet.mjs nhóm 12b.
@@ -37,6 +46,7 @@ const GOC = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SRC = join(GOC, 'web', 'src');
 const nap = f => import(pathToFileURL(join(SRC, 'lib', f)).href);
 const THE = await nap('google-tag.ts');
+const LUOT = await nap('luot-noi-bo.ts');
 const { timChuoiCam } = await nap('chuoi-cam.js');
 const CHAN = await import(pathToFileURL(join(GOC, 'web', 'kiem-tra', 'chan-meta.mjs')).href);
 
@@ -66,6 +76,9 @@ const DONG_GOOGLE = '<script async src="https://www.googletagmanager.com/gtag/js
 const DONG_CONFIG = "  gtag('config', 'AW-18599576014');\n";
 // Dòng của GA4: y dòng cuối mã Google đưa cho luồng web beeftown.vn (Quản trị → Luồng dữ liệu → Xem hướng dẫn về thẻ).
 const DONG_GA4 = "  gtag('config', 'G-3RMB7GNTKV');\n";
+// Máy nội bộ không tải gtag.js (16/12/2026): dòng này đứng ngay trước DOAN_HOAN. Chép tay — không suy từ THE.LA_MAY_NOI_BO.
+const LA_MAY_NOI_BO = "function(){try{return /^localhost$|\\.workers\\.dev$/.test(location.hostname)||!!localStorage.getItem('bt-luot-noi-bo')}catch(e){return !1}}()";
+const DONG_CHAN = `  if(!${LA_MAY_NOI_BO})\n`;
 const DOAN_HOAN = `  !function(w,d,t,s){t=d.createElement('script');t.async=!0;
   t.src='https://www.googletagmanager.com/gtag/js?id=AW-18599576014';
   var c=function(){s=d.getElementsByTagName('script')[0];s.parentNode.insertBefore(t,s)},
@@ -74,7 +87,7 @@ const DOAN_HOAN = `  !function(w,d,t,s){t=d.createElement('script');t.async=!0;
 `;
 
 /** Chạy khối <script> của mã gốc trong một "cửa sổ" giả, ghi lại mọi thứ để kiểm thứ tự. */
-function chayMaGoc(ma, { rIC = true, daTai = false } = {}) {
+function chayMaGoc(ma, { rIC = true, daTai = false, them = {} } = {}) {
   const nhatKy = { chen: [], hen: [], tren: {}, setTimeout: [] };
   const dauTien = { parentNode: { insertBefore: (moi, truoc) => { nhatKy.chen.push({ moi, truoc }); } } };
   const cuaSo = {
@@ -88,6 +101,7 @@ function chayMaGoc(ma, { rIC = true, daTai = false } = {}) {
     createElement: ten => ({ ten }),
     getElementsByTagName: () => [dauTien],
   };
+  Object.assign(cuaSo, them); // location, localStorage giả (nhóm 1d); không có thì như trình duyệt chặn cả hai
   const maJs = /<script>([\s\S]*?)<\/script>/.exec(ma)?.[1] ?? '';
   vm.runInNewContext(maJs, cuaSo);
   return { cuaSo, nhatKy, dauTien };
@@ -102,18 +116,20 @@ await nhom('1 · MÃ GỐC ĐÚNG TỪNG CHỮ BẢN GOOGLE ĐƯA (TRỪ CHỖ H
   ok('MA_GA4 = G-3RMB7GNTKV (luồng web beeftown.vn của tài sản GA4 "beeftown.vn")', THE.MA_GA4 === 'G-3RMB7GNTKV');
   ok('urlGtag() đúng địa chỉ gtag.js trong mã Google đưa', MA_GOOGLE.includes(`src="${THE.urlGtag()}"`), THE.urlGtag());
   const ma = THE.khoiMaTheGoogle();
-  const maHoan = MA_GOOGLE.replace(DONG_GOOGLE, '').replace(DONG_CONFIG, DONG_CONFIG + DONG_GA4 + DOAN_HOAN);
+  const maHoan = MA_GOOGLE.replace(DONG_GOOGLE, '').replace(DONG_CONFIG, DONG_CONFIG + DONG_GA4 + DONG_CHAN + DOAN_HOAN);
   const lech = [...ma].findIndex((c, i) => c !== maHoan[i]);
-  ok('khoiMaTheGoogle() đúng từng ký tự mã Google đưa, chỉ khác hai chỗ: thêm dòng config của GA4, <script async src> thành đoạn chèn gtag.js sau load',
+  ok('khoiMaTheGoogle() đúng từng ký tự mã Google đưa, chỉ khác hai chỗ: thêm dòng config của GA4, <script async src> thành đoạn chèn gtag.js sau load (máy nội bộ bỏ qua)',
      MA_GOOGLE.includes(DONG_GOOGLE) && MA_GOOGLE.includes(DONG_CONFIG) && ma === maHoan,
      lech >= 0 ? `lệch từ ký tự ${lech}: «${ma.slice(lech, lech + 40)}»` : `dài ${ma.length} / ${maHoan.length}`);
-  ok('Bỏ đoạn hoãn và dòng GA4, đặt lại dòng <script async src> của Google thì ra đúng từng ký tự bản Google đưa',
-     ma.replace(DOAN_HOAN, '').replace(DONG_GA4, '').replace('<!-- Google tag (gtag.js) -->\n', '<!-- Google tag (gtag.js) -->\n' + DONG_GOOGLE) === MA_GOOGLE);
+  ok('Bỏ đoạn hoãn, dòng chặn máy nội bộ và dòng GA4, đặt lại dòng <script async src> của Google thì ra đúng từng ký tự bản Google đưa',
+     ma.replace(DOAN_HOAN, '').replace(DONG_CHAN, '').replace(DONG_GA4, '').replace('<!-- Google tag (gtag.js) -->\n', '<!-- Google tag (gtag.js) -->\n' + DONG_GOOGLE) === MA_GOOGLE);
   ok('Không thẻ <script src> nào trong HTML: gtag.js chỉ được chèn bằng mã, sau load', !/<script[^>]*\bsrc=/.test(ma));
   const js = /<script>([\s\S]*?)<\/script>/.exec(ma)[1];
   ok('Đúng hai gtag(\'config\'): Google Ads rồi GA4, mỗi dòng chỉ có mã — không tham số thứ ba (user_data, chuyển đổi nâng cao)',
      (js.match(/gtag\('config'/g) ?? []).length === 2 && js.includes("gtag('config', 'AW-18599576014');\n  gtag('config', 'G-3RMB7GNTKV');")
        && !/gtag\('config', '[^']*',/.test(js));
+  ok('Dòng chặn máy nội bộ đúng từng chữ bản chép tay, ngay trước đoạn chèn gtag.js; LA_MAY_NOI_BO của lib khớp',
+     THE.LA_MAY_NOI_BO === LA_MAY_NOI_BO && js.includes(DONG_CHAN + DOAN_HOAN) && (js.match(/\bif\(/g) ?? []).length === 1);
   ok('Không gtag(\'event\'), gtag(\'set\'), gtag(\'consent\') trong khối mã gốc — sự kiện GA4 gửi từ script cuối trang (nhóm 1c)',
      !/gtag\('(event|set|consent)'/.test(js));
   ok('Không chữ nào về dữ liệu khách: user_data, enhanced, email, phone, address',
@@ -168,17 +184,120 @@ await nhom('1b · gtag.js TẢI SAU TRANG; LỆNH TRONG dataLayer KHÔNG MẤT',
   const d = chayMaGoc(THE.khoiMaTheGoogle());
   const maJs = /<script>([\s\S]*?)<\/script>/.exec(THE.khoiMaTheGoogle())[1];
   d.cuaSo.dataLayer = [['cu']];
-  vm.runInNewContext(maJs.replace(/!function[\s\S]*$/, ''), d.cuaSo);
+  vm.runInNewContext(maJs.slice(0, maJs.indexOf(DONG_CHAN)), d.cuaSo); // bỏ dòng chặn máy nội bộ và đoạn chèn gtag.js
   ok('dataLayer có sẵn thì không bị thay: lệnh cũ còn, js + config nối sau',
      JSON.stringify(hang(d.cuaSo.dataLayer)) === JSON.stringify([['cu'], ['js', 'ngay'], ['config', ID], ['config', GA4]]), JSON.stringify(hang(d.cuaSo.dataLayer)));
 });
 
 // ===========================================================================
-await nhom('1c · HAI SỰ KIỆN GA4: generate_lead, bam_goi — CHỈ TỚI GA4, KHÔNG THAM SỐ NÀO KHÁC, KHÔNG NÉM LỖI', async () => {
-  const LINK = [['tel:+84283822123', 'bam_goi'], [' TEL:0901234567 ', 'bam_goi'], ['https://zalo.me/123', null], ['https://m.me/beeftown', null],
-    ['mailto:a@b.example', null], ['/dat-ban', null], ['', null], [null, null], [undefined, null]];
-  const saiLink = LINK.filter(([h, k]) => THE.suKienGa4CuaLink(h) !== k);
-  ok('suKienGa4CuaLink: chỉ link tel: là bam_goi; Zalo, Messenger, email, link trong trang, rỗng thì không', saiLink.length === 0, JSON.stringify(saiLink));
+await nhom('1d · LƯỢT NỘI BỘ: MÁY ĐÃ MỞ /noi-bo VÀ MÁY THỬ KHÔNG TẢI gtag.js, MÁY KHÁCH TẢI NHƯ CŨ', async () => {
+  const ID = THE.MA_THE_GOOGLE;
+  const GA4 = THE.MA_GA4;
+  const KHOA = 'bt-luot-noi-bo';
+  ok(`Khóa đánh dấu là ${KHOA}, google-tag.ts và luot-noi-bo.ts khớp nhau`,
+     THE.KHOA_LUOT_NOI_BO === KHOA && LUOT.KHOA_LUOT_NOI_BO === KHOA, `${THE.KHOA_LUOT_NOI_BO} / ${LUOT.KHOA_LUOT_NOI_BO}`);
+
+  /** localStorage giả: co = khóa có sẵn; nem = mọi lệnh ném lỗi (duyệt riêng tư, chặn lưu trữ). */
+  const kho = ({ co = [], nem = false } = {}) => {
+    const m = new Map(co.map(k => [k, '1']));
+    return {
+      m,
+      getItem: k => { if (nem) throw new Error('SecurityError'); return m.has(k) ? m.get(k) : null; },
+      setItem: (k, v) => { if (nem) throw new Error('QuotaExceededError'); m.set(k, String(v)); },
+    };
+  };
+  /** Chạy khối mã gốc ở một máy (trang chưa tải xong), rồi cho tới load và lúc rảnh: gtag.js có được chèn không. */
+  const chay = (hostname, ls) => {
+    const { cuaSo, nhatKy } = chayMaGoc(THE.khoiMaTheGoogle(), { them: { location: { hostname }, ...(ls ? { localStorage: ls } : {}) } });
+    const choLoad = Object.keys(nhatKy.tren).join();
+    nhatKy.tren.load?.();
+    nhatKy.hen.forEach(h => h.fn());
+    cuaSo.gtag('event', 'generate_lead', { send_to: GA4 }); // sự kiện cuối trang vẫn gọi được, không ném lỗi
+    return {
+      choLoad, chen: nhatKy.chen.map(c => c.moi.src),
+      dong: JSON.stringify(hang(cuaSo.dataLayer)),
+    };
+  };
+  const DONG = JSON.stringify([['js', 'ngay'], ['config', ID], ['config', GA4], ['event', 'generate_lead', { send_to: GA4 }]]);
+  const MAY = [
+    ['beeftown.vn, máy khách (chưa mở /noi-bo)', 'beeftown.vn', kho(), true],
+    ['beeftown.vn, máy đã mở /noi-bo', 'beeftown.vn', kho({ co: [KHOA] }), false],
+    ['beeftown.vn, khóa khác tên (bt-ga4-da-gui)', 'beeftown.vn', kho({ co: ['bt-ga4-da-gui'] }), true],
+    ['beeftown.vn, localStorage ném lỗi (tính như khách)', 'beeftown.vn', kho({ nem: true }), true],
+    ['beeftown.vn, không có localStorage (tính như khách)', 'beeftown.vn', null, true],
+    ['localhost (astro dev, kiểm thử)', 'localhost', kho(), false],
+    ['127.0.0.1 (máy chủ của kiểm thử trình duyệt: phải chạy đường của khách)', '127.0.0.1', kho(), true],
+    ['localhost:4321 có cổng vẫn là localhost (hostname không mang cổng)', 'localhost', kho(), false],
+    ['beeftown.localhost (tên khác đuôi .localhost)', 'beeftown.localhost', kho(), true],
+    ['bản xem trước *.workers.dev', 'beeftown.volekhanh.workers.dev', kho(), false],
+    ['localhost, localStorage ném lỗi', 'localhost', kho({ nem: true }), false],
+    ['khách dùng Google Dịch (*.translate.goog)', 'beeftown-vn.translate.goog', kho(), true],
+    ['tên miền giống mà khác (localhost.example.com)', 'localhost.example.com', kho(), true],
+    ['tên miền giống mà khác (workers.dev.example.com)', 'workers.dev.example.com', kho(), true],
+  ];
+  for (const [ten, host, ls, tai] of MAY) {
+    const k = chay(host, ls);
+    ok(`${ten}: ${tai ? 'chờ load rồi chèn đúng một gtag.js' : 'không chờ load, không chèn gtag.js — không lượt nào tới Google'}; dataLayer và gtag() vẫn dựng đủ`,
+       (tai ? k.choLoad === 'load' && k.chen.join() === THE.urlGtag() : k.choLoad === '' && k.chen.length === 0) && k.dong === DONG,
+       JSON.stringify(k));
+  }
+
+  // Phía ghi khóa: components/DanhDauLuotNoiBo.astro in LUOT.MA_DANH_DAU_LUOT_NOI_BO ở đầu mọi trang nội bộ.
+  ok('Mã đánh dấu đúng từng chữ: ghi khóa = "1" trong try/catch, không làm gì khác',
+     LUOT.MA_DANH_DAU_LUOT_NOI_BO === "try{localStorage.setItem('bt-luot-noi-bo','1')}catch(e){}", LUOT.MA_DANH_DAU_LUOT_NOI_BO);
+  const ls = kho();
+  vm.runInNewContext(LUOT.MA_DANH_DAU_LUOT_NOI_BO, { localStorage: ls });
+  ok('Chạy mã đánh dấu: localStorage có khóa, giá trị "1"; trang công khai sau đó ở máy này không chèn gtag.js',
+     ls.m.get(KHOA) === '1' && chay('beeftown.vn', ls).chen.length === 0);
+  let nem = null;
+  try { vm.runInNewContext(LUOT.MA_DANH_DAU_LUOT_NOI_BO, { localStorage: kho({ nem: true }) }); vm.runInNewContext(LUOT.MA_DANH_DAU_LUOT_NOI_BO, {}); }
+  catch (e) { nem = e; }
+  ok('localStorage ném lỗi hoặc không có: mã đánh dấu không ném lỗi (trang nội bộ chạy tiếp)', nem === null, String(nem));
+
+  const tp = doc('web/src/components/DanhDauLuotNoiBo.astro');
+  ok('DanhDauLuotNoiBo.astro: in thẳng MA_DANH_DAU_LUOT_NOI_BO (is:inline), import từ ../lib/luot-noi-bo.ts',
+     /<script is:inline set:html=\{MA_DANH_DAU_LUOT_NOI_BO\}><\/script>/.test(tp)
+       && /import \{ MA_DANH_DAU_LUOT_NOI_BO \} from '\.\.\/lib\/luot-noi-bo\.ts';/.test(tp));
+  for (const khung of ['web/src/layouts/NoiBo.astro', 'web/src/layouts/Kho.astro']) {
+    const m = doc(khung);
+    const iHead = m.indexOf('<head>'), iDau = m.indexOf('<DanhDauLuotNoiBo />'), iSau = m.indexOf('<SauDangXuat />'), iHet = m.indexOf('</head>');
+    ok(`${khung}: một <DanhDauLuotNoiBo /> trong <head>, ngay trước <SauDangXuat /> (dòng cuối <head>), không bọc điều kiện`,
+       (m.match(/<DanhDauLuotNoiBo \/>/g) ?? []).length === 1 && iHead > -1 && iHead < iDau && iDau < iSau && iSau < iHet
+         && /\n[ \t]*<DanhDauLuotNoiBo \/>\n[ \t]*<SauDangXuat \/>\n/.test(m)
+         && /^import DanhDauLuotNoiBo from '\.\.\/components\/DanhDauLuotNoiBo\.astro';$/m.test(m),
+       `${iHead} · ${iDau} · ${iSau} · ${iHet}`);
+  }
+  const congKhai = ['web/src/layouts/Trang.astro', ...moiFile(join(SRC, 'pages')).map(tuGoc).filter(f => !f.startsWith('web/src/pages/noi-bo/'))]
+    .filter(f => /\.(astro|ts)$/.test(f) && /DanhDauLuotNoiBo|MA_DANH_DAU_LUOT_NOI_BO|luot-noi-bo/.test(boChuThich(doc(f))));
+  ok('Trang công khai (Trang.astro, trang ngoài /noi-bo) không bao giờ ghi khóa: khách không thành nội bộ', congKhai.length === 0, congKhai.join(', '));
+});
+
+// ===========================================================================
+await nhom('1c · BỐN SỰ KIỆN GA4 (generate_lead, bam_goi, bam_zalo, bam_messenger) VÀ CHUYỂN ĐỔI ĐẶT BÀN CỦA GOOGLE ADS — CHỈ send_to, KHÔNG NÉM LỖI', async () => {
+  // [href, sự kiện khi là link thường, sự kiện khi là nút nhắn tin (mang THUOC_TINH_NHAN_TIN)]
+  const FB = 'https://www.facebook.com/beeftownvn';
+  const LINK = [
+    ['tel:+84283822123', 'bam_goi', 'bam_goi'], [' TEL:0901234567 ', 'bam_goi', 'bam_goi'],
+    ['https://zalo.me/3030027075662095415', 'bam_zalo', 'bam_zalo'], ['https://ZALO.me/123', 'bam_zalo', 'bam_zalo'],
+    ['https://chat.zalo.me/', 'bam_zalo', 'bam_zalo'], ['http://zalo.me/123', 'bam_zalo', 'bam_zalo'],
+    ['https://m.me/beeftownvn', 'bam_messenger', 'bam_messenger'], ['https://www.messenger.com/t/beeftownvn', 'bam_messenger', 'bam_messenger'],
+    [FB, null, 'bam_messenger'], ['https://facebook.com/beeftownvn', null, 'bam_messenger'], ['https://m.facebook.com/beeftownvn', null, 'bam_messenger'],
+    ['https://www.instagram.com/beeftownvn/', null, null], ['https://www.tiktok.com/@beeftownvn', null, null],
+    ['https://zalo.me.example.com/1', null, null], ['https://notzalo.me/1', null, null], ['https://m.me.example.com/x', null, null],
+    ['https://facebook.com.example.com/x', null, null], ['https://example.com/?u=https://zalo.me/1', null, null],
+    ['zalo://chat', null, null], ['javascript:void(0)', null, null], ['mailto:a@b.example', null, null],
+    ['/dat-ban', null, null], ['', null, null], [null, null, null], [undefined, null, null]];
+  const saiLink = LINK.filter(([h, k, n]) => THE.suKienGa4CuaLink(h) !== k || THE.suKienGa4CuaLink(h, false) !== k
+    || THE.suKienGa4CuaLink(h, true) !== n);
+  ok('suKienGa4CuaLink: tel: → bam_goi; zalo.me → bam_zalo; m.me, messenger.com → bam_messenger; Facebook chỉ là bam_messenger khi là nút nhắn tin; máy chủ giả, email, link trong trang, rỗng → không',
+     saiLink.length === 0, JSON.stringify(saiLink));
+  ok('THUOC_TINH_NHAN_TIN là data-nhan-tin (thuộc tính dữ liệu, không đổi giao diện)', THE.THUOC_TINH_NHAN_TIN === 'data-nhan-tin');
+  const goiMoi = [];
+  ok('guiSuKienGa4 gửi bam_zalo, bam_messenger như bam_goi: event, tên, chỉ { send_to: G-3RMB7GNTKV }',
+     THE.guiSuKienGa4('bam_zalo', { gtag: (...a) => goiMoi.push(a) }) === true
+       && THE.guiSuKienGa4('bam_messenger', { gtag: (...a) => goiMoi.push(a) }) === true
+       && JSON.stringify(goiMoi) === JSON.stringify([['event', 'bam_zalo', { send_to: 'G-3RMB7GNTKV' }], ['event', 'bam_messenger', { send_to: 'G-3RMB7GNTKV' }]]),
+     JSON.stringify(goiMoi));
 
   const goi = [];
   const mt = { gtag: (...a) => goi.push(a) };
@@ -204,14 +323,63 @@ await nhom('1c · HAI SỰ KIỆN GA4: generate_lead, bam_goi — CHỈ TỚI GA
   ok('Bộ nhớ bị chặn (chế độ riêng tư): vẫn gửi, không ném lỗi',
      THE.guiSuKienGa4MotLan('generate_lead', 'BT-9', { gtag: (...a) => goi3.push(a), sessionStorage: chan }) === true && goi3.length === 1);
 
+  ok('NHAN_CHUYEN_DOI_DAT_BAN là nhãn của tài khoản Google Ads Beeftown (AW-18599576014/<nhãn>)',
+     THE.NHAN_CHUYEN_DOI_DAT_BAN === 'AW-18599576014/_iGHCJ2x9ModEM6D_KRF'
+       && THE.NHAN_CHUYEN_DOI_DAT_BAN.startsWith(`${THE.MA_THE_GOOGLE}/`));
+  const goi4 = [];
+  ok('guiChuyenDoiDatBan gọi gtag đúng một lần: event, conversion, chỉ { send_to: nhãn đặt bàn } — không value, transaction_id',
+     THE.guiChuyenDoiDatBan({ gtag: (...a) => goi4.push(a) }) === true
+       && JSON.stringify(goi4) === JSON.stringify([['event', 'conversion', { send_to: THE.NHAN_CHUYEN_DOI_DAT_BAN }]]), JSON.stringify(goi4));
+  ok('guiChuyenDoiDatBan: không có gtag → false; gtag ném lỗi → false, không ném ra ngoài',
+     THE.guiChuyenDoiDatBan({}) === false && THE.guiChuyenDoiDatBan({ gtag: () => { throw new Error('x'); } }) === false);
+  const kho5 = new Map();
+  const bo5 = { getItem: k => kho5.get(k) ?? null, setItem: (k, v) => kho5.set(k, String(v)) };
+  const goi5 = [];
+  const mt5 = { gtag: (...a) => goi5.push(a), sessionStorage: bo5 };
+  const lan5 = [THE.guiSuKienGa4MotLan('generate_lead', 'BT-0001', mt5), THE.guiChuyenDoiDatBanMotLan('BT-0001', mt5),
+    THE.guiChuyenDoiDatBanMotLan('BT-0001', mt5), THE.guiSuKienGa4MotLan('generate_lead', 'BT-0001', mt5),
+    THE.guiChuyenDoiDatBanMotLan('BT-0002', mt5)];
+  ok('guiChuyenDoiDatBanMotLan: một chuyển đổi cho mỗi mã đặt bàn, đếm riêng với generate_lead của cùng mã',
+     JSON.stringify(lan5) === JSON.stringify([true, true, false, false, true]) && goi5.length === 3, JSON.stringify(lan5));
+  ok('Mã đặt bàn không tới Google Ads: lời gọi conversion chỉ có send_to', !JSON.stringify(goi5).includes('BT-0')
+       && goi5.filter(a => a[1] === 'conversion').length === 2);
+  const goi6 = [];
+  ok('Chuyển đổi đặt bàn, bộ nhớ bị chặn: vẫn gửi, không ném lỗi',
+     THE.guiChuyenDoiDatBanMotLan('BT-9', { gtag: (...a) => goi6.push(a), sessionStorage: chan }) === true && goi6.length === 1);
+
   const trang = boChuThich(doc('web/src/layouts/Trang.astro'));
-  ok('Trang.astro: script cuối trang gửi bam_goi ở cùng chỗ bắt link với Meta Pixel (click và auxclick, pha capture)',
-     /import \{ guiSuKienGa4, suKienGa4CuaLink \} from '\.\.\/lib\/google-tag';/.test(trang)
-       && /const suKienGa4 = lien \? suKienGa4CuaLink\(lien\.href\) : null;\s*if \(suKienGa4\) guiSuKienGa4\(suKienGa4\);\s*\};/.test(trang));
+  ok('Trang.astro: script cuối trang gửi bam_goi, bam_zalo, bam_messenger ở cùng chỗ bắt link với Meta Pixel (click và auxclick, pha capture), đọc thuộc tính nút nhắn tin',
+     /import \{ guiSuKienGa4, suKienGa4CuaLink, THUOC_TINH_NHAN_TIN \} from '\.\.\/lib\/google-tag';/.test(trang)
+       && /const suKienGa4 = lien \? suKienGa4CuaLink\(lien\.href, lien\.hasAttribute\(THUOC_TINH_NHAN_TIN\)\) : null;\s*if \(suKienGa4\) guiSuKienGa4\(suKienGa4\);\s*\};/.test(trang));
+
+  // Nút nhắn tin trỏ tới Trang Facebook mang data-nhan-tin; link Facebook để theo dõi (chân trang, "Theo dõi Beeftown") thì không.
+  const NUT_NHAN_TIN = [
+    ['web/src/components/TrangDatBan.astro', /<a\b[^>]*href=\{nutNhanTin\.url\}[^>]*>/g, 3],
+    ['web/src/components/TrangTuyenDung.astro', /<a\b[^>]*href=\{nutNhanTin\.url\}[^>]*>/g, 2],
+    ['web/src/components/FormUngTuyen.astro', /<a\b[^>]*href=\{nhanTin\.url\}[^>]*>/g, 1],
+    ['web/src/components/TrangDenBeeftown.astro', /<a\b[^>]*href=\{lh\.facebook\}[^>]*>/g, 1],
+  ];
+  const saiNut = NUT_NHAN_TIN.flatMap(([f, mau, so]) => {
+    const the = [...boChuThich(doc(f)).matchAll(mau)].map(m => m[0]);
+    return the.length === so && the.every(a => /\sdata-nhan-tin[\s>]/.test(a)) ? [] : [`${f}: ${the.length} link, ${JSON.stringify(the)}`];
+  });
+  ok('Mọi nút nhắn tin (nutNhanTin của TrangDatBan, TrangTuyenDung, FormUngTuyen; dòng Facebook của TrangDenBeeftown) mang data-nhan-tin',
+     saiNut.length === 0, saiNut.join(' | '));
+  const troLy = boChuThich(doc('web/src/components/TroLyTrang.astro'));
+  ok('TroLyTrang: chỉ nút "Nhắn qua Facebook" mang data-nhan-tin (Zalo, gọi điện tự có sự kiện theo link)',
+     /if \(nhanTin\) a\.setAttribute\('data-nhan-tin', ''\);/.test(troLy)
+       && /if \(facebook\) link\(facebook, CHU_TRO_LY\.nhanFacebook\[nn\], true, true\);/.test(troLy)
+       && /if \(zalo\) link\(zalo, CHU_TRO_LY\.nhanZalo\[nn\], true\);/.test(troLy)
+       && (troLy.match(/data-nhan-tin/g) ?? []).length === 1);
+  const theoDoi = ['web/src/components/ChanTrang.astro', 'web/src/components/KhoiMoDau.astro']
+    .filter(f => /data-nhan-tin/.test(boChuThich(doc(f))));
+  ok('Link Facebook để theo dõi (chân trang, "Theo dõi Beeftown" ở trang chủ) không mang data-nhan-tin: không thành bam_messenger',
+     theoDoi.length === 0, theoDoi.join(', '));
   const datBan = boChuThich(doc('web/src/components/TrangDatBan.astro'));
-  ok('TrangDatBan.astro: generate_lead cùng nhánh "đã nhận" với Lead của Meta Pixel, khóa là mã đặt bàn',
-     /import \{ guiSuKienGa4MotLan \} from '\.\.\/lib\/google-tag';/.test(datBan)
-       && /dataset\.ketQua === 'da-nhan' && khungKetQua\.dataset\.ma\) \{\s*guiSuKienMotLan\('Lead', khungKetQua\.dataset\.ma\);\s*guiSuKienGa4MotLan\('generate_lead', khungKetQua\.dataset\.ma\);\s*\}/.test(datBan));
+  ok('TrangDatBan.astro: generate_lead và chuyển đổi đặt bàn cùng nhánh "đã nhận" với Lead của Meta Pixel, khóa là mã đặt bàn',
+     /import \{ guiSuKienGa4MotLan, guiChuyenDoiDatBanMotLan \} from '\.\.\/lib\/google-tag';/.test(datBan)
+       && /dataset\.ketQua === 'da-nhan' && khungKetQua\.dataset\.ma\) \{\s*guiSuKienMotLan\('Lead', khungKetQua\.dataset\.ma\);\s*guiSuKienGa4MotLan\('generate_lead', khungKetQua\.dataset\.ma\);\s*guiChuyenDoiDatBanMotLan\(khungKetQua\.dataset\.ma\);\s*\}/.test(datBan)
+       && (datBan.match(/guiChuyenDoiDatBanMotLan\(/g) ?? []).length === 1);
 });
 
 // ===========================================================================
@@ -249,7 +417,8 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
       con: ['Google Ads', 'trang bạn đang xem', 'trang đã dẫn bạn tới đây', 'địa chỉ IP', 'loại trình duyệt', 'mã cookie',
         'Google và YouTube', 'không gửi cho Google', 'bất kỳ thông tin nào bạn điền vào form',
         'chính sách quyền riêng tư của Google', 'nước ngoài', 'Trung tâm quảng cáo của tôi (My Ad Center)'],
-      nut: ['gọi điện', 'Zalo', 'Messenger', 'đặt mua thịt', 'đặt bàn'],
+      nut: ['gọi điện', 'Zalo', 'Messenger', 'đặt mua thịt'],
+      conAds: ['Khi bạn gửi yêu cầu đặt bàn', 'báo cho Google Ads biết có một lượt đặt bàn', 'không kèm mã đặt bàn hay chữ bạn điền'],
       moGa4: 'Cùng thẻ đó, Beeftown dùng Google Analytics',
       conGa4: ['Google Analytics còn nhận', 'cuộn tới đâu', 'link nào bạn bấm để sang trang khác', 'bắt đầu điền và gửi một form',
         'chỉ tên form, không có chữ bạn điền', 'bấm gọi điện', 'gửi yêu cầu đặt bàn'],
@@ -259,7 +428,8 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
       con: ['Google Ads', 'the page you are viewing', 'the page that brought you here', 'IP address', 'browser type', 'cookie ID',
         'Google and YouTube', 'does not send Google', 'anything you type into a form', "Google's own privacy policy",
         'outside Vietnam', 'My Ad Center'],
-      nut: ['calling', 'Zalo', 'Messenger', 'take-home order', 'table request'],
+      nut: ['calling', 'Zalo', 'Messenger', 'take-home order'],
+      conAds: ['When you send a table request', 'tells Google Ads that one table request was made', 'without the request code or anything you typed'],
       moGa4: 'Through the same tag, Beeftown uses Google Analytics',
       conGa4: ['Google Analytics also receives', 'how far you scroll', 'which links you click to go to another website',
         'start filling in and send a form', "only the form's name, never what you type", 'tap to call', 'send a table request'],
@@ -268,7 +438,8 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
       mo: 'Beeftown은 Google의 광고 측정 도구인 Google Ads의 Google 태그도',
       con: ['Google Ads', '보고 계신 페이지', '이 페이지로 안내한 페이지', 'IP 주소', '브라우저 종류', '쿠키 식별값', 'Google과 YouTube',
         'Google에 보내지 않아요', '양식에 입력하신 어떤 정보도', 'Google의 개인정보 처리방침', '해외', '내 광고 센터(My Ad Center)'],
-      nut: ['전화 걸기', 'Zalo', 'Messenger', '포장 구매', '테이블 문의'],
+      nut: ['전화 걸기', 'Zalo', 'Messenger', '포장 구매'],
+      conAds: ['테이블 문의를 보내시면', 'Google Ads에도 테이블 문의가 한 건 있었다는 사실만', '문의 번호나 입력하신 내용은 보내지 않아요'],
       moGa4: '같은 태그로 Beeftown은 Google의 페이지 조회 측정 도구인 Google Analytics도',
       conGa4: ['Google Analytics는 페이지를 어떻게 이용하셨는지도 받아요', '어디까지 스크롤하셨는지', '다른 웹사이트로 가는 어떤 링크',
         '양식 작성을 시작하고 보내신 시점', '양식 이름만, 입력하신 내용은 받지 않아요', '전화 걸기를 누르신 시점', '테이블 문의를 보내신 시점'],
@@ -293,8 +464,11 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
     ok(`[${nn}] đoạn thẻ Google có: trang đang xem, trang dẫn tới, IP, trình duyệt, cookie, câu "không gửi cho Google" thông tin form, máy chủ nước ngoài, cách tắt quảng cáo cá nhân hóa`,
        thieu.length === 0, `thiếu: ${thieu.join(', ')}`);
     const nutLo = x.nut.filter(n => phanAds.includes(n));
-    ok(`[${nn}] đoạn Google Ads không kể nút nào — Google Ads chưa nhận sự kiện nút bấm (thêm chuyển đổi thì sửa trang này cùng PR)`,
+    ok(`[${nn}] đoạn Google Ads không kể nút nào khác ngoài đặt bàn — thêm chuyển đổi thì sửa trang này cùng PR`,
        nutLo.length === 0, `có: ${nutLo.join(', ')}`);
+    const thieuAds = x.conAds.filter(c => !phanAds.includes(c));
+    ok(`[${nn}] đoạn Google Ads kể chuyển đổi đặt bàn: chỉ biết có một lượt, không mã, không chữ trong form`,
+       thieuAds.length === 0, `thiếu: ${thieuAds.join(', ')}`);
     const thieuGa4 = x.conGa4.filter(c => !phanGa4.includes(c));
     ok(`[${nn}] đoạn Google Analytics kể đúng đo lường nâng cao (cuộn, link ra ngoài, form — chỉ tên form) và hai sự kiện: bấm gọi điện, gửi yêu cầu đặt bàn`,
        thieuGa4.length === 0, `thiếu: ${thieuGa4.join(', ')}`);
@@ -303,13 +477,16 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
     const cam = timChuoiCam(phan);
     ok(`[${nn}] đoạn thẻ Google không chữ cấm`, cam.length === 0, cam.map(c => c.tim_thay).join(' · '));
   }
-  // Bất biến "đúng hai sự kiện, chỉ tới GA4" gắn với mã: gtag('event') chỉ có một chỗ, trong guiSuKienGa4, có send_to.
+  // Bất biến gắn với mã: gtag('event') chỉ có hai chỗ, trong guiSuKienGa4 (tới GA4) và guiChuyenDoiDatBan (tới nhãn
+  // đặt bàn của Google Ads), cả hai chỉ có send_to.
   const coEvent = moiFile(SRC).filter(f => /gtag\(\s*'event'/.test(boChuThich(readFileSync(f, 'utf8')))).map(tuGoc);
   const the = boChuThich(doc('web/src/lib/google-tag.ts'));
-  ok('Chỉ google-tag.ts gọi gtag(\'event\'), đúng một chỗ, luôn kèm send_to: MA_GA4 — Google Ads không nhận sự kiện nào',
-     coEvent.join() === 'web/src/lib/google-tag.ts' && (the.match(/gtag\(\s*'event'/g) ?? []).length === 1
-       && the.includes("gtag('event', ten, { send_to: MA_GA4 });"), coEvent.join(', '));
-  ok("SuKienGa4 đúng hai tên: generate_lead, bam_goi", /export type SuKienGa4 = 'generate_lead' \| 'bam_goi';/.test(the));
+  ok('Chỉ google-tag.ts gọi gtag(\'event\'), đúng hai chỗ: tên GA4 với send_to: MA_GA4, conversion với send_to: nhãn đặt bàn',
+     coEvent.join() === 'web/src/lib/google-tag.ts' && (the.match(/gtag\(\s*'event'/g) ?? []).length === 2
+       && the.includes("gtag('event', ten, { send_to: MA_GA4 });")
+       && the.includes("gtag('event', 'conversion', { send_to: NHAN_CHUYEN_DOI_DAT_BAN });"), coEvent.join(', '));
+  ok("SuKienGa4 đúng bốn tên: generate_lead, bam_goi, bam_zalo, bam_messenger",
+     /export type SuKienGa4 = 'generate_lead' \| 'bam_goi' \| 'bam_zalo' \| 'bam_messenger';/.test(the));
 });
 
 // ===========================================================================

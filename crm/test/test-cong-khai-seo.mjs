@@ -114,13 +114,48 @@ await nhom('1 · TIÊU ĐỀ VÀ MÔ TẢ: ĐỘ DÀI, TỪ KHÓA, CHỮ CẤM, 
 
   // Trang xếp hạng được: có từ khóa người ta tìm, theo từng thứ tiếng.
   const co = (trang, nn, re) => re.test(meta(trang, nn).tieuDe);
-  ok('Tiêu đề trang chủ tiếng Việt (SEO 24/11/2026): "Beeftown — Nhà hàng bò nướng tại bàn, Quận 1 cũ, TP.HCM"',
-     meta('home', 'vi').tieuDe === 'Beeftown — Nhà hàng bò nướng tại bàn, Quận 1 cũ, TP.HCM', meta('home', 'vi').tieuDe);
+  ok('Tiêu đề trang chủ tiếng Việt (SEO 18/12/2026, thêm Korean BBQ): "Beeftown | nhà hàng bò nướng tại bàn, Korean BBQ, Quận 1 cũ"',
+     meta('home', 'vi').tieuDe === 'Beeftown | nhà hàng bò nướng tại bàn, Korean BBQ, Quận 1 cũ', meta('home', 'vi').tieuDe);
+
+  // SEO 18/12/2026 (Khánh đổi ý so với 24/11: muốn người tìm "korean bbq", "nướng Hàn Quốc" thấy Beeftown): tiêu đề và
+  // mô tả của trang chủ, Thực đơn, Đến Beeftown ở cả ba thứ tiếng có một cụm Hàn Quốc; không gạch ngang, không chữ về rượu.
+  const HAN = { vi: /Korean BBQ|kiểu Hàn|nướng Hàn|Hàn Quốc/u, en: /Korean BBQ/u, ko: /한국식/u };
+  const RUOU = /nhậu|rượu|\bbia\b|soju|bia hơi|beer|alcohol|\bwine\b|소주|맥주|술/iu;
+  for (const trang of ['home', 'menu', 'visit']) {
+    for (const nn of NGON_NGU) {
+      const { tieuDe, moTa } = meta(trang, nn);
+      ok(`${trang} [${nn}]: tiêu đề có cụm Hàn Quốc (Korean BBQ / kiểu Hàn / 한국식)`, HAN[nn].test(tieuDe), tieuDe);
+      ok(`${trang} [${nn}]: mô tả có cụm Hàn Quốc`, HAN[nn].test(moTa ?? ''), moTa);
+      ok(`${trang} [${nn}]: tiêu đề và mô tả không có gạch ngang (-, –, —)`, !/[-–—]/u.test(tieuDe + (moTa ?? '')), `${tieuDe} | ${moTa}`);
+      ok(`${trang} [${nn}]: tiêu đề và mô tả không nhắc rượu, bia, nhậu (Nghị định 81)`, !RUOU.test(tieuDe + (moTa ?? '')), `${tieuDe} | ${moTa}`);
+      ok(`${trang} [${nn}]: không nhắc "vỉ gas" ở tiêu đề, mô tả`, !/vỉ gas/iu.test(tieuDe + (moTa ?? '')), moTa);
+    }
+  }
+  for (const nn of NGON_NGU) {
+    const g = chu(nn).gioiThieuNhaHang;
+    ok(`[${nn}] đoạn giới thiệu trang chủ nói nướng kiểu Hàn, không nhắc rượu`, HAN[nn].test(g) && !RUOU.test(g), g);
+  }
+  // JSON-LD Restaurant: servesCuisine có món Hàn và Barbecue ở cả ba thứ tiếng.
+  const tc = doc(SRC, 'layouts', 'Trang.astro');
+  ok('Trang.astro: servesCuisine vi/en có "Korean" và "Barbecue", ko có "한식" và "바비큐"',
+     tc.includes("servesCuisine: { vi: ['Bò nướng', 'Korean', 'Barbecue'], en: ['Grilled beef', 'Korean', 'Barbecue'], ko: ['소고기 구이', '한식', '바비큐'] }[ngonNgu],"),
+     tc.match(/servesCuisine:[^\n]*/)?.[0]);
   for (const trang of ['home', 'menu', 'book', 'jobs']) ok(`${trang} [vi]: tiêu đề có "bò nướng"`, co(trang, 'vi', /bò nướng/iu), meta(trang, 'vi').tieuDe);
   ok('menu [vi]: tiêu đề có "chọn bò tại quầy" và "Quận 1 cũ"', co('menu', 'vi', /chọn bò tại quầy/iu) && co('menu', 'vi', /Quận 1 cũ/u), meta('menu', 'vi').tieuDe);
   ok('visit [vi]: tiêu đề có "63 Hồ Tùng Mậu", "Quận 1 cũ", "TP.HCM"', co('visit', 'vi', /63 Hồ Tùng Mậu/u) && co('visit', 'vi', /Quận 1 cũ/u) && co('visit', 'vi', /TP\.HCM/u), meta('visit', 'vi').tieuDe);
   ok('book [vi]: tiêu đề có "Đặt bàn"', co('book', 'vi', /Đặt bàn/u), meta('book', 'vi').tieuDe);
   ok('book [en]: tiêu đề có nhãn "Book a Table"', co('book', 'en', /Book a Table/u), meta('book', 'en').tieuDe);
+  // SEO 16/12/2026 (Search Console 16/11 đến 15/12: /dat-ban 330 lượt hiển thị, 2 lượt bấm; /en/book 125 và 0): tiêu đề và
+  // mô tả trang đặt bàn vi, en viết lại qua cầu nối GPT. Không gạch ngang (luật H014: -, –, —), mô tả mở đầu bằng việc
+  // khách làm trên trang (chọn ngày, giờ, số người) và giữ lời hứa gọi lại xác nhận.
+  for (const nn of ['vi', 'en']) {
+    const { tieuDe, moTa } = meta('book', nn);
+    ok(`book [${nn}]: tiêu đề và mô tả không có gạch ngang (-, –, —)`, !/[-–—]/u.test(tieuDe + moTa), `${tieuDe} | ${moTa}`);
+  }
+  ok('book [vi]: mô tả mở đầu bằng "Chọn ngày, giờ và số người" và còn "gọi lại xác nhận"',
+     /^Chọn ngày, giờ và số người\b/u.test(meta('book', 'vi').moTa) && /gọi lại xác nhận/u.test(meta('book', 'vi').moTa), meta('book', 'vi').moTa);
+  ok('book [en]: mô tả mở đầu bằng "Pick a date, time and party size" và còn "call you back to confirm"',
+     /^Pick a date, time and party size\b/u.test(meta('book', 'en').moTa) && /call you back to confirm/u.test(meta('book', 'en').moTa), meta('book', 'en').moTa);
   for (const trang of ['home', 'menu', 'jobs']) ok(`${trang} [en]: tiêu đề có "Beef" hoặc "Grilled"`, co(trang, 'en', /beef|grill/iu), meta(trang, 'en').tieuDe);
   for (const trang of ['home', 'visit', 'menu', 'book', 'jobs', 'buy']) ok(`${trang} [ko]: tiêu đề có "호치민"`, co(trang, 'ko', /호치민/u), meta(trang, 'ko').tieuDe);
   ok('home [ko]: tiêu đề có "소고기 전문점" và "구 1군"', co('home', 'ko', /소고기 전문점/u) && co('home', 'ko', /구 1군/u), meta('home', 'ko').tieuDe);

@@ -41,7 +41,7 @@
 
 import { timChuoiCam } from '../src/lib/chuoi-cam.js';
 import { batMayChuBanBuild, tatMayChu } from './may-chu-ban-build.mjs';
-import { chuHienRa, boTienDaChot } from './chu-hien-ra.mjs';
+import { chuHienRa, boTienDaChot, laBaiKienThuc, chuCamBaiKienThuc } from './chu-hien-ra.mjs';
 
 // -----------------------------------------------------------------------------
 // DANH SÁCH CẤM — nằm ở src/lib/chuoi-cam.js
@@ -134,7 +134,8 @@ async function main() {
       }
 
       // Trang chủ, Mua thịt về, Thực đơn: số tiền đã chốt trong data-tien được bỏ trước khi quét (chu-hien-ra.mjs).
-      const thay = timChuoiCam(chuHienRa(boTienDaChot(html, duong)));
+      // Bài kiến thức (/kien-thuc/<bài>): số ngày ủ cùng câu với mã nguồn của bài được (chu-hien-ra.mjs, chuCamBaiKienThuc).
+      const thay = laBaiKienThuc(duong) ? chuCamBaiKienThuc(html) : timChuoiCam(chuHienRa(boTienDaChot(html, duong)));
       if (thay.length === 0) {
         console.log(`  ✓ ${duong.padEnd(18)} sạch`);
       } else {

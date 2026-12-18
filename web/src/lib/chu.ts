@@ -39,14 +39,26 @@ export const THUONG_HIEU = {
 } as const;
 
 /**
+ * TRIPADVISOR — trang nhà hàng đã nhận quyền quản lý ngày 16/12/2026 (ID 34877444, tài khoản admin@beeftown.vn).
+ * Đường dẫn chuẩn chép từ thẻ canonical của chính trang đó ngày 18/12/2026. Chỉ dùng cho `sameAs` của JSON-LD
+ * Restaurant (layouts/Trang.astro), để máy tìm kiếm và trợ lý AI nối listing với trang web. Khác Facebook, Instagram,
+ * Zalo (khóa trong /noi-bo): chưa có khóa nội dung cho Tripadvisor, và link này không đổi theo nội dung trang.
+ */
+export const TRIPADVISOR_URL =
+  'https://www.tripadvisor.com/Restaurant_Review-g293925-d34877444-Reviews-BEEFTOWN_Chilled_Beef_BBQ-Ho_Chi_Minh_City.html';
+
+/**
  * PHÁP NHÂN — công ty đứng tên trang, ghi ở chân MỌI trang công khai, ngay dưới
  * dòng "© … Beeftown · Beef Specialty Restaurant". Khánh cung cấp 04/10/2026.
- * Địa chỉ và số điện thoại sửa 26/10/2026 cho khớp Thông tin doanh nghiệp trên Meta
- * (Meta đã sửa cùng ngày) — hồ sơ xác minh doanh nghiệp so trang với đúng mấy dòng
- * này. Địa chỉ chép theo mục 4 giấy chứng nhận đăng ký địa điểm kinh doanh, thay
- * đổi lần 2 ngày 20/10/2026. Mini App Zalo (mini-app/src/cau-hinh.ts) ghi địa chỉ của
- * chính địa điểm kinh doanh, một mục khác trên cùng giấy — hai chỗ khác nhau là đúng,
- * đừng sửa bên này cho khớp bên kia.
+ * Số điện thoại sửa 26/10/2026 cho khớp Thông tin doanh nghiệp trên Meta (Meta đã sửa
+ * cùng ngày) — hồ sơ xác minh doanh nghiệp so trang với đúng mấy dòng này.
+ * Địa chỉ là TRỤ SỞ CHÍNH, chép theo mục 2 giấy chứng nhận đăng ký doanh nghiệp, đăng ký
+ * thay đổi lần thứ 1 ngày 01/12/2026 (Khánh gửi ảnh giấy ngày 13/12/2026: "Nhớ là theo địa
+ * chỉ này nhé"); bỏ đuôi ", Việt Nam" của giấy như bản trước. Địa chỉ trụ sở cũ trên giấy lần đầu không còn đúng: kiem-tra/mau-dia-diem.mjs
+ * bắt nó ở MỌI chỗ, kể cả chân trang. Thông tin doanh nghiệp trên Meta, Apple Business và các
+ * nền tảng đã xác minh vẫn có thể còn địa chỉ cũ — sửa ở đó là việc Khánh quyết. Mini App Zalo
+ * (mini-app/src/cau-hinh.ts) ghi địa chỉ của chính địa điểm kinh doanh — hai chỗ khác nhau là
+ * đúng, đừng sửa bên này cho khớp bên kia.
  *
  * Tên công ty và địa chỉ là chữ pháp lý: GIỮ NGUYÊN tiếng Việt, đúng từng ký tự
  * như trên giấy, ở cả ba thứ tiếng — dịch ra là thành một cái tên không có trên
@@ -58,7 +70,7 @@ export const THUONG_HIEU = {
 export const PHAP_NHAN = {
   ten: 'CÔNG TY TNHH SLK GROUP',
   maSoThue: '0319712805',
-  diaChi: '53 Võ Trường Toản, Phường An Khánh, Thành phố Hồ Chí Minh',
+  diaChi: '38 Đường 49-BTT, Phường Bình Trưng, Thành phố Hồ Chí Minh',
   dienThoai: '0961 245 124',
 } as const;
 
@@ -126,13 +138,15 @@ const VI = {
   // Tiêu đề trang chủ khi cổng nội dung chưa có tiêu đề đã duyệt (tieu_de_og). SEO 23/11/2026: ~60 ký tự, có từ người ta
   // tìm (bò nướng, chọn bò tại quầy) và địa chỉ; trang con có tiêu đề riêng ở từng file pages/.
   // SEO 24/11/2026: nói loại hình ("nhà hàng bò nướng tại bàn") và khu vực "Quận 1 cũ" — hai thứ khách gõ khi tìm; ≤ 65 ký tự.
-  tieuDeTrangChu: 'Beeftown — Nhà hàng bò nướng tại bàn, Quận 1 cũ, TP.HCM',
+  // SEO 18/12/2026: Khánh muốn người tìm "korean bbq", "nướng Hàn Quốc" thấy Beeftown — tiêu đề, mô tả trang chủ, Thực đơn,
+  // Đến Beeftown có một cụm Hàn Quốc (chữ tiếng Việt do cầu nối GPT viết, bản A; B, C ở PR). Không nhắc rượu, "nhậu" (Nghị định 81).
+  tieuDeTrangChu: 'Beeftown | nhà hàng bò nướng tại bàn, Korean BBQ, Quận 1 cũ',
   // Dòng hiệu trên câu chính ở màn đầu trang chủ (KhoiMoDau.astro): trước đây là descriptor tiếng Anh in nguyên ở cả
   // trang tiếng Việt. Khánh duyệt 23/11/2026; en, ko dịch từ câu này.
   dongHieu: 'Nhà hàng bò nướng tại bàn',
   diaChiNgan: '63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM',
   // Mô tả nền của trang chủ (và của JSON-LD): chọn bò → nướng → địa chỉ. Chữ "Quận 1 cũ" xem DIA_CHI_PHAN.
-  moTaNgan: 'Chọn bò theo khay tại quầy rồi cùng nướng trên vỉ gas tại bàn. Beeftown là nhà hàng bò nướng ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM.',
+  moTaNgan: 'Chọn khay bò đã cắt sẵn tại quầy, xem giá trên nhãn rồi cùng nướng kiểu Hàn tại bàn. Beeftown ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM.',
   // Câu chính của trang chủ (h1) — câu chính cho khách của THUONG-HIEU.md, Khánh đưa lên màn đầu ngày
   // 12/11/2026 (thay câu "Chọn phần bò bạn thích…" của brief 06/10/2026). Hai câu: KhoiMoDau.astro in mỗi câu
   // một dòng, câu sau màu nhấn. \u00a0: "rành bò", "giá trước" không bị tách hai dòng ở màn hẹp.
@@ -145,8 +159,8 @@ const VI = {
   // không trên ảnh: đoạn dài ở màn đầu đẩy ảnh tải ngay xuống dưới màn hình đầu 360 × 740px (do-giao-dien.mjs). "{diaChi}"
   // (chỉ bản tiếng Việt) được thay bằng địa chỉ đang in trên trang — bản công bố trong /noi-bo nếu có (diaChi, lib/trang-cong-khai.ts).
   gioiThieuNhaHang:
-    'Beeftown là nhà hàng bò nướng tại bàn ở {diaChi}. Bạn chọn khay bò đã cắt sẵn tại quầy, xem giá trên nhãn từng khay, ' +
-    'rồi cả bàn cùng nướng trên bếp ga đặt trên bàn. Nhân viên quầy gợi ý phần hợp gu nếu bạn cần.',
+    'Beeftown là nhà hàng bò nướng tại bàn ở {diaChi}. Bạn chọn khay bò đã cắt sẵn tại quầy, xem giá trên nhãn từng khay ' +
+    'rồi cả bàn cùng nướng kiểu Hàn Quốc tại bàn. Nhân viên quầy gợi ý phần hợp gu khi bạn cần.',
   // Màn đầu: thanh đặt bàn nhanh (ngày, số người → trang Đặt bàn).
   hoiBanNhanh: 'Đặt bàn nhanh',
   ngayDen: 'Ngày đến',
@@ -250,9 +264,11 @@ const VI = {
   // Mô tả (meta description, og:description) của trang đặt bàn — trang-cong-khai.ts moTaTrangHoiBan()
   // chọn theo form có dựng được không. Form không dựng được thì KHÔNG hứa "gửi yêu cầu, nhà hàng gọi
   // lại" (kiểm site thật 07/10/2026): nói đúng điều thẻ "chưa mở" nói — nhắn qua Facebook.
+  // Câu khi form mở viết lại 16/12/2026 (Search Console 16/11 đến 15/12: /dat-ban 330 lượt hiển thị, 2 lượt bấm):
+  // mở đầu bằng việc khách làm trên trang, chữ qua cầu nối GPT, không gạch ngang (luật H014).
   moTaHoiBan:
-    'Đặt bàn tại Beeftown, nhà hàng bò nướng ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM. ' +
-    'Bạn gửi yêu cầu, nhà hàng kiểm tra rồi gọi lại để xác nhận.',
+    'Chọn ngày, giờ và số người rồi gửi yêu cầu đặt bàn tại Beeftown ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM. ' +
+    'Quán sẽ gọi lại xác nhận.',
   moTaHoiBanChuaMo:
     'Beeftown, nhà hàng bò nướng ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM, chưa mở đặt bàn trực tuyến. ' +
     'Muốn đặt bàn, bạn nhắn cho Beeftown qua Facebook.',
@@ -314,15 +330,15 @@ const VI = {
 type Bo = Record<keyof typeof VI, string>;
 
 const EN: Bo = {
-  tieuDeTrangChu: 'Beeftown — Grilled Beef Restaurant · 63 Hồ Tùng Mậu, HCMC',
+  tieuDeTrangChu: 'Beeftown | Korean BBQ Grilled Beef, Former District 1, HCMC',
   dongHieu: 'Beef restaurant with tabletop grilling',
   diaChiNgan: '63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City',
-  moTaNgan: 'Pick beef at the counter, then cook it on a gas grill at your table. Beeftown is on Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City.',
+  moTaNgan: 'Pick beef trays at the counter and grill them Korean BBQ style at your table. Beeftown is on Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City.',
   cauChinh: 'No need to be a beef expert. Pick what you like, see the price first.',
   gioiThieu: 'Pick a tray of precut beef at the counter, check the price on its label, ask our staff for a suggestion, then grill it together at your table.',
   gioiThieuNhaHang:
     'Beeftown is a beef restaurant with tabletop grilling on Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City. ' +
-    'Choose trays of pre-cut beef at the counter, check each tray\u2019s price label, then grill together on the gas grill ' +
+    'Choose trays of pre-cut beef at the counter, check each tray\u2019s price label, then grill together Korean BBQ style ' +
     'at your table. If you need help, counter staff can suggest cuts to suit your taste.',
   hoiBanNhanh: 'Quick table booking',
   ngayDen: 'Date',
@@ -396,8 +412,8 @@ const EN: Bo = {
   datBanChuaMoGiaiThich:
     'To book a table, message Beeftown on Facebook — we will check and get back to you.',
   moTaHoiBan:
-    'Book a table at Beeftown. Send a request and we will call you back to confirm. ' +
-    'Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City.',
+    'Pick a date, time and party size; send a request. ' +
+    'Beeftown is at Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City. We will call you back to confirm.',
   moTaHoiBanChuaMo:
     'Beeftown is not taking table requests online yet. To book a table, message Beeftown on Facebook. ' +
     'Floor 3, 63 Hồ Tùng Mậu, former District 1, Ho Chi Minh City.',
@@ -433,17 +449,17 @@ const EN: Bo = {
 // Tiếng Hàn: văn lịch sự 해요체 từ đầu đến cuối. Tên đường Hồ Tùng Mậu để nguyên
 // chữ Việt vì đó là chữ khách sẽ thấy trên biển đường và trên bản đồ.
 const KO: Bo = {
-  tieuDeTrangChu: 'Beeftown — 호치민 구 1군 소고기 전문점 · Hồ Tùng Mậu 63',
+  tieuDeTrangChu: 'Beeftown | 호치민 구 1군 한국식 고기구이 소고기 전문점',
   dongHieu: '테이블에서 굽는 소고기 전문점',
   diaChiNgan: '호치민시 구 1군 Hồ Tùng Mậu 63',
-  moTaNgan: '호치민시 구 1군 Hồ Tùng Mậu 63, 3층에 있는 소고기 구이 전문점이에요. 정육 코너에서 고기를 고르고 테이블에서 가스 그릴로 함께 구워 먹어요.',
+  moTaNgan: '호치민시 구 1군 Hồ Tùng Mậu 63, 3층에 있는 소고기 전문점이에요. 정육 코너에서 고기를 고르고 테이블에서 한국식으로 함께 구워 먹어요.',
   // \u00a0: "함께 온 사람들과" (định ngữ + danh từ) không bị tách hai dòng.
   cauChinh: '소고기를 잘 몰라도 괜찮아요. 취향대로 고르고, 가격은 먼저\u00a0확인하세요.',
   gioiThieu: '정육 코너에서 미리 썰어 둔 소고기 트레이를 고르고, 라벨에서 가격을 확인하고, 직원 추천을 받아 테이블에서 다 함께 구워요.',
   gioiThieuNhaHang:
     'Beeftown은 호치민시 구 1군 Hồ Tùng Mậu 63, 3층에 있는 테이블에서 굽는 소고기 전문점이에요. ' +
     '정육 코너에서 미리 썰어 트레이에 담아 놓은 소고기를 고르고, 각 트레이 라벨에 적힌 가격을 확인한 뒤 ' +
-    '테이블 위 가스 그릴에서 다 함께 구워 드세요. 도움이 필요하면 정육 코너 직원이 취향에 맞는 부위를 추천해 드려요.',
+    '테이블 위 가스 그릴에서 한국식으로 다 함께 구워 드세요. 도움이 필요하면 정육 코너 직원이 취향에 맞는 부위를 추천해 드려요.',
   hoiBanNhanh: '빠른 테이블 예약',
   ngayDen: '방문 날짜',
   soNguoi: '인원',

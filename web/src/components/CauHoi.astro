@@ -5,7 +5,7 @@
  * <details>/<summary>: mở / đóng không cần JavaScript, đọc được bằng bàn phím và
  * trình đọc màn hình. Cả hàng là vùng bấm, cao tối thiểu 56px; dấu cộng khi đóng, dấu
  * trừ khi mở (hai biểu tượng trong mỗi summary, cong-khai.css chọn một theo [open]). Không câu nào nói giờ mở cửa, chỗ gửi xe, giá cụ thể hay
- * phòng riêng — những thứ chưa chốt. Từ 05/12/2026 (FABi "VAT xuôi") giá trên nhãn khay
+ * phòng riêng — những thứ chưa chốt (trừ khoảng giá mỗi người, câu hGia bên dưới, thêm 18/12/2026). Từ 05/12/2026 (FABi "VAT xuôi") giá trên nhãn khay
  * CHƯA gồm VAT, VAT cộng khi thanh toán; câu d2 viết qua cầu nối GPT, không ghi mức thuế.
  * Ngày 07/12/2026 ba câu trả lời tiếng Việt d1, d3, d5 bỏ dấu gạch dài (lời văn đã duyệt: bo_gach g05, g06, g07);
  * d5Form, d5Nhan chưa có bản duyệt nên giữ nguyên; bản en, ko giữ nguyên.
@@ -44,6 +44,15 @@ const t = dich(ngonNgu, {
     vi: 'Giá bò tính theo từng khay, với giá mỗi 100g, trọng lượng và thành tiền ghi trên nhãn. Bạn biết khay mình chọn bao nhiêu tiền ngay tại quầy, và số tiền này chưa gồm VAT. VAT được cộng vào hóa đơn khi bạn thanh toán.',
     en: 'Beef is priced by the tray, and each label shows the price per 100g, weight and price of that tray. You can see what your chosen tray costs right at the counter, excluding VAT. VAT is added to your bill when you pay.',
     ko: '소고기는 트레이별로 가격이 정해지고, 라벨에 100g당 가격, 중량, 그 트레이의 가격이 적혀 있어요. 진열대에서 고른 트레이의 가격을 바로 알 수 있고, 이 금액에는 부가세가 포함되지 않아요. 부가세는 결제할 때 계산서에 추가돼요.',
+  },
+  // Khoảng giá mỗi người (18/12/2026, rà GEO): chép NGUYÊN VĂN câu hỏi đáp hdGiaH / hdGiaD đã duyệt của trang Đến
+  // Beeftown (components/TrangDenBeeftown.astro), cùng khoảng với priceRange của JSON-LD (KHOANG_GIA_MOI_NGUOI).
+  // Sửa ở một trang thì sửa cả trang kia.
+  hGia: { vi: 'Ăn ở Beeftown khoảng bao nhiêu tiền?', en: 'Roughly how much does a meal at Beeftown cost?', ko: 'Beeftown에서 식사하면 얼마 정도 드나요?' },
+  dGia: {
+    vi: 'Khoảng 300.000 đến 500.000 đ/người.',
+    en: 'About 300,000–500,000 VND per person.',
+    ko: '1인당 약 300,000–500,000동이에요.',
   },
   h3: { vi: 'Nướng bằng gì?', en: 'What do we grill on?', ko: '무엇으로 굽나요?' },
   d3: {
@@ -101,6 +110,10 @@ const t = dich(ngonNgu, {
       <details>
         <summary>{t.h2}<BieuTuong ten="cong" class="bt-mo" /><BieuTuong ten="tru" class="bt-dong" /></summary>
         <div class="tra-loi"><p>{t.d2}</p></div>
+      </details>
+      <details>
+        <summary>{t.hGia}<BieuTuong ten="cong" class="bt-mo" /><BieuTuong ten="tru" class="bt-dong" /></summary>
+        <div class="tra-loi"><p>{t.dGia}</p></div>
       </details>
       <details>
         <summary>{t.h3}<BieuTuong ten="cong" class="bt-mo" /><BieuTuong ten="tru" class="bt-dong" /></summary>

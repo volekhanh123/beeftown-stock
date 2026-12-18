@@ -33,6 +33,10 @@ const PHAI_BAT = [
   ['Bò Wagyu A5 nhập khẩu', 'grade chưa xác nhận'], ['와규 스테이크', 'grade (ko)'],
   ['Combo chỉ 229.000đ', 'giá chiến dịch'],
   ['Thịt ủ 43 ngày', 'số ngày ủ'], ['Dry aged 43 days', 'số ngày ủ (en)'], ['43일 숙성', 'số ngày ủ (ko)'],
+  // Từ 15/12/2026: có chữ giữa "ủ" và con số, đơn vị tuần hay tháng, số viết bằng chữ, khoảng số, số đứng trước "ủ".
+  ['Thịt ủ ướt 21 ngày', 'số ngày ủ, có chữ xen giữa'], ['Thịt được ủ ít nhất 2 tuần', 'số tuần ủ'], ['Ủ khô 2 tháng', 'số tháng ủ'],
+  ['Thời gian ủ: 14 đến 21 ngày', 'khoảng số ngày ủ'], ['Thịt ủ hai tuần', 'số tuần ủ viết bằng chữ'], ['Sau 21 ngày ủ ướt', 'số ngày đứng trước "ủ"'],
+  ['Aged for at least 2 weeks', 'số tuần ủ (en)'], ['21-day dry-aged ribeye', 'số ngày ủ đứng trước (en)'], ['2주간 숙성', 'số tuần ủ (ko)'],
   ['Nướng than hoa', 'than'], ['Charcoal grill', 'than (en)'], ['숯불구이', 'than (ko)'],
   ['Có phòng riêng 10–30 khách', 'phòng riêng'], ['Private room for 30', 'phòng riêng (en)'], ['프라이빗 룸', 'phòng riêng (ko)'],
   ['Rẻ hơn 30% so với BBQ khác', 'giá làm hook'], ['Best value in town', 'giá làm hook (en)'], ['가성비 최고', 'giá làm hook (ko)'],
@@ -52,6 +56,11 @@ const KHONG_BAT = [
   'We have received your booking request — our staff will call you to confirm.',
   '예약 요청을 받았습니다. 직원이 전화로 확인해 드립니다.',
   'Than phiền, góp ý: nhắn tin cho trang Facebook',
+  // "ủ" nằm trong chữ khác không phải số ngày ủ (mẫu trước 15/12/2026 bắt nhầm "tủ 3 ngày"); bài giữ thịt ở nhà nói về tủ lạnh.
+  'Để trong tủ lạnh 3 ngày',
+  'Ngăn mát tủ lạnh giữ được 2 ngày',
+  'Đủ 2 tuần là quen tay',
+  'Thịt mát dùng trong 3 ngày',
 ];
 
 // ===========================================================================
