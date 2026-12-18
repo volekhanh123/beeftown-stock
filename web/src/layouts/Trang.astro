@@ -276,6 +276,14 @@ const duLieuTrangWeb: Record<string, unknown> | null = goc ? {
     <DieuHuongDay ngonNgu={ngonNgu} duongDan={duongDan} />
 
     <script>
+      // Sổ nguồn khách (lib/so-nguon.ts, migration 0135): lượt mở trang có utm hay có trang NGOÀI dẫn tới thì ghi vào
+      // sessionStorage của thẻ (nguồn đầu tiên, nguồn gần nhất); lượt trực tiếp không ghi gì. Form hỏi bàn gửi kèm.
+      // Không cookie, không gửi tới GA4, Meta hay Google.
+      import { ghiLuotVao } from '../lib/so-nguon';
+      ghiLuotVao();
+    </script>
+
+    <script>
       // Meta Pixel (lib/meta-pixel.ts): ViewContent khi mở trang Thực đơn; Contact khi bấm link gọi điện, Zalo,
       // Messenger — bắt ở pha capture trên document nên link nào trên trang cũng được, kể cả link script dựng sau; bấm
       // chuột giữa (mở thẻ mới) chỉ phát auxclick nên nghe cả nó. Trang không gắn pixel (404) hay script của Meta bị

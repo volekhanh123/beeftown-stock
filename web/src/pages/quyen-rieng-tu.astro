@@ -18,7 +18,10 @@
    Mục Messenger, đoạn gửi menu (Khánh giao 16/12/2026): ứng dụng Meta "Beeftown Gửi Menu"
    (crm/supabase/functions/messenger-gui-menu, migration 0134) chỉ chạy khi Trang gửi mẫu trả lời
    "menu", lưu mã tin của Trang và PSID đã băm HMAC, xóa sau 30 ngày. Đổi cách chạy thì sửa đoạn này,
-   hai bản dịch và ba trang xóa dữ liệu. */
+   hai bản dịch và ba trang xóa dữ liệu.
+   Mục "Chúng tôi thu những gì", đoạn sổ nguồn (Khánh duyệt 18/12/2026, migration 0135, lib/so-nguon.ts): chữ do cầu
+   nối GPT viết (bản A, vi/en/ko). Đổi cách ghi nguồn (thêm cookie, gửi nguồn tới GA4, Meta, Google) thì sửa đoạn này
+   và hai bản dịch trước. */
 import Trang from '../layouts/Trang.astro';
 import TrangVanBan from '../components/TrangVanBan.astro';
 import { docNoiDung } from '../lib/noi-dung';
@@ -39,6 +42,13 @@ const nd = await docNoiDung('vi');
         về việc bạn đã bấm đồng ý; nó bị xóa cùng lúc với phần thông tin còn
         lại. Nếu bạn đính kèm CV, file đó được lưu trong kho riêng tư mà chỉ
         chủ nhà hàng và quản lý mở được.</p>
+      <p>Trong lúc bạn xem trang web, trình duyệt ghi nhớ mã chiến dịch gắn trên link
+        nếu có, hoặc tên trang web đã dẫn bạn tới đây, chẳng hạn chatgpt.com hoặc
+        google.com; Beeftown không lưu đường dẫn đầy đủ hay nội dung bạn tìm. Thông
+        tin này nằm trong thẻ trình duyệt đó và mất khi bạn đóng thẻ, không dùng
+        cookie; khi bạn gửi yêu cầu đặt bàn, thông tin được lưu cùng yêu cầu để
+        Beeftown biết kênh nào đưa khách tới nhà hàng, và không được gửi cho Meta
+        hay Google.</p>
       <p>Dữ liệu được lưu tại Supabase, một dịch vụ database mà Beeftown thuê.
         Ngoài Supabase, không đơn vị nào khác đọc được dữ liệu này — riêng tin
         nhắn bạn gửi qua Messenger thì đi qua Meta, tin nhắn gửi Trang ở trang

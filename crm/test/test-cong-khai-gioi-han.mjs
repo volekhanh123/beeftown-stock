@@ -103,9 +103,10 @@ const huyHetChoXacNhan = () => db.query(`update dat_ban set trang_thai = 'da_huy
 // ===========================================================================
 await nhom('0 · TIỀN ĐỀ — chữ ký không đổi, quyền gọi, bảng sổ giới hạn khoá kín', async () => {
   const CHU_KY = {
+    // 0135 (nguồn khách) thêm năm tham số CUỐI có default null: lời gọi 14 tham số cũ vẫn chạy.
     tao_dat_ban: 'p_chi_nhanh_ma text, p_sdt text, p_ho_ten text, p_ngay date, p_gio time without time zone, p_so_khach smallint, '
       + 'p_dip text, p_ghi_chu text, p_dong_y boolean, p_utm_source text, p_utm_medium text, p_utm_campaign text, '
-      + 'p_trang_gioi_thieu text, p_ip inet',
+      + 'p_trang_gioi_thieu text, p_ip inet, p_nguon_cach text, p_nguon_dau_source text, p_nguon_dau_medium text, p_nguon_dau_campaign text, p_nguon_dau_cach text',
     tra_cuu_dat_ban: 'p_ma text, p_sdt text, p_ip inet',
     tra_cuu_mot_dat_ban: 'p_ma text, p_sdt text, p_ip inet',
     huy_dat_ban: 'p_ma text, p_sdt text, p_ly_do text, p_ip inet',

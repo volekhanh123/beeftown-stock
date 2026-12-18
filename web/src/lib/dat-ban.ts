@@ -29,6 +29,10 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { taoClient, maChiNhanh, homNayVn, type NgonNgu } from './noi-dung.ts';
 import { congNgay } from './gio-vn.ts';
 import { cauLoiDatabase, laLoiDatabase, dich, type BaThuTieng } from './chu.ts';
+import { chuNguon, chuCach, chuTenMien, tenNguon, NGUON_TOI_DA } from './so-nguon.ts';
+
+// Làm sạch một giá trị nguồn: ở lib/so-nguon.ts (trình duyệt dùng chung); xuất lại ở đây cho chỗ cũ.
+export { chuNguon, NGUON_TOI_DA };
 
 export interface KhungGio {
   gio: string;      // '18:00:00'
@@ -182,17 +186,13 @@ export const CAU_DAT_BAN = {
  * vào ô ẩn của form (máy chủ dựng, nên chạy cả khi tắt JavaScript), và tao_dat_ban() ghi chúng vào dat_ban.utm_*.
  * Khách không gõ ba ô này, ai cũng sửa được địa chỉ: chỉ giữ chữ trơn — bỏ ký tự điều khiển, cắt khoảng trắng hai
  * đầu, tối đa 100 ký tự như database (0121). Ô ẩn in bằng Astro nên chữ "<b>" vẫn chỉ là chữ, không thành HTML.
+ *
+ * Từ 0135 (Khánh 18/12/2026): có JavaScript thì lúc gửi, form lấy thêm sổ nguồn của thẻ trình duyệt (lib/so-nguon.ts):
+ * utm_* trống thì điền nguồn GẦN NHẤT của sổ (khách vào trang chủ, thực đơn, bài viết trước rồi mới đặt bàn, hay đổi
+ * ngôn ngữ, vẫn giữ nguồn), kèm nguồn ĐẦU TIÊN, cách biết nguồn và tên miền trang ngoài đã dẫn tới.
  */
 export const KHOA_NGUON = ['utm_source', 'utm_medium', 'utm_campaign'] as const;
 export type KhoaNguon = (typeof KHOA_NGUON)[number];
-export const NGUON_TOI_DA = 100;
-
-/** Một giá trị nguồn đã làm sạch; rỗng thì null. */
-export function chuNguon(giaTri: unknown): string | null {
-  const s = String(giaTri ?? '').replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim();
-  // Cắt theo ký tự (code point), không cắt đôi một emoji.
-  return [...s].slice(0, NGUON_TOI_DA).join('').trim() || null;
-}
 
 /** Ba khóa nguồn đọc từ địa chỉ trang, đã làm sạch; khóa trống thì giá trị null. */
 export function nguonTuDiaChi(url: URL): Record<KhoaNguon, string | null> {
@@ -208,26 +208,39 @@ export function nguonTuDiaChi(url: URL): Record<KhoaNguon, string | null> {
  * là chữ (Astro in ra dạng chữ, không thành HTML). Ba cột trống → null: yêu cầu gửi từ website qua link không gắn nguồn.
  * Dòng Messenger do bot ghi utm_source='messenger', utm_medium='chatbot' (messenger-anon.ts) nên hiện "Messenger".
  */
-const TEN_NGUON: Record<string, string> = {
-  tiktok: 'TikTok', google: 'Google', facebook: 'Facebook', fb: 'Facebook', instagram: 'Instagram', ig: 'Instagram',
-  messenger: 'Messenger', zalo: 'Zalo', youtube: 'YouTube', threads: 'Threads',
-};
+/** theoTrang: chỉ có (true) khi nguồn suy từ trang dẫn tới (cách "referrer", 0135) — hộp thư ghi kèm "theo trang dẫn tới". */
+export type NguonDatBan = { ten: string; chienDich: string | null; theoTrang?: true };
 
-export type NguonDatBan = { ten: string; chienDich: string | null };
+type DongNguon = { utm_source?: unknown; utm_medium?: unknown; utm_campaign?: unknown; nguon_cach?: unknown };
 
-/** Nguồn của một dòng dat_ban để hiện cho nhân viên; không có nguồn thì null. */
-export function nguonDatBan(dong: { utm_source?: unknown; utm_medium?: unknown; utm_campaign?: unknown }): NguonDatBan | null {
+/**
+ * Nguồn của một dòng dat_ban để hiện cho nhân viên; không có nguồn thì null. Từ 0135 tên miền cũng đọc ra tên quen
+ * (utm_source=chatgpt.com hay trang dẫn tới chatgpt.com → "ChatGPT"; lib/so-nguon.ts tenNguon). Dòng không nguồn không
+ * bao giờ được đoán là kênh nào.
+ */
+export function nguonDatBan(dong: DongNguon): NguonDatBan | null {
   const source = chuNguon(dong.utm_source);
   const medium = chuNguon(dong.utm_medium);
   const chienDich = chuNguon(dong.utm_campaign);
   const goc = source ?? medium;
   if (!goc) return chienDich ? { ten: chienDich, chienDich: null } : null;
-  const khoa = goc.toLowerCase();
-  // Object.hasOwn: ?utm_source=constructor / __proto__ không được lấy thành viên của Object.prototype.
-  const ten = khoa === 'google' && medium?.toLowerCase() === 'maps' ? 'Google Maps'
-    : (Object.hasOwn(TEN_NGUON, khoa) ? TEN_NGUON[khoa] : goc);
-  return { ten, chienDich: chienDich && chienDich.toLowerCase() !== ten.toLowerCase() ? chienDich : null };
+  const ten = goc.toLowerCase() === 'google' && medium?.toLowerCase() === 'maps' ? 'Google Maps' : tenNguon(goc);
+  const ra: NguonDatBan = { ten, chienDich: chienDich && chienDich.toLowerCase() !== ten.toLowerCase() ? chienDich : null };
+  if (chuCach(dong.nguon_cach) === 'referrer') ra.theoTrang = true;
+  return ra;
 }
+
+/** Nguồn ĐẦU TIÊN của một dòng (0135: nguon_dau_*); không có thì null. */
+export function nguonDauDatBan(dong: {
+  nguon_dau_source?: unknown; nguon_dau_medium?: unknown; nguon_dau_campaign?: unknown; nguon_dau_cach?: unknown;
+}): NguonDatBan | null {
+  return nguonDatBan({ utm_source: dong.nguon_dau_source, utm_medium: dong.nguon_dau_medium,
+    utm_campaign: dong.nguon_dau_campaign, nguon_cach: dong.nguon_dau_cach });
+}
+
+/** Hai nguồn hiện ra giống nhau (để hộp thư chỉ in "đầu tiên" khi khác "gần nhất"). */
+export const cungNguonHien = (a: NguonDatBan | null, b: NguonDatBan | null) =>
+  (a?.ten ?? null) === (b?.ten ?? null) && (a?.chienDich ?? null) === (b?.chienDich ?? null);
 
 /**
  * Đếm số yêu cầu theo nguồn trong danh sách đang hiện: nhiều trước, bằng nhau thì theo tên; nhóm không nguồn (ten
@@ -272,7 +285,10 @@ export async function guiYeuCauDatBan(
     return { ok: false, cau: cau.soKhach };
   }
 
-  const { data, error } = await client.rpc('tao_dat_ban', {
+  // 0135: năm tham số nguồn mới (lib/so-nguon.ts). Database chưa chạy 0135 (deploy web trước migration): PostgREST trả
+  // PGRST202 "không tìm thấy hàm" — hàm chưa chạy, chưa ghi gì — nên gọi lại không kèm chúng: yêu cầu vẫn được nhận,
+  // chỉ thiếu phần nguồn mới. Viết thẳng một object trong rpc() để crm/test/test-hop-dong-web.mjs soát được tên tham số.
+  const goi = (kemNguonMoi: boolean) => client.rpc('tao_dat_ban', {
     p_chi_nhanh_ma: maChiNhanh(),
     p_sdt: sdt,
     p_ho_ten: hoTen,
@@ -289,9 +305,20 @@ export async function guiYeuCauDatBan(
     p_utm_source: chuNguon(form.get('utm_source')),
     p_utm_medium: chuNguon(form.get('utm_medium')),
     p_utm_campaign: chuNguon(form.get('utm_campaign')),
-    p_trang_gioi_thieu: null,
+    // 0135: tên miền trang ngoài đã dẫn khách tới (ô ẩn, sổ nguồn của thẻ) — chỉ tên miền, sai dạng thì null.
+    p_trang_gioi_thieu: chuTenMien(form.get('trang_gioi_thieu')),
     p_ip: ip,
+    // Cách biết nguồn gần nhất, nguồn đầu tiên của thẻ trình duyệt. Database cũng lọc lại.
+    ...(kemNguonMoi ? {
+      p_nguon_cach: chuCach(form.get('nguon_cach')),
+      p_nguon_dau_source: chuNguon(form.get('nguon_dau_source')),
+      p_nguon_dau_medium: chuNguon(form.get('nguon_dau_medium')),
+      p_nguon_dau_campaign: chuNguon(form.get('nguon_dau_campaign')),
+      p_nguon_dau_cach: chuCach(form.get('nguon_dau_cach')),
+    } : {}),
   });
+  let { data, error } = await goi(true);
+  if (error?.code === 'PGRST202') ({ data, error } = await goi(false));
 
   if (error) {
     // Đứt mạng / hết giờ / cổng 502–504: supabase-js không ném mà trả error

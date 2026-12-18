@@ -721,6 +721,8 @@ const thoiDiemMoi = () => new Date().toISOString().replace(/\.(\d{3})Z$/, '.$100
 const THAM_SO_DAT_BAN = [
   'p_chi_nhanh_ma', 'p_sdt', 'p_ho_ten', 'p_ngay', 'p_gio', 'p_so_khach', 'p_dip', 'p_ghi_chu',
   'p_dong_y', 'p_utm_source', 'p_utm_medium', 'p_utm_campaign', 'p_trang_gioi_thieu', 'p_ip',
+  // 0135: cách biết nguồn gần nhất, nguồn đầu tiên của thẻ trình duyệt (lib/so-nguon.ts). Đều có default null.
+  'p_nguon_cach', 'p_nguon_dau_source', 'p_nguon_dau_medium', 'p_nguon_dau_campaign', 'p_nguon_dau_cach',
 ];
 const THAM_SO_NOP_HO_SO = [
   'p_vi_tri_ma', 'p_ho_ten', 'p_sdt', 'p_email', 'p_nam_sinh', 'p_gioi_thieu', 'p_kinh_nghiem', 'p_ca_lam_duoc',
