@@ -39,6 +39,15 @@ export const THUONG_HIEU = {
 } as const;
 
 /**
+ * TRIPADVISOR — trang nhà hàng đã nhận quyền quản lý ngày 16/12/2026 (ID 34877444, tài khoản admin@beeftown.vn).
+ * Đường dẫn chuẩn chép từ thẻ canonical của chính trang đó ngày 18/12/2026. Chỉ dùng cho `sameAs` của JSON-LD
+ * Restaurant (layouts/Trang.astro), để máy tìm kiếm và trợ lý AI nối listing với trang web. Khác Facebook, Instagram,
+ * Zalo (khóa trong /noi-bo): chưa có khóa nội dung cho Tripadvisor, và link này không đổi theo nội dung trang.
+ */
+export const TRIPADVISOR_URL =
+  'https://www.tripadvisor.com/Restaurant_Review-g293925-d34877444-Reviews-BEEFTOWN_Chilled_Beef_BBQ-Ho_Chi_Minh_City.html';
+
+/**
  * PHÁP NHÂN — công ty đứng tên trang, ghi ở chân MỌI trang công khai, ngay dưới
  * dòng "© … Beeftown · Beef Specialty Restaurant". Khánh cung cấp 04/10/2026.
  * Số điện thoại sửa 26/10/2026 cho khớp Thông tin doanh nghiệp trên Meta (Meta đã sửa

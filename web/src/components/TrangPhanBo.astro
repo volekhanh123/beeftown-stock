@@ -33,7 +33,8 @@ import { chu, duongDanTuongUng } from '../lib/chu';
 import { coKenhHoiBan } from '../lib/trang-cong-khai';
 import { muaThitVeMo } from '../lib/dich-dat-hang';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
-import { CHU_PHAN_BO as c, PHAN_BO, type PhanBo } from '../lib/phan-bo';
+import { CHU_PHAN_BO as c, NGAY_SUA_PHAN_BO, PHAN_BO, type PhanBo } from '../lib/phan-bo';
+import { jsonTrongScript } from '../lib/trang-cong-khai';
 import { CHU_KIEN_THUC, baiDocThemPhanBo, duongDanBai } from '../lib/kien-thuc';
 import AnhPhanBo from './AnhPhanBo.astro';
 import BieuTuong from './BieuTuong.astro';
@@ -53,6 +54,25 @@ const muaVeMo = muaThitVeMo(nd);
 // (bài chưa đăng là trang 404). Không bài nào thì không in dòng.
 const baiDocThem = ngonNgu === 'vi' ? baiDocThemPhanBo() : [];
 
+// Ngày sửa chữ của trang (lib/phan-bo.ts NGAY_SUA_PHAN_BO): in kiểu của từng thứ tiếng, và làm dateModified của khối
+// WebPage. Khối này chỉ có khi biết tên miền (đường dẫn tuyệt đối), như JSON-LD Menu của trang Thực đơn; about và
+// publisher trỏ về @id nhà hàng, isPartOf về @id WebSite (cả hai do layouts/Trang.astro in).
+const [nam, thang, ngay] = NGAY_SUA_PHAN_BO.split('-');
+const ngaySuaIn = { vi: `${ngay}/${thang}/${nam}`, en: `${ngay}/${thang}/${nam}`, ko: `${nam}. ${thang}. ${ngay}.` }[ngonNgu];
+const gocTrang = Astro.site?.origin ?? '';
+const jsonTrang = gocTrang ? {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': `${gocTrang}${duongDanTuongUng('/phan-thit-bo', ngonNgu)}#trang`,
+  url: gocTrang + duongDanTuongUng('/phan-thit-bo', ngonNgu),
+  name: c.tieuDe[ngonNgu],
+  inLanguage: ngonNgu,
+  dateModified: NGAY_SUA_PHAN_BO,
+  isPartOf: { '@id': `${gocTrang}/#trang-web` },
+  about: { '@id': `${gocTrang}/#nha-hang` },
+  publisher: { '@id': `${gocTrang}/#nha-hang` },
+} : null;
+
 // Tên khác của một phần thịt = tên ở hai thứ tiếng còn lại, mỗi tên đánh dấu đúng thứ tiếng của nó.
 // Tên Hàn kèm phiên âm Latin để tìm được bằng bàn phím Việt / Anh — trừ khi "phiên âm" chính là tên Anh (플랫아이언 =
 // flat iron), để tên Anh không hiện hai lần.
@@ -70,6 +90,8 @@ function tenKhac(p: PhanBo) {
 const tenChip = (p: PhanBo) => p.ten[ngonNgu].replace(/\s*\(.*\)\s*$/, '');
 const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw - 40px)';
 ---
+{/* Thẻ script cặp mở / đóng (không tự đóng "/>"): kiểm thử đọc mã nguồn tách thẻ script theo cặp. */}
+{jsonTrang && <script type="application/ld+json" set:html={jsonTrongScript(jsonTrang)} is:inline></script>}
 <section class="mo-dau-trang be-kem pb-mo-dau" aria-labelledby="pb-tieu-de">
   <div class="khung">
     <p class="hieu">{c.hieu[ngonNgu]}</p>
@@ -230,6 +252,7 @@ const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw
         </details>
       ))}
     </div>
+    <p class="pb-ngay">{c.capNhat[ngonNgu]} <time datetime={NGAY_SUA_PHAN_BO}>{ngaySuaIn}</time></p>
     {baiDocThem.length > 0 && (
       <nav class="pb-bai" aria-labelledby="pb-h-bai">
         <h3 id="pb-h-bai">{CHU_KIEN_THUC.docThem}</h3>
@@ -319,6 +342,7 @@ const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw
   @media (min-width: 600px) { .pb-mo-dau { padding-block: var(--k-7) var(--k-5); } }
   @media (min-width: 900px) { .pb-mo-dau { padding-block: var(--k-8) var(--k-6); } }
   .pb-mo-dau .dan { margin-bottom: 0; }
+  .pb-ngay { margin: var(--k-4) 0 0; font-size: var(--co-nho); color: var(--chu-phu); }
   .pb-quay { margin: var(--k-3) 0 0; max-width: 62ch; color: var(--chu-phu); }
 
   /* --- Hàng chip (dính) ------------------------------------------------------ */
