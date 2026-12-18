@@ -271,10 +271,20 @@ export const PHAN_BO: readonly PhanBo[] = [
   },
 ];
 
+/**
+ * NGÀY SỬA CHỮ CỦA TRANG (YYYY-MM-DD). In dưới khối hỏi đáp ("Cập nhật 15/12/2026") và làm `dateModified` của khối
+ * JSON-LD WebPage (components/TrangPhanBo.astro), để người đọc và trợ lý AI biết thông tin còn mới (GEO 18/12/2026).
+ * Sửa chữ của bất kỳ phần thịt nào trong file này, hay của CHU_PHAN_BO, thì đổi ngày này theo ngày sửa. 15/12/2026 =
+ * lần sửa chữ gần nhất (dòng "Đọc thêm" sang bài kiến thức).
+ */
+export const NGAY_SUA_PHAN_BO = '2026-12-15';
+
 /** Chữ của trang ngoài các phần thịt. Đủ vi / en / ko. */
 export const CHU_PHAN_BO = {
   // --- Mở đầu ---------------------------------------------------------------
   hieu: { vi: 'Các phần thịt bò', en: 'Beef cuts', ko: '소고기 부위' },
+  /** Chữ đứng trước ngày sửa (cùng chữ "Cập nhật" của bài kiến thức). */
+  capNhat: { vi: 'Cập nhật', en: 'Updated', ko: '업데이트' },
   tieuDe: { vi: 'Các phần thịt bò ở Beeftown', en: 'Beef cuts at Beeftown', ko: 'Beeftown의 소고기 부위' },
   dan: {
     vi: 'Đầu thăn ngoại, dẻ sườn bò, diềm thăn bò, nạc vai bò, lõi vai bò và lõi vai bò nguyên gân: mỗi phần nằm ở đâu trên con bò, ăn ra sao và nên nướng thế nào trên vỉ gas tại bàn.',

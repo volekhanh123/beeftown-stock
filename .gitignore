@@ -253,6 +253,8 @@ node_modules/
 # này; ảnh khác vẫn bị chặn. Các dòng PNG BẮT BUỘC đứng sau *.png ở trên.
 !/web/public/thuong-hieu/*.png
 !/web/public/favicon.ico
+# IndexNow (18/12/2026): file khóa công khai, nội dung = chính khóa; web/cong-cu/indexnow.mjs dùng cùng khóa. Không phải bí mật.
+!/web/public/928379c65613c3349026f9bcae5b23bd.txt
 # Ảnh minh họa món (luôn kèm dòng "Ảnh minh họa" trên trang) — cỡ đã dựng sẵn
 !/web/public/anh/*.webp
 !/web/public/anh/*.avif
