@@ -39,6 +39,14 @@ const t = dich(ngonNgu, {
     en: 'You pick your beef at the counter — every cut is ready-packed in a labelled tray, and our counter staff are there to help. Then the whole table grills together on the gas grill at your table, with dishes and drinks from the menu.',
     ko: '정육 코너에서 소고기를 골라요. 부위별로 손질해 라벨을 붙인 트레이에 담아 두었고, 필요하면 직원이 추천해 드려요. 그다음 테이블의 가스 그릴에서 다 함께 굽고, 메뉴에서 식사와 음료를 곁들여 주문하시면 돼요.',
   },
+  // Buffet hay gọi món (18/12/2026, rà GEO Phase 2): câu tiếng Việt là lời Khánh duyệt nguyên văn; en, ko dịch qua cầu
+  // nối GPT. Chỉ nói hình thức phục vụ, không con số giá.
+  hBuffet: { vi: 'Beeftown phục vụ buffet hay gọi món?', en: 'Does Beeftown serve a buffet or à la carte?', ko: 'Beeftown은 뷔페식인가요, 아니면 단품 주문 방식인가요?' },
+  dBuffet: {
+    vi: 'Beeftown phục vụ theo hình thức gọi món riêng (à la carte). Bạn có thể tự chọn từng khay thịt bò tại quầy, với trọng lượng và giá được ghi rõ trên mỗi khay, sau đó gọi thêm các món ăn và thức uống theo thực đơn. Beeftown không phục vụ buffet.',
+    en: 'Beeftown serves à la carte. You can choose each tray of beef yourself at the counter, with the weight and price clearly shown on each tray, then order additional dishes and drinks from the menu. Beeftown does not serve a buffet.',
+    ko: 'Beeftown은 단품 주문 방식으로 운영해요. 정육 코너에서 소고기 트레이를 하나씩 직접 고를 수 있고, 각 트레이에는 중량과 가격이 명확하게 표시되어 있어요. 그다음 메뉴에서 음식과 음료를 추가로 주문할 수 있어요. Beeftown은 뷔페를 운영하지 않아요.',
+  },
   h2: { vi: 'Giá bò tính thế nào?', en: 'How is the beef priced?', ko: '소고기 가격은 어떻게 정해지나요?' },
   d2: {
     vi: 'Giá bò tính theo từng khay, với giá mỗi 100g, trọng lượng và thành tiền ghi trên nhãn. Bạn biết khay mình chọn bao nhiêu tiền ngay tại quầy, và số tiền này chưa gồm VAT. VAT được cộng vào hóa đơn khi bạn thanh toán.',
@@ -106,6 +114,10 @@ const t = dich(ngonNgu, {
       <details>
         <summary>{t.h1}<BieuTuong ten="cong" class="bt-mo" /><BieuTuong ten="tru" class="bt-dong" /></summary>
         <div class="tra-loi"><p>{t.d1}</p></div>
+      </details>
+      <details>
+        <summary>{t.hBuffet}<BieuTuong ten="cong" class="bt-mo" /><BieuTuong ten="tru" class="bt-dong" /></summary>
+        <div class="tra-loi"><p>{t.dBuffet}</p></div>
       </details>
       <details>
         <summary>{t.h2}<BieuTuong ten="cong" class="bt-mo" /><BieuTuong ten="tru" class="bt-dong" /></summary>

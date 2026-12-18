@@ -139,14 +139,18 @@ export const CHUYEN_DIA_DIEM = luat(
 );
 
 /**
- * CÂU GỬI XE ĐÃ DUYỆT (Khánh nói 24/11/2026: "gửi xe: ngay trước nhà hàng"): đúng câu hỏi và câu trả lời của hỏi đáp trang Đến
- * Beeftown, ba thứ tiếng — chỉ chừng đó. Câu phải đứng trọn (sau câu là dấu chấm, khoảng trắng hoặc hết chữ): "Có chỗ gửi xe
- * ngay trước nhà hàng, miễn phí" hay "…gửi xe máy" vẫn bị bắt như cũ.
+ * CÂU GỬI XE ĐÃ DUYỆT (Khánh duyệt 18/12/2026, thay câu 24/11/2026 "ngay trước nhà hàng"): đúng câu hỏi và câu trả lời của hỏi đáp
+ * trang Đến Beeftown, ba thứ tiếng (en, ko dịch qua cầu nối GPT) — chỉ chừng đó. Câu phải đứng trọn (sau câu là dấu chấm,
+ * khoảng trắng hoặc hết chữ): "Có chỗ gửi xe ngay trước nhà hàng, miễn phí" hay "…gửi xe máy" vẫn bị bắt như cũ.
  */
+const thoatRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const CAU_GUI_XE_DA_DUYET = new RegExp([
-  'Gửi xe ở đâu\\??', 'Có chỗ gửi xe ngay trước nhà hàng',
-  'Where can I park\\??', 'Parking is right in front of the restaurant',
-  '주차는 어디에 하나요\\??', '식당 바로 앞에 주차할 수 있어요',
+  'Gửi xe ở đâu\\??', 'Where can I park\\??', '주차는 어디에 하나요\\??',
+  ...[
+    'Beeftown có chỗ gửi xe miễn phí ngay trước nhà hàng. Do số lượng chỗ có hạn, khi hết chỗ, bạn có thể gửi xe tại bãi bên cạnh có tính phí',
+    'Beeftown has free parking right in front of the restaurant. As spaces are limited, when they are full, you can park at the paid lot next door',
+    'Beeftown에는 식당 바로 앞에 무료 주차 공간이 있어요. 주차 공간이 한정되어 있어 자리가 다 차면, 옆에 있는 유료 주차장을 이용할 수 있어요',
+  ].map(thoatRe),
 ].map(c => `(?:${c})(?=[.!]?(?:\\s|$))`).join('|'), 'giu');
 
 /** Chưa xác nhận ở 63 Hồ Tùng Mậu: lối cho xe lăn; chỗ gửi xe chỉ được nói ĐÚNG câu đã duyệt (CAU_GUI_XE_DA_DUYET). */
@@ -234,10 +238,12 @@ export const CAU_THU = [
       'Beeftown chuyển tới đơn vị cung cấp dịch vụ những thông tin cần thiết', 'If we moved your request to another day', 'We are moving your data to a new provider'] },
   { luat: TIEN_ICH_CHUA_XAC_NHAN,
     bat: ['Có chỗ gửi xe máy', 'bãi đỗ xe', 'Free parking', '주차 가능', 'lối cho xe lăn', 'wheelchair access', '휠체어',
+      'Có chỗ gửi xe ngay trước nhà hàng.', 'Parking is right in front of the restaurant.', 'Beeftown có chỗ gửi xe miễn phí ngay trước nhà hàng.',
       'Có chỗ gửi xe ngay trước nhà hàng, miễn phí', 'Parking is right in front of the restaurant, free of charge', '식당 바로 앞에 주차할 수 있어요, 무료예요 주차'],
     khong: ['Lối vào riêng ngay cạnh GS25, đi thang máy lên tầng 3.', 'Xem trước đường lên tầng 3 để cả nhóm tìm tới dễ dàng.',
-      'Gửi xe ở đâu?', 'Có chỗ gửi xe ngay trước nhà hàng.', 'Where can I park?', 'Parking is right in front of the restaurant.',
-      '주차는 어디에 하나요?', '식당 바로 앞에 주차할 수 있어요.'] },
+      'Gửi xe ở đâu?', 'Beeftown có chỗ gửi xe miễn phí ngay trước nhà hàng. Do số lượng chỗ có hạn, khi hết chỗ, bạn có thể gửi xe tại bãi bên cạnh có tính phí.',
+      'Where can I park?', 'Beeftown has free parking right in front of the restaurant. As spaces are limited, when they are full, you can park at the paid lot next door.',
+      '주차는 어디에 하나요?', 'Beeftown에는 식당 바로 앞에 무료 주차 공간이 있어요. 주차 공간이 한정되어 있어 자리가 다 차면, 옆에 있는 유료 주차장을 이용할 수 있어요.'] },
   { luat: SO_DO_DUONG_DI,
     bat: ['đi bộ 2 phút', 'Xem trước đường lên tầng 3, đi bộ 2 phút từ GS25.', 'cách 50 m', 'cách GS25 20 mét', 'chỉ 30 bước từ lối vào',
       'Thang máy lên tầng 3 mất 1 phút', '2 phút là tới quán', '3 minutes on foot', '50 m from GS25', 'a 2-minute walk', 'a 50-metre corridor',
