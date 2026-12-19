@@ -43,6 +43,11 @@
  * ẩn của cả hai form (nguonTuDiaChi, lib/dat-ban.ts) và link của hai nút ngày —
  * đổi ngày giữ nguồn, yêu cầu gửi đi ghi nguồn, cả khi tắt JavaScript. Ba khóa đi
  * thành một bộ: địa chỉ mang dù một khóa thì bản nháp không điền thêm khóa nào.
+ * Từ 0135 (Khánh 18/12/2026) form gửi có thêm sáu ô ẩn — nguon_cach, nguon_dau_*,
+ * trang_gioi_thieu — script điền lúc gửi từ sổ nguồn của thẻ trình duyệt
+ * (lib/so-nguon.ts): địa chỉ không mang utm thì ba ô utm_* nhận nguồn gần nhất của sổ
+ * (khách vào trang khác trước, đổi ngôn ngữ). Tắt JavaScript: như trước, nguon_cach
+ * là "utm" khi địa chỉ mang nguồn.
  *
  * NGÀY TRÊN ĐỊA CHỈ THẮNG BẢN NHÁP. Bản nháp 15 phút chỉ đặt lại ngày của nó khi
  * địa chỉ trang không có ?ngay= (trang lỗi máy chủ trả về); có ?ngay= là ngày khách
@@ -63,6 +68,7 @@
 import { chu, dich, duongDanTuongUng } from '../lib/chu';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
 import { CAU_DAT_BAN, KHOA_NGUON, nguonTuDiaChi, type TinhTrangDatBan, type KetQuaDatBan } from '../lib/dat-ban';
+import { O_NGUON_MOI } from '../lib/so-nguon';
 import { homNayVn } from '../lib/noi-dung';
 import { congNgay } from '../lib/gio-vn';
 import { SO_KHACH_HOI_NHANH, lienHe, soKhachTuUrl } from '../lib/trang-cong-khai';
@@ -392,6 +398,9 @@ const NGAY_NHANH = [
             <input type="hidden" name="ngay" value={tinhTrang.ngay} />
             {/* Luôn đủ ba ô (trống khi địa chỉ không mang nguồn): script điền lại được sau khi máy chủ báo lỗi. */}
             {KHOA_NGUON.map(k => <input type="hidden" name={k} value={nguon[k] ?? ''} />)}
+            {/* 0135: cách biết nguồn, nguồn đầu tiên, tên miền trang dẫn tới — script điền lúc gửi (lib/so-nguon.ts). */}
+            {O_NGUON_MOI.map(k => <input type="hidden" name={k}
+              value={k === 'nguon_cach' && KHOA_NGUON.some(o => nguon[o]) ? 'utm' : ''} />)}
 
             <fieldset class="o hb-gio" id="hb-gio" data-o="gio" aria-describedby="loi-gio">
               <legend>{t.gio} <em>({t.batBuoc})</em></legend>
@@ -535,6 +544,7 @@ const NGAY_NHANH = [
    */
   import { guiSuKienMotLan } from '../lib/meta-pixel';
   import { guiSuKienGa4MotLan, guiChuyenDoiDatBanMotLan } from '../lib/google-tag';
+  import { dienNguonVaoForm } from '../lib/so-nguon';
 
   const KHOA = 'bt-hoi-ban';
   const SONG_MS = 15 * 60 * 1000;
@@ -968,6 +978,9 @@ const NGAY_NHANH = [
         return;
       }
 
+      // Nguồn khách (0135): ô utm_* trống thì lấy nguồn gần nhất của sổ nguồn trong thẻ; kèm nguồn đầu tiên. Điền TRƯỚC
+      // bản nháp để trang báo lỗi điền lại đúng nguồn đã gửi.
+      dienNguonVaoForm(form);
       ghiDaLuu({ luc: Date.now(), ngay: ngayDangHien, ...layCacO(form) });
       form.dataset.dangGui = '1';
       if (nut) {
