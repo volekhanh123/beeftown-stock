@@ -99,7 +99,8 @@ await nhom('3 · tinTuyenDungJsonLd: một JobPosting cho mỗi tin có ngày th
     ok(`${ten}: hiringOrganization Beeftown`, d.hiringOrganization.name === 'Beeftown' && d.hiringOrganization['@type'] === 'Organization');
     ok(`${ten}: jobLocation là Place có address PostalAddress "Tầng 3, 63 Hồ Tùng Mậu", VN`,
        d.jobLocation['@type'] === 'Place' && d.jobLocation.address.streetAddress === 'Tầng 3, 63 Hồ Tùng Mậu' && d.jobLocation.address.addressCountry === 'VN');
-    ok(`${ten}: KHÔNG tên phường (không addressLocality)`, !('addressLocality' in d.jobLocation.address) && !/phường/i.test(JSON.stringify(d.jobLocation)));
+    ok(`${ten}: addressLocality "Phường Sài Gòn" (Khánh xác nhận 12/12/2026), không tên phường nào khác`,
+       d.jobLocation.address.addressLocality === 'Phường Sài Gòn' && !/phường/i.test(JSON.stringify(d.jobLocation).replace('Phường Sài Gòn', '')));
     ok(`${ten}: directApply true (form nộp ngay trên trang)`, d.directApply === true);
     ok(`${ten}: datePosted là ngày YYYY-MM-DD`, /^\d{4}-\d{2}-\d{2}$/.test(d.datePosted), d.datePosted);
   }
@@ -129,7 +130,7 @@ await nhom('4 · mã của trang: nối đủ, không còn <p> pre-line cho nhi�
   ok('quyền lợi riêng lấy từ tachQuyenLoiChung, khối chung in một lần', /tachQuyenLoiChung\(viTri\)/.test(td) && (td.match(/quyenLoi\.chung/g) ?? []).length >= 2 && /class="td-chung"/.test(td));
   ok('JSON-LD: thẻ script cặp mở/đóng, mỗi tin một thẻ, qua jsonTrongScript (thoát "<")',
      /jobPostings\.map\(j => <script type="application\/ld\+json" set:html=\{jsonTrongScript\(j\)\} is:inline><\/script>\)/.test(td));
-  ok('địa chỉ JSON-LD lấy từ diaChiCoCauTruc (cùng nguồn với cả web, không phường)', /diaChi: diaChiCoCauTruc\(nd\)/.test(td));
+  ok('địa chỉ JSON-LD lấy từ diaChiCoCauTruc (cùng nguồn với cả web, cùng phường Sài Gòn)', /diaChi: diaChiCoCauTruc\(nd\)/.test(td));
 
   const kct = doc('web/src/components/KhoiChuTin.astro');
   ok('KhoiChuTin: <ul> cho danh sách, <p> cho đoạn, từ tachKhoiChu', /tachKhoiChu\(chu\)/.test(kct) && /<ul /.test(kct) && /<li>\{m\}<\/li>/.test(kct) && /<p /.test(kct));

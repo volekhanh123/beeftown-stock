@@ -29,7 +29,7 @@ import { homNayVn, dinhDangNgay } from '../../lib/noi-dung';
 import { dichNB, nhanNB, nnCua, type HaiThuTieng } from '../../lib/ngon-ngu-noi-bo';
 import { dichCau } from '../../lib/cau-noi-bo';
 import { CAU_DOC_FORM_HONG, chuyenHuongNoiBo, chuyenTrangThai, docBaoNoiBo, docFormNoiBo, type BaoNoiBo } from '../../lib/gui-noi-bo';
-import { demNguon, nguonDatBan } from '../../lib/dat-ban';
+import { cungNguonHien, demNguon, nguonDatBan, nguonDauDatBan, type NguonDatBan } from '../../lib/dat-ban';
 
 const phien = Astro.locals.phien!;
 const { client, nhanSu } = phien;
@@ -86,6 +86,9 @@ const t = dichNB(nn, {
   ma:          { vi: 'Mã', en: 'Code' },
   nguon:       { vi: 'Nguồn', en: 'Source' },
   khongNguon:  { vi: 'Website, không gắn nguồn', en: 'Website, no source tag' },
+  // 0135: nguồn đầu tiên của thẻ trình duyệt (chỉ in khi khác nguồn gần nhất); nguồn suy từ trang ngoài đã dẫn khách tới.
+  nguonDau:    { vi: 'Nguồn đầu tiên', en: 'First source' },
+  theoTrang:   { vi: 'theo trang dẫn tới', en: 'from the referring site' },
   theoNguon:   { vi: 'Nguồn của các yêu cầu đang hiện: ', en: 'Sources of the requests shown: ' },
 });
 
@@ -134,18 +137,19 @@ const henODay: Promise<{ khoa: string } | null> = Promise.resolve(client.rpc('da
 let dsLoi: string | null = null;
 let ds: any[] = [];
 try {
-  let q = client
-    .from('dat_ban')
-    .select('id, ma_dat_ban, ngay, gio, so_khach, dip, ghi_chu, trang_thai, created_at, utm_source, utm_medium, utm_campaign, khach_hang(ho_ten, sdt)')
-    .order('ngay', { ascending: true })
-    .order('gio', { ascending: true })
-    .limit(100);
+  // Bộ lọc đang chọn, dùng chung cho hai lần đọc bên dưới.
+  const theoLoc = (q: any) => {
+    q = q.order('ngay', { ascending: true }).order('gio', { ascending: true }).limit(100);
+    if (loc === 'cho') q = q.eq('trang_thai', 'cho_xac_nhan');
+    else if (loc === 'hom_nay') q = q.eq('ngay', homNay);
+    else if (loc === 'sap_toi') q = q.gte('ngay', homNay);
+    return q;
+  };
 
-  if (loc === 'cho') q = q.eq('trang_thai', 'cho_xac_nhan');
-  else if (loc === 'hom_nay') q = q.eq('ngay', homNay);
-  else if (loc === 'sap_toi') q = q.gte('ngay', homNay);
-
-  const { data, error } = await q;
+  // 0135: thêm năm cột nguồn (cách biết nguồn, nguồn đầu tiên). Database chưa chạy 0135 (deploy web trước migration)
+  // thì PostgREST báo 42703 "cột không có": đọc lại bằng danh sách cột cũ — hộp thư vẫn chạy, chỉ chưa có nguồn đầu.
+  let { data, error } = await theoLoc(client.from('dat_ban').select('id, ma_dat_ban, ngay, gio, so_khach, dip, ghi_chu, trang_thai, created_at, utm_source, utm_medium, utm_campaign, nguon_cach, nguon_dau_source, nguon_dau_medium, nguon_dau_campaign, nguon_dau_cach, khach_hang(ho_ten, sdt)'));
+  if (error?.code === '42703') ({ data, error } = await theoLoc(client.from('dat_ban').select('id, ma_dat_ban, ngay, gio, so_khach, dip, ghi_chu, trang_thai, created_at, utm_source, utm_medium, utm_campaign, khach_hang(ho_ten, sdt)')));
   if (error) dsLoi = dichCau(nn, error.message);
   else ds = data ?? [];
 } catch (e) {
@@ -276,6 +280,8 @@ const BO_LOC = [
     const khach = Array.isArray(d.khach_hang) ? d.khach_hang[0] : d.khach_hang;
     const buoc = CHUYEN_DUOC[d.trang_thai] ?? [];
     const nguon = nguonDatBan(d);
+    const nguonDau = nguonDauDatBan(d);
+    const inNguon = (n: NguonDatBan) => (n.chienDich ? `${n.ten} · ${n.chienDich}` : n.ten) + (n.theoTrang ? ` (${t.theoTrang})` : '');
     return (
       <div class="nb-dong" id={`dat-ban-${d.ma_dat_ban}`}>
         <div class="nb-dong-dau">
@@ -296,7 +302,8 @@ const BO_LOC = [
           {d.dip && <><dt>{t.dip}</dt><dd>{d.dip}</dd></>}
           {d.ghi_chu && <><dt>{t.ghiChu}</dt><dd>{d.ghi_chu}</dd></>}
           <dt>{t.nguon}</dt>
-          <dd>{nguon ? (nguon.chienDich ? `${nguon.ten} · ${nguon.chienDich}` : nguon.ten) : t.khongNguon}</dd>
+          <dd>{nguon ? inNguon(nguon) : t.khongNguon}</dd>
+          {nguonDau && !cungNguonHien(nguon, nguonDau) && <><dt>{t.nguonDau}</dt><dd>{inNguon(nguonDau)}</dd></>}
           <dt>{t.ma}</dt>
           <dd><code>{d.ma_dat_ban}</code></dd>
         </dl>

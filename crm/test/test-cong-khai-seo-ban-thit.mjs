@@ -5,8 +5,10 @@
  *
  * Rà soát SEO 23/11/2026 chấm "Mua thịt về" 48/100: Product/Offer thiếu url, sku, phí giao, đổi trả; từ trang Các phần thịt
  * bò không có đường tới gói. Giữ:
- *   1. sanPhamJsonLd(…, trang): mỗi Product và Offer có url = trang + #goi-<mã> và sku; giá không đổi; không ảnh (chưa có ảnh
- *      thật của từng gói); gọi không kèm `trang` thì đầu ra y như trước.
+ *   1. sanPhamJsonLd(…, trang): mỗi Product và Offer có url = trang + #goi-<mã> và sku; giá không đổi; gọi không kèm `trang`
+ *      thì đầu ra y như trước. Ảnh: 24/11/2026 chưa có ảnh thật của từng gói nên không khai; từ 12/12/2026 bốn gói có ảnh
+ *      khay thật của quán (lib/anh-goi.ts) và từ 18/12/2026 (GEO) Product khai `image` đúng ảnh đó — chỉ ảnh của quán
+ *      (ANH_GOI_CUA_QUAN), không ảnh Pixabay; luật ảnh kiểm kỹ ở test-cong-khai-geo.mjs nhóm 5.
  *   2. Phí giao 0 đồng CHỈ khi trang in "Giá gói đã gồm phí giao" (traVnpay); đổi trả lấy từ trang Đổi trả và hoàn tiền —
  *      MerchantReturnNotPermitted, không bịa số ngày — và mọi chữ làm căn cứ có thật trong lib/chinh-sach.ts / trang.
  *   3. Neo: thẻ gói có id goi-<mã>. Hướng A (07/12/2026) bỏ link "Xem các gói" và dòng giao hàng tóm tắt ở đầu trang: hàng
@@ -59,7 +61,7 @@ const TRANG = (duongTrang, duongDoiTra, phiGiaoDaGom = true) => ({ goc: GOC_WEB,
 const TRANG_BA = Object.fromEntries(['vi', 'en', 'ko'].map(nn => [nn, TRANG(duongDanTuongUng('/mua-thit-ve', nn), duongDanTuongUng('/doi-tra-hoan-tien', nn))]));
 
 // ===========================================================================
-await nhom('1 · JSON-LD: url (neo), sku, giá không đổi, không ảnh', async () => {
+await nhom('1 · JSON-LD: url (neo), sku, giá không đổi, ảnh chỉ khi là ảnh khay thật của quán', async () => {
   ok('Menu thử dựng đủ năm sản phẩm giao được (có LA Galbi, thịt mát); gói Thịt thử đông lạnh bị bỏ', MENU.sanPham.length === 5
      && MENU.sanPham.map(s => s.ma).join() === 'ribeye-cap,la-galbi,ba-chi-bo,than-ngoai,kim-chi', MENU.sanPham.map(s => s.ma).join());
   for (const nn of BA) {
@@ -78,8 +80,13 @@ await nhom('1 · JSON-LD: url (neo), sku, giá không đổi, không ảnh', asy
     ok(`[${nn}] Giá, đơn vị tiền, tên cỡ gói và tình trạng không đổi`,
        offers.every(x => x.o.price === String(x.goi.gia) && x.o.priceCurrency === 'VND' && x.o.name === `${x.goi.soGam} g`
          && x.o.availability === 'https://schema.org/InStock'));
-    ok(`[${nn}] Không ảnh, không đánh giá, không hạn giá, không mã vạch (chưa có dữ kiện thật)`,
-       !['"image"', '"aggregateRating"', '"review"', '"priceValidUntil"', '"gtin', '"mpn"', '"itemCondition"'].some(k => JSON.stringify(json).includes(k)));
+    ok(`[${nn}] Không đánh giá, không hạn giá, không mã vạch (chưa có dữ kiện thật)`,
+       !['"aggregateRating"', '"review"', '"priceValidUntil"', '"gtin', '"mpn"', '"itemCondition"'].some(k => JSON.stringify(json).includes(k)));
+    // Menu thử: chỉ Ribeye with Cap có ảnh khay thật của quán (phan-bo-dau-than-ngoai). LA Galbi là ảnh Pixabay; Ba chỉ bò,
+    // Thăn ngoại không có trong ANH_GOI; kim chi luôn khung trống → bốn sản phẩm đó không có image.
+    ok(`[${nn}] image chỉ ở Ribeye with Cap (ảnh khay của quán, đường dẫn tuyệt đối /anh/phan-bo-dau-than-ngoai-4x3-…webp)`,
+       sp.filter(p => 'image' in p).map(p => p.sku).join() === 'ribeye-cap'
+         && /^https:\/\/beeftown\.vn\/anh\/phan-bo-dau-than-ngoai-4x3-\d+\.webp$/.test(sp[0].image ?? ''), JSON.stringify(sp.map(p => [p.sku, p.image ?? null])));
   }
   // Neo là chuỗi hợp lệ làm id HTML: không dấu cách, không ký tự lạ; mã sản phẩm của 0099 chỉ có [a-z0-9-].
   ok('idNeoGoi: "goi-" + mã; mọi neo là id HTML hợp lệ (không dấu cách, không ký tự lạ)',
@@ -90,8 +97,8 @@ await nhom('1 · JSON-LD: url (neo), sku, giá không đổi, không ảnh', asy
        return o.availability.endsWith('OutOfStock') && o.sku === 'ribeye_200' && o.url.endsWith('#goi-ribeye'); })());
   // Gọi như cũ (test-cong-khai-seo.mjs): đầu ra y như trước, không url, không sku, không phí giao, không đổi trả.
   const cu = JSON.stringify(sanPhamJsonLd(MENU, 'mo', 'Beeftown'));
-  ok('Gọi không kèm thông tin trang → không url, không sku, không shippingDetails, không hasMerchantReturnPolicy',
-     !/"(url|sku|shippingDetails|hasMerchantReturnPolicy)"/.test(cu), cu.slice(0, 160));
+  ok('Gọi không kèm thông tin trang → không url, không sku, không ảnh, không shippingDetails, không hasMerchantReturnPolicy',
+     !/"(url|sku|image|shippingDetails|hasMerchantReturnPolicy)"/.test(cu), cu.slice(0, 160));
   for (const tt of ['chua_mo', 'loi']) ok(`Trạng thái "${tt}" vẫn không khai gì`, sanPhamJsonLd(MENU, tt, 'Beeftown', 'vi', TRANG_BA.vi) === null);
   ok('Tên sản phẩm có "</script>" vẫn không đóng thẻ sớm khi có url và sku',
      !jsonTrongScript(sanPhamJsonLd(menuTu([dong('x', 'A</script><b>', 100, 1000)]), 'mo', 'Beeftown', 'vi', TRANG_BA.vi)).includes('</script>'));

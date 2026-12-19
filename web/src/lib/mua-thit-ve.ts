@@ -31,6 +31,8 @@ import { timChuoiCam } from './chuoi-cam.js';
 import { khoaGoi, type BaoQuan, type DonVi, type GoiMua, type SanPhamMua } from './don-mua-thit.ts';
 import { mucPhanThit, tenHienThi } from './ten-phan-thit.ts';
 import { duongDanTuongUng } from './chu.ts';
+import { anhGoi, ANH_GOI_CUA_QUAN } from './anh-goi.ts';
+import { coAnh, duongDanAnh } from './anh.ts';
 
 /** Một dòng mua_thit_ve_cong_khai() trả về — đúng 11 cột, đúng thứ tự của 0101. */
 export interface DongMuaThitVe {
@@ -294,12 +296,26 @@ function chinhSachOffer(trang: TrangJsonLd): Record<string, unknown> {
 }
 
 /**
+ * `image` của Product (GEO 18/12/2026). Search Console 18/12/2026 báo LỖI "Thiếu trường image" ở mục Thông tin người bán
+ * cho cả năm gói (vi và en), nên gói không đủ điều kiện hiện dạng sản phẩm. Khai đúng ảnh thẻ gói đang hiện (anhGoi,
+ * khung 4:3, bản webp rộng nhất đã dựng — cùng cách lib/kien-thuc.ts anhLonNhat), CHỈ khi đó là ảnh khay thật của quán
+ * (ANH_GOI_CUA_QUAN). LA Galbi (ảnh Pixabay) và gói khung trống: không khai. Không biết tên miền thì không khai (image
+ * phải là đường dẫn tuyệt đối).
+ */
+function anhSanPham(sp: SanPhamMua, goc: string): string | null {
+  const id = anhGoi(sp);
+  if (!goc || !id || !ANH_GOI_CUA_QUAN.has(id)) return null;
+  const co = coAnh(id, '4x3');
+  return co ? goc + duongDanAnh(id, '4x3', co.rong, 'webp') : null;
+}
+
+/**
  * DỮ LIỆU CÓ CẤU TRÚC (JSON-LD Product + Offer) CỦA TRANG MUA THỊT VỀ — chỉ gói có giá đã công bố.
  * Menu của file này đã là thứ database cho hiện (mua_thit_ve_cong_khai(): công tắc bật, sản phẩm Đang bán, giá
  * đã chốt ở /noi-bo/ban-le) và nhomMuaThitVe đã bỏ gói không có giá nguyên dương, tên dính chữ cấm hay còn ngoặc vuông
- * — nên mỗi Offer ở đây là một dòng đang in ra trang, đúng giá đang in ra trang. Không có gì bịa: không ảnh, không
- * đánh giá, không hạn giá, không giá khuyến mại. Mã sản phẩm, địa chỉ từng gói, phí giao và đổi trả chỉ có khi trang
- * truyền `trang` (TrangJsonLd) — xem hàm dưới.
+ * — nên mỗi Offer ở đây là một dòng đang in ra trang, đúng giá đang in ra trang. Không có gì bịa: không đánh giá,
+ * không hạn giá, không giá khuyến mại; ảnh chỉ là ảnh khay thật của quán đang hiện trên thẻ (anhSanPham). Mã sản phẩm,
+ * địa chỉ từng gói, ảnh, phí giao và đổi trả chỉ có khi trang truyền `trang` (TrangJsonLd) — xem hàm dưới.
  *   · chỉ trạng thái 'mo' và 'het_quay' (trang liệt kê gói kèm giá); chưa mở, lỗi → null, không khai gì;
  *   · gói "Tạm hết ở quầy" khai OutOfStock (khách thấy đúng câu đó), gói còn thì InStock;
  *   · tên Offer là cỡ gói ("200 g"), tên Product là tên đang hiện trên thẻ: theo thứ tiếng của trang, và khi truyền
@@ -314,22 +330,26 @@ export function sanPhamJsonLd(
   if (sanPham.length === 0) return null;
   return {
     '@context': 'https://schema.org',
-    '@graph': sanPham.map(sp => ({
-      '@type': 'Product',
-      name: ngonNgu ? tenHienThi(sp, ngonNgu) : sp.ten,
-      ...(trang ? { sku: sp.ma, url: urlGoi(trang, sp.ma) } : {}),
-      ...(sp.moTa ? { description: sp.moTa } : {}),
-      brand: { '@type': 'Brand', name: tenThuongHieu },
-      offers: sp.goi.map(g => ({
-        '@type': 'Offer',
-        name: `${g.soGam} g`,
-        ...(trang ? { sku: g.khoa, url: urlGoi(trang, sp.ma) } : {}),
-        price: String(g.gia),
-        priceCurrency: 'VND',
-        availability: g.tamHet ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
-        ...(trang ? chinhSachOffer(trang) : {}),
-      })),
-    })),
+    '@graph': sanPham.map(sp => {
+      const anh = trang ? anhSanPham(sp, trang.goc) : null;
+      return {
+        '@type': 'Product',
+        name: ngonNgu ? tenHienThi(sp, ngonNgu) : sp.ten,
+        ...(trang ? { sku: sp.ma, url: urlGoi(trang, sp.ma) } : {}),
+        ...(anh ? { image: anh } : {}),
+        ...(sp.moTa ? { description: sp.moTa } : {}),
+        brand: { '@type': 'Brand', name: tenThuongHieu },
+        offers: sp.goi.map(g => ({
+          '@type': 'Offer',
+          name: `${g.soGam} g`,
+          ...(trang ? { sku: g.khoa, url: urlGoi(trang, sp.ma) } : {}),
+          price: String(g.gia),
+          priceCurrency: 'VND',
+          availability: g.tamHet ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+          ...(trang ? chinhSachOffer(trang) : {}),
+        })),
+      };
+    }),
   };
 }
 

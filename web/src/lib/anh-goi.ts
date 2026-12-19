@@ -34,3 +34,16 @@ export function anhGoi(sp: { loai: string; tenVi: string }): IdAnh | null {
   if (sp.loai !== 'thit') return null;
   return ANH_GOI[chuanHoa(sp.tenVi)] ?? null;
 }
+
+/**
+ * Ảnh gói là ẢNH KHAY THẬT CỦA QUÁN (thư viện ảnh của quán, tem cân Beeftown — NGUON-ANH-PHAN-BO.md). Chỉ những ảnh
+ * này được khai làm `image` của Product trong JSON-LD (lib/mua-thit-ve.ts, sanPhamJsonLd): Google Merchant đọc `image`
+ * là ảnh của chính món hàng đang bán. phan-bo-la-galbi là ảnh của người khác trên Pixabay: thẻ vẫn hiện, nhưng không khai
+ * làm ảnh sản phẩm. Thêm ảnh khay thật mới (vd. khay LA Galbi của quán) thì thêm id vào đây cùng lúc với ANH_GOI.
+ */
+export const ANH_GOI_CUA_QUAN: ReadonlySet<IdAnh> = new Set<IdAnh>([
+  'phan-bo-dau-than-ngoai',
+  'phan-bo-diem-than',
+  'phan-bo-loi-vai-nguyen-gan',
+  'phan-bo-de-suon',
+]);

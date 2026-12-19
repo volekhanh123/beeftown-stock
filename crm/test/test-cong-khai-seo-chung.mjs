@@ -78,7 +78,7 @@ await nhom('1 · JSON-LD RESTAURANT VÀ WEBSITE', async () => {
   ok('Trang.astro: ảnh dự phòng của og:image có thật trong bản build (web/public/thuong-hieu/chia-se-1200x630.png)', (() => {
     try { return readFileSync(join(WEB, 'public', 'thuong-hieu', 'chia-se-1200x630.png')).length > 1000 && trang.includes('/thuong-hieu/chia-se-1200x630.png'); } catch { return false; }
   })());
-  ok('Trang.astro: sameAs có Zalo OA (lh.zalo) cùng cổng với Facebook, Instagram, TikTok', /const sameAs = \[lh\.facebook, lh\.instagram, lh\.tiktok, lh\.zalo\]\.filter\(Boolean\);/.test(trang));
+  ok('Trang.astro: sameAs có Zalo OA (lh.zalo) cùng cổng với Facebook, Instagram, TikTok; Tripadvisor (PR #289) đứng cuối', /const sameAs = \[lh\.facebook, lh\.instagram, lh\.tiktok, lh\.zalo, TRIPADVISOR_URL\]\.filter\(Boolean\);/.test(trang));
   ok('lienHe: Zalo OA chỉ nhận https khi đã công bố; link không an toàn thì coi như chưa công bố',
      lienHe(nd({ zalo_oa_url: 'https://zalo.me/1234567890' })).zalo === 'https://zalo.me/1234567890'
        && lienHe(nd({ zalo_oa_url: 'javascript:alert(1)' })).zalo === null && lienHe(nd({ zalo_oa_url: null })).zalo === null);
@@ -154,10 +154,10 @@ await nhom('4 · TRANG CHỦ: TIÊU ĐỀ, H1, ĐOẠN GIỚI THIỆU', async ()
     const g = chu(nn).gioiThieuNhaHang.replace('{diaChi}', DIA_CHI_NHA_HANG);
     ok(`[${nn}] đoạn giới thiệu trang chủ dài 40–60 từ`, tu(g) >= 40 && tu(g) <= 60, `${tu(g)} từ`);
     ok(`[${nn}] đoạn giới thiệu nói loại hình, tầng 3, 63 Hồ Tùng Mậu và khu vực "${KHU[nn]}"`, g.includes('Hồ Tùng Mậu') && g.includes('63') && g.includes(KHU[nn]), g.slice(0, 120));
-    ok(`[${nn}] đoạn giới thiệu không tên phường, không chữ cấm, không giờ / giá / chỗ gửi xe`, !PHUONG_QUAN.tim(g) && timChuoiCam(g).length === 0 && !/\d{1,2}:\d{2}|₫|\d\s?đ|VND|gửi xe|parking|주차/iu.test(g));
+    ok(`[${nn}] đoạn giới thiệu không tên phường nào khác "phường Sài Gòn", không chữ cấm, không giờ / giá / chỗ gửi xe`, !PHUONG_QUAN.tim(g) && timChuoiCam(g).length === 0 && !/\d{1,2}:\d{2}|₫|\d\s?đ|VND|gửi xe|parking|주차/iu.test(g));
   }
-  ok('[vi] đoạn giới thiệu mở đầu đúng câu "Beeftown là nhà hàng bò nướng tại bàn ở Tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM." (sau khi thay địa chỉ)',
-     chu('vi').gioiThieuNhaHang.replace('{diaChi}', DIA_CHI_NHA_HANG).startsWith('Beeftown là nhà hàng bò nướng tại bàn ở Tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM.'));
+  ok('[vi] đoạn giới thiệu mở đầu đúng hai câu "Beeftown là nhà hàng bò nướng kiểu Hàn Quốc tại khu vực Quận 1 cũ, TP.HCM. Nhà hàng nằm ở Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, TP.HCM." (câu Khánh đưa 18/12/2026, sau khi thay địa chỉ)',
+     chu('vi').gioiThieuNhaHang.replace('{diaChi}', DIA_CHI_NHA_HANG).startsWith('Beeftown là nhà hàng bò nướng kiểu Hàn Quốc tại khu vực Quận 1 cũ, TP.HCM. Nhà hàng nằm ở Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, TP.HCM.'));
   ok('[vi] địa chỉ trong đoạn giới thiệu là "{diaChi}" (thay lúc dựng trang bằng diaChi(nd) — bản công bố trong /noi-bo thắng), không viết cứng',
      chu('vi').gioiThieuNhaHang.includes('{diaChi}') && !chu('vi').gioiThieuNhaHang.includes('Hồ Tùng Mậu')
        && kmd.includes("const gioiThieuNhaHang = t.gioiThieuNhaHang.replace('{diaChi}', () => diaChi(nd));"));
@@ -253,4 +253,4 @@ await nhom('7 · FILE MỚI KHÔNG BỊ .gitignore CHẶN', async () => {
   ok('crm/test/test-cong-khai-seo-chung.mjs không bị chặn', !biChan('crm/test/test-cong-khai-seo-chung.mjs'));
 });
 
-ketThuc();
+process.exit(ketThuc('TRANG CÔNG KHAI: SEO CHUNG'));

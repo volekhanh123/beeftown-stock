@@ -79,10 +79,11 @@ await nhom('0 · TIỀN ĐỀ — một bản hàm, chữ ký không đổi, ano
                             where s.nspname = 'public' and p.proname = 'tao_dat_ban'`);
   ok('tao_dat_ban() vẫn chỉ có MỘT bản (không đẻ overload)', n === 1, `${n} bản`);
   const { args } = await mot(`select pg_get_function_identity_arguments('tao_dat_ban'::regproc) as args`);
-  ok('Chữ ký giữ nguyên 14 tham số như 0013',
+  // 0135 (nguồn khách) thêm năm tham số CUỐI có default null: 14 tham số đầu y như 0013, lời gọi cũ vẫn chạy.
+  ok('Chữ ký: 14 tham số như 0013 + năm tham số nguồn của 0135 ở cuối',
      args === 'p_chi_nhanh_ma text, p_sdt text, p_ho_ten text, p_ngay date, p_gio time without time zone, p_so_khach smallint, '
        + 'p_dip text, p_ghi_chu text, p_dong_y boolean, p_utm_source text, p_utm_medium text, p_utm_campaign text, '
-       + 'p_trang_gioi_thieu text, p_ip inet', args);
+       + 'p_trang_gioi_thieu text, p_ip inet, p_nguon_cach text, p_nguon_dau_source text, p_nguon_dau_medium text, p_nguon_dau_campaign text, p_nguon_dau_cach text', args);
   const { dinh, cauHinh } = await mot(`select prosecdef as dinh, proconfig::text as "cauHinh" from pg_proc where proname = 'tao_dat_ban'`);
   ok('Vẫn là SECURITY DEFINER, có set search_path', dinh === true && /search_path=public/.test(cauHinh ?? ''), cauHinh);
   const { duoc } = await mot(`select has_function_privilege('anon', 'tao_dat_ban'::regproc, 'execute') as duoc`);
