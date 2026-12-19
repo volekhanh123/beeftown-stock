@@ -637,4 +637,4 @@ await nhom('6 · PHẦN XỬ LÝ — chữ tin đẩy, webhook không đụng n�
   await donSach();
 });
 
-ketThuc('BÁO ĐẶT BÀN BẰNG THÔNG BÁO ĐẨY');
+process.exit(ketThuc('BÁO ĐẶT BÀN BẰNG THÔNG BÁO ĐẨY'));
