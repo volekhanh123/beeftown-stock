@@ -2694,7 +2694,8 @@ try {
       // [href, có data-nhan-tin, sự kiện mong đợi]
       const LINK_GA4 = [['tel:+84283822123', false, 'bam_goi'], ['https://zalo.me/1234567890', false, 'bam_zalo'],
         ['https://m.me/beeftownvn', false, 'bam_messenger'], ['https://www.facebook.com/beeftownvn', true, 'bam_messenger'],
-        ['https://www.facebook.com/beeftownvn', false, null], ['mailto:a@b.example', true, null], ['/thuc-don', false, null]];
+        ['https://www.facebook.com/beeftownvn', false, null], ['mailto:a@b.example', true, null], ['/thuc-don', false, null],
+        ['https://maps.app.goo.gl/VLgAW3VuVDaRmyV19', false, 'bam_chi_duong'], ['/dat-ban', false, 'bam_dat_ban'], ['/en/book#hb-gio', false, 'bam_dat_ban']];
       await page.evaluate(ds => {
         const hop = document.createElement('div');
         hop.id = 'thu-ga4';
@@ -2723,7 +2724,7 @@ try {
           if (!dung) sai.push(`${nut} ${href}${nhanTin ? ' (nhắn tin)' : ''}: ${JSON.stringify(moi)}`);
         }
       }
-      ok(`${duong}: bấm tel: → bam_goi, Zalo → bam_zalo, m.me và nút nhắn tin Facebook → bam_messenger, một lần, chỉ tới ${MA_GA4}; Facebook để theo dõi, email, link trong trang → không`,
+      ok(`${duong}: bấm tel: → bam_goi, Zalo → bam_zalo, m.me và nút nhắn tin Facebook → bam_messenger, Google Maps → bam_chi_duong, link trang Đặt bàn → bam_dat_ban, một lần, chỉ tới ${MA_GA4}; Facebook để theo dõi, email, link trong trang khác → không`,
          sai.length === 0, sai.join(' | '));
       await page.close();
     }

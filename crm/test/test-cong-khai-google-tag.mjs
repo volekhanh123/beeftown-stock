@@ -273,7 +273,7 @@ await nhom('1d · LƯỢT NỘI BỘ: MÁY ĐÃ MỞ /noi-bo VÀ MÁY THỬ KHÔ
 });
 
 // ===========================================================================
-await nhom('1c · BỐN SỰ KIỆN GA4 (generate_lead, bam_goi, bam_zalo, bam_messenger) VÀ CHUYỂN ĐỔI ĐẶT BÀN CỦA GOOGLE ADS — CHỈ send_to, KHÔNG NÉM LỖI', async () => {
+await nhom('1c · SÁU SỰ KIỆN GA4 (generate_lead, bam_goi, bam_zalo, bam_messenger, bam_chi_duong, bam_dat_ban) VÀ CHUYỂN ĐỔI ĐẶT BÀN CỦA GOOGLE ADS — CHỈ send_to, KHÔNG NÉM LỖI', async () => {
   // [href, sự kiện khi là link thường, sự kiện khi là nút nhắn tin (mang THUOC_TINH_NHAN_TIN)]
   const FB = 'https://www.facebook.com/beeftownvn';
   const LINK = [
@@ -286,12 +286,47 @@ await nhom('1c · BỐN SỰ KIỆN GA4 (generate_lead, bam_goi, bam_zalo, bam_m
     ['https://zalo.me.example.com/1', null, null], ['https://notzalo.me/1', null, null], ['https://m.me.example.com/x', null, null],
     ['https://facebook.com.example.com/x', null, null], ['https://example.com/?u=https://zalo.me/1', null, null],
     ['zalo://chat', null, null], ['javascript:void(0)', null, null], ['mailto:a@b.example', null, null],
-    ['/dat-ban', null, null], ['', null, null], [null, null, null], [undefined, null, null]];
+    ['/dat-ban', null, null], ['', null, null], [null, null, null], [undefined, null, null],
+    ['https://maps.app.goo.gl/VLgAW3VuVDaRmyV19', 'bam_chi_duong', 'bam_chi_duong'], ['https://goo.gl/maps/abc', 'bam_chi_duong', 'bam_chi_duong'],
+    ['https://maps.google.com/?q=63+Ho+Tung+Mau', 'bam_chi_duong', 'bam_chi_duong'], ['https://www.google.com/maps/place/Beeftown', 'bam_chi_duong', 'bam_chi_duong'],
+    ['https://www.google.com.vn/maps/dir//Beeftown', 'bam_chi_duong', 'bam_chi_duong'], ['https://www.google.com/search?q=beeftown', null, null],
+    ['https://goo.gl/abc', null, null], ['https://www.google.com/mapsx', null, null], ['https://maps.app.goo.gl.example.com/x', null, null],
+    ['https://example.com/maps/x', null, null]];
   const saiLink = LINK.filter(([h, k, n]) => THE.suKienGa4CuaLink(h) !== k || THE.suKienGa4CuaLink(h, false) !== k
     || THE.suKienGa4CuaLink(h, true) !== n);
   ok('suKienGa4CuaLink: tel: → bam_goi; zalo.me → bam_zalo; m.me, messenger.com → bam_messenger; Facebook chỉ là bam_messenger khi là nút nhắn tin; máy chủ giả, email, link trong trang, rỗng → không',
      saiLink.length === 0, JSON.stringify(saiLink));
   ok('THUOC_TINH_NHAN_TIN là data-nhan-tin (thuộc tính dữ liệu, không đổi giao diện)', THE.THUOC_TINH_NHAN_TIN === 'data-nhan-tin');
+
+  // bam_dat_ban: link (hay form GET) tới trang Đặt bàn cùng máy chủ với trang đang xem; đứng trên chính trang Đặt bàn thì không.
+  const { CAP_DUONG_DAN } = await import(pathToFileURL(join(GOC, 'web', 'src', 'lib', 'chu.ts')).href);
+  ok('DUONG_DAT_BAN chép đúng hàng /dat-ban của CAP_DUONG_DAN (lib/chu.ts)',
+     JSON.stringify(THE.DUONG_DAT_BAN) === JSON.stringify(CAP_DUONG_DAN.find(h => h[0] === '/dat-ban')), JSON.stringify(THE.DUONG_DAT_BAN));
+  const TC = 'https://beeftown.vn/', TD = 'https://beeftown.vn/dat-ban', TEN = 'https://beeftown.vn/en/menu';
+  const DAT = [
+    ['https://beeftown.vn/dat-ban', TC, 'bam_dat_ban'], ['/dat-ban', TC, 'bam_dat_ban'], ['/dat-ban#hb-gio', TC, 'bam_dat_ban'],
+    ['/dat-ban/?ngay=2026-12-24&so_khach=4', TC, 'bam_dat_ban'], ['/en/book', TEN, 'bam_dat_ban'], ['/ko/book', 'https://beeftown.vn/ko', 'bam_dat_ban'],
+    ['https://beeftown.vn/dat-ban?utm_source=chatgpt.com', 'https://beeftown.vn/kien-thuc/thit-bo-mat-la-gi', 'bam_dat_ban'],
+    ['/dat-ban', TD, null], ['/en/book', 'https://beeftown.vn/en/book?x=1', null], ['/dat-ban-x', TC, null], ['/en/booking', TEN, null],
+    ['https://example.com/dat-ban', TC, null], ['http://beeftown.vn/dat-ban', TC, null], ['/thuc-don', TC, null], ['/dat-ban', undefined, null],
+    ['/dat-ban', 'không phải URL', null]];
+  const saiDat = DAT.filter(([h, t, k]) => THE.suKienGa4CuaLink(h, false, t) !== k);
+  ok('suKienGa4CuaLink: link tới /dat-ban, /en/book, /ko/book cùng máy chủ → bam_dat_ban; trang khác, máy chủ khác, đang ở trang Đặt bàn, không biết trang hiện tại → không',
+     saiDat.length === 0, JSON.stringify(saiDat));
+  ok('suKienGa4CuaLink: tel:, Zalo, Maps vẫn đúng khi có trang hiện tại',
+     THE.suKienGa4CuaLink('tel:0961245124', false, TC) === 'bam_goi' && THE.suKienGa4CuaLink('https://maps.app.goo.gl/x', false, TD) === 'bam_chi_duong'
+       && THE.suKienGa4CuaLink('https://zalo.me/1', false, TD) === 'bam_zalo');
+  const FORM = [['https://beeftown.vn/dat-ban#hb-gio', 'get', TC, 'bam_dat_ban'], ['https://beeftown.vn/en/book#hb-gio', 'GET', 'https://beeftown.vn/en', 'bam_dat_ban'],
+    ['https://beeftown.vn/dat-ban', 'post', TC, null], ['https://beeftown.vn/dat-ban', 'get', TD, null], ['https://beeftown.vn/tim', 'get', TC, null],
+    ['https://beeftown.vn/dat-ban', undefined, TC, 'bam_dat_ban'], [undefined, 'get', TC, null]];
+  const saiForm = FORM.filter(([a, m, t, k]) => THE.suKienGa4CuaForm(a, m, t) !== k);
+  ok('suKienGa4CuaForm: form GET tới trang Đặt bàn (thanh hỏi bàn nhanh) → bam_dat_ban; form POST (form đặt bàn thật), trang khác, đang ở trang Đặt bàn → không',
+     saiForm.length === 0, JSON.stringify(saiForm));
+  const goiMoi2 = [];
+  ok('guiSuKienGa4 gửi bam_chi_duong, bam_dat_ban: event, tên, chỉ { send_to: G-3RMB7GNTKV }',
+     THE.guiSuKienGa4('bam_chi_duong', { gtag: (...a) => goiMoi2.push(a) }) === true && THE.guiSuKienGa4('bam_dat_ban', { gtag: (...a) => goiMoi2.push(a) }) === true
+       && JSON.stringify(goiMoi2) === JSON.stringify([['event', 'bam_chi_duong', { send_to: 'G-3RMB7GNTKV' }], ['event', 'bam_dat_ban', { send_to: 'G-3RMB7GNTKV' }]]),
+     JSON.stringify(goiMoi2));
   const goiMoi = [];
   ok('guiSuKienGa4 gửi bam_zalo, bam_messenger như bam_goi: event, tên, chỉ { send_to: G-3RMB7GNTKV }',
      THE.guiSuKienGa4('bam_zalo', { gtag: (...a) => goiMoi.push(a) }) === true
@@ -348,9 +383,11 @@ await nhom('1c · BỐN SỰ KIỆN GA4 (generate_lead, bam_goi, bam_zalo, bam_m
      THE.guiChuyenDoiDatBanMotLan('BT-9', { gtag: (...a) => goi6.push(a), sessionStorage: chan }) === true && goi6.length === 1);
 
   const trang = boChuThich(doc('web/src/layouts/Trang.astro'));
-  ok('Trang.astro: script cuối trang gửi bam_goi, bam_zalo, bam_messenger ở cùng chỗ bắt link với Meta Pixel (click và auxclick, pha capture), đọc thuộc tính nút nhắn tin',
-     /import \{ guiSuKienGa4, suKienGa4CuaLink, THUOC_TINH_NHAN_TIN \} from '\.\.\/lib\/google-tag';/.test(trang)
-       && /const suKienGa4 = lien \? suKienGa4CuaLink\(lien\.href, lien\.hasAttribute\(THUOC_TINH_NHAN_TIN\)\) : null;\s*if \(suKienGa4\) guiSuKienGa4\(suKienGa4\);\s*\};/.test(trang));
+  ok('Trang.astro: script cuối trang gửi bam_goi, bam_zalo, bam_messenger, bam_chi_duong, bam_dat_ban ở cùng chỗ bắt link với Meta Pixel (click và auxclick, pha capture), đọc thuộc tính nút nhắn tin và trang hiện tại',
+     /import \{ guiSuKienGa4, suKienGa4CuaForm, suKienGa4CuaLink, THUOC_TINH_NHAN_TIN \} from '\.\.\/lib\/google-tag';/.test(trang)
+       && /const suKienGa4 = lien \? suKienGa4CuaLink\(lien\.href, lien\.hasAttribute\(THUOC_TINH_NHAN_TIN\), location\.href\) : null;\s*if \(suKienGa4\) guiSuKienGa4\(suKienGa4\);\s*\};/.test(trang));
+  ok('Trang.astro: gửi form GET tới trang Đặt bàn (thanh hỏi bàn nhanh) → bam_dat_ban, nghe submit ở pha capture',
+     /document\.addEventListener\('submit', e => \{\s*const form = e\.target instanceof HTMLFormElement \? e\.target : null;\s*const suKienForm = form \? suKienGa4CuaForm\(form\.action, form\.method, location\.href\) : null;\s*if \(suKienForm\) guiSuKienGa4\(suKienForm\);\s*\}, true\);/.test(trang));
 
   // Nút nhắn tin trỏ tới Trang Facebook mang data-nhan-tin; link Facebook để theo dõi (chân trang, "Theo dõi Beeftown") thì không.
   const NUT_NHAN_TIN = [
@@ -421,7 +458,7 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
       conAds: ['Khi bạn gửi yêu cầu đặt bàn', 'báo cho Google Ads biết có một lượt đặt bàn', 'không kèm mã đặt bàn hay chữ bạn điền'],
       moGa4: 'Cùng thẻ đó, Beeftown dùng Google Analytics',
       conGa4: ['Google Analytics còn nhận', 'cuộn tới đâu', 'link nào bạn bấm để sang trang khác', 'bắt đầu điền và gửi một form',
-        'chỉ tên form, không có chữ bạn điền', 'bấm gọi điện', 'gửi yêu cầu đặt bàn'],
+        'chỉ tên form, không có chữ bạn điền', 'bấm gọi điện', 'gửi yêu cầu đặt bàn', 'Google Maps', 'bấm nút đặt bàn'],
       khongGa4: ['đặt mua thịt'] },
     en: { f: 'web/src/pages/en/privacy.astro', muc: 'When you browse this website', sau: 'When you message Beeftown on Messenger',
       mo: 'Beeftown also uses the Google tag of Google Ads',
@@ -432,7 +469,8 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
       conAds: ['When you send a table request', 'tells Google Ads that one table request was made', 'without the request code or anything you typed'],
       moGa4: 'Through the same tag, Beeftown uses Google Analytics',
       conGa4: ['Google Analytics also receives', 'how far you scroll', 'which links you click to go to another website',
-        'start filling in and send a form', "only the form's name, never what you type", 'tap to call', 'send a table request'],
+        'start filling in and send a form', "only the form's name, never what you type", 'tap to call', 'send a table request', 'Google Maps',
+        'tap the table booking button'],
       khongGa4: ['take-home order'] },
     ko: { f: 'web/src/pages/ko/privacy.astro', muc: '이 웹사이트를 보실 때', sau: 'Messenger로 Beeftown에 메시지를 보내실 때',
       mo: 'Beeftown은 Google의 광고 측정 도구인 Google Ads의 Google 태그도',
@@ -442,7 +480,8 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
       conAds: ['테이블 문의를 보내시면', 'Google Ads에도 테이블 문의가 한 건 있었다는 사실만', '문의 번호나 입력하신 내용은 보내지 않아요'],
       moGa4: '같은 태그로 Beeftown은 Google의 페이지 조회 측정 도구인 Google Analytics도',
       conGa4: ['Google Analytics는 페이지를 어떻게 이용하셨는지도 받아요', '어디까지 스크롤하셨는지', '다른 웹사이트로 가는 어떤 링크',
-        '양식 작성을 시작하고 보내신 시점', '양식 이름만, 입력하신 내용은 받지 않아요', '전화 걸기를 누르신 시점', '테이블 문의를 보내신 시점'],
+        '양식 작성을 시작하고 보내신 시점', '양식 이름만, 입력하신 내용은 받지 않아요', '전화 걸기를 누르신 시점', '테이블 문의를 보내신 시점',
+        'Google Maps', '테이블 예약 버튼을 누르신 시점'],
       khongGa4: ['포장 구매'] },
   };
   /** Chữ khách đọc: bỏ thẻ, gộp khoảng trắng (trang dựng với compressHTML — xuống dòng giữa chữ thành một dấu cách). */
@@ -470,7 +509,7 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
     ok(`[${nn}] đoạn Google Ads kể chuyển đổi đặt bàn: chỉ biết có một lượt, không mã, không chữ trong form`,
        thieuAds.length === 0, `thiếu: ${thieuAds.join(', ')}`);
     const thieuGa4 = x.conGa4.filter(c => !phanGa4.includes(c));
-    ok(`[${nn}] đoạn Google Analytics kể đúng đo lường nâng cao (cuộn, link ra ngoài, form — chỉ tên form) và hai sự kiện: bấm gọi điện, gửi yêu cầu đặt bàn`,
+    ok(`[${nn}] đoạn Google Analytics kể đúng đo lường nâng cao (cuộn, link ra ngoài kể cả Google Maps, form — chỉ tên form) và ba sự kiện: bấm gọi điện, bấm nút đặt bàn, gửi yêu cầu đặt bàn`,
        thieuGa4.length === 0, `thiếu: ${thieuGa4.join(', ')}`);
     const thua = x.khongGa4.filter(c => phanGa4.includes(c));
     ok(`[${nn}] đoạn Google Analytics không kể nút GA4 không nhận (đặt mua thịt)`, thua.length === 0, thua.join(', '));
@@ -485,8 +524,8 @@ await nhom('3 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG GOOGLE NHẬN GÌ (VI / EN
      coEvent.join() === 'web/src/lib/google-tag.ts' && (the.match(/gtag\(\s*'event'/g) ?? []).length === 2
        && the.includes("gtag('event', ten, { send_to: MA_GA4 });")
        && the.includes("gtag('event', 'conversion', { send_to: NHAN_CHUYEN_DOI_DAT_BAN });"), coEvent.join(', '));
-  ok("SuKienGa4 đúng bốn tên: generate_lead, bam_goi, bam_zalo, bam_messenger",
-     /export type SuKienGa4 = 'generate_lead' \| 'bam_goi' \| 'bam_zalo' \| 'bam_messenger';/.test(the));
+  ok("SuKienGa4 đúng sáu tên: generate_lead, bam_goi, bam_zalo, bam_messenger, bam_chi_duong, bam_dat_ban",
+     /export type SuKienGa4 = 'generate_lead' \| 'bam_goi' \| 'bam_zalo' \| 'bam_messenger' \| 'bam_chi_duong' \| 'bam_dat_ban';/.test(the));
 });
 
 // ===========================================================================

@@ -45,7 +45,7 @@
  * trên: thêm đúng một dòng gtag('config', 'G-3RMB7GNTKV') ngay sau dòng của Google Ads — một gtag.js chở cả hai đích, như
  * Google hướng dẫn khi trang đã có thẻ Google. Đo lường nâng cao của luồng để mặc định (Bật): GA4 tự đếm lượt xem trang,
  * cuộn trang, bấm link ra trang khác, bắt đầu điền và gửi form (chỉ tên form, không chữ trong ô), tìm kiếm trên trang,
- * xem video, tải file. Thêm bốn sự kiện của Beeftown, chỉ gửi tới GA4 (send_to), không tham số nào:
+ * xem video, tải file. Thêm sáu sự kiện của Beeftown, chỉ gửi tới GA4 (send_to), không tham số nào:
  *   · generate_lead — thẻ "đã nhận" của form đặt bàn hiện (components/TrangDatBan.astro, cùng chỗ Meta Pixel gửi Lead),
  *     một lần cho mỗi mã đặt bàn trong thẻ trình duyệt; mã chỉ nằm trong sessionStorage, không tới Google.
  *   · bam_goi — bấm link gọi điện tel: (layouts/Trang.astro, cùng chỗ Meta Pixel gửi Contact).
@@ -53,6 +53,15 @@
  *     bam_goi, theo suKienGa4CuaLink dưới đây. Trang không có link m.me: nút nhắn tin ("Nhắn Beeftown", "Nhắn qua
  *     Facebook" của trợ lý Trang) mở Trang Facebook, nên link Facebook mang thuộc tính THUOC_TINH_NHAN_TIN mới tính là
  *     bam_messenger; link Facebook ở chân trang và "Theo dõi Beeftown" là theo dõi Trang, không tính.
+ *   · bam_chi_duong (Khánh 18/12/2026: "Duyệt tạo PR riêng cho sự kiện bam_chi_duong bằng code") — bấm link mở Google
+ *     Maps (nút "Chỉ đường" của chân trang, trang Đến Beeftown, khối lên tầng 3: link google_maps_url của /noi-bo, hôm nay
+ *     là maps.app.goo.gl), cùng chỗ bắt link với bam_goi. CHỈ MỘT NGUỒN: trong GA4 KHÔNG tạo thêm quy tắc "Tạo sự kiện"
+ *     bam_chi_duong từ sự kiện click (link_domain maps.app.goo.gl) — có quy tắc đó thì mỗi lần bấm thành hai
+ *     bam_chi_duong. Sự kiện click của đo lường nâng cao vẫn có (tên khác, không đếm trùng bam_chi_duong).
+ *   · bam_dat_ban (cùng ngày: "Tách rõ page_view trang đặt bàn và click nút đặt bàn") — bấm một link tới trang Đặt bàn
+ *     (DUONG_DAT_BAN, cùng máy chủ với trang đang xem) hay gửi form GET tới trang đó (thanh hỏi bàn nhanh ở màn đầu trang
+ *     chủ). Đứng trên chính trang Đặt bàn thì không tính (bấm "Hỏi bàn" ở đầu trang Đặt bàn chỉ là tải lại). Lượt xem trang
+ *     Đặt bàn vẫn là page_view như mọi trang: phễu đọc page_view của DUONG_DAT_BAN và bam_dat_ban riêng.
  *   Trong GA4 (Quản trị → Sự kiện chính) generate_lead và bam_goi được đánh dấu là sự kiện chính (bam_goi từ 17/12).
  *   Giữ TẮT "Thu thập dữ liệu do người dùng cung cấp" và Google Signals của tài sản — cùng lý do với Chuyển đổi nâng
  *   cao ở trên.
@@ -123,8 +132,28 @@ export function khoiMaTheGoogle(id: string = MA_THE_GOOGLE, ga4: string = MA_GA4
 /** Nhãn hành động chuyển đổi "Đặt bàn trên web beeftown.vn" (Google Ads → Mục tiêu → Chuyển đổi, cách "Đoạn mã sự kiện"). */
 export const NHAN_CHUYEN_DOI_DAT_BAN = 'AW-18599576014/_iGHCJ2x9ModEM6D_KRF';
 
-/** Bốn sự kiện Beeftown gửi tới GA4 (xem "GOOGLE ANALYTICS 4" ở đầu file). */
-export type SuKienGa4 = 'generate_lead' | 'bam_goi' | 'bam_zalo' | 'bam_messenger';
+/** Sáu sự kiện Beeftown gửi tới GA4 (xem "GOOGLE ANALYTICS 4" ở đầu file). */
+export type SuKienGa4 = 'generate_lead' | 'bam_goi' | 'bam_zalo' | 'bam_messenger' | 'bam_chi_duong' | 'bam_dat_ban';
+
+/**
+ * Đường dẫn trang Đặt bàn ba thứ tiếng — chép hàng '/dat-ban' của CAP_DUONG_DAN (lib/chu.ts; file này không import gì,
+ * kiểm thử giữ hai chỗ khớp).
+ */
+export const DUONG_DAT_BAN = ['/dat-ban', '/en/book', '/ko/book'] as const;
+
+const laDuongDatBan = (duong: string) => (DUONG_DAT_BAN as readonly string[]).includes(duong.replace(/\/+$/, '') || '/');
+
+/**
+ * true khi dich (link hay action của form) là trang Đặt bàn cùng máy chủ với trangHienTai, và trangHienTai không phải
+ * chính trang Đặt bàn. Đường dẫn tương đối đọc theo trangHienTai. Không đọc được URL nào: false.
+ */
+export function laBamDatBan(dich: string | null | undefined, trangHienTai: string | null | undefined): boolean {
+  if (typeof dich !== 'string' || typeof trangHienTai !== 'string') return false;
+  let hien: URL, toi: URL;
+  try { hien = new URL(trangHienTai); toi = new URL(dich.trim(), hien); } catch { return false; }
+  if (toi.protocol !== 'https:' && toi.protocol !== 'http:') return false;
+  return toi.origin === hien.origin && laDuongDatBan(toi.pathname) && !laDuongDatBan(hien.pathname);
+}
 
 /**
  * Thuộc tính đánh dấu nút nhắn tin trỏ tới Trang Facebook (nutNhanTin của TrangDatBan, TrangTuyenDung, FormUngTuyen;
@@ -135,14 +164,18 @@ export const THUOC_TINH_NHAN_TIN = 'data-nhan-tin';
 
 /**
  * Sự kiện GA4 của một link được bấm: tel: → bam_goi; zalo.me → bam_zalo; m.me, messenger.com → bam_messenger; link
- * Facebook là nút nhắn tin (nutNhanTin = link mang THUOC_TINH_NHAN_TIN) → bam_messenger. Link khác (Facebook để theo dõi,
- * email, link trong trang): null — GA4 tự đếm link ra ngoài bằng đo lường nâng cao. Máy chủ so như suKienCuaLink của
- * meta-pixel.ts: đúng tên hoặc tên con (chat.zalo.me), không bao giờ "zalo.me.example.com".
+ * Facebook là nút nhắn tin (nutNhanTin = link mang THUOC_TINH_NHAN_TIN) → bam_messenger; Google Maps (maps.app.goo.gl,
+ * goo.gl/maps, maps.google.com, google.com/maps, google.com.vn/maps) → bam_chi_duong; trang Đặt bàn cùng máy chủ với
+ * trangHienTai (laBamDatBan) → bam_dat_ban. Link khác (Facebook để theo dõi, email, link trong trang): null — GA4 tự
+ * đếm link ra ngoài bằng đo lường nâng cao. Máy chủ so như suKienCuaLink của meta-pixel.ts: đúng tên hoặc tên con
+ * (chat.zalo.me), không bao giờ "zalo.me.example.com". Không có trangHienTai thì không bao giờ ra bam_dat_ban.
  */
-export function suKienGa4CuaLink(href: string | null | undefined, nutNhanTin = false): 'bam_goi' | 'bam_zalo' | 'bam_messenger' | null {
+export function suKienGa4CuaLink(href: string | null | undefined, nutNhanTin = false, trangHienTai?: string | null):
+  Exclude<SuKienGa4, 'generate_lead'> | null {
   if (typeof href !== 'string') return null;
   const lien = href.trim();
   if (/^tel:/i.test(lien)) return 'bam_goi';
+  if (laBamDatBan(lien, trangHienTai)) return 'bam_dat_ban';
   let u: URL;
   try { u = new URL(lien); } catch { return null; }
   if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
@@ -151,7 +184,22 @@ export function suKienGa4CuaLink(href: string | null | undefined, nutNhanTin = f
   if (thuoc('zalo.me')) return 'bam_zalo';
   if (thuoc('m.me') || thuoc('messenger.com')) return 'bam_messenger';
   if (nutNhanTin && (thuoc('facebook.com') || thuoc('fb.com'))) return 'bam_messenger';
+  const duongMaps = /^\/maps(\/|$)/i.test(u.pathname);
+  if (thuoc('maps.app.goo.gl') || thuoc('maps.google.com')) return 'bam_chi_duong';
+  if (duongMaps && (may === 'goo.gl' || may === 'google.com' || may === 'www.google.com' || may === 'google.com.vn' || may === 'www.google.com.vn')) {
+    return 'bam_chi_duong';
+  }
   return null;
+}
+
+/**
+ * Sự kiện GA4 khi gửi một form: form GET tới trang Đặt bàn (thanh hỏi bàn nhanh ở màn đầu trang chủ) → bam_dat_ban,
+ * như bấm link Đặt bàn. Form POST (form đặt bàn thật, đã có generate_lead), form tới trang khác: null.
+ */
+export function suKienGa4CuaForm(action: string | null | undefined, method: string | null | undefined,
+  trangHienTai: string | null | undefined): 'bam_dat_ban' | null {
+  if (String(method ?? 'get').trim().toLowerCase() !== 'get') return null;
+  return laBamDatBan(action, trangHienTai) ? 'bam_dat_ban' : null;
 }
 
 /** Những gì guiSuKienGa4 đọc từ trình duyệt — kiểm thử truyền một bản giả. */
