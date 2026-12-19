@@ -16,6 +16,8 @@
  *   5. mat-mang — Claude ném lỗi (hết giờ, 529), từ chối, trả JSON hỏng, hết token; database mở lượt lỗi / ném: không
  *      bao giờ { ok: true } bịa; lỗi ghi vào nhật ký; ghi nhật ký hỏng sau khi đã có câu thì vẫn trả câu đó.
  *   7. cau-chu — không câu nào của Trang chứa chữ cấm của web (chuoi-cam.js) — bản chép trong thư mục hàm đúng từng byte.
+ *      Tên phần thịt Trang nói trùng tên thẻ gói trên trang Mua thịt về (BANG_TU; Top Blade = lõi vai bò nguyên gân từ
+ *      04/12/2026) — nhóm 12.
  *   9. dich-vu-ngoai — tham số gửi Claude: Haiku 5.5, không suy nghĩ thêm, hai khối lời dặn lưu đệm, khuôn JSON, không
  *      temperature; Claude viết sai tiếng Việt → viết lại đúng một lần; vẫn sai → thay bảng từ / bỏ tin / câu an toàn.
  *      Giả định về API của Anthropic: crm/supabase/functions/tro-ly-trang/index.ts (SDK @anthropic-ai/sdk 1.8.0).
@@ -483,6 +485,31 @@ await nhom('11 · TIẾNG HÀN (Khánh 23/11/2026 "Làm tiếng Hàn")', async (
   const c8 = claudeGia(KQ());
   const { j: j8 } = await chay(yc(THAN({ tin: '4명인데', nn: 'ko' })), { goiClaude: c8.f, rpc: dbGia(daTra).rpc });
   ok('Đã trả lời (tiếng Hàn) → câu cũ, thẻ tiếng Hàn, không gọi Claude', c8.goi.length === 0 && j8?.the?.[0]?.ten === '립아이 캡' && j8?.tin?.[0] === kqHan.tin[0], JSON.stringify(j8));
+});
+
+// ===========================================================================
+await nhom('12 · TÊN PHẦN THỊT: TRANG GỌI GÓI ĐÚNG TÊN THẺ TRÊN TRANG MUA THỊT VỀ (Top Blade, 04/12/2026)', async () => {
+  // Bảng giá Khánh chốt 04/12/2026: "lõi vai bò" là flat iron đã lọc gân; gói Top Blade còn đường gân giữa là "lõi vai bò
+  // nguyên gân". Thẻ gói trên trang lấy tên Việt từ BANG_TU (web/src/lib/ten-phan-thit.ts); Trang nói theo PHAN_THIT.
+  const tenBang = p => tv.BANG_TU.find(d => d[0].toLowerCase() === p.nhan.toLowerCase())?.[1];
+  const lech = Object.entries(trang.PHAN_THIT).filter(([, p]) => tenBang(p) !== p.ten);
+  ok('Mỗi phần thịt Trang biết: tên Trang nói (PHAN_THIT.ten) trùng tên Việt của nhãn khay đó trong BANG_TU — cũng là tên trên thẻ gói ở trang Mua thịt về',
+     lech.length === 0, lech.map(([ma, p]) => `${ma}: Trang "${p.ten}" ≠ BANG_TU "${tenBang(p)}"`).join(' | '));
+  const menu = trang.docMenu(MENU);
+  ok('Top Blade: Trang gọi "lõi vai bò nguyên gân" ở dữ liệu lượt và thẻ phần thịt; thẻ vẫn ghi nhãn "Top Blade"',
+     trang.PHAN_THIT['top-blade'].ten === 'lõi vai bò nguyên gân' && menu.find(s => s.ma === 'top-blade')?.tenNoi === 'lõi vai bò nguyên gân'
+       && trang.theCua('top-blade', menu)?.ten === 'Lõi vai bò nguyên gân' && trang.theCua('top-blade', menu)?.nhan === 'Top Blade',
+     JSON.stringify(trang.theCua('top-blade', menu)));
+  const L = trang.LOI_DAY_CO_DINH;
+  ok('Lời dặn: bảng từ in "Top Blade → lõi vai bò nguyên gân", 부채살 là lõi vai bò nguyên gân; không chỗ nào còn gọi gói này "lõi vai bò" trơn (từ 04/12/2026 là flat iron đã lọc gân)',
+     L.includes('- Top Blade → lõi vai bò nguyên gân') && L.includes('부채살 là lõi vai bò nguyên gân') && !/lõi vai bò(?! nguyên gân)/iu.test(L),
+     L.match(/.{0,40}lõi vai bò(?! nguyên gân).{0,40}/iu)?.[0]);
+  ok('Lớp giữ cuối: "top blade" lọt vào tin thành "lõi vai bò nguyên gân"',
+     tv.thayBangTu('Dạ top blade có đường gân giữa ạ') === 'Dạ lõi vai bò nguyên gân có đường gân giữa ạ', tv.thayBangTu('Dạ top blade có đường gân giữa ạ'));
+  // Quầy thêm gói tên "Lõi vai bò" (flat iron) sau này: dữ liệu của lượt dặn Trang đó là sản phẩm khác, khách nói chung thì hỏi lại.
+  const duLoiVai = trang.duLieuLuot(trang.docMenu([...MENU, { san_pham_ma: 'thu-loi-vai', loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten: 'Lõi vai bò', ten_vi: 'Lõi vai bò', mo_ta: null, cach_dung: null, so_gam: 150, gia: 189000, tam_het: false }]), [], true);
+  ok('Gói "Lõi vai bò" (flat iron) nếu có thêm: dữ liệu dặn Trang đó là sản phẩm khác lõi vai bò nguyên gân, khách chỉ nói "lõi vai bò" thì hỏi lại',
+     /lõi vai bò — mã thu-loi-vai.*Lưu ý: khác sản phẩm lõi vai bò nguyên gân/.test(duLoiVai), duLoiVai);
 });
 
 process.exit(ketThuc('TRỢ LÝ TRANG — EDGE FUNCTION'));

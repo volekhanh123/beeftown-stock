@@ -10,7 +10,8 @@
  *      tay và tên không có trong bảng giữ nguyên; kim chi không đổi; không "thăn vai", không đặt tên cho chimasal.
  *   2. lienKetPhanThit: mỗi gói thịt dẫn tới #pb-<id> của đúng phần ở trang Các phần thịt bò, đủ ba thứ tiếng; chỉ khi trang
  *      đó CÓ mục (mục ba chỉ bò bỏ 04/12/2026 nên gói "Ba chỉ bò" không link); kim chi và tên lạ không link. Gói Top Blade
- *      (còn đường gân giữa) dẫn tới mục lõi vai bò nguyên gân (oyster blade, bảng giá Khánh chốt 04/12/2026).
+ *      (còn đường gân giữa) dẫn tới mục lõi vai bò nguyên gân (oyster blade, bảng giá Khánh chốt 04/12/2026), và thẻ ghi
+ *      "Lõi vai bò nguyên gân (Top Blade)" — trùng tên mục đó; "lõi vai bò" từ 04/12/2026 là flat iron đã lọc gân.
  *   3. Chỗ dùng: thẻ gói, hộp chọn, nhãn đọc màn hình, dòng "Đơn của bạn" (máy chủ và script), thẻ đơn của Trang, JSON-LD
  *      Product. Đơn gửi quán KHÔNG đổi: trang chỉ gửi khóa gói và số lượng, tên trên đơn là tên database chụp lại.
  *   4. Link cho cột Thông tin ở chân trang và dải "Nhìn tận mắt, chọn tận tay" ở trang chủ (ba thứ tiếng).
@@ -50,7 +51,7 @@ await nhom('1 · tenHienThi: TÊN VIỆT / HÀN KÈM TÊN KHAY, LẤY TỪ BẢN
     ['Ribeye', 'Đầu thăn ngoại (Ribeye)'],
     ['Ribeye with Cap', 'Đầu thăn ngoại còn nắp (Ribeye with Cap)'],
     ['Outside Skirt', 'Diềm thăn bò (Outside Skirt)'],
-    ['Top Blade', 'Lõi vai bò (Top Blade)'],
+    ['Top Blade', 'Lõi vai bò nguyên gân (Top Blade)'],
     ['Galbisal', 'Dẻ sườn bò (Galbisal)'],
     ['LA Galbi', 'Sườn bò cắt ngang ướp sẵn (LA Galbi)'],
   ];
@@ -60,14 +61,18 @@ await nhom('1 · tenHienThi: TÊN VIỆT / HÀN KÈM TÊN KHAY, LẤY TỪ BẢN
        const dong = BANG_TU.find(d => d[0].toLowerCase() === goc.toLowerCase());
        return !!dong && tenHienThi(sp(goc), 'vi').startsWith(dong[1].charAt(0).toUpperCase() + dong[1].slice(1) + ' (');
      }));
-  ok('Ba tên chung với trang Các phần thịt bò (PHAN_BO) khớp nhau: đầu thăn ngoại, dẻ sườn bò, diềm thăn bò',
-     [['Ribeye', 'dau-than-ngoai'], ['Galbisal', 'de-suon'], ['Outside Skirt', 'diem-than']].every(([goc, id]) =>
-       tenHienThi(sp(goc), 'vi').startsWith(PHAN_BO.find(p => p.id === id).ten.vi + ' (')));
-  // Top Blade (04/12/2026): gói còn đường gân giữa nên dẫn tới mục "Lõi vai bò nguyên gân"; tên trên thẻ vẫn theo BANG_TU
-  // ("lõi vai bò") vì bảng đó dùng chung với Edge Function của Trang — đổi tên là việc riêng (sửa BANG_TU, chép, deploy hàm).
-  ok('Top Blade: tên thẻ lấy từ BANG_TU ("Lõi vai bò (Top Blade)"), mục trên trang Các phần thịt bò là lõi vai bò nguyên gân',
-     tenHienThi(sp('Top Blade'), 'vi') === 'Lõi vai bò (Top Blade)' && mucPhanThit(sp('Top Blade')) === 'loi-vai-nguyen-gan'
+  const TEN_CHUNG = [['Ribeye', 'dau-than-ngoai'], ['Galbisal', 'de-suon'], ['Outside Skirt', 'diem-than'], ['Top Blade', 'loi-vai-nguyen-gan']];
+  ok('Bốn tên chung với trang Các phần thịt bò (PHAN_BO) khớp nhau: đầu thăn ngoại, dẻ sườn bò, diềm thăn bò, lõi vai bò nguyên gân',
+     TEN_CHUNG.every(([goc, id]) => tenHienThi(sp(goc), 'vi').startsWith(PHAN_BO.find(p => p.id === id).ten.vi + ' (')),
+     TEN_CHUNG.map(([goc, id]) => `${tenHienThi(sp(goc), 'vi')} / ${PHAN_BO.find(p => p.id === id)?.ten.vi}`).join(' | '));
+  // Top Blade (04/12/2026): gói còn đường gân giữa = lõi vai bò nguyên gân (oyster blade); "lõi vai bò" là flat iron đã lọc
+  // gân, một phần khác. Tên thẻ lấy từ BANG_TU — bảng dùng chung với Trang (Edge Function tro-ly-trang), nên Trang gọi gói
+  // này cùng tên (test-tro-ly-trang-ham.mjs nhóm 12).
+  ok('Top Blade: thẻ ghi "Lõi vai bò nguyên gân (Top Blade)" (BANG_TU), trùng tên mục lõi vai bò nguyên gân ở trang Các phần thịt bò và link tới đúng mục đó',
+     tenHienThi(sp('Top Blade'), 'vi') === 'Lõi vai bò nguyên gân (Top Blade)' && mucPhanThit(sp('Top Blade')) === 'loi-vai-nguyen-gan'
        && PHAN_BO.find(p => p.id === 'loi-vai-nguyen-gan')?.ten.vi === 'Lõi vai bò nguyên gân', `${tenHienThi(sp('Top Blade'), 'vi')} → ${mucPhanThit(sp('Top Blade'))}`);
+  ok('Top Blade không mang tên mục lõi vai bò (flat iron đã lọc gân, bảng giá 04/12/2026): thẻ không ghi "Lõi vai bò (Top Blade)"',
+     PHAN_BO.find(p => p.id === 'loi-vai')?.ten.vi === 'Lõi vai bò' && !tenHienThi(sp('Top Blade'), 'vi').startsWith('Lõi vai bò ('), tenHienThi(sp('Top Blade'), 'vi'));
   ok('Tên khay nằm trong ngoặc là đúng chữ database (ten), để khách đối chiếu với nhãn khay', tenHienThi(sp('Ribeye', 'Ribeye'), 'vi').endsWith('(Ribeye)'));
 
   // Tiếng Hàn: ba tên Khánh chốt; không có tên thì giữ tên gốc.

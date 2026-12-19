@@ -65,7 +65,9 @@ export const BANG_TU: readonly (readonly [string, string, RegExp, string?])[] = 
   ['lõi ribeye', 'lõi đầu thăn ngoại', /lõi\s+rib\s?eye/gi],
   ['ribeye', 'đầu thăn ngoại', /rib\s?eye/gi],
   ['Outside Skirt', 'diềm thăn bò', /outside\s+skirt/gi],
-  ['Top Blade', 'lõi vai bò', /top\s+blade/gi],
+  // Gói Top Blade còn đường gân giữa = oyster blade. Bảng giá Khánh chốt 04/12/2026: "lõi vai bò" là flat iron đã lọc gân,
+  // phần còn gân là "lõi vai bò nguyên gân" (PHAN_BO loi-vai-nguyen-gan của web/src/lib/phan-bo.ts).
+  ['Top Blade', 'lõi vai bò nguyên gân', /top\s+blade/gi],
   ['LA Galbi', 'sườn bò cắt ngang ướp sẵn', /\bla\s+galbi\b/gi],
   ['Galbisal', 'dẻ sườn bò', /galbisal/gi],
   ['medium rare', 'tái chín (giữa còn hồng đỏ)', /medium[\s-]+rare/gi],
