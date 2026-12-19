@@ -23,7 +23,7 @@
  *   Chữ của tám trang chính sách (web/src/lib/chinh-sach.ts — dữ liệu, không nằm trong file .astro) cũng
  *   được đọc và chạy qua đủ các bất biến dưới đây, như một file công khai.
  *   7. Địa điểm: không câu nào kể chuyện đổi địa điểm, nhắc cầu thang bộ hay địa chỉ khác; không ghi
- *      tên phường, quận nào (phường của 63 Hồ Tùng Mậu chưa có giấy xác nhận); không bịa thứ chưa xác
+ *      tên phường, quận nào ngoài "phường Sài Gòn" (Khánh xác nhận 12/12/2026) và "Quận 1 cũ"; không bịa thứ chưa xác
  *      nhận (chỗ gửi xe, lối cho xe lăn, số phút, số mét). Điều đã biết chỉ có: Tầng 3, 63 Hồ Tùng
  *      Mậu; lối vào riêng ngay cạnh GS25; đi thang máy. Bộ luật: web/kiem-tra/mau-dia-diem.mjs.
  */
