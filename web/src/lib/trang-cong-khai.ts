@@ -151,11 +151,13 @@ export function diaChiManDau(nd: NoiDung): string {
 /**
  * Địa chỉ cho JSON-LD (schema.org PostalAddress). Chưa công bố: tách đúng từ địa chỉ cố
  * định. Có bản công bố: đó là cả một dòng do người gõ, nên để nguyên ở streetAddress và
- * KHÔNG thêm phường / thành phố lần nữa (Google đọc thành địa chỉ lặp).
+ * KHÔNG thêm phường / thành phố / mã bưu chính (Google đọc thành địa chỉ lặp; bản công bố có thể là
+ * nơi khác mà mã 70000 không đúng).
  *
- * Không có addressLocality: trường đó là chỗ của tên phường, mà phường của 63 Hồ Tùng Mậu
- * chưa có giấy xác nhận (DIA_CHI_PHAN trong lib/chu.ts). Thiếu một trường tùy chọn thì Google
- * vẫn đọc được địa chỉ; ghi một tên phường chưa chắc là khai sai.
+ * Địa chỉ cố định (30/11/2026, thư Search Console báo JobPosting thiếu addressLocality và postalCode):
+ *   · addressLocality = thành phố "TP.HCM" — schema.org dùng trường này cho thành phố, không phải phường;
+ *   · postalCode = 70000, mã bưu chính đại diện của TP.HCM (đúng dù phường là gì);
+ *   · vẫn KHÔNG tên phường: phường của 63 Hồ Tùng Mậu chưa có giấy xác nhận (DIA_CHI_PHAN trong lib/chu.ts).
  */
 export function diaChiCoCauTruc(nd: NoiDung): Record<string, string> {
   const congBo = typeof nd.dia_chi_hien_thi === 'string' ? nd.dia_chi_hien_thi.trim() : '';
@@ -163,7 +165,9 @@ export function diaChiCoCauTruc(nd: NoiDung): Record<string, string> {
   return {
     '@type': 'PostalAddress',
     streetAddress: DIA_CHI_PHAN.duong,
+    addressLocality: DIA_CHI_PHAN.thanhPho,
     addressRegion: DIA_CHI_PHAN.thanhPho,
+    postalCode: DIA_CHI_PHAN.maBuuChinh,
     addressCountry: 'VN',
   };
 }

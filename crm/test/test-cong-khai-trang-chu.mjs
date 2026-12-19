@@ -199,13 +199,13 @@ await nhom('4 · ĐỊA CHỈ CỐ ĐỊNH, BẢN CÔNG BỐ THAY VÀO KHI CÓ',
   // JSON-LD: một nguồn địa chỉ, không lặp thành phố khi bản công bố đã có đủ.
   const coCauTruc = diaChiCoCauTruc(NEN);
   ok('JSON-LD chưa công bố: streetAddress lấy từ địa chỉ cố định, thành phố ở trường riêng, không có tên phường',
-     JSON.stringify(coCauTruc) === JSON.stringify({ '@type': 'PostalAddress', streetAddress: 'Tầng 3, 63 Hồ Tùng Mậu', addressRegion: 'TP.HCM', addressCountry: 'VN' })
-       && DIA_CHI_NHA_HANG.startsWith(coCauTruc.streetAddress) && DIA_CHI_NHA_HANG.endsWith(coCauTruc.addressRegion),
+     JSON.stringify(coCauTruc) === JSON.stringify({ '@type': 'PostalAddress', streetAddress: 'Tầng 3, 63 Hồ Tùng Mậu', addressLocality: 'TP.HCM', addressRegion: 'TP.HCM', postalCode: '70000', addressCountry: 'VN' })
+       && DIA_CHI_NHA_HANG.startsWith(coCauTruc.streetAddress) && DIA_CHI_NHA_HANG.endsWith(coCauTruc.addressLocality),
      JSON.stringify(coCauTruc));
   const coCauTrucCongBo = diaChiCoCauTruc(nd({ dia_chi_hien_thi: congBo }));
-  ok('JSON-LD có bản công bố: streetAddress là bản công bố, không thêm phường / thành phố lần hai',
+  ok('JSON-LD có bản công bố: streetAddress là bản công bố, không thêm phường / thành phố / mã bưu chính lần hai',
      coCauTrucCongBo.streetAddress === congBo.trim() && !('addressLocality' in coCauTrucCongBo) && !('addressRegion' in coCauTrucCongBo)
-       && coCauTrucCongBo.addressCountry === 'VN', JSON.stringify(coCauTrucCongBo));
+       && !('postalCode' in coCauTrucCongBo) && coCauTrucCongBo.addressCountry === 'VN', JSON.stringify(coCauTrucCongBo));
 
   // In địa chỉ theo cụm: "Hồ Tùng / Mậu", "phường / Thử" không gãy giữa cụm; cụm dài thì để tự xuống dòng.
   const cum = cumDiaChi(DIA_CHI_NHA_HANG);

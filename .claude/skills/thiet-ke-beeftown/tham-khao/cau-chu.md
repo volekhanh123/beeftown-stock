@@ -91,7 +91,7 @@ của trang Mua thịt về), ưu đãi, đếm ngược, số bàn, "Thịt chu
     `crm/test/test-cong-khai-cau-chu.mjs`, `crm/test/test-cong-khai-dia-diem.mjs`,
     `web/kiem-tra/trinh-duyet.mjs` và ba dòng trên.
   - **Chỉ nói những điều đó.** Không ghi tên phường hay quận — chưa có giấy xác nhận (JSON-LD vì thế
-    không có `addressLocality`). Không gọi 63 Hồ Tùng Mậu là "tòa nhà" / "the building" / "건물". Không
+    chỉ ghi thành phố "TP.HCM" ở `addressLocality` và mã 70000 ở `postalCode`, không phường). Không gọi 63 Hồ Tùng Mậu là "tòa nhà" / "the building" / "건물". Không
     kể chuyện đổi địa điểm, không chữ "địa chỉ mới". Lối lên chỉ là thang máy — không nhắc cách lên nào
     khác. Không chỗ gửi xe, lối cho xe lăn, mốc gần đó, số phút, số mét, số bước — chưa ai xác nhận, chưa
     ai đo.
