@@ -19,8 +19,8 @@
  *     và priceRange của JSON-LD, không ở file này; xem KHOANG_GIA_DA_DUYET trong chuoi-cam.js
  *   · "rẻ", lợi thế giá, "best beef in town", "số một", "duy nhất"
  *   · Wagyu, MB9, số ngày ủ, nguồn gốc hay grade thịt
- *   · phòng riêng, lối cho xe lăn — chưa xác nhận. (Chỗ gửi xe: Khánh nói 24/11/2026 "ngay trước nhà hàng" — chỉ đúng câu
- *     đó, ở hỏi đáp trang Đến Beeftown; không thêm loại xe, phí hay tên bãi)
+ *   · phòng riêng, lối cho xe lăn — chưa xác nhận. (Chỗ gửi xe: lời Khánh 18/12/2026 "miễn phí ngay trước nhà hàng, hết
+ *     chỗ thì bãi bên cạnh có tính phí" — chỉ đúng câu đó, ở hỏi đáp trang Đến Beeftown; không thêm loại xe, tên bãi, số tiền)
  *   · tên phường nào khác "phường Sài Gòn" (Khánh xác nhận 12/12/2026, xem DIA_CHI_PHAN); "Quận 1 cũ" thì được ghi
  *   · kinh nghiệm 25 năm của John và Sang gán cho Khánh
  *   · than hoa, than củi — nhà hàng nướng bằng vỉ gas đặt trên bàn

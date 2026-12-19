@@ -189,11 +189,16 @@ await nhom('5 · /DEN-BEEFTOWN: HỎI ĐÁP VÀ LINK ĐÁNH GIÁ', async () => {
   ok('Hỏi đáp: "Ăn ở Beeftown khoảng bao nhiêu tiền?" → "Khoảng 300.000 đến 500.000 đ/người." (en "About 300,000–500,000 VND per person.", ko "1인당 약 300,000–500,000동이에요.")',
      gtD.gia.includes("'Khoảng 300.000 đến 500.000 đ/người.'") && gtD.gia.includes("'About 300,000–500,000 VND per person.'") && gtD.gia.includes("'1인당 약 300,000–500,000동이에요.'")
        && denBeeftown.includes("vi: 'Ăn ở Beeftown khoảng bao nhiêu tiền?'") && denBeeftown.includes('<summary>{c.hdGiaH}<') && denBeeftown.includes('<div class="tra-loi"><p>{c.hdGiaD}</p></div>'));
-  ok('Hỏi đáp: "Gửi xe ở đâu?" → "Có chỗ gửi xe ngay trước nhà hàng." (en "Parking is right in front of the restaurant.", ko "식당 바로 앞에 주차할 수 있어요.")',
-     gtD.xe.includes("'Có chỗ gửi xe ngay trước nhà hàng.'") && gtD.xe.includes("'Parking is right in front of the restaurant.'") && gtD.xe.includes("'식당 바로 앞에 주차할 수 있어요.'")
+  // Câu gửi xe đổi theo lời Khánh 18/12/2026 (miễn phí trước nhà hàng, hết chỗ thì bãi bên cạnh có tính phí); en, ko qua cầu nối GPT.
+  ok('Hỏi đáp: "Gửi xe ở đâu?" → câu Khánh duyệt 18/12/2026 (miễn phí trước nhà hàng, hết chỗ thì bãi bên cạnh có tính phí), đủ en, ko',
+     gtD.xe.includes("'Beeftown có chỗ gửi xe miễn phí ngay trước nhà hàng. Do số lượng chỗ có hạn, khi hết chỗ, bạn có thể gửi xe tại bãi bên cạnh có tính phí.'")
+       && gtD.xe.includes("'Beeftown has free parking right in front of the restaurant. As spaces are limited, when they are full, you can park at the paid lot next door.'")
+       && gtD.xe.includes("'Beeftown에는 식당 바로 앞에 무료 주차 공간이 있어요. 주차 공간이 한정되어 있어 자리가 다 차면, 옆에 있는 유료 주차장을 이용할 수 있어요.'")
        && denBeeftown.includes("vi: 'Gửi xe ở đâu?'") && denBeeftown.includes('<summary>{c.hdXeH}<') && denBeeftown.includes('<div class="tra-loi"><p>{c.hdXeD}</p></div>'));
-  ok('Hỏi đáp giá và gửi xe không thêm điều Khánh chưa nói: không VAT, đồ uống, loại xe, phí, miễn phí, tên bãi',
-     !/VAT|부가세|đồ uống|drinks?|음료|xe máy|ô tô|oto|motorbike|\bcars?\b|오토바이|자동차|phí|\bfees?\b|free|miễn|무료|bãi|lot\b/iu.test(`${gtD.gia}\n${gtD.xe}`), `${gtD.gia}${gtD.xe}`.replace(/\s+/g, ' ').slice(0, 160));
+  ok('Hỏi đáp giá không thêm điều Khánh chưa nói: không VAT, đồ uống, loại xe, phí, miễn phí, tên bãi',
+     !/VAT|부가세|đồ uống|drinks?|음료|xe máy|ô tô|oto|motorbike|\bcars?\b|오토바이|자동차|phí|\bfees?\b|free|miễn|무료|bãi|lot\b/iu.test(gtD.gia), gtD.gia.replace(/\s+/g, ' ').slice(0, 160));
+  ok('Hỏi đáp gửi xe không thêm điều Khánh chưa nói: không loại xe, không số tiền, không tên bãi',
+     !/xe máy|ô tô|oto|motorbike|\bcars?\b|오토바이|자동차|\d|VND/iu.test(gtD.xe), gtD.xe.replace(/\s+/g, ' ').slice(0, 160));
   ok('Hỏi đáp giá nằm ngoài cổng: không phụ thuộc giờ / kênh đặt bàn (luôn in), cùng chỗ gửi xe',
      !/\{cauGio && \([\s\S]{0,80}hdGiaH/.test(denBeeftown) && !/\{coKenh && \([\s\S]{0,80}hdGiaH/.test(denBeeftown) && !/\{coKenh && \([\s\S]{0,80}hdXeH/.test(denBeeftown));
   for (const nn of NGON_NGU) {
