@@ -286,4 +286,4 @@ await nhom('6 · MANIFEST, HEADER, TRANG ĐẶT BÀN', async () => {
   ok('Nhắc Edge Function qua waitUntil, có hạn giờ', /waitUntil/.test(route) && /AbortSignal\.timeout/.test(route));
 });
 
-ketThuc('THÔNG BÁO ĐẶT BÀN TRÊN ĐIỆN THOẠI PHÍA WEB');
+process.exit(ketThuc('THÔNG BÁO ĐẶT BÀN TRÊN ĐIỆN THOẠI PHÍA WEB'));

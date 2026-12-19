@@ -205,7 +205,7 @@ export interface TinChoJsonLd {
  *   · validThrough = hạn nộp (han_nop) của tin, khi có; không bịa hạn.
  *   · employmentType theo loai_hop_dong; chưa chốt thì bỏ trường.
  *   · KHÔNG baseSalary: trang chỉ hiện lương khi đã duyệt, và chưa có tin nào ghi (khai lương không hiện trên trang là sai chính sách).
- *   · KHÔNG phường: jobLocation dùng đúng địa chỉ cấu trúc của cả web (diaChiCoCauTruc).
+ *   · jobLocation dùng đúng địa chỉ cấu trúc của cả web (diaChiCoCauTruc), kể cả addressLocality "Phường Sài Gòn".
  *   · directApply: form nộp hồ sơ nằm ngay trang này.
  */
 export function tinTuyenDungJsonLd(

@@ -127,6 +127,9 @@
  *       hỏi bàn nhanh của trang chủ đã mang nguồn, tắt JavaScript + "Xem ngày này"; nguồn dài có thẻ HTML thành chữ trơn
  *       100 ký tự; database 500 rồi gửi lại vẫn mang nguồn, khung lỗi không đổi. Ba khóa đi thành bộ: địa chỉ mang một
  *       khóa thì không lấy hai khóa kia từ bản nháp của lượt vào trước.
+ *  19b. Sổ nguồn của thẻ (0135, lib/so-nguon.ts), 1366 px: ChatGPT → trang chủ / Thực đơn / bài viết / hỏi bàn nhanh /
+ *       đổi ngôn ngữ → Đặt bàn giữ chatgpt.com (cách utm, trang dẫn tới chatgpt.com); Google, Tripadvisor không utm →
+ *       tên miền, cách referrer; vào thẳng → mọi cột trống; nguồn đầu tiên giữ khi có lượt sau; thẻ mới là sổ mới.
  *  20. Trang chủ hướng A (Khánh chọn 07/12/2026) ở 390 × 844 — rong, day-du, dat-ban-dong, mua-thit-mo, -nam-goi,
  *       -het-quay, -loi × vi/en/ko: ô lối tắt Thực đơn luôn có, ô Mua thịt về chỉ khi trang đó nhận đơn, dòng phụ «5 gói
  *       bò, mỗi gói 150 g» chỉ với năm gói bò 150 g; dải đặt bàn nhanh (form mở) mở bằng «Gửi ngày, giờ, số người», GET
@@ -169,7 +172,7 @@ const CHUP = process.argv.includes('--chup');
 
 // Câu chữ đọc từ chính thư viện của trang (Node ≥ 22.18 đọc thẳng .ts) — đổi chữ ở lib
 // thì phép thử đổi theo, không phải chép tay hai nơi.
-const { CAP_DUONG_DAN, NGON_NGU, chu, duongDanTuongUng, cauLoiDatabase, DIA_CHI_NHA_HANG, PHAP_NHAN } =
+const { CAP_DUONG_DAN, NGON_NGU, chu, duongDanTuongUng, cauLoiDatabase, DIA_CHI_MAN_DAU, DIA_CHI_NHA_HANG, PHAP_NHAN } =
   await import(pathToFileURL(join(WEB, 'src', 'lib', 'chu.ts')).href);
 const { NHAN_MON, CAU_NHOM, dinhDangGia } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'thuc-don.ts')).href);
 /** Giá đã duyệt in trên trang Thực đơn: đúng một số tiền "239.000 đ" (dinhDangGia) — bộ quét chữ cấm miễn đúng dạng đó. */
@@ -869,8 +872,8 @@ try {
     // Gỡ bản công bố (về day-du: dia_chi_hien_thi là null) → trang in lại địa chỉ cố định trong mã, ở cùng các chỗ đó.
     mayGia.datKichBan('day-du');
     await page.goto(goc + '/', { waitUntil: 'load' });
-    ok(`day-du /: chưa công bố địa chỉ → màn đầu, khối địa chỉ, chân trang, JSON-LD in địa chỉ cố định "${DIA_CHI_NHA_HANG}"`,
-       await chuCua('main .kmd-dia-chi') === `${chu('vi').tang3} · ${DIA_CHI_NHA_HANG.replace(/^Tầng 3, /, '')}`
+    ok(`day-du /: chưa công bố địa chỉ → khối địa chỉ, chân trang, JSON-LD in địa chỉ cố định "${DIA_CHI_NHA_HANG}"; màn đầu in "${DIA_CHI_MAN_DAU}" (khu vực Quận 1 cũ, không phường)`,
+       DIA_CHI_MAN_DAU === '63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM' && await chuCua('main .kmd-dia-chi') === `${chu('vi').tang3} · ${DIA_CHI_MAN_DAU}`
          && await chuCua('main .lt3 .lt3-dc') === DIA_CHI_NHA_HANG && await chuCua('footer address p[lang="vi"]') === DIA_CHI_NHA_HANG
          && DIA_CHI_NHA_HANG.startsWith((await jsonLd())?.streetAddress ?? '?') && !motDong(await chuTrang()).includes('phường Thử'),
        [await chuCua('main .kmd-dia-chi'), await chuCua('main .lt3 .lt3-dc'), await chuCua('footer address p[lang="vi"]'), JSON.stringify(await jsonLd())].join(' | '));
@@ -4164,11 +4167,17 @@ try {
            daDoi && JSON.stringify(nguonGui(ts)) === JSON.stringify(NGUON) && ts?.p_ngay === ngayMai, JSON.stringify(ts));
         ok(`${hoiBan}: địa chỉ trang sau khi đổi ngày vẫn mang nguồn`, JSON.stringify(nguonTrenDiaChi(diaChiSauDoi)) === JSON.stringify(NGUON), diaChiSauDoi);
 
-        // (b) Không nguồn: ba cột để trống như trước.
-        await p.goto(goc + hoiBan, { waitUntil: 'load' });
-        await dien(p, hb);
-        await hb.gui();
-        ok(`${hoiBan} (không có nguồn) → ba cột nguồn để trống`, JSON.stringify(nguonGui(goiDatBanCuoi())) === JSON.stringify(RONG),
+        // (b) Không nguồn, ở thẻ MỚI: ba cột để trống như trước. (Cùng thẻ thì từ 0135 sổ nguồn của thẻ giữ nguồn của lượt
+        // vào trước — nhóm 19b.)
+        const theMoi = await moi();
+        try {
+          await theMoi.p.goto(goc + hoiBan, { waitUntil: 'load' });
+          await dien(theMoi.p, theMoi.hb);
+          await theMoi.hb.gui();
+        } finally {
+          await theMoi.c.close();
+        }
+        ok(`${hoiBan} (thẻ mới, không có nguồn) → ba cột nguồn để trống`, JSON.stringify(nguonGui(goiDatBanCuoi())) === JSON.stringify(RONG),
            JSON.stringify(goiDatBanCuoi()));
 
         // (c) Vào từ hỏi bàn nhanh của trang chủ đã mang nguồn: ngày, số người và nguồn cùng sang trang Đặt bàn.
@@ -4201,6 +4210,10 @@ try {
         ok(`${hoiBan} tắt JavaScript: "Xem ngày này" giữ nguồn trên địa chỉ trang; yêu cầu ghi nguồn và đúng ngày ${ngayMai}`,
            JSON.stringify(nguonTrenDiaChi(diaChi)) === JSON.stringify(NGUON) && new URL(diaChi).searchParams.get('ngay') === ngayMai
              && JSON.stringify(nguonGui(ts)) === JSON.stringify(NGUON) && ts?.p_ngay === ngayMai, `${diaChi} · ${JSON.stringify(ts)}`);
+        // 0135: không JavaScript thì không có sổ nguồn — máy chủ ghi cách "utm" vì địa chỉ mang nguồn, nguồn đầu tiên trống.
+        ok(`${hoiBan} tắt JavaScript: cách biết nguồn "utm" (máy chủ dựng), nguồn đầu tiên và trang dẫn tới để trống`,
+           ts?.p_nguon_cach === 'utm' && ts?.p_nguon_dau_source == null && ts?.p_nguon_dau_cach == null && ts?.p_trang_gioi_thieu == null,
+           JSON.stringify(ts));
       } finally {
         await c.close();
       }
@@ -4267,6 +4280,108 @@ try {
     } finally {
       await c.close();
       mayGia.datKichBan('day-du');
+    }
+  });
+
+  // =========================================================================
+  // Sổ nguồn của thẻ trình duyệt (Khánh 18/12/2026 "Duyệt, làm PR", migration 0135, lib/so-nguon.ts). Audit 18/12 đo trên
+  // trang thật: khách từ ChatGPT vào trang chủ, thực đơn hay bài viết rồi mới bấm Đặt bàn, khách từ Google hay
+  // Tripadvisor không có utm, khách đổi ngôn ngữ — database đều ghi trống. Nay layout ghi lượt vào có nguồn (utm, hay
+  // trang NGOÀI dẫn tới) vào sessionStorage; form hỏi bàn gửi nguồn gần nhất, nguồn đầu tiên, cách biết nguồn, tên miền
+  // trang dẫn tới. Vào thẳng thì mọi thứ trống: không đoán. Cùng các hành trình của audit (08_hanh_trinh), ở 1366 px.
+  await nhom('19b · SỔ NGUỒN CỦA THẺ: CHATGPT → TRANG CHỦ / THỰC ĐƠN / BÀI VIẾT → ĐẶT BÀN, GOOGLE VÀ TRIPADVISOR KHÔNG UTM, ĐỔI NGÔN NGỮ, VÀO THẲNG', async () => {
+    mayGia.datKichBan('day-du');
+    const NGUON_MOI = ['p_utm_source', 'p_utm_medium', 'p_utm_campaign', 'p_nguon_cach', 'p_trang_gioi_thieu',
+      'p_nguon_dau_source', 'p_nguon_dau_medium', 'p_nguon_dau_campaign', 'p_nguon_dau_cach'];
+    const nguonGui = ts => ts && Object.fromEntries(NGUON_MOI.map(k => [k, ts[k] ?? null]));
+    const CHATGPT = { p_utm_source: 'chatgpt.com', p_utm_medium: null, p_utm_campaign: null, p_nguon_cach: 'utm', p_trang_gioi_thieu: 'chatgpt.com',
+      p_nguon_dau_source: 'chatgpt.com', p_nguon_dau_medium: null, p_nguon_dau_campaign: null, p_nguon_dau_cach: 'utm' };
+    const theoTrang = (mien) => ({ p_utm_source: mien, p_utm_medium: 'referral', p_utm_campaign: null, p_nguon_cach: 'referrer',
+      p_trang_gioi_thieu: mien, p_nguon_dau_source: mien, p_nguon_dau_medium: 'referral', p_nguon_dau_campaign: null, p_nguon_dau_cach: 'referrer' });
+    const TRONG = Object.fromEntries(NGUON_MOI.map(k => [k, null]));
+
+    /** Một thẻ mới; vào `vao` với trang dẫn tới `referer`; bấm lần lượt các link `buoc`; gửi form ở trang cuối. */
+    const hanhTrinh = async (ten, { vao, referer, buoc = [], mong, them }) => {
+      const c = await trinhDuyet.newContext({ viewport: { width: 1366, height: 900 } });
+      const p = await c.newPage();
+      const loiJs = [];
+      p.on('pageerror', e => loiJs.push(e.message));
+      const duong = [];
+      const ghi = () => { const u = new URL(p.url()); duong.push(u.pathname + u.search); };
+      try {
+        await p.goto(goc + vao, { waitUntil: 'load', referer });
+        ghi();
+        for (const chon of buoc) {
+          const hien = p.locator(chon).filter({ visible: true });
+          if (await hien.count()) await Promise.all([p.waitForNavigation({ waitUntil: 'load', timeout: 30000 }), hien.first().click()]);
+          else {
+            // Link nằm trong bảng gập (đổi ngôn ngữ ở 1366 px): đi theo href của nó, trang dẫn tới là trang đang mở —
+            // đúng như trình duyệt khi bấm.
+            const href = await p.locator(chon).first().getAttribute('href');
+            await p.goto(new URL(href, p.url()).href, { waitUntil: 'load', referer: p.url() });
+          }
+          ghi();
+        }
+        if (them) await them(p);
+        const hb = hoiBanTrong(p);
+        await hb.chonGio('18:00:00');
+        await p.fill('form[data-hoi-ban] [name="ho_ten"]', KHACH.ho_ten);
+        await p.fill('form[data-hoi-ban] [name="sdt"]', KHACH.sdt);
+        const demTruoc = mayGia.dem().tao_dat_ban ?? 0;
+        await hb.gui();
+        const ts = goiDatBanCuoi();
+        ok(`${ten} (${duong.join(' → ')}): database nhận ${JSON.stringify(Object.fromEntries(Object.entries(mong).filter(([, v]) => v !== null)))}`,
+           (mayGia.dem().tao_dat_ban ?? 0) === demTruoc + 1 && JSON.stringify(nguonGui(ts)) === JSON.stringify(mong),
+           JSON.stringify(nguonGui(ts)));
+        ok(`${ten}: không lỗi JavaScript`, loiJs.length === 0, loiJs.join(' | '));
+      } finally {
+        await c.close();
+      }
+    };
+
+    const U = 'utm_source=chatgpt.com';
+    await hanhTrinh('ChatGPT → trang chủ → nút Đặt bàn', { vao: `/?${U}`, referer: 'https://chatgpt.com/', buoc: ['a[href="/dat-ban"]'], mong: CHATGPT });
+    await hanhTrinh('ChatGPT → trang chủ → Thực đơn → Đặt bàn', { vao: `/?${U}`, referer: 'https://chatgpt.com/',
+      buoc: ['a[href="/thuc-don"]', 'a[href="/dat-ban"]'], mong: CHATGPT });
+    await hanhTrinh('ChatGPT → bài kiến thức → Đặt bàn', { vao: `/kien-thuc/thit-bo-mat-la-gi?${U}`, referer: 'https://chatgpt.com/',
+      buoc: ['a[href="/dat-ban"]'], mong: CHATGPT });
+    await hanhTrinh('ChatGPT → trang chủ → thanh hỏi bàn nhanh (utm mang theo trên địa chỉ, vẫn giữ trang dẫn tới chatgpt.com)',
+      { vao: `/?${U}`, referer: 'https://chatgpt.com/', buoc: ['main .kmd form.kmd-hoi button[type="submit"]'], mong: CHATGPT });
+    await hanhTrinh('ChatGPT → /dat-ban có utm → đổi sang English', { vao: `/dat-ban?${U}`, referer: 'https://chatgpt.com/',
+      buoc: ['a.doi-ngon-ngu[lang="en"]'], mong: CHATGPT });
+    await hanhTrinh('ChatGPT → trang chủ → English → Book', { vao: `/?${U}`, referer: 'https://chatgpt.com/',
+      buoc: ['a.doi-ngon-ngu[lang="en"]', 'a[href="/en/book"]'], mong: CHATGPT });
+    await hanhTrinh('Google (không utm, chỉ trang dẫn tới https://www.google.com/search?q=…) → trang chủ → Đặt bàn',
+      { vao: '/', referer: 'https://www.google.com/search?q=beeftown', buoc: ['a[href="/dat-ban"]'], mong: theoTrang('google.com') });
+    await hanhTrinh('Tripadvisor (không utm) → /en/menu → Book', { vao: '/en/menu', referer: 'https://www.tripadvisor.com/Restaurant_Review-x',
+      buoc: ['a[href="/en/book"]'], mong: theoTrang('tripadvisor.com') });
+    await hanhTrinh('Vào thẳng /dat-ban (không utm, không trang dẫn tới) → mọi cột nguồn trống, không đoán', { vao: '/dat-ban', mong: TRONG });
+    await hanhTrinh('ChatGPT trước, cùng thẻ sau đó vào từ link Facebook có utm → gần nhất Facebook, đầu tiên vẫn ChatGPT',
+      { vao: `/?${U}`, referer: 'https://chatgpt.com/', mong: { ...CHATGPT, p_utm_source: 'facebook', p_utm_medium: 'social', p_trang_gioi_thieu: 'l.facebook.com' },
+        them: async (p) => {
+          await p.goto(`${goc}/thuc-don?utm_source=facebook&utm_medium=social`, { waitUntil: 'load', referer: 'https://l.facebook.com/' });
+          await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), p.locator('a[href="/dat-ban"]').filter({ visible: true }).first().click()]);
+        } });
+    await hanhTrinh('Google Maps có utm, cùng thẻ vào lại /dat-ban không utm (gõ tay, bookmark) → vẫn google / maps / gbp',
+      { vao: '/?utm_source=google&utm_medium=maps&utm_campaign=gbp', mong: { p_utm_source: 'google', p_utm_medium: 'maps', p_utm_campaign: 'gbp',
+        p_nguon_cach: 'utm', p_trang_gioi_thieu: null, p_nguon_dau_source: 'google', p_nguon_dau_medium: 'maps', p_nguon_dau_campaign: 'gbp', p_nguon_dau_cach: 'utm' },
+        them: async (p) => { await p.goto(`${goc}/dat-ban`, { waitUntil: 'load' }); } });
+
+    // Thẻ mới là sổ mới: sessionStorage không sang thẻ khác, không cookie nào được đặt.
+    const c = await trinhDuyet.newContext({ viewport: { width: 1366, height: 900 } });
+    try {
+      const p = await c.newPage();
+      await p.goto(`${goc}/?${U}`, { waitUntil: 'load', referer: 'https://chatgpt.com/' });
+      const so = await p.evaluate(() => sessionStorage.getItem('bt-nguon'));
+      const p2 = await c.newPage();
+      await p2.goto(`${goc}/dat-ban`, { waitUntil: 'load' });
+      const so2 = await p2.evaluate(() => sessionStorage.getItem('bt-nguon'));
+      const banh = (await c.cookies()).map(k => k.name);
+      ok('sổ "bt-nguon" của thẻ ChatGPT có chatgpt.com; thẻ thứ hai mở thẳng /dat-ban không có sổ; nguồn không nằm trong cookie nào',
+         /"source":"chatgpt.com"/.test(so ?? '') && /"ref":"chatgpt.com"/.test(so ?? '') && so2 === null && !banh.some(n => /nguon|^bt-/i.test(n)),
+         `${so} · ${so2} · ${JSON.stringify(banh)}`);
+    } finally {
+      await c.close();
     }
   });
 

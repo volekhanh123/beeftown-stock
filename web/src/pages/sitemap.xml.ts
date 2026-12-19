@@ -10,10 +10,14 @@
  * Mục Kiến thức thịt bò (lib/kien-thuc.ts) đọc từ BAI_KIEN_THUC: chỉ bài đã tới ngày đăng (giờ Việt Nam), và /kien-thuc chỉ khi
  * có ít nhất một bài như vậy — cùng điều kiện với hai trang của mục, nên sitemap không bao giờ trỏ vào trang "Không có trang này". Mục chỉ có
  * tiếng Việt: không xhtml:link sang thứ tiếng khác. lastmod là ngày sửa của bài (mới nhất trong các bài cho trang danh sách).
+ *
+ * lastmod của trang ba thứ tiếng (GEO 18/12/2026): CHỈ trang có ngày sửa thật được giữ trong mã — NGAY_SUA_THEO_TRANG
+ * (lib/ngay-sua-trang.ts, đọc chú thích ở đó). Trang khác không ghi lastmod: không lấy ngày build hay ngày deploy.
  */
 import type { APIRoute } from 'astro';
 import { CAP_DUONG_DAN, NGON_NGU, duongDanTuongUng } from '../lib/chu';
 import { urlSitemapKienThuc } from '../lib/kien-thuc';
+import { NGAY_SUA_THEO_TRANG } from '../lib/ngay-sua-trang';
 
 export const GET: APIRoute = ({ site }) => {
   const goc = site?.origin ?? '';
@@ -28,9 +32,11 @@ export const GET: APIRoute = ({ site }) => {
       ...ban.map(({ ng, d }) => `    <xhtml:link rel="alternate" hreflang="${ng}" href="${goc}${d}"/>`),
       `    <xhtml:link rel="alternate" hreflang="x-default" href="${goc}${vi}"/>`,
     ].join('\n');
+    const ngaySua = NGAY_SUA_THEO_TRANG[vi];
     return ban.map(({ d }) =>
       `  <url>\n` +
       `    <loc>${goc}${d}</loc>\n` +
+      (ngaySua ? `    <lastmod>${ngaySua}</lastmod>\n` : '') +
       `${lienKet}\n` +
       `  </url>`,
     );

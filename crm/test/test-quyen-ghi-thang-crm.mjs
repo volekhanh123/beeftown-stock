@@ -269,7 +269,9 @@ await nhom('8 · CỔNG — mọi hàm definer authenticated gọi được ph�
     la_chu_so_huu: 'policy', la_nhan_su_ngoai_crm: 'policy', nhan_su_hien_tai: 'policy',
     crm_cn_duoc: 'policy',   // 0070 — mảng chi nhánh CRM của người gọi; test-quyen-doc-crm.mjs mục 3
     // Hàm trigger — Postgres không cho gọi thẳng. dat_ban_kiem_sua: 0069, test-quyen-chi-nhanh-crm.mjs mục 5.
+    // dat_ban_khoa_nguon_dau: 0135, test-cong-khai-nguon-khach.mjs mục 11 (nhân viên sửa nguồn bị từ chối).
     chan_vai_ngoai_crm: 'trigger', ho_so_kiem_tra_vong_doi: 'trigger', dat_ban_kiem_sua: 'trigger',
+    dat_ban_khoa_nguon_dau: 'trigger',
     // Tự kiểm vai ở đầu thân hàm (kiểm thử: test-quyen-ham-crm.mjs, test-tuyen-dung.mjs, test-cong-khai.mjs,
     // test-suc-khoe.mjs, mục 7 ở trên).
     ghi_luot_ghe: 'tu_kiem_vai', tim_hoac_tao_khach: 'tu_kiem_vai', xep_hang_gui_tin: 'tu_kiem_vai',

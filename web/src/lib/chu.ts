@@ -19,9 +19,9 @@
  *     và priceRange của JSON-LD, không ở file này; xem KHOANG_GIA_DA_DUYET trong chuoi-cam.js
  *   · "rẻ", lợi thế giá, "best beef in town", "số một", "duy nhất"
  *   · Wagyu, MB9, số ngày ủ, nguồn gốc hay grade thịt
- *   · phòng riêng, lối cho xe lăn — chưa xác nhận. (Chỗ gửi xe: Khánh nói 24/11/2026 "ngay trước nhà hàng" — chỉ đúng câu
- *     đó, ở hỏi đáp trang Đến Beeftown; không thêm loại xe, phí hay tên bãi)
- *   · tên phường của nhà hàng — chưa có giấy xác nhận (xem DIA_CHI_PHAN); "Quận 1 cũ" thì được ghi
+ *   · phòng riêng, lối cho xe lăn — chưa xác nhận. (Chỗ gửi xe: lời Khánh 18/12/2026 "miễn phí ngay trước nhà hàng, hết
+ *     chỗ thì bãi bên cạnh có tính phí" — chỉ đúng câu đó, ở hỏi đáp trang Đến Beeftown; không thêm loại xe, tên bãi, số tiền)
+ *   · tên phường nào khác "phường Sài Gòn" (Khánh xác nhận 12/12/2026, xem DIA_CHI_PHAN); "Quận 1 cũ" thì được ghi
  *   · kinh nghiệm 25 năm của John và Sang gán cho Khánh
  *   · than hoa, than củi — nhà hàng nướng bằng vỉ gas đặt trên bàn
  */
@@ -92,16 +92,21 @@ export const PHAP_NHAN = {
  * trong DIA_CHI_NHA_HANG (mọi chỗ in địa chỉ), diaChiNgan và các thẻ mô tả; JSON-LD giữ streetAddress
  * là "Tầng 3, 63 Hồ Tùng Mậu" vì schema.org không có trường quận (addressLocality là chỗ của phường).
  *
- * KHÔNG CÓ TÊN PHƯỜNG: phường của 63 Hồ Tùng Mậu chưa có giấy xác nhận, nên không
- * ghi ở đâu cả — trang, thẻ mô tả, JSON-LD. Địa chỉ này KHÔNG liên quan tới
- * PHAP_NHAN.diaChi ở trên. Khi có giấy, sửa CÙNG LÚC:
- *   · mã: thêm khóa phuong vào đây, ghép vào DIA_CHI_NHA_HANG, khai addressLocality
- *     trong diaChiCoCauTruc() (lib/trang-cong-khai.ts);
- *   · kiểm thử: crm/test/test-cong-khai-dia-diem.mjs nhóm 4, test-cong-khai-trang-chu.mjs
- *     nhóm 4, luật PHUONG_QUAN và bảng câu thử trong web/kiem-tra/mau-dia-diem.mjs (cả
- *     test-cong-khai-cau-chu.mjs nhóm 7 chạy luật đó), kiểm tra JSON-LD trong
- *     web/kiem-tra/trinh-duyet.mjs, địa chỉ thử trong web/kiem-tra/thu-day-du.mjs nhóm 7;
- *   · tài liệu: THUONG-HIEU.md mục 6, AGENTS.md mục "Địa điểm", web/THIET-KE.md mục 10.
+ * PHƯỜNG SÀI GÒN — ĐƯỢC GHI (Khánh xác nhận 12/12/2026: "Đúng, phường Sài Gòn"). Từ đợt sáp nhập
+ * tháng 7/2025, 63 Hồ Tùng Mậu thuộc phường Sài Gòn; hồ sơ Google của quán cũng ghi Sài Gòn.
+ * ĐỊA CHỈ ĐẦY ĐỦ (Khánh chốt 18/12/2026): "Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, TP.HCM" — khối địa chỉ,
+ * chân trang, mọi chỗ in DIA_CHI_NHA_HANG; JSON-LD khai streetAddress "Tầng 3, 63 Hồ Tùng Mậu", addressLocality
+ * "Phường Sài Gòn" (diaChiCoCauTruc() trong lib/trang-cong-khai.ts). Địa chỉ đầy đủ KHÔNG còn vế "Quận 1 cũ".
+ * "Quận 1 cũ" vẫn ở những chỗ nói khu vực, vì khách tìm bằng "Quận 1": dòng địa chỉ màn đầu trang chủ
+ * (DIA_CHI_MAN_DAU: "63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM", Khánh duyệt 18/12/2026), câu đầu đoạn giới thiệu trang
+ * chủ, tiêu đề, thẻ mô tả, bản en ("former District 1") và ko ("구 1군"). Chỉ đúng cách viết tiếng Việt
+ * "phường Sài Gòn" được qua luật PHUONG_QUAN (web/kiem-tra/mau-dia-diem.mjs); "P. Sài Gòn", "Saigon Ward",
+ * phường hay quận nào khác vẫn bị bắt. Bản ngắn diaChiNgan, tiêu đề và thẻ mô tả không ghi phường. Địa chỉ
+ * này KHÔNG liên quan tới PHAP_NHAN.diaChi ở trên.
+ *
+ * Bản công bố trong /noi-bo (khóa dia_chi_hien_thi) vẫn thắng mọi chỗ in địa chỉ (diaChi() của
+ * lib/trang-cong-khai.ts). Ngày 18/12/2026 trang thật chưa có bản công bố (JSON-LD streetAddress là bản tách
+ * từ hằng này), nên hằng dưới đây là địa chỉ khách thấy.
  *
  * Điều đã biết về đường đến chỉ có: lối vào riêng ngay cạnh GS25 (Khánh quyết
  * 09/10/2026), khách đi thang máy lên tầng 3 (Khánh xác nhận 11/10/2026: địa điểm có
@@ -111,10 +116,13 @@ export const PHAP_NHAN = {
  */
 export const DIA_CHI_PHAN = {
   duong: 'Tầng 3, 63 Hồ Tùng Mậu',
+  phuong: 'phường Sài Gòn',
   khu: 'Quận 1 cũ',
   thanhPho: 'TP.HCM',
 } as const;
-export const DIA_CHI_NHA_HANG = `${DIA_CHI_PHAN.duong}, ${DIA_CHI_PHAN.khu}, ${DIA_CHI_PHAN.thanhPho}`;
+export const DIA_CHI_NHA_HANG = `${DIA_CHI_PHAN.duong}, ${DIA_CHI_PHAN.phuong}, ${DIA_CHI_PHAN.thanhPho}`;
+/** Dòng địa chỉ màn đầu trang chủ khi chưa có bản công bố: bỏ "Tầng 3" (đã in đậm ngay trước), giữ khu vực. */
+export const DIA_CHI_MAN_DAU = `${DIA_CHI_PHAN.duong.replace(/^Tầng 3,\s*/u, '')}, ${DIA_CHI_PHAN.khu}, ${DIA_CHI_PHAN.thanhPho}`;
 
 /**
  * Mọi ngôn ngữ của trang công khai. Thứ tự này cũng là thứ tự cột của
@@ -160,8 +168,10 @@ const VI = {
   // không trên ảnh: đoạn dài ở màn đầu đẩy ảnh tải ngay xuống dưới màn hình đầu 360 × 740px (do-giao-dien.mjs). "{diaChi}"
   // (chỉ bản tiếng Việt) được thay bằng địa chỉ đang in trên trang — bản công bố trong /noi-bo nếu có (diaChi, lib/trang-cong-khai.ts).
   gioiThieuNhaHang:
-    'Beeftown là nhà hàng bò nướng tại bàn ở {diaChi}. Bạn chọn khay bò đã cắt sẵn tại quầy, xem giá trên nhãn từng khay ' +
-    'rồi cả bàn cùng nướng kiểu Hàn Quốc tại bàn. Nhân viên quầy gợi ý phần hợp gu khi bạn cần.',
+    // Câu Khánh đưa 18/12/2026, dùng nguyên văn; vế địa chỉ giữ "{diaChi}" (bản công bố trong /noi-bo thắng) nên đọc
+    // ra "Nhà hàng nằm ở Tầng 3, 63 Hồ Tùng Mậu, phường Sài Gòn, TP.HCM." thay cho "tầng 3, số 63 Hồ Tùng Mậu, phường Sài Gòn".
+    'Beeftown là nhà hàng bò nướng kiểu Hàn Quốc tại khu vực Quận 1 cũ, TP.HCM. Nhà hàng nằm ở {diaChi}. ' +
+    'Bạn tự chọn những khay thịt bò đã cắt sẵn tại quầy, xem trọng lượng và giá trên từng nhãn rồi cùng nhau nướng tại bàn.',
   // Màn đầu: thanh đặt bàn nhanh (ngày, số người → trang Đặt bàn).
   hoiBanNhanh: 'Đặt bàn nhanh',
   ngayDen: 'Ngày đến',

@@ -31,9 +31,10 @@
  *      riêng ngay cạnh GS25; có thang máy: Khánh xác nhận 11/10/2026): chân trang có "63 Hồ Tùng
  *      Mậu"; trang chủ, Đến Beeftown, Hỏi bàn in đúng từng chữ câu chỉ đường đang
  *      dùng TRONG nội dung chính (chữ của câu là Claude đề xuất, chờ Khánh duyệt);
- *      JSON-LD ghi streetAddress "Tầng 3, 63 Hồ Tùng Mậu", không có tên phường; ngoài
- *      dòng pháp nhân, cả trang không còn địa chỉ nào khác và không ghi tên phường,
- *      quận nào (trừ "Quận 1 cũ", Khánh quyết 23/11/2026: chân trang ghi khu vực đó);
+ *      JSON-LD ghi streetAddress "Tầng 3, 63 Hồ Tùng Mậu", addressLocality "Phường Sài Gòn"
+ *      (Khánh xác nhận 12/12/2026); ngoài dòng pháp nhân, cả trang không còn địa chỉ nào khác
+ *      và không ghi tên phường, quận nào (trừ "phường Sài Gòn" và "Quận 1 cũ", Khánh quyết
+ *      23/11/2026: chân trang ghi khu vực đó);
  *      không còn chữ về cầu thang bộ. Mẫu tìm chữ sai: mau-dia-diem.mjs.
  *      SEO 23/11/2026: mọi trang preload phông Montserrat tự phát (không stylesheet Google
  *      cho Montserrat), JSON-LD không khai giờ khi giờ chưa công bố, trang chủ có dòng hiệu
@@ -290,6 +291,7 @@ const CAU_CHI_DUONG = {
 };
 const DUONG_NHA_HANG = '63 Hồ Tùng Mậu';
 const DIA_CHI_JSON_LD = 'Tầng 3, 63 Hồ Tùng Mậu';
+const PHUONG_JSON_LD = 'Phường Sài Gòn';   // Khánh xác nhận 12/12/2026
 // Mẫu tìm chữ sai về địa điểm nằm ở mau-dia-diem.mjs (dùng chung với hai file test của crm, có bảng
 // câu thử). Sau khi bỏ dòng pháp nhân ở trên, cả trang không được còn tên đường, tên phường của địa
 // chỉ khác — kể cả trong thẻ mô tả, JSON-LD, alt ảnh — và chữ khách đọc không được có vế phường / quận
@@ -514,8 +516,8 @@ try {
           ok(`${nhan}: ảnh minh họa dưới màn hình đầu có loading="lazy"`, !them.anhKhongLazy.length, them.anhKhongLazy.slice(0, 3).join(' | ')),
           ...Object.entries(PHEP_DO).map(([khoa, ten]) =>
             ok(`${nhan}: ${ten}`, giaoDien[khoa]?.length === 0, (giaoDien[khoa] ?? ['không đo được']).slice(0, 4).join(' | '))),
-          ok(`${nhan}: chân trang có địa chỉ "${DUONG_NHA_HANG}" kèm khu vực "Quận 1 cũ" (bản build không database) và câu chỉ đường`,
-             them.chuChan.includes(DUONG_NHA_HANG) && (URL_NGOAI || them.chuChan.includes('Quận 1 cũ'))
+          ok(`${nhan}: chân trang có địa chỉ "${DUONG_NHA_HANG}" kèm "phường Sài Gòn" (bản build không database; địa chỉ đầy đủ không còn vế "Quận 1 cũ", Khánh chốt 18/12/2026) và câu chỉ đường`,
+             them.chuChan.includes(DUONG_NHA_HANG) && (URL_NGOAI || them.chuChan.includes('phường Sài Gòn'))
                && motDong(them.chuChan).includes(CAU_CHI_DUONG[ngonNguCua(duong)]),
              motDong(them.chuChan).slice(0, 200)),
           // SEO 23/11/2026: phông Montserrat tự phát (preload bộ latin, không stylesheet Google cho Montserrat); JSON-LD
@@ -536,12 +538,11 @@ try {
             : []),
           // Trang thật (--url) có thể đang in bản công bố của /noi-bo: cả dòng đó nằm ở streetAddress, nên chỉ
           // đòi có "63 Hồ Tùng Mậu". Bản build không database thì phải đúng từng trường của địa chỉ cố định.
-          ok(`${nhan}: JSON-LD ghi streetAddress "${DIA_CHI_JSON_LD}", không có tên phường`,
+          ok(`${nhan}: JSON-LD ghi streetAddress "${DIA_CHI_JSON_LD}", addressLocality "${PHUONG_JSON_LD}"`,
              typeof them.diaChiJsonLd?.streetAddress === 'string'
                && (URL_NGOAI
                  ? them.diaChiJsonLd.streetAddress.includes(DUONG_NHA_HANG)
-                 : them.diaChiJsonLd.streetAddress === DIA_CHI_JSON_LD && !('addressLocality' in them.diaChiJsonLd)
-                   && !/phường/iu.test(JSON.stringify(them.diaChiJsonLd)))
+                 : them.diaChiJsonLd.streetAddress === DIA_CHI_JSON_LD && them.diaChiJsonLd.addressLocality === PHUONG_JSON_LD)
                && !TEN_DIA_CHI_KHAC.tim(JSON.stringify(them.diaChiJsonLd)) && !SO_NHA_KHAC.tim(JSON.stringify(them.diaChiJsonLd)),
              JSON.stringify(them.diaChiJsonLd)),
           ok(`${nhan}: ngoài dòng pháp nhân (có đúng một lần), cả trang không còn địa chỉ nào khác ${DUONG_NHA_HANG}`,
@@ -2693,7 +2694,8 @@ try {
       // [href, có data-nhan-tin, sự kiện mong đợi]
       const LINK_GA4 = [['tel:+84283822123', false, 'bam_goi'], ['https://zalo.me/1234567890', false, 'bam_zalo'],
         ['https://m.me/beeftownvn', false, 'bam_messenger'], ['https://www.facebook.com/beeftownvn', true, 'bam_messenger'],
-        ['https://www.facebook.com/beeftownvn', false, null], ['mailto:a@b.example', true, null], ['/thuc-don', false, null]];
+        ['https://www.facebook.com/beeftownvn', false, null], ['mailto:a@b.example', true, null], ['/thuc-don', false, null],
+        ['https://maps.app.goo.gl/VLgAW3VuVDaRmyV19', false, 'bam_chi_duong'], ['/dat-ban', false, 'bam_dat_ban'], ['/en/book#hb-gio', false, 'bam_dat_ban']];
       await page.evaluate(ds => {
         const hop = document.createElement('div');
         hop.id = 'thu-ga4';
@@ -2722,7 +2724,7 @@ try {
           if (!dung) sai.push(`${nut} ${href}${nhanTin ? ' (nhắn tin)' : ''}: ${JSON.stringify(moi)}`);
         }
       }
-      ok(`${duong}: bấm tel: → bam_goi, Zalo → bam_zalo, m.me và nút nhắn tin Facebook → bam_messenger, một lần, chỉ tới ${MA_GA4}; Facebook để theo dõi, email, link trong trang → không`,
+      ok(`${duong}: bấm tel: → bam_goi, Zalo → bam_zalo, m.me và nút nhắn tin Facebook → bam_messenger, Google Maps → bam_chi_duong, link trang Đặt bàn → bam_dat_ban, một lần, chỉ tới ${MA_GA4}; Facebook để theo dõi, email, link trong trang khác → không`,
          sai.length === 0, sai.join(' | '));
       await page.close();
     }

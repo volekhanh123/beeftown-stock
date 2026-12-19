@@ -23,7 +23,7 @@
  *   Chữ của tám trang chính sách (web/src/lib/chinh-sach.ts — dữ liệu, không nằm trong file .astro) cũng
  *   được đọc và chạy qua đủ các bất biến dưới đây, như một file công khai.
  *   7. Địa điểm: không câu nào kể chuyện đổi địa điểm, nhắc cầu thang bộ hay địa chỉ khác; không ghi
- *      tên phường, quận nào (phường của 63 Hồ Tùng Mậu chưa có giấy xác nhận); không bịa thứ chưa xác
+ *      tên phường, quận nào ngoài "phường Sài Gòn" (Khánh xác nhận 12/12/2026) và "Quận 1 cũ"; không bịa thứ chưa xác
  *      nhận (chỗ gửi xe, lối cho xe lăn, số phút, số mét). Điều đã biết chỉ có: Tầng 3, 63 Hồ Tùng
  *      Mậu; lối vào riêng ngay cạnh GS25; đi thang máy. Bộ luật: web/kiem-tra/mau-dia-diem.mjs.
  */
@@ -54,7 +54,9 @@ const CHU_VIET = /[ăâđêôơưàáạảãầấậẩẫằắặẳẵèé�
 // Tên riêng giữ chữ Việt ở mọi bản: địa chỉ (khách đưa tài xế, gõ vào bản đồ), pháp nhân.
 // Tên Zalo OA đứng trước "Hồ Tùng Mậu": bỏ cả tên một lần (trang chính sách ghi tên OA để khách gõ tìm).
 const TEN_RIENG = [/Nhà hàng Beeftown Hồ Tùng Mậu/g, /Hồ Tùng Mậu/g, /TP\. Hồ Chí Minh/g, /Hồ Chí Minh/g,
-  /CÔNG TY TNHH SLK GROUP/g, /Tiếng Việt/g];
+  /CÔNG TY TNHH SLK GROUP/g, /Tiếng Việt/g,
+  // "à la carte" là chữ mượn tiếng Pháp dùng nguyên trong tiếng Anh (hỏi đáp buffet hay gọi món, 18/12/2026), không phải chữ Việt.
+  /à la carte/gi];
 const boTenRieng = s => TEN_RIENG.reduce((x, re) => x.replace(re, ''), s);
 // Trang Mua thịt về: gửi tin đơn qua Zalo là YÊU CẦU, quán còn liên hệ lại xác nhận — không phải "xong" (PR 2, 26/10/2026).
 const FILE_FORM = ['TrangDatBan.astro', 'FormUngTuyen.astro', 'TrangTuyenDung.astro', 'TrangMuaThitVe.astro'];

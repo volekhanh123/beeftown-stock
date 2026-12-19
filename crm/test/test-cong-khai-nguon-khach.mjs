@@ -32,6 +32,25 @@
  *      (không .astro), không trùng đường dẫn trang nào, không vào sitemap. Từ 16/12/2026 thêm beeftown.vn/fb, /ig,
  *      /zalo (Khánh: "Gắn UTM cho link bio Facebook, Instagram, Zalo"): cùng đích, nguồn facebook / instagram / zalo,
  *      hộp thư hiện "Facebook · bio", "Instagram · bio", "Zalo · bio".
+ *
+ * Sổ nguồn của thẻ trình duyệt (Khánh 18/12/2026 "Duyệt, làm PR", đề xuất A của audit giữ nguồn; migration 0135,
+ * lib/so-nguon.ts): khách vào trang chủ, thực đơn, bài viết trước rồi mới đặt bàn, hay đổi ngôn ngữ, vẫn giữ nguồn.
+ *
+ *   8. Hàm thuần của sổ: lượt vào có utm → nguồn đó; không utm mà có trang NGOÀI dẫn tới → tên miền trang đó (cách
+ *      "referrer"); trực tiếp, trang trong beeftown.vn → không ghi. Nguồn đầu tiên ghi một lần, nguồn gần nhất là lượt
+ *      có nguồn mới nhất; sổ hỏng hay bị sửa tay được làm sạch; ô ẩn của form lúc gửi.
+ *   9. tao_dat_ban() 0135 qua guiYeuCauDatBan (vai anon): lưu nguon_cach, nguon_dau_*, trang_gioi_thieu; lib và database
+ *      cùng lọc (cách lạ → null, cách mà không có nguồn → null, 100 ký tự, chỉ tên miền); lời gọi 14 tham số cũ vẫn chạy.
+ *  10. Database chưa chạy 0135 (PGRST202): lib gọi lại đúng lời gọi cũ, yêu cầu vẫn được nhận.
+ *  11. Trigger dat_ban_khoa_nguon_dau: nhân viên đăng nhập không sửa được năm cột mới (như utm_* ở 0069), vẫn đổi được
+ *      trạng thái; nhân viên chi nhánh đọc được năm cột.
+ *  12. Hộp thư /noi-bo/dat-ban: tên miền ra tên quen (ChatGPT, Google, Tripadvisor…), "theo trang dẫn tới", nguồn đầu
+ *      tiên khi khác nguồn gần nhất; select có năm cột, đọc lại bằng cột cũ khi 42703.
+ *  13. Gắn vào trang: layouts/Trang.astro ghi lượt vào; form hỏi bàn có sáu ô ẩn mới, điền lúc gửi; sổ chỉ dùng
+ *      sessionStorage (không cookie, không gửi GA4 / Meta); trang Quyền riêng tư ba thứ tiếng nói đúng điều đó.
+ *
+ *  Đường trình duyệt (ChatGPT → trang chủ → Thực đơn → Đặt bàn, Tripadvisor, đổi ngôn ngữ, vào thẳng):
+ *  web/kiem-tra/thu-day-du.mjs nhóm 19b.
  */
 
 import { readFileSync, existsSync } from 'node:fs';
@@ -43,6 +62,10 @@ import {
   chuNguon, nguonTuDiaChi, guiYeuCauDatBan, KHOA_NGUON, NGUON_TOI_DA, nguonDatBan, demNguon,
 } from '../../web/src/lib/dat-ban.ts';
 import { TEN_LINK_NGAN, dichLinkNgan, traLinkNgan } from '../../web/src/lib/link-ngan.ts';
+import {
+  nguonCuaLuotVao, ghiVaoSo, docSo, oNguonCuaForm, tenMien, chuTenMien, chuCach, tenNguon, SO_RONG, KHOA_SO_NGUON, O_NGUON_MOI,
+} from '../../web/src/lib/so-nguon.ts';
+import { nguonDauDatBan, cungNguonHien } from '../../web/src/lib/dat-ban.ts';
 import { CAP_DUONG_DAN } from '../../web/src/lib/chu.ts';
 
 const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — NGUỒN KHÁCH (utm_*) CỦA YÊU CẦU ĐẶT BÀN');
@@ -196,7 +219,8 @@ await nhom('6 · Màn /noi-bo/dat-ban: đọc ba cột, in nguồn mỗi dòng v
   ok('nhãn "Nguồn" / "Source" và "Website, không gắn nguồn" / "Website, no source tag" (dichNB vi/en)',
      /nguon:\s*\{ vi: 'Nguồn', en: 'Source' \}/.test(trang)
        && /khongNguon:\s*\{ vi: 'Website, không gắn nguồn', en: 'Website, no source tag' \}/.test(trang));
-  const dongNguon = trang.split('\n').filter(l => /nguon(\.ten|\.chienDich)|demTheoNguon\.map/.test(l));
+  // 0135: dòng in nguồn đi qua inNguon(n) (thêm "theo trang dẫn tới", nguồn đầu tiên).
+  const dongNguon = trang.split('\n').filter(l => /nguon(\.ten|\.chienDich)|demTheoNguon\.map|inNguon\(/.test(l));
   ok('nguồn in dạng chữ (dòng in nguồn và dòng đếm không dùng set:html): chữ khách tự gõ trên địa chỉ không thành HTML',
      dongNguon.length >= 2 && dongNguon.every(l => !/set:html/.test(l)), JSON.stringify(dongNguon));
 });
@@ -264,4 +288,258 @@ await nhom('7 · Link ngắn beeftown.vn/tiktok, /fb, /ig, /zalo: 302 về trang
   }
 });
 
-process.exit(ketThuc('Nguồn khách đi từ địa chỉ trang tới dat_ban.utm_*, hộp thư đặt bàn và link ngắn'));
+// ===========================================================================
+await nhom('8 · Sổ nguồn của thẻ (lib/so-nguon.ts): lượt vào, nguồn đầu tiên / gần nhất, ô ẩn lúc gửi', async () => {
+  const U = (s) => new URL(s, 'https://beeftown.vn');
+  const bo = (n) => n && { source: n.source, medium: n.medium, campaign: n.campaign, cach: n.cach, ref: n.ref };
+  ok('lượt vào có utm (ChatGPT tự gắn utm_source=chatgpt.com), trang dẫn tới chatgpt.com → cách "utm", ref chatgpt.com',
+     giong(bo(nguonCuaLuotVao(U('/?utm_source=chatgpt.com'), 'https://chatgpt.com/')),
+           { source: 'chatgpt.com', medium: null, campaign: null, cach: 'utm', ref: 'chatgpt.com' }));
+  ok('không utm, trang ngoài https://www.Google.com.vn/search?q=bò+wagyu → chỉ tên miền google.com.vn, medium referral, cách "referrer"; không chuỗi tìm kiếm',
+     giong(bo(nguonCuaLuotVao(U('/'), 'https://www.Google.com.vn/search?q=b%C3%B2+wagyu')),
+           { source: 'google.com.vn', medium: 'referral', campaign: null, cach: 'referrer', ref: 'google.com.vn' }));
+  ok('vào thẳng (referrer trống), trang trong beeftown.vn / www.beeftown.vn → null: không ghi, không đoán',
+     nguonCuaLuotVao(U('/dat-ban'), '') === null && nguonCuaLuotVao(U('/dat-ban'), 'https://beeftown.vn/thuc-don') === null
+       && nguonCuaLuotVao(U('/dat-ban'), 'https://www.beeftown.vn/') === null
+       && nguonCuaLuotVao(new URL('https://www.beeftown.vn/dat-ban'), 'https://beeftown.vn/') === null);
+  ok('về từ cổng thanh toán VNPay (pay.vnpay.vn, sandbox.vnpayment.vn) không utm → null: không phải nguồn khách',
+     nguonCuaLuotVao(U('/mua-thit-ve/ket-qua?vnp_TxnRef=1'), 'https://pay.vnpay.vn/') === null
+       && nguonCuaLuotVao(U('/mua-thit-ve/ket-qua'), 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html') === null
+       && nguonCuaLuotVao(U('/'), 'https://notvnpay.vn/')?.source === 'notvnpay.vn');
+  ok('referrer lạ (android-app://, chuỗi hỏng, ftp://) → null',
+     ['android-app://com.google.android.gm/', 'không phải địa chỉ', 'ftp://x.com/', 'javascript:alert(1)']
+       .every(r => nguonCuaLuotVao(U('/'), r) === null));
+  ok('tenMien: "https://WWW.Tripadvisor.com.vn/Restaurant_Review" → tripadvisor.com.vn; cổng bỏ; tên miền có dấu → dạng punycode; trống → null',
+     tenMien('https://WWW.Tripadvisor.com.vn/Restaurant_Review') === 'tripadvisor.com.vn' && tenMien('http://127.0.0.1:4321/') === '127.0.0.1'
+       && tenMien('https://bò.vn/') === 'xn--b-tga.vn' && tenMien('') === null && tenMien(null) === null);
+  ok('chuTenMien: tên miền trơn giữ; có đường dẫn, khoảng trắng giữa, chữ hoa, <script> → null',
+     chuTenMien('chatgpt.com') === 'chatgpt.com' && chuTenMien(' perplexity.ai ') === 'perplexity.ai'
+       && [ 'chatgpt.com/c/123', 'a b.com', 'ChatGPT.com', '<script>', '', null, 'x'.repeat(300) + '.com' ].every(x => chuTenMien(x) === null));
+  ok('chuCach: chỉ "utm" và "referrer"; "UTM", "direct", "" → null', chuCach('utm') === 'utm' && chuCach('referrer') === 'referrer'
+     && ['UTM', 'direct', '', null, 1].every(x => chuCach(x) === null));
+
+  const a = nguonCuaLuotVao(U('/?utm_source=chatgpt.com'), 'https://chatgpt.com/', 1);
+  const b = nguonCuaLuotVao(U('/en/menu'), 'https://www.tripadvisor.com/', 2);
+  let so = ghiVaoSo(SO_RONG, a);
+  ok('lượt đầu: đầu tiên = gần nhất = ChatGPT', so.dau === a && so.gan === a);
+  const sau = ghiVaoSo(so, null);
+  ok('lượt trực tiếp sau đó: sổ y nguyên (cùng object, không ghi sessionStorage)', sau === so);
+  so = ghiVaoSo(so, b);
+  ok('lượt từ Tripadvisor: đầu tiên vẫn ChatGPT, gần nhất là tripadvisor.com', so.dau === a && so.gan === b);
+  const mangTiep = nguonCuaLuotVao(U('/dat-ban?utm_source=chatgpt.com'), 'https://beeftown.vn/', 3);
+  const so2 = ghiVaoSo(ghiVaoSo(SO_RONG, a), mangTiep);
+  ok('utm giống hệt được mang tiếp trong beeftown.vn (hỏi bàn nhanh màn đầu → /dat-ban?utm…) → giữ bản cũ, không mất ref chatgpt.com',
+     so2.gan === a && so2.gan.ref === 'chatgpt.com');
+  const khac = nguonCuaLuotVao(U('/dat-ban?utm_source=chatgpt.com'), 'https://chatgpt.com/', 4);
+  ok('cùng utm nhưng vào lại từ trang ngoài (bấm lại link trong ChatGPT) → ghi lượt mới', ghiVaoSo(ghiVaoSo(SO_RONG, a), khac).gan === khac);
+
+  ok('docSo: trống, JSON hỏng, mảng, số → sổ rỗng', [null, '', '{', '[]', '42', '{"dau":1}'].every(x => giong(docSo(x), SO_RONG)));
+  const tay = docSo(JSON.stringify({
+    dau: { source: ' <b>x</b>\n', medium: 'm'.repeat(300), cach: 'utm', ref: 'chatgpt.com/c/1', luc: 'hôm qua' },
+    gan: { source: 'facebook.com', cach: 'direct' },
+  }));
+  ok('docSo: sổ bị sửa tay → chữ trơn 100 ký tự, ref sai dạng → null; mục có cách lạ bị bỏ, gần nhất lấy lại đầu tiên',
+     tay.dau?.source === '<b>x</b>' && tay.dau.medium.length === 100 && tay.dau.ref === null && tay.dau.luc === 0 && tay.gan === tay.dau,
+     JSON.stringify(tay));
+  ok('khóa sessionStorage "bt-nguon"; sáu ô ẩn mới', KHOA_SO_NGUON === 'bt-nguon'
+     && giong([...O_NGUON_MOI], ['nguon_cach', 'nguon_dau_source', 'nguon_dau_medium', 'nguon_dau_campaign', 'nguon_dau_cach', 'trang_gioi_thieu']));
+
+  const SO = ghiVaoSo(ghiVaoSo(SO_RONG, a), b);
+  const TRONG = { utm_source: '', utm_medium: '', utm_campaign: '' };
+  ok('form trống (vào /dat-ban không utm) → utm_* = nguồn gần nhất tripadvisor.com / referral, cách "referrer", trang_gioi_thieu tripadvisor.com; đầu tiên chatgpt.com / utm',
+     giong(oNguonCuaForm(SO, TRONG, false), {
+       utm_source: 'tripadvisor.com', utm_medium: 'referral', utm_campaign: '', nguon_cach: 'referrer', trang_gioi_thieu: 'tripadvisor.com',
+       nguon_dau_source: 'chatgpt.com', nguon_dau_medium: '', nguon_dau_campaign: '', nguon_dau_cach: 'utm' }),
+     JSON.stringify(oNguonCuaForm(SO, TRONG, false)));
+  ok('form đã có utm khớp nguồn gần nhất của sổ → giữ, cách và ref lấy từ sổ',
+     giong(oNguonCuaForm(ghiVaoSo(SO_RONG, a), { utm_source: 'chatgpt.com', utm_medium: '', utm_campaign: '' }, true),
+       { utm_source: 'chatgpt.com', utm_medium: '', utm_campaign: '', nguon_cach: 'utm', trang_gioi_thieu: 'chatgpt.com',
+         nguon_dau_source: 'chatgpt.com', nguon_dau_medium: '', nguon_dau_campaign: '', nguon_dau_cach: 'utm' }));
+  ok('form có utm KHÁC sổ (bản nháp, địa chỉ thắng sổ) → giữ utm của form; cách "utm" khi địa chỉ mang utm, trống khi không; không ref',
+     oNguonCuaForm(SO, { utm_source: 'tiktok', utm_medium: 'social', utm_campaign: 'bio' }, true).nguon_cach === 'utm'
+       && oNguonCuaForm(SO, { utm_source: 'tiktok', utm_medium: 'social', utm_campaign: 'bio' }, false).nguon_cach === ''
+       && oNguonCuaForm(SO, { utm_source: 'tiktok', utm_medium: 'social', utm_campaign: 'bio' }, true).utm_source === 'tiktok'
+       && oNguonCuaForm(SO, { utm_source: 'tiktok', utm_medium: 'social', utm_campaign: 'bio' }, true).trang_gioi_thieu === '');
+  ok('sổ rỗng (vào thẳng, chế độ riêng tư chặn bộ nhớ) → mọi ô trống: không đoán là kênh nào',
+     Object.values(oNguonCuaForm(SO_RONG, TRONG, false)).every(v => v === ''));
+});
+
+// ===========================================================================
+/** Form như trang dựng, thêm sáu ô ẩn mới với giá trị cho trước. */
+function formSoNguon(diaChi, them) {
+  const f = formCua(diaChi);
+  for (const [k, v] of Object.entries(them)) f.set(k, v);
+  return f;
+}
+async function nguonDaGhi(ma) {
+  return (await db.query(
+    `select d.utm_source, d.utm_medium, d.utm_campaign, d.nguon_cach, d.nguon_dau_source, d.nguon_dau_medium, d.nguon_dau_campaign,
+            d.nguon_dau_cach, d.trang_gioi_thieu, k.nguon_utm_source as k_source
+       from dat_ban d join khach_hang k on k.id = d.khach_hang_id where d.ma_dat_ban = $1`, [ma])).rows[0] ?? null;
+}
+
+await nhom('9 · tao_dat_ban() 0135: nguồn đầu tiên, cách biết nguồn, tên miền trang dẫn tới — lib và database cùng lọc', async () => {
+  const kq = await guiYeuCauDatBan(anon, formSoNguon('/dat-ban', {
+    utm_source: 'tripadvisor.com', utm_medium: 'referral', nguon_cach: 'referrer', trang_gioi_thieu: 'tripadvisor.com',
+    nguon_dau_source: 'chatgpt.com', nguon_dau_cach: 'utm',
+  }), null, 'vi');
+  const r = kq.ok ? await nguonDaGhi(kq.ma) : null;
+  ok('ChatGPT trước, Tripadvisor sau → gần nhất tripadvisor.com / referral (cách referrer, trang dẫn tới tripadvisor.com), đầu tiên chatgpt.com (cách utm)',
+     kq.ok && r?.utm_source === 'tripadvisor.com' && r.utm_medium === 'referral' && r.utm_campaign === null && r.nguon_cach === 'referrer'
+       && r.trang_gioi_thieu === 'tripadvisor.com' && r.nguon_dau_source === 'chatgpt.com' && r.nguon_dau_medium === null
+       && r.nguon_dau_cach === 'utm', JSON.stringify(r));
+  ok('khách mới: khach_hang.nguon_utm_source là nguồn GẦN NHẤT (như trước 0135)', r?.k_source === 'tripadvisor.com', JSON.stringify(r));
+
+  const xau = await guiYeuCauDatBan(anon, formSoNguon('/dat-ban?utm_source=google', {
+    nguon_cach: 'UTM', nguon_dau_source: '\u0007' + 'd'.repeat(300), nguon_dau_cach: 'direct', trang_gioi_thieu: 'chatgpt.com/c/abc?q=1',
+  }), null, 'vi');
+  const r2 = xau.ok ? await nguonDaGhi(xau.ma) : null;
+  ok('thân POST tự viết: cách lạ ("UTM", "direct") → null; nguồn đầu 300 ký tự → 100 chữ trơn; trang dẫn tới có đường dẫn → null; yêu cầu vẫn nhận',
+     xau.ok && r2?.utm_source === 'google' && r2.nguon_cach === null && r2.nguon_dau_cach === null
+       && r2.nguon_dau_source === 'd'.repeat(100) && r2.trang_gioi_thieu === null, JSON.stringify(r2));
+
+  // Gọi thẳng database (không qua lib), vai anon như website: database tự lọc.
+  const thang = await moi.duoiAnon(
+    `select ma_dat_ban from tao_dat_ban(p_chi_nhanh_ma => 'q1', p_sdt => '0907000135', p_ho_ten => 'Khách 0135', p_ngay => $1::date,
+       p_gio => '19:00'::time, p_so_khach => 2::smallint, p_nguon_cach => 'referrer', p_nguon_dau_source => $2,
+       p_nguon_dau_cach => 'abc', p_nguon_dau_medium => null)`, [NGAY, 'x'.repeat(300)]);
+  const r3 = thang.rows?.[0] ? await nguonDaGhi(thang.rows[0].ma_dat_ban) : null;
+  ok('database: cách "referrer" mà không utm nào → null; cách nguồn đầu "abc" → null; nguồn đầu 300 ký tự → 100',
+     !thang.loi && r3?.nguon_cach === null && r3.nguon_dau_cach === null && r3.nguon_dau_source === 'x'.repeat(100),
+     `${thang.loi ?? ''} ${JSON.stringify(r3)}`);
+  const thang2 = await moi.duoiAnon(
+    `select ma_dat_ban from tao_dat_ban(p_chi_nhanh_ma => 'q1', p_sdt => '0907000136', p_ho_ten => 'Khách 0135 b', p_ngay => $1::date,
+       p_gio => '19:00'::time, p_so_khach => 2::smallint, p_nguon_dau_cach => 'utm')`, [NGAY]);
+  const r4 = thang2.rows?.[0] ? await nguonDaGhi(thang2.rows[0].ma_dat_ban) : null;
+  ok('database: cách nguồn đầu "utm" mà nguồn đầu trống → null (không cách nào khi không có nguồn)',
+     !thang2.loi && r4?.nguon_dau_cach === null && r4.nguon_dau_source === null, `${thang2.loi ?? ''} ${JSON.stringify(r4)}`);
+
+  const cu = await moi.duoiAnon(
+    `select ma_dat_ban from tao_dat_ban('q1', '0907000137', 'Khách gọi kiểu cũ', $1::date, '19:00'::time, 2::smallint, null, null, false,
+       'messenger', 'chatbot', null, null, null)`, [NGAY]);
+  const r5 = cu.rows?.[0] ? await nguonDaGhi(cu.rows[0].ma_dat_ban) : null;
+  ok('lời gọi 14 tham số theo vị trí (bot Messenger, lệnh cũ) vẫn chạy: utm ghi như cũ, năm cột mới để trống',
+     !cu.loi && r5?.utm_source === 'messenger' && r5.nguon_cach === null && r5.nguon_dau_source === null && r5.nguon_dau_cach === null,
+     `${cu.loi ?? ''} ${JSON.stringify(r5)}`);
+  const { n } = (await db.query(`select count(*)::int as n from pg_proc where proname = 'tao_dat_ban'`)).rows[0];
+  ok('tao_dat_ban() chỉ có MỘT bản (bản 14 tham số đã drop, không overload)', n === 1, String(n));
+  const quyen = (await db.query(`select has_function_privilege('anon', 'tao_dat_ban(text,text,text,date,time,smallint,text,text,boolean,text,text,text,text,inet,text,text,text,text,text)', 'execute') as anon,
+      has_function_privilege('authenticated', 'tao_dat_ban(text,text,text,date,time,smallint,text,text,boolean,text,text,text,text,inet,text,text,text,text,text)', 'execute') as auth`)).rows[0];
+  ok('anon và authenticated vẫn gọi được bản mới', quyen.anon === true && quyen.auth === true, JSON.stringify(quyen));
+});
+
+// ===========================================================================
+await nhom('10 · Database chưa chạy 0135 (PGRST202): lib gọi lại đúng lời gọi cũ, yêu cầu vẫn được nhận', async () => {
+  const goi = [];
+  const cu = {
+    rpc(ten, thamSo) {
+      goi.push(Object.keys(thamSo).sort());
+      if ('p_nguon_cach' in thamSo) {
+        return Promise.resolve({ data: null, error: { code: 'PGRST202', message: 'Could not find the function public.tao_dat_ban(...) in the schema cache' } });
+      }
+      return anon.rpc(ten, thamSo);
+    },
+  };
+  const kq = await guiYeuCauDatBan(cu, formSoNguon('/dat-ban?utm_source=google&utm_medium=maps', {
+    nguon_cach: 'utm', nguon_dau_source: 'chatgpt.com', nguon_dau_cach: 'utm', trang_gioi_thieu: 'google.com',
+  }), null, 'vi');
+  const r = kq.ok ? await nguonDaGhi(kq.ma) : null;
+  ok('lần 1 có năm tham số mới → PGRST202; lần 2 đúng 14 tham số cũ → database nhận, utm và trang dẫn tới vẫn ghi',
+     goi.length === 2 && goi[0].length === 19 && goi[1].length === 14 && !goi[1].some(k => k.startsWith('p_nguon_'))
+       && kq.ok && r?.utm_source === 'google' && r.trang_gioi_thieu === 'google.com',
+     JSON.stringify({ goi, kq, r }));
+  const goi2 = [];
+  const loiKhac = { rpc(ten, thamSo) { goi2.push(1); return Promise.resolve({ data: null, error: { code: '23514', message: 'Khung giờ 19:00 ngày x đã hết bàn' } }); } };
+  const kq2 = await guiYeuCauDatBan(loiKhac, formSoNguon('/dat-ban', {}), null, 'vi');
+  ok('lỗi khác (database từ chối) → không gọi lại, câu lỗi như trước', goi2.length === 1 && kq2.ok === false, JSON.stringify(kq2));
+});
+
+// ===========================================================================
+await nhom('11 · Năm cột mới: nhân viên đọc được, không sửa được (trigger dat_ban_khoa_nguon_dau, như utm_* ở 0069)', async () => {
+  const kq = await guiYeuCauDatBan(anon, formSoNguon('/dat-ban?utm_source=chatgpt.com', {
+    nguon_cach: 'utm', nguon_dau_source: 'chatgpt.com', nguon_dau_cach: 'utm', trang_gioi_thieu: 'chatgpt.com',
+  }), null, 'vi');
+  ok('yêu cầu thử từ ChatGPT được ghi', kq.ok, JSON.stringify(kq));
+  const doc = await moi.duoi(UID.thuNganA, `select nguon_cach, nguon_dau_source, nguon_dau_cach, trang_gioi_thieu from dat_ban where ma_dat_ban = $1`, [kq.ma]);
+  ok('thu ngân Q1 đọc được năm cột mới', !doc.loi && giong(doc.rows?.[0], { nguon_cach: 'utm', nguon_dau_source: 'chatgpt.com', nguon_dau_cach: 'utm', trang_gioi_thieu: 'chatgpt.com' }),
+     JSON.stringify(doc));
+  for (const [cot, gt] of [['nguon_cach', 'referrer'], ['nguon_dau_source', 'google'], ['nguon_dau_medium', 'maps'], ['nguon_dau_campaign', 'x'], ['nguon_dau_cach', 'referrer']]) {
+    const s = await moi.duoi(UID.qlA, `update dat_ban set ${cot} = $2 where ma_dat_ban = $1 returning id`, [kq.ma, gt]);
+    ok(`quản lý Q1 sửa ${cot} → bị chặn, câu như 0069 (nhân viên đọc được bằng dichCau)`,
+       !!s.loi && s.loi.includes('Không sửa được khách, chi nhánh, mã đặt bàn, đồng ý nhận tin hay nguồn của một đặt bàn'), JSON.stringify(s));
+  }
+  const tt = await moi.duoi(UID.qlA, `update dat_ban set trang_thai = 'da_xac_nhan' where ma_dat_ban = $1 returning trang_thai`, [kq.ma]);
+  ok('quản lý Q1 vẫn xác nhận được yêu cầu (trigger chỉ khóa cột nguồn)', !tt.loi && tt.rows?.[0]?.trang_thai === 'da_xac_nhan', JSON.stringify(tt));
+  const r = await nguonDaGhi(kq.ma);
+  ok('năm cột vẫn y như lúc khách gửi', r?.nguon_cach === 'utm' && r.nguon_dau_source === 'chatgpt.com' && r.nguon_dau_medium === null, JSON.stringify(r));
+  const loi = await (async () => { try { await db.query(`update dat_ban set nguon_cach = 'khac' where ma_dat_ban = $1`, [kq.ma]); return null; } catch (e) { return e.message; } })();
+  ok('ràng buộc dat_ban_nguon_hop_le: cách ngoài "utm" / "referrer" bị từ chối cả với superuser', /dat_ban_nguon_hop_le/.test(loi ?? ''), loi ?? 'CHẠY ĐƯỢC');
+});
+
+// ===========================================================================
+await nhom('12 · Hộp thư /noi-bo/dat-ban: tên miền ra tên quen, "theo trang dẫn tới", nguồn đầu tiên khi khác', async () => {
+  const ten = (s) => nguonDatBan({ utm_source: s })?.ten;
+  const DUNG = {
+    'chatgpt.com': 'ChatGPT', 'chat.openai.com': 'ChatGPT', 'perplexity.ai': 'Perplexity', 'www.perplexity.ai': 'Perplexity',
+    'gemini.google.com': 'Gemini', 'copilot.microsoft.com': 'Copilot', 'bing.com': 'Bing', 'google.com': 'Google',
+    'google.com.vn': 'Google', 'm.facebook.com': 'Facebook', 'l.facebook.com': 'Facebook', 'l.instagram.com': 'Instagram',
+    'tripadvisor.com': 'Tripadvisor', 'tripadvisor.com.vn': 'Tripadvisor', 'zalo.me': 'Zalo', 'tiktok.com': 'TikTok',
+    'chatgpt': 'ChatGPT', 'tripadvisor': 'Tripadvisor',
+  };
+  const sai = Object.entries(DUNG).filter(([k, v]) => ten(k) !== v);
+  ok('tên miền và khóa quen → tên quen (gemini.google.com là Gemini, không phải Google)', sai.length === 0, JSON.stringify(sai.map(([k]) => [k, ten(k)])));
+  ok('tên miền lạ hiện nguyên (foody.vn → Foody đã có; ví dụ.vn, abc.xyz giữ chữ), không bao giờ tự gắn nhãn AI',
+     ten('abc.xyz') === 'abc.xyz' && ten('notgoogle.com') === 'notgoogle.com' && ten('chatgpt.com.evil.io') === 'chatgpt.com.evil.io' && tenNguon('foody.vn') === 'Foody');
+  ok('nguon_cach referrer → theoTrang; utm → không',
+     nguonDatBan({ utm_source: 'tripadvisor.com', utm_medium: 'referral', nguon_cach: 'referrer' })?.theoTrang === true
+       && nguonDatBan({ utm_source: 'tiktok', nguon_cach: 'utm' })?.theoTrang === undefined);
+  const dau = nguonDauDatBan({ nguon_dau_source: 'chatgpt.com', nguon_dau_cach: 'utm' });
+  ok('nguonDauDatBan đọc nguon_dau_*: ChatGPT; không có → null', dau?.ten === 'ChatGPT' && nguonDauDatBan({}) === null);
+  ok('cungNguonHien: ChatGPT/ChatGPT → giống (không in lại); ChatGPT/Tripadvisor → khác; null/null → giống',
+     cungNguonHien(dau, nguonDatBan({ utm_source: 'chatgpt.com' })) && !cungNguonHien(dau, nguonDatBan({ utm_source: 'tripadvisor.com' }))
+       && cungNguonHien(null, null));
+  ok('dòng đếm gộp tên miền và khóa: chatgpt.com + ChatGPT → ChatGPT 2',
+     giong(demNguon([{ utm_source: 'chatgpt.com' }, { utm_source: 'chatgpt' }]), [{ ten: 'ChatGPT', so: 2 }]));
+
+  const trang = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'web', 'src', 'pages', 'noi-bo', 'dat-ban.astro'), 'utf8');
+  const chon = [...trang.matchAll(/\.from\('dat_ban'\)\.select\('([^']*)'\)/g)].map(m => m[1].split(/,\s*/));
+  const MOI = ['nguon_cach', 'nguon_dau_source', 'nguon_dau_medium', 'nguon_dau_campaign', 'nguon_dau_cach'];
+  ok('hai select: bản đầu có năm cột mới + utm_*; bản đọc lại (42703) chỉ cột cũ',
+     chon.length === 2 && MOI.every(c => chon[0].includes(c)) && KHOA_NGUON.every(c => chon[0].includes(c))
+       && !MOI.some(c => chon[1].includes(c)) && KHOA_NGUON.every(c => chon[1].includes(c))
+       && /error\?\.code === '42703'/.test(trang), JSON.stringify(chon));
+  ok('nhãn "Nguồn đầu tiên" / "First source", "theo trang dẫn tới" / "from the referring site"',
+     /nguonDau:\s*\{ vi: 'Nguồn đầu tiên', en: 'First source' \}/.test(trang)
+       && /theoTrang:\s*\{ vi: 'theo trang dẫn tới', en: 'from the referring site' \}/.test(trang));
+  ok('nguồn đầu tiên chỉ in khi khác nguồn gần nhất; in bằng chữ, không set:html',
+     /nguonDau && !cungNguonHien\(nguon, nguonDau\)/.test(trang)
+       && trang.split('\n').filter(l => /inNguon\(/.test(l)).every(l => !/set:html/.test(l)));
+});
+
+// ===========================================================================
+await nhom('13 · Gắn vào trang: ghi lượt vào ở layout, sáu ô ẩn, chỉ sessionStorage, trang Quyền riêng tư nói đúng', async () => {
+  const WEB = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'web', 'src');
+  const doc = (...p) => readFileSync(join(WEB, ...p), 'utf8');
+  const layout = doc('layouts', 'Trang.astro');
+  ok('layouts/Trang.astro: một <script> riêng import ghiLuotVao từ lib/so-nguon và gọi ngay',
+     /<script>\s*(?:\/\/[^\n]*\n\s*)*import \{ ghiLuotVao \} from '\.\.\/lib\/so-nguon';\s*ghiLuotVao\(\);\s*<\/script>/.test(layout));
+  const form = doc('components', 'TrangDatBan.astro');
+  ok('TrangDatBan.astro: form hỏi bàn in sáu ô ẩn O_NGUON_MOI; nguon_cach = "utm" khi địa chỉ mang nguồn (tắt JavaScript)',
+     /O_NGUON_MOI\.map\(k => <input type="hidden" name=\{k\}/.test(form) && /k === 'nguon_cach' && KHOA_NGUON\.some\(o => nguon\[o\]\) \? 'utm' : ''/.test(form));
+  ok('TrangDatBan.astro: điền nguồn lúc gửi, trước khi lưu bản nháp', /dienNguonVaoForm\(form\);\s*ghiDaLuu\(/.test(form));
+  const lib = readFileSync(join(WEB, 'lib', 'so-nguon.ts'), 'utf8').replace(/^\s*(\/\/|\*|\/\*\*).*$/gm, '');
+  ok('lib/so-nguon.ts: chỉ sessionStorage; không cookie, localStorage, fetch, gtag, fbq, dataLayer; không import gì',
+     /sessionStorage/.test(lib) && !/document\.cookie|localStorage|fetch\(|gtag|fbq|dataLayer|sendBeacon/.test(lib) && !/^import /m.test(lib));
+
+  for (const [tep, can] of [
+    [['pages', 'quyen-rieng-tu.astro'], ['chatgpt.com hoặc google.com', 'không dùng cookie', 'không được gửi cho Meta hay Google', 'mất khi bạn đóng thẻ']],
+    [['pages', 'en', 'privacy.astro'], ['chatgpt.com or google.com', 'no cookies are used', 'it is not sent to Meta or Google', 'disappears when you close it']],
+    [['pages', 'ko', 'privacy.astro'], ['chatgpt.com 또는 google.com', '쿠키는 사용하지 않아요', 'Meta나 Google에 보내지 않아요', '탭을 닫으면 사라지고']],
+  ]) {
+    const chu = doc(...tep).replace(/\s+/g, ' ');
+    const thieu = can.filter(c => !chu.includes(c));
+    ok(`${tep.join('/')}: đoạn sổ nguồn có đủ ý (ví dụ tên miền, không cookie, không gửi Meta / Google, mất khi đóng thẻ)`, thieu.length === 0, JSON.stringify(thieu));
+  }
+});
+
+process.exit(ketThuc('Nguồn khách đi từ địa chỉ trang và sổ nguồn của thẻ tới dat_ban, hộp thư đặt bàn và link ngắn'));

@@ -247,9 +247,9 @@ await nhom('7b · GỢI Ý FILE: CHỈ CÂU CREATE / DROP THẬT, KHÔNG PHẢI 
   ]));
   ok('File chỉ grant / revoke / alter / comment (hay chú thích nhắc "create function") không được tính là file tạo hàm (migration giả)',
     timTep(gia, 'ham', 'f_thu()') === '0002_b.sql', String(timTep(gia, 'ham', 'f_thu()')));
-  // tao_dat_ban: tạo lại ở 0004, 0008, 0010, 0013, 0062, 0084, 0121 (trần độ dài chữ).
-  ok('Hàm vừa được viết lại → file mới nhất có create (tao_dat_ban → 0121)',
-    timTep(chiMuc, 'ham', 'tao_dat_ban(p_chi_nhanh_ma text)') === '0121_do_dai_van_ban_cong_khai.sql', timTep(chiMuc, 'ham', 'tao_dat_ban()'));
+  // tao_dat_ban: tạo lại ở 0004, 0008, 0010, 0013, 0062, 0084, 0121 (trần độ dài chữ), 0135 (nguồn đầu tiên).
+  ok('Hàm vừa được viết lại → file mới nhất có create (tao_dat_ban → 0135)',
+    timTep(chiMuc, 'ham', 'tao_dat_ban(p_chi_nhanh_ma text)') === '0135_dat_ban_nguon_dau_tien.sql', timTep(chiMuc, 'ham', 'tao_dat_ban()'));
   ok('Bảng → file create table (chi_nhanh → 0001, khach_hang → 0002), không phải file alter / bật RLS',
     timTep(chiMuc, 'bang', 'chi_nhanh') === '0001_nen_mong.sql' && timTep(chiMuc, 'bang', 'khach_hang') === '0002_khach_hang.sql',
     `${timTep(chiMuc, 'bang', 'chi_nhanh')}, ${timTep(chiMuc, 'bang', 'khach_hang')}`);
