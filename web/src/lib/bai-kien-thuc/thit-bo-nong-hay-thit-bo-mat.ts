@@ -3,7 +3,7 @@
  * =============================================================================================
  * Khánh mở ngày 21/12/2026, cùng đợt với bài 2 (lib/bai-kien-thuc/u-uot-thit-bo-la-gi.ts): Claude viết nháp và gắn mã
  * nguồn; cầu nối GPT trên máy KiG1416 viết lại giọng văn bằng GPT-6-Astra; Claude biên tập lại cho khớp nguồn. Bản GPT gốc:
- * .nhap-bai-kien-thuc/bai-3-thit-nong-gpt.md của nhánh claude/nhap-bai-kien-thuc-2-3. Khánh duyệt chữ trước khi gộp.
+ * .nhap-bai-kien-thuc/bai-3-thit-nong-gpt.md của nhánh claude/nhap-bai-kien-thuc-2-3. Khánh duyệt chữ ngày 21/12/2026.
  *
  * Nguồn mới (mã tạm, đối lại với bản research của chuỗi bài khi có): Q20 FAO 1992 (co cứng sau khi mổ, co rút lạnh, thời
  * gian hết co cứng theo nhiệt độ), Q21 USDA FSIS 2016 (vùng nhiệt độ nguy hiểm, °C đổi từ °F của nguồn), K21 Joo 2023.

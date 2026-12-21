@@ -4,7 +4,9 @@
  * Khánh mở ngày 21/12/2026 ("Air các bài viết mới lên website về thịt bò chill, wet age,… nhớ cùng GPT Astra 6.3 để làm giọng
  * văn gần gũi"). Claude viết nháp và gắn mã nguồn cho từng số; cầu nối GPT trên máy KiG1416 viết lại giọng văn bằng
  * GPT-6-Astra (tài khoản Codex chưa có GPT-6.3-Astra, Khánh chọn 6-Astra ngày 21/12); Claude biên tập lại cho khớp nguồn.
- * Bản GPT gốc: .nhap-bai-kien-thuc/bai-2-u-uot-gpt.md của nhánh claude/nhap-bai-kien-thuc-2-3. Khánh duyệt chữ trước khi gộp.
+ * Bản GPT gốc: .nhap-bai-kien-thuc/bai-2-u-uot-gpt.md của nhánh claude/nhap-bai-kien-thuc-2-3. 
+ *
+ * Khánh duyệt chữ ngày 21/12/2026 ("Duyệt, bỏ câu vị chua"): bỏ câu nhóm nếm thử thấy thịt ủ ướt hơi chua, có vị kim loại.
  *
  * Nguồn mới (mã tạm, đối lại với bản research của chuỗi bài khi có): K20 Dashdorj 2016, K21 Joo 2023. Nguồn đã có ở bài 1:
  * K5, Q13, B1 (câu trả lời bằng văn bản của chuyên gia thịt của quán, không nêu tên). Không nói Beeftown ủ khô.
@@ -69,7 +71,7 @@ export const BAI: BaiKienThuc = {
     },
     {
       loai: 'doan',
-      chu: 'Về mùi vị, nhóm nếm thử đã qua huấn luyện nhận thấy thịt ủ khô có mùi bò và mùi nướng rõ hơn, còn thịt ủ ướt hơi chua và có vị kim loại rõ hơn [K20]. Tuy vậy, có nghiên cứu cho khách ăn bình thường nếm thử lại không thấy khác biệt [K20].',
+      chu: 'Về mùi vị, nhóm nếm thử đã qua huấn luyện nhận thấy thịt ủ khô có mùi bò và mùi nướng rõ hơn [K20]. Tuy vậy, có nghiên cứu cho khách ăn bình thường nếm thử lại không thấy khác biệt [K20].',
     },
     {
       loai: 'doan',
