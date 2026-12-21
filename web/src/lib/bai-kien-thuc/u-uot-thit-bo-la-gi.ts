@@ -4,7 +4,7 @@
  * Khánh mở ngày 21/12/2026 ("Air các bài viết mới lên website về thịt bò chill, wet age,… nhớ cùng GPT Astra 6.3 để làm giọng
  * văn gần gũi"). Claude viết nháp và gắn mã nguồn cho từng số; cầu nối GPT trên máy KiG1416 viết lại giọng văn bằng
  * GPT-6-Astra (tài khoản Codex chưa có GPT-6.3-Astra, Khánh chọn 6-Astra ngày 21/12); Claude biên tập lại cho khớp nguồn.
- * Bản GPT gốc: .nhap-bai-kien-thuc/bai-2-u-uot-gpt.md của nhánh claude/nhap-bai-kien-thuc-2-3. 
+ * Bản GPT gốc: .nhap-bai-kien-thuc/bai-2-u-uot-gpt.md của nhánh claude/nhap-bai-kien-thuc-2-3.
  *
  * Khánh duyệt chữ ngày 21/12/2026 ("Duyệt, bỏ câu vị chua"): bỏ câu nhóm nếm thử thấy thịt ủ ướt hơi chua, có vị kim loại.
  *
