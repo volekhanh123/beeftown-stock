@@ -711,12 +711,12 @@ await nhom('13 · HƯỚNG A: ĐẦU TRANG, ẢNH THEO BẢNG, MỘT CHẠM, "XE
   // Ảnh theo bảng: ba gói có ảnh thật, gói khác khung trống; không ảnh minh họa, không nhãn ảnh.
   const { anhGoi, ANH_GOI } = await import(pathToFileURL(join(GOC, 'web', 'src', 'lib', 'anh-goi.ts')).href);
   const sp = (tenVi, loai = 'thit') => ({ tenVi, loai });
-  ok('anhGoi: Ribeye with Cap → đầu thăn ngoại, Outside Skirt → diềm thăn, Top Blade → lõi vai bò nguyên gân, Galbisal → dẻ sườn, LA Galbi → LA Galbi (khớp trọn tên, không phân biệt hoa thường, dấu cách thừa)',
+  ok('anhGoi: Ribeye with Cap → đầu thăn ngoại, Outside Skirt → diềm thăn, Top Blade → lõi vai bò nguyên gân, Galbisal → dẻ sườn (khớp trọn tên, không phân biệt hoa thường, dấu cách thừa)',
      anhGoi(sp('Ribeye with Cap')) === 'phan-bo-dau-than-ngoai' && anhGoi(sp('  ribeye  WITH cap ')) === 'phan-bo-dau-than-ngoai'
        && anhGoi(sp('Outside Skirt')) === 'phan-bo-diem-than' && anhGoi(sp('Top Blade')) === 'phan-bo-loi-vai-nguyen-gan'
-       && anhGoi(sp('Galbisal')) === 'phan-bo-de-suon' && anhGoi(sp('LA Galbi')) === 'phan-bo-la-galbi');
-  ok('anhGoi: mọi gói khác là khung trống (null) — Ribeye trơn, diềm thăn, lõi vai, tên lạ, kim chi (kể cả trùng tên thịt)',
-     [sp('Ribeye'), sp('Chuck Flap'), sp('Diềm thăn bò'), sp('Lõi vai bò'), sp('Chuck Eye Roll'), sp('Ribeye with Cap', 'kim_chi'), sp('Kim chi cải thảo', 'kim_chi')]
+       && anhGoi(sp('Galbisal')) === 'phan-bo-de-suon');
+  ok('anhGoi: mọi gói khác là khung trống (null) — Ribeye trơn, diềm thăn, lõi vai, LA Galbi (ảnh bỏ 21/12/2026), tên lạ, kim chi (kể cả trùng tên thịt)',
+     [sp('Ribeye'), sp('LA Galbi'), sp('Chuck Flap'), sp('Diềm thăn bò'), sp('Lõi vai bò'), sp('Chuck Eye Roll'), sp('Ribeye with Cap', 'kim_chi'), sp('Kim chi cải thảo', 'kim_chi')]
        .every(x => anhGoi(x) === null));
   ok('Bảng ảnh không bao giờ trỏ tới lõi vai bò đã lọc gân (phan-bo-loi-vai, gói Top Blade còn gân) hay ảnh minh họa mua-…; hai component không nhắc tới chúng',
      Object.values(ANH_GOI).every(id => id !== 'phan-bo-loi-vai' && !/^mua-/.test(id))
@@ -775,7 +775,7 @@ await nhom('13 · HƯỚNG A: ĐẦU TRANG, ẢNH THEO BẢNG, MỘT CHẠM, "XE
   ok('Đơn trong dòng trang, không tấm trượt: không position: fixed, không popover, không <dialog> quanh form đặt hàng',
      !/\.mtv-(?:don|dien|form|giao)\b[^{]*\{[^}]*position:\s*fixed/.test(css) && !/<dialog\b/.test(k) && !/popover/.test(theMo(k, 'data-mtv-form')));
 
-  // Không chữ nào gọi hàng là đông lạnh (Khánh 07/12/2026: LA Galbi là thịt mát; quán không giao thịt đông lạnh).
+  // Không chữ nào gọi hàng là đông lạnh (Khánh 07/12/2026: quán không giao thịt đông lạnh).
   const dong = tatCaChu.filter(c => /đông lạnh|cấp đông|rã đông|ngăn đá|frozen|냉동/i.test(c));
   ok('Không chữ nào của hai component nói đông lạnh, cấp đông, rã đông, ngăn đá (vi, en, ko)', dong.length === 0, dong.join(' | '));
   ok('Thẻ không còn nhánh bảo quản đông lạnh (bqDong) hay ảnh theo baoQuan', !/bqDong|dong_lanh/.test(THE.nguon.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));

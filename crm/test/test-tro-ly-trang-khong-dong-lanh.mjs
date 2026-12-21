@@ -1,20 +1,21 @@
 /**
- * BEEFTOWN — TRỢ LÝ TRANG: KHÔNG HÀNG ĐÔNG LẠNH, LA GALBI LÀ THỊT MÁT
- * ==================================================================
+ * BEEFTOWN — TRỢ LÝ TRANG: KHÔNG HÀNG ĐÔNG LẠNH, KHÔNG LA GALBI
+ * ==============================================================
  *
  *     node test/test-tro-ly-trang-khong-dong-lanh.mjs
  *
  * Khánh 07/12/2026: "Quên đấy chúng tôi không giao thịt đông lạnh nhé" — trang Mua thịt về giao tận nơi nên không liệt
- * kê hàng đông lạnh (luật giaoDuoc của web/src/lib/mua-thit-ve.ts, PR #243). Rồi cùng ngày: "LA Galbi không phải đông
- * lạnh nhé, bỏ vụ bán đông lạnh đi" — LA Galbi là thịt mát, vẫn bán qua Mua thịt về. Trợ lý Trang (Edge Function
- * tro-ly-trang) đọc menu riêng từ database, nên giữ cùng luật ở lớp của mình (giaoDuoc của trang.ts):
+ * kê hàng đông lạnh (luật giaoDuoc của web/src/lib/mua-thit-ve.ts, PR #243). Khánh 21/12/2026: "La GalBi không bán" —
+ * Trang bỏ kiến thức LA Galbi và mọi đoạn chat mẫu gợi ý nó (bản 07/12/2026 bán nó như thịt mát). Trợ lý Trang (Edge
+ * Function tro-ly-trang) đọc menu riêng từ database, nên giữ cùng luật ở lớp của mình (giaoDuoc của trang.ts):
  *
  *   1. docMenu (vi, ko) bỏ sản phẩm bao_quan = 'dong_lanh' dù database vẫn cho hiện → khối dữ liệu của lượt không có
- *      tên, khóa gói, giá của nó. LA Galbi ghi "mát" vẫn đủ.
+ *      tên, khóa gói, giá của nó. Thịt mát vẫn đủ.
  *   2. Câu trả lời của Claude (hay câu cũ trả lại khi bấm đúp) có thẻ hay dòng đơn của gói đông lạnh → trang không nhận
- *      thẻ, không nhận dòng đơn đó; thẻ và dòng đơn LA Galbi (mát) vẫn nhận, thẻ gọi là thịt mát.
- *   3. Lời dặn cố định (vi, ko): LA Galbi là thịt mát — không dòng nào, không đoạn chat mẫu nào nói cấp đông, rã đông,
- *      ngăn đá; có đúng một dòng dặn quán không giao thịt đông lạnh.
+ *      thẻ, không nhận dòng đơn đó; thẻ và dòng đơn dẻ sườn bò (mát) vẫn nhận, thẻ gọi là thịt mát.
+ *   3. Lời dặn cố định (vi, ko): không kiến thức, không dòng, không đoạn chat mẫu nào về LA Galbi (trừ dòng bảng tên
+ *      khách gọi của tieng-viet-trang.ts); không dòng nào nói cấp đông, rã đông, ngăn đá; có đúng một dòng dặn quán không
+ *      giao thịt đông lạnh.
  *   4. Đoạn chat mẫu: số gói vẫn đúng dòng luật "mỗi người 1,5 gói"; mọi tin của Trang qua máy kiểm của hàm (kiemTin).
  *
  * Không gọi Claude thật (Claude giả như test-tro-ly-trang-ham.mjs), không database thật, không mạng.
@@ -30,13 +31,13 @@ const nap = p => import(pathToFileURL(p).href);
 const xuLy = await nap(join(HAM, 'xu-ly.ts'));
 const trang = await nap(join(HAM, 'trang.ts'));
 
-const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — TRỢ LÝ TRANG: KHÔNG HÀNG ĐÔNG LẠNH, LA GALBI LÀ THỊT MÁT');
+const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — TRỢ LÝ TRANG: KHÔNG HÀNG ĐÔNG LẠNH, KHÔNG LA GALBI');
 
 const NGUON = 'https://beeftown.vn';
 const NGON_NGU = ['vi', 'ko'];
 
 // Menu database trả: một gói đông lạnh (sản phẩm thử) ĐANG BÁN, không tạm hết, giá dễ nhận (177.000) — như database
-// vẫn cho hiện; LA Galbi ghi "mát" như Khánh nói 07/12/2026.
+// vẫn cho hiện; bốn gói thịt mát như trang Mua thịt về từ 21/12/2026.
 const MA_DONG = 'thit-thu-dong-lanh';
 const dong = (ma, ten, baoQuan, gia, them = {}) => ({
   san_pham_ma: ma, loai: 'thit', don_vi: 'goi', bao_quan: baoQuan, ten, ten_vi: ten, mo_ta: null, cach_dung: null,
@@ -47,7 +48,6 @@ const MENU = [
   dong('outside-skirt', 'Outside Skirt', 'mat', 210000),
   dong('top-blade', 'Top Blade', 'mat', 165000),
   dong('galbisal', 'Galbisal', 'mat', 190000),
-  dong('la-galbi', 'LA Galbi', 'mat', 159000),
   dong(MA_DONG, 'Thịt thử đông lạnh', 'dong_lanh', 177000),
   dong('kim-chi-cai-thao', 'Kim chi cải thảo', 'giu_lanh', 90000, { loai: 'kim_chi', don_vi: 'hop', so_gam: 500 }),
 ];
@@ -83,10 +83,10 @@ const yc = than => new Request('https://bzf.supabase.co/functions/v1/tro-ly-tran
 });
 const chay = async (req, mt) => { const r = await xuLy.xuLyYeuCau(req, { ghiLog: () => {}, ...mt }); return { r, j: await r.json().catch(() => null) }; };
 
-/** Một câu trả lời "lỡ" có thẻ và dòng đơn của gói đông lạnh, cạnh thẻ và dòng đơn thịt mát (có LA Galbi). */
+/** Một câu trả lời "lỡ" có thẻ và dòng đơn của gói đông lạnh, cạnh thẻ và dòng đơn thịt mát (có dẻ sườn bò). */
 const traLoiLo = tin => ({
-  tin: [tin], the: [MA_DONG, 'ribeye-with-cap', 'la-galbi'],
-  don: [{ khoa: `${MA_DONG}_150`, so_goi: 2 }, { khoa: 'ribeye-with-cap_150', so_goi: 4 }, { khoa: 'la-galbi_150', so_goi: 2 }],
+  tin: [tin], the: [MA_DONG, 'ribeye-with-cap', 'galbisal'],
+  don: [{ khoa: `${MA_DONG}_150`, so_goi: 2 }, { khoa: 'ribeye-with-cap_150', so_goi: 4 }, { khoa: 'galbisal_150', so_goi: 2 }],
   chot: true, chuyen_nguoi: false, cau_chua_biet: '',
 });
 const TRA_LOI_LO = { vi: traLoiLo('Dạ em gợi ý đầu thăn ngoại còn nắp ạ.'), ko: traLoiLo('립아이 캡을 추천드려요.') };
@@ -100,11 +100,11 @@ await nhom('1 · MENU CỦA TRANG (docMenu) VÀ KHỐI DỮ LIỆU CỦA LƯỢT
     const menu = trang.docMenu(MENU, nn);
     ok(`HỒI QUY đông lạnh [${nn}]: docMenu không có sản phẩm đông lạnh dù database cho hiện`,
        !menu.some(sp => sp.baoQuan === 'dong_lanh' || sp.ma === MA_DONG), menu.map(sp => `${sp.ma}:${sp.baoQuan}`).join(', '));
-    ok(`[${nn}] Thịt mát (cả LA Galbi) và kim chi đang bán vẫn đủ`,
+    ok(`[${nn}] Thịt mát và kim chi đang bán vẫn đủ`,
        JSON.stringify(menu.map(sp => sp.ma).sort()) === JSON.stringify([...MA_GIAO_DUOC].sort()), menu.map(sp => sp.ma).join(', '));
     const du = trang.duLieuLuot(menu, [], true);
-    ok(`HỒI QUY đông lạnh [${nn}]: khối dữ liệu của lượt không có tên, khóa gói, giá của gói đông lạnh; có LA Galbi`,
-       !CHU_GOI_DONG.test(du) && !/đông lạnh/i.test(du) && du.includes('ribeye-with-cap_150') && du.includes('la-galbi_150'), du);
+    ok(`HỒI QUY đông lạnh [${nn}]: khối dữ liệu của lượt không có tên, khóa gói, giá của gói đông lạnh; có dẻ sườn bò`,
+       !CHU_GOI_DONG.test(du) && !/đông lạnh/i.test(du) && du.includes('ribeye-with-cap_150') && du.includes('galbisal_150'), du);
   }
 });
 
@@ -114,16 +114,16 @@ await nhom('2 · CÂU TRẢ LỜI CÓ GÓI ĐÔNG LẠNH KHÔNG THÀNH THẺ HAY
     const c = claudeGia(TRA_LOI_LO[nn]);
     const { r, j } = await chay(yc({ tin: TIN_KHACH[nn], ...(nn === 'ko' ? { nn: 'ko' } : {}) }), { goiClaude: c.f, rpc: dbGia().rpc });
     ok(`[${nn}] Lượt chạy được (200)`, r.status === 200 && j?.ok === true, JSON.stringify(j));
-    ok(`HỒI QUY đông lạnh [${nn}]: không thẻ cho gói đông lạnh; thẻ thịt mát và LA Galbi vẫn có`,
-       Array.isArray(j?.the) && !j.the.some(t => t.ma === MA_DONG) && j.the.some(t => t.ma === 'ribeye-with-cap') && j.the.some(t => t.ma === 'la-galbi'),
+    ok(`HỒI QUY đông lạnh [${nn}]: không thẻ cho gói đông lạnh; thẻ thịt mát và dẻ sườn bò vẫn có`,
+       Array.isArray(j?.the) && !j.the.some(t => t.ma === MA_DONG) && j.the.some(t => t.ma === 'ribeye-with-cap') && j.the.some(t => t.ma === 'galbisal'),
        JSON.stringify(j?.the));
-    const theLg = j?.the?.find(t => t.ma === 'la-galbi');
-    ok(`HỒI QUY LA Galbi mát [${nn}]: thẻ LA Galbi là thịt mát, không chữ đông lạnh, cấp đông, rã đông`,
+    const theLg = j?.the?.find(t => t.ma === 'galbisal');
+    ok(`HỒI QUY thịt mát [${nn}]: thẻ dẻ sườn bò là thịt mát, không chữ đông lạnh, cấp đông, rã đông`,
        !!theLg && !/đông|냉동|해동/.test(JSON.stringify(theLg)) && (nn === 'ko' ? theLg.loai === '냉장육' : theLg.loai === 'Thịt mát'),
        JSON.stringify(theLg));
-    ok(`HỒI QUY đông lạnh [${nn}]: không dòng đơn cho gói đông lạnh; dòng thịt mát và LA Galbi có tên, không dòng nào tên rỗng`,
+    ok(`HỒI QUY đông lạnh [${nn}]: không dòng đơn cho gói đông lạnh; dòng thịt mát và dẻ sườn bò có tên, không dòng nào tên rỗng`,
        Array.isArray(j?.don) && !j.don.some(d => d.khoa.startsWith(`${MA_DONG}_`))
-         && j.don.some(d => d.khoa === 'ribeye-with-cap_150' && d.so_goi === 4) && j.don.some(d => d.khoa === 'la-galbi_150' && d.so_goi === 2)
+         && j.don.some(d => d.khoa === 'ribeye-with-cap_150' && d.so_goi === 4) && j.don.some(d => d.khoa === 'galbisal_150' && d.so_goi === 2)
          && j.don.every(d => typeof d.ten === 'string' && d.ten.length > 0), JSON.stringify(j?.don));
     const duLieu = c.goi[0]?.system?.[1]?.text ?? '';
     ok(`HỒI QUY đông lạnh [${nn}]: khối dữ liệu gửi Claude không có gói đông lạnh`,
@@ -144,20 +144,21 @@ const DONG = L.split('\n');
 const CHU_DONG = /cấp đông|rã đông|ngăn đá|đông lạnh|냉동|해동/i;
 const DAN = /không giao thịt đông lạnh/;
 
-await nhom('3 · LỜI DẶN CỐ ĐỊNH (vi / ko): LA GALBI LÀ THỊT MÁT, KHÔNG HÀNG ĐÔNG LẠNH', async () => {
-  const lg = trang.PHAN_THIT['la-galbi'];
-  ok('PHẦN THỊT (kiến thức của quầy) vẫn có LA Galbi để Trang gợi ý, loại "Thịt mát"', lg?.loai === 'Thịt mát', JSON.stringify(lg));
-  ok('HỒI QUY LA Galbi mát: kiến thức LA Galbi (vi, ko) không chữ cấp đông, rã đông, ngăn đá',
-     !!lg && !CHU_DONG.test(JSON.stringify(lg)), JSON.stringify(lg));
+await nhom('3 · LỜI DẶN CỐ ĐỊNH (vi / ko): KHÔNG LA GALBI, KHÔNG HÀNG ĐÔNG LẠNH', async () => {
+  // Khánh 21/12/2026: "La GalBi không bán". Dòng bảng tên khách gọi ("- LA Galbi → sườn bò cắt ngang ướp sẵn", BANG_TU của
+  // tieng-viet-trang.ts) ở lại: nó chỉ dạy cách gọi tên bằng tiếng Việt khi khách gõ, và giữ máy kiểm tiếng Việt.
+  ok('PHẦN THỊT (kiến thức của quầy) không còn LA Galbi', !('la-galbi' in trang.PHAN_THIT), Object.keys(trang.PHAN_THIT).join(', '));
+  const nhacLaGalbi = DONG.filter(d => /LA ?Galbi|LA갈비|sườn bò cắt ngang|la-galbi|hàng ướp sẵn/i.test(d) && d !== '- LA Galbi → sườn bò cắt ngang ướp sẵn');
+  ok('Lời dặn cố định (vi, ko) không dòng nào, không tin mẫu nào nhắc LA Galbi, LA갈비, sườn bò cắt ngang, hàng ướp sẵn (trừ dòng bảng tên)',
+     nhacLaGalbi.length === 0, nhacLaGalbi.join(' | '));
+  ok('Dòng dẻ sườn bò chưa ướp vẫn còn (không gọi là sườn ướp)', L.includes('Dẻ sườn bò là thịt mát, chưa ướp — không gọi là sườn ướp.'));
   ok('Không mục PHẦN THỊT nào là thịt đông lạnh',
      Object.values(trang.PHAN_THIT).every(p => p.loai !== 'Thịt đông lạnh' && !CHU_DONG.test(JSON.stringify(p))));
   const em = DONG.filter(d => d.startsWith('Em: '));
-  ok('HỒI QUY LA Galbi mát: không tin mẫu nào của Trang (vi, ko) nói đông lạnh, cấp đông, rã đông, ngăn đá',
+  ok('HỒI QUY đông lạnh: không tin mẫu nào của Trang (vi, ko) nói đông lạnh, cấp đông, rã đông, ngăn đá',
      em.length >= 15 && em.every(d => !CHU_DONG.test(d)), em.filter(d => CHU_DONG.test(d)).join(' | '));
-  ok('Đoạn chat mẫu vẫn gợi ý LA Galbi như trước (vi và ko)',
-     em.some(d => /sườn bò cắt ngang ướp sẵn/.test(d) && /la-galbi_150/.test(d)) && em.some(d => /LA갈비/.test(d) && /la-galbi_150/.test(d)));
-  ok('Dòng hàng ướp sẵn nói sườn bò cắt ngang ướp sẵn là thịt mát',
-     DONG.some(d => /Hàng ướp sẵn chỉ có sườn bò cắt ngang ướp sẵn, cũng là thịt mát/.test(d)));
+  ok('Đoạn chat mẫu gia đình có bé (vi) và khách Hàn 4 người (ko) gợi ý 6 gói đầu thăn ngoại còn nắp, không gói khác',
+     em.some(d => /6 gói đầu thăn ngoại/.test(d) && /don: ribeye-with-cap_150 6\]/.test(d)) && em.some(d => /립아이 캡 6팩/.test(d) && /don: ribeye-with-cap_150 6\]/.test(d)));
   const dan = DONG.filter(d => DAN.test(d));
   ok('Có đúng một dòng dặn: quán không giao thịt đông lạnh, trang Mua thịt về chỉ có thịt mát và kim chi, không dặn rã đông',
      dan.length === 1 && /chỉ có thịt mát và kim chi/.test(dan[0]) && /không dặn rã đông/.test(dan[0]), dan.join(' | '));
@@ -174,7 +175,7 @@ await nhom('3 · LỜI DẶN CỐ ĐỊNH (vi / ko): LA GALBI LÀ THỊT MÁT, K
     && !/^- Từ của quầy: gói = 팩/.test(d)
     && !/^- Đổi chữ trong mẹo nướng, cách rã đông/.test(d)
     && !/^- PHẦN THỊT, CHUNG, CÁCH TRẢ TIỀN, ĐÃ HỌC THÊM viết bằng tiếng Việt/.test(d));
-  ok('HỒI QUY LA Galbi mát: ngoài các dòng trên, không dòng nào của lời dặn nói đông lạnh, cấp đông, rã đông, ngăn đá',
+  ok('HỒI QUY đông lạnh: ngoài các dòng trên, không dòng nào của lời dặn nói đông lạnh, cấp đông, rã đông, ngăn đá',
      conLai.length === 0, conLai.join(' | '));
 });
 
@@ -209,4 +210,4 @@ await nhom('4 · ĐOẠN CHAT MẪU: SỐ GÓI ĐÚNG LUẬT, TIN QUA MÁY KIỂ
   }
 });
 
-process.exit(ketThuc('Trợ lý Trang: không hàng đông lạnh, LA Galbi là thịt mát'));
+process.exit(ketThuc('Trợ lý Trang: không hàng đông lạnh, không LA Galbi'));

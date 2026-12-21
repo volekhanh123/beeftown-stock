@@ -7,8 +7,8 @@
  * chỉ dành cho ảnh món của trang Thực đơn. Không nhãn "Ảnh minh họa"; chưa dựng cỡ thì hiện khung `khay`.
  *
  * Từ 12/12/2026 năm phần (đầu thăn ngoại, dẻ sườn, diềm thăn, nạc vai, lõi vai bò nguyên gân) là ảnh khay thật của quán
- * có tem cân Beeftown, lấy từ thư viện ảnh của quán; lõi vai bò và LA Galbi vẫn là ảnh của người khác trên Pixabay
- * (web/cong-cu/anh/NGUON-ANH-PHAN-BO.md). Ảnh của lõi vai bò là miếng flat iron đã lọc gân, nên không dùng cho phần còn
+ * có tem cân Beeftown, lấy từ thư viện ảnh của quán; lõi vai bò vẫn là ảnh của người khác trên Pixabay
+ * (web/cong-cu/anh/NGUON-ANH-PHAN-BO.md). Ảnh LA Galbi bỏ ngày 21/12/2026 cùng mục của nó (quán không bán). Ảnh của lõi vai bò là miếng flat iron đã lọc gân, nên không dùng cho phần còn
  * nguyên gân: lõi vai bò nguyên gân có ảnh riêng (khay tem "Lõi vai bò nguyên gân (Oyster Blade)").
  */
 import type { NgonNgu } from '../lib/noi-dung';
@@ -24,4 +24,3 @@ const { phan, ngonNgu, sizes } = Astro.props;
 {phan === 'nac-vai' && <Anh id="phan-bo-nac-vai" ngonNgu={ngonNgu} khung="4x3" sizes={sizes} thayBang="khay" />}
 {phan === 'loi-vai' && <Anh id="phan-bo-loi-vai" ngonNgu={ngonNgu} khung="4x3" sizes={sizes} thayBang="khay" />}
 {phan === 'loi-vai-nguyen-gan' && <Anh id="phan-bo-loi-vai-nguyen-gan" ngonNgu={ngonNgu} khung="4x3" sizes={sizes} thayBang="khay" />}
-{phan === 'la-galbi' && <Anh id="phan-bo-la-galbi" ngonNgu={ngonNgu} khung="4x3" sizes={sizes} thayBang="khay" />}

@@ -32,8 +32,8 @@
  *    thư viện ảnh của quán), cùng quy tắc.
  *    Trang Các phần thịt bò (id phan-bo-…, web/cong-cu/anh/NGUON-ANH-PHAN-BO.md): từ 12/12/2026 năm ảnh là khay thịt
  *    thật của quán có tem cân Beeftown (dau-than-ngoai, de-suon, diem-than, nac-vai, loi-vai-nguyen-gan), lấy từ thư viện
- *    ảnh của quán; hai ảnh còn lại (loi-vai, la-galbi) vẫn là ảnh chụp của người khác trên Pixabay, giấy phép cho dùng
- *    lại không cần ghi tên, alt không nói đây là ảnh của quán. Không nhãn "Ảnh minh họa" (Khánh quyết 23/11/2026).
+ *    ảnh của quán; ảnh còn lại (loi-vai) vẫn là ảnh chụp của người khác trên Pixabay, giấy phép cho dùng
+ *    lại không cần ghi tên (ảnh la-galbi bỏ ngày 21/12/2026: quán không bán LA Galbi), alt không nói đây là ảnh của quán. Không nhãn "Ảnh minh họa" (Khánh quyết 23/11/2026).
  *    Ảnh AI chỉnh từ ảnh thật vẫn là ảnh AI: phải có nhãn (ảnh diềm thăn chỉnh bằng AI trước 12/12 đã bỏ). Ngoại lệ
  *    duy nhất: ảnh món của trang Thực đơn từ 14/12/2026 (ChatGPT vẽ lại từ ảnh quán chụp, không nhãn do Khánh quyết; xem dưới).
  *    Màn đầu trang chủ từ 14/12/2026: dau-trang-ban-nuong, ảnh thật của quán (thư viện ảnh của quán, bàn nướng đầy món
@@ -81,7 +81,7 @@ export type IdAnh = 'dau-trang-ban-nuong' | 'dau-trang-cat-bo' | 'hero-vi-gas' |
   | 'mon-menu-kem' | 'mon-menu-banh-gao' | 'mon-menu-rau-cuon' | 'mon-menu-sot-pho-mai'
   | 'mon-menu-sot-tare' | 'mon-menu-sot-ssamjang' | 'mon-menu-dau-ot' | 'mon-menu-kimchi'
   | 'phan-bo-dau-than-ngoai' | 'phan-bo-de-suon' | 'phan-bo-diem-than' | 'phan-bo-nac-vai' | 'phan-bo-loi-vai'
-  | 'phan-bo-loi-vai-nguyen-gan' | 'phan-bo-la-galbi'
+  | 'phan-bo-loi-vai-nguyen-gan'
   | 'quay-chon-bo' | 'mua-thit-mat' | 'mua-thit-dong-lanh' | 'mua-kim-chi'
   | 'mat-tien' | 'tu-ben-kia-duong' | 'bien-hieu' | 'quay-tu-thit'
   | 'kt-thit-bo-mat-tam-thit' | 'kt-thit-bo-mat-nhiet-do';
@@ -343,8 +343,8 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
   },
 
   // --- Ảnh các phần thịt (trang /phan-thit-bo và thẻ gói Mua thịt về, lib/anh-goi.ts) -----------------------------
-  // Từ 12/12/2026 năm ảnh là khay thật của quán có tem cân Beeftown (thư viện ảnh của quán); loi-vai và la-galbi vẫn là
-  // ảnh của người khác trên Pixabay, alt chỉ tả thứ nhìn thấy, không nói là ảnh quán. Không nhãn "Ảnh minh họa" (Khánh
+  // Từ 12/12/2026 năm ảnh là khay thật của quán có tem cân Beeftown (thư viện ảnh của quán); loi-vai vẫn là ảnh
+  // của người khác trên Pixabay, alt chỉ tả thứ nhìn thấy, không nói là ảnh quán. Không nhãn "Ảnh minh họa" (Khánh
   // quyết 23/11/2026). Nguồn từng ảnh: web/cong-cu/anh/NGUON-ANH-PHAN-BO.md.
   'phan-bo-dau-than-ngoai': {
     minhHoa: false,
@@ -394,14 +394,6 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
       vi: 'Ba miếng lõi vai bò nguyên gân lớn trong khay đen của Beeftown, thịt đỏ xen vân mỡ trắng, khay dán tem cân của quán.',
       en: 'Three large pieces of oyster blade in a black Beeftown tray, red meat with white marbling and the shop’s scale label.',
       ko: 'Beeftown 검은 트레이에 담긴 큼직한 부채살 세 덩어리로, 붉은 살에 흰 마블링이 보이고 매장 저울 라벨이 붙어 있어요.',
-    },
-  },
-  'phan-bo-la-galbi': {
-    minhHoa: false,
-    alt: {
-      vi: 'Những lát thịt bò đã ướp, rắc hành lá, xếp trên khay đen cạnh nấm hương, củ cải thái lát và cà rốt.',
-      en: 'Strips of marinated beef scattered with chopped spring onion on a black tray, beside a shiitake mushroom, sliced radish and carrot sticks.',
-      ko: '검은 접시 위에 다진 쪽파를 뿌린 양념한 소고기 몇 점이 놓여 있고, 옆에 표고버섯과 무 슬라이스, 당근이 있어요.',
     },
   },
 

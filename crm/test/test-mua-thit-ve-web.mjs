@@ -82,7 +82,7 @@ const BA_CHI = { san_pham_ma: 'ba-chi-bo-my', ten: 'Ba chỉ bò Mỹ', ten_vi: 
 const OUTSIDE_SKIRT = { san_pham_ma: 'outside-skirt', ten: 'Outside Skirt', ten_vi: 'Outside Skirt', mo_ta: null, cach_dung: null };
 // Database vẫn trả gói đông lạnh đang bán (kho, cân, màn nội bộ giữ loại bảo quản này); trang giao tận nơi bỏ nó —
 // quán không giao thịt đông lạnh (Khánh 07/12/2026, giaoDuoc của mua-thit-ve.ts). Sản phẩm bịa, không phải hàng của
-// quán: LA Galbi là thịt mát (Khánh 07/12/2026: "LA Galbi không phải đông lạnh nhé, bỏ vụ bán đông lạnh đi").
+// quán.
 const THIT_DONG = { san_pham_ma: 'thit-thu-dong-lanh', bao_quan: 'dong_lanh', ten: 'Thịt thử đông lạnh', ten_vi: 'Thịt thử đông lạnh', mo_ta: null, cach_dung: null };
 const KIM_CHI = {
   san_pham_ma: 'kim-chi-cai-thao', loai: 'kim_chi', don_vi: 'hop', bao_quan: 'giu_lanh',

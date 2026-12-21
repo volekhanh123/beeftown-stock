@@ -32,9 +32,6 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
   'phan-bo-loi-vai-nguyen-gan': {
     '4x3': { rong: 640, cao: 480, cac: [200, 320, 400, 640], mau: '#755953' },
   },
-  'phan-bo-la-galbi': {
-    '4x3': { rong: 640, cao: 480, cac: [400, 640], mau: '#715547' },
-  },
   'mat-tien': {
     '4x5': { rong: 960, cao: 1200, cac: [400, 640, 960], mau: '#686661' },
   },

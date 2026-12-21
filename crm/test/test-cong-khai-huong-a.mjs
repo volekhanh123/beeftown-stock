@@ -376,46 +376,49 @@ await nhom('6 · KHỐI «CẢ BỮA, CHO CẢ BÀN»: Ô MÓN CÓ ẢNH VÀ GI�
 });
 
 // ===========================================================================
-// Khối Mua thịt về (U6c, 08/12/2026). Menu dựng tay với tên tiếng Việt của database (tenVi): năm khóa của ANH_GOI có ảnh
-// thật (12/12/2026), các tên khác (Chimasal, Chuck Flap, Thăn ngoại, kim chi) là khung trống trên trang Mua thịt về, không lên trang chủ.
+// Khối Mua thịt về (U6c, 08/12/2026). Menu dựng tay với tên tiếng Việt của database (tenVi): bốn khóa của ANH_GOI có ảnh
+// thật (12/12/2026; LA Galbi bỏ 21/12/2026), các tên khác (Chimasal, Chuck Flap, Thăn ngoại, LA Galbi, kim chi) là khung trống trên trang Mua thịt về, không lên trang chủ.
 const goiTen = (tenVi, goi = [[150]], { loai = 'thit', baoQuan = 'mat' } = {}) => ({ ...sp(loai, goi), tenVi, ten: tenVi, baoQuan });
 const maCua = cacO => cacO.map(o => o.sanPham.tenVi).join(' · ');
 const DONG_BANG_CHU = /đông lạnh|cấp đông|rã đông|ngăn đá|frozen|냉동/i;
 
 await nhom('7 · KHỐI «MUA THỊT VỀ»: KHI NÀO HIỆN, Ô GÓI CÓ ẢNH THẬT, MỖI CÂU THEO ĐÚNG ĐIỀU KIỆN CỦA TRANG MUA THỊT VỀ (lib/trang-chu.ts, MuaThitTrangChu.astro)', async () => {
   ok(`Hằng: tối đa ${SO_O_GOI_TOI_DA} ô, dưới ${SO_O_GOI_TOI_THIEU} thì không ô`, SO_O_GOI_TOI_DA === 3 && SO_O_GOI_TOI_THIEU === 2);
-  ok('ANH_GOI đúng năm gói có ảnh thật (Ribeye with Cap, Outside Skirt, Top Blade, Galbisal, LA Galbi), đều là ảnh phan-bo-*',
-     JSON.stringify(Object.keys(ANH_GOI).sort()) === JSON.stringify(['galbisal', 'la galbi', 'outside skirt', 'ribeye with cap', 'top blade'])
+  ok('ANH_GOI đúng bốn gói có ảnh thật (Ribeye with Cap, Outside Skirt, Top Blade, Galbisal; LA Galbi bỏ 21/12/2026), đều là ảnh phan-bo-*',
+     JSON.stringify(Object.keys(ANH_GOI).sort()) === JSON.stringify(['galbisal', 'outside skirt', 'ribeye with cap', 'top blade'])
        && Object.values(ANH_GOI).every(id => /^phan-bo-/.test(id)), JSON.stringify(ANH_GOI));
 
-  // Năm gói như trang Mua thịt về ngày 12/12/2026, cùng thứ tự: cả năm có ảnh thật → ba ô đầu theo thứ tự trang.
-  const nam = [goiTen('Ribeye with Cap'), goiTen('Outside Skirt'), goiTen('Top Blade'), goiTen('Galbisal'), goiTen('LA Galbi'), goiTen('Kim chi cải thảo', [[500]], { loai: 'kim_chi', baoQuan: 'giu_lanh' })];
+  // Bốn gói bò như trang Mua thịt về từ 21/12/2026 (LA Galbi không bán), cùng thứ tự: cả bốn có ảnh thật → ba ô đầu theo
+  // thứ tự trang.
+  const nam = [goiTen('Ribeye with Cap'), goiTen('Outside Skirt'), goiTen('Top Blade'), goiTen('Galbisal'), goiTen('Kim chi cải thảo', [[500]], { loai: 'kim_chi', baoQuan: 'giu_lanh' })];
   const c5 = chonGoiTrangChu(menu(nam));
-  ok('Năm gói bò đều có ảnh thật → ba ô: Ribeye with Cap · Outside Skirt · Top Blade (ba gói đầu theo thứ tự trang), ảnh đúng ANH_GOI',
+  ok('Bốn gói bò đều có ảnh thật → ba ô: Ribeye with Cap · Outside Skirt · Top Blade (ba gói đầu theo thứ tự trang), ảnh đúng ANH_GOI',
      maCua(c5) === 'Ribeye with Cap · Outside Skirt · Top Blade' && c5.every(o => o.idAnh === anhGoi(o.sanPham)), maCua(c5));
-  ok('Gói không có ảnh xen giữa thì bị bỏ qua: Ribeye with Cap, Chimasal, Galbisal, LA Galbi → Ribeye with Cap · Galbisal · LA Galbi',
-     maCua(chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('Chimasal'), goiTen('Galbisal'), goiTen('LA Galbi')]))) === 'Ribeye with Cap · Galbisal · LA Galbi');
+  ok('Gói không có ảnh xen giữa thì bị bỏ qua: Ribeye with Cap, Chimasal, Galbisal, Outside Skirt → Ribeye with Cap · Galbisal · Outside Skirt',
+     maCua(chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('Chimasal'), goiTen('Galbisal'), goiTen('Outside Skirt')]))) === 'Ribeye with Cap · Galbisal · Outside Skirt');
+  ok('LA Galbi (không bán từ 21/12/2026) không còn ảnh → khung trống, không lên ô trang chủ',
+     maCua(chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('LA Galbi'), goiTen('Galbisal')]))) === 'Ribeye with Cap · Galbisal');
   // Bốn gói có ảnh (hai sản phẩm cùng tên Galbisal) → ba ô đầu.
-  const bon = [goiTen('Galbisal'), goiTen('Ribeye with Cap'), goiTen('Galbisal'), goiTen('LA Galbi')];
+  const bon = [goiTen('Galbisal'), goiTen('Ribeye with Cap'), goiTen('Galbisal'), goiTen('Outside Skirt')];
   ok('Bốn gói có ảnh → đúng ba ô, ba gói đầu theo thứ tự trang', JSON.stringify(chonGoiTrangChu(menu(bon)).map(o => o.sanPham.ma)) === JSON.stringify(bon.slice(0, 3).map(s => s.ma)));
-  ok('Hai gói có ảnh (Ribeye with Cap, LA Galbi) + gói không ảnh → hai ô',
-     maCua(chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('Chuck Flap'), goiTen('LA Galbi')]))) === 'Ribeye with Cap · LA Galbi');
+  ok('Hai gói có ảnh (Ribeye with Cap, Outside Skirt) + gói không ảnh → hai ô',
+     maCua(chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('Chuck Flap'), goiTen('Outside Skirt')]))) === 'Ribeye with Cap · Outside Skirt');
   ok('Một gói có ảnh + bốn gói không ảnh → không ô (dưới hai)',
      chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('Chimasal'), goiTen('Chuck Flap'), goiTen('Thăn ngoại'), goiTen('Ba chỉ bò Mỹ')])).length === 0);
   ok('Không gói nào có ảnh thật → không ô (trang chủ không dùng khung brandmark)',
      chonGoiTrangChu(menu([goiTen('Chimasal'), goiTen('Chuck Flap'), goiTen('Thăn ngoại')])).length === 0);
   ok('Kim chi không bao giờ lên ô (anhGoi chỉ cho thịt), kể cả khi tên trùng khóa ảnh',
-     chonGoiTrangChu(menu([goiTen('Galbisal', [[150]], { loai: 'kim_chi' }), goiTen('LA Galbi', [[150]], { loai: 'kim_chi' })])).length === 0);
-  ok('Gói có ảnh mà mọi cỡ tạm hết ở quầy không lên ô (Ribeye hết → Galbisal, LA Galbi)',
-     maCua(chonGoiTrangChu(menu([goiTen('Ribeye with Cap', [[150, true]]), goiTen('Galbisal'), goiTen('LA Galbi')]))) === 'Galbisal · LA Galbi');
-  ok('Hai gói có ảnh, một tạm hết → còn một → không ô', chonGoiTrangChu(menu([goiTen('Ribeye with Cap', [[150, true]]), goiTen('LA Galbi')])).length === 0);
+     chonGoiTrangChu(menu([goiTen('Galbisal', [[150]], { loai: 'kim_chi' }), goiTen('Outside Skirt', [[150]], { loai: 'kim_chi' })])).length === 0);
+  ok('Gói có ảnh mà mọi cỡ tạm hết ở quầy không lên ô (Ribeye hết → Galbisal, Outside Skirt)',
+     maCua(chonGoiTrangChu(menu([goiTen('Ribeye with Cap', [[150, true]]), goiTen('Galbisal'), goiTen('Outside Skirt')]))) === 'Galbisal · Outside Skirt');
+  ok('Hai gói có ảnh, một tạm hết → còn một → không ô', chonGoiTrangChu(menu([goiTen('Ribeye with Cap', [[150, true]]), goiTen('Outside Skirt')])).length === 0);
   ok('Sản phẩm đông lạnh (bao_quan dong_lanh) dù tên có ảnh không lên ô: trang Mua thịt về cũng không liệt kê (chiaNhom/giaoDuoc)',
-     maCua(chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('LA Galbi', [[150]], { baoQuan: 'dong_lanh' }), goiTen('Galbisal')]))) === 'Ribeye with Cap · Galbisal');
+     maCua(chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('Outside Skirt', [[150]], { baoQuan: 'dong_lanh' }), goiTen('Galbisal')]))) === 'Ribeye with Cap · Galbisal');
 
   // Giá và cỡ gói: như thẻ trang Mua thịt về (MuaThitThe.astro: gói rẻ nhất còn đặt được; một cỡ → nhãn gói, nhiều cỡ → «Từ»).
   const nhieu = goiTen('Ribeye with Cap', [[200], [400]]);
   nhieu.goi[0].gia = 400000; nhieu.goi[1].gia = 800000;
-  const mot = goiTen('LA Galbi', [[150]]);
+  const mot = goiTen('Outside Skirt', [[150]]);
   mot.goi[0].gia = 330000;
   const hetRe = goiTen('Galbisal', [[200, true], [400]]);
   hetRe.goi[0].gia = 100000; hetRe.goi[1].gia = 500000;
@@ -451,9 +454,9 @@ await nhom('7 · KHỐI «MUA THỊT VỀ»: KHI NÀO HIỆN, Ô GÓI CÓ ẢNH 
   // Kịch bản giả, qua đúng bộ đọc của trang, ba thứ tiếng.
   for (const nn of NGON_NGU) {
     const m = kb => { const s = nhomMuaThitVe(menuMuaThitVe(kb, nn)); return menu(s); };
-    ok(`[${nn}] kịch bản mua-thit-nam-goi → ba ô: ribeye-cap, top-blade, la-galbi (dữ liệu giả có ba gói có ảnh; Top Blade có ảnh từ 12/12/2026)`,
-       JSON.stringify(chonGoiTrangChu(m('mua-thit-nam-goi')).map(o => o.sanPham.ma)) === '["ribeye-cap","top-blade","la-galbi"]');
-    ok(`[${nn}] kịch bản mua-thit-mo → ba ô, nhiều cỡ gói (motGoi false ở Ribeye with Cap; một gói ở Top Blade, LA Galbi)`,
+    ok(`[${nn}] kịch bản mua-thit-nam-goi → ba ô: ribeye-cap, top-blade, outside-skirt (dữ liệu giả có ba gói có ảnh; Top Blade có ảnh từ 12/12/2026, Outside Skirt thay LA Galbi 21/12/2026)`,
+       JSON.stringify(chonGoiTrangChu(m('mua-thit-nam-goi')).map(o => o.sanPham.ma)) === '["ribeye-cap","top-blade","outside-skirt"]');
+    ok(`[${nn}] kịch bản mua-thit-mo → ba ô, nhiều cỡ gói (motGoi false ở Ribeye with Cap; một gói ở Top Blade, Outside Skirt)`,
        (() => { const x = chonGoiTrangChu(m('mua-thit-mo')); return x.length === 3 && x[0].motGoi === false && x[1].motGoi === true && x[2].motGoi === true; })());
   }
 

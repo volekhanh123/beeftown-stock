@@ -110,8 +110,8 @@
  *      đang mở. Có JavaScript: Esc đóng và trả tiêu điểm, bấm ra ngoài thì đóng, Tab ra khỏi link cuối thì đóng. Bấm
  *      một thứ tiếng khác thì tới trang đó, nút ghi mã mới.
  *  14. Trang Các phần thịt bò gọn một nửa (07/12/2026, bản mẫu A4), ba thứ tiếng: mọi khối chữ của trang trước khi gọn
- *      (kiem-tra/chu-phan-thit-bo.json) còn nguyên, trừ hai chữ của hình con bò và ba chữ của khối nguồn ảnh (bỏ
- *      12/12/2026); cao tối đa 8.668 px ở 390 px
+ *      (kiem-tra/chu-phan-thit-bo.json) còn nguyên, trừ hai chữ của hình con bò, ba chữ của khối nguồn ảnh (bỏ
+ *      12/12/2026) và mười hai chữ của mục LA Galbi (bỏ 21/12/2026); cao tối đa 8.668 px ở 390 px
  *      (en 8.768) khi mọi thứ gập; hàng chip «Các phần thịt bò» đúng các phần, đúng thứ tự, link #pb-<id>; mỗi thẻ hiện
  *      sẵn ảnh, tên, tên gọi khác, "Cảm giác khi ăn", "Hợp với ai" và gập phần còn lại dưới «Xem thêm» / «Thu gọn»
  *      (Enter, phím cách); bảng so sánh gập, mở hết không tràn ngang ở 320 và 390 px. Bấm từng chip ở 390 × 844,
@@ -2916,11 +2916,12 @@ try {
     const TEN_HANG = { vi: 'Các phần thịt bò', en: 'Beef cuts', ko: '소고기 부위' };
     const XEM_THEM = { vi: 'Xem thêm', en: 'Show more', ko: '더 보기' };
     const THU_GON = { vi: 'Thu gọn', en: 'Show less', ko: '접기' };
-    const ID_PHAN = ['dau-than-ngoai', 'de-suon', 'diem-than', 'nac-vai', 'loi-vai', 'loi-vai-nguyen-gan', 'la-galbi'];
+    // Mục LA Galbi bỏ ngày 21/12/2026 (Khánh: "La GalBi không bán"): sáu phần, không còn chip LA Galbi.
+    const ID_PHAN = ['dau-than-ngoai', 'de-suon', 'diem-than', 'nac-vai', 'loi-vai', 'loi-vai-nguyen-gan'];
     const CHIP = {
-      vi: ['Đầu thăn ngoại', 'Dẻ sườn bò', 'Diềm thăn bò', 'Nạc vai bò', 'Lõi vai bò', 'Lõi vai bò nguyên gân', 'LA Galbi'],
-      en: ['Ribeye', 'Rib finger', 'Outside skirt', 'Chuck eye roll', 'Flat iron', 'Oyster blade', 'LA galbi'],
-      ko: ['꽃등심', '갈비살', '안창살', '윗등심', '플랫아이언', '부채살', 'LA갈비'],
+      vi: ['Đầu thăn ngoại', 'Dẻ sườn bò', 'Diềm thăn bò', 'Nạc vai bò', 'Lõi vai bò', 'Lõi vai bò nguyên gân'],
+      en: ['Ribeye', 'Rib finger', 'Outside skirt', 'Chuck eye roll', 'Flat iron', 'Oyster blade'],
+      ko: ['꽃등심', '갈비살', '안창살', '윗등심', '플랫아이언', '부채살'],
     };
     // Dòng hiện sẵn / dòng gập của thẻ (nhãn <dt>); dòng riêng (them) chỉ ở phần có nó.
     const NHAN_HIEN = { vi: ['Cảm giác khi ăn', 'Hợp với ai'], en: ['Flavour and texture', 'Who it suits'], ko: ['먹었을 때 느낌', '추천 대상'] };
@@ -2929,7 +2930,7 @@ try {
     // ko 16.033 px trên khung trang 07/12/2026 (17.375 px trên trang thật hôm đó). 08/12/2026 đầu trang trên điện thoại
     // gọn lại 32 px: đo vi 8.588, en 8.664, ko 8.233 px, trần hạ đúng 32 px.
     const CAO_TOI_DA = { vi: 8668, en: 8768, ko: 8668 };
-    const SO_CAU_HOI = 8;
+    const SO_CAU_HOI = 7; // 8 câu tới 21/12/2026, bỏ câu "LA Galbi là gì"
     const chuan = s => s.replace(/\s+/g, ' ').trim();
     const motTrang = page => page.evaluate(() => {
       const nav = document.querySelector('nav.pb-chip');
@@ -2992,6 +2993,9 @@ try {
         ok(`${nhan}: khối nguồn ảnh cuối trang đã bỏ (12/12/2026) — không tiêu đề, không dòng tác giả, không dòng CC BY của ảnh diềm thăn cũ`,
            CHU_GOC.boDiNguonAnh[nn].length === 3 && CHU_GOC.boDiNguonAnh[nn].every(k => !chuMain.includes(k)),
            CHU_GOC.boDiNguonAnh[nn].filter(k => chuMain.includes(k)).join(' | ')),
+        ok(`${nhan}: mục LA Galbi đã bỏ (21/12/2026) — không thẻ, không dòng so sánh, không câu hỏi đáp, không câu giới thiệu hai món Mua thịt về`,
+           CHU_GOC.boDiLaGalbi[nn].length === 12 && CHU_GOC.boDiLaGalbi[nn].every(k => !chuMain.includes(k)) && !t.phan.includes('pb-la-galbi'),
+           CHU_GOC.boDiLaGalbi[nn].filter(k => chuMain.includes(k)).join(' | ')),
         ok(`${nhan}: cao ${t.cao} px khi mọi thứ gập — tối đa ${CAO_TOI_DA[nn].toLocaleString('vi-VN')} px; không tràn ngang`,
            t.cao <= CAO_TOI_DA[nn] && t.tran <= 0, `${t.cao} px, tràn ${t.tran} px`),
         ...(() => {

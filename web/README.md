@@ -304,7 +304,7 @@ từ 600px.
 **Tiếng Hàn** (Khánh 23/11/2026: "Làm tiếng Hàn"): khách gõ chữ Hàn thì Trang trả lời tiếng Hàn — ở cả trang tiếng Việt;
 tin không rõ tiếng ("ok", "4") thì theo câu Trang vừa nói, chưa nói gì thì theo trang đang mở (`ngonNguTraLoi` của
 `src/lib/tieng-viet-trang.ts`; mỗi tin gửi kèm `nn` của trang). Trang tiếng Hàn chào bằng `LOI_CHAO_HAN`. Lời dặn có
-phần TIẾNG HÀN (tên phần thịt đúng như trang tiếng Hàn ghi — 립아이 캡, 안창살, 부채살, 갈비살, LA갈비 —, độ chín 미디엄
+phần TIẾNG HÀN (tên phần thịt đúng như trang tiếng Hàn ghi — 립아이 캡, 안창살, 부채살, 갈비살 —, độ chín 미디엄
 레어…, 해요체, mẫu chat); khối cuối của lời dặn (không lưu đệm) ghi ngôn ngữ của lượt. Máy kiểm tiếng Hàn
 (`chuNgoaiHan`, `chuCamHan`): mỗi tin phải có chữ Hàn, chữ La-tinh chỉ tên riêng và địa chỉ quán, không số tiền (원, 동),
 không 저렴, 챗봇, 자동, không nhận là người — sai thì viết lại một lần, vẫn sai thì `thayBangTuHan` / bỏ tin / câu an
@@ -327,9 +327,9 @@ nào thì câu ghi vào ô Ghi chú.
 **Không hàng đông lạnh** (Khánh 07/12/2026: quán không giao thịt đông lạnh): `docMenu` của hàm bỏ mọi sản phẩm
 `bao_quan = 'dong_lanh'` qua `giaoDuoc` của `trang.ts` (cùng luật với `giaoDuoc` của `src/lib/mua-thit-ve.ts` — PR #243 —,
 hai lớp một luật), nên thực đơn của lượt, thẻ, dòng đơn và **Cho vào đơn** không bao giờ có gói đông lạnh — mã hay khóa
-gói lạ Claude trả về bị `docKetQua` bỏ, kể cả câu cũ trả lại khi bấm đúp. **LA Galbi là thịt mát** (Khánh 07/12/2026:
-"LA Galbi không phải đông lạnh nhé, bỏ vụ bán đông lạnh đi"): Trang vẫn gợi ý và cho vào đơn sườn bò cắt ngang ướp sẵn,
-lời dặn và mẫu chat không còn chữ cấp đông, rã đông, ngăn đá; một dòng dặn quán không giao thịt đông lạnh. Sản phẩm phải
+gói lạ Claude trả về bị `docKetQua` bỏ, kể cả câu cũ trả lại khi bấm đúp. **LA Galbi không bán** (Khánh 21/12/2026: "La GalBi không bán";
+trước đó 07/12/2026 là thịt mát): Trang không có kiến thức LA Galbi, mẫu chat không gợi ý nó; gói còn trong database thì
+Trang chỉ biết tên như mọi sản phẩm thử. Lời dặn và mẫu chat không có chữ cấp đông, rã đông, ngăn đá; một dòng dặn quán không giao thịt đông lạnh. Sản phẩm phải
 ghi Bảo quản "Mát" ở `/noi-bo/ban-le` — còn ghi đông lạnh thì cả trang lẫn Trang đều không có nó. Kiểm thử:
 `crm/test/test-tro-ly-trang-khong-dong-lanh.mjs`.
 

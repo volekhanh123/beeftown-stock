@@ -237,13 +237,13 @@ await nhom('6 · SUPABASE GIẢ: MENU THỬ ĐÚNG HỢP ĐỒNG 11 CỘT, MỖI
   const MOI = ['mua-thit-mo', 'mua-thit-giao', 'mua-thit-het-quay', 'mua-thit-rong', 'mua-thit-khong-zalo',
     'mua-thit-lech', 'mua-thit-loi', 'mua-thit-dut', 'mua-thit-treo', 'mua-thit-dat-loi', 'mua-thit-dat-dut'];
   ok('KICH_BAN có đủ mười một kịch bản mua-thit-*', MOI.every(k => gia.KICH_BAN.includes(k)), MOI.filter(k => !gia.KICH_BAN.includes(k)).join(', '));
-  // 07/12/2026: thêm Top Blade (thịt mát). LA Galbi là thịt mát (Khánh 07/12/2026: "LA Galbi không phải đông lạnh nhé,
-  // bỏ vụ bán đông lạnh đi"); "Thịt thử đông lạnh" (bịa, không phải hàng của quán) đang bán trong database giả, để thử
+  // 07/12/2026: thêm Top Blade (thịt mát). 21/12/2026: Outside Skirt (thịt mát) thay LA Galbi (Khánh: "La GalBi không
+  // bán"); "Thịt thử đông lạnh" (bịa, không phải hàng của quán) đang bán trong database giả, để thử
   // trang không liệt kê và không nhận đơn hàng đông lạnh (luật giaoDuoc của lib/mua-thit-ve.ts).
-  const MA_CO_TEN = ['ribeye-cap', 'than-ngoai', 'ba-chi-bo-my', 'top-blade', 'la-galbi', 'thit-thu-dong-lanh', 'kim-chi-cai-thao'];
-  ok('MENU_THU export cho thu-day-du.mjs, có Ribeye with Cap, Thăn ngoại, Ba chỉ bò Mỹ, Top Blade, LA Galbi (thịt mát), Thịt thử đông lạnh (bịa, đông lạnh duy nhất), Kim chi cải thảo và một sản phẩm tên dài',
+  const MA_CO_TEN = ['ribeye-cap', 'than-ngoai', 'ba-chi-bo-my', 'top-blade', 'outside-skirt', 'thit-thu-dong-lanh', 'kim-chi-cai-thao'];
+  ok('MENU_THU export cho thu-day-du.mjs, có Ribeye with Cap, Thăn ngoại, Ba chỉ bò Mỹ, Top Blade, Outside Skirt (thịt mát), Thịt thử đông lạnh (bịa, đông lạnh duy nhất), Kim chi cải thảo và một sản phẩm tên dài',
      Array.isArray(gia.MENU_THU) && MA_CO_TEN.every(ma => gia.MENU_THU.some(s => s.ma === ma))
-       && gia.MENU_THU.length === 8 && gia.MENU_THU.find(s => s.ma === 'la-galbi')?.baoQuan === 'mat'
+       && gia.MENU_THU.length === 8 && gia.MENU_THU.find(s => s.ma === 'outside-skirt')?.baoQuan === 'mat' && !gia.MENU_THU.some(s => s.ma === 'la-galbi')
        && JSON.stringify(gia.MENU_THU.filter(s => s.baoQuan === 'dong_lanh').map(s => s.ma)) === '["thit-thu-dong-lanh"]');
   const GIAO_DUOC = gia.MENU_THU.filter(s => s.baoQuan !== 'dong_lanh');
   ok('ZALO_OA_THU là link Zalo OA hợp lệ (laLinkZaloOa của trang)', laLinkZaloOa(gia.ZALO_OA_THU) === gia.ZALO_OA_THU);
@@ -254,14 +254,14 @@ await nhom('6 · SUPABASE GIẢ: MENU THỬ ĐÚNG HỢP ĐỒNG 11 CỘT, MỖI
        dong.length > 0 && dong.every(d => JSON.stringify(Object.keys(d)) === JSON.stringify(COT)));
     const sp = nhomMuaThitVe(dong);
     const soGoi = GIAO_DUOC.reduce((n, s) => n + s.goi.length, 0);
-    ok(`[${nn}] menu thử qua lớp chặn thứ hai của trang (nhomMuaThitVe) nguyên vẹn trừ hàng đông lạnh: đủ ${GIAO_DUOC.length} sản phẩm giao được (có LA Galbi), ${soGoi} gói, mô tả còn nguyên; không Thịt thử đông lạnh`,
+    ok(`[${nn}] menu thử qua lớp chặn thứ hai của trang (nhomMuaThitVe) nguyên vẹn trừ hàng đông lạnh: đủ ${GIAO_DUOC.length} sản phẩm giao được (có Outside Skirt), ${soGoi} gói, mô tả còn nguyên; không Thịt thử đông lạnh`,
        sp.length === GIAO_DUOC.length && sp.reduce((n, s) => n + s.goi.length, 0) === soGoi && sp.every(s => s.moTa)
-         && GIAO_DUOC.every(g => sp.some(s => s.ma === g.ma)) && sp.some(s => s.ma === 'la-galbi')
+         && GIAO_DUOC.every(g => sp.some(s => s.ma === g.ma)) && sp.some(s => s.ma === 'outside-skirt')
          && !sp.some(s => s.ma === 'thit-thu-dong-lanh'),
        `${sp.length} sản phẩm, ${sp.reduce((n, s) => n + s.goi.length, 0)} gói`);
-    ok(`[${nn}] tên theo thứ tiếng; ten_vi luôn tiếng Việt; LA Galbi tên en / ko giống ten_vi (để thử lang="vi")`,
+    ok(`[${nn}] tên theo thứ tiếng; ten_vi luôn tiếng Việt; Outside Skirt tên en / ko giống ten_vi (để thử lang="vi")`,
        dong.every(d => d.ten_vi === gia.MENU_THU.find(s => s.ma === d.san_pham_ma).ten.vi)
-         && dong.filter(d => d.san_pham_ma === 'la-galbi').every(d => d.ten === d.ten_vi)
+         && dong.filter(d => d.san_pham_ma === 'outside-skirt').every(d => d.ten === d.ten_vi)
          && (nn === 'vi' || dong.some(d => d.ten !== d.ten_vi)));
     ok(`[${nn}] chữ của menu thử không dính chữ cấm`, dong.every(d => [d.ten, d.ten_vi, d.mo_ta, d.cach_dung].every(s => !s || timChuoiCam(s).length === 0)));
   }
