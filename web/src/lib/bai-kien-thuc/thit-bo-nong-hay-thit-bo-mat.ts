@@ -7,8 +7,9 @@
  *
  * Nguồn mới (mã tạm, đối lại với bản research của chuỗi bài khi có): Q20 FAO 1992 (co cứng sau khi mổ, co rút lạnh, thời
  * gian hết co cứng theo nhiệt độ), Q21 USDA FSIS 2016 (vùng nhiệt độ nguy hiểm, °C đổi từ °F của nguồn), K21 Joo 2023.
- * Nguồn đã có ở bài 1: V2, Q1, Q13, B1. Bảng thời gian hết co cứng có thể dựng thành hình số liệu sau, khi có chỗ trong
- * ngân sách ảnh (THIET-KE.md, "Ngân sách ảnh").
+ * Nguồn đã có ở bài 1: V2, V3, Q1, Q13, B1. Ảnh chính: hình số liệu thang nhiệt độ của bài 1 (kt-thit-bo-mat-nhiet-do), dùng
+ * lại nguyên alt, chú thích và bảng số (không thêm byte ảnh nào). Bảng thời gian hết co cứng có thể dựng thành hình số liệu
+ * sau, khi có chỗ trong ngân sách ảnh (THIET-KE.md, "Ngân sách ảnh").
  *
  * ngayDang, ngaySua là ngày giữ chỗ: đổi thành ngày thật lúc Khánh cho gộp.
  */
@@ -21,6 +22,24 @@ export const BAI: BaiKienThuc = {
   sapo: 'Chưa chắc. Sau khi mổ, thớ thịt bò co cứng dần và cứng hẳn sau 12 đến 24 giờ; nếu nấu lúc thịt đang co cứng, bạn sẽ thấy thịt rất dai [Q20]. Thịt mềm lại khi enzyme trong thịt có thêm thời gian làm việc trong điều kiện lạnh, và đó cũng là quãng thời gian thịt bò mát được giữ lạnh và ủ [Q20][K21].',
   ngayDang: '2026-12-21',
   ngaySua: '2026-12-21',
+  anhChinh: {
+    loai: 'so-lieu',
+    anh: 'kt-thit-bo-mat-nhiet-do',
+    khung: '4x5',
+    alt: 'Hình so sánh thịt nóng, thịt mát và thịt đông lạnh theo nhiệt độ.',
+    chuThich: 'Ba nhóm thịt bò theo nhiệt độ [V2] [V3]',
+    nguonAnh: { tacGia: 'Beeftown', giayPhep: 'quan-dung', ngay: '2026-12-15' },
+    bangSo: {
+      ten: 'So sánh thịt nóng, thịt mát và thịt đông lạnh',
+      cot: ['Tên nhóm', 'Nhiệt độ', 'Điểm chính'],
+      hang: [
+        ['Thịt nóng', 'Nhiệt độ thường', 'Mổ xong, bán trong ngày, không làm lạnh'],
+        ['Thịt mát', '0°C đến 4°C khi vận chuyển', 'Làm lạnh sau giết mổ, giữ lạnh'],
+        ['Thịt đông lạnh', 'Tâm thịt không cao hơn âm 12°C', 'Cấp đông khoảng âm 12°C đến âm 18°C'],
+      ],
+      nguon: ['V2', 'V3'],
+    },
+  },
   noiDung: [
     { loai: 'muc', id: 'thit-bo-nong-la-gi', chu: 'Thịt bò nóng là gì?' },
     {
@@ -111,6 +130,7 @@ export const BAI: BaiKienThuc = {
       noiPhatHanh: 'Bộ Khoa học và Công nghệ',
       nam: 2020,
     },
+    { ma: 'V3', tieuDe: 'TCVN 7047:2020 Thịt đông lạnh', noiPhatHanh: 'Bộ Khoa học và Công nghệ', nam: 2020 },
     {
       ma: 'Q1',
       tieuDe: 'Code of Hygienic Practice for Meat (CXC 58-2005)',

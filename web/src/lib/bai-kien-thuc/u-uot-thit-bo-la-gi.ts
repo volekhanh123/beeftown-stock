@@ -10,7 +10,8 @@
  *
  * Nguồn mới (mã tạm, đối lại với bản research của chuỗi bài khi có): K20 Dashdorj 2016, K21 Joo 2023. Nguồn đã có ở bài 1:
  * K5, Q13, B1 (câu trả lời bằng văn bản của chuyên gia thịt của quán, không nêu tên). Không nói Beeftown ủ khô.
- * Chưa có ảnh: thư mục ảnh của web còn khoảng 0,14 MB dưới trần 8 MB (THIET-KE.md, "Ngân sách ảnh").
+ * Ảnh chính: ảnh khay đầu thăn ngoại thật của quán, dùng lại từ bài 1 (đã dựng đủ cỡ, không thêm byte nào). Chưa có ảnh
+ * riêng: thư mục ảnh của web còn khoảng 0,14 MB dưới trần 8 MB (THIET-KE.md, "Ngân sách ảnh").
  *
  * ngayDang, ngaySua là ngày giữ chỗ: đổi thành ngày thật lúc Khánh cho gộp.
  */
@@ -23,6 +24,13 @@ export const BAI: BaiKienThuc = {
   sapo: 'Ủ ướt là giữ thịt bò tươi trong túi hút chân không và để lạnh một thời gian [K5]. Trong lúc đó, enzyme có sẵn trong thịt cắt dần các sợi protein của thớ cơ, giúp thịt mềm hơn [K5]. Với ủ khô, thịt được để trần trong phòng lạnh có quạt gió; nước trong thịt bay hơi nên hao hụt nhiều hơn hẳn [K20].',
   ngayDang: '2026-12-21',
   ngaySua: '2026-12-21',
+  anhChinh: {
+    loai: 'anh',
+    anh: 'phan-bo-dau-than-ngoai',
+    khung: '4x3',
+    alt: 'Một lát đầu thăn ngoại dày trong khay đen của Beeftown, thớ thịt đỏ xen vân mỡ trắng, góc khay dán tem cân của quán.',
+    nguonAnh: { tacGia: 'Beeftown', giayPhep: 'quan-dung', ngay: '2026-12-05' },
+  },
   noiDung: [
     { loai: 'muc', id: 'u-uot-la-gi', chu: 'Ủ ướt là gì?' },
     {
