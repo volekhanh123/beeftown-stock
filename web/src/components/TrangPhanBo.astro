@@ -3,8 +3,8 @@
  * TRANG CÁC PHẦN THỊT BÒ — /phan-thit-bo, /en/beef-cuts, /ko/beef-cuts
  *
  * Trang trụ cột cho người đang tìm tên các phần thịt ("đầu thăn ngoại", "dẻ sườn bò là phần
- * nào", "diềm thăn bò"): sáu phần bò chọn tại quầy (Khánh chốt 04/12/2026) cùng gói LA Galbi của trang Mua
- * thịt về (ribeye còn nắp nằm trong mục đầu thăn ngoại), mỗi phần có ảnh, chỗ
+ * nào", "diềm thăn bò"): sáu phần bò chọn tại quầy (Khánh chốt 04/12/2026; ribeye còn nắp của trang Mua thịt về
+ * nằm trong mục đầu thăn ngoại; mục LA Galbi bỏ ngày 21/12/2026 vì quán không bán), mỗi phần có ảnh, chỗ
  * nằm trên con bò, cảm giác khi ăn, cách nướng. Neo #pb-<id> được trang Mua thịt về trỏ tới — không đổi tên.
  * Chữ và nguồn sự thật: lib/phan-bo.ts (đọc chú thích đầu file đó — đặc biệt danh sách thứ KHÔNG được
  * viết ra).
@@ -20,7 +20,7 @@
  * Kiểm: crm/test/test-cong-khai-phan-bo.mjs (mã) và web/kiem-tra/trinh-duyet.mjs nhóm 14 (trang đã dựng).
  *
  * Ảnh (AnhPhanBo.astro, web/cong-cu/anh/NGUON-ANH-PHAN-BO.md): từ 12/12/2026 năm phần là ảnh khay thật của quán có tem
- * cân Beeftown; lõi vai bò và LA Galbi vẫn là ảnh của người khác trên Pixabay. Không nhãn "Ảnh minh họa" (Khánh quyết
+ * cân Beeftown; lõi vai bò vẫn là ảnh của người khác trên Pixabay. Không nhãn "Ảnh minh họa" (Khánh quyết
  * 23/11/2026), alt tả đúng thứ nhìn thấy. KHÔNG còn khối "Nguồn ảnh" cuối trang (bỏ 12/12/2026): khối đó chỉ ở lại vì ảnh
  * diềm thăn CC BY 2.0 bắt buộc ghi tên; ảnh ấy đã được thay bằng ảnh của quán, giấy phép Pixabay không đòi ghi tên, và
  * Khánh đã dặn ngày 07/12/2026 "nguồn ảnh không cần note". Nguồn từng ảnh chỉ ghi trong repo.
@@ -85,8 +85,8 @@ function tenKhac(p: PhanBo) {
     nhan: NHAN_NGON_NGU[ng][ngonNgu],
   }));
 }
-// Nhãn chip = tên phần thịt như trang đã in; tên có phần giải thích trong ngoặc ("LA Galbi (sườn bò cắt ngang)") thì chip
-// lấy tên riêng đứng trước ngoặc ("LA Galbi") — không chữ mới.
+// Nhãn chip = tên phần thịt như trang đã in; tên có phần giải thích trong ngoặc (vd. "Tên (giải thích)") thì chip lấy
+// tên riêng đứng trước ngoặc — không chữ mới.
 const tenChip = (p: PhanBo) => p.ten[ngonNgu].replace(/\s*\(.*\)\s*$/, '');
 const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw - 40px)';
 ---
@@ -404,7 +404,7 @@ const SIZES_ANH = '(min-width: 900px) 42vw, (min-width: 600px) 560px, calc(100vw
       font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--nhan-nho);
     }
   }
-  /* Từ 720px: ba cột theo tỷ lệ — tên dài ("LA Galbi (sườn bò cắt ngang)") xuống dòng, không ép cột "Hợp với ai" còn ~90px. */
+  /* Từ 720px: ba cột theo tỷ lệ — tên dài ("Lõi vai bò nguyên gân") xuống dòng, không ép cột "Hợp với ai" còn ~90px. */
   @media (min-width: 720px) { .pb-bang tbody th { width: 26%; padding-right: var(--k-5); } .pb-bang tbody td:nth-child(2) { width: 36%; } }
 
   /* Hai thứ nên nhìn trên khay. */

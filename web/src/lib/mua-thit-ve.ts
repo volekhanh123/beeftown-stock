@@ -299,7 +299,7 @@ function chinhSachOffer(trang: TrangJsonLd): Record<string, unknown> {
  * `image` của Product (GEO 18/12/2026). Search Console 18/12/2026 báo LỖI "Thiếu trường image" ở mục Thông tin người bán
  * cho cả năm gói (vi và en), nên gói không đủ điều kiện hiện dạng sản phẩm. Khai đúng ảnh thẻ gói đang hiện (anhGoi,
  * khung 4:3, bản webp rộng nhất đã dựng — cùng cách lib/kien-thuc.ts anhLonNhat), CHỈ khi đó là ảnh khay thật của quán
- * (ANH_GOI_CUA_QUAN). LA Galbi (ảnh Pixabay) và gói khung trống: không khai. Không biết tên miền thì không khai (image
+ * (ANH_GOI_CUA_QUAN). Gói khung trống: không khai. Không biết tên miền thì không khai (image
  * phải là đường dẫn tuyệt đối).
  */
 function anhSanPham(sp: SanPhamMua, goc: string): string | null {

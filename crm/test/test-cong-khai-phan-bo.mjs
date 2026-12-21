@@ -9,8 +9,8 @@
  * ngày 23/11/2026 và điều tài liệu đào tạo cấm:
  *
  *   1. Tên tiếng Việt: sáu phần bò ở quầy Khánh chốt 04/12/2026 (đầu thăn ngoại, nạc vai bò, diềm thăn bò, lõi vai bò,
- *      lõi vai bò nguyên gân, dẻ sườn bò) cộng gói LA Galbi; không "thăn vai", không Thăn mông bò (ngừng bán 04/12/2026),
- *      không ba chỉ bò (bỏ 04/12/2026). Bản tiếng Hàn dùng tên Hàn, bản tiếng Anh dùng tên Anh.
+ *      lõi vai bò nguyên gân, dẻ sườn bò); không "thăn vai", không Thăn mông bò (ngừng bán 04/12/2026), không ba chỉ bò
+ *      (bỏ 04/12/2026), không LA Galbi (bỏ 21/12/2026: Khánh "La GalBi không bán"). Bản tiếng Hàn dùng tên Hàn, bản tiếng Anh dùng tên Anh.
  *   2. Chữ không được viết: giống bò / cấp hạng / xuất xứ (Wagyu, MB9, A5, Úc, Hanwoo), số ngày ủ, giá, "bếp từ",
  *      than, Chimasal (chưa chốt tên); không câu so sánh nhất (cả danh sách chữ cấm của trang công khai).
  *   3. Lõi vai (04/12/2026): hai phần của cùng một khối cơ — lõi vai bò (Flat iron) đã lọc gân giữa, lõi vai bò nguyên gân
@@ -19,12 +19,12 @@
  *   4. Ba thứ tiếng đủ: mọi chuỗi có vi, en, ko; bản Hàn có chữ Hàn, bản Anh không lẫn chữ Việt có dấu ngoài tên riêng.
  *   5. Đường dẫn: dòng trong CAP_DUONG_DAN (sitemap và hreflang theo đó), ba file trang khai đúng đường dẫn,
  *      tiêu đề và mô tả đúng cỡ.
- *   6. Ảnh: bảy ảnh CHỤP THẬT (minhHoa: false — không nhãn "Ảnh minh họa", Khánh quyết 23/11/2026). Từ 12/12/2026 năm phần
- *      là ảnh khay của chính quán (thư viện ảnh của quán; alt gọi tên Beeftown), lõi vai bò và LA Galbi là ảnh của người
- *      khác (alt không nói là ảnh của quán). Lõi vai bò nguyên gân có ảnh khay riêng, không mượn ảnh flat iron đã lọc gân.
+ *   6. Ảnh: sáu ảnh CHỤP THẬT (minhHoa: false — không nhãn "Ảnh minh họa", Khánh quyết 23/11/2026). Từ 12/12/2026 năm phần
+ *      là ảnh khay của chính quán (thư viện ảnh của quán; alt gọi tên Beeftown), lõi vai bò là ảnh của người khác (alt
+ *      không nói là ảnh của quán). Lõi vai bò nguyên gân có ảnh khay riêng, không mượn ảnh flat iron đã lọc gân.
  *      Khối nguồn ảnh cuối trang bỏ cùng ngày (ảnh diềm thăn CC BY 2.0 đã thay; Khánh 07/12/2026: "Rồi nguồn ảnh không cần
  *      note đâu"); nguồn từng ảnh ghi trong web/cong-cu/anh/NGUON-ANH-PHAN-BO.md.
- *   7. Trang: một h1, mỗi phần có neo (#pb-la-galbi được trang Mua thịt về trỏ tới), hỏi đáp có câu "Dẻ sườn bò là phần nào?", tên ngoại ngữ có thuộc tính lang.
+ *   7. Trang: một h1, mỗi phần có neo (#pb-<id> được trang Mua thịt về trỏ tới), hỏi đáp có câu "Dẻ sườn bò là phần nào?", tên ngoại ngữ có thuộc tính lang.
  *   9. Trang gọn một nửa (07/12/2026, bản mẫu A4 Khánh duyệt): hàng chip một link #pb-<id> mỗi phần, tên hàng «Các phần thịt
  *      bò»; mỗi thẻ hiện sẵn ảnh, tên, tên gọi khác, "Cảm giác khi ăn", "Hợp với ai", link gói, gập "Nằm ở đâu", "Ăn ra
  *      sao", "Cách nướng" và dòng riêng dưới «Xem thêm» / «Thu gọn» (<details>, chạy khi tắt JavaScript); "Chọn phần thịt
@@ -52,20 +52,19 @@ const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — TRANG CÁC PHẦN THỊT B�
 // Chép tay ở đây, KHÔNG đọc từ phan-bo.ts: sửa nhầm một tên ở đó thì phép thử này đỏ.
 // Lõi vai bò = Flat iron, Lõi vai bò nguyên gân = Oyster blade: bảng giá Khánh chốt 04/12/2026.
 const TEN_VI = { 'dau-than-ngoai': 'Đầu thăn ngoại', 'de-suon': 'Dẻ sườn bò', 'diem-than': 'Diềm thăn bò', 'nac-vai': 'Nạc vai bò', 'loi-vai': 'Lõi vai bò',
-  'loi-vai-nguyen-gan': 'Lõi vai bò nguyên gân', 'la-galbi': 'LA Galbi (sườn bò cắt ngang)' };
+  'loi-vai-nguyen-gan': 'Lõi vai bò nguyên gân' };
 const TEN_EN = { 'dau-than-ngoai': 'Ribeye', 'de-suon': 'Rib finger', 'diem-than': 'Outside skirt', 'nac-vai': 'Chuck eye roll', 'loi-vai': 'Flat iron',
-  'loi-vai-nguyen-gan': 'Oyster blade', 'la-galbi': 'LA galbi (flanken-cut short ribs)' };
-const TEN_KO = { 'dau-than-ngoai': '꽃등심', 'de-suon': '갈비살', 'diem-than': '안창살', 'nac-vai': '윗등심', 'loi-vai': '플랫아이언', 'loi-vai-nguyen-gan': '부채살',
-  'la-galbi': 'LA갈비' };
+  'loi-vai-nguyen-gan': 'Oyster blade' };
+const TEN_KO = { 'dau-than-ngoai': '꽃등심', 'de-suon': '갈비살', 'diem-than': '안창살', 'nac-vai': '윗등심', 'loi-vai': '플랫아이언', 'loi-vai-nguyen-gan': '부채살' };
 // Sáu phần bò ở quầy (Khánh chốt 04/12/2026): đều phải có mục trên trang.
 const SAU_PHAN_QUAY = ['dau-than-ngoai', 'nac-vai', 'diem-than', 'loi-vai', 'loi-vai-nguyen-gan', 'de-suon'];
 // Ảnh của từng phần (12/12/2026: phần nào cũng có ảnh; lõi vai bò nguyên gân hết khung chờ khay).
 const ANH_CUA_PHAN = {
   'dau-than-ngoai': 'phan-bo-dau-than-ngoai', 'de-suon': 'phan-bo-de-suon', 'diem-than': 'phan-bo-diem-than',
-  'nac-vai': 'phan-bo-nac-vai', 'loi-vai': 'phan-bo-loi-vai', 'loi-vai-nguyen-gan': 'phan-bo-loi-vai-nguyen-gan', 'la-galbi': 'phan-bo-la-galbi',
+  'nac-vai': 'phan-bo-nac-vai', 'loi-vai': 'phan-bo-loi-vai', 'loi-vai-nguyen-gan': 'phan-bo-loi-vai-nguyen-gan',
 };
 const CO_ANH = Object.values(ANH_CUA_PHAN);
-// Năm ảnh khay của chính quán (thư viện ảnh của quán, 12/12/2026); hai ảnh còn lại là ảnh của người khác.
+// Năm ảnh khay của chính quán (thư viện ảnh của quán, 12/12/2026); ảnh còn lại (lõi vai bò) là ảnh của người khác.
 const ANH_KHAY_QUAN = ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai-nguyen-gan'];
 const CHU_VIET_CO_DAU = /[ăâđêôơưàáạảãằắặẳẵầấậẩẫèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]/i;
 
@@ -82,7 +81,7 @@ const CHU_TRANG = TAT_CA;
 const theoNgon = nn => CHU_TRANG.filter(([d]) => d.endsWith(`.${nn}`));
 
 await nhom('1 · TÊN TIẾNG VIỆT, HÀN, ANH CỦA CÁC PHẦN THỊT', async () => {
-  ok('Đúng bảy mục, theo thứ tự trang: đầu thăn ngoại, dẻ sườn bò, diềm thăn bò, nạc vai bò, lõi vai bò, lõi vai bò nguyên gân, LA Galbi',
+  ok('Đúng sáu mục, theo thứ tự trang: đầu thăn ngoại, dẻ sườn bò, diềm thăn bò, nạc vai bò, lõi vai bò, lõi vai bò nguyên gân (LA Galbi bỏ 21/12/2026)',
      JSON.stringify(PHAN_BO.map(p => p.id)) === JSON.stringify(Object.keys(TEN_VI)), PHAN_BO.map(p => p.id).join(', '));
   ok('Sáu phần bò ở quầy Khánh chốt 04/12/2026 đều có mục: đầu thăn ngoại, nạc vai bò, diềm thăn bò, lõi vai bò, lõi vai bò nguyên gân, dẻ sườn bò',
      SAU_PHAN_QUAY.every(id => PHAN_BO.some(p => p.id === id)), SAU_PHAN_QUAY.filter(id => !PHAN_BO.some(p => p.id === id)).join(', '));
@@ -256,38 +255,35 @@ await nhom('7 · TRANG: MỘT H1, MỖI PHẦN CÓ NEO, HỎI ĐÁP, LANG CỦA 
      CHU_PHAN_BO.nuong.length === 5 && /(mức|độ) chín/.test(nuong) && /nếm/.test(nuong) && /rìa vỉ/.test(nuong) && /nhân viên nướng giúp/.test(nuong));
 });
 
-await nhom('8 · GÓI MUA VỀ: LA GALBI, RIBEYE CÒN NẮP (23/11/2026); MỤC BA CHỈ BÒ BỎ 04/12/2026', async () => {
+await nhom('8 · GÓI MUA VỀ: RIBEYE CÒN NẮP (23/11/2026); MỤC BA CHỈ BÒ BỎ 04/12/2026, MỤC LA GALBI BỎ 21/12/2026', async () => {
   const trang = doc(SRC, 'components', 'TrangPhanBo.astro');
   const id = ten => PHAN_BO.find(p => p.id === ten);
-  // Từ 07/12/2026 không còn hình pb-vung-<id> (hình con bò bỏ); không link nào trỏ tới nó.
-  ok('Neo cố định cho trang Mua thịt về: #pb-la-galbi (section id = pb-<id>; tiêu đề pb-h-<id>) — KHÔNG đổi tên',
-     !!id('la-galbi') && /id=\{`pb-\$\{p\.id\}`\}/.test(trang) && /id=\{`pb-h-\$\{p\.id\}`\}/.test(trang));
+  // Từ 07/12/2026 không còn hình pb-vung-<id> (hình con bò bỏ); không link nào trỏ tới nó. Trang Mua thịt về trỏ tới
+  // #pb-<id> qua lib/ten-phan-thit.ts (Ribeye with Cap, Outside Skirt, Top Blade, Galbisal).
+  ok('Neo cố định cho trang Mua thịt về: #pb-dau-than-ngoai, #pb-diem-than, #pb-loi-vai-nguyen-gan, #pb-de-suon (section id = pb-<id>; tiêu đề pb-h-<id>) — KHÔNG đổi tên',
+     ['dau-than-ngoai', 'diem-than', 'loi-vai-nguyen-gan', 'de-suon'].every(x => !!id(x)) && /id=\{`pb-\$\{p\.id\}`\}/.test(trang) && /id=\{`pb-h-\$\{p\.id\}`\}/.test(trang));
   ok('Không còn mục ba chỉ bò (04/12/2026: quầy không bán, trang Mua thịt về không có gói ba chỉ bò)', !id('ba-chi'));
   ok('Ribeye còn nắp: ghi chú nằm TRONG phần đầu thăn ngoại (them), ba thứ tiếng, nhắc tên "Ribeye with Cap" và phần nắp',
      NGON_NGU.every(nn => /Ribeye with Cap/i.test(id('dau-than-ngoai').them?.chu[nn] ?? '')) && id('dau-than-ngoai').coGoiMuaVe === true);
-  // 07/12/2026 · Khánh: "LA Galbi không phải đông lạnh nhé, bỏ vụ bán đông lạnh đi" (chọn: bán như thịt mát). LA Galbi
-  // là thịt mát, vẫn bán trên trang Mua thịt về: thẻ có lại dòng "Mua về nhà", link và câu mở đầu như trước PR #243
-  // (9a9220a), chỉ bỏ chữ cấp đông / frozen / 냉동.
-  ok('LA Galbi: sườn bò cắt ngang xương (flanken), có xương, đã ướp sẵn — đúng mô tả của quán trên trang Mua thịt về',
-     /cắt ngang/.test(id('la-galbi').noi.vi) && /flanken/i.test(id('la-galbi').noi.vi) && /đã ướp sẵn, dễ ăn cho cả nhà/.test(id('la-galbi').an.vi)
-       && /còn xương, đã ướp sẵn\./.test(id('la-galbi').them?.chu.vi ?? ''));
-  const laGalbiChu = JSON.stringify([id('la-galbi'), CHU_PHAN_BO.bang['la-galbi']]);
-  ok('HỒI QUY LA Galbi mát: thẻ và hàng bảng LA Galbi (vi / en / ko) không chữ cấp đông, rã đông, ngăn đá, frozen, 냉동',
-     !/cấp đông|rã đông|ngăn đá|đông lạnh|frozen|thaw|냉동|해동/i.test(laGalbiChu), laGalbiChu);
-  ok('HỒI QUY LA Galbi mát: thẻ LA Galbi có lại dòng "Mua về nhà" (them, ba thứ tiếng) và link sang trang Mua thịt về (coGoiMuaVe)',
-     id('la-galbi').coGoiMuaVe === true && id('la-galbi').them?.nhan.vi === 'Mua về nhà'
-       && NGON_NGU.every(nn => (id('la-galbi').them?.chu[nn] ?? '').length > 20));
-  ok('HỒI QUY LA Galbi mát: câu mở đầu lại nói LA Galbi và đầu thăn ngoại bán trên trang Mua thịt về (vi / en / ko)',
-     CHU_PHAN_BO.quay.vi.endsWith('Trang cũng giới thiệu hai món bán trên trang Mua thịt về: LA Galbi (sườn bò cắt ngang) và đầu thăn ngoại còn nắp.')
-       && /sold through Take home: LA galbi and ribeye with cap\.$/.test(CHU_PHAN_BO.quay.en) && /포장 구매에서 판매하는 LA갈비/.test(CHU_PHAN_BO.quay.ko),
+  // 21/12/2026 · Khánh: "La GalBi không bán" (bỏ lựa chọn 07/12/2026 "bán như thịt mát"). Mục LA Galbi, hàng bảng so sánh,
+  // câu hỏi đáp và câu giới thiệu hai món Mua thịt về của đoạn mở đầu bỏ cả ba thứ tiếng.
+  ok('Không còn mục LA Galbi (21/12/2026: quán không bán) — không mục, không hàng bảng so sánh',
+     !id('la-galbi') && !('la-galbi' in CHU_PHAN_BO.bang));
+  const chuTrang = JSON.stringify([PHAN_BO, CHU_PHAN_BO]);
+  ok('Không chữ nào của trang (vi / en / ko) còn nói LA Galbi, LA갈비, sườn bò cắt ngang, flanken',
+     !/LA ?galbi|LA갈비|cắt ngang xương|sườn bò cắt ngang|flanken|플랭큰/i.test(chuTrang), chuTrang.match(/.{0,60}(?:LA ?galbi|LA갈비|cắt ngang|flanken|플랭큰).{0,60}/i)?.[0]);
+  ok('Câu mở đầu không còn giới thiệu "hai món bán trên trang Mua thịt về" (vi / en / ko): dừng ở câu nhãn khay',
+     CHU_PHAN_BO.quay.vi.endsWith('Khối lượng và giá của từng khay được ghi trên nhãn.') && CHU_PHAN_BO.quay.en.endsWith('Each tray’s weight and price are shown on its label.')
+       && CHU_PHAN_BO.quay.ko.endsWith('고기의 중량과 가격은 트레이 라벨에 적혀 있어요.') && !/Mua thịt về|Take home|포장 구매/.test(JSON.stringify(CHU_PHAN_BO.quay)),
      JSON.stringify(CHU_PHAN_BO.quay));
-  ok('Link sang trang Mua thịt về chỉ khi trang đó đang mở (muaThitVeMo, cùng công tắc với mục menu) và chỉ ở phần có gói',
+  ok('HỒI QUY không đông lạnh: không chữ nào của trang nói cấp đông, rã đông, ngăn đá, frozen, 냉동',
+     !/cấp đông|rã đông|ngăn đá|đông lạnh|frozen|thaw|냉동|해동/i.test(chuTrang), chuTrang.match(/.{0,40}(?:cấp đông|rã đông|ngăn đá|đông lạnh|frozen|thaw|냉동|해동).{0,40}/i)?.[0]);
+  ok('Link sang trang Mua thịt về chỉ khi trang đó đang mở (muaThitVeMo, cùng công tắc với mục menu) và chỉ ở phần có gói (đầu thăn ngoại)',
      /import \{ muaThitVeMo \} from '\.\.\/lib\/dich-dat-hang'/.test(trang) && /p\.coGoiMuaVe && muaVeMo &&/.test(trang) && /duongDanTuongUng\('\/mua-thit-ve', ngonNgu\)/.test(trang)
-       && PHAN_BO.filter(p => p.coGoiMuaVe).map(p => p.id).join() === 'dau-than-ngoai,la-galbi', PHAN_BO.filter(p => p.coGoiMuaVe).map(p => p.id).join());
-  ok('Bảng so sánh và hỏi đáp có LA galbi và ribeye còn nắp (hàng bảng ba thứ tiếng; câu hỏi LA galbi, ribeye còn nắp); không còn câu hỏi ba chỉ bò',
-     NGON_NGU.every(nn => (CHU_PHAN_BO.bang['la-galbi']?.[nn] ?? '').length > 20)
-       && ['LA Galbi (sườn bò cắt ngang) là gì?', 'Đầu thăn ngoại còn nắp (Ribeye with Cap) là gì?'].every(h => CHU_PHAN_BO.hoi.some(q => q.h.vi.startsWith(h)))
-       && !CHU_PHAN_BO.hoi.some(q => /ba chỉ/i.test(q.h.vi)));
+       && PHAN_BO.filter(p => p.coGoiMuaVe).map(p => p.id).join() === 'dau-than-ngoai', PHAN_BO.filter(p => p.coGoiMuaVe).map(p => p.id).join());
+  ok('Hỏi đáp có ribeye còn nắp; không còn câu hỏi ba chỉ bò hay LA Galbi',
+     CHU_PHAN_BO.hoi.some(q => q.h.vi.startsWith('Đầu thăn ngoại còn nắp (Ribeye with Cap) là gì?'))
+       && !CHU_PHAN_BO.hoi.some(q => /ba chỉ|LA ?galbi/i.test(q.h.vi)));
 });
 
 await nhom('9 · TRANG GỌN MỘT NỬA (07/12/2026, BẢN MẪU A4): CHIP, THẺ HIỆN ĐIỀU CHÍNH, CHI TIẾT GẬP', async () => {
@@ -305,11 +301,11 @@ await nhom('9 · TRANG GỌN MỘT NỬA (07/12/2026, BẢN MẪU A4): CHIP, TH�
        && /\.pb-gap\[open\] > summary \.pb-thu \{ display: inline; \}/.test(trang) && /min-height: var\(--cham\)/.test(trang));
   ok('Mở đầu: h1 và đoạn dẫn hiện; đoạn "Ở Beeftown, bạn chọn khay…" gập',
      /<p class="dan">\{c\.dan\[ngonNgu\]\}<\/p>\s*<details class="pb-gap">\s*<summary>[\s\S]*?<\/summary>\s*<p class="pb-quay">\{c\.quay\[ngonNgu\]\}<\/p>\s*<\/details>/.test(mau));
-  ok('Hàng chip ngay sau mở đầu: <nav> tên «Các phần thịt bò» (c.hieu), mỗi phần một link thường #pb-<id> theo PHAN_BO; nhãn = tên của trang, bỏ phần trong ngoặc ("LA Galbi")',
+  ok('Hàng chip ngay sau mở đầu: <nav> tên «Các phần thịt bò» (c.hieu), mỗi phần một link thường #pb-<id> theo PHAN_BO; nhãn = tên của trang, bỏ phần trong ngoặc',
      CHU_PHAN_BO.hieu.vi === 'Các phần thịt bò' && /<\/section>\s*<nav class="pb-chip be-kem" aria-label=\{c\.hieu\[ngonNgu\]\}>/.test(mau)
        && /\{PHAN_BO\.map\(p => <li><a href=\{`#pb-\$\{p\.id\}`\} data-pb-chip=\{p\.id\}>\{tenChip\(p\)\}<\/a><\/li>\)\}/.test(mau)
        && /const tenChip = \(p: PhanBo\) => p\.ten\[ngonNgu\]\.replace\(\/\\s\*\\\(\.\*\\\)\\s\*\$\/, ''\);/.test(trang)
-       && PHAN_BO.find(p => p.id === 'la-galbi').ten.vi.replace(/\s*\(.*\)\s*$/, '') === 'LA Galbi');
+       && 'Tên (giải thích)'.replace(/\s*\(.*\)\s*$/, '') === 'Tên');
   ok('Hàng chip dính: dưới đầu trang (top: var(--cao-dau)), màn thấp ≤ 500px ở mép trên; neo và Tab chừa thêm chiều cao hàng chip (scroll-padding-top)',
      /\.pb-chip \{ position: sticky; top: var\(--cao-dau\);/.test(trang) && /@media \(max-height: 500px\) \{ \.pb-chip \{ top: 0; \} \}/.test(trang)
        && /scroll-padding-top: calc\(var\(--cao-dau\) \+ var\(--pb-cao-chip\) \+ 12px\)/.test(trang) && /overflow-x: auto/.test(trang));

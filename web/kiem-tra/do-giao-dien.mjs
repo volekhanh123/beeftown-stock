@@ -624,7 +624,7 @@ function doKhiDungYen(conChay = []) {
   // Cộng ảnh chụp thật tại Beeftown: mat-tien, tu-ben-kia-duong, bien-hieu (63 Hồ Tùng Mậu, 01/12/2026 — trang Đến
   // Beeftown), quay-tu-thit (tủ thịt, bước 3 trang Đến Beeftown từ 12/12/2026) và dau-trang-ban-nuong (bàn nướng đầy món, màn đầu
   // trang chủ từ 14/12/2026; trước đó dau-trang-cat-bo, ảnh bếp T10). Từ 12/12/2026 năm ảnh phan-bo-… (kể cả phan-bo-loi-vai-nguyen-gan) là khay của chính quán.
-  const ANH_THAT = new RegExp('/anh/(?:' + ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai', 'phan-bo-loi-vai-nguyen-gan', 'phan-bo-la-galbi', 'mat-tien', 'tu-ben-kia-duong', 'bien-hieu', 'quay-tu-thit', 'dau-trang-ban-nuong'].join('|')
+  const ANH_THAT = new RegExp('/anh/(?:' + ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai', 'phan-bo-loi-vai-nguyen-gan', 'mat-tien', 'tu-ben-kia-duong', 'bien-hieu', 'quay-tu-thit', 'dau-trang-ban-nuong'].join('|')
     + ')-\\d+x\\d+-\\d+\\.(?:avif|webp)(?:$|[?#])');
   // Hình số liệu của bài kiến thức (kt-…, bài 1 ngày 15/12/2026): nền tranh màu nước ChatGPT vẽ, chữ và số dựng bằng code,
   // minhHoa: false trong DANH_MUC_ANH (không phải ảnh giống thật) — không nhãn "Ảnh minh họa", đo như ảnh chụp thật.

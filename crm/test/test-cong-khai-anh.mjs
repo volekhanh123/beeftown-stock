@@ -134,17 +134,18 @@ const TIEN_TO_DA_BO = /^(?:mon-(?!menu-|an-chia-se)|uong-|sot-cham)/;
 const ANH_TAM = ['quay-chon-bo', 'mua-thit-mat', 'mua-thit-dong-lanh', 'mua-kim-chi'];
 // Ảnh mang cờ minhHoa: true (trang ghi "Ảnh minh họa" — trên ảnh, hoặc dòng chung của trang Thực đơn).
 const ANH_AI = [...ANH_CHATGPT, ...ANH_MON_MINH_HOA, ...ANH_TAM];
-// Bảy ảnh CHỤP THẬT của trang Các phần thịt bò (Khánh quyết 23/11/2026: ảnh thật, không nhãn "Ảnh minh họa") → minhHoa: false.
+// Sáu ảnh CHỤP THẬT của trang Các phần thịt bò (Khánh quyết 23/11/2026: ảnh thật, không nhãn "Ảnh minh họa") → minhHoa: false.
 // Từ 12/12/2026 năm ảnh là khay của chính quán, lấy từ thư viện ảnh của quán (ANH_KHAY_QUAN; số tiền trên tem cân đã làm mờ vì
-// trang không công bố giá bò tại quầy); hai ảnh còn lại là ảnh của người khác, giấy phép cho dùng lại, không đòi ghi tên
+// trang không công bố giá bò tại quầy); ảnh còn lại là ảnh của người khác, giấy phép cho dùng lại, không đòi ghi tên
 // (ANH_PHAN_BO_WEB; web/cong-cu/anh/NGUON-ANH-PHAN-BO.md). Ảnh diềm thăn bò chỉnh bằng AI (CC BY 2.0) và khối nguồn ảnh cuối
-// trang bỏ cùng ngày. (04/12/2026: bỏ phan-bo-ba-chi cùng mục Ba chỉ bò, quán không còn bán.)
+// trang bỏ cùng ngày. (04/12/2026: bỏ phan-bo-ba-chi cùng mục Ba chỉ bò, quán không còn bán. 21/12/2026: bỏ phan-bo-la-galbi
+// cùng mục LA Galbi — Khánh: "La GalBi không bán".)
 const ANH_KHAY_QUAN = ['phan-bo-dau-than-ngoai', 'phan-bo-de-suon', 'phan-bo-diem-than', 'phan-bo-nac-vai', 'phan-bo-loi-vai-nguyen-gan'];
-const ANH_PHAN_BO_WEB = ['phan-bo-loi-vai', 'phan-bo-la-galbi'];
+const ANH_PHAN_BO_WEB = ['phan-bo-loi-vai'];
 const ANH_THAT = [...ANH_KHAY_QUAN, ...ANH_PHAN_BO_WEB];
-// Ảnh phần bò CHƯA có bản 200 / 320 px (PageSpeed 14/12/2026): file gốc của hai ảnh Pixabay không có trên máy lúc dựng.
+// Ảnh phần bò CHƯA có bản 200 / 320 px (PageSpeed 14/12/2026): file gốc của ảnh Pixabay không có trên máy lúc dựng.
 // Không thêm id mới vào đây — ảnh phần bò mới phải dựng đủ 200, 320, 400, 640 (nhóm 2).
-const PHAN_BO_CHUA_BAN_NHO = ['phan-bo-loi-vai', 'phan-bo-la-galbi'];
+const PHAN_BO_CHUA_BAN_NHO = ['phan-bo-loi-vai'];
 // Ảnh tủ thịt của quán (thư viện ảnh của quán, chụp 07/12/2026): bước 3 "Ba bước tới bàn" của trang Đến Beeftown từ 12/12/2026.
 const ANH_TU_THIT = ['quay-tu-thit'];
 // Ảnh CHỤP THẬT TẠI BEEFTOWN (của chính quán), 63 Hồ Tùng Mậu, 01/12/2026: mat-tien (khối Địa chỉ và lối lên của trang Đến
@@ -201,11 +202,10 @@ const CO_GOC = {
   // Bốn PNG của ChatGPT: kim chi ngày 10/11/2026; quầy, thịt mát, thịt đông lạnh bản skin-pack ngày 11/11/2026 (cùng cỡ).
   'quay-chon-bo-4x3.png': [1448, 1086], 'mua-thit-mat-4x3.png': [1448, 1086], 'mua-thit-dong-lanh-4x3.png': [1448, 1086],
   'mua-kim-chi-4x3.png': [1448, 1086],
-  // Bảy ảnh gốc 4:3 của trang Các phần thịt bò (NGUON-ANH-PHAN-BO.md): năm khay của quán cắt 1600 × 1200 (12/12/2026),
-  // lõi vai bò và LA Galbi cắt từ ảnh của người khác.
+  // Sáu ảnh gốc 4:3 của trang Các phần thịt bò (NGUON-ANH-PHAN-BO.md): năm khay của quán cắt 1600 × 1200 (12/12/2026),
+  // lõi vai bò cắt từ ảnh của người khác.
   'phan-bo-dau-than-ngoai-4x3.jpg': [1600, 1200], 'phan-bo-de-suon-4x3.jpg': [1600, 1200], 'phan-bo-diem-than-4x3.jpg': [1600, 1200],
   'phan-bo-nac-vai-4x3.jpg': [1600, 1200], 'phan-bo-loi-vai-nguyen-gan-4x3.jpg': [1600, 1200], 'phan-bo-loi-vai-4x3.jpg': [810, 608],
-  'phan-bo-la-galbi-4x3.jpg': [1137, 853],
   // Tủ thịt của quán (thư viện ảnh của quán, 07/12/2026), cắt 4:3.
   'quay-tu-thit-4x3.jpg': [1600, 1200],
   // Ảnh chụp mặt tiền 01/12/2026, nguyên cỡ (dọc 3:4).
@@ -217,7 +217,7 @@ const CO_GOC = {
 };
 
 // ===========================================================================
-await nhom('1 · DANH MỤC ẢNH: ĐÚNG 49 ID, CỜ MINH HỌA, ALT BA THỨ TIẾNG TẢ ĐÚNG ẢNH', async () => {
+await nhom('1 · DANH MỤC ẢNH: ĐÚNG 48 ID, CỜ MINH HỌA, ALT BA THỨ TIẾNG TẢ ĐÚNG ẢNH', async () => {
   const idKhai = (doc(SRC, 'lib', 'anh.ts').match(/export\s+type\s+IdAnh\s*=\s*([^;]+);/)?.[1].match(/'([^']+)'/g) ?? []).map(s => s.slice(1, -1));
   const mong = [...ANH_AI, ...ANH_THAT, ...ANH_QUAN, ...ANH_TU_THIT, ...ANH_BEP, ...ANH_DAU_TRANG, ...ANH_MON_THAT, ...ANH_KIEN_THUC].sort();
   ok(`IdAnh khai đúng ${mong.length} id: ${mong.join(', ')}`, JSON.stringify([...idKhai].sort()) === JSON.stringify(mong), idKhai.join(', '));
@@ -782,14 +782,14 @@ await nhom('5 · QUYẾT ĐỊNH CỦA KHÁNH (11/10/2026, 07/12/2026): THẺ B�
      !/<KhungAnh\b/.test(den) && anhDen.length > 0 && anhDen.every(g => DANH_MUC_ANH[g.id]?.minhHoa === false) && !den.includes('anhMinhHoa'));
   ok('Đến Beeftown: ba bước đứng trên nền kem sáng của trang (section.muc.be-kem.db-buoc), không còn dải đen',
      /<section class="muc be-kem db-buoc"/.test(den) && !/\bbe-toi\b/.test(den));
-  // Thẻ Mua thịt về (hướng A, 07/12/2026): ảnh chụp thật của trang Các phần thịt bò theo bảng ANH_GOI (năm gói từ
-  // 12/12/2026, bốn ảnh là khay của quán); gói khác là khung trống (div aria-hidden, không chữ). Không ảnh minh họa, không
+  // Thẻ Mua thịt về (hướng A, 07/12/2026): ảnh chụp thật của trang Các phần thịt bò theo bảng ANH_GOI (bốn gói, đều là
+  // khay của quán; dòng LA Galbi bỏ 21/12/2026); gói khác là khung trống (div aria-hidden, không chữ). Không ảnh minh họa, không
   // nhãn. Không bao giờ: phan-bo-loi-vai (ảnh đã lóc gân, gói còn gân), ba ảnh dự phòng mua-….
   const the = mauCua(doc(SRC, 'components', 'MuaThitThe.astro'));
   const anhThe = goiAnh.filter(g => g.file === 'components/MuaThitThe.astro');
-  ok('MuaThitThe.astro: bảng ANH_GOI đúng năm dòng — ribeye with cap → phan-bo-dau-than-ngoai, outside skirt → phan-bo-diem-than, top blade → phan-bo-loi-vai-nguyen-gan, galbisal → phan-bo-de-suon, la galbi → phan-bo-la-galbi',
+  ok('MuaThitThe.astro: bảng ANH_GOI đúng bốn dòng — ribeye with cap → phan-bo-dau-than-ngoai, outside skirt → phan-bo-diem-than, top blade → phan-bo-loi-vai-nguyen-gan, galbisal → phan-bo-de-suon (la galbi bỏ 21/12/2026)',
      JSON.stringify(ANH_GOI) === JSON.stringify({ 'ribeye with cap': 'phan-bo-dau-than-ngoai', 'outside skirt': 'phan-bo-diem-than',
-       'top blade': 'phan-bo-loi-vai-nguyen-gan', 'galbisal': 'phan-bo-de-suon', 'la galbi': 'phan-bo-la-galbi' }),
+       'top blade': 'phan-bo-loi-vai-nguyen-gan', 'galbisal': 'phan-bo-de-suon' }),
      JSON.stringify(ANH_GOI));
   const CAM_O_THE = ['phan-bo-loi-vai', ...ANH_DU_PHONG];
   ok('MuaThitThe.astro: một chỗ <Anh> (id từ ANH_GOI, đều là ảnh chụp thật minhHoa: false nên không nhãn); không khi nào gọi lõi vai (flat iron) hay ảnh dự phòng; không KhungAnh',
@@ -806,7 +806,7 @@ await nhom('5 · QUYẾT ĐỊNH CỦA KHÁNH (11/10/2026, 07/12/2026): THẺ B�
     'components/MuaThitThe.astro': Object.values(ANH_GOI),
     // Ô gói của khối Mua thịt về trang chủ (U6c, 08/12/2026): cùng các ảnh chụp thật của bảng ANH_GOI, không khung trống.
     'components/MuaThitTrangChu.astro': Object.values(ANH_GOI),
-    // Bảy ảnh CHỤP THẬT (không phải ảnh AI) của trang Các phần thịt bò — Khánh quyết 23/11/2026; năm khay của quán từ 12/12/2026.
+    // Sáu ảnh CHỤP THẬT (không phải ảnh AI) của trang Các phần thịt bò — Khánh quyết 23/11/2026; năm khay của quán từ 12/12/2026.
     'components/AnhPhanBo.astro': ANH_THAT,
     // Ảnh chụp thật mặt tiền (không phải ảnh AI) — khối Địa chỉ và lối lên, chỉ trang Đến Beeftown (anhMatTien).
     'components/LenTang3.astro': ['mat-tien'],

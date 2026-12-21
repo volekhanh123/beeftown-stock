@@ -19,7 +19,7 @@
  * GEO giai đoạn 1 (18/12/2026, chiều) thêm ba thứ, không đổi chữ khách đọc:
  *   5. Product của trang Mua thịt về có `image` (Search Console 18/12 báo LỖI "Thiếu trường image" ở mục Thông tin người
  *      bán, cả năm gói): đúng ảnh thẻ gói đang hiện (anhGoi), bản webp 4:3 rộng nhất đã dựng, file có thật trong
- *      public/anh; CHỈ ảnh khay thật của quán (ANH_GOI_CUA_QUAN) — LA Galbi (ảnh Pixabay), kim chi, gói không có ảnh:
+ *      public/anh; CHỈ ảnh khay thật của quán (ANH_GOI_CUA_QUAN) — LA Galbi (ảnh Pixabay bỏ 21/12/2026), kim chi, gói không có ảnh:
  *      không image. Không truyền thông tin trang hay không biết tên miền: không image.
  *   6. Sitemap ghi <lastmod> chỉ cho trang có ngày sửa thật (lib/ngay-sua-trang.ts): khóa là đường dẫn tiếng Việt có
  *      trong CAP_DUONG_DAN, ngày có thật, không ở tương lai; /phan-thit-bo = NGAY_SUA_PHAN_BO; trang khác không lastmod.
@@ -106,12 +106,15 @@ await nhom('5. Ảnh của Product (Mua thịt về): chỉ ảnh khay thật c�
   const { DANH_MUC_ANH, coAnh } = await nap('anh.ts');
   const { nhomMuaThitVe, chiaNhom, sanPhamJsonLd } = await nap('mua-thit-ve.ts');
   ok('ANH_GOI_CUA_QUAN là tập con của ANH_GOI', [...ANH_GOI_CUA_QUAN].every(id => Object.values(ANH_GOI).includes(id)), [...ANH_GOI_CUA_QUAN].join());
-  ok('ANH_GOI_CUA_QUAN không có ảnh Pixabay (phan-bo-la-galbi, phan-bo-loi-vai)', !ANH_GOI_CUA_QUAN.has('phan-bo-la-galbi') && !ANH_GOI_CUA_QUAN.has('phan-bo-loi-vai'));
+  ok('ANH_GOI_CUA_QUAN không có ảnh Pixabay (phan-bo-loi-vai)', !ANH_GOI_CUA_QUAN.has('phan-bo-loi-vai'));
+  // Ảnh LA Galbi (Pixabay) bỏ ngày 21/12/2026 cùng mục của nó (Khánh: "La GalBi không bán"): không còn trong bảng ảnh gói.
+  ok('Không còn ảnh phan-bo-la-galbi: ANH_GOI không có dòng la galbi, danh mục ảnh không có id đó',
+     !('la galbi' in ANH_GOI) && !Object.values(ANH_GOI).includes('phan-bo-la-galbi') && !('phan-bo-la-galbi' in DANH_MUC_ANH));
   ok('Mọi ảnh của quán là ảnh thật (minhHoa false) và có khung 4:3 đã dựng',
      [...ANH_GOI_CUA_QUAN].every(id => DANH_MUC_ANH[id]?.minhHoa === false && coAnh(id, '4x3')));
   const nguonAnh = readFileSync(join(WEB, 'cong-cu', 'anh', 'NGUON-ANH-PHAN-BO.md'), 'utf8');
-  ok('NGUON-ANH-PHAN-BO.md ghi phan-bo-la-galbi là ảnh Pixabay (lý do không khai làm ảnh sản phẩm)',
-     /`phan-bo-la-galbi`[^\n]*Pixabay/.test(nguonAnh));
+  ok('NGUON-ANH-PHAN-BO.md: bảng "Ảnh đang dùng" không còn dòng phan-bo-la-galbi; ghi ảnh đó bỏ ngày 21/12/2026',
+     !/^\| `phan-bo-la-galbi`/m.test(nguonAnh) && /LA Galbi[^\n]*\n?[^\n]*21\/12\/2026/.test(nguonAnh));
 
   const dong = (ma, ten, them = {}) => ({ san_pham_ma: ma, loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten, ten_vi: ten, mo_ta: null, cach_dung: null, so_gam: 150, gia: 300000, tam_het: false, ...them });
   const sp = nhomMuaThitVe([
@@ -135,7 +138,7 @@ await nhom('5. Ảnh của Product (Mua thịt về): chỉ ảnh khay thật c�
          p.image === `${GOC}/anh/${id}-4x3-${co?.rong}.webp`, p.image);
       ok(`[${nn}] ${p.sku}: file ảnh có thật trong web/public/anh`, existsSync(join(WEB, 'public', 'anh', `${id}-4x3-${co?.rong}.webp`)));
     }
-    ok(`[${nn}] LA Galbi (Pixabay), gói chưa có ảnh, kim chi: không image`,
+    ok(`[${nn}] LA Galbi (không còn ảnh từ 21/12/2026), gói chưa có ảnh, kim chi: không image`,
        ['la-galbi', 'goi-moi', 'kim-chi'].every(m => !('image' in (g.find(p => p.sku === m) ?? { image: 1 })))) ;
   }
   ok('Không truyền thông tin trang → không image', !JSON.stringify(sanPhamJsonLd(menu, 'mo', 'Beeftown', 'vi')).includes('"image"'));

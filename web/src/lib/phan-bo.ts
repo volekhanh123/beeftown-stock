@@ -2,8 +2,8 @@
  * NỘI DUNG TRANG "CÁC PHẦN THỊT BÒ" — /phan-thit-bo, /en/beef-cuts, /ko/beef-cuts
  * ===============================================================================
  * Trang giải thích sáu phần bò chọn tại quầy của Beeftown (Khánh chốt 04/12/2026: đầu thăn ngoại, nạc vai bò, diềm thăn
- * bò, lõi vai bò, lõi vai bò nguyên gân, dẻ sườn bò) và gói LA Galbi của trang Mua thịt về; ribeye còn nắp (cũng là gói
- * Mua thịt về) nằm trong mục đầu thăn ngoại. Viết cho người đang tìm tên các phần thịt
+ * bò, lõi vai bò, lõi vai bò nguyên gân, dẻ sườn bò); ribeye còn nắp (gói của trang Mua thịt về) nằm trong mục đầu thăn
+ * ngoại. Viết cho người đang tìm tên các phần thịt
  * ("đầu thăn ngoại", "dẻ sườn bò là phần nào", "diềm thăn bò"…). Tiếng Việt là bản gốc: viết
  * theo tên tiếng Việt của từng phần (Khánh quyết 23/11/2026); bản Anh và Hàn dịch theo.
  *
@@ -14,19 +14,17 @@
  *      của từng phần (tra 13/11/2026, nguồn từng tên ở ten-tieng-viet-phan-thit.md của thư mục
  *      video đào tạo thịt bò trên OneDrive — không nằm trong repo).
  *   3. Gói của trang Mua thịt về (thêm 23/11/2026, không có trong tài liệu đào tạo): mô tả của chính quán
- *      trên /mua-thit-ve (JSON-LD: LA Galbi "sườn bò cắt ngang còn xương, đã ướp sẵn"; Ribeye with Cap "giữ
- *      phần nắp bên ngoài, đóng skin-pack trên khay đen") cùng nguồn công khai: Wikipedia "Galbi" (mục LA galbi: kiểu
- *      flanken, cắt ngang xương, ướp xì dầu, tỏi, đường) và "Short ribs" (sườn bò lấy từ vùng ức, vai, bụng dưới hoặc
- *      sườn). Vẫn không có xuất xứ, cấp hạng, giá, ngày ủ.
+ *      trên /mua-thit-ve (JSON-LD: Ribeye with Cap "giữ phần nắp bên ngoài, đóng skin-pack trên khay đen").
+ *      Vẫn không có xuất xứ, cấp hạng, giá, ngày ủ.
  *   4. Bảng giá Khánh chốt 04/12/2026 (sáu phần; Thăn mông bò ngừng bán): Flat Iron là "Lõi vai bò", Oyster Blade là
  *      "Lõi vai bò nguyên gân". Hai phần cùng một khối cơ ở bả vai: flat iron là khối đó xẻ theo dải gân giữa rồi lọc bỏ
  *      gân; oyster blade giữ nguyên dải gân (định nghĩa pha lóc phổ thông). Tên Hàn: 부채살 là cả khối có gân giữa,
  *      bản đã lọc gân gọi theo tên Anh 플랫아이언.
  *
  * ĐÃ BỎ ngày 04/12/2026: mục Ba chỉ bò (không nằm trong sáu phần ở quầy, trang Mua thịt về không còn gói ba chỉ).
- * ĐỔI ngày 07/12/2026: LA Galbi là thịt mát, không phải hàng đông lạnh (Khánh: "LA Galbi không phải đông lạnh nhé, bỏ vụ
- *   bán đông lạnh đi"; chọn "bán như thịt mát"). Bỏ chữ cấp đông / frozen / 냉동; dòng "Mua về nhà", link và câu mở đầu
- *   như trước PR #243 (9a9220a). Quán không giao thịt đông lạnh vẫn đúng (giaoDuoc của lib/mua-thit-ve.ts).
+ * ĐÃ BỎ ngày 21/12/2026: mục LA Galbi (sườn bò cắt ngang), dòng của nó trong bảng so sánh và câu hỏi đáp "LA Galbi là gì"
+ *   (Khánh: "La GalBi không bán"). Ảnh phan-bo-la-galbi bỏ cùng lúc. Gói tên "LA Galbi" nếu còn trong database thì thẻ ở
+ *   trang Mua thịt về không có link sang đây (ten-phan-thit.ts chỉ link khi PHAN_BO có mục), như gói Ba chỉ bò.
  *
  * KHÔNG viết, dù tài liệu có nhắc, vì chữ này bị chặn trên trang công khai hoặc chưa ai xác nhận
  * cho đúng sản phẩm bán trong ngày: giống bò, cấp hạng, xuất xứ, số ngày ủ, giá, khối lượng khay
@@ -39,7 +37,7 @@
  */
 import type { BaThuTieng } from './chu';
 
-export type IdPhanBo = 'dau-than-ngoai' | 'de-suon' | 'diem-than' | 'nac-vai' | 'loi-vai' | 'loi-vai-nguyen-gan' | 'la-galbi';
+export type IdPhanBo = 'dau-than-ngoai' | 'de-suon' | 'diem-than' | 'nac-vai' | 'loi-vai' | 'loi-vai-nguyen-gan';
 
 export interface PhanBo {
   id: IdPhanBo;
@@ -62,7 +60,7 @@ export interface PhanBo {
 }
 
 // Thứ tự trang: ba phần hay được tìm bằng tên tiếng Việt nhất trước, rồi ba phần ở vai (lõi vai bò nguyên gân ngay sau
-// lõi vai bò cho dễ so), cuối cùng gói LA Galbi của trang Mua thịt về.
+// lõi vai bò cho dễ so).
 export const PHAN_BO: readonly PhanBo[] = [
   {
     id: 'dau-than-ngoai',
@@ -235,49 +233,15 @@ export const PHAN_BO: readonly PhanBo[] = [
       ko: '지방이 적은 소고기를 좋아하고 가운데 힘줄의 질긴 식감도 괜찮으시다면 잘 맞아요.',
     },
   },
-  {
-    id: 'la-galbi',
-    ten: { vi: 'LA Galbi (sườn bò cắt ngang)', en: 'LA galbi (flanken-cut short ribs)', ko: 'LA갈비' },
-    hanLatin: 'LA galbi',
-    noi: {
-      vi: 'Là sườn bò (short rib) cắt ngang qua các xương theo kiểu flanken: mỗi miếng là một lát thịt mỏng, có các đoạn xương ở mép dài. Sườn bò có thể được lấy từ vùng ức, vai, bụng dưới hoặc sườn của con bò.',
-      en: 'Beef short ribs cut across the bones in the flanken style: each piece is a thin strip of meat with sections of bone along the long edge. Short ribs can come from the brisket, chuck, plate or rib areas.',
-      ko: '소갈비를 뼈를 가로질러 플랭큰 방식으로 자른 것으로, 얇은 고기의 긴 가장자리를 따라 잘린 뼈가 붙어 있어요. 소갈비는 가슴, 어깨, 배, 갈비 부위 등에서 나올 수 있어요.',
-    },
-    an: {
-      vi: 'Lát cắt mỏng nên thịt chín nhanh. Gia vị ướp kiểu galbi thường có xì dầu, tỏi và đường, tạo vị ngọt mặn. Gói LA Galbi (sườn bò cắt ngang) của Beeftown đã ướp sẵn, dễ ăn cho cả nhà.',
-      en: 'The thin cut cooks quickly. Galbi marinade usually contains soy sauce, garlic and sugar, giving a sweet-savoury flavour. Beeftown’s LA galbi pack is already marinated, and is easy for the whole family to enjoy.',
-      ko: '얇게 썰어서 빨리 익어요. 갈비 양념에는 보통 간장, 마늘, 설탕이 들어가 달콤짭짤한 맛이 나요. Beeftown의 LA갈비는 미리 양념한 상품으로, 온 가족이 편하게 즐길 수 있어요.',
-    },
-    nuong: {
-      vi: 'Nướng trên vỉ đã làm nóng và canh kỹ vì lát mỏng mau chín. Gia vị ướp có thể cháy nên dùng lửa vừa và lật thịt để tránh cháy đen. Nên nướng sau các phần nguyên vị; nếu nướng thịt nguyên vị sau đó, hãy kiểm tra và làm sạch vỉ khi cần.',
-      en: 'Grill on a preheated grill and watch closely because thin strips cook quickly. The marinade can burn, so use medium heat and turn the meat to keep it from blackening. Grill it after unseasoned cuts; if you grill unseasoned meat afterwards, check and clean the grill as needed.',
-      ko: '예열한 그릴에 굽고, 얇아서 금방 익으니 잘 지켜봐 주세요. 양념이 탈 수 있으니 중간 불에서 고기를 뒤집어 가며 구워 주세요. 양념하지 않은 고기 다음에 굽는 것이 좋아요. 그 뒤에 양념하지 않은 고기를 구우려면 그릴 상태를 확인하고 필요하면 깨끗이 닦아 주세요.',
-    },
-    hop: {
-      vi: 'Bạn muốn một phần sườn bò còn xương, đã ướp sẵn và dễ ăn cho cả nhà.',
-      en: 'You want bone-in beef ribs that are already marinated and easy for the whole family to enjoy.',
-      ko: '미리 양념한 뼈 있는 소갈비를 온 가족이 편하게 즐기고 싶으시다면 잘 맞아요.',
-    },
-    them: {
-      nhan: { vi: 'Mua về nhà', en: 'To take home', ko: '집에서 즐기기' },
-      chu: {
-        vi: 'LA Galbi (sườn bò cắt ngang) có trên trang Mua thịt về, còn xương, đã ướp sẵn.',
-        en: 'LA galbi is available on the Take home page as bone-in beef ribs cut across the bones, already marinated.',
-        ko: 'LA갈비는 뼈가 붙은 소갈비를 가로로 자른 상품이에요. 포장 구매 페이지에서 미리 양념한 상태로 판매해요.',
-      },
-    },
-    coGoiMuaVe: true,
-  },
 ];
 
 /**
  * NGÀY SỬA CHỮ CỦA TRANG (YYYY-MM-DD). In dưới khối hỏi đáp ("Cập nhật 15/12/2026") và làm `dateModified` của khối
  * JSON-LD WebPage (components/TrangPhanBo.astro), để người đọc và trợ lý AI biết thông tin còn mới (GEO 18/12/2026).
- * Sửa chữ của bất kỳ phần thịt nào trong file này, hay của CHU_PHAN_BO, thì đổi ngày này theo ngày sửa. 15/12/2026 =
- * lần sửa chữ gần nhất (dòng "Đọc thêm" sang bài kiến thức).
+ * Sửa chữ của bất kỳ phần thịt nào trong file này, hay của CHU_PHAN_BO, thì đổi ngày này theo ngày sửa. 21/12/2026 =
+ * lần sửa chữ gần nhất (bỏ mục LA Galbi, dòng so sánh, câu hỏi đáp và câu giới thiệu hai món Mua thịt về).
  */
-export const NGAY_SUA_PHAN_BO = '2026-12-15';
+export const NGAY_SUA_PHAN_BO = '2026-12-21';
 
 /** Chữ của trang ngoài các phần thịt. Đủ vi / en / ko. */
 export const CHU_PHAN_BO = {
@@ -292,9 +256,9 @@ export const CHU_PHAN_BO = {
     ko: '꽃등심, 갈비살, 안창살, 윗등심, 플랫아이언, 부채살. 각 부위가 소의 어디에 있는지, 어떤 맛과 식감인지, 테이블 가스 그릴에서 어떻게 구우면 좋은지 알려 드릴게요.',
   },
   quay: {
-    vi: 'Ở Beeftown, bạn chọn khay thịt đóng skin-pack tại quầy, đọc nhãn rồi cả bàn cùng nướng thịt trên vỉ gas. Trang này giúp bạn biết trước mỗi phần thịt khác nhau thế nào. Khối lượng và giá của từng khay được ghi trên nhãn. Trang cũng giới thiệu hai món bán trên trang Mua thịt về: LA Galbi (sườn bò cắt ngang) và đầu thăn ngoại còn nắp.',
-    en: 'At Beeftown, you pick a skin-packed tray at the counter, read the label, and grill the meat together on the gas grill at your table. This page helps you see how the cuts differ before you arrive. Each tray’s weight and price are shown on its label. It also covers two items sold through Take home: LA galbi and ribeye with cap.',
-    ko: 'Beeftown에서는 정육 코너에서 스킨팩 트레이를 고르고 라벨을 확인한 뒤, 테이블의 가스 그릴에서 고기를 함께 구워 드실 수 있어요. 이 페이지에서 부위마다 어떻게 다른지 미리 알아보세요. 고기의 중량과 가격은 트레이 라벨에 적혀 있어요. 포장 구매에서 판매하는 LA갈비와 새우살이 붙은 꽃등심도 함께 소개해요.',
+    vi: 'Ở Beeftown, bạn chọn khay thịt đóng skin-pack tại quầy, đọc nhãn rồi cả bàn cùng nướng thịt trên vỉ gas. Trang này giúp bạn biết trước mỗi phần thịt khác nhau thế nào. Khối lượng và giá của từng khay được ghi trên nhãn.',
+    en: 'At Beeftown, you pick a skin-packed tray at the counter, read the label, and grill the meat together on the gas grill at your table. This page helps you see how the cuts differ before you arrive. Each tray’s weight and price are shown on its label.',
+    ko: 'Beeftown에서는 정육 코너에서 스킨팩 트레이를 고르고 라벨을 확인한 뒤, 테이블의 가스 그릴에서 고기를 함께 구워 드실 수 있어요. 이 페이지에서 부위마다 어떻게 다른지 미리 알아보세요. 고기의 중량과 가격은 트레이 라벨에 적혀 있어요.',
   },
 
   // --- Chọn theo khẩu vị -----------------------------------------------------
@@ -340,11 +304,6 @@ export const CHU_PHAN_BO = {
       vi: 'Tương đối ít béo; đường gân ở giữa dai hơn, nhai rõ',
       en: 'Relatively lean; the sinew through the middle adds a noticeable chew',
       ko: '지방이 비교적 적고, 가운데 힘줄이 있어 씹는 맛이 뚜렷해요',
-    },
-    'la-galbi': {
-      vi: 'Lát mỏng cắt ngang xương, chín nhanh; đã ướp sẵn',
-      en: 'Thin strips cut across the bones, quick to cook; marinated',
-      ko: '뼈를 가로질러 얇게 썰어 빨리 익고, 미리 양념한 상품이에요',
     },
   } satisfies Record<IdPhanBo, BaThuTieng>,
   bangGhiChu: {
@@ -492,18 +451,6 @@ export const CHU_PHAN_BO = {
         vi: 'Tên tiếng Việt của các phần thịt bò thay đổi theo từng nhà bán, nên cùng một phần có thể có nhiều tên. Khi còn băn khoăn, hãy hỏi nhân viên quầy hoặc xem nhãn trên khay.',
         en: 'Vietnamese names for beef cuts vary from one seller to another, so the same cut can carry several names. If in doubt, ask the counter staff or check the label on the tray.',
         ko: '소고기 부위의 베트남어 이름은 판매처마다 달라서 같은 부위도 여러 이름으로 불릴 수 있어요. 헷갈리시면 정육 코너 직원에게 묻거나 트레이의 라벨을 확인해 보세요.',
-      },
-    },
-    {
-      h: {
-        vi: 'LA Galbi (sườn bò cắt ngang) là gì? Khác dẻ sườn bò thế nào?',
-        en: 'What is LA galbi? How is it different from rib finger?',
-        ko: 'LA갈비는 무엇인가요? 갈비살과 어떻게 다른가요?',
-      },
-      d: {
-        vi: 'LA Galbi (sườn bò cắt ngang) là những lát sườn bò (short rib) mỏng cắt ngang qua các xương, có các đoạn xương ở mép dài, thường được ướp ngọt mặn rồi nướng nhanh. Dẻ sườn bò (galbisal) là thịt lóc xương lấy từ giữa và quanh các xương sườn.',
-        en: 'LA galbi is beef short rib cut across the bones into thin strips, with sections of bone along the long edge. It is usually marinated for a sweet-savoury flavour and grilled quickly. Rib finger (galbisal) is boneless meat taken from between and around the ribs.',
-        ko: 'LA갈비는 소갈비를 뼈를 가로질러 얇게 썬 것으로, 긴 가장자리를 따라 잘린 뼈가 붙어 있어요. 보통 달콤짭짤하게 양념해 빠르게 구워요. 갈비살은 갈비뼈 사이와 주변에서 얻는 뼈 없는 고기예요.',
       },
     },
     {

@@ -14,10 +14,11 @@ ngày 07/12/2026 "nguồn ảnh không cần note". Nguồn từng ảnh chỉ g
 bốn góc khay (ảnh như chụp thẳng từ trên xuống), xoay nằm ngang, khung 4:3 cho cạnh ngắn của khay vừa chiều cao ảnh, cân màu theo
 giấy tem trắng (ảnh diềm thăn chụp dưới đèn bếp nên ấm thêm cho thịt hết ngả tím). Ba khay lấy từ cùng một ảnh sáu khay trên một
 bàn (`2026-12-05_6KhayTrenBan_Anh01.jpg`). Trên mạng không có ảnh miễn phí cùng một kiểu cho các phần này (đã tìm Pixabay, Pexels,
-Unsplash, Wikimedia Commons ngày 12/12/2026), nên giữ ảnh của quán. Lõi vai bò (flat iron) và LA Galbi chưa có ảnh khay của quán.
+Unsplash, Wikimedia Commons ngày 12/12/2026), nên giữ ảnh của quán. Lõi vai bò (flat iron) chưa có ảnh khay của quán.
 
 Năm ảnh khay cũng là ảnh của thẻ gói trang Mua thịt về (`src/lib/anh-goi.ts`): Ribeye with Cap, Outside Skirt, Top Blade
-(dẫn về mục lõi vai bò nguyên gân), Galbisal; LA Galbi dùng ảnh Pixabay của mục LA Galbi.
+(dẫn về mục lõi vai bò nguyên gân), Galbisal. Ảnh LA Galbi (Pixabay, 홍대앞고깃집, pixabay.com/photos/…-7683982/) bỏ ngày
+21/12/2026 cùng mục LA Galbi của trang: quán không bán LA Galbi (Khánh: "La GalBi không bán").
 
 File này nằm ngoài `public/` nên không lên trang. Tên các trang kho ảnh (Pexels, Pixabay) **không** được in lên trang:
 `src/lib/chuoi-cam.js` chặn chúng ("ảnh kho").
@@ -32,7 +33,6 @@ File này nằm ngoài `public/` nên không lên trang. Tên các trang kho ả
 | `phan-bo-nac-vai` | Nạc vai bò (chuck eye roll) | Một lát nạc vai trong khay đen, tem ghi "Nạc vai bò (Chuck Eye Roll)" | Ảnh của quán: `Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh01.jpg` | Như trên |
 | `phan-bo-loi-vai-nguyen-gan` | Lõi vai bò nguyên gân (oyster blade) | Ba miếng trong khay đen, tem ghi "Lõi vai bò nguyên gân" | Ảnh của quán: `Beeftown_Footage/01_ThitBo/2026-12-05_6KhayTrenBan_Anh01.jpg` (khay trái hàng dưới) | Như trên |
 | `phan-bo-loi-vai` | Lõi vai bò (flat iron) | Miếng flat iron đã lọc gân giữa, nền be | BlackRiv, Pixabay Content License (dùng thương mại, không đòi ghi nguồn): pixabay.com/photos/flat-iron-steak-seemed-beef-meat-3072106/ | Cắt 4:3 |
-| `phan-bo-la-galbi` | LA Galbi (sườn bò cắt ngang) | Lát thịt bò đã ướp trên khay đen | 홍대앞고깃집, Pixabay Content License (kiểm lại trang gốc 23/11/2026): pixabay.com/photos/…-7683982/ (tiêu đề "Marinated Korean beef ribs", thẻ "La갈비") | Cắt 4:3 (1137 × 853); không chỉnh màu. Ảnh không thấy rõ mặt cắt xương tròn của kiểu flanken, nên alt chỉ tả "lát thịt bò đã ướp" |
 
 Ảnh khay chụp bằng điện thoại ở quán ngày 05, 07 và 09/12/2026, đã có trong mục lục thư viện
 (`Beeftown_Footage/00_MucLuc_Footage.xlsx`). Không mặt người, không bàn tay. **Số tiền trên tem cân đã làm mờ**
@@ -63,7 +63,7 @@ vì ảnh đó không có gân.
 
 ## Việc cần Khánh biết
 
-1. Hai ảnh còn lại không phải của quán: lõi vai bò (flat iron, nền be, ảnh nhà bán) và LA Galbi (đĩa thịt ướp). Có ảnh khay của
-   quán thì thay: đổi `goc`, `nguon` của id đó trong `danh-sach.json`, alt trong `src/lib/anh.ts`, chạy `tao-co-anh.py --chi <id>`.
+1. Ảnh còn lại không phải của quán: lõi vai bò (flat iron, nền be, ảnh nhà bán). Có ảnh khay của quán thì thay:
+   đổi `goc`, `nguon` của id đó trong `danh-sach.json`, alt trong `src/lib/anh.ts`, chạy `tao-co-anh.py --chi <id>`.
 2. Ảnh đã tạo lại hay chỉnh bằng AI là **ảnh AI** và theo `AGENTS.md` phải có nhãn "Ảnh minh họa". Hiện không ảnh nào của trang
    này là ảnh AI.

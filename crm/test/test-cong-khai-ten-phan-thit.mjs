@@ -9,7 +9,8 @@
  *   1. tenHienThi: đúng tên, từ BANG_TU của tieng-viet-trang.ts (không chép tên mới); ba tên Hàn Khánh chốt; tên chủ dịch
  *      tay và tên không có trong bảng giữ nguyên; kim chi không đổi; không "thăn vai", không đặt tên cho chimasal.
  *   2. lienKetPhanThit: mỗi gói thịt dẫn tới #pb-<id> của đúng phần ở trang Các phần thịt bò, đủ ba thứ tiếng; chỉ khi trang
- *      đó CÓ mục (mục ba chỉ bò bỏ 04/12/2026 nên gói "Ba chỉ bò" không link); kim chi và tên lạ không link. Gói Top Blade
+ *      đó CÓ mục (mục ba chỉ bò bỏ 04/12/2026, mục LA Galbi bỏ 21/12/2026, nên hai gói đó không link); kim chi và tên lạ
+ *      không link. Gói Top Blade
  *      (còn đường gân giữa) dẫn tới mục lõi vai bò nguyên gân (oyster blade, bảng giá Khánh chốt 04/12/2026), và thẻ ghi
  *      "Lõi vai bò nguyên gân (Top Blade)" — trùng tên mục đó; "lõi vai bò" từ 04/12/2026 là flat iron đã lọc gân.
  *   3. Chỗ dùng: thẻ gói, hộp chọn, nhãn đọc màn hình, dòng "Đơn của bạn" (máy chủ và script), thẻ đơn của Trang, JSON-LD
@@ -119,7 +120,8 @@ await nhom('2 · lienKetPhanThit: ĐÚNG MỤC, ĐỦ BA THỨ TIẾNG, CHỈ KH
   ok('Ba đường dẫn của trang đúng: /phan-thit-bo, /en/beef-cuts, /ko/beef-cuts',
      duongDanTuongUng('/phan-thit-bo', 'vi') === '/phan-thit-bo' && duongDanTuongUng('/phan-thit-bo', 'en') === '/en/beef-cuts' && duongDanTuongUng('/phan-thit-bo', 'ko') === '/ko/beef-cuts');
 
-  // LA Galbi và Ba chỉ bò: link chỉ khi PHAN_BO có mục (#pb-la-galbi có; #pb-ba-chi bỏ ngày 04/12/2026 — quán không còn bán).
+  // LA Galbi và Ba chỉ bò: link chỉ khi PHAN_BO có mục (#pb-la-galbi bỏ ngày 21/12/2026, #pb-ba-chi bỏ ngày 04/12/2026 — quán
+  // không bán).
   for (const [goc, id] of [['LA Galbi', 'la-galbi'], ['Ba chỉ bò', 'ba-chi']]) {
     const co = PHAN_BO.some(p => p.id === id);
     ok(`«${goc}»: ${co ? `trang có #pb-${id} → có link` : `trang không có #pb-${id} → không link (tự hiện lại nếu trang có lại mục đó)`}`,

@@ -25,7 +25,9 @@
  *
  * LINK SANG TRANG CÁC PHẦN THỊT BÒ. Mỗi gói thịt dẫn tới mục của phần đó (#pb-<id>, components/TrangPhanBo.astro).
  * Chỉ link khi trang kia CÓ mục đó (id nằm trong PHAN_BO của phan-bo.ts): mục #pb-ba-chi bỏ ngày 04/12/2026 (quán không
- * còn bán ba chỉ bò), nên gói tên "Ba chỉ bò" nếu có lại cũng không có link — tới khi trang có lại mục đó. Không link
+ * còn bán ba chỉ bò), nên gói tên "Ba chỉ bò" nếu có lại cũng không có link — tới khi trang có lại mục đó. Mục
+ * #pb-la-galbi bỏ ngày 21/12/2026 (Khánh: "La GalBi không bán"): dòng LA Galbi ở lại chỉ để tên Việt đúng nếu gói còn
+ * trong database, không có link. Không link
  * cho kim chi, và không link cho tên lạ (chủ thêm gói mới thì thẻ chưa có link, không bao giờ link sai).
  *
  * GÓI "TOP BLADE" (04/12/2026). Bảng giá Khánh chốt tách lõi vai thành hai phần: Lõi vai bò = Flat Iron (đã lọc gân giữa),

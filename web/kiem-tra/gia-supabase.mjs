@@ -297,8 +297,8 @@ export function noiDung(kichBan, nn = 'vi') {
 // chia hết cho 1.000 như ràng buộc giá của 0099). Thứ tự như database: thịt trước kim chi, gói theo số gam tăng
 // dần. Đủ các ca trang phải chịu: thịt mát / giữ lạnh, gói 1000 g, một gói "Tạm hết ở quầy", sản phẩm một gói, tên
 // en / ko giống tên tiếng Việt (Top Blade — thẻ phải gắn lang="vi"), hộp kim chi, một sản phẩm tên dài đúng 120 ký tự,
-// mô tả dài đúng 500 ký tự (giới hạn của ban_le_san_pham, 0099) cho phép đo 320px; LA Galbi là thịt mát như ở quầy
-// (Khánh 07/12/2026: "LA Galbi không phải đông lạnh nhé, bỏ vụ bán đông lạnh đi"), nên lên trang và đặt được; và một
+// mô tả dài đúng 500 ký tự (giới hạn của ban_le_san_pham, 0099) cho phép đo 320px; Outside Skirt là thịt mát có ảnh
+// khay và mục ở trang Các phần thịt bò (thay gói LA Galbi ngày 21/12/2026 — Khánh: "La GalBi không bán"); và một
 // sản phẩm ĐÔNG LẠNH bịa rõ ("Thịt thử đông lạnh", không phải hàng của quán) đang bán mà trang giao tận nơi không được
 // liệt kê, không được nhận đơn — quán không giao thịt đông lạnh. Database giả, như database thật, vẫn trả và vẫn nhận
 // gói đó: luật nằm ở web (giaoDuoc của mua-thit-ve.ts).
@@ -332,11 +332,11 @@ export const MENU_THU = [
     cachDung: ba('Thái lát vừa, nướng trên vỉ nóng vừa.', 'Slice medium thick and grill on a medium-hot grill.',
                  '적당한 두께로 썰어 중간 정도로 달군 그릴에서 구워 주세요.'),
     goi: [{ soGam: 400, gia: 360000 }] },
-  { ma: 'la-galbi', loai: 'thit', donVi: 'goi', baoQuan: 'mat',
-    ten: ba('LA Galbi', 'LA Galbi', 'LA Galbi'),
-    moTa: ba('Sườn cắt ngang, có xương, đã ướp sẵn.', 'Cross-cut short ribs on the bone, already marinated.', '뼈째 가로로 썰어 미리 양념한 갈비예요.'),
-    cachDung: ba('Nướng trên vỉ nóng vừa.', 'Grill on a medium-hot grill.',
-                 '중간 정도로 달군 그릴에서 구워 주세요.'),
+  { ma: 'outside-skirt', loai: 'thit', donVi: 'goi', baoQuan: 'mat',
+    ten: ba('Outside Skirt', 'Outside Skirt', 'Outside Skirt'),
+    moTa: ba('Diềm thăn, thớ rõ, dai giòn.', 'Outside skirt with a clear grain and a firm chew.', '결이 뚜렷하고 쫄깃한 안창살이에요.'),
+    cachDung: ba('Nướng nhanh trên vỉ thật nóng.', 'Grill quickly on a very hot grill.',
+                 '아주 뜨거운 그릴에서 빠르게 구워 주세요.'),
     goi: [{ soGam: 400, gia: 360000 }] },
   // Bịa để thử luật "không giao thịt đông lạnh" — không phải hàng của quán, không tên phần thịt nào của trang kia.
   { ma: 'thit-thu-dong-lanh', loai: 'thit', donVi: 'goi', baoQuan: 'dong_lanh',
@@ -382,7 +382,7 @@ const spThu = ma => {
   return sp;
 };
 export const MENU_NAM_GOI = [
-  ...['ribeye-cap', 'than-ngoai', 'ba-chi-bo-my', 'top-blade', 'la-galbi'].map((ma, i) => ({
+  ...['ribeye-cap', 'than-ngoai', 'ba-chi-bo-my', 'top-blade', 'outside-skirt'].map((ma, i) => ({
     ...spThu(ma), goi: [{ soGam: 150, gia: 210000 + i * 30000 }],
   })),
   spThu('kim-chi-cai-thao'),
@@ -390,14 +390,14 @@ export const MENU_NAM_GOI = [
 
 /**
  * Gu thử của các phần thịt trong MENU_THU (0116) — đủ ca khối "Chọn theo gu" phải chịu: một gu, hai gu, cả bốn gu có
- * mặt (thành bốn nút lọc), tên en / ko giống tên tiếng Việt (LA Galbi), tên dài 120 ký tự và mô tả 500 ký tự ở 320px.
+ * mặt (thành bốn nút lọc), tên en / ko giống tên tiếng Việt (Outside Skirt), tên dài 120 ký tự và mô tả 500 ký tự ở 320px.
  * Kim chi không có gu (database chặn).
  */
 export const GU_THU = {
   'ribeye-cap': ['mem_beo'],
   'than-ngoai': ['dam_vi', 'nac_thanh'],
   'ba-chi-bo-my': ['mem_beo', 'lat_mong'],
-  'la-galbi': ['dam_vi'],
+  'outside-skirt': ['dam_vi'],
   'than-lung-cat-day': ['nac_thanh'],
 };
 // Đợt 3: thẻ Mua thịt về đọc cùng gu — mua-thit-mo, mua-thit-giao có gu; mua-thit-het-quay không (thẻ không dòng gu).

@@ -1802,7 +1802,7 @@ try {
                        ['Delivered to your door', 'Pay on delivery', 'We call to confirm your order'],
                        ['원하시는 주소로 배달해요', '받으실 때 결제해요', '매장에서 전화로 주문을 확인해요']);
     // Không nhóm Thịt đông lạnh: quán không giao thịt đông lạnh (Khánh 07/12/2026) — "Thịt thử đông lạnh" (bịa) của menu
-    // thử vẫn Đang bán trong database giả nhưng trang không liệt kê (giaoDuoc của mua-thit-ve.ts). LA Galbi là thịt mát.
+    // thử vẫn Đang bán trong database giả nhưng trang không liệt kê (giaoDuoc của mua-thit-ve.ts).
     const LOC = ba(['Tất cả', 'Thịt mát', 'Kim chi'], ['All', 'Chilled beef', 'Kimchi'], ['전체', '냉장 소고기', '김치']);
     const LOI_H1 = ba('Chưa tải được danh sách gói', 'We could not load the packs right now', '지금은 팩 목록을 불러오지 못했어요');
     const HET_QUAY = ba('Các gói đang tạm hết ở quầy.', 'Every pack is sold out at the counter for now.', '지금은 모든 팩이 매장에 재고가 없어요.');
@@ -2129,7 +2129,7 @@ try {
     {
       const XEM_DON = ba('Xem đơn', 'View order', '주문 보기');
       const ANH_GOI_THU = { 'ribeye with cap': 'phan-bo-dau-than-ngoai', 'outside skirt': 'phan-bo-diem-than', 'top blade': 'phan-bo-loi-vai-nguyen-gan',
-        galbisal: 'phan-bo-de-suon', 'la galbi': 'phan-bo-la-galbi' };
+        galbisal: 'phan-bo-de-suon' };
       const ANH_CAM = /phan-bo-loi-vai-4x3|mua-thit-mat|mua-thit-dong-lanh|mua-kim-chi/;
       const chuanTen = t => t.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
       for (const nn of NGON_NGU) {
@@ -2719,8 +2719,8 @@ try {
     // Database giả vẫn bán gói "Thịt thử đông lạnh" (bịa, không phải hàng của quán; database thật cũng trả hàng đông
     // lạnh nếu quầy ghi thế). Trang dựng thật: không thẻ, không ô chọn, không JSON-LD Product, không nút lọc hay chữ đông
     // lạnh. Đơn POST thẳng (trang cũ còn mở, hay gửi tay) có gói đó: bị từ chối đúng câu của gói không còn bán (so với gói
-    // database từ chối thật) và database KHÔNG được gọi ghi đơn. LA Galbi là thịt mát (Khánh 07/12/2026: "LA Galbi không
-    // phải đông lạnh nhé, bỏ vụ bán đông lạnh đi"): có thẻ, có JSON-LD Product, và đơn POST có gói LA Galbi đi tới database.
+    // database từ chối thật) và database KHÔNG được gọi ghi đơn. Outside Skirt (thịt mát; thay gói LA Galbi ngày
+    // 21/12/2026, quán không bán LA Galbi): có thẻ, có JSON-LD Product, và đơn POST có gói Outside Skirt đi tới database.
     const CHU_DONG = ba(/đông lạnh/i, /frozen/i, /냉동/);
     for (const nn of NGON_NGU) {
       mayGia.datKichBan('mua-thit-mo');
@@ -2730,9 +2730,9 @@ try {
         the: !!document.getElementById('goi-thit-thu-dong-lanh') || !!document.querySelector('[name^="thit-thu-dong-lanh_"]'),
         jsonLd: [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent))
           .some(j => (j['@graph'] ?? []).some(x => x.sku === 'thit-thu-dong-lanh')),
-        galbiThe: !!document.getElementById('goi-la-galbi') && !!document.querySelector('[name="la-galbi_400"]'),
-        galbiJsonLd: [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent))
-          .some(j => (j['@graph'] ?? []).some(x => x.sku === 'la-galbi')),
+        matThe: !!document.getElementById('goi-outside-skirt') && !!document.querySelector('[name="outside-skirt_400"]'),
+        matJsonLd: [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent))
+          .some(j => (j['@graph'] ?? []).some(x => x.sku === 'outside-skirt')),
         loc: [...document.querySelectorAll('[data-mtv-loc-nhom]')].map(b => b.dataset.mtvLocNhom),
       }));
       const chuChinh = await p.locator('main').innerText();
@@ -2749,21 +2749,21 @@ try {
       const sauDong = goiDat().length;
       const cauKhongBan = await guiThang('khong-con-ban_400');
       const sauKhongBan = goiDat().length;
-      const cauGalbi = await guiThang('la-galbi_400');
-      const datGalbi = goiDat().slice(sauKhongBan);
+      const cauMat = await guiThang('outside-skirt_400');
+      const datMat = goiDat().slice(sauKhongBan);
       const cau = cauLoiDatabase('Có gói trong đơn không còn bán, vui lòng tải lại trang và chọn lại', nn, '');
       const tot = [
         ok(`khong-giao-dong-lanh ${duong}: gói đông lạnh (bịa) đang bán trong database không có thẻ, ô chọn, JSON-LD Product; nút lọc chỉ Tất cả, Thịt mát, Kim chi; không chữ đông lạnh`,
            !tren.the && !tren.jsonLd && JSON.stringify(tren.loc) === '["","mat","kim_chi"]' && !/Thịt thử|Frozen test|시험 소고기/.test(chuChinh) && !CHU_DONG[nn].test(chuChinh),
            JSON.stringify(tren)),
-        ok(`khong-giao-dong-lanh ${duong}: LA Galbi (thịt mát) có thẻ, ô chọn la-galbi_400 và JSON-LD Product; tên LA Galbi trên trang`,
-           tren.galbiThe && tren.galbiJsonLd && /LA Galbi/.test(chuChinh), JSON.stringify(tren)),
+        ok(`khong-giao-dong-lanh ${duong}: Outside Skirt (thịt mát) có thẻ, ô chọn outside-skirt_400 và JSON-LD Product; tên Outside Skirt trên trang`,
+           tren.matThe && tren.matJsonLd && /Outside Skirt/.test(chuChinh), JSON.stringify(tren)),
         ok(`khong-giao-dong-lanh ${duong}: đơn POST có gói đông lạnh bị từ chối đúng câu của gói không còn bán; database không được gọi ghi đơn`,
            cau !== '' && cauDong === cau && cauKhongBan === cau && sauDong === truoc && sauKhongBan === truoc + 1,
            JSON.stringify({ cauDong, cauKhongBan, truoc, sauDong, sauKhongBan })),
-        ok(`khong-giao-dong-lanh ${duong}: đơn POST có gói LA Galbi tới database đúng một lần, đúng giỏ { la-galbi_400: 1 }, không câu lỗi`,
-           cauGalbi === '' && datGalbi.length === 1 && JSON.stringify(datGalbi[0]?.thamSo?.p_gio) === JSON.stringify({ 'la-galbi_400': 1 }),
-           JSON.stringify({ cauGalbi, datGalbi: datGalbi.map(d => d.thamSo?.p_gio) })),
+        ok(`khong-giao-dong-lanh ${duong}: đơn POST có gói Outside Skirt tới database đúng một lần, đúng giỏ { outside-skirt_400: 1 }, không câu lỗi`,
+           cauMat === '' && datMat.length === 1 && JSON.stringify(datMat[0]?.thamSo?.p_gio) === JSON.stringify({ 'outside-skirt_400': 1 }),
+           JSON.stringify({ cauMat, datMat: datMat.map(d => d.thamSo?.p_gio) })),
         ok(`khong-giao-dong-lanh ${duong}: không lỗi JavaScript`, !loiJs.length, loiJs.join(' | ')),
       ];
       if (tot.includes(false)) await chupP(p, `dong-lanh-${nn}`);
@@ -2870,13 +2870,13 @@ try {
     }
 
     // ---- SEO 24/11/2026 · từ trang Các phần thịt bò tới đúng gói ---------------------------------------------------------
-    // Menu thử có Ribeye with Cap, Top Blade và LA Galbi (ba phần có mục ở trang kia; LA Galbi là thịt mát, Khánh
-    // 07/12/2026); "Thịt thử đông lạnh" không lên trang Mua thịt về và không thuộc phần nào; "Ba chỉ bò Mỹ" không có link (trang Các phần
+    // Menu thử có Ribeye with Cap, Outside Skirt và Top Blade (ba phần có mục ở trang kia; Outside Skirt thay LA Galbi
+    // ngày 21/12/2026, mục LA Galbi bỏ); "Thịt thử đông lạnh" không lên trang Mua thịt về và không thuộc phần nào; "Ba chỉ bò Mỹ" không có link (trang Các phần
     // thịt bò bỏ mục ba chỉ ngày 04/12/2026); mọi phần khác không có gói. Mỗi link bấm được: tới trang Mua thịt về cùng thứ tiếng, thẻ
     // gói có thật và hiện. Chưa mở (mua-thit-rong): không nút nào. Nhãn chép tay.
     const NUT_MUA_GOI = ba('Mua gói này về nhà', 'Buy this pack to take home', '이 팩 포장 구매하기');
     const TRANG_PHAN = ba('/phan-thit-bo', '/en/beef-cuts', '/ko/beef-cuts');
-    for (const [kichBan, mong] of [['mua-thit-mo', [['dau-than-ngoai', 'ribeye-cap'], ['loi-vai-nguyen-gan', 'top-blade'], ['la-galbi', 'la-galbi']]], ['mua-thit-rong', []]]) {
+    for (const [kichBan, mong] of [['mua-thit-mo', [['dau-than-ngoai', 'ribeye-cap'], ['diem-than', 'outside-skirt'], ['loi-vai-nguyen-gan', 'top-blade']]], ['mua-thit-rong', []]]) {
       mayGia.datKichBan(kichBan);
       for (const nn of ['vi', 'en', 'ko']) {
         const { c, p, r } = await mo(TRANG_PHAN[nn], { rong: 390 });
@@ -4408,7 +4408,7 @@ try {
       tieuDe: { vi: 'Thịt bò Beeftown, giao tận nơi', en: 'Beeftown beef, delivered to you', ko: 'Beeftown 소고기, 집까지 배달해 드려요' },
       xemGoi: { vi: 'Xem các gói', en: 'See the packs', ko: '팩 보기' },
     };
-    const O_GOI = ['ribeye-cap', 'top-blade', 'la-galbi'];
+    const O_GOI = ['ribeye-cap', 'top-blade', 'outside-skirt'];
     await page.setViewportSize({ width: 390, height: 844 });
     try {
       for (const [kichBan, oMong] of Object.entries(O_MUA)) {
