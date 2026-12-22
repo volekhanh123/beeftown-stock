@@ -50,7 +50,7 @@ export interface TrangChinhSach {
  * Ngày cập nhật in ở cuối mỗi trang. Đổi chữ trang nào (kể cả khi điền chỗ trống) thì đổi ngày này —
  * Điều khoản hứa: "Beeftown ghi ngày cập nhật ở cuối trang".
  */
-export const NGAY_CAP_NHAT = '23/11/2026';
+export const NGAY_CAP_NHAT = '22/12/2026';
 export const CAU_CAP_NHAT: Cau = {
   vi: `Cập nhật ngày ${NGAY_CAP_NHAT}.`,
   en: `Last updated ${NGAY_CAP_NHAT}.`,
@@ -194,10 +194,11 @@ export const CHINH_SACH: Readonly<Record<KhoaChinhSach, TrangChinhSach>> = {
       ] },
       { tieuDe: { vi: 'Gói theo trọng lượng', en: 'Packs sold by weight', ko: '중량으로 표시된 팩' }, khoi: [
         {
+          // Khánh 22/12/2026: mỗi loại thịt mang về bán hai cỡ gói, 150 g và 250 g.
           // Khánh 16/11/2026: nhãn gói ghi đúng số gam, không "khoảng" (lib/don-mua-thit.ts).
-          vi: `Gói ghi 150 g (hoặc 200 g, 400 g): ${CACH_TINH_GOI.vi}.`,
-          en: `Packs marked 150 g (or 200 g, 400 g): ${CACH_TINH_GOI.en}.`,
-          ko: `150 g(또는 200 g, 400 g)으로 표시된 팩: ${CACH_TINH_GOI.ko}.`,
+          vi: `Gói ghi 150 g hoặc 250 g: ${CACH_TINH_GOI.vi}.`,
+          en: `Packs marked 150 g or 250 g: ${CACH_TINH_GOI.en}.`,
+          ko: `150 g 또는 250 g으로 표시된 팩: ${CACH_TINH_GOI.ko}.`,
         },
       ] },
       { tieuDe: { vi: 'Khi giá đổi', en: 'When prices change', ko: '가격이 바뀔 때' }, khoi: [
