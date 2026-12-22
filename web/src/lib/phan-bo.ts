@@ -239,7 +239,7 @@ export const PHAN_BO: readonly PhanBo[] = [
  * NGÀY SỬA CHỮ CỦA TRANG (YYYY-MM-DD). In dưới khối hỏi đáp ("Cập nhật 15/12/2026") và làm `dateModified` của khối
  * JSON-LD WebPage (components/TrangPhanBo.astro), để người đọc và trợ lý AI biết thông tin còn mới (GEO 18/12/2026).
  * Sửa chữ của bất kỳ phần thịt nào trong file này, hay của CHU_PHAN_BO, thì đổi ngày này theo ngày sửa. 22/12/2026 =
- * lần sửa chữ gần nhất (thêm bốn câu hỏi đáp: diềm bò, diềm thăn bò có dai không, dẻ sườn và diềm thăn, dẻ quạt).
+ * lần sửa chữ gần nhất (thêm ba câu hỏi đáp: diềm bò, diềm thăn bò có dai không, dẻ sườn và diềm thăn).
  */
 export const NGAY_SUA_PHAN_BO = '2026-12-22';
 
@@ -417,8 +417,8 @@ export const CHU_PHAN_BO = {
         ko: '아니요. 안창살(영어로 outside skirt, 베트남어로 diềm thăn bò)은 횡격막 근육의 갈비 쪽 부분이에요. 플랩 미트(flap meat)와는 다른 부위예요.',
       },
     },
-    // SEO 22/12/2026: bốn câu khách gõ thật trên Google mà trang chưa trả lời thẳng (Search Console 24/09 đến 20/12/2026: "diềm bò",
-    // "diềm thăn bò có dai không", "dẻ quạt bò là phần nào" 41 lượt hiển thị; "안창살 갈비살 차이" 6 lượt). Chữ dựng từ dữ kiện đã có ở
+    // SEO 22/12/2026: ba câu khách gõ thật trên Google mà trang chưa trả lời thẳng (Search Console 24/09 đến 20/12/2026: "diềm bò",
+    // "diềm thăn bò có dai không"; "안창살 갈비살 차이" 6 lượt). Chữ dựng từ dữ kiện đã có ở
     // PHAN_BO; tên tiếng Anh theo USDA IMPS 100 (2020): 121C outside skirt = cơ hoành, 124A rib fingers = cơ liên sườn.
     {
       h: {
@@ -454,18 +454,6 @@ export const CHU_PHAN_BO = {
         vi: 'Dẻ sườn bò là phần thịt nằm giữa các xương sườn, có vị béo thơm và càng nhai càng rõ. Diềm thăn bò là cơ hoành, nằm phía trong lồng ngực, thớ thô hơn và mùi bò đậm hơn. Thích béo thì chọn dẻ sườn bò, thích đậm mùi bò thì chọn diềm thăn bò.',
         en: 'Rib finger is the meat between the ribs, with a richness that builds as you chew. Outside skirt is the diaphragm, inside the rib cage, with a coarser grain and a bolder beef flavour. Choose rib finger for richness and outside skirt for beef flavour.',
         ko: '갈비살은 갈비뼈 사이의 고기로, 씹을수록 고소함이 살아나요. 안창살은 갈비뼈 안쪽에 있는 횡격막 근육으로, 결이 더 굵고 소고기 향이 더 진해요. 고소한 맛을 좋아하시면 갈비살, 진한 소고기 향을 좋아하시면 안창살을 추천드려요.',
-      },
-    },
-    {
-      h: {
-        vi: 'Dẻ quạt bò là phần nào? Có phải dẻ sườn bò không?',
-        en: 'Is “dẻ quạt” the same as rib finger?',
-        ko: '베트남어 “dẻ quạt”은 갈비살과 같은 부위인가요?',
-      },
-      d: {
-        vi: 'Không phải. Dẻ quạt là tên gọi ở chợ, thường dùng cho phần ức bò có gân xen thịt, ở vùng ngực con bò. Dẻ sườn bò là phần thịt nằm giữa các xương sườn. Mỗi nơi có thể gọi một khác, nên bạn hỏi người bán miếng thịt lấy từ ức hay từ sườn.',
-        en: 'No. “Dẻ quạt” is a market name, usually for a part of the brisket with sinew running through the meat. Rib finger (“dẻ sườn bò”) is the meat between the ribs. Names vary between sellers, so ask whether the piece comes from the brisket or the ribs.',
-        ko: '아니요. “dẻ quạt”은 시장에서 쓰는 이름으로, 보통 힘줄이 섞인 양지 쪽 고기를 말해요. 갈비살(dẻ sườn bò)은 갈비뼈 사이의 고기예요. 파는 곳마다 이름이 다를 수 있으니 양지 쪽인지 갈비 쪽인지 물어보세요.',
       },
     },
     {

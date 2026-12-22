@@ -2930,7 +2930,7 @@ try {
     // ko 16.033 px trên khung trang 07/12/2026 (17.375 px trên trang thật hôm đó). 08/12/2026 đầu trang trên điện thoại
     // gọn lại 32 px: đo vi 8.588, en 8.664, ko 8.233 px, trần hạ đúng 32 px.
     const CAO_TOI_DA = { vi: 8668, en: 8768, ko: 8668 };
-    const SO_CAU_HOI = 11; // 8 câu tới 21/12/2026, bỏ câu "LA Galbi là gì"; 22/12/2026 thêm bốn câu khách tìm trên Google
+    const SO_CAU_HOI = 10; // 8 câu tới 21/12/2026, bỏ câu "LA Galbi là gì"; 22/12/2026 thêm ba câu khách tìm trên Google
     const chuan = s => s.replace(/\s+/g, ' ').trim();
     const motTrang = page => page.evaluate(() => {
       const nav = document.querySelector('nav.pb-chip');
