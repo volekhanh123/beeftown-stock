@@ -114,8 +114,13 @@ await nhom('1 · TIÊU ĐỀ VÀ MÔ TẢ: ĐỘ DÀI, TỪ KHÓA, CHỮ CẤM, 
 
   // Trang xếp hạng được: có từ khóa người ta tìm, theo từng thứ tiếng.
   const co = (trang, nn, re) => re.test(meta(trang, nn).tieuDe);
-  ok('Tiêu đề trang chủ tiếng Việt (SEO 18/12/2026, thêm Korean BBQ): "Beeftown | nhà hàng bò nướng tại bàn, Korean BBQ, Quận 1 cũ"',
-     meta('home', 'vi').tieuDe === 'Beeftown | nhà hàng bò nướng tại bàn, Korean BBQ, Quận 1 cũ', meta('home', 'vi').tieuDe);
+  ok('Tiêu đề trang chủ tiếng Việt (SEO 22/12/2026, theo lượt tìm thật: quán bò nướng, nướng Hàn Quốc): "Beeftown | quán bò nướng Hàn Quốc ở Quận 1 cũ, Korean BBQ"',
+     meta('home', 'vi').tieuDe === 'Beeftown | quán bò nướng Hàn Quốc ở Quận 1 cũ, Korean BBQ', meta('home', 'vi').tieuDe);
+  // SEO 22/12/2026: mỗi trang nói tên việc của mình và chữ khách gõ (Search Console, Keyword Planner; chú thích ở chu.ts tieuDeTrangChu).
+  ok('menu [vi]: tiêu đề mở đầu bằng "Thực đơn Beeftown"', co('menu', 'vi', /^Thực đơn Beeftown\b/u), meta('menu', 'vi').tieuDe);
+  ok('visit [vi]: tiêu đề có "quán nướng Hàn Quốc"', co('visit', 'vi', /quán nướng Hàn Quốc/u), meta('visit', 'vi').tieuDe);
+  ok('cuts [vi]: tiêu đề hỏi "là phần nào" với dẻ sườn bò, diềm thăn bò, lõi vai bò; mô tả có "diềm bò"',
+     co('cuts', 'vi', /Dẻ sườn bò, diềm thăn bò, lõi vai bò là phần nào/u) && /diềm bò/u.test(meta('cuts', 'vi').moTa), meta('cuts', 'vi').tieuDe);
 
   // SEO 18/12/2026 (Khánh đổi ý so với 24/11: muốn người tìm "korean bbq", "nướng Hàn Quốc" thấy Beeftown): tiêu đề và
   // mô tả của trang chủ, Thực đơn, Đến Beeftown ở cả ba thứ tiếng có một cụm Hàn Quốc; không gạch ngang, không chữ về rượu.

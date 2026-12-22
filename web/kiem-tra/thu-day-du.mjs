@@ -1093,7 +1093,7 @@ try {
       ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => s.textContent).join('\n'),
     }));
     ok('/den-beeftown: tiêu đề, mô tả, canonical giữ nguyên; dữ liệu cấu trúc không có FAQPage / Question',
-       seo.title === 'Beeftown | nướng Hàn, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM'
+       seo.title === 'Beeftown | quán nướng Hàn Quốc 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM'
          && seo.moTa === 'Beeftown là quán nướng Hàn Quốc ở tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM. Lối vào riêng ngay cạnh GS25, đi thang máy lên tầng 3.'
          && seo.chinhTac === 'https://beeftown.vn/den-beeftown' && seo.ld.includes('"Restaurant"') && !/FAQPage|"Question"/.test(seo.ld),
        JSON.stringify({ ...seo, ld: seo.ld.length }));
