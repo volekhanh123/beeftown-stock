@@ -10,7 +10,8 @@
  * (bảng đó là bảng ba thứ tiếng).
  *
  * BÀI ĐÃ CÓ: bài 1 "Thịt bò mát là gì?" (lib/bai-kien-thuc/thit-bo-mat-la-gi.ts), Khánh duyệt 15/12/2026; bài 2 "Ủ ướt thịt bò
- * là gì?" và bài 3 "Thịt bò nóng có ngon hơn thịt bò mát không?" (21/12/2026, giọng văn qua GPT-6-Astra); ngày đăng trong
+ * là gì?" và bài 3 "Thịt bò nóng có ngon hơn thịt bò mát không?" (21/12/2026, giọng văn qua GPT-6-Astra); bài 4 "Thịt bò nướng phần
+ * nào ngon?" (nháp 22/12/2026, chưa qua GPT, chưa duyệt); ngày đăng trong
  * file là ngày giữ chỗ, đổi thành ngày thật lúc Khánh cho merge. BAI_KIEN_THUC rỗng (hay mọi bài chưa tới ngày đăng) thì
  * /kien-thuc và mọi /kien-thuc/… trả trang 404, sitemap không có dòng nào của mục. Kiểm thử còn dùng một bài mẫu chỉ nằm
  * trong file kiểm thử (crm/test/test-cong-khai-kien-thuc.mjs), không bao giờ lên trang.
@@ -58,6 +59,7 @@ import { homNayVn, laNgayCoThat } from './gio-vn.ts';
 import { BAI as BAI_THIT_BO_MAT } from './bai-kien-thuc/thit-bo-mat-la-gi.ts';
 import { BAI as BAI_U_UOT } from './bai-kien-thuc/u-uot-thit-bo-la-gi.ts';
 import { BAI as BAI_THIT_NONG } from './bai-kien-thuc/thit-bo-nong-hay-thit-bo-mat.ts';
+import { BAI as BAI_NUONG_PHAN_NAO } from './bai-kien-thuc/thit-bo-nuong-phan-nao-ngon.ts';
 
 /** Đường dẫn của mục. Bài: `${DUONG_DAN_KIEN_THUC}/<duong>`. */
 export const DUONG_DAN_KIEN_THUC = '/kien-thuc';
@@ -198,7 +200,7 @@ export interface BaiKienThuc {
 // ---------------------------------------------------------------------------
 
 /** Mọi bài của mục, mỗi bài một file trong lib/bai-kien-thuc/ (thứ tự ở đây không quan trọng: baiDaDang tự xếp). */
-export const BAI_KIEN_THUC: readonly BaiKienThuc[] = [BAI_THIT_BO_MAT, BAI_U_UOT, BAI_THIT_NONG];
+export const BAI_KIEN_THUC: readonly BaiKienThuc[] = [BAI_THIT_BO_MAT, BAI_U_UOT, BAI_THIT_NONG, BAI_NUONG_PHAN_NAO];
 
 /** Bài đã tới ngày đăng (giờ Việt Nam), mới nhất trước; cùng ngày thì theo tiêu đề. */
 export function baiDaDang(ds: readonly BaiKienThuc[] = BAI_KIEN_THUC, homNay: string = homNayVn()): BaiKienThuc[] {
