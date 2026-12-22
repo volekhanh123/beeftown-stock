@@ -99,7 +99,7 @@
       }
     },
     "phan-bo-nac-vai": {
-      "mo_ta": "Khay nạc vai bò của quán nhìn từ trên xuống, tem cân Beeftown ghi \"Nạc vai bò (Chuck Eye Roll)\": ảnh chụp thật của quán; trang Các phần thịt bò",
+      "mo_ta": "Khay nạc vai bò của quán nhìn từ trên xuống, tem cân Beeftown ghi \"Nạc vai bò (Chuck Eye Roll)\": ảnh chụp thật của quán; trang Các phần thịt bò và thẻ gói Chuck Eye Roll của Mua thịt về",
       "nguon": {
         "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-07_KhayCoTem_Anh01.jpg): khay duy nhất, nắn thẳng phối cảnh theo bốn góc khay, xoay khay nằm ngang, khung 4:3 cho cạnh ngắn của khay vừa chiều cao ảnh (cả năm khay một kiểu), cân màu theo giấy tem trắng, thành phan-bo-nac-vai-4x3.jpg 1600 × 1200 (ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
         "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân (đơn giá, thành tiền) làm mờ bằng Pillow vì trang không công bố giá bò tại quầy (THIET-KE.md mục 8), bản chưa làm mờ: phan-bo-nac-vai-4x3_nguyen.jpg cùng thư mục; bản cắt trước ngày làm đồng bộ ở goc/_truoc_khay_dong_bo",

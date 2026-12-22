@@ -70,6 +70,8 @@ export const BANG_TU: readonly (readonly [string, string, RegExp, string?])[] = 
   ['Top Blade', 'lõi vai bò nguyên gân', /top\s+blade/gi],
   ['LA Galbi', 'sườn bò cắt ngang ướp sẵn', /\bla\s+galbi\b/gi],
   ['Galbisal', 'dẻ sườn bò', /galbisal/gi],
+  // Gói thêm 22/12/2026; tên Việt là tên mục nac-vai của web/src/lib/phan-bo.ts.
+  ['Chuck Eye Roll', 'nạc vai bò', /chuck\s+eye(\s+roll)?/gi],
   ['medium rare', 'tái chín (giữa còn hồng đỏ)', /medium[\s-]+rare/gi],
   ['medium well', 'chín tới (giữa còn ánh hồng)', /medium[\s-]+well/gi],
   ['well done', 'chín hẳn', /well[\s-]+done/gi],
@@ -195,6 +197,7 @@ export const BANG_TU_HAN: readonly (readonly [RegExp, string])[] = [
   [/top\s+blade/gi, '부채살'],
   [/\bla\s+galbi\b/gi, 'LA갈비'],
   [/galbisal/gi, '갈비살'],
+  [/chuck\s+eye(\s+roll)?/gi, '윗등심'],
   [/rib\s?eye/gi, '꽃등심'],
   [/medium[\s-]+rare/gi, '미디엄 레어'],
   [/medium[\s-]+well/gi, '미디엄 웰던'],

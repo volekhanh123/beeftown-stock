@@ -54,6 +54,7 @@ await nhom('1 · tenHienThi: TÊN VIỆT / HÀN KÈM TÊN KHAY, LẤY TỪ BẢN
     ['Outside Skirt', 'Diềm thăn bò (Outside Skirt)'],
     ['Top Blade', 'Lõi vai bò nguyên gân (Top Blade)'],
     ['Galbisal', 'Dẻ sườn bò (Galbisal)'],
+    ['Chuck Eye Roll', 'Nạc vai bò (Chuck Eye Roll)'],
     ['LA Galbi', 'Sườn bò cắt ngang ướp sẵn (LA Galbi)'],
   ];
   for (const [goc, mong] of VI) ok(`vi: «${goc}» → «${mong}»`, tenHienThi(sp(goc), 'vi') === mong, tenHienThi(sp(goc), 'vi'));
@@ -62,8 +63,8 @@ await nhom('1 · tenHienThi: TÊN VIỆT / HÀN KÈM TÊN KHAY, LẤY TỪ BẢN
        const dong = BANG_TU.find(d => d[0].toLowerCase() === goc.toLowerCase());
        return !!dong && tenHienThi(sp(goc), 'vi').startsWith(dong[1].charAt(0).toUpperCase() + dong[1].slice(1) + ' (');
      }));
-  const TEN_CHUNG = [['Ribeye', 'dau-than-ngoai'], ['Galbisal', 'de-suon'], ['Outside Skirt', 'diem-than'], ['Top Blade', 'loi-vai-nguyen-gan']];
-  ok('Bốn tên chung với trang Các phần thịt bò (PHAN_BO) khớp nhau: đầu thăn ngoại, dẻ sườn bò, diềm thăn bò, lõi vai bò nguyên gân',
+  const TEN_CHUNG = [['Ribeye', 'dau-than-ngoai'], ['Galbisal', 'de-suon'], ['Outside Skirt', 'diem-than'], ['Top Blade', 'loi-vai-nguyen-gan'], ['Chuck Eye Roll', 'nac-vai']];
+  ok('Năm tên chung với trang Các phần thịt bò (PHAN_BO) khớp nhau: đầu thăn ngoại, dẻ sườn bò, diềm thăn bò, lõi vai bò nguyên gân, nạc vai bò',
      TEN_CHUNG.every(([goc, id]) => tenHienThi(sp(goc), 'vi').startsWith(PHAN_BO.find(p => p.id === id).ten.vi + ' (')),
      TEN_CHUNG.map(([goc, id]) => `${tenHienThi(sp(goc), 'vi')} / ${PHAN_BO.find(p => p.id === id)?.ten.vi}`).join(' | '));
   // Top Blade (04/12/2026): gói còn đường gân giữa = lõi vai bò nguyên gân (oyster blade); "lõi vai bò" là flat iron đã lọc
@@ -78,10 +79,11 @@ await nhom('1 · tenHienThi: TÊN VIỆT / HÀN KÈM TÊN KHAY, LẤY TỪ BẢN
 
   // Tiếng Hàn: ba tên Khánh chốt; không có tên thì giữ tên gốc.
   const KO = [['Ribeye', '꽃등심 (Ribeye)'], ['Ribeye with Cap', '꽃등심 (Ribeye with Cap)'], ['Galbisal', '갈비살 (Galbisal)'],
-    ['Outside Skirt', '안창살 (Outside Skirt)'], ['Top Blade', 'Top Blade'], ['LA Galbi', 'LA Galbi']];
+    ['Outside Skirt', '안창살 (Outside Skirt)'], ['Top Blade', 'Top Blade'], ['LA Galbi', 'LA Galbi'],
+    ['Chuck Eye Roll', '윗등심 (Chuck Eye Roll)']];
   for (const [goc, mong] of KO) ok(`ko: «${goc}» → «${mong}»`, tenHienThi(sp(goc), 'ko') === mong, tenHienThi(sp(goc), 'ko'));
-  ok('Ba tên Hàn (꽃등심, 갈비살, 안창살) trùng tên Hàn của PHAN_BO ở trang Các phần thịt bò',
-     [['dau-than-ngoai', '꽃등심'], ['de-suon', '갈비살'], ['diem-than', '안창살']].every(([id, ko]) => PHAN_BO.find(p => p.id === id).ten.ko === ko));
+  ok('Bốn tên Hàn (꽃등심, 갈비살, 안창살, 윗등심) trùng tên Hàn của PHAN_BO ở trang Các phần thịt bò',
+     [['dau-than-ngoai', '꽃등심'], ['de-suon', '갈비살'], ['diem-than', '안창살'], ['nac-vai', '윗등심']].every(([id, ko]) => PHAN_BO.find(p => p.id === id).ten.ko === ko));
   ok('ko: tên chủ đã dịch trong /noi-bo (ten khác tenVi) giữ nguyên, không chồng thêm tên Hàn', tenHienThi(sp('Ribeye with Cap', '립아이 캡'), 'ko') === '립아이 캡');
 
   // Tiếng Anh: giữ tên gốc (kể cả tên chủ dịch).
@@ -110,7 +112,8 @@ await nhom('1 · tenHienThi: TÊN VIỆT / HÀN KÈM TÊN KHAY, LẤY TỪ BẢN
 
 // ===========================================================================
 await nhom('2 · lienKetPhanThit: ĐÚNG MỤC, ĐỦ BA THỨ TIẾNG, CHỈ KHI TRANG CÓ MỤC ĐÓ', async () => {
-  const MUC = [['Ribeye', 'dau-than-ngoai'], ['Ribeye with Cap', 'dau-than-ngoai'], ['Outside Skirt', 'diem-than'], ['Top Blade', 'loi-vai-nguyen-gan'], ['Galbisal', 'de-suon']];
+  const MUC = [['Ribeye', 'dau-than-ngoai'], ['Ribeye with Cap', 'dau-than-ngoai'], ['Outside Skirt', 'diem-than'], ['Top Blade', 'loi-vai-nguyen-gan'], ['Galbisal', 'de-suon'],
+    ['Chuck Eye Roll', 'nac-vai']];
   for (const [goc, id] of MUC) {
     ok(`«${goc}» → #pb-${id}, ba thứ tiếng (/phan-thit-bo, /en/beef-cuts, /ko/beef-cuts)`,
        BA.every(nn => lienKetPhanThit(sp(goc), nn) === `${duongDanTuongUng('/phan-thit-bo', nn)}#pb-${id}`),

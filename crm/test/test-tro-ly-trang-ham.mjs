@@ -507,6 +507,19 @@ await nhom('12 · TÊN PHẦN THỊT: TRANG GỌI GÓI ĐÚNG TÊN THẺ TRÊN T
      L.match(/.{0,40}lõi vai bò(?! nguyên gân).{0,40}/iu)?.[0]);
   ok('Lớp giữ cuối: "top blade" lọt vào tin thành "lõi vai bò nguyên gân"',
      tv.thayBangTu('Dạ top blade có đường gân giữa ạ') === 'Dạ lõi vai bò nguyên gân có đường gân giữa ạ', tv.thayBangTu('Dạ top blade có đường gân giữa ạ'));
+  // Gói Chuck Eye Roll (22/12/2026): Trang gọi "nạc vai bò", có kiến thức và thẻ; tiếng Hàn 윗등심.
+  const dongNacVai = { san_pham_ma: 'chuck-eye-roll', loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten: 'Chuck Eye Roll', ten_vi: 'Chuck Eye Roll', mo_ta: 'x', cach_dung: 'y', so_gam: 150, gia: 373500, tam_het: false };
+  const menuNV = trang.docMenu([...MENU, dongNacVai]);
+  const theNV = trang.theCua('chuck-eye-roll', menuNV);
+  ok('Chuck Eye Roll: Trang gọi "nạc vai bò", thẻ ghi "Nạc vai bò" và nhãn "Chuck Eye Roll"; tiếng Hàn là 윗등심; "chuck eye" lọt vào tin thành "nạc vai bò"',
+     menuNV.find(s => s.ma === 'chuck-eye-roll')?.tenNoi === 'nạc vai bò' && theNV?.ten === 'Nạc vai bò' && theNV?.nhan === 'Chuck Eye Roll'
+       && trang.docMenu([dongNacVai], 'ko')[0]?.tenNoi === '윗등심' && tv.thayBangTu('Dạ có chuck eye roll ạ') === 'Dạ có nạc vai bò ạ'
+       && tv.thayBangTuHan('chuck eye roll 추천드려요') === '윗등심 추천드려요' && L.includes('- Chuck Eye Roll → nạc vai bò'), JSON.stringify(theNV));
+  const noiNV = trang.PHAN_THIT['chuck-eye-roll'];
+  const chuNV = [noiNV.ten, noiNV.hop, noiNV.dacDiem, noiNV.chin, noiNV.viTri, ...noiNV.diem, noiNV.doChin, noiNV.meo].join(' ');
+  ok('Kiến thức nạc vai bò: thuần tiếng Việt, không chữ cấm; nói rõ không phải phần nắp của đầu thăn ngoại; không có trong thực đơn thì không có thẻ',
+     tv.chuNgoai(chuNV).length === 0 && tv.chuCam(chuNV).length === 0 && /không phải phần nắp của đầu thăn ngoại/.test(noiNV.dacDiem) && !trang.theCua('chuck-eye-roll', menu),
+     [...tv.chuNgoai(chuNV), ...tv.chuCam(chuNV)].join(' | '));
   // Quầy thêm gói tên "Lõi vai bò" (flat iron) sau này: dữ liệu của lượt dặn Trang đó là sản phẩm khác, khách nói chung thì hỏi lại.
   const duLoiVai = trang.duLieuLuot(trang.docMenu([...MENU, { san_pham_ma: 'thu-loi-vai', loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten: 'Lõi vai bò', ten_vi: 'Lõi vai bò', mo_ta: null, cach_dung: null, so_gam: 150, gia: 189000, tam_het: false }]), [], true);
   ok('Gói "Lõi vai bò" (flat iron) nếu có thêm: dữ liệu dặn Trang đó là sản phẩm khác lõi vai bò nguyên gân, khách chỉ nói "lõi vai bò" thì hỏi lại',

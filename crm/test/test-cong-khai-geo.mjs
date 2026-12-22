@@ -147,7 +147,7 @@ await nhom('5. Ảnh của Product (Mua thịt về): chỉ ảnh khay thật c�
   const dong = (ma, ten, them = {}) => ({ san_pham_ma: ma, loai: 'thit', don_vi: 'goi', bao_quan: 'mat', ten, ten_vi: ten, mo_ta: null, cach_dung: null, so_gam: 150, gia: 300000, tam_het: false, ...them });
   const sp = nhomMuaThitVe([
     dong('ribeye-with-cap', 'Ribeye with Cap'), dong('outside-skirt', 'Outside Skirt'), dong('top-blade', 'Top Blade'),
-    dong('galbisal', 'Galbisal'), dong('la-galbi', 'LA Galbi'), dong('goi-moi', 'Gói mới chưa có ảnh'),
+    dong('galbisal', 'Galbisal'), dong('chuck-eye-roll', 'Chuck Eye Roll'), dong('la-galbi', 'LA Galbi'), dong('goi-moi', 'Gói mới chưa có ảnh'),
     dong('kim-chi', 'Kim chi', { loai: 'kim_chi', don_vi: 'hop' }),
   ]);
   const menu = { tinhTrang: 'co', sanPham: sp, nhom: chiaNhom(sp) };
@@ -157,7 +157,7 @@ await nhom('5. Ảnh của Product (Mua thịt về): chỉ ảnh khay thật c�
     const doiTra = { vi: '/doi-tra-hoan-tien', en: '/en/returns', ko: '/ko/returns' }[nn];
     const g = sanPhamJsonLd(menu, 'mo', 'Beeftown', nn, { goc: GOC, duongTrang: duong, duongDoiTra: doiTra, phiGiaoDaGom: true })['@graph'];
     const coAnhSku = g.filter(p => 'image' in p).map(p => p.sku).join();
-    ok(`[${nn}] image ở đúng bốn gói có ảnh khay của quán`, coAnhSku === 'ribeye-with-cap,outside-skirt,top-blade,galbisal', coAnhSku);
+    ok(`[${nn}] image ở đúng năm gói có ảnh khay của quán`, coAnhSku === 'ribeye-with-cap,outside-skirt,top-blade,galbisal,chuck-eye-roll', coAnhSku);
     for (const p of g.filter(x => 'image' in x)) {
       const goc = sp.find(s => s.ma === p.sku);
       const id = anhGoi(goc);

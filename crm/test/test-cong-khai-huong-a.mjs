@@ -384,8 +384,8 @@ const DONG_BANG_CHU = /đông lạnh|cấp đông|rã đông|ngăn đá|frozen|�
 
 await nhom('7 · KHỐI «MUA THỊT VỀ»: KHI NÀO HIỆN, Ô GÓI CÓ ẢNH THẬT, MỖI CÂU THEO ĐÚNG ĐIỀU KIỆN CỦA TRANG MUA THỊT VỀ (lib/trang-chu.ts, MuaThitTrangChu.astro)', async () => {
   ok(`Hằng: tối đa ${SO_O_GOI_TOI_DA} ô, dưới ${SO_O_GOI_TOI_THIEU} thì không ô`, SO_O_GOI_TOI_DA === 3 && SO_O_GOI_TOI_THIEU === 2);
-  ok('ANH_GOI đúng bốn gói có ảnh thật (Ribeye with Cap, Outside Skirt, Top Blade, Galbisal; LA Galbi bỏ 21/12/2026), đều là ảnh phan-bo-*',
-     JSON.stringify(Object.keys(ANH_GOI).sort()) === JSON.stringify(['galbisal', 'outside skirt', 'ribeye with cap', 'top blade'])
+  ok('ANH_GOI đúng năm gói có ảnh thật (Ribeye with Cap, Outside Skirt, Top Blade, Galbisal, Chuck Eye Roll thêm 22/12/2026; LA Galbi bỏ 21/12/2026), đều là ảnh phan-bo-*',
+     JSON.stringify(Object.keys(ANH_GOI).sort()) === JSON.stringify(['chuck eye roll', 'galbisal', 'outside skirt', 'ribeye with cap', 'top blade'])
        && Object.values(ANH_GOI).every(id => /^phan-bo-/.test(id)), JSON.stringify(ANH_GOI));
 
   // Bốn gói bò như trang Mua thịt về từ 21/12/2026 (LA Galbi không bán), cùng thứ tự: cả bốn có ảnh thật → ba ô đầu theo
@@ -394,6 +394,8 @@ await nhom('7 · KHỐI «MUA THỊT VỀ»: KHI NÀO HIỆN, Ô GÓI CÓ ẢNH 
   const c5 = chonGoiTrangChu(menu(nam));
   ok('Bốn gói bò đều có ảnh thật → ba ô: Ribeye with Cap · Outside Skirt · Top Blade (ba gói đầu theo thứ tự trang), ảnh đúng ANH_GOI',
      maCua(c5) === 'Ribeye with Cap · Outside Skirt · Top Blade' && c5.every(o => o.idAnh === anhGoi(o.sanPham)), maCua(c5));
+  const c6 = chonGoiTrangChu(menu([...nam.slice(0, 4), goiTen('Chuck Eye Roll'), nam[4]]));
+  ok('Thêm gói Chuck Eye Roll (nạc vai bò) sau Galbisal: ba ô trang chủ không đổi', maCua(c6) === maCua(c5), maCua(c6));
   ok('Gói không có ảnh xen giữa thì bị bỏ qua: Ribeye with Cap, Chimasal, Galbisal, Outside Skirt → Ribeye with Cap · Galbisal · Outside Skirt',
      maCua(chonGoiTrangChu(menu([goiTen('Ribeye with Cap'), goiTen('Chimasal'), goiTen('Galbisal'), goiTen('Outside Skirt')]))) === 'Ribeye with Cap · Galbisal · Outside Skirt');
   ok('LA Galbi (không bán từ 21/12/2026) không còn ảnh → khung trống, không lên ô trang chủ',

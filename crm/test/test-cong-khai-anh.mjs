@@ -782,14 +782,14 @@ await nhom('5 · QUYẾT ĐỊNH CỦA KHÁNH (11/10/2026, 07/12/2026): THẺ B�
      !/<KhungAnh\b/.test(den) && anhDen.length > 0 && anhDen.every(g => DANH_MUC_ANH[g.id]?.minhHoa === false) && !den.includes('anhMinhHoa'));
   ok('Đến Beeftown: ba bước đứng trên nền kem sáng của trang (section.muc.be-kem.db-buoc), không còn dải đen',
      /<section class="muc be-kem db-buoc"/.test(den) && !/\bbe-toi\b/.test(den));
-  // Thẻ Mua thịt về (hướng A, 07/12/2026): ảnh chụp thật của trang Các phần thịt bò theo bảng ANH_GOI (bốn gói, đều là
+  // Thẻ Mua thịt về (hướng A, 07/12/2026): ảnh chụp thật của trang Các phần thịt bò theo bảng ANH_GOI (năm gói, đều là
   // khay của quán; dòng LA Galbi bỏ 21/12/2026); gói khác là khung trống (div aria-hidden, không chữ). Không ảnh minh họa, không
   // nhãn. Không bao giờ: phan-bo-loi-vai (ảnh đã lóc gân, gói còn gân), ba ảnh dự phòng mua-….
   const the = mauCua(doc(SRC, 'components', 'MuaThitThe.astro'));
   const anhThe = goiAnh.filter(g => g.file === 'components/MuaThitThe.astro');
-  ok('MuaThitThe.astro: bảng ANH_GOI đúng bốn dòng — ribeye with cap → phan-bo-dau-than-ngoai, outside skirt → phan-bo-diem-than, top blade → phan-bo-loi-vai-nguyen-gan, galbisal → phan-bo-de-suon (la galbi bỏ 21/12/2026)',
+  ok('MuaThitThe.astro: bảng ANH_GOI đúng năm dòng — ribeye with cap → phan-bo-dau-than-ngoai, outside skirt → phan-bo-diem-than, top blade → phan-bo-loi-vai-nguyen-gan, galbisal → phan-bo-de-suon, chuck eye roll → phan-bo-nac-vai (la galbi bỏ 21/12/2026)',
      JSON.stringify(ANH_GOI) === JSON.stringify({ 'ribeye with cap': 'phan-bo-dau-than-ngoai', 'outside skirt': 'phan-bo-diem-than',
-       'top blade': 'phan-bo-loi-vai-nguyen-gan', 'galbisal': 'phan-bo-de-suon' }),
+       'top blade': 'phan-bo-loi-vai-nguyen-gan', 'galbisal': 'phan-bo-de-suon', 'chuck eye roll': 'phan-bo-nac-vai' }),
      JSON.stringify(ANH_GOI));
   const CAM_O_THE = ['phan-bo-loi-vai', ...ANH_DU_PHONG];
   ok('MuaThitThe.astro: một chỗ <Anh> (id từ ANH_GOI, đều là ảnh chụp thật minhHoa: false nên không nhãn); không khi nào gọi lõi vai (flat iron) hay ảnh dự phòng; không KhungAnh',

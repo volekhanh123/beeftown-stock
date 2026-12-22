@@ -208,8 +208,11 @@ await nhom('4 · TỪ PHẦN THỊT TỚI GÓI: duongGoiTheoPhan VÀ NÚT "MUA G
      ['chua_mo', 'loi'].every(tt => Object.keys(duongGoiTheoPhan(MENU, tt, 'vi')).length === 0));
   ok('Mọi gói tạm hết (het_quay): trang vẫn liệt kê gói nên vẫn có link', Object.keys(duongGoiTheoPhan(MENU, 'het_quay', 'vi')).length === 1);
   ok('Menu rỗng hoặc chưa nối database → không link', Object.keys(duongGoiTheoPhan({ tinhTrang: 'chua_noi', sanPham: [], nhom: [] }, 'mo', 'vi')).length === 0);
+  ok('Gói Chuck Eye Roll → nút ở mục nạc vai bò của trang Các phần thịt bò (22/12/2026)',
+     JSON.stringify(duongGoiTheoPhan(menuTu([dong('chuck-eye-roll', 'Chuck Eye Roll', 150, 1000)]), 'mo', 'vi'))
+       === JSON.stringify({ 'nac-vai': `${duongDanTuongUng('/mua-thit-ve', 'vi')}#goi-chuck-eye-roll` }));
   ok('mucPhanThit và lienKetPhanThit cùng một bảng ghép (PHAN_THIT): mọi phần thịt có gói đều ra id có thật của PHAN_BO',
-     ['Ribeye', 'Ribeye with Cap', 'Outside Skirt', 'Top Blade', 'Galbisal'].every(t => PHAN_BO.some(p => p.id === mucPhanThit({ loai: 'thit', ten: t, tenVi: t }))));
+     ['Ribeye', 'Ribeye with Cap', 'Outside Skirt', 'Top Blade', 'Galbisal', 'Chuck Eye Roll'].every(t => PHAN_BO.some(p => p.id === mucPhanThit({ loai: 'thit', ten: t, tenVi: t }))));
   ok('Gói "LA Galbi" không thuộc mục nào (mục LA Galbi bỏ 21/12/2026: quán không bán)', mucPhanThit({ loai: 'thit', ten: 'LA Galbi', tenVi: 'LA Galbi' }) === null);
   ok('Gói "Ba chỉ bò" không thuộc mục nào (mục ba chỉ bỏ 04/12/2026: quán không còn bán)', mucPhanThit({ loai: 'thit', ten: 'Ba chỉ bò', tenVi: 'Ba chỉ bò' }) === null);
   ok('Kim chi tên "Ribeye" không bao giờ có phần thịt', mucPhanThit({ loai: 'kim_chi', ten: 'Ribeye', tenVi: 'Ribeye' }) === null);

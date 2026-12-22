@@ -708,15 +708,15 @@ await nhom('13 · HƯỚNG A: ĐẦU TRANG, ẢNH THEO BẢNG, MỘT CHẠM, "XE
        && k.indexOf('<TroLyTrang ') < k.indexOf('data-mtv-don>')
        && /<TroLyTrang ngonNgu=\{nn\} noiDung=\{nd\} trangThai=\{trangThai\} traVnpay=\{traVnpay\} \/>/.test(k));
 
-  // Ảnh theo bảng: ba gói có ảnh thật, gói khác khung trống; không ảnh minh họa, không nhãn ảnh.
+  // Ảnh theo bảng: năm gói có ảnh thật, gói khác khung trống; không ảnh minh họa, không nhãn ảnh.
   const { anhGoi, ANH_GOI } = await import(pathToFileURL(join(GOC, 'web', 'src', 'lib', 'anh-goi.ts')).href);
   const sp = (tenVi, loai = 'thit') => ({ tenVi, loai });
-  ok('anhGoi: Ribeye with Cap → đầu thăn ngoại, Outside Skirt → diềm thăn, Top Blade → lõi vai bò nguyên gân, Galbisal → dẻ sườn (khớp trọn tên, không phân biệt hoa thường, dấu cách thừa)',
+  ok('anhGoi: Ribeye with Cap → đầu thăn ngoại, Outside Skirt → diềm thăn, Top Blade → lõi vai bò nguyên gân, Galbisal → dẻ sườn, Chuck Eye Roll → nạc vai (từ 22/12/2026) (khớp trọn tên, không phân biệt hoa thường, dấu cách thừa)',
      anhGoi(sp('Ribeye with Cap')) === 'phan-bo-dau-than-ngoai' && anhGoi(sp('  ribeye  WITH cap ')) === 'phan-bo-dau-than-ngoai'
        && anhGoi(sp('Outside Skirt')) === 'phan-bo-diem-than' && anhGoi(sp('Top Blade')) === 'phan-bo-loi-vai-nguyen-gan'
-       && anhGoi(sp('Galbisal')) === 'phan-bo-de-suon');
+       && anhGoi(sp('Galbisal')) === 'phan-bo-de-suon' && anhGoi(sp('Chuck Eye Roll')) === 'phan-bo-nac-vai');
   ok('anhGoi: mọi gói khác là khung trống (null) — Ribeye trơn, diềm thăn, lõi vai, LA Galbi (ảnh bỏ 21/12/2026), tên lạ, kim chi (kể cả trùng tên thịt)',
-     [sp('Ribeye'), sp('LA Galbi'), sp('Chuck Flap'), sp('Diềm thăn bò'), sp('Lõi vai bò'), sp('Chuck Eye Roll'), sp('Ribeye with Cap', 'kim_chi'), sp('Kim chi cải thảo', 'kim_chi')]
+     [sp('Ribeye'), sp('LA Galbi'), sp('Chuck Flap'), sp('Diềm thăn bò'), sp('Lõi vai bò'), sp('Chuck Roll'), sp('Ribeye with Cap', 'kim_chi'), sp('Kim chi cải thảo', 'kim_chi')]
        .every(x => anhGoi(x) === null));
   ok('Bảng ảnh không bao giờ trỏ tới lõi vai bò đã lọc gân (phan-bo-loi-vai, gói Top Blade còn gân) hay ảnh minh họa mua-…; hai component không nhắc tới chúng',
      Object.values(ANH_GOI).every(id => id !== 'phan-bo-loi-vai' && !/^mua-/.test(id))
