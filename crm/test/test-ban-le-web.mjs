@@ -8,7 +8,7 @@
  *
  *   1. chu-va-so: giaGoi (TypeScript) ra ĐÚNG số của ban_le_gia_goi (SQL) trên một bảng ca, kể cả ca làm tròn
  *      .5 và ca ra 0 (null — 0 đ không bao giờ là giá). maTuTen: tên có dấu thành mã ASCII database nhận.
- *      Ô tiền: "1.000.000" là một triệu, "1,5" là lỗi, giá gói phải tròn nghìn.
+ *      Ô tiền: "1.000.000" là một triệu, "1,5" là lỗi, giá gói phải tròn 500 đồng (0136).
  *   2. Form: lỗi của người gõ không bao giờ tới database; ô trọng lượng trống của gói đang có là LỖI (không phải
  *      bỏ gói); chỉ dòng mới được để trống; bỏ gói phải nói rõ (xoa: true); bản en / ko chỉ gửi khi người dùng
  *      sửa; giá mỗi kg chỉ gửi khi đổi, luôn kèm giá đã thấy.
@@ -170,7 +170,9 @@ await nhom('2 · Form sửa: đọc trước khi gọi database', async () => {
   ok('Giá mỗi kg để trống khi đang có giá → lỗi (bỏ giá làm ở Kho → Mặt hàng)', /Chưa điền giá mỗi kg/.test(doc({ gia_ban_kg: '' }).loi ?? ''));
   ok('Giá mỗi kg "950,000" (bàn phím tiếng Anh) = giá cũ → không gửi', !('gia_ban_kg' in doc({ gia_ban_kg: '950,000' }).duLieu));
 
-  ok('Giá gói "190.500" → lỗi "phải tròn nghìn đồng"', /phải tròn nghìn đồng/.test(doc({ goi_0_gia_rieng: '190.500' }).loi ?? ''));
+  ok('Giá gói "190.250" → lỗi "phải tròn 500 đồng"', /phải tròn 500 đồng/.test(doc({ goi_0_gia_rieng: '190.250' }).loi ?? ''));
+  const k500 = doc({ goi_0_gia_rieng: '373.500' });
+  ok('0136: giá gói "373.500" (lẻ 500) → 373500, không lỗi', k500.loi === null && k500.duLieu.goi[0].gia_rieng === 373500, k500.loi);
   ok('Giá gói "500" → lỗi khoảng 1.000 – 100.000.000', /từ 1\.000 đ đến 100\.000\.000 đ/.test(doc({ goi_0_gia_rieng: '500' }).loi ?? ''));
   ok('Giá gói "19,5" → lỗi đọc số (không thành 195)', /không đọc được/.test(doc({ goi_0_gia_rieng: '19,5' }).loi ?? ''));
   const k2 = doc({ goi_0_gia_rieng: '190.000' });
@@ -206,7 +208,7 @@ await nhom('2 · Form sửa: đọc trước khi gọi database', async () => {
   ok('Ô kênh lạ → lỗi', doc({ kenh_web: 'x' }).loi !== null);
   ok('Ô "Bán thế nào" lạ → lỗi', doc({ kieu: 'ga|theo_can' }).loi !== null);
   ok('Đổi trạng thái → FABi phải sửa theo (bật / tắt món)', doc({ trang_thai: 'dang_ban' }).doiFabi === true);
-  const en = [doc({ goi_1_so_gam: '' }, 'en'), doc({ goi_0_gia_rieng: '190.500' }, 'en'), doc({ gia_ban_kg: 'abc' }, 'en'),
+  const en = [doc({ goi_1_so_gam: '' }, 'en'), doc({ goi_0_gia_rieng: '190.250' }, 'en'), doc({ gia_ban_kg: 'abc' }, 'en'),
     doc({ ten_vi: '' }, 'en'), BL.docForm(formTu({ ...nhieu }), 'en')].map(k => k.loi ?? '');
   ok('Câu lỗi của form đủ tiếng Anh (không còn dấu tiếng Việt)', en.every(c => c && !VIET.test(c)), en.join(' | '));
 });
@@ -433,8 +435,8 @@ await nhom('4 · Trên database thật: thêm, lưu, bấm đúp, người khác
   const d1 = await BL.luuSanPham(QL, idSp, formTuSanPham(sp, { ten_en: 'US ribeye', mo_ta_vi: 'Mềm, nhiều vân mỡ.' }), 'vi');
   ok('Sửa tay bản tiếng Anh qua form → lưu được', d1.ok === true && (await docQL()).ten_en === 'US ribeye', JSON.stringify(d1));
   ok('…sổ bản dịch ghi ô ten/en là bản tay', (await docQL()).ban_dich?.ten?.en?.cach === 'tay', JSON.stringify((await docQL()).ban_dich?.ten));
-  const sai = await BL.luuSanPham(QL, idSp, formTuSanPham(await docQL(), { [`goi_0_gia_rieng`]: '190.500' }), 'vi');
-  ok('Lỗi của người gõ → không gọi database, câu của form', sai.ok === false && /tròn nghìn/.test(sai.cau));
+  const sai = await BL.luuSanPham(QL, idSp, formTuSanPham(await docQL(), { [`goi_0_gia_rieng`]: '190.250' }), 'vi');
+  ok('Lỗi của người gõ → không gọi database, câu của form', sai.ok === false && /tròn 500 đồng/.test(sai.cau));
 
   // Kim chi theo hộp: mỗi hộp gắn mặt hàng kho riêng (ô mat_hang_id của gói).
   const hopTao = await BL.taoSanPham(QL, formTu({ ma_gui: maGui(), ten_vi: 'Kim chi cải thảo', kieu: 'kim_chi|theo_hop' }), 'vi');
