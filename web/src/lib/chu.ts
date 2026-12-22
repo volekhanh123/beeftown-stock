@@ -149,7 +149,10 @@ const VI = {
   // SEO 24/11/2026: nói loại hình ("nhà hàng bò nướng tại bàn") và khu vực "Quận 1 cũ" — hai thứ khách gõ khi tìm; ≤ 65 ký tự.
   // SEO 18/12/2026: Khánh muốn người tìm "korean bbq", "nướng Hàn Quốc" thấy Beeftown — tiêu đề, mô tả trang chủ, Thực đơn,
   // Đến Beeftown có một cụm Hàn Quốc (chữ tiếng Việt do cầu nối GPT viết, bản A; B, C ở PR). Không nhắc rượu, "nhậu" (Nghị định 81).
-  tieuDeTrangChu: 'Beeftown | nhà hàng bò nướng tại bàn, Korean BBQ, Quận 1 cũ',
+  // SEO 22/12/2026 (lượt tìm Google Keyword Planner 12/2025 đến 11/2026, riêng TP.HCM): "quán bò nướng" 2.400 lượt mỗi tháng,
+  // "nướng Hàn Quốc" 1.600, "quán nướng Hàn Quốc Quận 1" 170; "nhà hàng bò nướng" 20, "bò nướng tại bàn" Google không có số. Tiêu
+  // đề đổi sang chữ khách gõ; "nhà hàng bò nướng tại bàn" vẫn là dòng hiệu trong h1 (dongHieu) và "nhà hàng" ở đoạn giới thiệu.
+  tieuDeTrangChu: 'Beeftown | quán bò nướng Hàn Quốc ở Quận 1 cũ, Korean BBQ',
   // Dòng hiệu trên câu chính ở màn đầu trang chủ (KhoiMoDau.astro): trước đây là descriptor tiếng Anh in nguyên ở cả
   // trang tiếng Việt. Khánh duyệt 23/11/2026; en, ko dịch từ câu này.
   dongHieu: 'Nhà hàng bò nướng tại bàn',

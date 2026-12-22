@@ -307,7 +307,7 @@ await nhom('6 · CÁCH GHI ĐỊA ĐIỂM TỪNG THỨ TIẾNG; KHÔNG GỌI LÀ
   const tieuDe = f => docSrc('pages', ...f).match(/\btieuDe="([^"]*)"/)?.[1] ?? '';
   // Tiêu đề trang Đến Beeftown (SEO 23/11/2026, thêm cụm Hàn Quốc 18/12/2026): có địa chỉ, khu vực, thành phố — chép tay từng chữ.
   const TIEU_DE_DEN = {
-    vi: 'Beeftown | nướng Hàn, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM',
+    vi: 'Beeftown | quán nướng Hàn Quốc 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM',
     en: 'Visit Beeftown Korean BBQ | 63 Hồ Tùng Mậu, Former District 1',
     ko: '한국식 고기구이 Beeftown 오시는 길, 호치민 구 1군 Hồ Tùng Mậu 63',
   };

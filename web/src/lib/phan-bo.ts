@@ -238,10 +238,10 @@ export const PHAN_BO: readonly PhanBo[] = [
 /**
  * NGÀY SỬA CHỮ CỦA TRANG (YYYY-MM-DD). In dưới khối hỏi đáp ("Cập nhật 15/12/2026") và làm `dateModified` của khối
  * JSON-LD WebPage (components/TrangPhanBo.astro), để người đọc và trợ lý AI biết thông tin còn mới (GEO 18/12/2026).
- * Sửa chữ của bất kỳ phần thịt nào trong file này, hay của CHU_PHAN_BO, thì đổi ngày này theo ngày sửa. 21/12/2026 =
- * lần sửa chữ gần nhất (bỏ mục LA Galbi, dòng so sánh, câu hỏi đáp và câu giới thiệu hai món Mua thịt về).
+ * Sửa chữ của bất kỳ phần thịt nào trong file này, hay của CHU_PHAN_BO, thì đổi ngày này theo ngày sửa. 22/12/2026 =
+ * lần sửa chữ gần nhất (thêm ba câu hỏi đáp: diềm bò, diềm thăn bò có dai không, dẻ sườn và diềm thăn).
  */
-export const NGAY_SUA_PHAN_BO = '2026-12-21';
+export const NGAY_SUA_PHAN_BO = '2026-12-22';
 
 /** Chữ của trang ngoài các phần thịt. Đủ vi / en / ko. */
 export const CHU_PHAN_BO = {
@@ -415,6 +415,45 @@ export const CHU_PHAN_BO = {
         vi: 'Không. Diềm thăn bò (outside skirt, tiếng Hàn là anchangsal) là thịt cơ, lấy từ phần cơ phía sườn của cơ hoành. Đừng nhầm với “diềm bụng” (flap meat), một phần khác.',
         en: 'No. Outside skirt (anchangsal in Korean, diềm thăn bò in Vietnamese) is muscle meat from the rib-side part of the diaphragm. Don’t confuse it with flap meat, which is a different cut.',
         ko: '아니요. 안창살(영어로 outside skirt, 베트남어로 diềm thăn bò)은 횡격막 근육의 갈비 쪽 부분이에요. 플랩 미트(flap meat)와는 다른 부위예요.',
+      },
+    },
+    // SEO 22/12/2026: ba câu khách gõ thật trên Google mà trang chưa trả lời thẳng (Search Console 24/09 đến 20/12/2026: "diềm bò",
+    // "diềm thăn bò có dai không"; "안창살 갈비살 차이" 6 lượt). Chữ dựng từ dữ kiện đã có ở
+    // PHAN_BO; tên tiếng Anh theo USDA IMPS 100 (2020): 121C outside skirt = cơ hoành, 124A rib fingers = cơ liên sườn.
+    {
+      h: {
+        vi: 'Diềm bò là phần nào? Có phải diềm thăn bò không?',
+        en: 'What is “diềm bò” on Vietnamese menus?',
+        ko: '베트남어 “diềm bò”는 어느 부위인가요?',
+      },
+      d: {
+        vi: 'Diềm bò thường là cách gọi ngắn của diềm thăn bò: phần cơ hoành nằm sát mặt trong các xương sườn, giữa ngực và bụng con bò. Có nơi lại dùng tên này cho diềm bụng (flap meat). Khi mua, bạn hỏi thêm tên tiếng Anh: diềm thăn bò ở Beeftown là outside skirt.',
+        en: '“Diềm bò” is usually short for “diềm thăn bò”, the outside skirt: the diaphragm muscle that lies along the inside of the ribs, between the chest and abdomen. Some shops use the same name for flap meat, so ask for the English name when you buy. At Beeftown, it is outside skirt.',
+        ko: '“diềm bò”는 보통 “diềm thăn bò”, 즉 안창살을 짧게 부르는 말이에요. 갈비뼈 안쪽, 가슴과 배 사이에 있는 횡격막 근육이에요. 플랩 미트(flap meat)를 같은 이름으로 파는 곳도 있으니 영어 이름을 함께 확인해 보세요. Beeftown에서는 안창살(outside skirt)이에요.',
+      },
+    },
+    {
+      h: {
+        vi: 'Diềm thăn bò có dai không?',
+        en: 'Is outside skirt tough?',
+        ko: '안창살은 질긴가요?',
+      },
+      d: {
+        vi: 'Diềm thăn bò dai giòn và đàn hồi, nhưng vẫn dễ nhai nếu thái ngang thớ và không nướng quá lâu. Bạn nướng medium rare hoặc medium là vừa. Nếu muốn miếng thịt mềm hơn, hãy chọn đầu thăn ngoại.',
+        en: 'It has a springy bite, but it is still easy to chew when sliced across the grain and not grilled for too long. Medium rare or medium works well. If you want something more tender, choose the ribeye.',
+        ko: '쫄깃하고 탄력이 있지만, 결을 끊는 방향으로 썰고 너무 오래 굽지 않으면 씹기 편해요. 미디엄 레어나 미디엄이 알맞아요. 더 부드러운 고기를 원하시면 꽃등심을 골라 보세요.',
+      },
+    },
+    {
+      h: {
+        vi: 'Dẻ sườn bò và diềm thăn bò khác nhau thế nào?',
+        en: 'What is the difference between rib finger and outside skirt?',
+        ko: '갈비살과 안창살은 어떻게 다른가요?',
+      },
+      d: {
+        vi: 'Dẻ sườn bò là phần thịt nằm giữa các xương sườn, có vị béo thơm và càng nhai càng rõ. Diềm thăn bò là cơ hoành, nằm phía trong lồng ngực, thớ thô hơn và mùi bò đậm hơn. Thích béo thì chọn dẻ sườn bò, thích đậm mùi bò thì chọn diềm thăn bò.',
+        en: 'Rib finger is the meat between the ribs, with a richness that builds as you chew. Outside skirt is the diaphragm, inside the rib cage, with a coarser grain and a bolder beef flavour. Choose rib finger for richness and outside skirt for beef flavour.',
+        ko: '갈비살은 갈비뼈 사이의 고기로, 씹을수록 고소함이 살아나요. 안창살은 갈비뼈 안쪽에 있는 횡격막 근육으로, 결이 더 굵고 소고기 향이 더 진해요. 고소한 맛을 좋아하시면 갈비살, 진한 소고기 향을 좋아하시면 안창살을 추천드려요.',
       },
     },
     {

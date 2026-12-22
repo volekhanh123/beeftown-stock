@@ -194,8 +194,8 @@ await nhom('5 · ĐƯỜNG DẪN, TIÊU ĐỀ, MÔ TẢ', async () => {
        / — Beeftown$/.test(tieuDe) && moTa.length >= 80 && moTa.length <= 170, `${tieuDe.length} / ${moTa.length}`);
   }
   const viS = doc(SRC, 'pages', 'phan-thit-bo.astro');
-  ok('Tiêu đề tiếng Việt có ba cụm khóa: đầu thăn ngoại, dẻ sườn bò, diềm thăn bò',
-     /đầu thăn ngoại/.test(viS) && /dẻ sườn bò/.test(viS) && /diềm thăn bò/.test(viS));
+  ok('Tiêu đề và mô tả tiếng Việt có các cụm khóa: đầu thăn ngoại, dẻ sườn bò, diềm thăn bò, lõi vai bò',
+     /đầu thăn ngoại/iu.test(viS) && /dẻ sườn bò/iu.test(viS) && /diềm thăn bò/iu.test(viS) && /lõi vai bò/iu.test(viS));
 });
 
 await nhom('6 · ẢNH: CHỤP THẬT, KHÔNG NHÃN, NGUỒN GHI TRONG REPO', async () => {
@@ -281,6 +281,14 @@ await nhom('8 · GÓI MUA VỀ: RIBEYE CÒN NẮP (23/11/2026); MỤC BA CHỈ B
   ok('Link sang trang Mua thịt về chỉ khi trang đó đang mở (muaThitVeMo, cùng công tắc với mục menu) và chỉ ở phần có gói (đầu thăn ngoại)',
      /import \{ muaThitVeMo \} from '\.\.\/lib\/dich-dat-hang'/.test(trang) && /p\.coGoiMuaVe && muaVeMo &&/.test(trang) && /duongDanTuongUng\('\/mua-thit-ve', ngonNgu\)/.test(trang)
        && PHAN_BO.filter(p => p.coGoiMuaVe).map(p => p.id).join() === 'dau-than-ngoai', PHAN_BO.filter(p => p.coGoiMuaVe).map(p => p.id).join());
+  // SEO 22/12/2026: ba câu khách tìm trên Google (Search Console), đủ ba thứ tiếng, không gạch ngang trong chữ mới.
+  {
+    const moi = ['Diềm bò là phần nào? Có phải diềm thăn bò không?', 'Diềm thăn bò có dai không?', 'Dẻ sườn bò và diềm thăn bò khác nhau thế nào?'];
+    const cau = moi.map(m => CHU_PHAN_BO.hoi.find(q => q.h.vi === m));
+    ok('Hỏi đáp trả lời ba câu khách tìm: diềm bò, diềm thăn bò có dai không, dẻ sườn và diềm thăn; đủ vi / en / ko, không gạch ngang',
+       cau.every(q => q && ['vi', 'en', 'ko'].every(n => q.h[n]?.trim() && q.d[n]?.trim() && !/[-–—]/u.test(q.h[n] + q.d[n]))),
+       moi.filter((_, i) => !cau[i]).join(' | '));
+  }
   ok('Hỏi đáp có ribeye còn nắp; không còn câu hỏi ba chỉ bò hay LA Galbi',
      CHU_PHAN_BO.hoi.some(q => q.h.vi.startsWith('Đầu thăn ngoại còn nắp (Ribeye with Cap) là gì?'))
        && !CHU_PHAN_BO.hoi.some(q => /ba chỉ|LA ?galbi/i.test(q.h.vi)));

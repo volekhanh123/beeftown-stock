@@ -136,7 +136,8 @@ await nhom('4 · TRANG CHỦ: TIÊU ĐỀ, H1, ĐOẠN GIỚI THIỆU', async ()
   const tieuDe = chu('vi').tieuDeTrangChu;
   ok('vi: tiêu đề trang chủ có "Quận 1 cũ"', tieuDe.includes('Quận 1 cũ'), tieuDe);
   ok('vi: tiêu đề trang chủ ≤ 65 ký tự', [...tieuDe].length <= 65, `${[...tieuDe].length} ký tự`);
-  ok('vi: tiêu đề trang chủ nói loại hình "nhà hàng bò nướng tại bàn"', /nhà hàng bò nướng tại bàn/iu.test(tieuDe), tieuDe);
+  ok('vi: tiêu đề trang chủ nói loại hình "quán bò nướng" (22/12/2026, chữ khách gõ); dòng hiệu trong h1 vẫn là "Nhà hàng bò nướng tại bàn"',
+     /quán bò nướng/iu.test(tieuDe) && chu('vi').dongHieu === 'Nhà hàng bò nướng tại bàn', tieuDe);
   for (const nn of NGON_NGU) ok(`[${nn}] tiêu đề trang chủ không tên phường, không chữ cấm`, !PHUONG_QUAN.tim(chu(nn).tieuDeTrangChu) && timChuoiCam(chu(nn).tieuDeTrangChu).length === 0, chu(nn).tieuDeTrangChu);
 
   ok('KhoiMoDau.astro: dòng hiệu (loại hình) nằm TRONG <h1>, trước hai câu chính; không còn <p class="hieu"> riêng',
