@@ -643,10 +643,10 @@ await nhom('5 · LUẬT — giá thử, gói, khay nguyên, mặt hàng mất / 
     l = await thu([{ id: p600, gia_rieng: gia }]);
     ok(`Giá riêng ${JSON.stringify(gia)} → ${phai}`, l.loi === phai, vi(l));
   }
-  // 0136 (Khánh 22/12/2026): giá gói nhận số lẻ 500 đ; giá chốt và giá trang công khai đọc là đúng số đó.
+  // 0136 (Khánh 22/12/2026): giá gói nhận số lẻ 500 đ.
   l = await thu([{ id: p600, gia_rieng: 373500 }]);
   ok('0136: giá riêng 373.500 đ (lẻ 500) lưu được, không bị làm tròn', l.kq?.ok === true
-     && goiCua(await doc(id.chu), 600)?.gia_rieng === 373500, vi(l));
+     && goiCua(await doc(id.luat), 600)?.gia_rieng === 373500, vi(l));
   l = await thu([{ id: p600, gia_rieng: 150000 }]);
   ok('0136: trả giá riêng về 150.000 đ', l.kq?.ok === true, vi(l));
   for (const soGam of [49, 5001, 200.5]) {
