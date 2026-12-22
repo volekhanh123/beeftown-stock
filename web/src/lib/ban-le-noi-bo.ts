@@ -103,8 +103,8 @@ const CAU = {
                   en: (g: number) => `The price of the ${g} g pack could not be read — type a whole number of dong, e.g. 190,000.` },
   giaGoiKhoang: { vi: (g: number) => `Giá gói ${g} g phải từ 1.000 đ đến 100.000.000 đ.`,
                   en: (g: number) => `The price of the ${g} g pack must be between 1,000 and 100,000,000 ₫.` },
-  giaTronNghin: { vi: (g: number) => `Giá gói ${g} g phải tròn nghìn đồng (ví dụ 190.000).`,
-                  en: (g: number) => `The price of the ${g} g pack must be a whole thousand dong (e.g. 190,000).` },
+  giaTron500:   { vi: (g: number) => `Giá gói ${g} g phải tròn 500 đồng (ví dụ 190.000 hoặc 190.500).`,
+                  en: (g: number) => `The price of the ${g} g pack must be a multiple of 500 dong (e.g. 190,000 or 190,500).` },
   quaNhieuGoi:  { vi: 'Một sản phẩm có tối đa 20 gói.', en: 'A product can have at most 20 packs.' },
   dichDai:      { vi: (o: string, n: number) => `${o} dài quá ${n} ký tự.`, en: (o: string, n: number) => `${o} is longer than ${n} characters.` },
   giaDaXemSai:  { vi: 'Không đọc được giá trên trang — tải lại trang rồi xác nhận lại.',
@@ -783,7 +783,7 @@ export function docForm(form: FormData, nn: NgonNguNB = 'vi'): { duLieu: DuLieuL
         const g = docTien(o('gia_rieng'));
         if (g === null || Number.isNaN(g)) baoLoi(t.giaGoiSai(soGam));
         else if (g < 1000 || g > 100_000_000) baoLoi(t.giaGoiKhoang(soGam));
-        else if (g % 1000 !== 0) baoLoi(t.giaTronNghin(soGam));
+        else if (g % 500 !== 0) baoLoi(t.giaTron500(soGam));  // 0136: nhận số lẻ 500 đ
         else giaRieng = g;
       }
 

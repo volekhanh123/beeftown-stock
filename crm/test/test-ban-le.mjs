@@ -638,11 +638,17 @@ await nhom('5 · LUẬT — giá thử, gói, khay nguyên, mặt hàng mất / 
   ok('Mã vạch 3 số → từ chối', l.loi === 'Mã vạch phải gồm 8 đến 14 chữ số.', vi(l));
   l = await thu([{ id: p600, ma_vach: '8930000000017' }]);
   ok('Mã vạch trùng → từ chối, nêu mã', l.loi === 'Mã vạch 8930000000017 đã dùng cho gói khác.', vi(l));
-  for (const [gia, phai] of [[1500, 'Giá gói phải tròn nghìn đồng.'], [500, 'Giá gói phải từ 1.000 đ đến 100.000.000 đ.'],
+  for (const [gia, phai] of [[1250, 'Giá gói phải tròn 500 đồng.'], [373400, 'Giá gói phải tròn 500 đồng.'], [500, 'Giá gói phải từ 1.000 đ đến 100.000.000 đ.'],
                              [100001000, 'Giá gói phải từ 1.000 đ đến 100.000.000 đ.'], ['190.000', 'Giá gói phải từ 1.000 đ đến 100.000.000 đ.']]) {
     l = await thu([{ id: p600, gia_rieng: gia }]);
     ok(`Giá riêng ${JSON.stringify(gia)} → ${phai}`, l.loi === phai, vi(l));
   }
+  // 0136 (Khánh 22/12/2026): giá gói nhận số lẻ 500 đ.
+  l = await thu([{ id: p600, gia_rieng: 373500 }]);
+  ok('0136: giá riêng 373.500 đ (lẻ 500) lưu được, không bị làm tròn', l.kq?.ok === true
+     && goiCua(await doc(id.luat), 600)?.gia_rieng === 373500, vi(l));
+  l = await thu([{ id: p600, gia_rieng: 150000 }]);
+  ok('0136: trả giá riêng về 150.000 đ', l.kq?.ok === true, vi(l));
   for (const soGam of [49, 5001, 200.5]) {
     l = await thu([{ id: p600, so_gam: soGam }]);
     ok(`Trọng lượng ${soGam} g → từ chối`, l.loi === 'Trọng lượng gói phải từ 50 đến 5.000 g.', vi(l));

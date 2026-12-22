@@ -239,6 +239,7 @@ export const CAU_EN: Readonly<Record<string, string>> = {
   'Trọng lượng gói phải từ 50 đến 5.000 g.': 'A pack weight must be between 50 and 5,000 g.',
   'Giá gói phải từ 1.000 đ đến 100.000.000 đ.': 'A pack price must be between 1,000 and 100,000,000 VND.',
   'Giá gói phải tròn nghìn đồng.': 'A pack price must be a whole thousand VND.',
+  'Giá gói phải tròn 500 đồng.': 'A pack price must be a multiple of 500 VND.',
   'Mã FABi chỉ gồm chữ không dấu, số, dấu chấm, gạch dưới, gạch ngang, tối đa 40 ký tự.':
     'A FABi code may only contain letters without accents, digits, dots, underscores and hyphens, up to 40 characters.',
   'Mã FABi phải có ít nhất một chữ cái — mã toàn số dễ trùng mã cân.':
