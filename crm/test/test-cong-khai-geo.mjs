@@ -86,7 +86,7 @@ await nhom('3. Giá mỗi người ở hỏi đáp trang chủ = câu đã duy�
   ok('CauHoi in câu giá (t.hGia, t.dGia)', /\{t\.hGia\}/.test(ch) && /\{t\.dGia\}/.test(ch));
 });
 
-await nhom('4. IndexNow', () => {
+await nhom('4. IndexNow', async () => {
   const sc = doc(WEB, 'cong-cu', 'indexnow.mjs');
   const khoa = /const KHOA = '([^']+)'/.exec(sc)?.[1] ?? '';
   ok('khóa 8 đến 128 ký tự [a-zA-Z0-9-]', /^[a-zA-Z0-9-]{8,128}$/.test(khoa), khoa);
@@ -96,9 +96,37 @@ await nhom('4. IndexNow', () => {
   ok('.gitignore mở file khóa', doc(GOC_REPO, '.gitignore').split('\n').some(l => l.trim() === `!/web/public/${khoa}.txt`));
   ok('script gửi tới api.indexnow.org với keyLocation đúng file', /api\.indexnow\.org\/indexnow/.test(sc) && /keyLocation: `\$\{GOC\}\/\$\{KHOA\}\.txt`/.test(sc));
   ok('script không bao giờ thoát với mã lỗi (không process.exit, có catch)', !/process\.exit/.test(sc) && /catch \(e\)/.test(sc));
-  const goi = JSON.parse(doc(WEB, 'package.json')).scripts;
+  // 22/12/2026: lượt deploy 21/12 báo "fetch failed" rồi bỏ. Mạng giả: đếm lượt gọi, không chờ thật.
+  const { baoIndexNow } = await import(pathToFileURL(join(WEB, 'cong-cu', 'indexnow.mjs')).href);
+  const SITEMAP = '<urlset><url><loc>https://beeftown.vn/</loc></url><url><loc>https://beeftown.vn/kien-thuc</loc></url></urlset>';
+  const loiMang = () => Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('getaddrinfo ENOTFOUND'), { code: 'ENOTFOUND', hostname: 'api.indexnow.org' }) });
+  const chay = async traLoi => {
+    const goi = [], cho = [];
+    const kq = await baoIndexNow({
+      cho: async ms => { cho.push(ms); },
+      fetchDung: async (url, tc) => { goi.push({ url, body: tc?.body }); const r = traLoi(url, goi.filter(g => g.url === url).length); if (r instanceof Error) throw r; return new Response(r.chu ?? '', { status: r.ma }); },
+    });
+    return { kq, goi, cho };
+  };
+  const laSitemap = url => url.endsWith('/sitemap.xml');
+  const binh = await chay(url => (laSitemap(url) ? { ma: 200, chu: SITEMAP } : { ma: 202 }));
+  ok('mạng tốt: gửi đúng một lượt tới api.indexnow.org, đủ URL của sitemap, không chờ',
+     binh.kq.nhan && binh.goi.length === 2 && binh.goi[1].url === 'https://api.indexnow.org/indexnow'
+       && JSON.stringify(JSON.parse(binh.goi[1].body).urlList) === '["https://beeftown.vn/","https://beeftown.vn/kien-thuc"]' && binh.cho.length === 0, JSON.stringify(binh));
+  const chap = await chay((url, lan) => (laSitemap(url) ? { ma: 200, chu: SITEMAP } : lan === 1 ? loiMang() : { ma: 200 }));
+  ok('mất mạng một lượt: tự gửi lại sau 2 giây và được nhận', chap.kq.nhan && chap.goi.length === 3 && JSON.stringify(chap.cho) === '[2000]', JSON.stringify(chap));
+  const sangBing = await chay(url => (laSitemap(url) ? { ma: 200, chu: SITEMAP } : url.includes('bing.com') ? { ma: 200 } : loiMang()));
+  ok('api.indexnow.org hỏng cả ba lượt: gửi sang www.bing.com', sangBing.kq.nhan && /bing/.test(sangBing.kq.cau)
+     && sangBing.goi.filter(g => g.url.includes('api.indexnow.org')).length === 3, sangBing.kq.cau);
+  const hong = await chay(url => (laSitemap(url) ? { ma: 200, chu: SITEMAP } : loiMang()));
+  ok('hỏng hẳn: không báo đã nhận, câu cảnh báo có nguyên nhân thật (ENOTFOUND api.indexnow.org)', !hong.kq.nhan && /ENOTFOUND api\.indexnow\.org/.test(hong.kq.cau) && !/đã nhận/.test(hong.kq.cau), hong.kq.cau);
+  const tuChoi = await chay(url => (laSitemap(url) ? { ma: 200, chu: SITEMAP } : { ma: 403, chu: 'Key not valid' }));
+  ok('bị từ chối (403): không gửi lại cùng nơi, không báo đã nhận', !tuChoi.kq.nhan && tuChoi.goi.length === 3 && /403/.test(tuChoi.kq.cau), tuChoi.kq.cau);
+  const khongSitemap = await chay(() => ({ ma: 500 }));
+  ok('sitemap trả 500 cả ba lượt: không gửi gì, nói rõ là hỏng ở sitemap', !khongSitemap.kq.nhan && khongSitemap.goi.length === 3 && /sitemap: trả 500/.test(khongSitemap.kq.cau), khongSitemap.kq.cau);
+  const lenh = JSON.parse(doc(WEB, 'package.json')).scripts;
   for (const ten of ['deploy', 'deploy:khan-cap'])
-    ok(`npm run ${ten}: indexnow chạy sau wrangler deploy`, /wrangler deploy && node cong-cu\/indexnow\.mjs$/.test(goi[ten] ?? ''), goi[ten]);
+    ok(`npm run ${ten}: indexnow chạy sau wrangler deploy`, /wrangler deploy && node cong-cu\/indexnow\.mjs$/.test(lenh[ten] ?? ''), lenh[ten]);
 });
 
 await nhom('5. Ảnh của Product (Mua thịt về): chỉ ảnh khay thật của quán', async () => {
