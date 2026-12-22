@@ -4,15 +4,16 @@
  * =====================================================================================================
  *
  * VÌ SAO. Menu của trang lấy từ database (mua_thit_ve_cong_khai, 0101) và tên các gói thịt ở đó là tên khay: Ribeye,
- * Ribeye with Cap, Outside Skirt, Top Blade, Galbisal, LA Galbi. Người Việt tìm "đầu thăn ngoại", "dẻ sườn bò",
+ * Ribeye with Cap, Outside Skirt, Top Blade, Galbisal, Chuck Eye Roll, LA Galbi. Người Việt tìm "đầu thăn ngoại", "dẻ sườn bò",
  * "diềm thăn bò" — nên trang tiếng Việt hiện "Đầu thăn ngoại (Ribeye)": tên Việt đứng trước, tên khay trong ngoặc để
  * khách đối chiếu với nhãn khay thật. Chỉ ĐỔI CÁCH HIỆN trong mã: không sửa database, không sửa tên sản phẩm.
  *
  * NGUỒN TÊN (không bịa tên nào):
  *   · tiếng Việt: BANG_TU của tieng-viet-trang.ts — bảng từ Khánh duyệt cho Trang (trợ lý ảo) nói đúng tên phần thịt
  *     (Ribeye → đầu thăn ngoại, Ribeye with Cap → đầu thăn ngoại còn nắp, Outside Skirt → diềm thăn bò, Top Blade → lõi
- *     vai bò nguyên gân, Galbisal → dẻ sườn bò, LA Galbi → sườn bò cắt ngang ướp sẵn). Cột đầu của bảng là khóa tra.
+ *     vai bò nguyên gân, Galbisal → dẻ sườn bò, Chuck Eye Roll → nạc vai bò, LA Galbi → sườn bò cắt ngang ướp sẵn). Cột đầu của bảng là khóa tra.
  *   · tiếng Hàn: ba tên Khánh chốt 23/11/2026 — 꽃등심 (đầu thăn ngoại), 갈비살 (dẻ sườn bò), 안창살 (diềm thăn bò).
+ *     윗등심 (nạc vai bò) là tên mục đó trên trang Các phần thịt bò (phan-bo.ts).
  *     Phần nào chưa có tên Hàn trong bảng nhà (Top Blade, LA Galbi) thì giữ tên gốc. Tên Việt của chimasal CHƯA chốt:
  *     không có trong file này. Không bao giờ viết "thăn vai" (người bán dùng nó cho cả lõi vai, T-bone và ribeye).
  *   · tiếng Anh: giữ tên gốc.
@@ -75,6 +76,7 @@ export const PHAN_THIT: readonly PhanThit[] = [
   { goc: 'Outside Skirt',   ko: '안창살', muc: 'diem-than',      viTuBang: true },
   { goc: 'Top Blade',       ko: null,    muc: 'loi-vai-nguyen-gan', viTuBang: true },
   { goc: 'Galbisal',        ko: '갈비살', muc: 'de-suon',        viTuBang: true },
+  { goc: 'Chuck Eye Roll',  ko: '윗등심', muc: 'nac-vai',        viTuBang: true },
   { goc: 'LA Galbi',        ko: null,    muc: 'la-galbi',       viTuBang: true },
   { goc: 'Ba chỉ bò',       ko: null,    muc: 'ba-chi',         viTuBang: false },
 ];

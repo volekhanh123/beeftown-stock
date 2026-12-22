@@ -17,7 +17,7 @@ bàn (`2026-12-05_6KhayTrenBan_Anh01.jpg`). Trên mạng không có ảnh miễn
 Unsplash, Wikimedia Commons ngày 12/12/2026), nên giữ ảnh của quán. Lõi vai bò (flat iron) chưa có ảnh khay của quán.
 
 Năm ảnh khay cũng là ảnh của thẻ gói trang Mua thịt về (`src/lib/anh-goi.ts`): Ribeye with Cap, Outside Skirt, Top Blade
-(dẫn về mục lõi vai bò nguyên gân), Galbisal. Ảnh LA Galbi (Pixabay, 홍대앞고깃집, pixabay.com/photos/…-7683982/) bỏ ngày
+(dẫn về mục lõi vai bò nguyên gân), Galbisal, và từ 22/12/2026 Chuck Eye Roll (nạc vai bò). Ảnh LA Galbi (Pixabay, 홍대앞고깃집, pixabay.com/photos/…-7683982/) bỏ ngày
 21/12/2026 cùng mục LA Galbi của trang: quán không bán LA Galbi (Khánh: "La GalBi không bán").
 
 File này nằm ngoài `public/` nên không lên trang. Tên các trang kho ảnh (Pexels, Pixabay) **không** được in lên trang:

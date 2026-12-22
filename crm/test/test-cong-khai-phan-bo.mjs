@@ -259,9 +259,9 @@ await nhom('8 · GÓI MUA VỀ: RIBEYE CÒN NẮP (23/11/2026); MỤC BA CHỈ B
   const trang = doc(SRC, 'components', 'TrangPhanBo.astro');
   const id = ten => PHAN_BO.find(p => p.id === ten);
   // Từ 07/12/2026 không còn hình pb-vung-<id> (hình con bò bỏ); không link nào trỏ tới nó. Trang Mua thịt về trỏ tới
-  // #pb-<id> qua lib/ten-phan-thit.ts (Ribeye with Cap, Outside Skirt, Top Blade, Galbisal).
-  ok('Neo cố định cho trang Mua thịt về: #pb-dau-than-ngoai, #pb-diem-than, #pb-loi-vai-nguyen-gan, #pb-de-suon (section id = pb-<id>; tiêu đề pb-h-<id>) — KHÔNG đổi tên',
-     ['dau-than-ngoai', 'diem-than', 'loi-vai-nguyen-gan', 'de-suon'].every(x => !!id(x)) && /id=\{`pb-\$\{p\.id\}`\}/.test(trang) && /id=\{`pb-h-\$\{p\.id\}`\}/.test(trang));
+  // #pb-<id> qua lib/ten-phan-thit.ts (Ribeye with Cap, Outside Skirt, Top Blade, Galbisal, Chuck Eye Roll).
+  ok('Neo cố định cho trang Mua thịt về: #pb-dau-than-ngoai, #pb-diem-than, #pb-loi-vai-nguyen-gan, #pb-de-suon, #pb-nac-vai (section id = pb-<id>; tiêu đề pb-h-<id>) — KHÔNG đổi tên',
+     ['dau-than-ngoai', 'diem-than', 'loi-vai-nguyen-gan', 'de-suon', 'nac-vai'].every(x => !!id(x)) && /id=\{`pb-\$\{p\.id\}`\}/.test(trang) && /id=\{`pb-h-\$\{p\.id\}`\}/.test(trang));
   ok('Không còn mục ba chỉ bò (04/12/2026: quầy không bán, trang Mua thịt về không có gói ba chỉ bò)', !id('ba-chi'));
   ok('Ribeye còn nắp: ghi chú nằm TRONG phần đầu thăn ngoại (them), ba thứ tiếng, nhắc tên "Ribeye with Cap" và phần nắp',
      NGON_NGU.every(nn => /Ribeye with Cap/i.test(id('dau-than-ngoai').them?.chu[nn] ?? '')) && id('dau-than-ngoai').coGoiMuaVe === true);
