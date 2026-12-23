@@ -10,6 +10,7 @@
  *     không có dòng này · giá: y hệt hdGiaD của trang Đến Beeftown · buffet: dBuffet của CauHoi.astro ·
  *   · gửi xe: hdXeD của trang Đến Beeftown (Khánh 18/12/2026: miễn phí trước nhà hàng, hết chỗ thì bãi bên cạnh có tính phí;
  *     không loại xe, không số tiền, không tên bãi).
+ * Chữ do GPT viết lại ngày 23/12/2026 (qua cầu nối), trừ câu giá giữ nguyên từng chữ và "정육 코너" giữ như các trang khác.
  * Sửa một trong các câu gốc đó thì sửa cả ở đây. Kiểm thử: crm/test/test-cong-khai-geo.mjs nhóm 8.
  */
 import type { NgonNgu } from './noi-dung.ts';
@@ -18,7 +19,7 @@ type BaThuTieng = Readonly<Record<NgonNgu, string>>;
 
 export const NHAN_THONG_TIN = {
   tieuDe:  { vi: 'Thông tin nhanh', en: 'At a glance', ko: '한눈에 보기' },
-  quan:    { vi: 'Loại quán', en: 'Restaurant', ko: '식당 종류' },
+  quan:    { vi: 'Loại quán', en: 'Restaurant type', ko: '식당 종류' },
   diaChi:  { vi: 'Địa chỉ', en: 'Address', ko: '주소' },
   gio:     { vi: 'Giờ mở cửa', en: 'Opening hours', ko: '영업시간' },
   gia:     { vi: 'Giá mỗi người', en: 'Price per person', ko: '1인당 가격' },
@@ -29,7 +30,7 @@ export const NHAN_THONG_TIN = {
 export const CHU_THONG_TIN = {
   quan: {
     vi: 'Nhà hàng bò nướng kiểu Hàn Quốc, bạn tự nướng tại bàn.',
-    en: 'Korean BBQ style beef restaurant where you grill at your table.',
+    en: 'Beeftown is a Korean BBQ restaurant where you grill your own beef at the table.',
     ko: '테이블에서 직접 구워 먹는 한국식 소고기 구이 식당이에요.',
   },
   // Đứng ngay sau địa chỉ đầy đủ: địa chỉ có tên phường, còn khách vẫn hỏi "Quận 1" (chu.ts, DIA_CHI_PHAN).
@@ -44,13 +45,13 @@ export const CHU_THONG_TIN = {
     ko: '1인당 약 300,000–500,000동이에요.',
   },
   phucVu: {
-    vi: 'Gọi món, không phải buffet. Bạn chọn từng khay bò tại quầy, trọng lượng và giá ghi trên nhãn.',
-    en: 'À la carte, not a buffet. You pick each tray of beef at the counter, with its weight and price on the label.',
-    ko: '단품 주문 방식이고 뷔페가 아니에요. 정육 코너에서 소고기 트레이를 고르고, 중량과 가격은 라벨에서 확인하세요.',
+    vi: 'Quán phục vụ gọi món, không có buffet. Bạn chọn từng khay bò tại quầy, trên nhãn có ghi trọng lượng và giá.',
+    en: 'You order à la carte, and there’s no buffet. You pick each tray of beef at the counter, with its weight and price on the label.',
+    ko: '뷔페가 아니라 단품으로 주문해요. 정육 코너에서 소고기가 담긴 트레이를 직접 골라요. 트레이마다 라벨에 무게와 가격이 적혀 있어요.',
   },
   guiXe: {
-    vi: 'Miễn phí ngay trước nhà hàng, số chỗ có hạn. Khi hết chỗ, bạn gửi ở bãi bên cạnh, có tính phí.',
-    en: 'Free right in front of the restaurant, with limited spaces. When they are full, use the paid lot next door.',
+    vi: 'Bạn có thể gửi xe miễn phí ngay trước nhà hàng, nhưng số chỗ có hạn. Nếu hết chỗ, bạn có thể gửi xe ở bãi bên cạnh, có tính phí.',
+    en: 'Parking is free right in front of the restaurant, but spaces are limited. If the spots out front are full, you can park in the lot next door for a fee.',
     ko: '식당 바로 앞에 무료 주차 공간이 있지만 자리가 한정되어 있어요. 자리가 다 차면 옆 유료 주차장을 이용해 주세요.',
   },
 } as const satisfies Record<string, BaThuTieng>;

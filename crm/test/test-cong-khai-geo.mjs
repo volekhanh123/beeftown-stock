@@ -225,7 +225,7 @@ await nhom('8. Khối Thông tin nhanh', async () => {
     ok(`[${nn}] địa chỉ công bố đã có "Quận 1 cũ" → không nhắc khu vực lần nữa`, dongThongTinNhanh(nn, { gio: null, diaChi: '63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM' })[1].chu === '');
     ok(`[${nn}] mọi dòng có nhãn và chữ, không chữ cấm, không gạch dài`, du.every(d => d.nhan.trim() && d.chu.trim() && timChuoiCam(`${d.nhan} ${d.chu}`).length === 0 && !d.chu.includes('—')), JSON.stringify(du));
     ok(`[${nn}] gửi xe: không loại xe, không con số`, !/xe máy|ô tô|motorbike|\bcars?\b|오토바이|자동차|\d/iu.test(CHU_THONG_TIN.guiXe[nn]), CHU_THONG_TIN.guiXe[nn]);
-    ok(`[${nn}] nói rõ không phải buffet`, /không phải buffet|not a buffet|뷔페가 아니에요/.test(CHU_THONG_TIN.phucVu[nn]));
+    ok(`[${nn}] nói rõ không có buffet`, /không có buffet|no buffet|뷔페가 아니라/.test(CHU_THONG_TIN.phucVu[nn]));
     ok(`[${nn}] tiêu đề khối có chữ`, !!NHAN_THONG_TIN.tieuDe[nn].trim());
   }
   const db = doc(SRC, 'components', 'TrangDenBeeftown.astro');
