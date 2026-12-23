@@ -24,6 +24,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Ủ ướt là giữ thịt bò tươi trong túi hút chân không và để lạnh một thời gian [K5]. Trong lúc đó, enzyme có sẵn trong thịt cắt dần các sợi protein của thớ cơ, giúp thịt mềm hơn [K5]. Với ủ khô, thịt được để trần trong phòng lạnh có quạt gió; nước trong thịt bay hơi nên hao hụt nhiều hơn hẳn [K20].',
   ngayDang: '2026-12-21',
   ngaySua: '2026-12-21',
+  duyet: { ngay: '2026-12-21', loi: 'Duyệt, bỏ câu vị chua' },
   anhChinh: {
     loai: 'anh',
     anh: 'phan-bo-dau-than-ngoai',

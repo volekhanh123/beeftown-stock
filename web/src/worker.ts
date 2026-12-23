@@ -27,6 +27,8 @@
  * `baoDongTatCa` (lib/bao-dong.ts): báo khi đèn sức khỏe chuyển đỏ. Tách cron để
  * iPOS / Zalo quá tải hay treo không kéo việc báo động chết theo. Cloudflare gọi
  * `scheduled` riêng cho từng cron, `controller.cron` là đúng chuỗi trong wrangler.toml.
+ * Cron THỨ BA (CRON_BAI_MOI, "5 17 * * *" — 00:05 giờ Việt Nam, 23/12/2026) chỉ chạy `baoIndexNowBaiMoi`
+ * (lib/indexnow-bai-moi.ts): báo IndexNow các bài kiến thức đã duyệt tự lên trang trong ngày, không cần deploy.
  *
  * wrangler.toml khai `main = "./src/worker.ts"` (file NGUỒN — adapter chỉ tự
  * điền main khi nó vắng mặt, và build lại file này bằng Vite).
@@ -41,6 +43,7 @@ import { xuLyHookIpos, khoaTuDuong, DUONG_HOOK } from './lib/kho/ipos-hook.ts';
 import { guiZaloTatCa } from './lib/zalo-gui.ts';
 import { xuLyHookMessenger, DUONG_MESSENGER } from './lib/messenger-hook.ts';
 import { baoDongTatCa, CRON_BAO_DONG } from './lib/bao-dong.ts';
+import { baoIndexNowBaiMoi, CRON_BAI_MOI } from './lib/indexnow-bai-moi.ts';
 import { xuLyIpnVnpay, DUONG_IPN_VNPAY } from './lib/vnpay-hook.ts';
 import { datHsts, datHeaderBaoVe } from './lib/header-https.ts';
 import { chuyenHuongDauGach } from './lib/chuyen-huong-dau-gach.ts';
@@ -77,6 +80,11 @@ export default {
     // Cron riêng của việc báo động: chỉ chạy việc đó.
     if (dieuKhien?.cron === CRON_BAO_DONG) {
       ctx.waitUntil(baoDongTatCa(env));
+      return;
+    }
+    // Cron thứ ba (CRON_BAI_MOI, 00:05 giờ Việt Nam): báo IndexNow các bài kiến thức tự lên trong ngày.
+    if (dieuKhien?.cron === CRON_BAI_MOI) {
+      ctx.waitUntil(baoIndexNowBaiMoi());
       return;
     }
     // Hai việc độc lập, chạy song song: mỗi promise một waitUntil.
