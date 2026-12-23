@@ -164,7 +164,30 @@ await nhom('4 · ĐỌC QUA THƯ VIỆN WEB, MẤT MẠNG KHÔNG THÀNH SỐ 0',
 });
 
 // ===========================================================================
-await nhom('5 · TRANG CHỈ XEM', async () => {
+await nhom('5 · BA THỨ TIẾNG: TÊN LOẠI THỊT, NGÀY, NÚT CHỌN TIẾNG', async () => {
+  const { tenLoai, chuNgay } = await import('../../web/src/lib/thit-ban.ts');
+  const { TRANG_BA_TIENG, chonTiengHan, laNgonNguNB, linkBaTieng, nnBaTiengCua } = await import('../../web/src/lib/ngon-ngu-noi-bo.ts');
+  // Tên đúng như danh mục kho production (23/12/2026).
+  for (const [ten, en, ko] of [
+    ['Dẻ sườn bò (Finger Ribs)', 'Finger Ribs', '갈비살 (Finger Ribs)'],
+    ['Đầu thăn ngoại (Ribeye)', 'Ribeye', '꽃등심 (Ribeye)'],
+    ['Diềm thăn bò (Outside Skirt)', 'Outside Skirt', '안창살 (Outside Skirt)'],
+    ['Nạc vai bò (Chuck Eye Roll)', 'Chuck Eye Roll', '윗등심 (Chuck Eye Roll)'],
+    ['Lõi vai bò nguyên gân (Oyster Blade)', 'Oyster Blade', '부채살 (Oyster Blade)'],
+    ['Lõi vai bò (Flat Iron)', 'Flat Iron', '플랫아이언 (Flat Iron)'],
+  ]) ok(`${ten} → ${en} · ${ko}`, tenLoai(ten, 'vi') === ten && tenLoai(ten, 'en') === en && tenLoai(ten, 'ko') === ko, `${tenLoai(ten, 'en')} · ${tenLoai(ten, 'ko')}`);
+  ok('Tên không có trong bảng: giữ nguyên, không đoán', ['en', 'ko'].every(n => tenLoai('Wagyu A5', n) === 'Wagyu A5') && tenLoai('Bò vụn xay (Ground Beef)', 'ko') === 'Bò vụn xay (Ground Beef)');
+  const ngay = n => Object.values(chuNgay('2026-05-03', n)).join(' · ');
+  ok('Ngày: 03/05/2026 · 3 May 2026 · 2026년 5월 3일', ngay('vi') === '03/05 · 03/05/2026' && ngay('en') === '3 May · 3 May 2026' && ngay('ko') === '5월 3일 · 2026년 5월 3일', [ngay('vi'), ngay('en'), ngay('ko')].join(' | '));
+  ok('?nn=ko chỉ nhận ở trang có đủ ba thứ tiếng; các màn khác vẫn hai thứ tiếng',
+    TRANG_BA_TIENG.includes('/noi-bo/thit-ban') && chonTiengHan('ko', '/noi-bo/thit-ban') && !chonTiengHan('ko', '/noi-bo/kho') && !chonTiengHan('en', '/noi-bo/thit-ban') && !laNgonNguNB('ko'));
+  const nut = linkBaTieng(new URL('https://x.test/noi-bo/thit-ban?ngay=2026-12-22'));
+  ok('Ba nút giữ nguyên ngày đang xem', nut.map(m => m.link).join() === ['vi', 'en', 'ko'].map(n => `/noi-bo/thit-ban?ngay=2026-12-22&nn=${n}`).join(), nut.map(m => m.link).join());
+  const xem = (han, nn) => nnBaTiengCua({ locals: { nn }, cookies: { get: k => (k === 'nb_tieng_han' && han ? { value: han } : undefined) } });
+  ok('Điện thoại nhớ tiếng Hàn; chưa chọn thì theo tiếng của khu nội bộ', xem('1', 'en') === 'ko' && xem(null, 'en') === 'en' && xem(null, undefined) === 'vi' && xem('la', 'vi') === 'vi');
+});
+
+await nhom('6 · TRANG CHỈ XEM', async () => {
   const s = readFileSync(join(SRC, 'pages', 'noi-bo', 'thit-ban.astro'), 'utf8');
   ok('Không form POST, không JavaScript', !/method="POST"|<script|client:/.test(s));
   ok('Không đọc tiền', !/thanh_tien|dinhDangTien/.test(s));

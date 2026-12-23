@@ -115,8 +115,8 @@
  *       lượt trả từ bộ nhớ đệm, hay chỉ tra bộ nhớ đệm, không tính) — với Chromium (nghe Clear-Site-Data của trả lời kết
  *       thúc phiên: trang "xác nhận gửi lại form" của trình duyệt), với trình duyệt không nghe lệnh đó (giả bằng cookie:
  *       trang được xin lại bằng GET), và khi đã đăng nhập lại trước khi Quay lại (form cũ không chạy dưới phiên mới).
- *       Thịt bán mỗi ngày (/noi-bo/thit-ban, 0137) ở 390 và 320 px: chữ, số, giờ Việt Nam, không tràn ngang; database
- *       lỗi → "chưa đọc được", không số nào.
+ *       Thịt bán mỗi ngày (/noi-bo/thit-ban, 0137) ở 390 và 320 px: chữ, số, giờ Việt Nam, không tràn ngang; ba nút Tiếng
+ *       Việt, English, 한국어 đổi cả tên thịt và ngày, mở lại vẫn nhớ; database lỗi → "chưa đọc được", không số nào.
  *  18. Đổi ngày ở trang Đặt bàn (vi/en/ko; lịch riêng từng ngày của gia-supabase.mjs): gõ ngày bằng bàn phím, không bấm
  *       "Xem ngày này" → khung giờ của ngày đó hiện, không tải lại trang lần nào, con trỏ ở yên ô ngày; số người, họ tên,
  *       số điện thoại, dịp, ghi chú, ô nhận tin còn nguyên, giờ của ngày cũ bị bỏ; địa chỉ trang mang ngày mới, không
@@ -3430,6 +3430,23 @@ try {
               await t.screenshot({ path: join(ANH_LOI, `thit-ban-${rong}.png`), fullPage: true }).catch(() => {});
             }
           }
+          // Bấm nút tiếng: đúng trang, đúng ngày đang xem; mở lại vẫn tiếng đó; bấm Tiếng Việt thì về tiếng Việt.
+          for (const [nut, ma, dai, loai, tongChu] of [
+            ['English', 'en', '10 December 2026', 'Finger Ribs 4 pieces 0.44 kg', '6 pieces 1.64 kg'],
+            ['한국어', 'ko', '2026년 12월 10일', '갈비살 (Finger Ribs) 4조각 0.44 kg', '6조각 1.64 kg'],
+          ]) {
+            await mo(THIT_BAN_THU.CO_THIT, 320);
+            await t.click(`.tb-tieng a:has-text("${nut}")`);
+            await t.waitForSelector(`.tb[lang="${ma}"]`, { timeout: 30_000 });
+            const x = await mo(THIT_BAN_THU.CO_THIT, 320);
+            const conViet = /miếng|hóa đơn|Thứ |Xem|gram/.exec(x.chu.replace('Tiếng Việt', ''));
+            ok(`Thịt bán mỗi ngày, bấm ${nut} (320px): tên thịt, ngày, đơn vị theo tiếng đó, mở lại vẫn nhớ, không còn chữ Việt, không tràn ngang`,
+              [dai, loai, tongChu].every(s => x.chu.includes(s)) && !conViet && x.tran <= 0 && !t.url().includes('nn='), `tràn ${x.tran}px · còn «${conViet?.[0]}» · ${x.chu.slice(0, 500)}`);
+          }
+          await t.click('.tb-tieng a:has-text("Tiếng Việt")');
+          await t.waitForSelector('.tb[lang="vi"]', { timeout: 30_000 });
+          const veViet = await mo(THIT_BAN_THU.CO_THIT, 390);
+          ok('Thịt bán mỗi ngày, bấm Tiếng Việt: về tiếng Việt', veViet.chu.includes('6 miếng 1,64 kg'), veViet.chu.slice(0, 200));
           const hong = await mo(THIT_BAN_THU.LOI, 390);
           ok('Thịt bán mỗi ngày, database trả 500: nói "chưa đọc được", không in số miếng nào',
              hong.ma === 200 && hong.chu.includes('Chưa đọc được số thịt bán.') && !/\d+ miếng/.test(hong.chu), hong.chu.slice(0, 300));

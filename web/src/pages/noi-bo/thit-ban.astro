@@ -9,43 +9,57 @@
  * Đọc không được thì nói "chưa đọc được", không in số 0 (lib/thit-ban.ts). Bàn đang ngồi chưa tính tiền chưa có hóa đơn
  * nên chưa có trong số này — trang nói thẳng điều đó.
  *
+ * Ba thứ tiếng (Khánh 23/12/2026): ba nút Tiếng Việt · English · 한국어 ngay dưới tiêu đề; điện thoại nhớ lựa chọn bằng
+ * cookie (lib/ngon-ngu-noi-bo.ts, "Trang có đủ ba thứ tiếng"). Khung trang (menu, đăng xuất) chưa có tiếng Hàn: tiếng Anh.
+ *
  * Không JavaScript: nút là link, ô chọn ngày là form GET.
  */
 import NoiBo from '../../layouts/NoiBo.astro';
-import { dichNB, nnCua } from '../../lib/ngon-ngu-noi-bo';
+import { linkBaTieng, nnBaTiengCua } from '../../lib/ngon-ngu-noi-bo';
+import { dich } from '../../lib/chu';
 import { VAI_NGUOI } from '../../lib/dieu-huong-noi-bo';
 import { homNayVn } from '../../lib/gio-vn';
-import { dinhDangKg, dinhDangNgay, dinhDangNgayNgan, dinhDangThoiDiem } from '../../lib/kho/chung';
+import { dinhDangKg, dinhDangThoiDiem } from '../../lib/kho/chung';
 import {
-  DUONG_THIT_BAN, docNgayXem, docThitBan, linkNgay, ngayHaiBen, thuTrongTuan, tongNgay, type ThitBanNgay,
+  DUONG_THIT_BAN, chuNgay, docNgayXem, docThitBan, linkNgay, ngayHaiBen, tenLoai, thuTrongTuan, tongNgay, type ThitBanNgay,
 } from '../../lib/thit-ban';
 
 const { client, nhanSu } = Astro.locals.phien!;
 if (!(VAI_NGUOI as readonly string[]).includes(nhanSu.vai_tro)) return Astro.redirect('/noi-bo', 302);
 
-const nn = nnCua(Astro);
-const t = dichNB(nn, {
-  tieuDe:    { vi: 'Thịt bán mỗi ngày', en: 'Meat sold per day' },
+const nn = nnBaTiengCua(Astro);
+/** Số viết kiểu Việt, còn lại kiểu Anh (tiếng Hàn viết số như tiếng Anh: 1,200 g · 1.2 kg). */
+const nnSo = nn === 'vi' ? 'vi' : 'en';
+const vungSo = nn === 'vi' ? 'vi-VN' : 'en-US';
+const t = dich(nn, {
+  tieuDe:    { vi: 'Thịt bán mỗi ngày', en: 'Meat sold per day', ko: '일별 고기 판매량' },
   // Bảy thứ trong tuần, từ Chủ nhật (thuTrongTuan trả 0…6), ngăn bằng dấu gạch đứng.
-  thu:       { vi: 'Chủ nhật|Thứ Hai|Thứ Ba|Thứ Tư|Thứ Năm|Thứ Sáu|Thứ Bảy', en: 'Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday' },
-  homNay:    { vi: 'Hôm nay', en: 'Today' },
-  veHomNay:  { vi: 'Về hôm nay', en: 'Back to today' },
-  chonNgay:  { vi: 'Xem ngày khác', en: 'See another day' },
-  xem:       { vi: 'Xem', en: 'Show' },
-  doiNgay:   { vi: 'Đổi ngày', en: 'Change day' },
+  thu:       { vi: 'Chủ nhật|Thứ Hai|Thứ Ba|Thứ Tư|Thứ Năm|Thứ Sáu|Thứ Bảy', en: 'Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday', ko: '일요일|월요일|화요일|수요일|목요일|금요일|토요일' },
+  tieng:     { vi: 'Chọn tiếng', en: 'Choose language', ko: '언어 선택' },
+  homNay:    { vi: 'Hôm nay', en: 'Today', ko: '오늘' },
+  veHomNay:  { vi: 'Về hôm nay', en: 'Back to today', ko: '오늘로 돌아가기' },
+  chonNgay:  { vi: 'Xem ngày khác', en: 'See another day', ko: '다른 날짜 보기' },
+  xem:       { vi: 'Xem', en: 'Show', ko: '보기' },
+  doiNgay:   { vi: 'Đổi ngày', en: 'Change day', ko: '날짜 바꾸기' },
   khongDoc:  { vi: 'Chưa đọc được số thịt bán. Đây không phải là số 0. Tải lại trang sau ít phút.',
-               en: 'Could not read the meat sales. This does not mean zero. Reload the page in a few minutes.' },
-  mieng:     { vi: (n: number) => `${n.toLocaleString('vi-VN')} miếng`, en: (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'piece' : 'pieces'}` },
-  tong:      { vi: 'Tổng cả ngày', en: 'Day total' },
+               en: 'Could not read the meat sales. This does not mean zero. Reload the page in a few minutes.',
+               ko: '고기 판매량을 불러오지 못했어요. 판매량이 0이라는 뜻은 아니에요. 몇 분 뒤에 페이지를 새로고침해 주세요.' },
+  mieng:     { vi: (n: number) => `${n.toLocaleString('vi-VN')} miếng`,
+               en: (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'piece' : 'pieces'}`,
+               ko: (n: number) => `${n.toLocaleString('en-US')}조각` },
+  tong:      { vi: 'Tổng cả ngày', en: 'Day total', ko: '하루 합계' },
   hoaDon:    { vi: (n: number, luc: string) => `Từ ${n} hóa đơn, hóa đơn cuối lúc ${luc}.`,
-               en: (n: number, luc: string) => `From ${n} ${n === 1 ? 'bill' : 'bills'}, last one at ${luc}.` },
-  chuaCoHd:  { vi: 'Chưa có hóa đơn nào.', en: 'No bills yet.' },
+               en: (n: number, luc: string) => `From ${n} ${n === 1 ? 'bill' : 'bills'}, last one at ${luc}.`,
+               ko: (n: number, luc: string) => `계산서 ${n}건 기준, 마지막 계산 시각은 ${luc}이에요.` },
+  chuaCoHd:  { vi: 'Chưa có hóa đơn nào.', en: 'No bills yet.', ko: '아직 계산서가 없어요.' },
   chuaCoThit:{ vi: (n: number) => `Có ${n} hóa đơn, chưa có miếng thịt cân nào.`,
-               en: (n: number) => `${n} ${n === 1 ? 'bill' : 'bills'}, no weighed meat yet.` },
-  chuaRoGam: { vi: 'chưa rõ gram', en: 'weight not known yet' },
+               en: (n: number) => `${n} ${n === 1 ? 'bill' : 'bills'}, no weighed meat yet.`,
+               ko: (n: number) => `계산서는 ${n}건 있지만, 무게를 재서 판 고기는 아직 없어요.` },
+  chuaRoGam: { vi: 'chưa rõ gram', en: 'weight not known yet', ko: '무게 미확인' },
   cachDem:   { vi: 'Mỗi lần cân là một miếng. Miếng tặng vẫn tính, hóa đơn hủy không tính. Món nấu sẵn (tartare, mì, cơm) không tính.',
-               en: 'Each weighing is one piece. Free pieces count, cancelled bills do not. Cooked dishes (tartare, pasta, rice) are not counted.' },
-  chuaTinh:  { vi: 'Bàn đang ngồi chưa tính tiền thì chưa có ở đây.', en: 'Tables that have not paid yet are not included.' },
+               en: 'Each weighing is one piece. Free pieces count, cancelled bills do not. Cooked dishes (tartare, pasta, rice) are not counted.',
+               ko: '무게를 한 번 잴 때마다 한 조각으로 세요. 무료로 드린 조각은 포함하고, 취소된 계산서는 제외해요. 조리 메뉴(타르타르, 파스타, 밥)는 포함하지 않아요.' },
+  chuaTinh:  { vi: 'Bàn đang ngồi chưa tính tiền thì chưa có ở đây.', en: 'Tables that have not paid yet are not included.', ko: '아직 계산하지 않은 테이블은 포함되지 않아요.' },
 });
 
 const homNay = homNayVn();
@@ -58,18 +72,25 @@ try { so = await docThitBan(client, nhanSu.chi_nhanh_id, ngay); }
 catch (e) { console.error('[thit-ban]', e instanceof Error ? e.message : (e as { message?: string } | null)?.message ?? e); }
 
 const tong = tongNgay(so?.mon ?? []);
-/** "120 g" — số nguyên, từ 1.000 g có dấu chấm hàng nghìn (tiếng Anh: dấu phẩy). */
-const gam = (g: number) => `${g.toLocaleString(nn === 'en' ? 'en-US' : 'vi-VN')} g`;
+/** "120 g" — số nguyên, từ 1.000 g có dấu chấm hàng nghìn (tiếng Anh, tiếng Hàn: dấu phẩy). */
+const gam = (g: number) => `${g.toLocaleString(vungSo)} g`;
 ---
 <NoiBo tieuDe={t.tieuDe} nhanSu={nhanSu}>
   {laHomNay && <meta slot="dau" http-equiv="refresh" content="300" />}
+  <div class="tb" lang={nn}>
   <h1>{t.tieuDe}</h1>
 
+  <nav class="tb-tieng" aria-label={t.tieng}>
+    {linkBaTieng(Astro.url).map(m => (
+      <a href={m.link} lang={m.nn} hreflang={m.nn} aria-current={m.nn === nn ? 'true' : undefined}>{m.chu}</a>
+    ))}
+  </nav>
+
   <nav class="tb-ngay" aria-label={t.doiNgay}>
-    <a class="nb-nut phu" href={linkNgay(truoc, homNay)}>‹ {dinhDangNgayNgan(truoc)}</a>
-    <p class="tb-dang-xem"><strong>{laHomNay ? t.homNay : t.thu.split('|')[thuTrongTuan(ngay)]}</strong><span>{dinhDangNgay(ngay)}</span></p>
+    <a class="nb-nut phu" href={linkNgay(truoc, homNay)}>‹ {chuNgay(truoc, nn).ngan}</a>
+    <p class="tb-dang-xem"><strong>{laHomNay ? t.homNay : t.thu.split('|')[thuTrongTuan(ngay)]}</strong><span>{chuNgay(ngay, nn).dai}</span></p>
     {sau
-      ? <a class="nb-nut phu" href={linkNgay(sau, homNay)}>{dinhDangNgayNgan(sau)} ›</a>
+      ? <a class="nb-nut phu" href={linkNgay(sau, homNay)}>{chuNgay(sau, nn).ngan} ›</a>
       : <span class="tb-trong"></span>}
   </nav>
 
@@ -80,13 +101,13 @@ const gam = (g: number) => `${g.toLocaleString(nn === 'en' ? 'en-US' : 'vi-VN')}
   ) : (
     <>
       <section class="tb-tong" aria-label={t.tong}>
-        <p><b>{t.mieng(tong.soMieng)}</b><b>{dinhDangKg(tong.kg, nn)} kg</b></p>
+        <p><b>{t.mieng(tong.soMieng)}</b><b>{dinhDangKg(tong.kg, nnSo)} kg</b></p>
         <p class="tb-phu">{t.hoaDon(so.so_hoa_don, dinhDangThoiDiem(so.hoa_don_cuoi).slice(6))}{' '}{laHomNay && t.chuaTinh}</p>
       </section>
       {so.mon.map(m => (
         <section class="nb-dong tb-mon">
-          <h2>{m.ten}</h2>
-          <p class="tb-so"><b>{t.mieng(m.so_mieng)}</b>{m.tong_kg > 0 && <span>{dinhDangKg(m.tong_kg, nn)} kg</span>}</p>
+          <h2>{tenLoai(m.ten, nn)}</h2>
+          <p class="tb-so"><b>{t.mieng(m.so_mieng)}</b>{m.tong_kg > 0 && <span>{dinhDangKg(m.tong_kg, nnSo)} kg</span>}</p>
           <ul class="tb-gam">
             {m.gam.map(g => (
               <li><b>{g.gam === null ? t.chuaRoGam : gam(g.gam)}</b>{g.so_mieng > 1 && <span>× {g.so_mieng}</span>}</li>
@@ -103,9 +124,16 @@ const gam = (g: number) => `${g.toLocaleString(nn === 'en' ? 'en-US' : 'vi-VN')}
     {!laHomNay && <a class="nb-nut phu" href={DUONG_THIT_BAN}>{t.veHomNay}</a>}
   </form>
   <p class="tb-phu">{t.cachDem}</p>
+  </div>
 </NoiBo>
 
 <style>
+  /* Montserrat không có chữ Hangul: phông Hàn có sẵn trên máy (trang nội bộ không tải phông ngoài), không cắt giữa từ. */
+  .tb:lang(ko) { font-family: 'Montserrat', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif; word-break: keep-all; }
+  .tb-tieng { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 0; }
+  .tb-tieng a { display: inline-flex; align-items: center; min-height: 48px; padding: .4rem .9rem; border: 1px solid var(--vien-o); border-radius: 8px; background: var(--nb-the); color: var(--than); text-decoration: none; font-weight: 600; font-size: .92rem; }
+  .tb-tieng a[aria-current] { background: var(--than); border-color: var(--than); color: var(--kem); }
+
   .tb-ngay { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .5rem; margin: .75rem 0 1rem; }
   .tb-ngay .nb-nut { justify-self: start; padding: .6rem .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .tb-ngay .nb-nut:last-child { justify-self: end; }

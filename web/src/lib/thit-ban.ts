@@ -9,11 +9,16 @@
  * Đọc không được (mất mạng, chưa chạy 0137, không có quyền) thì trang nói "chưa đọc được", KHÔNG BAO GIỜ in số 0: số 0
  * ở đây nghĩa là "hôm đó không bán miếng nào".
  *
- * File thuần (chỉ `import type` và gio-vn.ts), để test nạp thẳng bằng Node.
+ * BA THỨ TIẾNG (Khánh 23/12/2026): tên loại thịt và ngày viết theo tiếng người xem chọn — tenLoai(), chuNgay(). Tên lấy
+ * từ bảng nhà, không dịch máy: kho ghi "Dẻ sườn bò (Finger Ribs)", tên Hàn ở PHAN_BO (lib/phan-bo.ts).
+ *
+ * File thuần (chỉ `import type`, gio-vn.ts và phan-bo.ts), để test nạp thẳng bằng Node.
  */
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { NgonNgu } from './noi-dung.ts';
 import { congNgay, homNayVn, laNgayCoThat } from './gio-vn.ts';
+import { PHAN_BO } from './phan-bo.ts';
 
 export const DUONG_THIT_BAN = '/noi-bo/thit-ban';
 
@@ -49,6 +54,37 @@ export function linkNgay(ngay: string, homNay: string = homNayVn()): string {
 /** 0 (Chủ nhật) … 6 (thứ Bảy) của một ngày YYYY-MM-DD. */
 export function thuTrongTuan(ngay: string): number {
   return new Date(`${ngay}T00:00:00Z`).getUTCDay();
+}
+
+const THANG_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/**
+ * Một ngày YYYY-MM-DD viết theo tiếng người xem: ngan (hai nút hai bên) và dai (ngày đang xem).
+ * vi "22/12", "22/12/2026" · en "22 Dec", "22 December 2026" · ko "12월 22일", "2026년 12월 22일".
+ */
+export function chuNgay(ngay: string, nn: NgonNgu): { ngan: string; dai: string } {
+  const [nam, thang, d] = ngay.split('-');
+  const [t, n] = [Number(thang), Number(d)];
+  if (nn === 'en') return { ngan: `${n} ${THANG_EN[t - 1].slice(0, 3)}`, dai: `${n} ${THANG_EN[t - 1]} ${nam}` };
+  if (nn === 'ko') return { ngan: `${t}월 ${n}일`, dai: `${nam}년 ${t}월 ${n}일` };
+  return { ngan: `${d}/${thang}`, dai: `${d}/${thang}/${nam}` };
+}
+
+const chuanHoa = (s: string): string => s.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+
+/**
+ * Tên loại thịt theo tiếng người xem. Kho đặt tên "tên Việt (tên Anh)", đúng nhãn khay và hóa đơn:
+ *   · vi: nguyên tên kho;
+ *   · en: phần trong ngoặc ("Finger Ribs") — chữ in trên nhãn;
+ *   · ko: tên Hàn của phần đó ở trang Các phần thịt bò, kèm tên trên nhãn ("갈비살 (Finger Ribs)").
+ * Tên không có trong ngoặc hay không có trong bảng thì giữ nguyên tên kho — không đoán.
+ */
+export function tenLoai(ten: string, nn: NgonNgu): string {
+  if (nn === 'vi') return ten;
+  const m = /^(.+?)\s*\(([^()]+)\)\s*$/.exec(ten);
+  const phan = PHAN_BO.find(p => chuanHoa(p.ten.vi) === chuanHoa(m ? m[1] : ten));
+  if (nn === 'en') return m ? m[2] : phan?.ten.en ?? ten;
+  return phan ? `${phan.ten.ko} (${m ? m[2] : phan.ten.en})` : ten;
 }
 
 /** Cộng cả ngày. Kg cộng theo gram nguyên — 0,1 + 0,2 không ra 0,30000000000000004. */
