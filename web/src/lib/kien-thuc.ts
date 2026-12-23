@@ -71,6 +71,11 @@ import { homNayVn, laNgayCoThat } from './gio-vn.ts';
 import { BAI as BAI_THIT_BO_MAT } from './bai-kien-thuc/thit-bo-mat-la-gi.ts';
 import { BAI as BAI_U_UOT } from './bai-kien-thuc/u-uot-thit-bo-la-gi.ts';
 import { BAI as BAI_THIT_NONG } from './bai-kien-thuc/thit-bo-nong-hay-thit-bo-mat.ts';
+import { BAI as BAI_PHAN_NAO_NGON } from './bai-kien-thuc/thit-bo-nuong-phan-nao-ngon.ts';
+import { BAI as BAI_MUC_CHIN } from './bai-kien-thuc/bo-nuong-tai-co-an-toan-khong.ts';
+import { BAI as BAI_UOP } from './bai-kien-thuc/cach-uop-thit-bo-nuong.ts';
+import { BAI as BAI_RA_DONG } from './bai-kien-thuc/ra-dong-thit-bo.ts';
+import { BAI as BAI_MAU_TIM } from './bai-kien-thuc/thit-bo-hut-chan-khong-mau-tim.ts';
 
 /** Đường dẫn của mục. Bài: `${DUONG_DAN_KIEN_THUC}/<duong>`. */
 export const DUONG_DAN_KIEN_THUC = '/kien-thuc';
@@ -221,7 +226,11 @@ export interface BaiKienThuc {
 // ---------------------------------------------------------------------------
 
 /** Mọi bài của mục, mỗi bài một file trong lib/bai-kien-thuc/ (thứ tự ở đây không quan trọng: baiDaDang tự xếp). */
-export const BAI_KIEN_THUC: readonly BaiKienThuc[] = [BAI_THIT_BO_MAT, BAI_U_UOT, BAI_THIT_NONG];
+export const BAI_KIEN_THUC: readonly BaiKienThuc[] = [
+  BAI_THIT_BO_MAT, BAI_U_UOT, BAI_THIT_NONG,
+  // Đợt 2 (26/12 đến 30/12/2026): chưa duyệt, chưa có `duyet` nên chưa lên trang.
+  BAI_UOP, BAI_PHAN_NAO_NGON, BAI_MUC_CHIN, BAI_RA_DONG, BAI_MAU_TIM,
+];
 
 /** Bài đã tới ngày đăng (giờ Việt Nam), mới nhất trước; cùng ngày thì theo tiêu đề. */
 export function baiDaDang(ds: readonly BaiKienThuc[] = BAI_KIEN_THUC, homNay: string = homNayVn()): BaiKienThuc[] {

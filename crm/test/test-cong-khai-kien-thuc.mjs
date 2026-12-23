@@ -486,9 +486,10 @@ await nhom('11 · CHỈ BÀI ĐÃ DUYỆT MỚI TỰ LÊN; LINK SANG BÀI CHƯA 
   ok('Bài không có duyet: không bao giờ lên, kể cả sau ngày đăng (404, không danh sách, không sitemap)',
      baiDaDang(ds, '2999-12-31').length === 1 && timBai('bai-chua-duyet', ds, '2999-12-31') === null
        && !urlSitemapKienThuc('https://beeftown.vn', ds, '2999-12-31').some(u => u.includes('bai-chua-duyet')));
-  ok('Mọi bài thật trong BAI_KIEN_THUC đã có duyet (ngày và câu Khánh trả lời)',
-     BAI_KIEN_THUC.every(b => b.duyet && /^\d{4}-\d{2}-\d{2}$/.test(b.duyet.ngay) && b.duyet.loi.trim().length > 0),
-     BAI_KIEN_THUC.filter(b => !b.duyet).map(b => b.duong).join(', '));
+  const dangChay = ['thit-bo-mat-la-gi', 'u-uot-thit-bo-la-gi', 'thit-bo-nong-hay-thit-bo-mat'];
+  ok('Ba bài đang chạy (đã duyệt 15/12 và 21/12/2026) có duyet: gộp cổng duyệt không gỡ bài nào khỏi trang',
+     dangChay.every(d => BAI_KIEN_THUC.find(b => b.duong === d)?.duyet?.loi.trim()) && dangChay.every(d => timBai(d, BAI_KIEN_THUC, '2026-12-23') !== null));
+  console.log(`  (bài chưa duyệt, chưa lên: ${BAI_KIEN_THUC.filter(b => !b.duyet).map(b => b.duong).join(', ') || 'không có'})`);
   ok('kiemTraBai: ngày duyệt sau ngày đăng → lỗi', loiCua(saoBaiMau(b => { b.duyet = { ngay: '2026-12-20', loi: 'Duyệt' }; return b; })).some(l => l.includes('ngày duyệt sau ngày đăng')));
   ok('kiemTraBai: ngày duyệt không có thật → lỗi', loiCua(saoBaiMau(b => { b.duyet = { ngay: '2026-02-31', loi: 'Duyệt' }; return b; })).some(l => l.includes('ngày duyệt')));
   ok('kiemTraBai: thiếu câu trả lời khi duyệt → lỗi', loiCua(saoBaiMau(b => { b.duyet = { ngay: '2026-12-15', loi: ' ' }; return b; })).some(l => l.includes('câu Khánh trả lời')));
