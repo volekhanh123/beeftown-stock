@@ -331,6 +331,18 @@ export function tachDong(chu: string): ManhDong[] {
   return ra;
 }
 
+/**
+ * Như tachDong, cho trang in ra (DongKienThuc): mã nguồn in trong thẻ hidden nên khoảng trắng đứng ngay trước mã sẽ thành
+ * khoảng trắng thừa trước dấu chấm ("âm 1,5°C ."). Bỏ khoảng trắng cuối của mảnh chữ đứng ngay trước mã; mảnh chỉ còn
+ * khoảng trắng (giữa hai mã) thì bỏ hẳn. Chữ sau mã giữ nguyên (" và…" vẫn có khoảng trắng của nó).
+ */
+export function tachDongHien(chu: string): ManhDong[] {
+  const ra = tachDong(chu);
+  return ra
+    .map((m, i) => (m.loai === 'chu' && ra[i + 1]?.loai === 'nguon' ? { loai: 'chu' as const, chu: m.chu.replace(/\s+$/u, '') } : m))
+    .filter(m => !(m.loai === 'chu' && m.chu === ''));
+}
+
 /** Neo của một nguồn trong danh sách nguồn: #nguon-k5. */
 export function neoNguon(ma: string): string {
   return `nguon-${ma.toLowerCase()}`;
