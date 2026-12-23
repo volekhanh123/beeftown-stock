@@ -747,6 +747,23 @@ const HAM = {
   tao_don_mua_thit: { thamSo: THAM_SO_DAT_HANG, batBuoc: THAM_SO_DAT_HANG.slice(0, 8) },
   // /noi-bo (0092): số đỏ trên menu kho. Chỉ người đăng nhập, đúng chi nhánh của mình.
   kho_dem_viec: { thamSo: ['p_chi_nhanh_id'], batBuoc: ['p_chi_nhanh_id'] },
+  // /noi-bo/thit-ban (0137): thịt bán một ngày.
+  kho_thit_ban_ngay: { thamSo: ['p_chi_nhanh_id', 'p_ngay'], batBuoc: ['p_chi_nhanh_id'] },
+};
+
+/**
+ * Thịt bán của một ngày giả (hình dạng kho_thit_ban_ngay, 0137): ngày CO_THIT có hai loại (một mức chưa rõ gram),
+ * ngày LOI trả 500, ngày khác chưa có hóa đơn.
+ */
+export const THIT_BAN_THU = {
+  CO_THIT: '2026-12-10', LOI: '2026-12-09',
+  tra: {
+    ngay: '2026-12-10', so_hoa_don: 3, hoa_don_cuoi: '2026-12-10T14:05:00+00:00',
+    mon: [
+      { ten: 'Dẻ sườn bò (Finger Ribs)', so_mieng: 4, tong_kg: 0.44, gam: [{ gam: 100, so_mieng: 1 }, { gam: 110, so_mieng: 2 }, { gam: 120, so_mieng: 1 }] },
+      { ten: 'Lõi vai bò nguyên gân (Oyster Blade)', so_mieng: 2, tong_kg: 1.2, gam: [{ gam: 1200, so_mieng: 1 }, { gam: null, so_mieng: 1 }] },
+    ],
+  },
 };
 
 const loiPostgrest = (code, message, details = null, hint = null) => ({ code, message, details, hint });
@@ -1007,6 +1024,18 @@ export async function batMayGia({ cong = CONG_MAC_DINH, kichBan = 'day-du', im =
           }
           // Kho đã khởi tạo, không việc nào, không thông báo chưa đọc: menu không có số đỏ.
           return tra(200, { khoi_tao: true, chua_doc: 0, thong_bao_xem_luc: null, viec_dong: 0 });
+        }
+        case 'kho_thit_ban_ngay': {
+          const v = vaiCua(req);
+          if (v.loi) return tra(...v.loi);
+          if (v.vai !== 'authenticated') return tra(401, loiPostgrest('42501', 'permission denied for function kho_thit_ban_ngay'));
+          const ns = nhanSuCua(v.uid);
+          if (!ns || (ns.vai_tro !== 'chu_so_huu' && ns.chi_nhanh_id !== thamSo.p_chi_nhanh_id)) {
+            return tra(403, loiPostgrest('42501', 'Không có quyền xem số thịt bán của chi nhánh này'));
+          }
+          if (thamSo.p_ngay === THIT_BAN_THU.LOI) return tra(500, loiPostgrest('XX000', 'upstream request timeout'));
+          if (thamSo.p_ngay === THIT_BAN_THU.CO_THIT) return tra(200, THIT_BAN_THU.tra);
+          return tra(200, { ngay: thamSo.p_ngay, so_hoa_don: 0, hoa_don_cuoi: null, mon: [] });
         }
         case 'mua_thit_ve_cong_khai': {
           if (hienTai === 'mua-thit-loi') return tra(500, loiPostgrest('XX000', 'upstream request timeout'));

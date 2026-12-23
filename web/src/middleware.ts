@@ -24,7 +24,7 @@ import { layPhien, coDatabase, phienVuaKetThuc } from './lib/phien';
 import { QUA_TAI, trangQuaTai, trangChuaGhi, DUONG_CHUA_GHI, COOKIE_CHUA_GHI } from './lib/qua-tai';
 import { datHeaderNoiBo } from './lib/header-noi-bo';
 import { dichBu, chayNen, denLuotDichBu, VAI_BIEN_TAP } from './lib/ban-dich';
-import { docNgonNguNB, ghiNgonNguNB, laNgonNguNB } from './lib/ngon-ngu-noi-bo';
+import { chonTiengHan, docNgonNguNB, ghiNgonNguNB, ghiTiengHan, laNgonNguNB } from './lib/ngon-ngu-noi-bo';
 import { chuyenHuongHocVien } from './lib/dieu-huong-noi-bo';
 
 const MO_CHO_MOI_NGUOI = ['/noi-bo/dang-nhap', '/noi-bo/dang-xuat'];
@@ -44,8 +44,11 @@ async function canhNoiBo(context: APIContext, next: MiddlewareNext, duong: strin
   // nên không có open-redirect. Đứng TRƯỚC kiểm tra đăng nhập: trang đăng nhập
   // cũng đổi được tiếng.
   const doiNgonNgu = context.url.searchParams.get('nn');
-  if (context.request.method === 'GET' && laNgonNguNB(doiNgonNgu)) {
-    ghiNgonNguNB(context.cookies, doiNgonNgu);
+  // Tiếng Hàn (?nn=ko) chỉ nhận ở trang có đủ ba thứ tiếng (TRANG_BA_TIENG).
+  const tiengHan = chonTiengHan(doiNgonNgu, duong);
+  if (context.request.method === 'GET' && (tiengHan || laNgonNguNB(doiNgonNgu))) {
+    if (tiengHan) ghiTiengHan(context.cookies);
+    else if (laNgonNguNB(doiNgonNgu)) ghiNgonNguNB(context.cookies, doiNgonNgu);
     const ve = new URL(context.url);
     ve.searchParams.delete('nn');
     return context.redirect(ve.pathname + ve.search, 303);
