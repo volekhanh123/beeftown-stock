@@ -60,8 +60,9 @@
  * ngày bài đó lên thì tự thành link (linkDaLen). Các bài trong cùng đợt dẫn chéo nhau được, không bao giờ trỏ tới 404.
  *
  * MÃ NGUỒN KHÔNG HIỆN CHO KHÁCH (23/12/2026, Khánh: "hạn chế đánh mấy cái như trích nguồn"). Chữ bài vẫn mang mã [K5] để
- * kiemTraBai và bộ quét bản build kiểm số và số ngày ủ; trang in mã trong thẻ có thuộc tính hidden (khách không thấy, bộ
- * quét chu-hien-ra.mjs vẫn đọc). Danh sách nguồn cuối bài vẫn hiện, không kèm mã.
+ * kiemTraBai và bộ quét bản build kiểm số và số ngày ủ; trang không in mã thành chữ, chỉ in thẻ rỗng có data-nguon (khách,
+ * Google và trợ lý AI đọc HTML đều không thấy [K5]; bộ quét chu-hien-ra.mjs đổi thẻ lại thành mã). Khoảng trắng ngay trước
+ * mã bỏ theo (tachDongHien). Danh sách nguồn cuối bài vẫn hiện, không kèm mã; bảng không còn dòng "Nguồn:".
  */
 import { DANH_MUC_ANH, coAnh, duongDanAnh, type IdAnh } from './anh.ts';
 import type { CoAnh } from './anh-tao-san';

@@ -179,10 +179,11 @@ await nhom('3 · CHỮ TRONG ĐOẠN: MÃ NGUỒN, LINK, NGOẶC VUÔNG THƯỜN
   ok('Ngày in kiểu Việt: 2026-12-05 → 05/12/2026', ngayKieuViet('2026-12-05') === '05/12/2026');
   const dong = doc(SRC, 'components', 'DongKienThuc.astro');
   ok('DongKienThuc.astro: cả dòng map viết trên MỘT dòng (compressHTML bỏ khoảng trắng cạnh thẻ nội dòng ở đầu, cuối dòng)',
-     /^\{tachDongHien\(chu\)\.map\(m => .*<span class="kt-ma" hidden data-nguon=\{m\.ma\}>\[\{m\.ma\}\]<\/span>.*linkDaLen\(m\.href\) \? <a href=\{m\.href\}>\{m\.chu\}<\/a> : m\.chu\)\}$/m.test(dong));
-  ok('Mã nguồn không hiện cho khách (23/12/2026): thẻ hidden, không còn link #nguon-…; dòng "Nguồn:" dưới bảng và mã ở danh sách nguồn cũng hidden',
-     !/<a class="kt-ma"/.test(dong) && doc(SRC, 'components', 'BangKienThuc.astro').includes('<p class="kt-bang-nguon" hidden>')
-       && doc(SRC, 'components', 'NguonKienThuc.astro').includes('<span class="kt-ma-nguon" hidden>'));
+     /^\{tachDongHien\(chu\)\.map\(m => .*<span class="kt-ma" data-nguon=\{m\.ma\}><\/span>.*linkDaLen\(m\.href\) \? <a href=\{m\.href\}>\{m\.chu\}<\/a> : m\.chu\)\}$/m.test(dong));
+  const bangSrc = doc(SRC, 'components', 'BangKienThuc.astro'), nguonSrc = doc(SRC, 'components', 'NguonKienThuc.astro');
+  ok('Mã nguồn không có trong HTML trả về (23/12/2026: Google và trợ lý AI đọc cả phần ẩn): thẻ mã rỗng, không link #nguon-…, không in [{m.ma}]; bảng không còn dòng "Nguồn:", danh sách nguồn không in mã',
+     !/<a class="kt-ma"/.test(dong) && !/\[\{m\.ma\}\]/.test(dong) && !/hidden/.test(dong.split('---').pop())
+       && !/kt-bang-nguon|bang\.nguon\.map/.test(bangSrc) && !/kt-ma-nguon|\[\{n\.ma\}\]/.test(nguonSrc));
 });
 
 // ===========================================================================
@@ -405,10 +406,16 @@ await nhom('9 · SỐ NGÀY Ủ: CÓ MÃ NGUỒN TRONG BÀI THÌ QUA, KHÔNG MÃ
      /laBaiKienThuc\(duong\)\s*\?\s*chuCamBaiKienThuc\(html\)\s*:\s*timChuoiCam\(chuHienRa\(boTienDaChot\(html, duong\)\)\)/.test(quetMa));
   ok('NguonKienThuc.astro: danh sách nguồn là <section class="kt-nguon">, mỗi dòng <li id={neoNguon(n.ma)}> (bộ quét đọc mã của bài từ neo này)',
      /<section class="kt-nguon"/.test(doc(SRC, 'components', 'NguonKienThuc.astro')) && /<li id=\{neoNguon\(n\.ma\)\}>/.test(doc(SRC, 'components', 'NguonKienThuc.astro')));
-  ok('DongKienThuc.astro: mã nguồn in thành chữ [K5] trong thẻ hidden (khách không thấy, bộ quét vẫn thấy mã cùng câu)',
-     /<span class="kt-ma" hidden data-nguon=\{m\.ma\}>\[\{m\.ma\}\]<\/span>/.test(doc(SRC, 'components', 'DongKienThuc.astro')));
-  ok('Bản build, trang bài: mã trong thẻ hidden cùng câu vẫn mở ngoại lệ (chuHienRa không bỏ thẻ hidden)',
-     quet(trangBai('<p>Thịt được ủ ít nhất 2 tuần <span class="kt-ma" hidden data-nguon="B1">[B1]</span>.</p>'), '/kien-thuc/bai-mau').length === 0);
+  ok('DongKienThuc.astro: mã nguồn in thành thẻ rỗng <span class="kt-ma" data-nguon=…></span> (không có chữ [K5] trong HTML)',
+     /<span class="kt-ma" data-nguon=\{m\.ma\}><\/span>/.test(doc(SRC, 'components', 'DongKienThuc.astro')));
+  ok('Bản build, trang bài: thẻ mã rỗng cùng câu mở ngoại lệ (bộ quét đổi thẻ lại thành [B1])',
+     quet(trangBai('<p>Thịt được ủ ít nhất 2 tuần<span class="kt-ma" data-nguon="B1" data-astro-cid-y></span>.</p>'), '/kien-thuc/bai-mau').length === 0);
+  ok('Bản build, trang bài: thẻ mã của nguồn không có trong danh sách nguồn không mở ngoại lệ',
+     quet(trangBai('<p>Thịt được ủ ít nhất 2 tuần<span class="kt-ma" data-nguon="K9"></span>.</p>'), '/kien-thuc/bai-mau').length > 0);
+  ok('Bản build, trang bài: thẻ khác có data-nguon (không phải class kt-ma) không mở ngoại lệ',
+     quet(trangBai('<p>Thịt được ủ ít nhất 2 tuần<span class="khac" data-nguon="B1"></span>.</p>'), '/kien-thuc/bai-mau').length > 0);
+  ok('Bản build, trang bài: thẻ mã ở câu khác không mở ngoại lệ cho câu này',
+     quet(trangBai('<p>Thịt được ủ ít nhất 2 tuần.</p><p>Xem thêm<span class="kt-ma" data-nguon="B1"></span>.</p>'), '/kien-thuc/bai-mau').length > 0);
 
   // Thư mục hàm của trợ lý Trang giữ bản chép đúng từng byte (test-tro-ly-trang-ham.mjs): mẫu mới đi cùng.
   ok('Bản chép chuoi-cam.js của trợ lý Trang giống web/src/lib/chuoi-cam.js',
