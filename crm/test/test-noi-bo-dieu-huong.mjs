@@ -220,8 +220,8 @@ await nhom('3 · AI THẤY MỤC NÀO — KHỚP TRANG VÀ RLS', async () => {
     ok(`${vai}: trang Khác chỉ có mục nhà hàng của vai`, crm.every(l => MUC_CRM.find(m => m.link === l)?.vai.includes(vai)));
   }
   const phanKhacThuKho = BD.banDoChucNang('thu_kho', 'kho').filter(n => n.ma === 'nb_phan_khac').flatMap(n => n.muc.map(m => m.link));
-  ok('Thủ kho: phần nhà hàng của trang Khác chỉ có Video đào tạo (0117)',
-    phanKhacThuKho.join() === '/noi-bo/dao-tao', phanKhacThuKho.join(', '));
+  ok('Thủ kho: phần nhà hàng của trang Khác chỉ có Thịt bán mỗi ngày (0137) và Video đào tạo (0117)',
+    phanKhacThuKho.join() === '/noi-bo/thit-ban,/noi-bo/dao-tao', phanKhacThuKho.join(', '));
   // Ô menu có nhóm; mục con (`cha`, gọn menu 22/10/2026) không có nhóm — nó theo nhóm của ô cha.
   const khongNhom = MUC_KHO.filter(m => m.cha ? m.nhom : !KDH.NHOM_KHO.some(n => n.ma === m.nhom)).map(m => m.ma);
   ok('Ô menu kho nào cũng thuộc một nhóm có thật; mục con không tự đặt nhóm', khongNhom.length === 0, khongNhom.join(', '));

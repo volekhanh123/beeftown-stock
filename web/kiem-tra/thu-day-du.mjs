@@ -115,6 +115,8 @@
  *       lượt trả từ bộ nhớ đệm, hay chỉ tra bộ nhớ đệm, không tính) — với Chromium (nghe Clear-Site-Data của trả lời kết
  *       thúc phiên: trang "xác nhận gửi lại form" của trình duyệt), với trình duyệt không nghe lệnh đó (giả bằng cookie:
  *       trang được xin lại bằng GET), và khi đã đăng nhập lại trước khi Quay lại (form cũ không chạy dưới phiên mới).
+ *       Thịt bán mỗi ngày (/noi-bo/thit-ban, 0137) ở 390 và 320 px: chữ, số, giờ Việt Nam, không tràn ngang; database
+ *       lỗi → "chưa đọc được", không số nào.
  *  18. Đổi ngày ở trang Đặt bàn (vi/en/ko; lịch riêng từng ngày của gia-supabase.mjs): gõ ngày bằng bàn phím, không bấm
  *       "Xem ngày này" → khung giờ của ngày đó hiện, không tải lại trang lần nào, con trỏ ở yên ô ngày; số người, họ tên,
  *       số điện thoại, dịp, ghi chú, ô nhận tin còn nguyên, giờ của ngày cũ bị bỏ; địa chỉ trang mang ngày mới, không
@@ -156,7 +158,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { setTimeout as cho } from 'node:timers/promises';
 import { batMayGia, LIEN_HE_THU, MON_MAU, MON_THU_SUC, DIA_CHI_CONG_BO_THU, NGAY_DA_MO_THU, TRANG_THAI_THU, ngaySapMoThu,
-  menuMuaThitVe, boTaiQuayTheoGu, GIO_NHAN_THU, GIAO_HANG_THU, NHAN_VIEN_THU, VIDEO_THU } from './gia-supabase.mjs';
+  menuMuaThitVe, boTaiQuayTheoGu, GIO_NHAN_THU, GIAO_HANG_THU, NHAN_VIEN_THU, THIT_BAN_THU, VIDEO_THU } from './gia-supabase.mjs';
 import { timChuoiCam } from '../src/lib/chuoi-cam.js';
 import { chuHienRa, boTienDaChot } from './chu-hien-ra.mjs';
 import { taoChonNhom } from './chon-nhom.mjs';
@@ -3403,6 +3405,39 @@ try {
         } finally { await coHan(c.close(), 10_000); }
         ok('Supabase giả đủ cho bốn trang nội bộ của nhóm này: đăng nhập thật rồi mở được kho, Video đào tạo, Hướng dẫn kho, Tất cả chức năng (200, không bị đưa đi chỗ khác)',
            trangThai.length === 4 && trangThai.every(s => / 200$/.test(s)), trangThai.join(' · '));
+      }
+
+      // ---- Thịt bán mỗi ngày (0137): trang dựng thật, chữ và số đúng, không tràn ngang ở điện thoại hẹp nhất ----------
+      {
+        const { c, t, loiJs } = await moTab();
+        try {
+          await dangNhap(t);
+          const motDong = s => (s ?? '').replace(/\s+/g, ' ').trim();
+          const mo = async (ngay, rong) => {
+            await t.setViewportSize({ width: rong, height: 844 });
+            const r = await t.goto(goc + `/noi-bo/thit-ban${ngay ? `?ngay=${ngay}` : ''}`, { waitUntil: 'load', timeout: 60_000 });
+            return { ma: r?.status(), chu: motDong(await t.locator('main').innerText()),
+              tran: await t.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) };
+          };
+          for (const rong of [390, 320]) {
+            const x = await mo(THIT_BAN_THU.CO_THIT, rong);
+            const phaiCo = ['09/12', '11/12', 'Thứ Năm 10/12/2026', '6 miếng 1,64 kg', 'Từ 3 hóa đơn, hóa đơn cuối lúc 21:05.',
+              'Dẻ sườn bò (Finger Ribs) 4 miếng 0,44 kg 100 g 110 g × 2 120 g', 'Lõi vai bò nguyên gân (Oyster Blade) 2 miếng 1,2 kg 1.200 g chưa rõ gram'];
+            const dat = ok(`Thịt bán mỗi ngày, ${rong}px: tổng, từng loại, từng mức gram đúng chữ; giờ hóa đơn là giờ Việt Nam; trang không tràn ngang`,
+              x.ma === 200 && phaiCo.every(s => x.chu.includes(s)) && x.tran <= 0, `${x.ma} · tràn ${x.tran}px · ${x.chu.slice(0, 500)}`);
+            if (!dat) {
+              mkdirSync(ANH_LOI, { recursive: true });
+              await t.screenshot({ path: join(ANH_LOI, `thit-ban-${rong}.png`), fullPage: true }).catch(() => {});
+            }
+          }
+          const hong = await mo(THIT_BAN_THU.LOI, 390);
+          ok('Thịt bán mỗi ngày, database trả 500: nói "chưa đọc được", không in số miếng nào',
+             hong.ma === 200 && hong.chu.includes('Chưa đọc được số thịt bán.') && !/\d+ miếng/.test(hong.chu), hong.chu.slice(0, 300));
+          const homNay = await mo('', 390);
+          ok('Thịt bán mỗi ngày, mở không kèm ngày: hôm nay, chưa có hóa đơn thì nói vậy, và tự tải lại sau 5 phút',
+             homNay.chu.includes('Hôm nay') && homNay.chu.includes('Chưa có hóa đơn nào.') && await t.locator('meta[http-equiv="refresh"][content="300"]').count() === 1
+             && loiJs.length === 0, `${homNay.chu.slice(0, 300)} · ${loiJs.join(' | ')}`);
+        } finally { await coHan(c.close(), 10_000); }
       }
 
       // ---- Bấm nút Đăng xuất thật trên một trang NoiBo và một trang Kho, rồi Quay lại ---------------------------------
