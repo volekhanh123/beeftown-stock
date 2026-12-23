@@ -2,19 +2,15 @@
 /**
  * MỘT ĐOẠN CHỮ CỦA BÀI KIẾN THỨC (lib/kien-thuc.ts, tachDong)
  *
- * Chữ thường in nguyên; mã nguồn [K5] thành link nhỏ tới #nguon-k5 của danh sách nguồn cuối bài (trình đọc màn hình nghe
- * "Nguồn K5"); [chữ](/duong-dan) thành link thường. Cả dòng map viết TRÊN MỘT DÒNG: compressHTML bỏ khoảng trắng cạnh thẻ
+ * Chữ thường in nguyên; mã nguồn [K5] in trong thẻ hidden (23/12/2026: khách không thấy mã; bộ quét bản build vẫn đọc mã
+ * cùng câu, lib/kien-thuc.ts "MÃ NGUỒN KHÔNG HIỆN"); [chữ](/duong-dan) thành link thường, trừ link tới bài chưa lên
+ * (linkDaLen) in thành chữ thường. Cả dòng map viết TRÊN MỘT DÒNG: compressHTML bỏ khoảng trắng cạnh thẻ
  * nội dòng nằm ở đầu hay cuối dòng (web/CLAUDE.md), nên mảnh chữ tự mang khoảng trắng của nó.
  */
-import { CHU_KIEN_THUC as c, neoNguon, tachDong } from '../lib/kien-thuc';
+import { linkDaLen, tachDong } from '../lib/kien-thuc';
 
 interface Props { chu: string; }
 const { chu } = Astro.props;
 ---
-{tachDong(chu).map(m => m.loai === 'chu' ? m.chu : m.loai === 'nguon' ? <a class="kt-ma" href={`#${neoNguon(m.ma)}`} aria-label={`${c.nguon} ${m.ma}`}>[{m.ma}]</a> : <a href={m.href}>{m.chu}</a>)}
+{tachDong(chu).map(m => m.loai === 'chu' ? m.chu : m.loai === 'nguon' ? <span class="kt-ma" hidden data-nguon={m.ma}>[{m.ma}]</span> : linkDaLen(m.href) ? <a href={m.href}>{m.chu}</a> : m.chu)}
 
-<style>
-  /* Mã nguồn trong chữ: cùng cỡ chữ của đoạn (không nhỏ hơn sàn 13px ở chú thích), đậm vừa, gạch chân; không xuống dòng giữa mã. */
-  .kt-ma { font-weight: 600; white-space: nowrap; color: inherit; text-decoration: underline; text-underline-offset: .2em; }
-  @media (hover: hover) { .kt-ma:hover { color: var(--nhan); } }
-</style>

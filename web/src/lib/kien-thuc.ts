@@ -48,7 +48,20 @@
  *      Mọi mẫu khác (wagyu, A5, giá, "ngon nhất"…) không đổi, kể cả trong câu có mã nguồn.
  *
  * NGÀY ĐĂNG LÀ NGÀY LÊN TRANG. Bài có ngayDang sau hôm nay (giờ Việt Nam, lib/gio-vn.ts) chưa lên: 404, không vào sitemap,
- * không vào danh sách. Nhờ vậy gộp bài trước ngày đăng cũng được.
+ * không vào danh sách. Nhờ vậy gộp bài trước ngày đăng cũng được: trang dựng theo từng lượt xem (output 'server'), nên tới
+ * 00:00 ngày đăng giờ Việt Nam bài tự lên, không cần deploy lại. Cron 00:05 (lib/indexnow-bai-moi.ts) báo IndexNow những
+ * bài lên trong ngày. Repo công khai: bài gộp sớm đọc được trên GitHub trước ngày đăng.
+ *
+ * CHỈ BÀI ĐÃ DUYỆT MỚI LÊN (23/12/2026, Khánh muốn đăng mỗi ngày và để web tự đăng). Bài không có `duyet` (ngày Khánh duyệt
+ * chữ và câu anh trả lời) không bao giờ lên, dù tới ngày đăng: gộp bản nháp vào main cũng không lộ ra trang. Ngày duyệt
+ * không sau ngày đăng. Chỉ ghi `duyet` khi Khánh đã đọc trọn chữ của đúng bản đó và trả lời duyệt.
+ *
+ * LINK SANG BÀI CHƯA LÊN: [chữ](/kien-thuc/<bài>) trỏ tới bài chưa tới ngày đăng (hay chưa duyệt) in thành chữ thường, tới
+ * ngày bài đó lên thì tự thành link (linkDaLen). Các bài trong cùng đợt dẫn chéo nhau được, không bao giờ trỏ tới 404.
+ *
+ * MÃ NGUỒN KHÔNG HIỆN CHO KHÁCH (23/12/2026, Khánh: "hạn chế đánh mấy cái như trích nguồn"). Chữ bài vẫn mang mã [K5] để
+ * kiemTraBai và bộ quét bản build kiểm số và số ngày ủ; trang in mã trong thẻ có thuộc tính hidden (khách không thấy, bộ
+ * quét chu-hien-ra.mjs vẫn đọc). Danh sách nguồn cuối bài vẫn hiện, không kèm mã.
  */
 import { DANH_MUC_ANH, coAnh, duongDanAnh, type IdAnh } from './anh.ts';
 import type { CoAnh } from './anh-tao-san';
@@ -170,6 +183,14 @@ export interface NguoiViet {
   url?: string;
 }
 
+/** Lần Khánh duyệt chữ của bài: ngày và câu anh trả lời (chép đúng chữ). */
+export interface DuyetBai {
+  /** Ngày Khánh duyệt, YYYY-MM-DD (giờ Việt Nam). */
+  ngay: string;
+  /** Câu Khánh trả lời khi duyệt, chép đúng chữ. */
+  loi: string;
+}
+
 export interface BaiKienThuc {
   /** Đường dẫn bài dưới /kien-thuc/: chữ thường không dấu, số, gạch nối. Không đổi sau khi đăng. */
   duong: string;
@@ -185,6 +206,8 @@ export interface BaiKienThuc {
   ngayDang: string;
   /** Ngày sửa nội dung gần nhất, YYYY-MM-DD, không trước ngày đăng. */
   ngaySua: string;
+  /** Khánh đã duyệt chữ bản này. Thiếu thì bài không bao giờ lên trang (baiDaDang). */
+  duyet?: DuyetBai;
   /** Người viết có tên. Bỏ trống thì tác giả là Beeftown. */
   nguoiViet?: NguoiViet;
   /** Hình đầu bài (og:image và image của Article). Bỏ trống thì lấy hình đầu tiên trong nội dung. */
@@ -202,7 +225,7 @@ export const BAI_KIEN_THUC: readonly BaiKienThuc[] = [BAI_THIT_BO_MAT, BAI_U_UOT
 
 /** Bài đã tới ngày đăng (giờ Việt Nam), mới nhất trước; cùng ngày thì theo tiêu đề. */
 export function baiDaDang(ds: readonly BaiKienThuc[] = BAI_KIEN_THUC, homNay: string = homNayVn()): BaiKienThuc[] {
-  return ds.filter(b => b.ngayDang <= homNay)
+  return ds.filter(b => b.duyet !== undefined && b.duyet.ngay <= homNay && b.ngayDang <= homNay)
     .sort((a, b) => (a.ngayDang === b.ngayDang ? a.tieuDe.localeCompare(b.tieuDe, 'vi') : a.ngayDang < b.ngayDang ? 1 : -1));
 }
 
@@ -214,6 +237,16 @@ export function timBai(duong: string | undefined, ds: readonly BaiKienThuc[] = B
 
 export function duongDanBai(bai: Pick<BaiKienThuc, 'duong'>): string {
   return `${DUONG_DAN_KIEN_THUC}/${bai.duong}`;
+}
+
+/**
+ * Link trong chữ bài đã lên được chưa: link tới một bài (/kien-thuc/<bài>, có thể kèm #neo) chỉ lên khi bài đó đã lên
+ * (baiDaDang); link khác (trang của web, https, #neo trong bài) luôn lên. DongKienThuc in link chưa lên thành chữ thường.
+ */
+export function linkDaLen(href: string, ds: readonly BaiKienThuc[] = BAI_KIEN_THUC, homNay: string = homNayVn()): boolean {
+  const duong = href.split('#')[0];
+  if (!duong.startsWith(`${DUONG_DAN_KIEN_THUC}/`)) return true;
+  return timBai(duong.slice(DUONG_DAN_KIEN_THUC.length + 1), ds, homNay) !== null;
 }
 
 /**
@@ -365,6 +398,11 @@ export function kiemTraBai(
   them(ngayThat(bai.ngayDang), `ngày đăng "${bai.ngayDang}" không phải ngày có thật dạng YYYY-MM-DD`);
   them(ngayThat(bai.ngaySua), `ngày sửa "${bai.ngaySua}" không phải ngày có thật dạng YYYY-MM-DD`);
   them(bai.ngaySua >= bai.ngayDang, 'ngày sửa trước ngày đăng');
+  if (bai.duyet) {
+    them(ngayThat(bai.duyet.ngay), `ngày duyệt "${bai.duyet.ngay}" không phải ngày có thật dạng YYYY-MM-DD`);
+    them(bai.duyet.ngay <= bai.ngayDang, 'ngày duyệt sau ngày đăng');
+    them(bai.duyet.loi.trim().length > 0, 'thiếu câu Khánh trả lời khi duyệt');
+  }
   if (bai.nguoiViet) {
     them(bai.nguoiViet.ten.trim().length > 0, 'người viết không có tên');
     them(!bai.nguoiViet.url || /^https:\/\//.test(bai.nguoiViet.url), 'link người viết phải là https');
