@@ -157,7 +157,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { setTimeout as cho } from 'node:timers/promises';
 import { batMayGia, LIEN_HE_THU, MON_MAU, MON_THU_SUC, DIA_CHI_CONG_BO_THU, NGAY_DA_MO_THU, TRANG_THAI_THU, ngaySapMoThu,
   menuMuaThitVe, boTaiQuayTheoGu, GIO_NHAN_THU, GIAO_HANG_THU, NHAN_VIEN_THU, VIDEO_THU } from './gia-supabase.mjs';
-import { timChuoiCam } from '../src/lib/chuoi-cam.js';
+import { KHOANG_GIA_DA_DUYET, timChuoiCam } from '../src/lib/chuoi-cam.js';
 import { chuHienRa, boTienDaChot } from './chu-hien-ra.mjs';
 import { taoChonNhom } from './chon-nhom.mjs';
 import { choDungYen, doGiaoDien, PHEP_DO } from './do-giao-dien.mjs';
@@ -177,8 +177,11 @@ const { CAP_DUONG_DAN, NGON_NGU, chu, duongDanTuongUng, cauLoiDatabase, DIA_CHI_
 const { NHAN_MON, CAU_NHOM, dinhDangGia } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'thuc-don.ts')).href);
 /** Giá đã duyệt in trên trang Thực đơn: đúng một số tiền "239.000 đ" (dinhDangGia) — bộ quét chữ cấm miễn đúng dạng đó. */
 const MOT_GIA = /^\d{1,3}(?:\.\d{3})+ đ$/;
-/** Bỏ các số tiền đúng dạng giá đã duyệt khỏi chữ đã hiện (innerText) trước khi quét chữ cấm; dạng khác vẫn bị báo. */
-const boGiaDaDuyet = chu => chu.replace(/(?<![\p{N}.,])\d{1,3}(?:\.\d{3})+[ \u00a0]đ(?![\p{L}\p{N}])/gu, ' ');
+/**
+ * Bỏ các số tiền đúng dạng giá đã duyệt khỏi chữ đã hiện (innerText) trước khi quét chữ cấm; dạng khác vẫn bị báo. Khoảng chi tiêu
+ * mỗi người (KHOANG_GIA_DA_DUYET) bỏ TRƯỚC: bỏ riêng "500.000 đ" thì còn trơ "300.000 đến", máy quét đọc thành "300.000 đ".
+ */
+const boGiaDaDuyet = chu => chu.replace(KHOANG_GIA_DA_DUYET, ' ').replace(/(?<![\p{N}.,])\d{1,3}(?:\.\d{3})+[ \u00a0]đ(?![\p{L}\p{N}])/gu, ' ');
 const { ANH_CUA_MON, DANH_MUC_ANH } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'anh.ts')).href);
 const { congNgay, homNayVn } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'gio-vn.ts')).href);
 const { dinhDangNgay } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'noi-dung.ts')).href);

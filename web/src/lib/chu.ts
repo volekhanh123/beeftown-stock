@@ -16,7 +16,7 @@
  *   · giá, ngày mở, giờ phục vụ, số điện thoại của nhà hàng — chưa chốt, thuộc cổng nội dung
  *     (số điện thoại của pháp nhân trong PHAP_NHAN là chữ pháp lý đã chốt, không phải hotline).
  *     Ngoại lệ: khoảng chi tiêu mỗi người (300.000–500.000 đ, Khánh nói 24/11/2026) — ở hỏi đáp trang chủ và
- *     trang Đến Beeftown, khối Thông tin nhanh (thong-tin-nhanh.ts), đầu trang Thực đơn và priceRange của JSON-LD, không ở file này; xem KHOANG_GIA_DA_DUYET trong chuoi-cam.js
+ *     trang Đến Beeftown, khối Thông tin nhanh (thong-tin-nhanh.ts), cuối trang Thực đơn và priceRange của JSON-LD, không ở file này; xem KHOANG_GIA_DA_DUYET trong chuoi-cam.js
  *   · "rẻ", lợi thế giá, "best beef in town", "số một", "duy nhất"
  *   · Wagyu, MB9, số ngày ủ, nguồn gốc hay grade thịt
  *   · phòng riêng, lối cho xe lăn — chưa xác nhận. (Chỗ gửi xe: lời Khánh 18/12/2026 "miễn phí ngay trước nhà hàng, hết

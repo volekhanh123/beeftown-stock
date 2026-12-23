@@ -25,7 +25,7 @@
  * Giá: giá đã duyệt của từng món, trong <span data-tien>. JSON-LD: khi có món, một khối schema.org Menu
  * (thucDonJsonLd) — Restaurant.hasMenu của Trang.astro trỏ về chính trang này.
  *
- * Đầu trang có câu thứ hai (danThem, GEO 23/12/2026): gọi món, không buffet, khoảng giá mỗi người đã duyệt.
+ * Sau khối Bò tại quầy có một câu (phucVu, GEO 23/12/2026): gọi món, không buffet, khoảng giá mỗi người đã duyệt.
  *
  * Không có: giá chưa duyệt, mô tả nguyên liệu tự viết, nhãn chay / cay / dị ứng tự thêm, độ cay, sao
  * "Nên thử", combo, lời hứa bày nhiều món kèm.
@@ -63,7 +63,7 @@ const c = dich(ngonNgu, {
   },
   // GEO 23/12/2026: quán bán kiểu gì, khoảng bao nhiêu tiền — hai điều hỏi nhiều nhất về thực đơn. Khoảng giá mỗi người của cả
   // bữa, đúng khoảng đã duyệt (chuoi-cam.js KHOANG_GIA_DA_DUYET); giá khay bò vẫn chỉ ở nhãn tại quầy.
-  danThem: {
+  phucVu: {
     vi: 'Quán phục vụ gọi món, không phải buffet. Mỗi người ăn khoảng 300.000 đến 500.000 đ.',
     en: 'We serve à la carte, not a buffet. A meal is about 300,000–500,000 VND per person.',
     ko: '단품 주문 방식이고 뷔페가 아니에요. 식사는 1인당 약 300,000–500,000동이에요.',
@@ -188,7 +188,6 @@ const jsonThucDon = thucDonJsonLd(td, ngonNgu, gocTrang ? gocTrang + duongDanTuo
     <p class="hieu">{t.thucDon}</p>
     <h1 id="td-tieu-de">{c.tieuDe}</h1>
     <p class="dan">{c.dan}</p>
-    <p class="td-dan-them">{c.danThem}</p>
   </div>
 </section>
 
@@ -315,6 +314,8 @@ const jsonThucDon = thucDonJsonLd(td, ngonNgu, gocTrang ? gocTrang + duongDanTuo
           </div>
         )}
       </div>
+      {/* Cuối trang, không ở đầu: trên điện thoại hàng ảnh món đầu tiên phải nằm trọn trên thanh điều hướng đáy. */}
+      <p class="td-phuc-vu">{c.phucVu}</p>
       {ngayCapNhat && <p class="nho td-cap-nhat">{c.capNhat(ngayCapNhat)}</p>}
     </div>
   </section>
@@ -323,7 +324,7 @@ const jsonThucDon = thucDonJsonLd(td, ngonNgu, gocTrang ? gocTrang + duongDanTuo
 {coMonAn && <ThucDonChiTiet ngonNgu={ngonNgu} />}
 
 <style>
-  .td-dan-them { margin: var(--k-2) 0 0; max-width: 58ch; color: var(--chu-phu); }
+  .td-phuc-vu { margin: var(--k-5) 0 0; max-width: 60ch; }
 
   /* Neo và Tab dừng ngay dưới đầu trang dính và hàng nút nhóm (8 + 48 + 8 + vạch 1px = 65px): trang này thay
      scroll-padding-top của html (cong-khai.css: đầu trang + 12px) bằng đầu trang + hàng nút, không thêm 12px — khối có

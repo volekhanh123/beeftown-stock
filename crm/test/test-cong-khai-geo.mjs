@@ -240,10 +240,12 @@ await nhom('8. Khối Thông tin nhanh', async () => {
   const kh = doc(SRC, 'components', 'ThongTinNhanh.astro');
   ok('Khối lấy giờ từ gio-mo-cua.ts, chữ hiện sẵn: không <details>, không script', /cauGioMoCua\(await docGioMoCuaTrongLuot\(Astro\.request, nd\), ngonNgu\)/.test(kh) && !/<details|<script/.test(kh));
   const td = doc(SRC, 'components', 'TrangThucDon.astro');
-  const them = Object.fromEntries([.../danThem: \{([\s\S]*?)\}/.exec(td)[1].matchAll(/\b(vi|en|ko): '([^']*)'/g)].map(m => [m[1], m[2]]));
+  const them = Object.fromEntries([.../\bphucVu: \{([\s\S]*?)\}/.exec(td)[1].matchAll(/\b(vi|en|ko): '([^']*)'/g)].map(m => [m[1], m[2]]));
   for (const nn of ['vi', 'en', 'ko'])
     ok(`[${nn}] Thực đơn: câu gọi món và khoảng giá đã duyệt, không chữ cấm`, /300[.,]000/.test(them[nn] ?? '') && /buffet|뷔페/.test(them[nn]) && timChuoiCam(them[nn]).length === 0, them[nn]);
-  ok('Thực đơn in câu đó ở đầu trang', td.includes('<p class="td-dan-them">{c.danThem}</p>'));
+  ok('Thực đơn in câu đó sau khối Bò tại quầy (đầu trang giữ chỗ cho hàng ảnh món trên điện thoại)', td.indexOf('<p class="td-phuc-vu">{c.phucVu}</p>') > td.indexOf('id="bo-tai-quay"'));
+  const { NGAY_SUA_THEO_TRANG } = await nap('ngay-sua-trang.ts');
+  ok('/thuc-don không có ngày viết tay (món và giá đổi trong database)', !('/thuc-don' in NGAY_SUA_THEO_TRANG));
 });
 
 await nhom('9. JSON-LD Restaurant: tên khác, ảnh thật', async () => {
