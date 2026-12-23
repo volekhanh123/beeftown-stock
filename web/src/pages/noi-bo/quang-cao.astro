@@ -82,7 +82,9 @@ const t = dich(nn, {
   bang:      { vi: '7 ngày', en: '7 days', ko: '7일' },
   bangChuan: { vi: 'Bấm vào một ngày để xem ngày đó.', en: 'Tap a day to open it.', ko: '날짜를 누르면 그날 수치가 열려요.' },
   ngay:      { vi: 'Ngày', en: 'Day', ko: '날짜' },
-  cotDat:    { vi: 'Đặt bàn', en: 'Bookings', ko: '예약' },
+  // \u00AD: chỗ được ngắt chữ, để đầu cột vừa điện thoại 320 px; đủ chỗ thì không hiện.
+  cotDuong:  { vi: 'Chỉ đường', en: 'Direc\u00ADtions', ko: '길찾기' },
+  cotDat:    { vi: 'Đặt bàn', en: 'Book\u00ADings', ko: '예약' },
   cong:      { vi: 'Cộng', en: 'Total', ko: '합계' },
   cachDem:   { vi: 'Chỉ đường là lượt bấm nút Chỉ đường ngay trên quảng cáo Google, có số trong ngày.',
                en: 'Directions are taps on the Directions button in the Google ad itself, counted the same day.',
@@ -213,7 +215,7 @@ const datNay = datBan ? datBan.get(ngay) ?? { so: 0, nguon: [] } : null;
       <h2>{t.bang}</h2>
       <p class="qc-phu">{t.bangChuan}</p>
       <table>
-        <thead><tr><th scope="col">{t.ngay}</th><th scope="col">{t.chi}</th><th scope="col">{t.bam}</th><th scope="col">{t.duong}</th><th scope="col">{t.cotDat}</th></tr></thead>
+        <thead><tr><th scope="col">{t.ngay}</th><th scope="col">{t.chi}</th><th scope="col">{t.bam}</th><th scope="col">{t.cotDuong}</th><th scope="col">{t.cotDat}</th></tr></thead>
         <tbody>
           {bang.map(b => (
             <tr aria-current={b.ngay === ngay ? 'date' : undefined}>
@@ -283,6 +285,7 @@ const datNay = datBan ? datBan.get(ngay) ?? { so: 0, nguon: [] } : null;
   .qc-bang tbody a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: var(--than); font-weight: 600; }
   .qc-bang tbody tr[aria-current] { background: var(--kem-sau); font-weight: 700; }
   .qc-bang tfoot { font-weight: 700; }
+  @media (max-width: 359px) { .qc-bang { padding-inline: .7rem; } .qc-bang table { font-size: .86rem; } }
   /* Thanh dài theo tiền chi trong ngày, căn phải ngay dưới con số; số luôn ghi bằng chữ. */
   .qc-bang td i { display: block; height: 3px; margin: .2rem 0 0 auto; background: var(--than); border-radius: 2px; }
 
