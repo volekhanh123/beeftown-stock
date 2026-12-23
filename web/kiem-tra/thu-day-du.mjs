@@ -3493,6 +3493,7 @@ try {
           const mo = async (ngay, rong) => {
             await t.setViewportSize({ width: rong, height: 844 });
             const r = await t.goto(goc + `/noi-bo/quang-cao?ngay=${ngay}`, { waitUntil: 'load', timeout: 60_000 });
+            mkdirSync(ANH_LOI, { recursive: true }); await t.screenshot({ path: join(ANH_LOI, `xem-${ngay}-${rong}-${await t.locator('.qc').getAttribute('lang')}.png`), fullPage: true });
             return { ma: r?.status(), chu: (await t.locator('main').innerText()).replace(/\s+/g, ' ').trim(),
               tran: await t.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) };
           };

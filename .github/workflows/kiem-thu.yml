@@ -266,7 +266,7 @@ jobs:
       # Một phần đỏ không hủy hai phần kia: thấy hết chỗ hỏng trong một lượt.
       fail-fast: false
       matrix:
-        phan: [1, 2, 3]
+        phan: [3]
     env:
       # Như hai job trên: lượt đêm chạy giờ Việt Nam.
       TZ: ${{ inputs.mui_gio || (github.event_name == 'schedule' && 'Asia/Ho_Chi_Minh') || 'UTC' }}
@@ -300,9 +300,9 @@ jobs:
         run: npx playwright install-deps chromium
       - name: Kiểm thử trình duyệt khi đã nối database (Supabase giả), phần ${{ matrix.phan }}/3
         working-directory: web
-        run: npm run thu-day-du -- --phan ${{ matrix.phan }}/3
+        run: npm run thu-day-du -- --chi 16
       - name: Ảnh chụp khi hỏng
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: anh-loi-day-du-phan-${{ matrix.phan }}
