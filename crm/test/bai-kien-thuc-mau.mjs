@@ -37,6 +37,7 @@ export const BAI_MAU = {
   sapo: 'Đoạn trả lời ngay của bài mẫu [V2]. Câu thứ hai của đoạn mẫu.',
   ngayDang: '2026-12-15',
   ngaySua: '2026-12-16',
+  duyet: { ngay: '2026-12-15', loi: 'Duyệt bài mẫu' },
   anhChinh: {
     loai: 'anh',
     anh: 'quay-tu-thit',

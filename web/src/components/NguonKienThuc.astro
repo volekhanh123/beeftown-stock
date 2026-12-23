@@ -2,7 +2,7 @@
 /**
  * DANH SÁCH NGUỒN CUỐI BÀI KIẾN THỨC (lib/kien-thuc.ts, NguonBai)
  *
- * Danh sách đánh số, mỗi dòng: mã nguồn [K5] (đúng mã của bản research, chữ trong bài trỏ về #nguon-k5), tên tài liệu
+ * Danh sách đánh số, mỗi dòng: mã nguồn [K5] trong thẻ hidden (23/12/2026: khách không thấy mã), tên tài liệu
  * (<cite>, đúng thứ tiếng gốc, là link khi có), nơi phát hành, năm. Tên tài liệu là chữ của người khác: giữ nguyên, kể cả
  * gạch ngang trong số hiệu (kiemTraBai không soát gạch ngang ở đây). Cùng danh sách được khai trong JSON-LD (citation).
  */
@@ -17,7 +17,7 @@ const { nguon } = Astro.props;
     <h2 id="kt-h-nguon">{c.nguon}</h2>
     <ol>
       {nguon.map(n => (
-        <li id={neoNguon(n.ma)}><span class="kt-ma-nguon">[{n.ma}]</span> {n.lienKet ? <a href={n.lienKet}><cite lang={n.ngonNguTieuDe}>{n.tieuDe}</cite></a> : <cite lang={n.ngonNguTieuDe}>{n.tieuDe}</cite>}. {n.noiPhatHanh}, {n.nam}.</li>
+        <li id={neoNguon(n.ma)}><span class="kt-ma-nguon" hidden>[{n.ma}]</span> {n.lienKet ? <a href={n.lienKet}><cite lang={n.ngonNguTieuDe}>{n.tieuDe}</cite></a> : <cite lang={n.ngonNguTieuDe}>{n.tieuDe}</cite>}. {n.noiPhatHanh}, {n.nam}.</li>
       ))}
     </ol>
   </section>
