@@ -29,7 +29,7 @@ Khi mở túi, bạn cho thịt ra đĩa, để trong ngăn mát chừng 15 đ�
 Nước đỏ trong túi thịt bò là nước tự nhiên của thịt lẫn protein, vì khoảng 3/4 miếng thịt bò là nước [Q63]. Máu đã được rút ra khi giết mổ nên trong thịt chỉ còn rất ít máu [Q63]. Myoglobin là protein tạo màu đỏ cho phần nước trong túi [Q64].
 
 ## Thịt bò có mùi hơi lạ khi vừa mở túi hút chân không có sao không?
-Thịt bò để lâu trong túi hút chân không có thể có mùi hơi ngọt hoặc hơi giống phô mai khi bạn vừa mở túi, thường gọi là mùi bí [Q65]. Trong một nghiên cứu của Úc, mùi bí tan hết sau 20 phút để thịt tiếp xúc với không khí [Q65].
+Thường là không sao. Thịt bò để lâu trong túi hút chân không có thể có mùi hơi ngọt hoặc hơi giống phô mai khi bạn vừa mở túi, thường gọi là mùi bí [Q65]. Trong một nghiên cứu của Úc, mùi bí tan hết sau 20 phút để thịt tiếp xúc với không khí [Q65].
 
 Nếu bạn đã để thịt tiếp xúc với không khí một lúc mà mùi lạ vẫn còn, bề mặt thịt lại dính tay hoặc nhớt thì đừng dùng [Q62].
 
@@ -44,7 +44,7 @@ Thịt bò hút chân không có thể đã hư nếu sau khi mở túi, thịt 
 Chỉ riêng việc thịt bò đổi màu chưa đủ để kết luận thịt đã hư [Q62]. Bạn hãy xem cả mùi, độ dính của bề mặt thịt và hạn dùng.
 
 ## Thịt bò hút chân không để được bao lâu?
-Khi bảo quản thịt bò hút chân không ở nhà, bạn nên làm theo hạn dùng và hướng dẫn in trên túi vì tủ lạnh ở nhà ấm hơn và thường xuyên được mở ra đóng vào [Q67].
+Khi bảo quản thịt bò hút chân không ở nhà, bạn nên làm theo hạn dùng và hướng dẫn in trên túi [Q67]. Tủ lạnh ở nhà thường ấm hơn kho lạnh và hay được mở ra đóng vào.
 
 Trong một nghiên cứu của Úc, những khối thịt bò lớn được hút chân không tại nhà máy và giữ liên tục ở khoảng âm 0,5°C để được từ 26 tuần trở lên [Q65]. Thời gian này chỉ áp dụng khi thịt được giữ ở nhiệt độ sát 0°C trong suốt quá trình bảo quản [Q65].
 

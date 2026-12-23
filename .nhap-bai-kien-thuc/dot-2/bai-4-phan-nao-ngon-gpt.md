@@ -24,7 +24,7 @@ Nếu thích thịt bò nướng mềm, ít béo, bạn chọn lõi vai bò [B2]
 
 Nếu thích ăn thịt bò nướng mềm, bạn có thể chọn lõi vai bò hoặc nạc vai bò. Nhiều người nghĩ thịt vai bò thường dai. Thế nhưng, trong bảng xếp hạng độ mềm của 40 cơ thịt bò do Đại học Nebraska công bố, lõi vai nằm trong nhóm mềm nhất, cùng nhóm với thăn nội [K30].
 
-Những người ăn thử cũng đánh giá cao độ mềm của thịt vai bò. Một nghiên cứu năm 2018 mời 210 người chấm điểm từng miếng bò nướng theo thang từ 0 đến 100 [K31]. Về độ mềm, nạc vai bò được 78,4 điểm, lõi vai bò được 75,9 điểm, còn thăn lưng được 63,2 điểm [K31]. Về độ mọng nước, lõi vai bò đứng đầu trong 9 phần thịt được thử với 73,7 điểm [K31].
+Những người ăn thử cũng đánh giá cao độ mềm của thịt vai bò. Một nghiên cứu năm 2018 mời 210 người chấm điểm từng miếng bò nướng theo thang từ 0 đến 100 [K31]. Về độ mềm, nạc vai bò được 78,4 điểm, lõi vai bò được 75,9 điểm, còn thăn lưng được 63,2 điểm [K31]. Về độ mọng nước, lõi vai bò thuộc nhóm cao nhất trong 9 phần thịt được thử, với 73,7 điểm [K31].
 
 Lõi vai bò có một dải gân dày chạy dọc giữa miếng thịt. Nếu không thích ăn gân, bạn chọn lõi vai bò đã lọc gân, còn nếu thích cảm giác dai hơn một chút khi nhai, bạn chọn lõi vai bò nguyên gân [B2].
 

@@ -32,7 +32,7 @@ Thịt bò xay cần nấu chín hơn steak vì khi xay, vi khuẩn ở mặt ng
 Với thịt bò được làm mềm bằng cách xăm kim hoặc dùng lưỡi dao, vi khuẩn cũng có thể bị đẩy từ mặt ngoài vào trong [Q48]. Bạn cần nấu đến khi nhiệt độ ở giữa miếng thịt đạt 63°C, rồi để thịt nghỉ ít nhất 3 phút [Q47].
 
 ## Những ai nên ăn thịt bò chín kỹ?
-Người từ 65 tuổi trở lên, trẻ dưới 5 tuổi, người có hệ miễn dịch yếu và phụ nữ mang thai nên ăn thịt bò chín kỹ vì đây là bốn nhóm dễ bị ngộ độc thực phẩm hơn người khác [Q51]. Với những người thuộc các nhóm này, ăn thịt sống hoặc chưa đủ chín có nguy cơ gây ngộ độc cao hơn [Q50]. Riêng phụ nữ mang thai được khuyên ăn mọi loại thịt đã nấu chín kỹ [Q50].
+Người từ 65 tuổi trở lên, trẻ dưới 5 tuổi, người có hệ miễn dịch yếu và phụ nữ mang thai là bốn nhóm dễ bị ngộ độc thực phẩm hơn người khác [Q51]. Với những người thuộc các nhóm này, ăn thịt sống hoặc chưa đủ chín có nguy cơ gây ngộ độc cao hơn [Q50]. Riêng phụ nữ mang thai được khuyên ăn mọi loại thịt đã nấu chín kỹ [Q50].
 
 Nếu có người thuộc các nhóm trên cùng ăn với bạn, bạn có thể nướng riêng phần của họ cho chín kỹ hơn phần của cả bàn.
 
