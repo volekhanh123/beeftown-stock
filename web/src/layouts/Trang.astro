@@ -61,8 +61,8 @@
  */
 import '../styles/chung.css';
 import '../styles/cong-khai.css';
-import { THUONG_HIEU, TRIPADVISOR_URL, NGON_NGU, TEN_NGON_NGU, chu, duongDanTuongUng } from '../lib/chu';
-import { KHOANG_GIA_MOI_NGUOI, diaChiCoCauTruc, jsonTrongScript, lienHe, soDienThoaiE164, toaDoCoCauTruc } from '../lib/trang-cong-khai';
+import { TEN_KHAC, THUONG_HIEU, TRIPADVISOR_URL, NGON_NGU, TEN_NGON_NGU, chu, duongDanTuongUng } from '../lib/chu';
+import { ANH_QUAN_JSON_LD, KHOANG_GIA_MOI_NGUOI, diaChiCoCauTruc, jsonTrongScript, lienHe, soDienThoaiE164, toaDoCoCauTruc } from '../lib/trang-cong-khai';
 import { docGioMoCuaTrongLuot, gioMoCuaJsonLd } from '../lib/gio-mo-cua';
 import { khoiMaPixel, tenTrangPixel } from '../lib/meta-pixel';
 import { khoiMaTheGoogle } from '../lib/google-tag';
@@ -136,6 +136,7 @@ const duLieuCoCauTruc: Record<string, unknown> = {
   '@type': 'Restaurant',
   '@id': idNhaHang,
   name: THUONG_HIEU.ten,
+  alternateName: [...TEN_KHAC],
   url: goc || undefined,
   // Mô tả NHÀ HÀNG, không phải của trang đang mở (trang quyền riêng tư không được
   // thành "nhà hàng thu thập thông tin cá nhân như thế nào").
@@ -154,7 +155,9 @@ duLieuCoCauTruc.address = diaChiCoCauTruc(nd);
 if (lh.goi) duLieuCoCauTruc.telephone = soDienThoaiE164(lh.goi) ?? lh.goi.slice('tel:'.length);
 // Đường dẫn tuyệt đối: chỉ khai khi biết tên miền (bản dựng không có site thì bỏ, như og:image).
 // Ảnh: cùng ảnh với og:image — ảnh chụp thật nếu đã công bố, không thì ảnh thương hiệu có sẵn trong bản build (chia-se-1200x630.png).
-if (goc) duLieuCoCauTruc.image = anhChiaSe.url;
+// Từ 23/12/2026 (GEO) thêm hai ảnh chụp thật của quán (mặt tiền, tủ thịt) sau ảnh og:image: một mình ảnh logo không cho máy biết quán
+// trông thế nào. Hai ảnh nằm trong bản build (ANH_QUAN_JSON_LD, lib/trang-cong-khai.ts).
+if (goc) duLieuCoCauTruc.image = [anhChiaSe.url, ...ANH_QUAN_JSON_LD.map(a => goc + a)];
 if (goc) duLieuCoCauTruc.logo = { '@type': 'ImageObject', url: `${goc}/thuong-hieu/bieu-tuong-180.png`, width: 180, height: 180 };
 if (lh.maps) duLieuCoCauTruc.hasMap = lh.maps;
 // Tọa độ: cùng cổng với hasMap (toaDoCoCauTruc trả null khi chưa công bố link Google Maps).

@@ -25,6 +25,8 @@
  * Giá: giá đã duyệt của từng món, trong <span data-tien>. JSON-LD: khi có món, một khối schema.org Menu
  * (thucDonJsonLd) — Restaurant.hasMenu của Trang.astro trỏ về chính trang này.
  *
+ * Đầu trang có câu thứ hai (danThem, GEO 23/12/2026): gọi món, không buffet, khoảng giá mỗi người đã duyệt.
+ *
  * Không có: giá chưa duyệt, mô tả nguyên liệu tự viết, nhãn chay / cay / dị ứng tự thêm, độ cay, sao
  * "Nên thử", combo, lời hứa bày nhiều món kèm.
  */
@@ -58,6 +60,13 @@ const c = dich(ngonNgu, {
     vi: 'Thực đơn Beeftown có bò bạn tự chọn tại quầy, món ăn và đồ uống để cả bàn dùng chung.',
     en: 'The Beeftown menu has beef you choose yourself at the counter, plus dishes and drinks for the whole table to share.',
     ko: 'Beeftown 메뉴에는 정육 코너에서 직접 고르는 소고기와 테이블에서 함께 나누는 요리, 음료가 있어요.',
+  },
+  // GEO 23/12/2026: quán bán kiểu gì, khoảng bao nhiêu tiền — hai điều hỏi nhiều nhất về thực đơn. Khoảng giá mỗi người của cả
+  // bữa, đúng khoảng đã duyệt (chuoi-cam.js KHOANG_GIA_DA_DUYET); giá khay bò vẫn chỉ ở nhãn tại quầy.
+  danThem: {
+    vi: 'Quán phục vụ gọi món, không phải buffet. Mỗi người ăn khoảng 300.000 đến 500.000 đ.',
+    en: 'We serve à la carte, not a buffet. A meal is about 300,000–500,000 VND per person.',
+    ko: '단품 주문 방식이고 뷔페가 아니에요. 식사는 1인당 약 300,000–500,000동이에요.',
   },
   cacPhan: { vi: 'Các phần của thực đơn', en: 'Menu sections', ko: '메뉴 구성' },
   tabQuay: { vi: 'Bò tại quầy', en: 'Beef counter', ko: '정육 코너' },
@@ -179,6 +188,7 @@ const jsonThucDon = thucDonJsonLd(td, ngonNgu, gocTrang ? gocTrang + duongDanTuo
     <p class="hieu">{t.thucDon}</p>
     <h1 id="td-tieu-de">{c.tieuDe}</h1>
     <p class="dan">{c.dan}</p>
+    <p class="td-dan-them">{c.danThem}</p>
   </div>
 </section>
 
@@ -313,6 +323,8 @@ const jsonThucDon = thucDonJsonLd(td, ngonNgu, gocTrang ? gocTrang + duongDanTuo
 {coMonAn && <ThucDonChiTiet ngonNgu={ngonNgu} />}
 
 <style>
+  .td-dan-them { margin: var(--k-2) 0 0; max-width: 58ch; color: var(--chu-phu); }
+
   /* Neo và Tab dừng ngay dưới đầu trang dính và hàng nút nhóm (8 + 48 + 8 + vạch 1px = 65px): trang này thay
      scroll-padding-top của html (cong-khai.css: đầu trang + 12px) bằng đầu trang + hàng nút, không thêm 12px — khối có
      sẵn đệm trên, và bấm nút nhóm đầu tiên thì hàng nút dính ngay, không hở một dải dưới đầu trang. Màn thấp (≤ 500px):

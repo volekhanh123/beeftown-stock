@@ -557,7 +557,7 @@ export function baiJsonLd(bai: BaiKienThuc, goc: string): Record<string, unknown
     dateModified: bai.ngaySua,
     author: tacGiaJsonLd(bai, goc),
     publisher: {
-      '@type': 'Organization', name: THUONG_HIEU.ten, url: `${goc}/`,
+      '@type': 'Organization', '@id': `${goc}/#nha-hang`, name: THUONG_HIEU.ten, url: `${goc}/`,
       logo: { '@type': 'ImageObject', url: `${goc}/thuong-hieu/bieu-tuong-180.png`, width: 180, height: 180 },
     },
     ...(anh.length ? { image: anh } : {}),
