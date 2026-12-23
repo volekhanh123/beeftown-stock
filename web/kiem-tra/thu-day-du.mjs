@@ -3493,7 +3493,9 @@ try {
           const mo = async (ngay, rong) => {
             await t.setViewportSize({ width: rong, height: 844 });
             const r = await t.goto(goc + `/noi-bo/quang-cao?ngay=${ngay}`, { waitUntil: 'load', timeout: 60_000 });
-            mkdirSync(ANH_LOI, { recursive: true }); await t.screenshot({ path: join(ANH_LOI, `xem-${ngay}-${rong}-${await t.locator('.qc').getAttribute('lang')}.png`), fullPage: true });
+            { const nn = await t.locator('.qc').getAttribute('lang'); const ten = `${ngay}-${rong}-${nn}`;
+              if (['2026-12-10-390-vi', '2026-12-10-320-en', '2026-12-10-320-ko', '2026-12-11-390-vi'].includes(ten)) { const b = (await t.screenshot({ type: 'jpeg', quality: 45, fullPage: true })).toString('base64');
+                for (let k = 0; k * 4000 < b.length; k++) console.log(`ANHTHU ${ten} ${k} ${b.slice(k * 4000, (k + 1) * 4000)}`); } }
             return { ma: r?.status(), chu: (await t.locator('main').innerText()).replace(/\s+/g, ' ').trim(),
               tran: await t.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) };
           };
