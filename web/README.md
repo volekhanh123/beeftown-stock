@@ -548,6 +548,20 @@ Hệ quả cụ thể: một người vai `marketing` đăng nhập sẽ soạn 
 
 **Supabase bận không phải là hết phiên** (`src/lib/qua-tai.ts`). Đăng nhập, gia hạn phiên và mở máy tính bảng bằng PIN đi qua một cửa của Supabase Auth có hạn mức chung cho cả quán (Worker gọi từ Cloudflare nên cả quán là một IP). Bị từ chối vì bận (429), vì Supabase trục trặc (5xx) hay mất mạng thì token vẫn còn nguyên: `layPhien` trả `QUA_TAI` thay vì `null`, middleware trả trang 503 "hệ thống đang bận" (GET tự tải lại sau 5–10 giây, ngẫu nhiên để các máy không thử lại cùng lúc; POST nói rõ thao tác CHƯA được ghi), cookie giữ nguyên. Trang của lượt POST có đúng một dòng mã: `location.replace` sang trang báo GET `/noi-bo/chua-ghi` (`trangChuaGhi`, cùng từng chữ; middleware trả nó trước khi hỏi Supabase) — mục lịch sử của lượt POST giữ nguyên thân form (mật khẩu, PIN, refresh token Zalo), và F5 trên nó là gửi lại (issue #194). Vẫn là 503, không đổi sang 303: lượt POST nhận trả lời không phải lỗi thì trình duyệt bỏ bản lưu đệm của trang form, và lời dặn "bấm Quay lại rồi gửi lại" thành sai — đo trên Chromium 156 (16/11/2026): 303 thì không có bfcache là Quay lại phải hỏi máy chủ đang bận, form mất; 503 + `location.replace` thì có hay không có bfcache, Quay lại vẫn hiện đúng form, còn chữ đã gõ, không hỏi máy chủ. Đường dẫn trang vừa gửi đi theo cookie `bt_chua_ghi` (`HttpOnly`, `Path=/noi-bo/chua-ghi`, 5 phút; chỉ trang nội bộ — `duongNoiBoAnToan`) cho nút "Tải lại trang", không theo địa chỉ. JavaScript tắt thì như trước. Kiểm thử: `crm/test/test-noi-bo-qua-tai-post.mjs`, `kiem-tra/trinh-duyet.mjs` nhóm 4, `kiem-tra/thu-day-du.mjs` nhóm 15. Chỉ khi Supabase TỪ CHỐI token (hết hạn, bị thu hồi) mới đăng xuất. Đăng nhập bị 429 báo "nhiều người đăng nhập cùng lúc — không phải do sai mật khẩu". Mỗi lần gặp lỗi tạm thời ghi một dòng `[qua-tai]` vào nhật ký Worker (không token, không email). Nâng hạn mức và các việc hạ tầng khác: README gốc, mục "Hạ tầng cho 100 người dùng cùng lúc".
 
+### Hiệu suất quảng cáo
+
+`/noi-bo/quang-cao` (Khánh 23/12/2026), **chỉ chủ** vì có tiền chi. Một ngày: tổng chi, lượt bấm, lượt chỉ đường, so với
+hôm trước, từng kênh, khách tự đặt bàn theo nguồn; dưới cùng là bảng 7 ngày. Chỉ xem, không đổi được quảng cáo.
+
+- **Không có khóa quảng cáo nào ở web này.** Worker riêng `beeftown-google-ads` (mã ở kho riêng, cùng tài khoản Cloudflare)
+  giữ quyền đọc Google Ads và token Facebook. Web gọi nó qua service binding `SO_QUANG_CAO` trong `wrangler.toml`, entrypoint
+  `SoQuangCao`: đường nội bộ của Cloudflare, không có địa chỉ công khai. Worker kia giữ số 5 phút.
+- **Thứ tự đưa lên:** Worker `beeftown-google-ads` có entrypoint `SoQuangCao` phải lên TRƯỚC. Thiếu nó thì `wrangler deploy`
+  của web dừng, bản web đang chạy giữ nguyên.
+- **Facebook** cần chủ tạo token chỉ có quyền `ads_read` rồi tự dán trên Cloudflare (`META_ADS_TOKEN`). Chưa có token thì trang
+  ghi "Chưa nối số Facebook", số Google vẫn hiện.
+- **Không đọc được khác với số 0:** từng kênh nói riêng, khối tổng ghi đang thiếu kênh nào.
+
 ### Menu và trang Tất cả chức năng
 
 Mọi màn của phần nhà hàng nằm trong **một** danh sách: `src/lib/dieu-huong-noi-bo.ts` (tên, tên ngắn,

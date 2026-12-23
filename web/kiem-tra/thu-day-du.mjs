@@ -117,6 +117,9 @@
  *       trang được xin lại bằng GET), và khi đã đăng nhập lại trước khi Quay lại (form cũ không chạy dưới phiên mới).
  *       Thịt bán mỗi ngày (/noi-bo/thit-ban, 0137) ở 390 và 320 px: chữ, số, giờ Việt Nam, không tràn ngang; ba nút Tiếng
  *       Việt, English, 한국어 đổi cả tên thịt và ngày, mở lại vẫn nhớ; database lỗi → "chưa đọc được", không số nào.
+ *       Hiệu suất quảng cáo (/noi-bo/quang-cao) với Worker quảng cáo giả (gia-quang-cao/, nối bằng service binding thật):
+ *       quản lý bị đưa về /noi-bo; chủ thấy tổng, từng kênh, đặt bàn theo nguồn, bảng 7 ngày ở 390 và 320 px, ba thứ
+ *       tiếng, không tràn ngang; Facebook chưa nối → tổng nói chưa gồm; Worker hỏng → "chưa đọc được", không số nào.
  *  18. Đổi ngày ở trang Đặt bàn (vi/en/ko; lịch riêng từng ngày của gia-supabase.mjs): gõ ngày bằng bàn phím, không bấm
  *       "Xem ngày này" → khung giờ của ngày đó hiện, không tải lại trang lần nào, con trỏ ở yên ô ngày; số người, họ tên,
  *       số điện thoại, dịp, ghi chú, ô nhận tin còn nguyên, giờ của ngày cũ bị bỏ; địa chỉ trang mang ngày mới, không
@@ -170,6 +173,7 @@ const ANH_LOI = join(WEB, 'kiem-tra', 'anh-loi', 'day-du');
 const ANH_CHUP = join(WEB, 'kiem-tra', 'anh-chup');
 const CONG_GIA = 54331;
 const CONG_WEB = 4353;
+const CONG_QUANG_CAO = 4354;
 const CHUP = process.argv.includes('--chup');
 
 // Câu chữ đọc từ chính thư viện của trang (Node ≥ 22.18 đọc thẳng .ts) — đổi chữ ở lib
@@ -284,6 +288,24 @@ async function batAstro(gocGia) {
   throw new Error(`astro dev không lên ở cổng ${CONG_WEB}. Nhật ký cuối:\n${nhatKy.join('').slice(-3000)}`);
 }
 
+/** Worker quảng cáo giả (gia-quang-cao/). Lên TRƯỚC astro dev để binding SO_QUANG_CAO nối vào nó ngay từ đầu. */
+async function batQuangCaoGia() {
+  const goc = `http://127.0.0.1:${CONG_QUANG_CAO}`;
+  if (await song(goc)) throw new Error(`Cổng ${CONG_QUANG_CAO} đang bận — tắt máy chủ cũ rồi chạy lại`);
+  const nhatKy = [];
+  const p = spawn(process.execPath, [join(WEB, 'node_modules', 'wrangler', 'bin', 'wrangler.js'), 'dev',
+    '--config', join(WEB, 'kiem-tra', 'gia-quang-cao', 'wrangler.jsonc'), '--port', String(CONG_QUANG_CAO), '--ip', '127.0.0.1'],
+    { cwd: WEB, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
+  for (const s of [p.stdout, p.stderr]) s.on('data', d => { nhatKy.push(String(d)); if (nhatKy.length > 40) nhatKy.shift(); });
+  for (let i = 0; i < 60; i++) {
+    if (await song(goc)) return { p, nhatKy };
+    if (p.exitCode !== null) break;
+    await cho(1000);
+  }
+  tatAstro({ p });
+  throw new Error(`Worker quảng cáo giả không lên ở cổng ${CONG_QUANG_CAO}. Nhật ký cuối:\n${nhatKy.join('').slice(-2000)}`);
+}
+
 function tatAstro(may) {
   const p = may?.p;
   if (p?.pid && p.exitCode === null) {
@@ -321,9 +343,10 @@ const tenTep = duong => duong.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-') ||
 
 let mayGia = null;
 let mayWeb = null;
+let mayQuangCao = null;
 let trinhDuyet = null;
 for (const tin of ['SIGINT', 'SIGTERM']) {
-  process.on(tin, async () => { tatAstro(mayWeb); await mayGia?.dong(); process.exit(130); });
+  process.on(tin, async () => { tatAstro(mayWeb); tatAstro(mayQuangCao); await mayGia?.dong(); process.exit(130); });
 }
 
 console.log('\x1b[1m\nBEEFTOWN — TRANG CÔNG KHAI KHI ĐÃ NỐI DATABASE (Supabase giả)\x1b[0m');
@@ -334,6 +357,7 @@ try {
   mayGia = await batMayGia({ cong: CONG_GIA, kichBan: 'day-du' });
   const coEnv = envCoSupabase();
   if (coEnv.length) console.log(`  (web/${coEnv.join(', web/')} có PUBLIC_SUPABASE_URL — biến môi trường phải thắng; kiểm ngay dưới đây)`);
+  if (CHON_NHOM.chay('16 ·')) mayQuangCao = await batQuangCaoGia();   // chỉ nhóm 16 dùng
   console.log('Bật astro dev…');
   mayWeb = await batAstro(mayGia.goc);
   const goc = mayWeb.goc;
@@ -3457,6 +3481,59 @@ try {
         } finally { await coHan(c.close(), 10_000); }
       }
 
+      // ---- Hiệu suất quảng cáo: service binding thật tới Worker giả, chỉ chủ xem ---------------------------------------
+      {
+        const { c, t, loiJs } = await moTab();
+        try {
+          await dangNhap(t);
+          const chan = await c.request.get(goc + '/noi-bo/quang-cao', { maxRedirects: 0 });
+          ok('Hiệu suất quảng cáo: quản lý bị đưa về /noi-bo, không thấy trang', chan.status() === 302 && /\/noi-bo$/.test(chan.headers().location ?? ''), `${chan.status()} ${chan.headers().location}`);
+          mayGia.suaBang('nhan_su', NHAN_VIEN_THU.nhanSuId, { vai_tro: 'chu_so_huu' });
+          const mo = async (ngay, rong) => {
+            await t.setViewportSize({ width: rong, height: 844 });
+            const r = await t.goto(goc + `/noi-bo/quang-cao?ngay=${ngay}`, { waitUntil: 'load', timeout: 60_000 });
+            return { ma: r?.status(), chu: (await t.locator('main').innerText()).replace(/\s+/g, ' ').trim(),
+              tran: await t.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) };
+          };
+          for (const rong of [390, 320]) {
+            const x = await mo('2026-12-10', rong);
+            const thieu = ['Thứ Năm 10/12/2026', 'Tổng chi 1.484.500 đ 1.600 lượt bấm 928 đ mỗi lượt 30 lượt chỉ đường 41.150 đ mỗi lượt',
+              'Ngày trước đó, 09/12: 123.400 đ, 41 lượt bấm, 6 lượt chỉ đường.', 'Hiển thị 43.210', 'Khách nhắn tin 7',
+              'Khách tự đặt bàn 2 yêu cầu Google Maps không rõ nguồn', '10/12 1.484.500 1.600 30 2', '09/12 123.400 41 6 0',
+              'Cộng 1.607.900 1.641 36 2', 'Google ghi nhận 11 lượt trong 7 ngày này', 'Số đọc lúc 12:05.'].filter(s => !x.chu.includes(s));
+            const dat = ok(`Hiệu suất quảng cáo, ${rong}px: tổng, từng kênh, đặt bàn theo nguồn, bảng 7 ngày đúng số; trang không tràn ngang`,
+              x.ma === 200 && thieu.length === 0 && x.tran <= 0, `${x.ma} · tràn ${x.tran}px · thiếu «${thieu.join('» «')}» · ${x.chu.slice(0, 900)}`);
+            if (!dat) {
+              mkdirSync(ANH_LOI, { recursive: true });
+              await t.screenshot({ path: join(ANH_LOI, `quang-cao-${rong}.png`), fullPage: true }).catch(() => {});
+            }
+          }
+          for (const [nut, ma, chu] of [
+            ['English', 'en', ['10 December 2026', 'Total spend 1,484,500 ₫ 1,600 clicks 928 ₫ each 30 directions taps', 'New chats 7', 'source unknown']],
+            ['한국어', 'ko', ['2026년 12월 10일', '총 지출 1,484,500 ₫ 클릭 1,600회 1회당 928 ₫ 길찾기 30회', '새 메시지 7', '경로 미확인']],
+          ]) {
+            await t.click(`.qc-tieng a:has-text("${nut}")`);
+            await t.waitForSelector(`.qc[lang="${ma}"]`, { timeout: 30_000 });
+            const x = await mo('2026-12-10', 320);
+            const conViet = /lượt|Thứ |Chi |Hiển|Khách|Ngày|bàn/.exec(x.chu.replace('Tiếng Việt', ''));
+            ok(`Hiệu suất quảng cáo, bấm ${nut} (320px): chữ, ngày, tiền theo tiếng đó, mở lại vẫn nhớ, không còn chữ Việt, không tràn ngang`,
+              chu.every(s => x.chu.includes(s)) && !conViet && x.tran <= 0, `tràn ${x.tran}px · còn «${conViet?.[0]}» · ${x.chu.slice(0, 700)}`);
+          }
+          await t.click('.qc-tieng a:has-text("Tiếng Việt")');
+          await t.waitForSelector('.qc[lang="vi"]', { timeout: 30_000 });
+          const chuaNoi = await mo('2026-12-11', 390);
+          ok('Hiệu suất quảng cáo, Facebook chưa nối: nói vậy ở thẻ Facebook và ở khối tổng, số Google vẫn hiện',
+             ['Tổng chi 0 đ', 'Chưa gồm Facebook.', 'Chưa nối số Facebook', 'Ngày này không chạy, không chi.', '10/12 1.234.500 1.500 30 2'].every(s => chuaNoi.chu.includes(s)), chuaNoi.chu.slice(0, 900));
+          const hong = await mo('2026-12-12', 390);
+          ok('Hiệu suất quảng cáo, Worker quảng cáo hỏng: nói "chưa đọc được", không số tiền nào, đặt bàn vẫn đọc được',
+             hong.ma === 200 && hong.chu.includes('Chưa đọc được số quảng cáo. Đây không phải là số 0.') && !/\d đ/.test(hong.chu) && hong.chu.includes('0 yêu cầu')
+             && loiJs.length === 0, `${hong.chu.slice(0, 700)} · ${loiJs.join(' | ')}`);
+        } finally {
+          mayGia.suaBang('nhan_su', NHAN_VIEN_THU.nhanSuId, { vai_tro: NHAN_VIEN_THU.vaiTro });
+          await coHan(c.close(), 10_000);
+        }
+      }
+
       // ---- Bấm nút Đăng xuất thật trên một trang NoiBo và một trang Kho, rồi Quay lại ---------------------------------
       for (const { khung, duong, chonTen, moMenu, buoc } of [
         { khung: 'Trang NoiBo', duong: '/noi-bo/dao-tao', chonTen: 'header .nb-ten', moMenu: false, buoc: 1 },
@@ -5397,6 +5474,7 @@ try {
 } finally {
   await trinhDuyet?.close().catch(() => {});
   tatAstro(mayWeb);
+  tatAstro(mayQuangCao);
   await mayGia?.dong();
 }
 // --chi xin một số mà không nhóm nào mang số đó được chạy (gõ nhầm, nhóm 6 thiếu --chup), hay PHAN_CI ghi một nhóm

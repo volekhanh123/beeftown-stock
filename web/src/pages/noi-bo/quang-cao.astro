@@ -1,0 +1,292 @@
+---
+/**
+ * HIỆU SUẤT QUẢNG CÁO: /noi-bo/quang-cao (Khánh 23/12/2026: "thêm 1 trang hiệu suất ads nhanh nữa nhé")
+ *
+ * Mở ra là hôm nay (giờ Việt Nam). Từ trên xuống: tổng chi, lượt bấm, lượt chỉ đường và so với hôm trước; từng kênh
+ * (Google, Facebook); khách tự đặt bàn theo nguồn; bảng 7 ngày, bấm một ngày là xem ngày đó. Chỉ xem, không form ghi,
+ * không đổi được quảng cáo.
+ *
+ * Trang có tiền: CHỈ CHỦ (VAI_XEM_QUANG_CAO), chặn trước khi đọc số. Số lấy từ đâu, "không đọc được" khác số 0 thế nào:
+ * đầu file lib/quang-cao.ts. Mỗi lần mở tốn tối đa 4 lượt gọi Google Ads (Worker kia giữ số 5 phút), nên trang KHÔNG tự
+ * tải lại như trang Thịt bán.
+ *
+ * Ba thứ tiếng như trang Thịt bán (lib/ngon-ngu-noi-bo.ts, "Trang có đủ ba thứ tiếng"). Không JavaScript.
+ */
+import NoiBo from '../../layouts/NoiBo.astro';
+import { linkBaTieng, nnBaTiengCua } from '../../lib/ngon-ngu-noi-bo';
+import { dich } from '../../lib/chu';
+import { envWorker } from '../../lib/bien-moi-truong';
+import { gioVnTuMs, homNayVn } from '../../lib/gio-vn';
+import { chuNgay, docNgayXem, ngayHaiBen, thuTrongTuan } from '../../lib/thit-ban';
+import {
+  DUONG_QUANG_CAO, VAI_XEM_QUANG_CAO, cacNgayBang, chuSo, chuTien, docDatBan, docQuangCao, linkNgayQc, moiLuot,
+  ngayFacebook, ngayGoogle, tongNgayQuangCao, type DatBanNgay, type LyDoKhongDoc,
+} from '../../lib/quang-cao';
+
+const { client, nhanSu } = Astro.locals.phien!;
+if (!VAI_XEM_QUANG_CAO.includes(nhanSu.vai_tro)) return Astro.redirect('/noi-bo', 302);
+
+const nn = nnBaTiengCua(Astro);
+const tien = (n: number) => chuTien(n, nn);
+const so = (n: number) => chuSo(n, nn);
+const nhieu = (n: number, mot: string, hai: string) => `${so(n)} ${n === 1 ? mot : hai}`;
+const t = dich(nn, {
+  tieuDe:    { vi: 'Hiệu suất quảng cáo', en: 'Ad performance', ko: '광고 성과' },
+  tieng:     { vi: 'Chọn tiếng', en: 'Choose language', ko: '언어 선택' },
+  // Bảy thứ trong tuần, từ Chủ nhật (thuTrongTuan trả 0…6), ngăn bằng dấu gạch đứng.
+  thu:       { vi: 'Chủ nhật|Thứ Hai|Thứ Ba|Thứ Tư|Thứ Năm|Thứ Sáu|Thứ Bảy', en: 'Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday', ko: '일요일|월요일|화요일|수요일|목요일|금요일|토요일' },
+  homNay:    { vi: 'Hôm nay', en: 'Today', ko: '오늘' },
+  doiNgay:   { vi: 'Đổi ngày', en: 'Change day', ko: '날짜 바꾸기' },
+  chonNgay:  { vi: 'Xem ngày khác', en: 'See another day', ko: '다른 날짜 보기' },
+  xem:       { vi: 'Xem', en: 'Show', ko: '보기' },
+  veHomNay:  { vi: 'Về hôm nay', en: 'Back to today', ko: '오늘로 돌아가기' },
+  tong:      { vi: 'Tổng quảng cáo', en: 'All ads', ko: '전체 광고' },
+  tongChi:   { vi: 'Tổng chi', en: 'Total spend', ko: '총 지출' },
+  luotBam:   { vi: (n: number) => `${so(n)} lượt bấm`, en: (n: number) => nhieu(n, 'click', 'clicks'), ko: (n: number) => `클릭 ${so(n)}회` },
+  luotDuong: { vi: (n: number) => `${so(n)} lượt chỉ đường`, en: (n: number) => nhieu(n, 'directions tap', 'directions taps'), ko: (n: number) => `길찾기 ${so(n)}회` },
+  moiLuot:   { vi: (c: string) => `${c} mỗi lượt`, en: (c: string) => `${c} each`, ko: (c: string) => `1회당 ${c}` },
+  chuaCoLuot:{ vi: 'chưa có lượt nào', en: 'none yet', ko: '아직 없음' },
+  homQua:    { vi: 'Hôm qua cả ngày', en: 'All of yesterday', ko: '어제 하루 전체' },
+  homTruoc:  { vi: (d: string) => `Ngày trước đó, ${d}`, en: (d: string) => `The day before, ${d}`, ko: (d: string) => `전날 ${d}` },
+  chiThieu:  { vi: (k: string) => `Chưa gồm ${k}.`, en: (k: string) => `${k} is not included.`, ko: (k: string) => `${k} 수치는 포함되지 않았어요.` },
+  luc:       { vi: (g: string) => `Số đọc lúc ${g}. Google và Facebook cập nhật chậm vài giờ.`, en: (g: string) => `Read at ${g}. Google and Facebook update a few hours late.`, ko: (g: string) => `${g} 기준이에요. Google과 Facebook 수치는 몇 시간 늦게 반영돼요.` },
+  khongDoc:  { vi: 'Chưa đọc được số quảng cáo. Đây không phải là số 0. Tải lại trang sau ít phút.',
+               en: 'Could not read the ad figures. This does not mean zero. Reload the page in a few minutes.',
+               ko: '광고 수치를 불러오지 못했어요. 0이라는 뜻은 아니에요. 몇 분 뒤에 페이지를 새로고침해 주세요.' },
+  dangBat:   { vi: 'Đang bật', en: 'On', ko: '켜짐' },
+  // Google chi trong một ngày có thể cao hơn ngân sách ngày rồi bù ở ngày khác, nên ghi "trung bình".
+  nganSach:  { vi: (n: string) => `Ngân sách trung bình ${n} mỗi ngày.`, en: (n: string) => `Average budget ${n} a day.`, ko: (n: string) => `하루 평균 예산 ${n}.` },
+  dangTat:   { vi: 'Đang tắt', en: 'Off', ko: '꺼짐' },
+  ngayKhongChay: { vi: 'Ngày này không chạy, không chi.', en: 'Nothing ran on this day, nothing was spent.', ko: '이날은 광고가 나가지 않았고 지출도 없었어요.' },
+  chi:       { vi: 'Chi', en: 'Spend', ko: '지출' },
+  hien:      { vi: 'Hiển thị', en: 'Views', ko: '노출' },
+  bam:       { vi: 'Bấm', en: 'Clicks', ko: '클릭' },
+  moiBam:    { vi: 'Mỗi lượt bấm', en: 'Per click', ko: '클릭당' },
+  duong:     { vi: 'Chỉ đường', en: 'Directions', ko: '길찾기' },
+  moiDuong:  { vi: 'Mỗi lượt chỉ đường', en: 'Per directions tap', ko: '길찾기당' },
+  goi:       { vi: 'Bấm gọi', en: 'Call taps', ko: '전화 클릭' },
+  datTuQc:   { vi: 'Đặt bàn từ quảng cáo', en: 'Bookings from ads', ko: '광고로 들어온 예약' },
+  tinNhan:   { vi: 'Khách nhắn tin', en: 'New chats', ko: '새 메시지' },
+  chuaNoi:   { vi: 'Chưa nối số Facebook vào trang này nên chưa biết có chi hay không. Tổng ở trên không gồm Facebook.',
+               en: 'Facebook figures are not connected to this page yet, so spending there is unknown. The total above leaves Facebook out.',
+               ko: 'Facebook 수치는 아직 이 페이지에 연결되지 않아 지출 여부를 알 수 없어요. 위 합계에는 Facebook이 빠져 있어요.' },
+  hetQuyen:  { vi: (k: string) => `${k} không cho đọc số nữa, cần cấp lại quyền. Đây không phải là số 0.`, en: (k: string) => `${k} no longer lets this page read the figures. Access has to be granted again. This does not mean zero.`, ko: (k: string) => `${k}에서 수치를 읽을 권한이 끝났어요. 다시 권한을 줘야 해요. 0이라는 뜻은 아니에요.` },
+  loiKenh:   { vi: (k: string) => `Chưa đọc được số ${k}. Đây không phải là số 0. Tải lại trang sau ít phút.`, en: (k: string) => `Could not read the ${k} figures. This does not mean zero. Reload in a few minutes.`, ko: (k: string) => `${k} 수치를 불러오지 못했어요. 0이라는 뜻은 아니에요. 몇 분 뒤에 새로고침해 주세요.` },
+  datBan:    { vi: 'Khách tự đặt bàn', en: 'Bookings made by guests', ko: '손님이 직접 한 예약' },
+  soDat:     { vi: (n: number) => `${so(n)} yêu cầu`, en: (n: number) => nhieu(n, 'request', 'requests'), ko: (n: number) => `${so(n)}건` },
+  khongRo:   { vi: 'không rõ nguồn', en: 'source unknown', ko: '경로 미확인' },
+  datBanPhu: { vi: 'Đặt trên web và Messenger, tính theo ngày gửi. Không tính bàn đã hủy và bàn nhân viên nhập.',
+               en: 'Made on the website or Messenger, by the day they were sent. Cancelled ones and those typed in by staff are left out.',
+               ko: '웹사이트와 Messenger 예약을 보낸 날짜 기준으로 세요. 취소된 예약과 직원이 입력한 예약은 빼요.' },
+  khongDocDat:{ vi: 'Chưa đọc được số đặt bàn. Đây không phải là số 0.', en: 'Could not read the bookings. This does not mean zero.', ko: '예약 수를 불러오지 못했어요. 0이라는 뜻은 아니에요.' },
+  bang:      { vi: '7 ngày', en: '7 days', ko: '7일' },
+  bangChuan: { vi: 'Bấm vào một ngày để xem ngày đó.', en: 'Tap a day to open it.', ko: '날짜를 누르면 그날 수치가 열려요.' },
+  ngay:      { vi: 'Ngày', en: 'Day', ko: '날짜' },
+  cotDat:    { vi: 'Đặt bàn', en: 'Bookings', ko: '예약' },
+  cong:      { vi: 'Cộng', en: 'Total', ko: '합계' },
+  cachDem:   { vi: 'Chỉ đường là lượt bấm nút Chỉ đường ngay trên quảng cáo Google, có số trong ngày.',
+               en: 'Directions are taps on the Directions button in the Google ad itself, counted the same day.',
+               ko: '길찾기는 Google 광고의 길찾기 버튼을 누른 횟수이고 당일에 집계돼요.' },
+  ghiNhan:   { vi: (n: number) => `Tính cả người bấm quảng cáo rồi mới mở chỉ đường, Google ghi nhận ${so(n)} lượt trong 7 ngày này. Số đó về trễ vài ngày.`,
+               en: (n: number) => `Counting people who tapped the ad first and opened directions later, Google reports ${so(n)} in these 7 days. That figure arrives a few days late.`,
+               ko: (n: number) => `광고를 먼저 누른 뒤 길찾기를 연 사람까지 포함하면 Google은 이 7일 동안 ${so(n)}회로 집계했어요. 이 수치는 며칠 늦게 들어와요.` },
+});
+
+const homNay = homNayVn();
+const ngay = docNgayXem(Astro.url.searchParams.get('ngay'), homNay);
+const laHomNay = ngay === homNay;
+const { truoc, sau } = ngayHaiBen(ngay, homNay);
+const cacNgay = cacNgayBang(ngay);
+const tuNgay = cacNgay[cacNgay.length - 1];
+
+const env = await envWorker();
+const [qc, datBan] = await Promise.all([
+  docQuangCao(env?.SO_QUANG_CAO, tuNgay, ngay),
+  docDatBan(client, tuNgay, ngay).catch((e): Map<string, DatBanNgay> | null => {
+    console.error('[quang-cao] dat_ban', e instanceof Error ? e.message : (e as { message?: string } | null)?.message ?? e);
+    return null;
+  }),
+]);
+
+const g = ngayGoogle(qc.google, ngay), f = ngayFacebook(qc.facebook, ngay);
+const nay = tongNgayQuangCao(qc, ngay), cu = tongNgayQuangCao(qc, truoc);
+const thieu = !qc.google.ok ? 'Google' : !qc.facebook.ok ? 'Facebook' : null;
+const cauKhongDoc = (kenh: string, lyDo: LyDoKhongDoc) =>
+  lyDo === 'chua_noi' && kenh === 'Facebook' ? t.chuaNoi : lyDo === 'het_quyen' ? t.hetQuyen(kenh) : t.loiKenh(kenh);
+const oTien = (n: number | null) => (n === null ? '–' : tien(n));
+
+const bang = cacNgay.map(n => ({ ngay: n, qc: tongNgayQuangCao(qc, n), dat: datBan ? datBan.get(n)?.so ?? 0 : null }));
+const chiCaoNhat = Math.max(1, ...bang.map(b => b.qc?.chi ?? 0));
+const cong = {
+  chi: bang.reduce((c, b) => c + (b.qc?.chi ?? 0), 0), bam: bang.reduce((c, b) => c + (b.qc?.bam ?? 0), 0),
+  duong: qc.google.ok ? bang.reduce((c, b) => c + (b.qc?.chi_duong ?? 0), 0) : null,
+  dat: datBan ? bang.reduce((c, b) => c + (b.dat ?? 0), 0) : null,
+};
+const ghiNhan = qc.google.ok ? qc.google.theo_ngay.reduce((c, d) => c + d.chi_duong_ghi_nhan, 0) : 0;
+const lucDoc = qc.google.ok ? qc.google.luc : qc.facebook.ok ? qc.facebook.luc : null;
+const datNay = datBan ? datBan.get(ngay) ?? { so: 0, nguon: [] } : null;
+---
+<NoiBo tieuDe={t.tieuDe} nhanSu={nhanSu}>
+  <div class="qc" lang={nn}>
+  <h1>{t.tieuDe}</h1>
+
+  <nav class="qc-tieng" aria-label={t.tieng}>
+    {linkBaTieng(Astro.url).map(m => (
+      <a href={m.link} lang={m.nn} hreflang={m.nn} aria-current={m.nn === nn ? 'true' : undefined}>{m.chu}</a>
+    ))}
+  </nav>
+
+  <nav class="qc-ngay" aria-label={t.doiNgay}>
+    <a class="nb-nut phu" href={linkNgayQc(truoc, homNay)}>‹ {chuNgay(truoc, nn).ngan}</a>
+    <p class="qc-dang-xem"><strong>{laHomNay ? t.homNay : t.thu.split('|')[thuTrongTuan(ngay)]}</strong><span>{chuNgay(ngay, nn).dai}</span></p>
+    {sau
+      ? <a class="nb-nut phu" href={linkNgayQc(sau, homNay)}>{chuNgay(sau, nn).ngan} ›</a>
+      : <span></span>}
+  </nav>
+
+  {!nay ? (
+    <div class="nb-bao loi" role="alert"><p>{t.khongDoc}</p></div>
+  ) : (
+    <section class="qc-tong" aria-label={t.tong}>
+      <p class="qc-chi"><span>{t.tongChi}</span><b>{tien(nay.chi)}</b></p>
+      <ul>
+        <li><b>{t.luotBam(nay.bam)}</b><span>{nay.bam ? t.moiLuot(oTien(moiLuot(nay.chi, nay.bam))) : t.chuaCoLuot}</span></li>
+        {g && <li><b>{t.luotDuong(g.bam_chi_duong)}</b><span>{g.bam_chi_duong ? t.moiLuot(oTien(moiLuot(g.chi, g.bam_chi_duong))) : t.chuaCoLuot}</span></li>}
+      </ul>
+      {cu && <p class="qc-so-sanh">{laHomNay ? t.homQua : t.homTruoc(chuNgay(truoc, nn).ngan)}: {[tien(cu.chi), t.luotBam(cu.bam), cu.chi_duong === null ? null : t.luotDuong(cu.chi_duong)].filter(Boolean).join(', ')}.</p>}
+      {thieu && <p class="qc-so-sanh">{t.chiThieu(thieu)}</p>}
+    </section>
+  )}
+
+  {/* "Đang bật / Đang tắt" và ngân sách là tình trạng LÚC NÀY nên chỉ ghi khi đang xem hôm nay. */}
+  <section class="nb-dong qc-kenh">
+    <div class="qc-dau"><h2>Google</h2>{qc.google.ok && laHomNay && <span class={`nb-nhan ${qc.google.dang_bat ? 'song' : 'tat'}`}>{qc.google.dang_bat ? t.dangBat : t.dangTat}</span>}</div>
+    {!g ? <p class="qc-loi">{cauKhongDoc('Google', qc.google.ok ? 'loi' : qc.google.ly_do)}</p> : (
+      <>
+        {qc.google.ok && laHomNay && qc.google.dang_bat > 0 && qc.google.ngan_sach_ngay !== null && <p class="qc-phu">{t.nganSach(tien(qc.google.ngan_sach_ngay))}</p>}
+        {g.chi === 0 && g.hien === 0 ? <p>{t.ngayKhongChay}</p> : (
+          <dl>
+            <div><dt>{t.chi}</dt><dd>{tien(g.chi)}</dd></div>
+            <div><dt>{t.hien}</dt><dd>{so(g.hien)}</dd></div>
+            <div><dt>{t.bam}</dt><dd>{so(g.bam)}</dd></div>
+            <div><dt>{t.moiBam}</dt><dd>{oTien(moiLuot(g.chi, g.bam))}</dd></div>
+            <div><dt>{t.duong}</dt><dd>{so(g.bam_chi_duong)}</dd></div>
+            <div><dt>{t.moiDuong}</dt><dd>{oTien(moiLuot(g.chi, g.bam_chi_duong))}</dd></div>
+            <div><dt>{t.goi}</dt><dd>{so(g.bam_goi)}</dd></div>
+            <div><dt>{t.datTuQc}</dt><dd>{so(g.dat_ban_ghi_nhan)}</dd></div>
+          </dl>
+        )}
+      </>
+    )}
+  </section>
+
+  <section class="nb-dong qc-kenh">
+    <div class="qc-dau"><h2>Facebook</h2>{qc.facebook.ok && laHomNay && <span class={`nb-nhan ${qc.facebook.dang_bat ? 'song' : 'tat'}`}>{qc.facebook.dang_bat ? t.dangBat : t.dangTat}</span>}</div>
+    {!f ? <p class="qc-loi">{cauKhongDoc('Facebook', qc.facebook.ok ? 'loi' : qc.facebook.ly_do)}</p> : (
+      <>
+        {qc.facebook.ok && laHomNay && qc.facebook.dang_bat > 0 && qc.facebook.ngan_sach_ngay !== null && <p class="qc-phu">{t.nganSach(tien(qc.facebook.ngan_sach_ngay))}</p>}
+        {f.chi === 0 && f.hien === 0 ? <p>{t.ngayKhongChay}</p> : (
+          <dl>
+            <div><dt>{t.chi}</dt><dd>{tien(f.chi)}</dd></div>
+            <div><dt>{t.hien}</dt><dd>{so(f.hien)}</dd></div>
+            <div><dt>{t.bam}</dt><dd>{so(f.bam)}</dd></div>
+            <div><dt>{t.moiBam}</dt><dd>{oTien(moiLuot(f.chi, f.bam))}</dd></div>
+            <div><dt>{t.tinNhan}</dt><dd>{so(f.tin_nhan)}</dd></div>
+          </dl>
+        )}
+      </>
+    )}
+  </section>
+
+  <section class="nb-dong qc-kenh">
+    <div class="qc-dau"><h2>{t.datBan}</h2>{datNay && <b class="qc-dat">{t.soDat(datNay.so)}</b>}</div>
+    {!datNay ? <p class="qc-loi">{t.khongDocDat}</p> : (
+      <>
+        {datNay.nguon.length > 0 && <ul class="qc-nguon">{datNay.nguon.map(n => <li><b>{n.ten ?? t.khongRo}</b>{n.so > 1 && <span>× {so(n.so)}</span>}</li>)}</ul>}
+        <p class="qc-phu">{t.datBanPhu}</p>
+      </>
+    )}
+  </section>
+
+  {nay && (
+    <section class="nb-dong qc-bang">
+      <h2>{t.bang}</h2>
+      <p class="qc-phu">{t.bangChuan}</p>
+      <table>
+        <thead><tr><th scope="col">{t.ngay}</th><th scope="col">{t.chi}</th><th scope="col">{t.bam}</th><th scope="col">{t.duong}</th><th scope="col">{t.cotDat}</th></tr></thead>
+        <tbody>
+          {bang.map(b => (
+            <tr aria-current={b.ngay === ngay ? 'date' : undefined}>
+              <th scope="row"><a href={linkNgayQc(b.ngay, homNay)}>{chuNgay(b.ngay, nn).ngan}</a></th>
+              <td>{b.qc ? so(b.qc.chi) : '–'}<i style={`width:${Math.round(((b.qc?.chi ?? 0) / chiCaoNhat) * 100)}%`} aria-hidden="true"></i></td>
+              <td>{b.qc ? so(b.qc.bam) : '–'}</td>
+              <td>{b.qc?.chi_duong == null ? '–' : so(b.qc.chi_duong)}</td>
+              <td>{b.dat === null ? '–' : so(b.dat)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot><tr><th scope="row">{t.cong}</th><td>{so(cong.chi)}</td><td>{so(cong.bam)}</td><td>{cong.duong === null ? '–' : so(cong.duong)}</td><td>{cong.dat === null ? '–' : so(cong.dat)}</td></tr></tfoot>
+      </table>
+    </section>
+  )}
+
+  <form method="GET" action={DUONG_QUANG_CAO} class="qc-chon">
+    <label class="nb-o"><span>{t.chonNgay}</span><input type="date" name="ngay" value={ngay} max={homNay} required /></label>
+    <button type="submit" class="nb-nut phu">{t.xem}</button>
+    {!laHomNay && <a class="nb-nut phu" href={DUONG_QUANG_CAO}>{t.veHomNay}</a>}
+  </form>
+  {g && <p class="qc-phu">{t.cachDem}{ghiNhan > 0 && ` ${t.ghiNhan(ghiNhan)}`}</p>}
+  {lucDoc && <p class="qc-phu">{t.luc(gioVnTuMs(Date.parse(lucDoc)).slice(11, 16))}</p>}
+  </div>
+</NoiBo>
+
+<style>
+  /* Montserrat không có chữ Hangul: phông Hàn có sẵn trên máy, không cắt giữa từ (như trang Thịt bán). */
+  .qc:lang(ko) { font-family: 'Montserrat', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif; word-break: keep-all; }
+  .qc-tieng { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 0; }
+  .qc-tieng a { display: inline-flex; align-items: center; min-height: 48px; padding: .4rem .9rem; border: 1px solid var(--vien-o); border-radius: 8px; background: var(--nb-the); color: var(--than); text-decoration: none; font-weight: 600; font-size: .92rem; }
+  .qc-tieng a[aria-current] { background: var(--than); border-color: var(--than); color: var(--kem); }
+
+  .qc-ngay { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .5rem; margin: .75rem 0 1rem; }
+  .qc-ngay .nb-nut { justify-self: start; padding: .6rem .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .qc-ngay .nb-nut:last-child { justify-self: end; }
+  .qc-dang-xem { margin: 0; text-align: center; line-height: 1.3; }
+  .qc-dang-xem strong { display: block; font-size: 1.1rem; }
+  .qc-dang-xem span { color: var(--muc-nhat); font-size: .88rem; font-variant-numeric: tabular-nums; }
+
+  .qc-tong { background: var(--than); color: var(--kem); border-radius: 10px; padding: 1rem; margin-bottom: .75rem; font-variant-numeric: tabular-nums; }
+  .qc-tong p { margin: 0; }
+  .qc-chi span { display: block; font-size: .88rem; }
+  .qc-chi b { font-size: 2.1rem; line-height: 1.15; }
+  .qc-tong ul { list-style: none; margin: .7rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; }
+  .qc-tong li b { display: block; font-size: 1.1rem; line-height: 1.3; }
+  .qc-tong li span { font-size: .88rem; }
+  .qc-tong .qc-so-sanh { font-size: .88rem; line-height: 1.5; }
+
+  .qc-dau { display: flex; justify-content: space-between; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; }
+  .qc-kenh h2, .qc-bang h2 { font-size: 1.05rem; margin: 0; line-height: 1.35; }
+  .qc-kenh p, .qc-bang p { margin: .35rem 0 0; }
+  .qc-kenh dl { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem 1rem; margin: .6rem 0 0; font-variant-numeric: tabular-nums; }
+  .qc-kenh dt { color: var(--muc-nhat); font-size: .85rem; line-height: 1.35; }
+  .qc-kenh dd { margin: 0; font-weight: 700; font-size: 1.1rem; }
+  .qc-loi { line-height: 1.5; }
+  .qc-dat { font-size: 1.1rem; }
+  .qc-nguon { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+  .qc-nguon li { display: flex; gap: .3rem; border: 1px solid var(--vien-o); border-radius: 8px; padding: .3rem .6rem; }
+  .qc-nguon li b { font-weight: 600; }
+
+  .qc-bang table { width: 100%; border-collapse: collapse; margin-top: .5rem; font-variant-numeric: tabular-nums; font-size: .92rem; }
+  .qc-bang th, .qc-bang td { text-align: right; padding: .35rem 0 .35rem .35rem; vertical-align: middle; line-height: 1.25; }
+  .qc-bang th:first-child { text-align: left; padding-left: 0; white-space: nowrap; }
+  .qc-bang thead th { color: var(--muc-nhat); font-size: .78rem; font-weight: 600; vertical-align: bottom; }
+  .qc-bang tbody tr, .qc-bang tfoot tr { border-top: 1px solid var(--vach); }
+  .qc-bang tbody a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: var(--than); font-weight: 600; }
+  .qc-bang tbody tr[aria-current] { background: var(--kem-sau); font-weight: 700; }
+  .qc-bang tfoot { font-weight: 700; }
+  /* Thanh dài theo tiền chi trong ngày, căn phải ngay dưới con số; số luôn ghi bằng chữ. */
+  .qc-bang td i { display: block; height: 3px; margin: .2rem 0 0 auto; background: var(--than); border-radius: 2px; }
+
+  .qc-chon { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; margin: 1.5rem 0 1rem; }
+  .qc-chon .nb-o { margin: 0; flex: 1 1 11rem; }
+  .qc-phu { color: var(--muc-nhat); font-size: .85rem; line-height: 1.5; }
+</style>

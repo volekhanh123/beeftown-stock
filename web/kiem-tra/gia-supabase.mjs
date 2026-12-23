@@ -121,7 +121,7 @@
  *   (mã nguồn công khai: internal/api/token.go, user.go, logout.go) — cùng bộ giả định với Auth giả của
  *   crm/test/test-noi-bo-dang-xuat.mjs.
  *
- *   Bảng (PostgREST, GET: lọc eq / neq, chọn cột, sắp xếp; PATCH: chỉ video_dao_tao): nhan_su (NHAN_VIEN_THU — một
+ *   Bảng (PostgREST, GET: lọc eq / neq / gte / lt, chọn cột, sắp xếp; PATCH: chỉ video_dao_tao): nhan_su (NHAN_VIEN_THU — một
  *   quản lý đang làm), chi_nhanh (CHI_NHANH_THU), video_dao_tao (VIDEO_THU), v_viec_dich (rỗng — middleware.ts dịch
  *   bù cho vai biên tập). Hàm kho_dem_viec (số đỏ trên menu kho, lib/kho/trang.ts). Bảng lạ → 404 PGRST205, cột lạ →
  *   400 42703, như PostgREST. Quyền đọc như RLS, rút gọn: chỉ người đăng nhập đọc được bảng (anon → []), chủ và quản
@@ -665,6 +665,8 @@ const COT_BANG = {
     'toi_ket_thuc', 'buoc_khung_gio_phut', 'thoi_luong_bua_phut', 'giu_ban_phut', 'dang_hoat_dong', 'created_at', 'updated_at'],
   video_dao_tao: ['id', 'youtube_id', 'tieu_de', 'mo_ta', 'tao_boi', 'created_at', 'updated_at'],
   v_viec_dich: ['bang', 'dong_id', 'cot', 'ngon_ngu', 'nguon', 'bam', 'ly_do'],
+  // Chỉ các cột /noi-bo/quang-cao đọc (lib/quang-cao.ts, docDatBan).
+  dat_ban: ['id', 'created_at', 'trang_thai', 'nguoi_tao', 'utm_source', 'utm_medium', 'utm_campaign'],
 };
 
 /** Dữ liệu của các bảng giả — mỗi server một bản, sửa được (PATCH, suaBang). Dòng đủ mọi cột của COT_BANG. */
@@ -683,6 +685,12 @@ function taoBang() {
     }],
     video_dao_tao: [{ ...VIDEO_THU }],
     v_viec_dich: [],
+    // Ngày 10/12/2026 giờ Việt Nam: hai yêu cầu của khách (một lúc 00:01, tức 17:01 UTC hôm trước), một đã hủy, một nhân viên nhập.
+    dat_ban: [
+      ['2026-12-09T17:01:00+00:00', 'cho_xac_nhan', null, 'google', 'maps'], ['2026-12-10T05:00:00+00:00', 'da_xac_nhan', null, null, null],
+      ['2026-12-10T06:00:00+00:00', 'da_huy', null, null, null], ['2026-12-10T07:00:00+00:00', 'da_xac_nhan', NHAN_VIEN_THU.nhanSuId, null, null],
+    ].map(([created_at, trang_thai, nguoi_tao, utm_source, utm_medium], i) =>
+      ({ id: `e1000000-0000-4000-8000-00000000000${i + 1}`, created_at, trang_thai, nguoi_tao, utm_source, utm_medium, utm_campaign: null })),
   };
 }
 
@@ -1194,9 +1202,13 @@ export async function batMayGia({ cong = CONG_MAC_DINH, kichBan = 'day-du', im =
         const loc = [];
         for (const [k, gt] of url.searchParams) {
           if (['select', 'order', 'limit', 'offset'].includes(k)) continue;
-          const phep = /^(eq|neq)\.(.*)$/s.exec(gt);
-          if (!phep) return tra(400, loiPostgrest('PGRST100', `"failed to parse filter (${gt})" (line 1, column 1)`, 'Supabase giả chỉ hiểu eq. và neq.'));
+          const phep = /^(eq|neq|gte|lt)\.(.*)$/s.exec(gt);
+          if (!phep) return tra(400, loiPostgrest('PGRST100', `"failed to parse filter (${gt})" (line 1, column 1)`, 'Supabase giả chỉ hiểu eq., neq., gte. và lt.'));
           if (!cot.includes(k)) return tra(400, loiPostgrest('42703', `column ${ten}.${k} does not exist`));
+          // gte, lt: chỉ cột thời điểm, so thời điểm như timestamptz.
+          if (['gte', 'lt'].includes(phep[1]) && (!/_at$/.test(k) || Number.isNaN(Date.parse(phep[2])))) {
+            return tra(400, loiPostgrest('PGRST100', `"failed to parse filter (${gt})" (line 1, column 1)`, 'Supabase giả chỉ so gte. và lt. trên cột thời điểm.'));
+          }
           loc.push([k, phep[1], phep[2]]);
         }
         const chon = (url.searchParams.get('select') ?? '*').split(',').map(s => s.trim()).filter(Boolean);
@@ -1207,7 +1219,8 @@ export async function batMayGia({ cong = CONG_MAC_DINH, kichBan = 'day-du', im =
 
         // null không bằng, cũng không khác gì (SQL) — eq và neq đều bỏ dòng có ô null.
         const khop = dongDocDuoc(ten, v).filter(d => loc.every(([k, phep, gt]) =>
-          d[k] !== null && d[k] !== undefined && (phep === 'eq') === cungGiaTri(k, d[k], gt)));
+          d[k] !== null && d[k] !== undefined && (phep === 'gte' ? Date.parse(d[k]) >= Date.parse(gt)
+            : phep === 'lt' ? Date.parse(d[k]) < Date.parse(gt) : (phep === 'eq') === cungGiaTri(k, d[k], gt))));
         // Như Postgres: tăng dần thì null xếp cuối, giảm dần thì null xếp đầu.
         khop.sort((a, b) => {
           for (const [c, huong] of thuTu) {

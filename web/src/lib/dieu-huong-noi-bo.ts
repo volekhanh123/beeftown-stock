@@ -142,6 +142,12 @@ export const MUC_NOI_BO: readonly MucNoiBo[] = [
     ten: { vi: 'Thịt bán mỗi ngày', en: 'Meat sold per day' }, ngan: { vi: 'Thịt bán', en: 'Meat sold' },
     vai: VAI_NGUOI, bieuTuong: 'bao_cao', nhom: 'nha_hang',
     tuKhoa: { vi: 'hôm nay bán bao nhiêu miếng gram kg từng loại thịt iPOS', en: 'today pieces grams kg each cut sold iPOS' } },
+  // Hiệu suất quảng cáo (Khánh 23/12/2026): có tiền chi quảng cáo, chỉ chủ. PHẢI bằng VAI_XEM_QUANG_CAO của
+  // lib/quang-cao.ts, nơi trang tự chặn (test-noi-bo-quang-cao.mjs so hai danh sách).
+  { ma: 'quang_cao', link: '/noi-bo/quang-cao',
+    ten: { vi: 'Hiệu suất quảng cáo', en: 'Ad performance' }, ngan: { vi: 'Quảng cáo', en: 'Ads' },
+    vai: ['chu_so_huu'], bieuTuong: 'bao_cao', nhom: 'nha_hang',
+    tuKhoa: { vi: 'ads google facebook chi tiêu lượt bấm chỉ đường đặt bàn', en: 'google facebook spend clicks directions bookings' } },
   // Video đào tạo (0117): bảy vai người và học viên (0119), như policy video_dao_tao_doc — training là của mọi nhân
   // viên, nên cùng Thịt bán mỗi ngày là hai mục nhà hàng vai chỉ-kho thấy ngoài Kho (đứng SAU Kho: thanh của họ là
   // Kho · Thịt bán · Đào tạo), và là mục DUY NHẤT của học viên (một mục thì khung NoiBo không vẽ thanh menu). Chủ,

@@ -144,6 +144,8 @@ nhom('3 · MÀN CRM KHÔNG CÒN CHỮ VIỆT NGOÀI CẶP { vi, en }');
     'pages/noi-bo/dao-tao.astro', 'lib/video-dao-tao.ts',
     // Thịt bán mỗi ngày (0137): trang và phần đọc.
     'pages/noi-bo/thit-ban.astro', 'lib/thit-ban.ts',
+    // Hiệu suất quảng cáo: trang và phần đọc.
+    'pages/noi-bo/quang-cao.astro', 'lib/quang-cao.ts',
   ];
   // Chữ Việt CỐ Ý, không phải câu giao diện bị sót. Mỗi dòng một lý do.
   const CO_Y = [

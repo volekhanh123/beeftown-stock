@@ -85,7 +85,7 @@ export function linkDoiNgonNgu(url: URL, nn: NgonNguNB): { link: string; nnKia: 
 // --- Trang có đủ ba thứ tiếng --------------------------------------------------------------------------------------
 
 /** Các trang nội bộ có bản tiếng Hàn. ?nn=ko chỉ có tác dụng ở đây; trang khác bỏ qua. */
-export const TRANG_BA_TIENG: readonly string[] = ['/noi-bo/thit-ban'];
+export const TRANG_BA_TIENG: readonly string[] = ['/noi-bo/thit-ban', '/noi-bo/quang-cao'];
 
 const COOKIE_TIENG_HAN = 'nb_tieng_han';
 
