@@ -1,9 +1,8 @@
 /**
  * bai-8-mau-tim (/kien-thuc/thit-bo-hut-chan-khong-mau-tim)
- * NHÁP, CHƯA DUYỆT. Chữ: Claude viết nháp (22/12/2026), GPT-6.3-Astra viết lại hai lần qua cầu nối trên KiG1416 (lần 2 ngày
+ * Khánh duyệt chữ ngày 23/12/2026 ("Duyệt cả 5 bài"). Chữ: Claude viết nháp (22/12/2026), GPT-6.3-Astra viết lại hai lần qua cầu nối trên KiG1416 (lần 2 ngày
  * 23/12: dễ hiểu hơn, hợp GEO, không tên cơ quan hay nghiên cứu trong câu), Claude soát số, nguồn và các ý an toàn (23/12).
- * Chưa có `duyet` nên bài không bao giờ lên trang, kể cả sau ngày đăng: chỉ thêm `duyet` khi Khánh đã đọc trọn bản này
- * và trả lời duyệt. ngayDang theo lịch đăng 26/12/2026 đến 07/01/2027. Ảnh chính dùng lại ảnh đã dựng (không thêm byte ảnh).
+ * Sửa chữ thì bỏ `duyet` và xin Khánh duyệt lại bản mới. ngayDang theo lịch đăng 26/12/2026 đến 07/01/2027. Ảnh chính dùng lại ảnh đã dựng (không thêm byte ảnh).
  */
 import type { BaiKienThuc } from '../kien-thuc.ts';
 
@@ -14,6 +13,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Thịt bò tươi có màu đỏ tím trong túi hút chân không là bình thường [Q63]. Sau khi bạn mở túi, thịt bò thường đỏ tươi trở lại trong khoảng 15 đến 30 phút [Q63][V63]. Nước đỏ trong túi là nước tự nhiên của thịt lẫn chất đạm, không phải máu [Q63].',
   ngayDang: '2026-12-30',
   ngaySua: '2026-12-30',
+  duyet: { ngay: '2026-12-23', loi: 'Duyệt cả 5 bài' },
   anhChinh: {
     loai: 'anh',
     anh: 'phan-bo-dau-than-ngoai',

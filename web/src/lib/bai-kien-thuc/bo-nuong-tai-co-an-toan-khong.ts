@@ -1,9 +1,8 @@
 /**
  * bai-5-muc-chin (/kien-thuc/bo-nuong-tai-co-an-toan-khong)
- * NHÁP, CHƯA DUYỆT. Chữ: Claude viết nháp (22/12/2026), GPT-6.3-Astra viết lại hai lần qua cầu nối trên KiG1416 (lần 2 ngày
+ * Khánh duyệt chữ ngày 23/12/2026 ("Duyệt cả 5 bài"). Chữ: Claude viết nháp (22/12/2026), GPT-6.3-Astra viết lại hai lần qua cầu nối trên KiG1416 (lần 2 ngày
  * 23/12: dễ hiểu hơn, hợp GEO, không tên cơ quan hay nghiên cứu trong câu), Claude soát số, nguồn và các ý an toàn (23/12).
- * Chưa có `duyet` nên bài không bao giờ lên trang, kể cả sau ngày đăng: chỉ thêm `duyet` khi Khánh đã đọc trọn bản này
- * và trả lời duyệt. ngayDang theo lịch đăng 26/12/2026 đến 07/01/2027. Ảnh chính dùng lại ảnh đã dựng (không thêm byte ảnh).
+ * Sửa chữ thì bỏ `duyet` và xin Khánh duyệt lại bản mới. ngayDang theo lịch đăng 26/12/2026 đến 07/01/2027. Ảnh chính dùng lại ảnh đã dựng (không thêm byte ảnh).
  */
 import type { BaiKienThuc } from '../kien-thuc.ts';
 
@@ -14,6 +13,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Thịt bò nguyên miếng nướng tái thường ít có nguy cơ gây ngộ độc nếu bạn nướng xém đều mặt ngoài [Q47]. Mức an toàn được khuyến nghị là nướng đến khi giữa miếng thịt đạt 63°C rồi để thịt nghỉ 3 phút [Q45]. Thịt bò xay cần nấu tới 71°C, còn người dễ bị ngộ độc nên ăn thịt chín kỹ [Q45][Q50].',
   ngayDang: '2026-12-28',
   ngaySua: '2026-12-28',
+  duyet: { ngay: '2026-12-23', loi: 'Duyệt cả 5 bài' },
   anhChinh: {
     loai: 'anh',
     anh: 'phan-bo-dau-than-ngoai',

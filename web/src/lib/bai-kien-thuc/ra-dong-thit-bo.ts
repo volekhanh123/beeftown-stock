@@ -1,9 +1,8 @@
 /**
  * bai-7-ra-dong (/kien-thuc/ra-dong-thit-bo)
- * NHÁP, CHƯA DUYỆT. Chữ: Claude viết nháp (22/12/2026), GPT-6.3-Astra viết lại hai lần qua cầu nối trên KiG1416 (lần 2 ngày
+ * Khánh duyệt chữ ngày 23/12/2026 ("Duyệt cả 5 bài"). Chữ: Claude viết nháp (22/12/2026), GPT-6.3-Astra viết lại hai lần qua cầu nối trên KiG1416 (lần 2 ngày
  * 23/12: dễ hiểu hơn, hợp GEO, không tên cơ quan hay nghiên cứu trong câu), Claude soát số, nguồn và các ý an toàn (23/12).
- * Chưa có `duyet` nên bài không bao giờ lên trang, kể cả sau ngày đăng: chỉ thêm `duyet` khi Khánh đã đọc trọn bản này
- * và trả lời duyệt. ngayDang theo lịch đăng 26/12/2026 đến 07/01/2027. Ảnh chính dùng lại ảnh đã dựng (không thêm byte ảnh).
+ * Sửa chữ thì bỏ `duyet` và xin Khánh duyệt lại bản mới. ngayDang theo lịch đăng 26/12/2026 đến 07/01/2027. Ảnh chính dùng lại ảnh đã dựng (không thêm byte ảnh).
  */
 import type { BaiKienThuc } from '../kien-thuc.ts';
 
@@ -14,6 +13,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Cách an toàn nhất để rã đông thịt bò là để thịt trong ngăn mát tủ lạnh ở 4,4°C trở xuống [Q90]. Nếu cần nhanh hơn, bạn ngâm túi thịt kín trong nước lạnh và thay nước mỗi 30 phút [Q90]. Bạn cần nấu thịt bò ngay sau khi rã đông bằng nước lạnh hoặc lò vi sóng [Q90].',
   ngayDang: '2026-12-29',
   ngaySua: '2026-12-29',
+  duyet: { ngay: '2026-12-23', loi: 'Duyệt cả 5 bài' },
   anhChinh: {
     loai: 'so-lieu',
     anh: 'kt-thit-bo-mat-nhiet-do',

@@ -228,7 +228,7 @@ export interface BaiKienThuc {
 /** Mọi bài của mục, mỗi bài một file trong lib/bai-kien-thuc/ (thứ tự ở đây không quan trọng: baiDaDang tự xếp). */
 export const BAI_KIEN_THUC: readonly BaiKienThuc[] = [
   BAI_THIT_BO_MAT, BAI_U_UOT, BAI_THIT_NONG,
-  // Đợt 2 (26/12 đến 30/12/2026): chưa duyệt, chưa có `duyet` nên chưa lên trang.
+  // Đợt 2 (26/12 đến 30/12/2026): Khánh duyệt chữ 23/12, mỗi bài tự lên lúc 0 giờ ngày đăng.
   BAI_UOP, BAI_PHAN_NAO_NGON, BAI_MUC_CHIN, BAI_RA_DONG, BAI_MAU_TIM,
 ];
 

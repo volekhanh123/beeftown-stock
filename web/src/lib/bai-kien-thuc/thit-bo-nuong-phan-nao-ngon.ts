@@ -1,9 +1,8 @@
 /**
  * bai-4-phan-nao-ngon (/kien-thuc/thit-bo-nuong-phan-nao-ngon)
- * NHÁP, CHƯA DUYỆT. Chữ: Claude viết nháp (22/12/2026), GPT-6.3-Astra viết lại hai lần qua cầu nối trên KiG1416 (lần 2 ngày
+ * Khánh duyệt chữ ngày 23/12/2026 ("Duyệt cả 5 bài"). Chữ: Claude viết nháp (22/12/2026), GPT-6.3-Astra viết lại hai lần qua cầu nối trên KiG1416 (lần 2 ngày
  * 23/12: dễ hiểu hơn, hợp GEO, không tên cơ quan hay nghiên cứu trong câu), Claude soát số, nguồn và các ý an toàn (23/12).
- * Chưa có `duyet` nên bài không bao giờ lên trang, kể cả sau ngày đăng: chỉ thêm `duyet` khi Khánh đã đọc trọn bản này
- * và trả lời duyệt. ngayDang theo lịch đăng 26/12/2026 đến 07/01/2027. Ảnh chính dùng lại ảnh đã dựng (không thêm byte ảnh).
+ * Sửa chữ thì bỏ `duyet` và xin Khánh duyệt lại bản mới. ngayDang theo lịch đăng 26/12/2026 đến 07/01/2027. Ảnh chính dùng lại ảnh đã dựng (không thêm byte ảnh).
  */
 import type { BaiKienThuc } from '../kien-thuc.ts';
 
@@ -14,6 +13,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Thích thịt bò nướng mềm, ít béo, bạn chọn lõi vai bò [B2]. Thích vị béo thơm, bạn chọn đầu thăn ngoại hoặc dẻ sườn bò [B2]. Nếu thích miếng thịt dai giòn, đậm mùi bò, bạn chọn diềm thăn bò [B2].',
   ngayDang: '2026-12-27',
   ngaySua: '2026-12-27',
+  duyet: { ngay: '2026-12-23', loi: 'Duyệt cả 5 bài' },
   anhChinh: {
     loai: 'anh',
     anh: 'phan-bo-dau-than-ngoai',
