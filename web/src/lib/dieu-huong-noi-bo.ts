@@ -29,7 +29,7 @@ import type { TenBieuTuong } from './kho/bieu-tuong.ts';
 export const VAI_CRM = ['chu_so_huu', 'quan_ly', 'thu_ngan', 'marketing'] as const;
 /** Vai vào được kho (0017 / 0018) — khớp quyền 'xem' của QUYEN_KHO. */
 export const VAI_VAO_KHO = ['chu_so_huu', 'quan_ly', 'thu_kho', 'nhan_vien_quay', 'ke_toan'] as const;
-/** Bảy vai người (bốn vai CRM 0001, ba vai kho 0017) — không có tài khoản máy. Ai cũng xem được Video đào tạo (0117). */
+/** Bảy vai người (bốn vai CRM 0001, ba vai kho 0017) — không có tài khoản máy. Ai cũng xem được Video đào tạo (0117) và Thịt bán mỗi ngày (0137). */
 export const VAI_NGUOI = [...VAI_CRM, 'thu_kho', 'nhan_vien_quay', 'ke_toan'] as const;
 
 /** Trang Video đào tạo (0117, lib/video-dao-tao.ts). */
@@ -136,10 +136,22 @@ export const MUC_NOI_BO: readonly MucNoiBo[] = [
   { ma: 'kho', link: '/noi-bo/kho',
     ten: { vi: 'Kho', en: 'Inventory' }, ngan: { vi: 'Kho', en: 'Stock' },
     vai: VAI_VAO_KHO, bieuTuong: 'ton', nhom: null },
+  // Thịt bán mỗi ngày (0137, Khánh 23/12/2026): số miếng và gram của từng loại thịt, không tiền — bảy vai người, đúng
+  // các vai hàm kho_thit_ban_ngay cho đọc. Đứng sau Kho: vai chỉ-kho thấy Kho · Thịt bán · Đào tạo.
+  { ma: 'thit_ban', link: '/noi-bo/thit-ban',
+    ten: { vi: 'Thịt bán mỗi ngày', en: 'Meat sold per day' }, ngan: { vi: 'Thịt bán', en: 'Meat sold' },
+    vai: VAI_NGUOI, bieuTuong: 'bao_cao', nhom: 'nha_hang',
+    tuKhoa: { vi: 'hôm nay bán bao nhiêu miếng gram kg từng loại thịt iPOS', en: 'today pieces grams kg each cut sold iPOS' } },
+  // Hiệu suất quảng cáo (Khánh 23/12/2026): có tiền chi quảng cáo, chỉ chủ. PHẢI bằng VAI_XEM_QUANG_CAO của
+  // lib/quang-cao.ts, nơi trang tự chặn (test-noi-bo-quang-cao.mjs so hai danh sách).
+  { ma: 'quang_cao', link: '/noi-bo/quang-cao',
+    ten: { vi: 'Hiệu suất quảng cáo', en: 'Ad performance' }, ngan: { vi: 'Quảng cáo', en: 'Ads' },
+    vai: ['chu_so_huu'], bieuTuong: 'bao_cao', nhom: 'nha_hang',
+    tuKhoa: { vi: 'ads google facebook chi tiêu lượt bấm chỉ đường đặt bàn', en: 'google facebook spend clicks directions bookings' } },
   // Video đào tạo (0117): bảy vai người và học viên (0119), như policy video_dao_tao_doc — training là của mọi nhân
-  // viên, nên đây là mục nhà hàng duy nhất vai chỉ-kho thấy ngoài Kho (đứng SAU Kho: thanh của họ là Kho · Đào tạo),
-  // và là mục DUY NHẤT của học viên (một mục thì khung NoiBo không vẽ thanh menu). Chủ, quản lý sửa / xóa ngay trên
-  // trang (VAI_SUA_DAO_TAO, lib/video-dao-tao.ts).
+  // viên, nên cùng Thịt bán mỗi ngày là hai mục nhà hàng vai chỉ-kho thấy ngoài Kho (đứng SAU Kho: thanh của họ là
+  // Kho · Thịt bán · Đào tạo), và là mục DUY NHẤT của học viên (một mục thì khung NoiBo không vẽ thanh menu). Chủ,
+  // quản lý sửa / xóa ngay trên trang (VAI_SUA_DAO_TAO, lib/video-dao-tao.ts).
   { ma: 'dao_tao', link: DUONG_DAO_TAO,
     ten: { vi: 'Video đào tạo', en: 'Training videos' }, ngan: { vi: 'Đào tạo', en: 'Training' },
     vai: VAI_DAO_TAO, bieuTuong: 'video', nhom: 'nha_hang',

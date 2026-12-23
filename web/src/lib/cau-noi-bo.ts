@@ -255,6 +255,8 @@ export const CAU_EN: Readonly<Record<string, string>> = {
   'Không có quyền xử lý đơn mua thịt': 'You are not allowed to handle take-home orders',
   'Bước chuyển trạng thái đơn không hợp lệ': 'That order status change is not allowed',
   'Không thấy đơn này': 'This order could not be found',
+  // 0137 — thịt bán mỗi ngày (kho_thit_ban_ngay)
+  'Không có quyền xem số thịt bán của chi nhánh này': 'You are not allowed to see the meat sales of this branch',
   // 0126 — nhân viên nhận chat của Trang (tro_ly_ds_cuoc, tro_ly_xem_cuoc, tro_ly_nhan_cuoc, tro_ly_tra_cuoc, tro_ly_nv_gui,
   // tro_ly_nv_dang_go, tro_ly_dang_truc)
   'Không có quyền xem chat của Trang': 'You are not allowed to see the Trang chats',
