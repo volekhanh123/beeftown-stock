@@ -2,8 +2,7 @@
  * bai-8-mau-tim (/kien-thuc/thit-bo-hut-chan-khong-mau-tim)
  * Khánh duyệt chữ ngày 23/12/2026 ("Duyệt cả 5 bài"). Chữ: Claude viết nháp (22/12/2026), GPT-6.3-Astra viết lại hai lần qua cầu nối trên KiG1416 (lần 2 ngày
  * 23/12: dễ hiểu hơn, hợp GEO, không tên cơ quan hay nghiên cứu trong câu), Claude soát số, nguồn và các ý an toàn (23/12).
- * Sửa chữ thì bỏ `duyet` và xin Khánh duyệt lại bản mới. ngayDang theo lịch đăng 26/12/2026 đến 07/01/2027. Ảnh chính: ảnh mạng có giấy phép dùng thương mại không cần ghi tên (Khánh 24/12/2026 "Có thể tìm ảnh mạng, không
- * cần ghi minh hoạ nhé", "Tìm ảnh"), thư mục public/anh-bai; nguồn ở web/cong-cu/anh/NGUON-ANH-BAI.md. Đổi ảnh không đổi chữ bài.
+ * Sửa chữ thì bỏ `duyet` và xin Khánh duyệt lại bản mới. ngayDang theo lịch đăng 26/12/2026 đến 07/01/2027. Ảnh chính dùng lại ảnh đã dựng (không thêm byte ảnh).
  */
 import type { BaiKienThuc } from '../kien-thuc.ts';
 
@@ -17,10 +16,10 @@ export const BAI: BaiKienThuc = {
   duyet: { ngay: '2026-12-23', loi: 'Duyệt cả 5 bài' },
   anhChinh: {
     loai: 'anh',
-    anh: 'bai-hut-chan-khong',
-    khung: '3x2',
-    alt: 'Một miếng thịt bò sống nằm trong túi hút chân không trong suốt, mặt thịt đỏ có chỗ sẫm màu hơn, trên túi đọng vài giọt nước.',
-    nguonAnh: { tacGia: 'Toxic Smoker', giayPhep: 'kho-anh-mien-phi', trangGoc: 'https://unsplash.com/photos/raw-marbled-steak-vacuum-sealed-in-plastic-TDwxg8i8lfE', ngay: '2026-12-24' },
+    anh: 'phan-bo-dau-than-ngoai',
+    khung: '4x3',
+    alt: 'Một lát đầu thăn ngoại dày trong khay đen của Beeftown, thớ thịt đỏ xen vân mỡ trắng, góc khay dán tem cân của quán.',
+    nguonAnh: { tacGia: 'Beeftown', giayPhep: 'quan-dung', ngay: '2026-12-05' },
   },
   noiDung: [
     { loai: 'muc', id: 'vi-sao-thit-bo-trong-tui', chu: 'Vì sao thịt bò trong túi hút chân không có màu tím?' },

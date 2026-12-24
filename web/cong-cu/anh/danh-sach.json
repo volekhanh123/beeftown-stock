@@ -529,18 +529,6 @@
       "khung": {
         "4x5": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
       }
-    },
-    "bai-hut-chan-khong": {
-      "mo_ta": "Ảnh chính của bài Thịt bò hút chân không màu tím có sao không? (/kien-thuc/thit-bo-hut-chan-khong-mau-tim): một miếng bò sống trong túi hút chân không trong suốt.",
-      "nguon": {
-        "tu": "Kho ảnh miễn phí, trang gốc https://unsplash.com/photos/raw-marbled-steak-vacuum-sealed-in-plastic-TDwxg8i8lfE (tác giả Toxic Smoker); chụp bản hiện trên trang gốc bằng trình duyệt cloud ngày 24/12/2026, không tải bản gốc",
-        "cong_cu": "Ảnh chụp thật của người khác, giấy phép cho dùng thương mại không cần ghi tên, kiểm trên trang của ảnh ngày 24/12/2026 — web/cong-cu/anh/NGUON-ANH-BAI.md; không qua công cụ tạo ảnh",
-        "da_chon": "Khánh 24/12/2026: \"Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé\", rồi \"Tìm ảnh\" (thẻ chọn ảnh của việc bài kiến thức)"
-      },
-      "goc": "bai-hut-chan-khong-3x2.png",
-      "khung": {
-        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
-      }
     }
   },
   "du_phong": {

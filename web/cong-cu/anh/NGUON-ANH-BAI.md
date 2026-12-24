@@ -18,11 +18,11 @@ Thư mục riêng `public/anh-bai/` có trần 8 MB riêng (thư mục `public/a
 | `bai-uop-thit` | Ướp thịt bò nướng thế nào cho mềm? (26/12/2026) | Các đĩa thịt đã ướp trên bàn gỗ, nhìn từ trên xuống | Luis Becerra Fotógrafo, Pexels License: https://www.pexels.com/photo/raw-meat-on-ceramic-plates-5774148/ (bản gốc 6000 × 4000) | Bản 1080 × 720 của trang ảnh (cắt 3:2 giữa), chụp bằng trình duyệt cloud ở cỡ 1:1 |
 | `bai-cac-phan-thit` | Thịt bò nướng phần nào ngon? (27/12/2026) | Nhiều miếng bò sống của các phần khác nhau trên nền đá xám | Sergey Kotenev, Unsplash License: https://unsplash.com/photos/a-group-of-raw-meats-on-a-table--47X0XodINg | Như trên, 1080 × 720 |
 | `bai-bo-tai` | Bò nướng tái có an toàn không? (28/12/2026) | Miếng bò nướng trong khay kim loại đen, các lát cắt ruột còn hồng | Stu Moffat, Unsplash License: https://unsplash.com/photos/sliced-meat-on-black-tray-FtS1PZ-cppw | Bản 1600 × 2000 của trang ảnh, chụp bốn mảnh ở tỷ lệ 2× rồi ghép, 1584 × 1984 |
-| `bai-hut-chan-khong` | Thịt bò hút chân không màu tím có sao không? (30/12/2026) | Một miếng bò sống trong túi hút chân không trong suốt | Toxic Smoker, Unsplash License: https://unsplash.com/photos/raw-marbled-steak-vacuum-sealed-in-plastic-TDwxg8i8lfE | Như ảnh đầu, 1080 × 720 |
 
 Tìm thêm ngày 24/12/2026 mà không dùng: ảnh bò hút chân không có logo siêu thị trên tem (Unsplash ZzmWhOtsNJQ); ảnh thịt ướp
 trong bát kém rõ (Pexels 24738513); ảnh khay bò tái cắt chéo ức bò quá chín cho bài tái (Unsplash XY-V_o-ykuk). Trên các kho
-miễn phí không có ảnh bò hút chân không thật sự ngả tím; ảnh đang dùng là bò trong túi hút chân không, có chỗ sẫm màu.
+miễn phí không có ảnh bò hút chân không thật sự ngả tím. Ảnh bò trong túi hút chân không (Unsplash TDwxg8i8lfE) không dùng: thịt đỏ
+tươi, trông như đang rã đông. Khánh chọn ngày 24/12/2026 ("1"): bài thịt màu tím (30/12) giữ ảnh khay của quán `phan-bo-dau-than-ngoai`.
 
 ## Ảnh gốc để dựng lại
 

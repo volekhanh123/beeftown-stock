@@ -170,7 +170,7 @@ const ANH_KIEN_THUC = ['kt-thit-bo-mat-tam-thit', 'kt-thit-bo-mat-nhiet-do'];
 // Ảnh chính của bài kiến thức lấy từ kho ảnh miễn phí (24/12/2026; Khánh: "Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé",
 // "Tìm ảnh"): ảnh chụp thật của người khác, giấy phép dùng thương mại không cần ghi tên, minhHoa: false, không nhãn. Id bắt đầu
 // bằng "bai-", file ở thư mục riêng public/anh-bai (trần 8 MB riêng). Nguồn: web/cong-cu/anh/NGUON-ANH-BAI.md. Khung theo ảnh.
-const ANH_BAI_MANG_KHUNG = { 'bai-uop-thit': '3x2', 'bai-cac-phan-thit': '3x2', 'bai-bo-tai': '4x5', 'bai-hut-chan-khong': '3x2' };
+const ANH_BAI_MANG_KHUNG = { 'bai-uop-thit': '3x2', 'bai-cac-phan-thit': '3x2', 'bai-bo-tai': '4x5' };
 const ANH_BAI_MANG = Object.keys(ANH_BAI_MANG_KHUNG);
 // Ảnh đang đặt trên trang và khung của từng ảnh. Ảnh dự phòng (chưa đặt ở đâu nên không dựng): mon-an-chia-se (rời
 // trang chủ 08/12/2026, khối Cả bữa đổi sang ô món), dau-trang-cat-bo (rời màn đầu trang chủ 14/12/2026), hero-vi-gas, bo-van-mo-can, bua-an-cung-ban (rời trang chủ
@@ -222,7 +222,7 @@ const CO_GOC = {
   // Hai hình số liệu của bài 1 kiến thức (15/12/2026): PNG 2160 × 2700 của bộ infographic, đúng 4:5.
   'kt-thit-bo-mat-tam-thit-4x5.png': [2160, 2700], 'kt-thit-bo-mat-nhiet-do-4x5.png': [2160, 2700],
   // Ảnh chính của bài từ kho ảnh miễn phí (24/12/2026): bản hiện trên trang gốc chụp bằng trình duyệt cloud (NGUON-ANH-BAI.md).
-  'bai-uop-thit-3x2.png': [1080, 720], 'bai-cac-phan-thit-3x2.png': [1080, 720], 'bai-hut-chan-khong-3x2.png': [1080, 720],
+  'bai-uop-thit-3x2.png': [1080, 720], 'bai-cac-phan-thit-3x2.png': [1080, 720],
   'bai-bo-tai-4x5.png': [1584, 1984],
 };
 

@@ -85,7 +85,7 @@ export type IdAnh = 'dau-trang-ban-nuong' | 'dau-trang-cat-bo' | 'hero-vi-gas' |
   | 'quay-chon-bo' | 'mua-thit-mat' | 'mua-thit-dong-lanh' | 'mua-kim-chi'
   | 'mat-tien' | 'tu-ben-kia-duong' | 'bien-hieu' | 'quay-tu-thit'
   | 'kt-thit-bo-mat-tam-thit' | 'kt-thit-bo-mat-nhiet-do'
-  | 'bai-uop-thit' | 'bai-cac-phan-thit' | 'bai-bo-tai' | 'bai-hut-chan-khong';
+  | 'bai-uop-thit' | 'bai-cac-phan-thit' | 'bai-bo-tai';
 
 export interface MoTaAnh {
   /**
@@ -482,14 +482,6 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
       vi: 'Miếng thịt bò nướng trong khay kim loại đen, các lát đã cắt cho thấy ruột thịt còn hồng và mặt ngoài xém nâu.',
       en: 'A grilled beef steak in a black metal tray, with cut slices showing a pink centre and a browned outside.',
       ko: '검은 금속 트레이에 구운 소고기 스테이크가 있고, 잘라 낸 조각에서 속은 분홍빛, 겉은 갈색으로 구워진 것이 보여요.',
-    },
-  },
-  'bai-hut-chan-khong': {
-    minhHoa: false,
-    alt: {
-      vi: 'Một miếng thịt bò sống nằm trong túi hút chân không trong suốt, mặt thịt đỏ có chỗ sẫm màu hơn, trên túi đọng vài giọt nước.',
-      en: 'A raw beef steak in a clear vacuum sealed bag, red with some darker areas, with drops of water on the bag.',
-      ko: '투명한 진공 포장 봉지 안의 생소고기 한 덩이로, 붉은 살에 조금 더 짙은 부분이 있고 봉지에 물방울이 맺혀 있어요.',
     },
   },
 };
