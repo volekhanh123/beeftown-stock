@@ -35,7 +35,7 @@
  *      tao-co-anh.py, rồi thêm id vào các danh sách chép tay của crm/test/test-cong-khai-anh.mjs (ANH_DA_DAT, CO_GOC…).
  *      Ảnh đã có của trang khác (vd. ảnh khay phan-bo-… làm ảnh chính): không thêm ảnh mới, thêm các cỡ còn thiếu vào
  *      khung đó (danh sách cỡ là hợp của hai nơi; trình duyệt vẫn chọn theo sizes của từng trang).
- *      Ảnh mạng: chỉ ảnh công cộng, CC0 hoặc ảnh kho cho dùng thương mại không cần ghi tên; mỗi ảnh một dòng nguon_anh.csv
+ *      Ảnh mạng: chỉ ảnh công cộng, CC0 hoặc ảnh kho cho dùng thương mại không cần ghi tên; mỗi ảnh một dòng web/cong-cu/anh/NGUON-ANH-BAI.md
  *      của bài ngoài repo. Không ảnh CC BY, CC BY-SA, ảnh báo, ảnh đối thủ.
  *   3. Mỗi số lên bài: Claude mở nguồn gốc kiểm trước (kế hoạch mục 1), số mang mã nguồn [K5] trong chữ, nguồn có trong
  *      danh sách `nguon` của bài. kiemTraBai() bắt mã nguồn thiếu, nguồn không ai dẫn, gạch ngang, chữ cấm, ảnh chưa dựng.
@@ -125,7 +125,7 @@ export type GiayPhepAnh =
   | 'quan-dung'       // hình quán tự dựng: hình số liệu (chữ và số dựng bằng code, hình màu nước GPT vẽ không chữ)
   | 'cong-cong'       // tài sản công cộng (public domain), vd. ảnh của cơ quan Chính phủ Mỹ: kiểm từng ảnh
   | 'cc0'             // CC0 1.0
-  | 'kho-anh-mien-phi'; // ảnh kho cho dùng thương mại không cần ghi tên; tên kho và link chỉ ghi trong nguon_anh.csv
+  | 'kho-anh-mien-phi'; // ảnh kho cho dùng thương mại không cần ghi tên; tên kho và link chỉ ghi trong web/cong-cu/anh/NGUON-ANH-BAI.md
 
 /** Nguồn của một ảnh: nằm trong file bài, không in lên ảnh. */
 export interface NguonAnh {

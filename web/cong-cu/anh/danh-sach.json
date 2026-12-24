@@ -493,6 +493,54 @@
       "khung": {
         "4x5": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
       }
+    },
+    "bai-uop-thit": {
+      "mo_ta": "Ảnh chính của bài Ướp thịt bò nướng thế nào cho mềm? (/kien-thuc/cach-uop-thit-bo-nuong): ba đĩa thịt đã ướp trên bàn gỗ, nhìn từ trên xuống.",
+      "nguon": {
+        "tu": "Kho ảnh miễn phí, trang gốc https://www.pexels.com/photo/raw-meat-on-ceramic-plates-5774148/ (tác giả Luis Becerra Fotógrafo); chụp bản hiện trên trang gốc bằng trình duyệt cloud ngày 24/12/2026, không tải bản gốc",
+        "cong_cu": "Ảnh chụp thật của người khác, giấy phép cho dùng thương mại không cần ghi tên, kiểm trên trang của ảnh ngày 24/12/2026 — web/cong-cu/anh/NGUON-ANH-BAI.md; không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 24/12/2026: \"Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé\", rồi \"Tìm ảnh\" (thẻ chọn ảnh của việc bài kiến thức)"
+      },
+      "goc": "bai-uop-thit-3x2.png",
+      "khung": {
+        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
+      }
+    },
+    "bai-cac-phan-thit": {
+      "mo_ta": "Ảnh chính của bài Thịt bò nướng phần nào ngon? (/kien-thuc/thit-bo-nuong-phan-nao-ngon): bảy miếng thịt bò sống của các phần khác nhau xếp hàng trên nền đá xám.",
+      "nguon": {
+        "tu": "Kho ảnh miễn phí, trang gốc https://unsplash.com/photos/a-group-of-raw-meats-on-a-table--47X0XodINg (tác giả Sergey Kotenev); chụp bản hiện trên trang gốc bằng trình duyệt cloud ngày 24/12/2026, không tải bản gốc",
+        "cong_cu": "Ảnh chụp thật của người khác, giấy phép cho dùng thương mại không cần ghi tên, kiểm trên trang của ảnh ngày 24/12/2026 — web/cong-cu/anh/NGUON-ANH-BAI.md; không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 24/12/2026: \"Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé\", rồi \"Tìm ảnh\" (thẻ chọn ảnh của việc bài kiến thức)"
+      },
+      "goc": "bai-cac-phan-thit-3x2.png",
+      "khung": {
+        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
+      }
+    },
+    "bai-bo-tai": {
+      "mo_ta": "Ảnh chính của bài Bò nướng tái có an toàn không? (/kien-thuc/bo-nuong-tai-co-an-toan-khong): miếng bò nướng trong khay kim loại đen, các lát cắt ruột còn hồng.",
+      "nguon": {
+        "tu": "Kho ảnh miễn phí, trang gốc https://unsplash.com/photos/sliced-meat-on-black-tray-FtS1PZ-cppw (tác giả Stu Moffat); chụp bản hiện trên trang gốc bằng trình duyệt cloud ngày 24/12/2026, không tải bản gốc",
+        "cong_cu": "Ảnh chụp thật của người khác, giấy phép cho dùng thương mại không cần ghi tên, kiểm trên trang của ảnh ngày 24/12/2026 — web/cong-cu/anh/NGUON-ANH-BAI.md; không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 24/12/2026: \"Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé\", rồi \"Tìm ảnh\" (thẻ chọn ảnh của việc bài kiến thức)"
+      },
+      "goc": "bai-bo-tai-4x5.png",
+      "khung": {
+        "4x5": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
+      }
+    },
+    "bai-hut-chan-khong": {
+      "mo_ta": "Ảnh chính của bài Thịt bò hút chân không màu tím có sao không? (/kien-thuc/thit-bo-hut-chan-khong-mau-tim): một miếng bò sống trong túi hút chân không trong suốt.",
+      "nguon": {
+        "tu": "Kho ảnh miễn phí, trang gốc https://unsplash.com/photos/raw-marbled-steak-vacuum-sealed-in-plastic-TDwxg8i8lfE (tác giả Toxic Smoker); chụp bản hiện trên trang gốc bằng trình duyệt cloud ngày 24/12/2026, không tải bản gốc",
+        "cong_cu": "Ảnh chụp thật của người khác, giấy phép cho dùng thương mại không cần ghi tên, kiểm trên trang của ảnh ngày 24/12/2026 — web/cong-cu/anh/NGUON-ANH-BAI.md; không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 24/12/2026: \"Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé\", rồi \"Tìm ảnh\" (thẻ chọn ảnh của việc bài kiến thức)"
+      },
+      "goc": "bai-hut-chan-khong-3x2.png",
+      "khung": {
+        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
+      }
     }
   },
   "du_phong": {

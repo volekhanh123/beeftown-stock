@@ -167,6 +167,11 @@ const ANH_DAU_TRANG = ['dau-trang-ban-nuong'];
 // code, minhHoa: false (tranh màu nước không giống ảnh chụp). Khung 4:5, dựng đúng cỡ của bài (CO_ANH_BAI). Alt vi chép từng chữ
 // alt trong file bài; alt nói hình so cái gì (số nằm ở bảng số gập dưới hình), nên không theo luật câu tả ảnh món (đếm, món phụ).
 const ANH_KIEN_THUC = ['kt-thit-bo-mat-tam-thit', 'kt-thit-bo-mat-nhiet-do'];
+// Ảnh chính của bài kiến thức lấy từ kho ảnh miễn phí (24/12/2026; Khánh: "Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé",
+// "Tìm ảnh"): ảnh chụp thật của người khác, giấy phép dùng thương mại không cần ghi tên, minhHoa: false, không nhãn. Id bắt đầu
+// bằng "bai-", file ở thư mục riêng public/anh-bai (trần 8 MB riêng). Nguồn: web/cong-cu/anh/NGUON-ANH-BAI.md. Khung theo ảnh.
+const ANH_BAI_MANG_KHUNG = { 'bai-uop-thit': '3x2', 'bai-cac-phan-thit': '3x2', 'bai-bo-tai': '4x5', 'bai-hut-chan-khong': '3x2' };
+const ANH_BAI_MANG = Object.keys(ANH_BAI_MANG_KHUNG);
 // Ảnh đang đặt trên trang và khung của từng ảnh. Ảnh dự phòng (chưa đặt ở đâu nên không dựng): mon-an-chia-se (rời
 // trang chủ 08/12/2026, khối Cả bữa đổi sang ô món), dau-trang-cat-bo (rời màn đầu trang chủ 14/12/2026), hero-vi-gas, bo-van-mo-can, bua-an-cung-ban (rời trang chủ
 // 07/12/2026), quay-chon-bo (rời màn đầu trang chủ và bước 3 Đến Beeftown 07/12/2026), bo-xeo-vi, bo-cat-lat (cùng đợt
@@ -187,6 +192,8 @@ const ANH_DA_DAT = {
   'tu-ben-kia-duong': ['4x3'], 'bien-hieu': ['4x3'], 'quay-tu-thit': ['4x3'],
   // Hình số liệu của bài kiến thức: dọc 4:5.
   ...Object.fromEntries(ANH_KIEN_THUC.map(id => [id, ['4x5']])),
+  // Ảnh chính của bài kiến thức từ kho ảnh miễn phí (public/anh-bai).
+  ...Object.fromEntries(ANH_BAI_MANG.map(id => [id, [ANH_BAI_MANG_KHUNG[id]]])),
 };
 // Cỡ thật của các file gốc (để ngoài repo) — chép tay từ file. Bảy PNG của ChatGPT; 24 ảnh món của trang Thực đơn
 // (22 ảnh ChatGPT vẽ lại từ ảnh quán chụp, PNG nền trắng vuông 1200 px từ 14/12/2026; 2 ảnh ChatGPT vẽ 12/12/2026 vuông 1024 px).
@@ -214,12 +221,15 @@ const CO_GOC = {
   'tu-ben-kia-duong-4x3.jpg': [1288, 966], 'bien-hieu-4x3.jpg': [2000, 1500],
   // Hai hình số liệu của bài 1 kiến thức (15/12/2026): PNG 2160 × 2700 của bộ infographic, đúng 4:5.
   'kt-thit-bo-mat-tam-thit-4x5.png': [2160, 2700], 'kt-thit-bo-mat-nhiet-do-4x5.png': [2160, 2700],
+  // Ảnh chính của bài từ kho ảnh miễn phí (24/12/2026): bản hiện trên trang gốc chụp bằng trình duyệt cloud (NGUON-ANH-BAI.md).
+  'bai-uop-thit-3x2.png': [1080, 720], 'bai-cac-phan-thit-3x2.png': [1080, 720], 'bai-hut-chan-khong-3x2.png': [1080, 720],
+  'bai-bo-tai-4x5.png': [1584, 1984],
 };
 
 // ===========================================================================
 await nhom('1 · DANH MỤC ẢNH: ĐÚNG 48 ID, CỜ MINH HỌA, ALT BA THỨ TIẾNG TẢ ĐÚNG ẢNH', async () => {
   const idKhai = (doc(SRC, 'lib', 'anh.ts').match(/export\s+type\s+IdAnh\s*=\s*([^;]+);/)?.[1].match(/'([^']+)'/g) ?? []).map(s => s.slice(1, -1));
-  const mong = [...ANH_AI, ...ANH_THAT, ...ANH_QUAN, ...ANH_TU_THIT, ...ANH_BEP, ...ANH_DAU_TRANG, ...ANH_MON_THAT, ...ANH_KIEN_THUC].sort();
+  const mong = [...ANH_AI, ...ANH_THAT, ...ANH_QUAN, ...ANH_TU_THIT, ...ANH_BEP, ...ANH_DAU_TRANG, ...ANH_MON_THAT, ...ANH_KIEN_THUC, ...ANH_BAI_MANG].sort();
   ok(`IdAnh khai đúng ${mong.length} id: ${mong.join(', ')}`, JSON.stringify([...idKhai].sort()) === JSON.stringify(mong), idKhai.join(', '));
   ok('DANH_MUC_ANH có đúng các id đó', JSON.stringify(Object.keys(DANH_MUC_ANH).sort()) === JSON.stringify(mong), Object.keys(DANH_MUC_ANH).join(', '));
 
@@ -277,6 +287,14 @@ await nhom('1 · DANH MỤC ẢNH: ĐÚNG 48 ID, CỜ MINH HỌA, ALT BA THỨ T
          !CHU_VIET.test(mt.alt?.en ?? 'ă') && /[가-힣]/.test(mt.alt?.ko ?? '') && /요\.$/.test(mt.alt?.ko ?? '') && !CHU_VIET.test(mt.alt?.ko ?? 'ă'),
          `${mt.alt?.en} · ${mt.alt?.ko}`);
       continue;
+    }
+    if (ANH_BAI_MANG.includes(id)) {
+      // Ảnh chính của bài từ kho ảnh: alt vi là chữ của file bài (HinhKienThuc đưa hinh.alt vào <Anh alt>), và đúng ảnh
+      // chính của đúng một bài; các luật câu tả ảnh món bên dưới vẫn áp dụng (không nói là của quán, không đếm…).
+      const altBai = BAI_KIEN_THUC.filter(b => b.anhChinh?.anh === id).map(b => b.anhChinh.alt);
+      ok(`${id}: là ảnh chính của đúng một bài, alt vi chép đúng từng chữ alt của file bài, khung ${ANH_BAI_MANG_KHUNG[id]}`,
+         altBai.length === 1 && altBai[0] === mt.alt?.vi && BAI_KIEN_THUC.find(b => b.anhChinh?.anh === id).anhChinh.khung === ANH_BAI_MANG_KHUNG[id],
+         `${altBai.join(' | ')} · ${mt.alt?.vi}`);
     }
     for (const nn of NGON_NGU) {
       const a = mt.alt?.[nn];
@@ -412,6 +430,18 @@ await nhom('2 · danh-sach.json: NGUỒN ĐÚNG SỰ THẬT, KHÔNG PHÓNG TO �
            && /ChatGPT/.test(nguon), JSON.stringify(mt.nguon));
       ok(`${id}: mô tả gọi đúng tên và mã món ${ma} (${DANH_MUC_ANH[id]?.alt?.vi})`,
          typeof mt.mo_ta === 'string' && mt.mo_ta.startsWith(`${DANH_MUC_ANH[id]?.alt?.vi} (${ma}):`), mt.mo_ta);
+    } else if (ANH_BAI_MANG.includes(id)) {
+      // Ảnh kho miễn phí của bài kiến thức (24/12/2026): nguồn ghi trang gốc https của kho, tác giả, ngày kiểm giấy phép,
+      // tệp nguồn NGUON-ANH-BAI.md, không qua công cụ tạo ảnh, và lời Khánh.
+      ok(`${id}: nguồn ghi kho ảnh miễn phí (trang gốc https, tác giả), giấy phép kiểm ngày 24/12/2026, trỏ tới NGUON-ANH-BAI.md, không ChatGPT / Codex, lời Khánh 24/12/2026; mô tả trỏ tới bài`,
+         /^Kho ảnh miễn phí, trang gốc https:\/\/(?:www\.pexels\.com\/photo\/|unsplash\.com\/photos\/)\S+ \(tác giả [^)]+\)/.test(mt.nguon?.tu ?? '')
+           && /không cần ghi tên, kiểm trên trang của ảnh ngày 24\/12\/2026 — web\/cong-cu\/anh\/NGUON-ANH-BAI\.md; không qua công cụ tạo ảnh$/.test(mt.nguon?.cong_cu ?? '')
+           && /Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé/.test(mt.nguon?.da_chon ?? '') && /Tìm ảnh/.test(mt.nguon?.da_chon ?? '')
+           && !/ChatGPT|Codex/.test(nguon) && /\/kien-thuc\/[a-z0-9]+(?:-[a-z0-9]+)*/.test(mt.mo_ta ?? ''), JSON.stringify(mt.nguon));
+      const bai = BAI_KIEN_THUC.find(b => b.anhChinh?.anh === id);
+      ok(`${id}: file bài ghi nguồn ảnh kho miễn phí, cùng trang gốc với danh-sach.json, tác giả có trong nguồn`,
+         bai?.anhChinh.nguonAnh.giayPhep === 'kho-anh-mien-phi' && (mt.nguon?.tu ?? '').includes(`trang gốc ${bai.anhChinh.nguonAnh.trangGoc} (tác giả ${bai.anhChinh.nguonAnh.tacGia})`)
+           && bai.anhChinh.nguonAnh.ghiTenTrenTrang !== true, JSON.stringify(bai?.anhChinh.nguonAnh));
     } else if (ANH_KIEN_THUC.includes(id)) {
       // Hình số liệu của bài kiến thức: nguồn nói thật — bộ infographic của bài (ngoài repo), tranh ChatGPT vẽ, chữ dựng bằng
       // code, lời Khánh duyệt bài; mô tả trỏ tới đường dẫn bài.
@@ -608,6 +638,27 @@ await nhom('3 · ẢNH ĐÃ DỰNG KHỚP VỚI CHỖ DÙNG; KHÔNG ẢNH CHẾT
   const gitPng = execFileSync('git', ['ls-files', '-co', '--exclude-standard', 'web/public/anh', 'web/cong-cu/anh'], { cwd: GOC, encoding: 'utf8' })
     .split('\n').filter(f => /\.(png|jpe?g)$/i.test(f));
   ok('Git không thấy ảnh gốc (PNG, JPG) nào trong web/public/anh và web/cong-cu/anh', gitPng.length === 0, gitPng.join(', '));
+
+  // Thư mục ảnh của bài kiến thức (24/12/2026): chỉ ảnh "bai-…", cùng luật file, trần 8 MB riêng; ảnh "bai-…" không nằm ở public/anh.
+  const THU_MUC_BAI = join(WEB, 'public', 'anh-bai');
+  const tepBai = existsSync(THU_MUC_BAI) ? readdirSync(THU_MUC_BAI) : [];
+  ok(`web/public/anh-bai chỉ có .avif và .webp của ảnh "bai-…" (${tepBai.length} file)`, tepBai.length > 0 && tepBai.every(f => /^bai-[a-z0-9-]+-\d+x\d+-\d+\.(avif|webp)$/.test(f)),
+     tepBai.filter(f => !/^bai-[a-z0-9-]+-\d+x\d+-\d+\.(avif|webp)$/.test(f)).join(', '));
+  ok('web/public/anh không có file của ảnh "bai-…" (ảnh bài ở thư mục riêng)', !tep.some(f => f.startsWith('bai-')), tep.filter(f => f.startsWith('bai-')).join(', '));
+  const coTepBai = tepBai.map(f => [f, statSync(join(THU_MUC_BAI, f)).size]);
+  const tongBai = coTepBai.reduce((t, [, n]) => t + n, 0);
+  ok('web/public/anh-bai: mỗi file ≤ 300 KB', coTepBai.every(([, n]) => n <= 300 * 1024), coTepBai.filter(([, n]) => n > 300 * 1024).map(([f]) => f).join(', '));
+  ok(`web/public/anh-bai: cả thư mục ${(tongBai / 1024 / 1024).toFixed(2).replace('.', ',')} MB ≤ 8 MB (trần riêng)`, tongBai <= 8 * 1024 * 1024, String(tongBai));
+  ok('lib/anh.ts: thuMucAnh đưa id "bai-…" vào /anh-bai/, id khác vào /anh/; duongDanAnh dùng thuMucAnh',
+     /export function thuMucAnh\(id: IdAnh\): 'anh' \| 'anh-bai' \{\s*return id\.startsWith\('bai-'\) \? 'anh-bai' : 'anh';/.test(doc(SRC, 'lib', 'anh.ts'))
+       && /return `\/\$\{thuMucAnh\(id\)\}\/\$\{id\}-\$\{khung\}-\$\{rong\}\.\$\{duoi\}`;/.test(doc(SRC, 'lib', 'anh.ts')));
+  ok('tao-co-anh.py: id "bai-…" xuất vào public/anh-bai, trần 8 MB tính riêng từng thư mục',
+     /THU_MUC_RA_BAI = THU_MUC_WEB \/ 'public' \/ 'anh-bai'/.test(doc(WEB, 'cong-cu', 'anh', 'tao-co-anh.py'))
+       && /TIEN_TO_ANH_BAI = 'bai-'/.test(doc(WEB, 'cong-cu', 'anh', 'tao-co-anh.py'))
+       && /for ten, t in tong\.items\(\):\s*if t > TOI_DA_TONG:/.test(doc(WEB, 'cong-cu', 'anh', 'tao-co-anh.py')));
+  const gitPngBai = execFileSync('git', ['ls-files', '-co', '--exclude-standard', 'web/public/anh-bai'], { cwd: GOC, encoding: 'utf8' })
+    .split('\n').filter(f => f && !/\.(avif|webp)$/.test(f));
+  ok('Git chỉ thấy .avif và .webp trong web/public/anh-bai', gitPngBai.length === 0, gitPngBai.join(', '));
 });
 
 // ===========================================================================
