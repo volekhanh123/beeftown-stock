@@ -122,4 +122,13 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
   'kt-thit-bo-mat-nhiet-do': {
     '4x5': { rong: 1080, cao: 1350, cac: [720, 800, 1080], mau: '#E5C8BC' },
   },
+  'bai-uop-thit': {
+    '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#9F785A' },
+  },
+  'bai-cac-phan-thit': {
+    '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#D1C1C0' },
+  },
+  'bai-bo-tai': {
+    '4x5': { rong: 1080, cao: 1350, cac: [720, 800, 1080], mau: '#40271D' },
+  },
 };

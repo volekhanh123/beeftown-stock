@@ -84,7 +84,8 @@ export type IdAnh = 'dau-trang-ban-nuong' | 'dau-trang-cat-bo' | 'hero-vi-gas' |
   | 'phan-bo-loi-vai-nguyen-gan'
   | 'quay-chon-bo' | 'mua-thit-mat' | 'mua-thit-dong-lanh' | 'mua-kim-chi'
   | 'mat-tien' | 'tu-ben-kia-duong' | 'bien-hieu' | 'quay-tu-thit'
-  | 'kt-thit-bo-mat-tam-thit' | 'kt-thit-bo-mat-nhiet-do';
+  | 'kt-thit-bo-mat-tam-thit' | 'kt-thit-bo-mat-nhiet-do'
+  | 'bai-uop-thit' | 'bai-cac-phan-thit' | 'bai-bo-tai';
 
 export interface MoTaAnh {
   /**
@@ -454,6 +455,35 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
       ko: '상온에 둔 갓 도축한 소고기, 냉장 소고기, 냉동 소고기를 온도별로 비교한 그림이에요.',
     },
   },
+
+  // --- Ảnh chính của bài kiến thức (id "bai-…", thư mục public/anh-bai, 24/12/2026) -----------------------------------
+  // Khánh 24/12/2026: "Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé". Ảnh chụp thật của người khác trên kho ảnh cho dùng
+  // thương mại không cần ghi tên (giấy phép kiểm trên trang của từng ảnh, nguồn ở web/cong-cu/anh/NGUON-ANH-BAI.md). Không nhãn,
+  // alt chỉ tả thứ nhìn thấy, không nói là thịt hay món của quán.
+  'bai-uop-thit': {
+    minhHoa: false,
+    alt: {
+      vi: 'Các đĩa thịt đã ướp trên bàn gỗ nhìn từ trên xuống: miếng ướp sốt nâu rắc mè, miếng ướp sốt đỏ và thịt thái mỏng ướp cùng hành tây, cà rốt thái sợi.',
+      en: 'Plates of marinated meat on a wooden table seen from above: pieces in a brown sauce with sesame, pieces in a red sauce, and thin slices with onion and shredded carrot.',
+      ko: '나무 식탁 위 양념한 고기 접시들을 위에서 본 모습으로, 깨를 뿌린 갈색 양념 고기, 빨간 양념 고기, 양파와 채 썬 당근을 올린 얇은 고기가 있어요.',
+    },
+  },
+  'bai-cac-phan-thit': {
+    minhHoa: false,
+    alt: {
+      vi: 'Nhiều miếng thịt bò sống thuộc các phần khác nhau xếp thành hàng trên nền đá xám, vân mỡ trắng nhiều ít khác nhau, bên cạnh có tỏi, tiêu và muối.',
+      en: 'Raw beef cuts of different kinds in a row on a grey stone surface, each with a different amount of white marbling, next to garlic, peppercorns and salt.',
+      ko: '회색 돌 위에 부위가 다른 생소고기 여러 조각이 한 줄로 놓여 있고, 흰 마블링의 양이 조금씩 달라요. 옆에 마늘, 통후추, 소금이 있어요.',
+    },
+  },
+  'bai-bo-tai': {
+    minhHoa: false,
+    alt: {
+      vi: 'Miếng thịt bò nướng trong khay kim loại đen, các lát đã cắt cho thấy ruột thịt còn hồng và mặt ngoài xém nâu.',
+      en: 'A grilled beef steak in a black metal tray, with cut slices showing a pink centre and a browned outside.',
+      ko: '검은 금속 트레이에 구운 소고기 스테이크가 있고, 잘라 낸 조각에서 속은 분홍빛, 겉은 갈색으로 구워진 것이 보여요.',
+    },
+  },
 };
 
 /**
@@ -524,8 +554,14 @@ export function coAnh(id: IdAnh, khung: string): CoAnh | null {
   return (ANH_TAO_SAN as Readonly<Record<string, Readonly<Record<string, CoAnh>>>>)[id]?.[khung] ?? null;
 }
 
+/** Thư mục của một ảnh: ảnh bài kiến thức (id "bai-…") ở /anh-bai/ (trần 8 MB riêng, 24/12/2026), mọi ảnh khác ở /anh/.
+ *  Cùng quy ước với thu_muc_cua của web/cong-cu/anh/tao-co-anh.py. */
+export function thuMucAnh(id: IdAnh): 'anh' | 'anh-bai' {
+  return id.startsWith('bai-') ? 'anh-bai' : 'anh';
+}
+
 export function duongDanAnh(id: IdAnh, khung: string, rong: number, duoi: 'avif' | 'webp'): string {
-  return `/anh/${id}-${khung}-${rong}.${duoi}`;
+  return `/${thuMucAnh(id)}/${id}-${khung}-${rong}.${duoi}`;
 }
 
 export function srcsetAnh(id: IdAnh, khung: string, duoi: 'avif' | 'webp'): string {

@@ -258,6 +258,9 @@ node_modules/
 # Ảnh minh họa món (luôn kèm dòng "Ảnh minh họa" trên trang) — cỡ đã dựng sẵn
 !/web/public/anh/*.webp
 !/web/public/anh/*.avif
+# Ảnh chính của bài kiến thức (24/12/2026): thư mục riêng, trần 8 MB riêng (web/cong-cu/anh/NGUON-ANH-BAI.md)
+!/web/public/anh-bai/*.webp
+!/web/public/anh-bai/*.avif
 # Phông Montserrat tự phát (bản biến thiên, OFL, hai bộ ký tự: latin, vietnamese) — tên file có số phiên bản để
 # đặt Cache-Control immutable an toàn — và luật Cache-Control / HSTS của Cloudflare (web/public/_headers).
 !/web/public/phong/*.woff2
