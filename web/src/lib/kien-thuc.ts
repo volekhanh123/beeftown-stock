@@ -84,6 +84,8 @@ import { BAI as BAI_NUONG_TAI_NHA } from './bai-kien-thuc/nuong-thit-bo-tai-nha.
 import { BAI as BAI_NHAP_KHAU } from './bai-kien-thuc/thit-bo-nhap-khau-mat-va-dong.ts';
 import { BAI as BAI_LOI_VAI } from './bai-kien-thuc/loi-vai-bo.ts';
 import { BAI as BAI_DAU_THAN } from './bai-kien-thuc/dau-than-ngoai-va-than-ngoai.ts';
+import { BAI as BAI_TONG_HOP_Q1 } from './bai-kien-thuc/quan-nuong-quan-1.ts';
+import { BAI as BAI_TONG_HOP_BO_MAT } from './bai-kien-thuc/quan-nuong-bo-mat-sai-gon.ts';
 
 /** Đường dẫn của mục. Bài: `${DUONG_DAN_KIEN_THUC}/<duong>`. */
 export const DUONG_DAN_KIEN_THUC = '/kien-thuc';
@@ -241,6 +243,8 @@ export const BAI_KIEN_THUC: readonly BaiKienThuc[] = [
   // Đợt 3 (Khánh 25/12/2026: mỗi ngày hai bài): mỗi ngày từ 26/12 đến 30/12 thêm một bài, ngày 31/12 hai bài. Bài nạc vai bò
   // chưa vào: chờ quầy xác nhận khay nạc vai cắt từ miếng nào.
   BAI_NUONG_HAN, BAI_DE_SUON, BAI_DIEM_THAN, BAI_NUONG_TAI_NHA, BAI_NHAP_KHAU, BAI_LOI_VAI, BAI_DAU_THAN,
+  // Hai bài tổng hợp quán nướng (Khánh 25/12/2026: "top các quán nướng quanh quận 1", "quán nướng bò tươi chill"), lên 01/01/2027.
+  BAI_TONG_HOP_Q1, BAI_TONG_HOP_BO_MAT,
 ];
 
 /** Bài đã tới ngày đăng (giờ Việt Nam), mới nhất trước; cùng ngày thì theo tiêu đề. */
