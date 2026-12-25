@@ -131,4 +131,25 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
   'bai-bo-tai': {
     '4x5': { rong: 1080, cao: 1350, cac: [720, 800, 1080], mau: '#40271D' },
   },
+  'bai-nuong-han-quoc': {
+    '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#967F62' },
+  },
+  'bai-de-suon': {
+    '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#66463D' },
+  },
+  'bai-tho-thit': {
+    '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#7B272D' },
+  },
+  'bai-ap-chao': {
+    '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#362C1D' },
+  },
+  'bai-tu-mat': {
+    '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#AF6E59' },
+  },
+  'bai-loi-vai': {
+    '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#D7BABA' },
+  },
+  'bai-dau-than-va-than-ngoai': {
+    '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#E0C7C5' },
+  },
 };
