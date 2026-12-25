@@ -1,6 +1,6 @@
 /**
  * bai-9-de-suon-bo (/kien-thuc/de-suon-bo)
- * NHÁP, CHƯA DUYỆT. Chữ: Claude viết nháp (24/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (24/12), Claude soát
+ * ĐÃ DUYỆT. Chữ: Claude viết nháp (24/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (24/12), Claude soát
  * số và nguồn, đưa vào tài liệu đợt 2 cho Khánh đọc (24/12). Chỉ thêm `duyet` khi Khánh đã đọc trọn bản này và trả lời duyệt.
  * Lịch 25/12/2026 (Khánh: mỗi ngày hai bài): bài lên lúc 0 giờ ngày 27/12. Ảnh chính: web/cong-cu/anh/NGUON-ANH-BAI.md.
  */
@@ -13,6 +13,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Dẻ sườn bò là những dải thịt dài và hẹp lóc ra từ khe giữa các xương sườn [Q100]. Thịt hơi dai, càng nhai bạn càng cảm nhận rõ vị béo và mùi thơm của thịt bò [B2]. Khi nướng tại bàn, bạn có thể chọn mức chín vừa (medium) hoặc gần chín (medium well) tùy sở thích [B2].',
   ngayDang: '2026-12-27',
   ngaySua: '2026-12-27',
+  duyet: { ngay: '2026-12-25', loi: 'Gộp và deploy' },
   anhChinh: {
     loai: 'anh',
     anh: 'bai-de-suon',

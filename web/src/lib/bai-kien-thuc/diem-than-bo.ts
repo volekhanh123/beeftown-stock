@@ -1,6 +1,6 @@
 /**
  * bai-10-diem-than-bo (/kien-thuc/diem-than-bo)
- * NHÁP, CHƯA DUYỆT. Chữ: Claude viết nháp (24/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (24/12), Claude soát
+ * ĐÃ DUYỆT. Chữ: Claude viết nháp (24/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (24/12), Claude soát
  * số và nguồn, đưa vào tài liệu đợt 2 cho Khánh đọc (24/12). Chỉ thêm `duyet` khi Khánh đã đọc trọn bản này và trả lời duyệt.
  * Lịch 25/12/2026 (Khánh: mỗi ngày hai bài): bài lên lúc 0 giờ ngày 28/12. Ảnh chính: web/cong-cu/anh/NGUON-ANH-BAI.md.
  */
@@ -13,12 +13,13 @@ export const BAI: BaiKienThuc = {
   sapo: 'Diềm thăn bò là phần cơ hoành phía xương sườn, không phải nội tạng [Q104][B2]. Phần thịt này có tên tiếng Anh là outside skirt, tiếng Hàn là 안창살 (anchangsal) [Q104][B2]. Diềm thăn có thớ to, nên bạn thái ngang thớ rồi nướng nhanh để thịt dễ nhai [Q113][Q115][B2].',
   ngayDang: '2026-12-28',
   ngaySua: '2026-12-28',
+  duyet: { ngay: '2026-12-25', loi: 'Gộp và deploy' },
   anhChinh: {
     loai: 'anh',
-    anh: 'bai-tho-thit',
-    khung: '3x2',
-    alt: 'Cận cảnh mặt cắt của miếng thịt bò sống màu đỏ sẫm, thớ thịt thô hiện rõ và xen vài đường mỡ trắng mảnh.',
-    nguonAnh: { tacGia: 'Jonathan Borba', giayPhep: 'kho-anh-mien-phi', trangGoc: 'https://unsplash.com/photos/rich-red-raw-meat-with-visible-muscle-fibers-lJjY_DB7Pjo', ngay: '2026-12-25' },
+    anh: 'bai-khay-diem-than',
+    khung: '4x3',
+    alt: 'Khay diềm thăn bò thái lát nhìn từ trên xuống, những dải thịt đỏ sẫm xếp sát nhau, góc khay dán tem cân.',
+    nguonAnh: { tacGia: 'Beeftown', giayPhep: 'anh-quan', ngay: '2026-12-09' },
   },
   noiDung: [
     { loai: 'muc', id: 'diem-than-bo-nam-o-dau', chu: 'Diềm thăn bò nằm ở đâu trên con bò?' },

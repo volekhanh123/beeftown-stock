@@ -86,7 +86,7 @@ export type IdAnh = 'dau-trang-ban-nuong' | 'dau-trang-cat-bo' | 'hero-vi-gas' |
   | 'mat-tien' | 'tu-ben-kia-duong' | 'bien-hieu' | 'quay-tu-thit'
   | 'kt-thit-bo-mat-tam-thit' | 'kt-thit-bo-mat-nhiet-do'
   | 'bai-uop-thit' | 'bai-cac-phan-thit' | 'bai-bo-tai'
-  | 'bai-nuong-han-quoc' | 'bai-de-suon' | 'bai-tho-thit' | 'bai-ap-chao' | 'bai-tu-mat' | 'bai-loi-vai' | 'bai-dau-than-va-than-ngoai';
+  | 'bai-nuong-han-quoc' | 'bai-de-suon' | 'bai-khay-diem-than' | 'bai-ap-chao' | 'bai-tu-mat' | 'bai-loi-vai' | 'bai-dau-than-va-than-ngoai';
 
 export interface MoTaAnh {
   /**
@@ -503,12 +503,12 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
       ko: '등나무 쟁반 위 스테인리스 그릇에 마블링과 흰 막이 있는 붉은 생소고기 조각이 담겨 있고, 위에 양파 링과 잎채소가 올라가 있어요.',
     },
   },
-  'bai-tho-thit': {
+  'bai-khay-diem-than': {
     minhHoa: false,
     alt: {
-      vi: 'Cận cảnh mặt cắt của miếng thịt bò sống màu đỏ sẫm, thớ thịt thô hiện rõ và xen vài đường mỡ trắng mảnh.',
-      en: 'Close-up of the cut surface of raw dark red beef, with coarse muscle fibres clearly visible and thin streaks of white fat.',
-      ko: '붉은 생소고기 단면을 가까이에서 본 모습으로, 굵은 결이 또렷하고 가는 흰 지방 줄이 보여요.',
+      vi: 'Khay diềm thăn bò thái lát nhìn từ trên xuống, những dải thịt đỏ sẫm xếp sát nhau, góc khay dán tem cân.',
+      en: 'A tray of sliced outside skirt seen from above, dark red strips laid side by side, with a scale label on the corner.',
+      ko: '위에서 내려다본 얇게 썬 안창살 트레이로, 짙은 붉은빛 고기가 나란히 놓여 있고 모서리에 저울 라벨이 붙어 있어요.',
     },
   },
   'bai-ap-chao': {

@@ -1,6 +1,6 @@
 /**
  * bai-16-thit-bo-nhap-khau-mat-va-dong (/kien-thuc/thit-bo-nhap-khau-mat-va-dong)
- * NHÁP, CHƯA DUYỆT. Chữ: Claude viết nháp (24/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (24/12), Claude soát
+ * ĐÃ DUYỆT. Chữ: Claude viết nháp (24/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (24/12), Claude soát
  * số và nguồn, đưa vào tài liệu đợt 2 cho Khánh đọc (24/12). Chỉ thêm `duyet` khi Khánh đã đọc trọn bản này và trả lời duyệt.
  * Lịch 25/12/2026 (Khánh: mỗi ngày hai bài): bài lên lúc 0 giờ ngày 30/12. Ảnh chính: web/cong-cu/anh/NGUON-ANH-BAI.md.
  */
@@ -13,6 +13,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Thịt bò nhập khẩu hàng mát được giữ từ 0°C đến 4°C và không đông đá [V130]. Hàng đông được cấp đông đến khi nhiệt độ giữa miếng thịt xuống âm 12°C hoặc thấp hơn [V131]. Thịt bò đông lạnh để được lâu hơn nhưng khi rã đông có thể mất nước và bớt mọng [V131] [K171].',
   ngayDang: '2026-12-30',
   ngaySua: '2026-12-30',
+  duyet: { ngay: '2026-12-25', loi: 'Gộp và deploy' },
   anhChinh: {
     loai: 'anh',
     anh: 'bai-tu-mat',

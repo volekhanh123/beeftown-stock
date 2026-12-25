@@ -20,7 +20,7 @@ Thư mục riêng `public/anh-bai/` có trần 8 MB riêng (thư mục `public/a
 | `bai-bo-tai` | Bò nướng tái có an toàn không? (28/12/2026) | Miếng bò nướng trong khay kim loại đen, các lát cắt ruột còn hồng | Stu Moffat, Unsplash License: https://unsplash.com/photos/sliced-meat-on-black-tray-FtS1PZ-cppw | Bản 1600 × 2000 của trang ảnh, chụp bốn mảnh ở tỷ lệ 2× rồi ghép, 1584 × 1984 |
 | `bai-nuong-han-quoc` | Ăn thịt nướng Hàn Quốc thế nào cho đúng? (26/12/2026) | Kẹp gắp lát bò trên vỉ nướng tròn giữa bàn, chén sốt, kéo, cơm chiên | Ảnh chụp thật của quán: thư viện ảnh Beeftown_Footage/03_MonAn/2026-12-11_BanDayMon_Anh19.jpg (bản 1341 × 894 đã đăng lên hồ sơ Google 22/12/2026) | Không cắt thêm |
 | `bai-de-suon` | Dẻ sườn bò là gì? (27/12/2026) | Dải thịt sườn sống trong bát inox, hành tây, khay mây | 홍대앞고깃집, Pixabay Content License: https://pixabay.com/photos/%EA%B0%88%EB%B9%97%EC%82%B4-bbq-barbecue-korean-%EA%B3%A0%EA%B9%83%EC%A7%91-%EA%B3%A0%EA%B8%B0-7683984/ (bản gốc 4000 × 2667) | Bản 1920 của trang ảnh chụp bằng trình duyệt cloud (1344 × 896), thu về 1080 × 720 |
-| `bai-tho-thit` | Diềm thăn bò là gì? (28/12/2026) | Cận cảnh mặt thịt bò sống, thớ thô | Jonathan Borba, Unsplash License: https://unsplash.com/photos/rich-red-raw-meat-with-visible-muscle-fibers-lJjY_DB7Pjo (giấy phép kiểm 25/12/2026) | Bản 1080 × 720 của trang ảnh (cắt 3:2 giữa) |
+| `bai-khay-diem-than` | Diềm thăn bò là gì? (28/12/2026) | Khay diềm thăn thái lát nhìn từ trên xuống, tem cân ở góc | Ảnh chụp thật của quán: thư viện ảnh Beeftown_Footage/01_ThitBo/2026-12-09_KhayTrongBep_Anh01.jpg, cùng khay của ảnh `phan-bo-diem-than` (bản 1600 × 1200 đã nắn phối cảnh, cân màu, làm mờ số tiền trên tem cân) | Không cắt thêm, khung 4:3 |
 | `bai-ap-chao` | Nướng thịt bò mua về tại nhà (29/12/2026) | Bò áp chảo trong chảo đen, hơi nóng bốc lên | John Feng, Unsplash License: https://unsplash.com/photos/a-steak-is-cooking-in-a-skillet-on-the-stove-1Pf9UASwfxY | Bản 1080 × 720 của trang ảnh |
 | `bai-tu-mat` | Thịt bò nhập khẩu: hàng mát và hàng đông (30/12/2026) | Khay thịt đỏ bọc màng trong tủ mát, không nhãn, không logo | engin akyurt, Unsplash License: https://unsplash.com/photos/raw-red-meat-in-supermarket-cabinet-Rs4O2IVTtTM | Bản 1080 × 720 của trang ảnh (cắt 3:2 giữa từ ảnh 4:3) |
 | `bai-loi-vai` | Lõi vai bò là gì? (31/12/2026) | Miếng lõi vai (flat iron) sống nguyên tấm, nền xám | BlackRiv, Pixabay Content License: https://pixabay.com/photos/flat-iron-steak-seemed-beef-meat-3072106/ | Bản 1920 (nền trong suốt hiện trên nền xám), cắt 1080 × 720 |
@@ -32,8 +32,8 @@ miễn phí không có ảnh bò hút chân không thật sự ngả tím. Ảnh
 tươi, trông như đang rã đông. Khánh chọn ngày 24/12/2026 ("1"): bài thịt màu tím (30/12) giữ ảnh khay của quán `phan-bo-dau-than-ngoai`.
 
 Đợt 3 (25/12/2026, Khánh: mỗi ngày hai bài): Pixabay Content License cũng cho dùng thương mại không cần ghi tên (kiểm trên trang
-của từng ảnh). Bài nạc vai bò chưa lên nên ảnh của bài đó (Pixabay 2864657) chưa vào repo. Bài diềm thăn dùng ảnh cận cảnh thớ thịt:
-kho miễn phí không có ảnh diềm thăn sống, ảnh khay diềm thăn của quán chỉ có bản 640 px.
+của từng ảnh). Bài nạc vai bò chưa lên nên ảnh của bài đó (Pixabay 2864657) chưa vào repo. Bài diềm thăn dùng ảnh khay diềm thăn của quán (Khánh đã xem trong tài liệu đợt 2), dựng
+riêng cỡ 720, 800, 1080 ở anh-bai từ bản gốc 1600 × 1200.
 
 ## Ảnh gốc để dựng lại
 

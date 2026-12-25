@@ -173,12 +173,12 @@ const ANH_KIEN_THUC = ['kt-thit-bo-mat-tam-thit', 'kt-thit-bo-mat-nhiet-do'];
 const ANH_BAI_MANG_KHUNG = {
   'bai-uop-thit': '3x2', 'bai-cac-phan-thit': '3x2', 'bai-bo-tai': '4x5',
   // Đợt 3 (25/12/2026): thêm ảnh Pixabay (Pixabay Content License, cũng không cần ghi tên).
-  'bai-de-suon': '3x2', 'bai-tho-thit': '3x2', 'bai-ap-chao': '3x2', 'bai-tu-mat': '3x2', 'bai-loi-vai': '3x2', 'bai-dau-than-va-than-ngoai': '3x2',
+  'bai-de-suon': '3x2', 'bai-ap-chao': '3x2', 'bai-tu-mat': '3x2', 'bai-loi-vai': '3x2', 'bai-dau-than-va-than-ngoai': '3x2',
 };
 const ANH_BAI_MANG = Object.keys(ANH_BAI_MANG_KHUNG);
 // Ảnh chính của bài kiến thức là ảnh chụp thật của quán (thư viện ảnh của quán), cũng ở public/anh-bai (25/12/2026): alt chỉ tả
 // cảnh như ảnh món (không nói là của quán), nguồn trỏ đúng file của thư viện ảnh.
-const ANH_BAI_QUAN_KHUNG = { 'bai-nuong-han-quoc': '3x2' };
+const ANH_BAI_QUAN_KHUNG = { 'bai-nuong-han-quoc': '3x2', 'bai-khay-diem-than': '4x3' };
 const ANH_BAI_QUAN = Object.keys(ANH_BAI_QUAN_KHUNG);
 // Ảnh đang đặt trên trang và khung của từng ảnh. Ảnh dự phòng (chưa đặt ở đâu nên không dựng): mon-an-chia-se (rời
 // trang chủ 08/12/2026, khối Cả bữa đổi sang ô món), dau-trang-cat-bo (rời màn đầu trang chủ 14/12/2026), hero-vi-gas, bo-van-mo-can, bua-an-cung-ban (rời trang chủ
@@ -234,7 +234,7 @@ const CO_GOC = {
   'bai-uop-thit-3x2.png': [1080, 720], 'bai-cac-phan-thit-3x2.png': [1080, 720],
   'bai-bo-tai-4x5.png': [1584, 1984],
   // Đợt 3 (25/12/2026): sáu ảnh kho chụp hay ghép thành 1080 × 720; ảnh quán là bản 1341 × 894 đã đăng lên hồ sơ Google.
-  'bai-de-suon-3x2.png': [1080, 720], 'bai-tho-thit-3x2.png': [1080, 720], 'bai-ap-chao-3x2.png': [1080, 720], 'bai-tu-mat-3x2.png': [1080, 720],
+  'bai-de-suon-3x2.png': [1080, 720], 'bai-khay-diem-than-4x3.png': [1600, 1200], 'bai-ap-chao-3x2.png': [1080, 720], 'bai-tu-mat-3x2.png': [1080, 720],
   'bai-loi-vai-3x2.png': [1080, 720], 'bai-dau-than-va-than-ngoai-3x2.png': [1080, 720], 'bai-nuong-han-quoc-3x2.png': [1341, 894],
 };
 
@@ -458,8 +458,8 @@ await nhom('2 · danh-sach.json: NGUỒN ĐÚNG SỰ THẬT, KHÔNG PHÓNG TO �
     } else if (ANH_BAI_QUAN.includes(id)) {
       // Ảnh chụp thật của quán làm ảnh chính bài kiến thức (25/12/2026): nguồn trỏ đúng file của thư viện ảnh, không ChatGPT /
       // Codex; file bài ghi ảnh quán, tác giả Beeftown, không trang gốc.
-      ok(`${id}: nguồn ghi thư viện ảnh của quán (Beeftown_Footage/03_MonAn), ảnh chụp tại quán, lời Khánh; mô tả trỏ tới bài`,
-         /^Thư viện ảnh của quán \(Google Drive Beeftown_Footage\/03_MonAn\/2026-12-\d\d_\w+\.jpg\)/.test(mt.nguon?.tu ?? '')
+      ok(`${id}: nguồn ghi thư viện ảnh của quán (Beeftown_Footage), ảnh chụp tại quán, lời Khánh; mô tả trỏ tới bài`,
+         /^Thư viện ảnh của quán \(Google Drive Beeftown_Footage\/0\d_\w+\/2026-12-\d\d_\w+\.jpg\)/.test(mt.nguon?.tu ?? '')
            && /^ảnh chụp tại quán, không qua công cụ tạo ảnh/.test(mt.nguon?.cong_cu ?? '') && /Khánh \d\d\/12\/2026/.test(mt.nguon?.da_chon ?? '')
            && !/ChatGPT|Codex/.test(nguon) && /\/kien-thuc\/[a-z0-9]+(?:-[a-z0-9]+)*/.test(mt.mo_ta ?? ''), JSON.stringify(mt.nguon));
       const bai = BAI_KIEN_THUC.find(b => b.anhChinh?.anh === id);

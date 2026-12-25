@@ -1,6 +1,6 @@
 /**
  * bai-14-an-thit-nuong-han-quoc (/kien-thuc/an-thit-nuong-han-quoc)
- * NHÁP, CHƯA DUYỆT. Chữ: Claude viết nháp (24/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (24/12), Claude soát
+ * ĐÃ DUYỆT. Chữ: Claude viết nháp (24/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (24/12), Claude soát
  * số và nguồn, đưa vào tài liệu đợt 2 cho Khánh đọc (24/12). Chỉ thêm `duyet` khi Khánh đã đọc trọn bản này và trả lời duyệt.
  * Lịch 25/12/2026 (Khánh: mỗi ngày hai bài): bài lên lúc 0 giờ ngày 26/12. Ảnh chính: web/cong-cu/anh/NGUON-ANH-BAI.md.
  */
@@ -13,6 +13,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Khi ăn thịt nướng Hàn Quốc, cả bàn cùng nướng thịt, miếng nào vừa chín thì dùng đũa gắp ăn ngay [Q151]. Bạn có thể chấm thịt với muối, dầu mè hoặc ssamjang, hay cuốn với xà lách vừa một miếng [Q150]. Ăn hết thịt, người Hàn hay gọi thêm mì lạnh hoặc cơm chiên để kết thúc bữa ăn [Q150].',
   ngayDang: '2026-12-26',
   ngaySua: '2026-12-26',
+  duyet: { ngay: '2026-12-25', loi: 'Gộp và deploy' },
   anhChinh: {
     loai: 'anh',
     anh: 'bai-nuong-han-quoc',

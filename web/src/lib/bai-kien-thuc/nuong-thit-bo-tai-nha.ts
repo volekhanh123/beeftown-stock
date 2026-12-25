@@ -1,6 +1,6 @@
 /**
  * bai-15-nuong-thit-bo-tai-nha (/kien-thuc/nuong-thit-bo-tai-nha)
- * NHÁP, CHƯA DUYỆT. Chữ: Claude viết nháp (24/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (24/12), Claude soát
+ * ĐÃ DUYỆT. Chữ: Claude viết nháp (24/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (24/12), Claude soát
  * số và nguồn, đưa vào tài liệu đợt 2 cho Khánh đọc (24/12). Chỉ thêm `duyet` khi Khánh đã đọc trọn bản này và trả lời duyệt.
  * Lịch 25/12/2026 (Khánh: mỗi ngày hai bài): bài lên lúc 0 giờ ngày 29/12. Ảnh chính: web/cong-cu/anh/NGUON-ANH-BAI.md.
  */
@@ -13,6 +13,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Mua thịt bò về, bạn cất ngay vào ngăn mát ở 4°C tới lúc nướng [Q158]. Trước khi nướng, bạn thấm khô mặt thịt và làm nóng chảo hoặc vỉ [Q164] [Q165]. Với thịt bò nguyên miếng, bạn dùng nhiệt kế kiểm tra xem bên trong đã đạt 63°C chưa, rồi để thịt nghỉ ít nhất 3 phút trước khi cắt ngang thớ [Q158] [Q165].',
   ngayDang: '2026-12-29',
   ngaySua: '2026-12-29',
+  duyet: { ngay: '2026-12-25', loi: 'Gộp và deploy' },
   anhChinh: {
     loai: 'anh',
     anh: 'bai-ap-chao',

@@ -1,6 +1,6 @@
 /**
  * bai-11-loi-vai-bo (/kien-thuc/loi-vai-bo)
- * NHÁP, CHƯA DUYỆT. Chữ: Claude viết nháp (24/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (24/12), Claude soát
+ * ĐÃ DUYỆT. Chữ: Claude viết nháp (24/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (24/12), Claude soát
  * số và nguồn, đưa vào tài liệu đợt 2 cho Khánh đọc (24/12). Chỉ thêm `duyet` khi Khánh đã đọc trọn bản này và trả lời duyệt.
  * Lịch 25/12/2026 (Khánh: mỗi ngày hai bài): bài lên lúc 0 giờ ngày 31/12. Ảnh chính: web/cong-cu/anh/NGUON-ANH-BAI.md.
  */
@@ -13,6 +13,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Lõi vai bò (flat iron) là phần thịt gần xương bả vai, đã lọc bỏ dải gân ở giữa [B2][Q125]. Khi lọc hết gân, lõi vai bò mềm chỉ sau thăn nội [Q124]. Lõi vai bò Mỹ lấy từ bò nuôi ở Mỹ, còn các hạng Prime, Choice, Select giúp bạn biết thịt nhiều hay ít vân mỡ [Q129].',
   ngayDang: '2026-12-31',
   ngaySua: '2026-12-31',
+  duyet: { ngay: '2026-12-25', loi: 'Gộp và deploy' },
   anhChinh: {
     loai: 'anh',
     anh: 'bai-loi-vai',

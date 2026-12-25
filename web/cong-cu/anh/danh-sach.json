@@ -554,16 +554,16 @@
         "3x2": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
       }
     },
-    "bai-tho-thit": {
-      "mo_ta": "Ảnh chính của bài Diềm thăn bò là gì? Có phải nội tạng không? Nướng thế nào cho khỏi dai? (/kien-thuc/diem-than-bo): cận cảnh mặt cắt của miếng thịt bò sống màu đỏ sẫm, thớ thịt thô hiện rõ và xen vài đường mỡ trắng mảnh.",
+    "bai-khay-diem-than": {
+      "mo_ta": "Ảnh chính của bài Diềm thăn bò là gì? Có phải nội tạng không? Nướng thế nào cho khỏi dai? (/kien-thuc/diem-than-bo): khay diềm thăn bò thái lát nhìn từ trên xuống, những dải thịt đỏ sẫm xếp sát nhau, góc khay dán tem cân.",
       "nguon": {
-        "tu": "Kho ảnh miễn phí, trang gốc https://unsplash.com/photos/rich-red-raw-meat-with-visible-muscle-fibers-lJjY_DB7Pjo (tác giả Jonathan Borba); chụp bản hiện trên trang gốc bằng trình duyệt cloud ngày 25/12/2026, không tải bản gốc",
-        "cong_cu": "Ảnh chụp thật của người khác, giấy phép cho dùng thương mại không cần ghi tên, kiểm trên trang của ảnh ngày 25/12/2026 — web/cong-cu/anh/NGUON-ANH-BAI.md; không qua công cụ tạo ảnh",
-        "da_chon": "Khánh 24/12/2026: \"Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé\"; ảnh gửi anh xem cùng tài liệu đợt 2 ngày 24/12/2026"
+        "tu": "Thư viện ảnh của quán (Google Drive Beeftown_Footage/01_ThitBo/2026-12-09_KhayTrongBep_Anh01.jpg): cùng khay của ảnh phan-bo-diem-than, bản 1600 × 1200 đã nắn phối cảnh, cân màu và làm mờ số tiền trên tem cân (phan-bo-diem-than-4x3.jpg, ngoài repo: Claude outputs/Anh_that_web_2026-12-12/goc)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh; số tiền trên tem cân đã làm mờ bằng Pillow từ 12/12/2026",
+        "da_chon": "Khánh 25/12/2026: \"Gộp và deploy\" (anh đã xem ảnh khay này trong tài liệu đợt 2)"
       },
-      "goc": "bai-tho-thit-3x2.png",
+      "goc": "bai-khay-diem-than-4x3.png",
       "khung": {
-        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
       }
     },
     "bai-ap-chao": {

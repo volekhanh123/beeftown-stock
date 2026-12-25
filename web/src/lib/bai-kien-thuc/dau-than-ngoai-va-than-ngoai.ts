@@ -1,6 +1,6 @@
 /**
  * bai-13-dau-than-ngoai-va-than-ngoai (/kien-thuc/dau-than-ngoai-va-than-ngoai)
- * NHÁP, CHƯA DUYỆT. Chữ: Claude viết nháp (24/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (24/12), Claude soát
+ * ĐÃ DUYỆT. Chữ: Claude viết nháp (24/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (24/12), Claude soát
  * số và nguồn, đưa vào tài liệu đợt 2 cho Khánh đọc (24/12). Chỉ thêm `duyet` khi Khánh đã đọc trọn bản này và trả lời duyệt.
  * Lịch 25/12/2026 (Khánh: mỗi ngày hai bài): bài lên lúc 0 giờ ngày 31/12. Ảnh chính: web/cong-cu/anh/NGUON-ANH-BAI.md.
  */
@@ -13,6 +13,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Đầu thăn ngoại (ribeye) nằm ở phần sườn, còn thăn ngoại (striploin) nằm ngay phía sau, dọc theo lưng bò [Q125]. Đầu thăn ngoại có nhiều vân mỡ, ăn béo thơm và có phần nắp rất mềm [Q140][B2]. Nếu thích ăn thịt nạc hơn, bạn chọn thăn ngoại [Q140].',
   ngayDang: '2026-12-31',
   ngaySua: '2026-12-31',
+  duyet: { ngay: '2026-12-25', loi: 'Gộp và deploy' },
   anhChinh: {
     loai: 'anh',
     anh: 'bai-dau-than-va-than-ngoai',

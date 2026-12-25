@@ -137,8 +137,8 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
   'bai-de-suon': {
     '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#66463D' },
   },
-  'bai-tho-thit': {
-    '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#7B272D' },
+  'bai-khay-diem-than': {
+    '4x3': { rong: 1080, cao: 810, cac: [720, 800, 1080], mau: '#7B5B51' },
   },
   'bai-ap-chao': {
     '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#362C1D' },
