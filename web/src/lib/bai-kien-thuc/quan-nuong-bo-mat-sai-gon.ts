@@ -1,6 +1,6 @@
 /**
  * Bài tổng hợp 2 (/kien-thuc/quan-nuong-bo-mat-sai-gon)
- * NHÁP, CHƯA DUYỆT. Khánh 25/12/2026 nhờ viết bài tổng hợp quán nướng. Claude chép địa chỉ, giờ và câu về thịt bò từ trang của chính
+ * ĐÃ DUYỆT. Khánh 25/12/2026 nhờ viết bài tổng hợp quán nướng. Claude chép địa chỉ, giờ và câu về thịt bò từ trang của chính
  * từng quán (xem 25/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416, Claude soát lại. Bài nói rõ Beeftown
  * viết và là một trong các quán; không xếp hạng, không giá, không ảnh quán khác. Lên lúc 0 giờ ngày 01/01/2027.
  */
@@ -13,6 +13,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Bài này do Beeftown viết, và Beeftown là một trong các quán trong danh sách. Ở trung tâm Sài Gòn, chúng tôi tìm thấy 3 quán nướng tự ghi dùng bò mát hoặc bò tươi và 5 quán ghi rõ loại bò hoặc nơi bò đến [B1][W11][W7][W1][W9][W8][W10][W5]. Chúng tôi chỉ ghi lại những gì từng quán tự viết trên trang của mình vào thời điểm chúng tôi xem, ngày 25/12/2026.',
   ngayDang: '2027-01-01',
   ngaySua: '2027-01-01',
+  duyet: { ngay: '2026-12-25', loi: 'Duyệt cả 2 bài; Đồng ý 5 dòng' },
   anhChinh: {
     loai: 'anh',
     anh: 'phan-bo-dau-than-ngoai',

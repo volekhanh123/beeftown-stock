@@ -1,6 +1,6 @@
 /**
  * Bài tổng hợp 1 (/kien-thuc/quan-nuong-quan-1)
- * NHÁP, CHƯA DUYỆT. Khánh 25/12/2026 nhờ viết bài tổng hợp quán nướng. Claude chép địa chỉ, giờ và câu về thịt bò từ trang của chính
+ * ĐÃ DUYỆT. Khánh 25/12/2026 nhờ viết bài tổng hợp quán nướng. Claude chép địa chỉ, giờ và câu về thịt bò từ trang của chính
  * từng quán (xem 25/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416, Claude soát lại. Bài nói rõ Beeftown
  * viết và là một trong các quán; không xếp hạng, không giá, không ảnh quán khác. Lên lúc 0 giờ ngày 01/01/2027.
  */
@@ -13,6 +13,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Bài này do Beeftown viết, và Beeftown là một trong các quán trong danh sách. Nếu bạn đang tìm quán nướng quanh Quận 1 cũ, chúng tôi chia 11 quán thành ba nhóm để bạn dễ chọn: nướng Hàn Quốc tại bàn, nướng Nhật (yakiniku) và nhà hàng steak. Chúng tôi lấy địa chỉ và giờ mở cửa từ trang web của từng quán vào ngày 25/12/2026 [W1][W2][W3][W4][W5][W6][W7][W8][W9][W10][B3].',
   ngayDang: '2027-01-01',
   ngaySua: '2027-01-01',
+  duyet: { ngay: '2026-12-25', loi: 'Duyệt cả 2 bài; Đồng ý 5 dòng' },
   anhChinh: {
     loai: 'anh',
     anh: 'dau-trang-ban-nuong',
