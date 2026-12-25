@@ -85,7 +85,8 @@ export type IdAnh = 'dau-trang-ban-nuong' | 'dau-trang-cat-bo' | 'hero-vi-gas' |
   | 'quay-chon-bo' | 'mua-thit-mat' | 'mua-thit-dong-lanh' | 'mua-kim-chi'
   | 'mat-tien' | 'tu-ben-kia-duong' | 'bien-hieu' | 'quay-tu-thit'
   | 'kt-thit-bo-mat-tam-thit' | 'kt-thit-bo-mat-nhiet-do'
-  | 'bai-uop-thit' | 'bai-cac-phan-thit' | 'bai-bo-tai';
+  | 'bai-uop-thit' | 'bai-cac-phan-thit' | 'bai-bo-tai'
+  | 'bai-nuong-han-quoc' | 'bai-de-suon' | 'bai-khay-diem-than' | 'bai-ap-chao' | 'bai-tu-mat' | 'bai-loi-vai' | 'bai-dau-than-va-than-ngoai';
 
 export interface MoTaAnh {
   /**
@@ -482,6 +483,64 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
       vi: 'Miếng thịt bò nướng trong khay kim loại đen, các lát đã cắt cho thấy ruột thịt còn hồng và mặt ngoài xém nâu.',
       en: 'A grilled beef steak in a black metal tray, with cut slices showing a pink centre and a browned outside.',
       ko: '검은 금속 트레이에 구운 소고기 스테이크가 있고, 잘라 낸 조각에서 속은 분홍빛, 겉은 갈색으로 구워진 것이 보여요.',
+    },
+  },
+  // Đợt 3 (25/12/2026): sáu ảnh kho miễn phí như trên, và một ảnh chụp thật của quán (bai-nuong-han-quoc, thư viện ảnh của
+  // quán) làm ảnh chính bài ăn thịt nướng Hàn Quốc; alt của ảnh đó cũng chỉ tả cảnh, không nói là của quán.
+  'bai-nuong-han-quoc': {
+    minhHoa: false,
+    alt: {
+      vi: 'Kẹp inox gắp lát bò trên vỉ nướng tròn giữa bàn, quanh vỉ có các chén sốt nhỏ, kéo cắt thịt và chảo cơm chiên phủ trứng ốp la.',
+      en: 'Steel tongs lift a slice of beef on a round tabletop grill, with small sauce cups around it, kitchen scissors and a pan of fried rice topped with a fried egg.',
+      ko: '식탁 가운데 둥근 불판 위에서 스테인리스 집게가 소고기 한 점을 집고 있고, 둘레에 작은 소스 그릇, 가위, 달걀 프라이를 올린 볶음밥 팬이 있어요.',
+    },
+  },
+  'bai-de-suon': {
+    minhHoa: false,
+    alt: {
+      vi: 'Những dải thịt bò sống đỏ có vân mỡ và màng trắng xếp trong bát inox, trên cùng là vòng hành tây và lá rau, đặt trên khay mây.',
+      en: 'Strips of raw red beef with fat marbling and white membrane in a steel bowl, topped with onion rings and a leafy green, on a rattan tray.',
+      ko: '등나무 쟁반 위 스테인리스 그릇에 마블링과 흰 막이 있는 붉은 생소고기 조각이 담겨 있고, 위에 양파 링과 잎채소가 올라가 있어요.',
+    },
+  },
+  'bai-khay-diem-than': {
+    minhHoa: false,
+    alt: {
+      vi: 'Khay diềm thăn bò thái lát nhìn từ trên xuống, những dải thịt đỏ sẫm xếp sát nhau, góc khay dán tem cân.',
+      en: 'A tray of sliced outside skirt seen from above, dark red strips laid side by side, with a scale label on the corner.',
+      ko: '위에서 내려다본 얇게 썬 안창살 트레이로, 짙은 붉은빛 고기가 나란히 놓여 있고 모서리에 저울 라벨이 붙어 있어요.',
+    },
+  },
+  'bai-ap-chao': {
+    minhHoa: false,
+    alt: {
+      vi: 'Lát bò đang được áp chảo trong chảo đen, mặt thịt xém nâu óng mỡ và hơi nóng bốc lên trên nền tối.',
+      en: 'Beef steaks searing in a black pan, their surfaces browned and glistening, with steam rising against a dark background.',
+      ko: '검은 팬에서 소고기 스테이크가 구워지고 있고, 겉면이 노릇하게 윤기가 나며 어두운 배경 위로 김이 올라와요.',
+    },
+  },
+  'bai-tu-mat': {
+    minhHoa: false,
+    alt: {
+      vi: 'Các khay thịt đỏ sống bọc màng trong suốt xếp trong tủ mát, có khay thịt thái miếng và khay thịt cắt khối.',
+      en: 'Trays of raw red meat wrapped in clear film in a chilled display cabinet, some holding sliced pieces and some holding diced cubes.',
+      ko: '냉장 진열장에 투명 랩으로 싼 붉은 생고기 트레이들이 놓여 있고, 얇게 썬 고기와 깍둑 썬 고기가 있어요.',
+    },
+  },
+  'bai-loi-vai': {
+    minhHoa: false,
+    alt: {
+      vi: 'Một miếng lõi vai bò sống nguyên tấm trên nền xám nhạt, mặt thịt đỏ có vân mỡ mảnh và một đường gân chạy giữa.',
+      en: 'A whole raw beef flat iron on a light grey background, its red surface showing fine marbling and a line of connective tissue through the middle.',
+      ko: '연회색 배경 위에 생 부채살 한 덩어리가 놓여 있고, 붉은 표면에 가는 마블링과 가운데를 지나는 힘줄이 보여요.',
+    },
+  },
+  'bai-dau-than-va-than-ngoai': {
+    minhHoa: false,
+    alt: {
+      vi: 'Khối đầu thăn ngoại sống và khối thăn ngoại sống đặt cạnh nhau trên nền xám nhạt, cả hai còn lớp mỡ trắng phủ bên trên.',
+      en: 'A raw ribeye roll beside a raw striploin on a light grey background, both still covered by a layer of white fat on top.',
+      ko: '연회색 배경 위에 생 꽃등심 덩어리와 생 채끝 덩어리가 나란히 놓여 있고, 위쪽은 흰 지방층으로 덮여 있어요.',
     },
   },
 };

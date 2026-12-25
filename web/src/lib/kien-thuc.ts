@@ -77,6 +77,13 @@ import { BAI as BAI_MUC_CHIN } from './bai-kien-thuc/bo-nuong-tai-co-an-toan-kho
 import { BAI as BAI_UOP } from './bai-kien-thuc/cach-uop-thit-bo-nuong.ts';
 import { BAI as BAI_RA_DONG } from './bai-kien-thuc/ra-dong-thit-bo.ts';
 import { BAI as BAI_MAU_TIM } from './bai-kien-thuc/thit-bo-hut-chan-khong-mau-tim.ts';
+import { BAI as BAI_NUONG_HAN } from './bai-kien-thuc/an-thit-nuong-han-quoc.ts';
+import { BAI as BAI_DE_SUON } from './bai-kien-thuc/de-suon-bo.ts';
+import { BAI as BAI_DIEM_THAN } from './bai-kien-thuc/diem-than-bo.ts';
+import { BAI as BAI_NUONG_TAI_NHA } from './bai-kien-thuc/nuong-thit-bo-tai-nha.ts';
+import { BAI as BAI_NHAP_KHAU } from './bai-kien-thuc/thit-bo-nhap-khau-mat-va-dong.ts';
+import { BAI as BAI_LOI_VAI } from './bai-kien-thuc/loi-vai-bo.ts';
+import { BAI as BAI_DAU_THAN } from './bai-kien-thuc/dau-than-ngoai-va-than-ngoai.ts';
 
 /** Đường dẫn của mục. Bài: `${DUONG_DAN_KIEN_THUC}/<duong>`. */
 export const DUONG_DAN_KIEN_THUC = '/kien-thuc';
@@ -231,6 +238,9 @@ export const BAI_KIEN_THUC: readonly BaiKienThuc[] = [
   BAI_THIT_BO_MAT, BAI_U_UOT, BAI_THIT_NONG,
   // Đợt 2 (26/12 đến 30/12/2026): Khánh duyệt chữ 23/12, mỗi bài tự lên lúc 0 giờ ngày đăng.
   BAI_UOP, BAI_PHAN_NAO_NGON, BAI_MUC_CHIN, BAI_RA_DONG, BAI_MAU_TIM,
+  // Đợt 3 (Khánh 25/12/2026: mỗi ngày hai bài): mỗi ngày từ 26/12 đến 30/12 thêm một bài, ngày 31/12 hai bài. Bài nạc vai bò
+  // chưa vào: chờ quầy xác nhận khay nạc vai cắt từ miếng nào.
+  BAI_NUONG_HAN, BAI_DE_SUON, BAI_DIEM_THAN, BAI_NUONG_TAI_NHA, BAI_NHAP_KHAU, BAI_LOI_VAI, BAI_DAU_THAN,
 ];
 
 /** Bài đã tới ngày đăng (giờ Việt Nam), mới nhất trước; cùng ngày thì theo tiêu đề. */
