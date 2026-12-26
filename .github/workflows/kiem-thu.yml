@@ -16,8 +16,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ten: truoc, nhanh: main }
-          - { ten: sau-ho-so, nhanh: claude/ho-so-tmdt-chinh-sach }
           - { ten: sau-thuc-don, nhanh: claude/thuc-don-gia-bo }
     steps:
       - uses: actions/checkout@v7
