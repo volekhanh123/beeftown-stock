@@ -36,6 +36,8 @@ const thuMuc = mkdtempSync(join(tmpdir(), 'chup-'));
 const tep = join(thuMuc, 'astro.config.mjs');
 writeFileSync(tep, `import goc from ${JSON.stringify(pathToFileURL(join(WEB, 'astro.config.mjs')).href)};
 export default { ...goc, devToolbar: { enabled: false } };\n`);
+// Worker đọc biến ở .dev.vars. Giá trị giả, chỉ để trang vẽ trạng thái "đã cài VNPay" như trang thật; không lượt trả tiền nào mở.
+if (TEN !== 'thu') writeFileSync(join(WEB, '.dev.vars'), ['VNPAY_MA_TMN=THUANH01', 'VNPAY_KHOA_BI_MAT=gia-tri-gia-chi-de-chup-anh', 'VNPAY_MAY_EMAIL=gia@example.com', 'VNPAY_MAY_MAT_KHAU=gia', 'VNPAY_MOI_TRUONG=that', ''].join('\n'));
 const p = spawn(process.execPath, [join(WEB, 'node_modules', 'astro', 'bin', 'astro.mjs'), 'dev', '--port', String(CONG), '--host', '127.0.0.1', '--ignore-lock', '--config', relative(WEB, tep)], {
   cwd: WEB, stdio: 'inherit', detached: true,
   // Giá trị giả, chỉ để trang vẽ trạng thái "đã cài VNPay"; không lượt trả tiền nào được mở.
@@ -60,7 +62,7 @@ const mo = async (pg, duong) => {
   await pg.waitForLoadState('networkidle').catch(() => {});
 };
 const thu = async (ten, fn) => { try { await fn(); console.log('✓', ten); } catch (e) { hong++; console.log('✗', ten, e.message); } };
-const dinhLai = pg => pg.addStyleTag({ content: 'nav.dieu-huong-day{display:none!important} header.dau-trang,nav.td-chip{position:static!important}' });
+const dinhLai = pg => pg.addStyleTag({ content: 'nav.dieu-huong-day{display:none!important} header.dau-trang,nav.td-chip,.mtv-nut-dat,.mtv-thanh{position:static!important}' });
 
 for (const [rong, cao] of [[390, 844], [1280, 900]]) {
   const c = await trinhDuyet.newContext({ viewport: { width: rong, height: cao }, deviceScaleFactor: rong === 390 ? 1.5 : 1 });
@@ -80,6 +82,7 @@ for (const [rong, cao] of [[390, 844], [1280, 900]]) {
       await hop.evaluate(e => { e.style.maxHeight = 'none'; e.scrollTop = 0; });
       await hop.screenshot({ path: join(RA, `mua-thit-ve-hop-goi-${rong}.jpg`), type: 'jpeg', quality: 74 });
       await pg.keyboard.press('Escape');
+      const don = pg.locator('.mtv-don').first(); if (await don.count()) { await dinhLai(pg); await don.screenshot({ path: join(RA, `mua-thit-ve-don-${rong}.jpg`), type: 'jpeg', quality: 74 }).catch(e => console.log('không chụp được đơn', e.message)); }
       await cho(400);
       await dinhLai(pg);
       const dien = pg.locator('.mtv-dien').first();
@@ -87,7 +90,7 @@ for (const [rong, cao] of [[390, 844], [1280, 900]]) {
       await dien.screenshot({ path: join(RA, `mua-thit-ve-dat-hang-${rong}.jpg`), type: 'jpeg', quality: 74 });
     });
     for (const d of rong === 390 ? ['/en/terms', '/ko/terms'] : []) await thu(`${d} ${rong}`, async () => { await mo(pg, d); await dinhLai(pg); await pg.screenshot({ path: join(RA, `${tenTep(d)}-${rong}.jpg`), type: 'jpeg', quality: 74, fullPage: true }); });
-    await thu(`trang chủ, khối mua thịt ${rong}`, async () => { await mo(pg, '/'); await dinhLai(pg); await pg.screenshot({ path: join(RA, `trang-chu-${rong}.jpg`), type: 'jpeg', quality: 74, fullPage: true }); });
+    await thu(`trang chủ, khối mua thịt ${rong}`, async () => { await mo(pg, '/'); await dinhLai(pg); await pg.locator('[data-mtt]').first().screenshot({ path: join(RA, `trang-chu-khoi-mua-thit-${rong}.jpg`), type: 'jpeg', quality: 74 }); });
   }
   if (coThucDon) {
     may.datKichBan(TEN === 'sau-thuc-don' ? 'thuc-don-gia-bo' : 'day-du');
