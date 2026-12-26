@@ -4,8 +4,9 @@ import TrangThucDon from '../../components/TrangThucDon.astro';
 import { docNoiDung } from '../../lib/noi-dung';
 import { docThucDon } from '../../lib/thuc-don';
 import { docBoTheoGu } from '../../lib/chon-theo-gu';
+import { docGiaBoQuay } from '../../lib/gia-bo-quay';
 
-const [noiDung, thucDon, theoGu] = await Promise.all([docNoiDung('ko'), docThucDon('ko'), docBoTheoGu('ko')]);
+const [noiDung, thucDon, theoGu, giaBo] = await Promise.all([docNoiDung('ko'), docThucDon('ko'), docBoTheoGu('ko'), docGiaBoQuay()]);
 ---
 <Trang
   ngonNgu="ko"
@@ -14,5 +15,5 @@ const [noiDung, thucDon, theoGu] = await Promise.all([docNoiDung('ko'), docThucD
   tieuDe="Beeftown 메뉴 | 호치민 한국식 고기구이, 정육 코너에서 고르기"
   moTa="정육 코너에서 소고기 트레이를 골라 테이블에서 한국식으로 구워 먹어요. 곁들일 요리와 음료도 있어요. Beeftown은 호치민시 구 1군 Hồ Tùng Mậu 63, 3층에 있어요."
 >
-  <TrangThucDon ngonNgu="ko" noiDung={noiDung} thucDon={thucDon} theoGu={theoGu} />
+  <TrangThucDon ngonNgu="ko" noiDung={noiDung} thucDon={thucDon} theoGu={theoGu} giaBo={giaBo} />
 </Trang>

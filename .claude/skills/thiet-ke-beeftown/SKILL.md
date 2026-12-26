@@ -279,7 +279,9 @@ khối: [tham-khao/trang-cong-khai.md](tham-khao/trang-cong-khai.md) (công khai
   `TrangThucDon.astro`; alt là tên món của trang.
 - **Trang Thực đơn** (07/12/2026, bản mẫu A): một trang dài, không tab — đầu trang → hàng nút nhóm
   (`ThucDonChip.astro`: link neo, cao 48px, dính dưới đầu trang, màn thấp dính mép trên; có JavaScript thì
-  nút của nhóm đang xem đen đậm 800, `aria-current="true"`) → sáu nhóm món ăn thành **lưới ô vuông**
+  nút của nhóm đang xem đen đậm 800, `aria-current="true"`) → **Giá bò** (`GiaBoTaiQuay.astro`, 26/12/2026: thẻ trắng,
+  mỗi phần một hàng ảnh khay, tên, giá mỗi 100g đọc từ Kho hàng **cộng VAT của hôm nay** (`lib/thue-vat.ts`), dòng ghi
+  mức VAT ngay dưới tiêu đề; chỉ khi đọc được giá) → sáu nhóm món ăn thành **lưới ô vuông**
   (`ThucDonO.astro`: 2 / 3 / 4 cột ở 320 / 768 / 1080px, ảnh `aspect-ratio: 1 / 1`, tên, giá đỏ, nhãn
   Món sống; ô không ảnh chỉ có chữ) → **Bộ sốt** hàng gọn ảnh ≥ 56px → **một** dòng «Ảnh món là ảnh minh
   họa.» → Đồ uống bằng chữ, không ảnh → **Bò tại quầy** thẻ trắng trên nền kem, không giá → dòng ngày cập
