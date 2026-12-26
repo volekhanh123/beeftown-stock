@@ -16,8 +16,8 @@
  * GIÁ (từ 0129, thực đơn chốt 01/12/2026): giá đã duyệt in dạng "239.000 đ" (dinhDangTien của
  * don-mua-thit.ts), CHỈ trong phần tử <span data-tien> — luật chữ cấm (chuoi-cam.js) vẫn chặn mọi số
  * tiền khác; bộ quét bỏ qua đúng những số tiền đó trên ba đường dẫn Thực đơn và ba đường dẫn Mua thịt
- * về (web/kiem-tra/chu-hien-ra.mjs). Bò tại quầy không bao giờ có giá (giá theo khay, xem trên nhãn
- * tại quầy). JSON-LD Menu (thucDonJsonLd) khai giá bằng số trơn + priceCurrency VND.
+ * về (web/kiem-tra/chu-hien-ra.mjs). Món của nhóm bò tại quầy không in giá (giá mỗi 100g của bò ở khối Giá bò,
+ * lib/gia-bo-quay.ts; tiền của khay xem trên nhãn tại quầy). JSON-LD Menu (thucDonJsonLd) khai giá bằng số trơn + priceCurrency VND.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { taoClient, type NgonNgu } from './noi-dung.ts';

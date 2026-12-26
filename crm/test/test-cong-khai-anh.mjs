@@ -744,8 +744,9 @@ await nhom('4 · NHÃN "ẢNH MINH HỌA": TỰ GẮN, ĐỦ BA THỨ TIẾNG, �
   ok('TrangBaiKienThuc.astro: chỉ ảnh chính của bài được uuTien (<HinhKienThuc hinh={bai.anhChinh} uuTien />), hình trong thân bài không',
      trangBai.includes('<HinhKienThuc hinh={bai.anhChinh} uuTien />') && trangBai.includes('<HinhKienThuc hinh={k.hinh} />')
        && (trangBai.match(/<HinhKienThuc\b/g) ?? []).length === 2 && (trangBai.match(/\buuTien\b/g) ?? []).length === 1);
-  ok('TrangThucDon.astro: chỉ món đầu tiên có ảnh được uuTien (monUuTien), hàng Bộ sốt không uuTien',
-     tdNguon.includes('const monUuTien = td.monAn.flatMap(n => n.mon).find(m => !!ANH_CUA_MON[m.ma])?.ma ?? null;')
+  // Từ 0139 (26/12/2026) có khối Giá bò đứng trước thì ô món nằm dưới màn đầu: không ảnh nào tải ngay.
+  ok('TrangThucDon.astro: chỉ món đầu tiên có ảnh được uuTien (monUuTien; có khối Giá bò thì không món nào), hàng Bộ sốt không uuTien',
+     tdNguon.includes('const monUuTien = coGiaBo ? null : td.monAn.flatMap(n => n.mon).find(m => !!ANH_CUA_MON[m.ma])?.ma ?? null;')
        && tdNguon.includes('<ThucDonO mon={m} ngonNgu={ngonNgu} uuTien={m.ma === monUuTien} />')
        && (tdNguon.match(/uuTien=/g) ?? []).length === 1);
 });

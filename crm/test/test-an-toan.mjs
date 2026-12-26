@@ -117,6 +117,9 @@ await nhom('1 · QUYỀN THỰC THI HÀM (lỗ hổng 1 và 4)', async () => {
     'mua_thit_ve_cong_khai',
     // Chọn theo gu (0116): phần thịt đã gắn gu — tên, mô tả, gu; không giá, không gói, không tồn. test-ban-le-gu.mjs.
     'bo_tai_quay_theo_gu',
+    // Giá bò ở trang Thực đơn (0139): mã cân và giá mỗi 100g của phần cắt đang dùng, đúng hai thứ khách đọc trên tem khay;
+    // không tên nội bộ, không tồn, không giá vốn. test-gia-bo-tai-quay.mjs.
+    'gia_bo_tai_quay_cong_khai',
     // Mua thịt về trả trước qua VNPay (0115): mở một lần trả cho đơn có ma_gui này (mã ngẫu nhiên chỉ trình duyệt đã đặt
     // đơn biết); số tiền do database chốt; tối đa 10 lần mỗi đơn; không đọc lại được gì ngoài mã đơn, số tiền, mã giao
     // dịch. Ghi kết quả trả tiền thì KHÔNG phải anon (máy may_vnpay). test-mua-thit-vnpay.mjs.

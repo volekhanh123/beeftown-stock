@@ -31,7 +31,7 @@ export const PHEP_DO = {
   anh: 'ảnh: ảnh AI nào cũng có nhãn "Ảnh minh họa" nhìn thấy, đọc được — trừ ảnh món của trang Thực đơn (không nhãn trên ảnh, một dòng chung của trang); nhãn của ảnh tách nền không che món (0 điểm ảnh đặc dưới nhãn); không bóng đổ; đúng tỷ lệ khung; không chữ, logo hay phần tử nào đè lên ảnh; mỗi trang nhiều nhất một ảnh tải ngay (màn đầu trang chủ, ô món đầu tiên của Thực đơn)',
   nhanKhay: 'thẻ "Cách đọc nhãn khay": đặt thẳng, không bóng đổ, nền trắng hoặc F4, đủ 5 trường theo thứ tự, chỉ tên trường (không giá trị mẫu), đủ lớn để đọc; logo chính đỏ ≥ 160px đúng tỷ lệ',
   trangChu: 'trang chủ (hướng A, 07/12/2026): đủ 6 khối theo thứ tự, nền kem ấm FAF4EA / EFE5D3, không còn Quầy chọn bò hay Đi cùng nhóm; màn đầu một ảnh thật tải ngay (dải 5:2 dưới 900px, 4:5 cột trái từ 900px), không chữ hay logo trên ảnh, địa điểm → câu chính → dòng dẫn → ô lối tắt (cao ≥ 56px) → dải đặt bàn một nút; tagline đọc đúng một lần; ba bước kết thúc bằng link Các phần thịt bò; cả bữa: không ảnh bữa ăn, không danh sách nhóm món, ô món 6 / 4 / 0 (2 cột dưới 900px, 3 cột từ 900px, ảnh vuông, alt rỗng, nút sau ô trên điện thoại); thẻ nhãn khay và câu hỏi gấp sẵn',
-  thucDon: 'thực đơn (bản mẫu A, 07/12/2026): các khối theo thứ tự nhóm món → Bộ sốt → Đồ uống → Bò tại quầy (khối cuối, thẻ trắng có thẻ đọc nhãn khay, không giá, không ảnh); hàng chip "Các phần của thực đơn" dính dưới đầu trang, mỗi chip một khối theo đúng thứ tự, cao ≥ 48px, nhiều nhất một chip aria-current; lưới món 2 cột dưới 768px, 3 cột tới 1080px, 4 cột từ 1080px, ô ảnh vuông, chữ không tràn; Bộ sốt là hàng có ảnh nhỏ vuông ≥ 56px; Đồ uống chỉ chữ, không ảnh; giá chỉ trong <span data-tien> dạng "239.000 đ"; có ảnh món minh họa thì đúng một dòng "Ảnh món là ảnh minh họa." (không có thì không dòng nào); không dòng VAT',
+  thucDon: 'thực đơn (bản mẫu A, 07/12/2026): các khối theo thứ tự Giá bò (khi đọc được giá: thẻ trắng, mỗi hàng ảnh khay, tên, giá) → nhóm món → Bộ sốt → Đồ uống → Bò tại quầy (khối cuối, thẻ trắng có thẻ đọc nhãn khay, không giá, không ảnh); hàng chip "Các phần của thực đơn" dính dưới đầu trang, mỗi chip một khối theo đúng thứ tự, cao ≥ 48px, nhiều nhất một chip aria-current; lưới món 2 cột dưới 768px, 3 cột tới 1080px, 4 cột từ 1080px, ô ảnh vuông, chữ không tràn; Bộ sốt là hàng có ảnh nhỏ vuông ≥ 56px; Đồ uống chỉ chữ, không ảnh; giá chỉ trong <span data-tien> dạng "239.000 đ"; có ảnh món minh họa thì đúng một dòng "Ảnh món là ảnh minh họa." (không có thì không dòng nào); không dòng VAT',
   oForm: 'form: nhãn, ô nhập, ô chọn, nút không đè lên nhau',
   logoDungNen: 'logo bộ 21/10/2026 đúng bản cho nền (bản trắng trên đen / đỏ, bản đỏ / đen trên nền sáng), không đặt trên ảnh, không kéo giãn; lockup ≥ 160px, brandmark ≥ 48px; không còn hình của bộ cũ (lớp nen-van-mo, net, trang-tri, net-goc; nền hay mặt nạ trỏ /thuong-hieu/)',
 };
@@ -1078,10 +1078,23 @@ function doKhiDungYen(conChay = []) {
     const td = document.querySelector('.td');
     const khoi = [...(td?.querySelectorAll(':scope > .td-khoi') ?? [])];
     const idKhoi = khoi.map(k => k.id);
-    // Thứ tự khối: các nhóm món (nhom-…, hoặc lời giới thiệu mon-an khi chưa công bố món) → Bộ sốt (nhom-…) → Đồ uống →
-    // Bò tại quầy cuối cùng.
-    if (idKhoi.at(-1) !== 'bo-tai-quay' || idKhoi.at(-2) !== 'do-uong' || !idKhoi.slice(0, -2).length
-      || !idKhoi.slice(0, -2).every(id => /^nhom-/.test(id) || id === 'mon-an')) sai(`thứ tự khối sai: ${idKhoi.join(' → ')}`);
+    // Thứ tự khối: Giá bò (chỉ khi đọc được giá, luôn đứng đầu) → các nhóm món (nhom-…, hoặc lời giới thiệu mon-an khi chưa
+    // công bố món) → Bộ sốt (nhom-…) → Đồ uống → Bò tại quầy cuối cùng.
+    const khoiGiua = idKhoi.slice(idKhoi[0] === 'gia-bo' ? 1 : 0, -2);
+    if (idKhoi.at(-1) !== 'bo-tai-quay' || idKhoi.at(-2) !== 'do-uong' || !khoiGiua.length
+      || !khoiGiua.every(id => /^nhom-/.test(id) || id === 'mon-an')) sai(`thứ tự khối sai: ${idKhoi.join(' → ')}`);
+    // Giá bò: thẻ trắng, mỗi hàng một ảnh khay, một tên và một giá; giá không bị cắt hay xuống dòng.
+    const theGia = document.querySelector('#gia-bo .the.gb');
+    if (idKhoi[0] === 'gia-bo') {
+      if (!theGia || bo(mau(getComputedStyle(theGia).backgroundColor)) !== TRANG) sai('"Giá bò": phải là thẻ trắng (.the.gb)');
+      const hang = [...document.querySelectorAll('#gia-bo .gb-hang')];
+      if (!hang.length) sai('"Giá bò": khối hiện mà không có hàng nào');
+      for (const h of hang) {
+        const g = h.querySelector('.gb-gia');
+        if (!h.querySelector('figure.anh img') || !h.querySelector('.gb-ten')?.textContent.trim() || !g) sai(`"Giá bò": hàng ${h.dataset.giaBo} thiếu ảnh, tên hoặc giá`);
+        else if (g.getBoundingClientRect().right > h.getBoundingClientRect().right + 0.5 || g.scrollWidth > g.clientWidth + 1) sai(`"Giá bò": giá của ${h.dataset.giaBo} tràn khỏi hàng`);
+      }
+    }
     // Bò tại quầy: thẻ trắng có thẻ đọc nhãn khay, không giá, không ảnh, không khung vẽ khay.
     const quay = document.getElementById('bo-tai-quay');
     const theQuay = quay?.querySelector('.the.td-quay');
@@ -1145,15 +1158,15 @@ function doKhiDungYen(conChay = []) {
     // Đồ uống chỉ chữ.
     if (document.getElementById('do-uong')?.querySelector('figure.anh, .khung-anh')) sai('"Đồ uống": có ảnh — đồ uống chỉ là hàng chữ');
     // Giá: mỗi phần tử giá đúng một <span data-tien> dạng "239.000 đ" — chỗ duy nhất bộ quét chữ cấm miễn.
-    for (const g of document.querySelectorAll('.tdo-gia, .td-sot-gia, .mon-gia')) {
+    for (const g of document.querySelectorAll('.tdo-gia, .td-sot-gia, .mon-gia, .gb-gia')) {
       if (!(g.children.length === 1 && g.firstElementChild.matches('span[data-tien]') && /^\d{1,3}(?:\.\d{3})+ đ$/.test(g.textContent.trim()))) {
         sai(`phần tử giá không đúng dạng <span data-tien>239.000 đ</span>: «${g.textContent.trim()}»`);
       }
     }
     // Không dòng VAT chung cho món (brief 07/12/2026). Lời giải thích "thành tiền" của thẻ đọc nhãn khay nói về VAT của
-    // tem khay — không tính.
+    // tem khay — không tính; câu "Giá chưa gồm VAT" của khối Giá bò cũng nói về giá khay, không phải giá món.
     const chuTd = td ? td.cloneNode(true) : null;
-    chuTd?.querySelectorAll('.nk-the').forEach(e => e.remove());
+    chuTd?.querySelectorAll('.nk-the, #gia-bo').forEach(e => e.remove());
     if (/\bVAT\b|부가세/.test(chuTd?.textContent ?? '')) sai('trang Thực đơn có dòng VAT chung cho món — bản mẫu A không có');
     // Dòng chung "Ảnh món là ảnh minh họa.": có ảnh món minh họa (mọi ảnh mon-menu trừ hai ảnh quán chụp) thì đúng một
     // dòng, đứng sau ảnh món cuối cùng; không có thì không dòng nào.

@@ -1,0 +1,86 @@
+---
+/**
+ * GIÁ BÒ MỖI 100G — khối đầu tiên của trang Thực đơn (26/12/2026), ngay dưới hàng nút nhóm
+ *
+ * Mỗi phần thịt một hàng: ảnh khay thật của quán, tên (dưới tên là tên tiếng Anh; trang en / ko in tên tiếng Việt để khách
+ * nói với nhân viên quầy), giá mỗi 100g. Giá lấy từ lib/gia-bo-quay.ts (cùng số với tem cân), thấp trước. Danh sách
+ * rỗng thì trang không dựng khối này: không khung trống, không câu xin lỗi.
+ *
+ * Số tiền chỉ nằm trong <span data-tien>. Một thẻ trắng trên nền kem như thẻ Bò tại quầy; từ 900px hai cột.
+ */
+import { dich } from '../lib/chu';
+import { dinhDangGia } from '../lib/thuc-don';
+import { GHI_VAT, type GiaBo } from '../lib/gia-bo-quay';
+import type { NgonNgu } from '../lib/noi-dung';
+import AnhPhanBo from './AnhPhanBo.astro';
+import BieuTuong from './BieuTuong.astro';
+
+interface Props { ngonNgu: NgonNgu; giaBo: readonly GiaBo[]; }
+const { ngonNgu, giaBo } = Astro.props;
+const c = dich(ngonNgu, {
+  tieuDe: { vi: 'Giá bò tại quầy, mỗi 100g', en: 'Beef at the counter, price per 100 g', ko: '정육 코너 소고기, 100g당 가격' },
+  moi: { vi: 'mỗi 100g', en: 'per 100 g', ko: '100g당' },
+  tinh: {
+    vi: 'Tiền của khay là giá mỗi 100g nhân với trọng lượng, in sẵn trên nhãn.',
+    en: 'Each tray has its total on the label: the price per 100 g times the weight of that tray.',
+    ko: '100g당 가격에 트레이의 중량을 곱한 금액이 라벨에 적혀 있어요.',
+  },
+  ghi: {
+    vi: 'Có phần hết sớm trong ngày, bạn xem khay còn lại tại quầy.',
+    en: 'Some cuts sell out during the day, so check the trays left at the counter.',
+    ko: '일찍 품절되는 부위가 있으니 남은 트레이는 정육 코너에서 확인해 주세요.',
+  },
+  cachChon: { vi: 'Cách chọn khay và đọc nhãn', en: 'How to pick a tray and read its label', ko: '트레이 고르는 법과 라벨 읽는 법' },
+});
+---
+<section id="gia-bo" class="td-khoi" aria-labelledby="gb-tieu-de">
+  <div class="khung">
+    <div class="the gb">
+      <h2 id="gb-tieu-de">{c.tieuDe}</h2>
+      <ul class="gb-ds" role="list">
+        {giaBo.map(b => (
+          <li class="gb-hang" data-gia-bo={b.id}>
+            <div class="gb-anh"><AnhPhanBo phan={b.id} ngonNgu={ngonNgu} sizes="96px" /></div>
+            <div class="gb-chu">
+              <p class="gb-ten">{b.ten[ngonNgu]}</p>
+              {ngonNgu === 'vi' ? <p class="gb-ten-phu" lang="en">{b.ten.en}</p> : <p class="gb-ten-phu" lang="vi">{b.ten.vi}</p>}
+            </div>
+            <p class="gb-gia"><span data-tien>{dinhDangGia(b.gia)}</span></p>
+            <p class="gb-moi">{c.moi}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="gb-tinh">{c.tinh}</p>
+      <p class="nho gb-ghi">{GHI_VAT[ngonNgu]} {c.ghi}</p>
+      <p class="gb-link"><a class="lien-ket" href="#bo-tai-quay">{c.cachChon}<BieuTuong ten="mui-ten" /></a></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Khối đầu trang, sát hàng nút nhóm: khoảng trên nhỏ hơn các khối sau để vài giá đầu còn nằm trong màn đầu điện thoại. */
+  #gia-bo { padding-top: var(--k-4); }
+  @media (min-width: 900px) { #gia-bo { padding-top: var(--k-6); } }
+  /* Danh sách đứng ngay dưới tiêu đề, câu cách tính ở dưới danh sách: trên điện thoại vài giá đầu nằm trong màn đầu. */
+  .gb h2 { margin: 0 0 var(--k-4); }
+  .gb-ds {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; column-gap: var(--k-7); grid-template-columns: minmax(0, 1fr);
+    border-top: 1px solid var(--vien);
+  }
+  @media (min-width: 900px) { .gb-ds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* Một hàng: ảnh 4:3 bên trái cao hai dòng; tên và giá thẳng hàng trên, "mỗi 100g" dưới giá. */
+  .gb-hang {
+    display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: center;
+    column-gap: var(--k-3); padding: var(--k-3) 0; border-bottom: 1px solid var(--vien);
+  }
+  .gb-anh { grid-row: 1 / span 2; width: 88px; }
+  .gb-chu { grid-row: 1 / span 2; min-width: 0; align-self: center; }
+  .gb-ten { margin: 0; font-weight: 700; line-height: 1.35; }
+  .gb-ten-phu { margin: 2px 0 0; font-size: var(--co-nho); line-height: 1.4; color: var(--chu-phu); }
+  .gb-gia { margin: 0; align-self: end; text-align: right; font-weight: 700; line-height: 1.35; color: var(--nhan); white-space: nowrap; }
+  .gb-moi { margin: 0; grid-column: 3; text-align: right; font-size: var(--co-nho); line-height: 1.4; color: var(--chu-phu); white-space: nowrap; }
+  .gb-tinh { margin: var(--k-4) 0 0; max-width: 60ch; }
+  .gb-ghi { margin: var(--k-2) 0 0; max-width: 60ch; }
+  .gb-link { margin: var(--k-2) 0 0; }
+</style>

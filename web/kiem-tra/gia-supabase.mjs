@@ -24,6 +24,8 @@
  *                                            kịch bản cũ trả [] (kênh chưa mở), mua-thit-* trả MENU_THU
  *   bo_tai_quay_theo_gu(p_ngon_ngu)        → bảng 6 cột (0116): phần thịt của MENU_THU đã gắn gu (GU_THU); chỉ
  *                                            day-du và thuc-don-thu-suc, kịch bản khác trả [] (khối ẩn)
+ *   gia_bo_tai_quay_cong_khai()            → bảng 2 cột (0139): mã cân, giá mỗi 100g (GIA_BO_THU, giá THỬ); chỉ
+ *                                            thuc-don-gia-bo, kịch bản khác trả [] (trang chưa có khối Giá bò)
  *
  * supabase-js gọi POST {URL}/rest/v1/rpc/<tên hàm> với thân JSON. PostgREST chọn hàm
  * theo TÊN tham số: gửi một tham số lạ (đổi tên p_ho_ten ở web mà quên database) là
@@ -44,6 +46,8 @@
  *   thuc-don-thu-suc  như day-du, thêm MON_THU_SUC: một món Bò tại quầy (B01 — nhóm thịt bò có món,
  *                 database lỡ trả giá, trang vẫn không in), nhóm mã lạ chưa có câu, món không ảnh, tên
  *                 và mô tả rất dài, giá bảy chữ số — thẻ món phải chịu được
+ *   thuc-don-gia-bo  như day-du, thêm giá bò tại quầy (GIA_BO_THU): khối "Giá bò" đứng đầu trang Thực đơn; có một mã
+ *                 cân trang không hiện (1017) và một giá gõ thiếu số 0 (phải bị bỏ)
  *   dat-ban-dong  như day-du nhưng form hỏi bàn đang tắt
  *   dat-ban-loi   như day-du; tao_dat_ban trả 400 "Khung giờ … ngày … đã hết bàn"
  *   dat-ban-500   như day-du; tao_dat_ban trả 500
@@ -149,7 +153,7 @@ import { homNayVn } from '../src/lib/gio-vn.ts';
 
 export const CONG_MAC_DINH = 54331;
 export const KICH_BAN = ['rong', 'day-du', 'dat-ban-dong', 'dat-ban-loi', 'dat-ban-500', 'dat-ban-dut', 'dat-ban-sap', 'dia-chi-cong-bo',
-  'tuyen-dung-mo', 'tuyen-dung-dut', 'tuyen-dung-loi', 'sap-mo', 'da-mo', 'da-mo-chua-doi-cau', 'khong-con-tat', 'thuc-don-thu-suc',
+  'tuyen-dung-mo', 'tuyen-dung-dut', 'tuyen-dung-loi', 'sap-mo', 'da-mo', 'da-mo-chua-doi-cau', 'khong-con-tat', 'thuc-don-thu-suc', 'thuc-don-gia-bo',
   'mua-thit-mo', 'mua-thit-giao', 'mua-thit-het-quay', 'mua-thit-rong', 'mua-thit-khong-zalo',
   'mua-thit-lech', 'mua-thit-loi', 'mua-thit-dut', 'mua-thit-treo', 'mua-thit-dat-loi', 'mua-thit-dat-dut', 'mua-thit-trang',
   // Trang chủ hướng A (07/12/2026): ô Mua thịt về của màn đầu ghi «5 gói bò, mỗi gói 150 g» chỉ với đúng năm gói bò 150 g.
@@ -416,6 +420,17 @@ export function boTaiQuayTheoGu(kichBan, nn = 'vi') {
     gu: GU_THU[sp.ma],
   }));
 }
+
+/**
+ * Giá bò tại quầy THỬ (không phải giá thật của quán) — đúng hai cột của gia_bo_tai_quay_cong_khai() (0139). 1017 có giá mà
+ * trang cố ý không hiện (lib/gia-bo-quay.ts); 9014 là mã lạ; 1019 thứ hai và giá 9.900 thì trang phải bỏ. 199.000 là số bị
+ * cấm ở chữ thường (chuoi-cam.js): nằm đúng trong data-tien thì mọi phép quét phải cho qua.
+ */
+export const GIA_BO_THU = [
+  { ma_can: '1011', gia_100g: 251000 }, { ma_can: '1016', gia_100g: 199000 }, { ma_can: '1017', gia_100g: 181000 },
+  { ma_can: '1018', gia_100g: 141000 }, { ma_can: '1019', gia_100g: 251000 }, { ma_can: '1019', gia_100g: 9900 },
+  { ma_can: '1020', gia_100g: 171000 }, { ma_can: '9014', gia_100g: 25000 },
+];
 
 /**
  * Đúng các dòng mua_thit_ve_cong_khai(p_ngon_ngu, p_chi_nhanh_ma) trả trong một kịch bản — 11 cột, đúng thứ tự của
@@ -744,6 +759,7 @@ const HAM = {
   // 0013: giờ mở cửa của các chi nhánh; bốn mốc chỉ hiện khi gio_da_chot = true.
   chi_nhanh_cong_khai: { thamSo: [], batBuoc: [] },
   bo_tai_quay_theo_gu: { thamSo: ['p_ngon_ngu'], batBuoc: [] },
+  gia_bo_tai_quay_cong_khai: { thamSo: [], batBuoc: [] },
   tao_don_mua_thit: { thamSo: THAM_SO_DAT_HANG, batBuoc: THAM_SO_DAT_HANG.slice(0, 8) },
   // /noi-bo (0092): số đỏ trên menu kho. Chỉ người đăng nhập, đúng chi nhánh của mình.
   kho_dem_viec: { thamSo: ['p_chi_nhanh_id'], batBuoc: ['p_chi_nhanh_id'] },
@@ -996,6 +1012,7 @@ export async function batMayGia({ cong = CONG_MAC_DINH, kichBan = 'day-du', im =
           return taoDonMuaThit(thamSo);
         }
         case 'bo_tai_quay_theo_gu': return tra(200, boTaiQuayTheoGu(hienTai, nn));
+        case 'gia_bo_tai_quay_cong_khai': return tra(200, hienTai === 'thuc-don-gia-bo' ? GIA_BO_THU : []);
         case 'kho_dem_viec': {
           const v = vaiCua(req);
           if (v.loi) return tra(...v.loi);

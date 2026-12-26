@@ -71,7 +71,9 @@
  *       quay lại, focus về nút đã mở. Tắt JavaScript: mô tả và cảnh báo hiện trong ô, không nút chết. rong: không món,
  *       không dòng chung, không Menu. khong-con-tat (công tắc đồ uống có cồn tắt): ba ly signature, nhãn Có cồn, dòng
  *       luật rượu đều không hiện. thuc-don-thu-suc: món không ảnh, tên và mô tả rất dài, giá bảy chữ số, nhóm lạ chưa
- *       có câu — không tràn, vẫn đạt mọi phép đo.
+ *       có câu — không tràn, vẫn đạt mọi phép đo. thuc-don-gia-bo (0139): khối Giá bò đứng đầu, năm phần theo giá thấp
+ *       trước, đúng tên và giá mỗi 100g, ảnh khay tải được; mã cân không hiện, giá gõ thiếu số 0 bị bỏ; 390 × 844 hai hàng
+ *       giá đầu nằm trên thanh điều hướng đáy; kịch bản khác không có khối này.
  *  12. Trang Mua thịt về — khách đặt thẳng trên website, chỉ giao tận nơi (0113; kịch bản mua-thit-* của
  *       gia-supabase.mjs, menu thử MENU_THU — giá THỬ). Mở (vi/en/ko × 390, 1440 px): đủ gói đúng nhóm, đúng giá trong
  *       [data-tien], ô giao hàng có nhãn, nút Đặt hàng; không Zalo, không "nhận tại quầy"; điều hướng năm mục; không
@@ -1559,9 +1561,10 @@ try {
         // Khối và chip: các nhóm có món (món ăn rồi Bộ sốt) → Đồ uống → Bò tại quầy; chip đúng các khối, đúng thứ tự,
         // chữ chip của nhóm là tên nhóm; không có món nào thì khối giới thiệu "mon-an".
         const nhomMong = [...new Set(monMong.map(khoiCua).filter(k => /^nhom-/.test(k)))];
-        const khoiNhom = kq.khoi.slice(0, -2);
-        tot.push(ok(`${nhan}: các khối ${monMong.length ? 'đúng các nhóm có món' : '"mon-an" (giới thiệu)'} → do-uong → bo-tai-quay; Bộ sốt sau mọi nhóm món ăn`,
-          kq.khoi.at(-2) === 'do-uong' && kq.khoi.at(-1) === 'bo-tai-quay'
+        const coGiaBo = kichBan === 'thuc-don-gia-bo';
+        const khoiNhom = kq.khoi.slice(coGiaBo ? 1 : 0, -2);
+        tot.push(ok(`${nhan}: các khối ${coGiaBo ? 'gia-bo → ' : ''}${monMong.length ? 'đúng các nhóm có món' : '"mon-an" (giới thiệu)'} → do-uong → bo-tai-quay; Bộ sốt sau mọi nhóm món ăn`,
+          (kq.khoi[0] === 'gia-bo') === coGiaBo && kq.khoi.at(-2) === 'do-uong' && kq.khoi.at(-1) === 'bo-tai-quay'
             && (monMong.length ? JSON.stringify([...khoiNhom].sort()) === JSON.stringify([...nhomMong].sort()) : JSON.stringify(khoiNhom) === '["mon-an"]')
             && (!khoiNhom.includes('nhom-goi-them') || khoiNhom.at(-1) === 'nhom-goi-them'),
           kq.khoi.join(' → ')));
@@ -1612,13 +1615,43 @@ try {
           : `${nhan}: không ảnh món nào → không dòng "${GHI_ANH[nn]}"`,
           coMinhHoa ? kq.ghiAnh.length === 1 && kq.ghiAnh[0].chu === GHI_ANH[nn] && kq.ghiAnh[0].hien && kq.ghiAnh[0].khoi === khoiCuoiCoAnh : kq.ghiAnh.length === 0,
           JSON.stringify(kq.ghiAnh)));
-        // Một ảnh tải ngay: ảnh của ô món đầu tiên có ảnh; không ảnh thì không ảnh nào tải ngay.
-        tot.push(ok(`${nhan}: ${kq.oDauCoAnh ? 'đúng một ảnh tải ngay — ảnh của ô món đầu tiên có ảnh' : 'không ảnh nào tải ngay'}`,
-          kq.oDauCoAnh ? kq.taiNgay.length === 1 && kq.taiNgay[0] === kq.oDauCoAnh : kq.taiNgay.length === 0, kq.taiNgay.join(', ')));
+        // Một ảnh tải ngay: ảnh của ô món đầu tiên có ảnh; không ảnh thì không ảnh nào tải ngay. Có khối Giá bò đứng trước
+        // thì ô món nằm dưới màn đầu: không ảnh nào tải ngay.
+        const motAnhNgay = kq.oDauCoAnh && !coGiaBo;
+        tot.push(ok(`${nhan}: ${motAnhNgay ? 'đúng một ảnh tải ngay — ảnh của ô món đầu tiên có ảnh' : 'không ảnh nào tải ngay'}`,
+          motAnhNgay ? kq.taiNgay.length === 1 && kq.taiNgay[0] === kq.oDauCoAnh : kq.taiNgay.length === 0, kq.taiNgay.join(', ')));
         // Nút mở tấm chi tiết: có JavaScript thì mỗi ô một nút; tắt JavaScript thì không nút nào (không nút chết),
         // chữ của tấm nằm sẵn trong ô.
         tot.push(ok(chiTietTrongO ? `${nhan}: không nút mở tấm chi tiết nào (không nút chết)` : `${nhan}: mỗi ô món một nút mở tấm chi tiết`,
           chiTietTrongO ? kq.nutMo === 0 : kq.nutMo === kq.soO, `${kq.nutMo} nút / ${kq.soO} ô`));
+        if (coGiaBo) {
+          // Chép tay theo GIA_BO_THU (gia-supabase.mjs): thấp trước, 1017 và 9014 không hiện, dòng 1019 giá 9.900 bị bỏ.
+          const GIA_MONG = {
+            vi: [['Dẻ sườn bò', '141.000 đ'], ['Lõi vai bò nguyên gân', '171.000 đ'], ['Diềm thăn bò', '199.000 đ'], ['Đầu thăn ngoại', '251.000 đ'], ['Nạc vai bò', '251.000 đ']],
+            en: [['Rib finger', '141.000 đ'], ['Oyster blade', '171.000 đ'], ['Outside skirt', '199.000 đ'], ['Ribeye', '251.000 đ'], ['Chuck eye roll', '251.000 đ']],
+            ko: [['갈비살', '141.000 đ'], ['부채살', '171.000 đ'], ['안창살', '199.000 đ'], ['꽃등심', '251.000 đ'], ['윗등심', '251.000 đ']],
+          }[nn];
+          const gb = await p.evaluate(() => {
+            scrollTo({ top: 0, behavior: 'instant' });
+            const thanh = document.querySelector('nav.dieu-huong-day'), hienThanh = thanh?.checkVisibility();
+            return {
+              hang: [...document.querySelectorAll('#gia-bo .gb-hang')].map(h => [h.querySelector('.gb-ten').textContent.trim(), h.querySelector('.gb-gia').textContent.trim()]),
+              anh: [...document.querySelectorAll('#gia-bo figure.anh img')].filter(i => i.complete && i.naturalWidth > 0).length,
+              ghi: document.querySelector('#gia-bo .gb-ghi')?.textContent.trim() ?? '',
+              link: document.querySelector('#gia-bo .gb-link a')?.getAttribute('href') ?? '',
+              dayHang2: Math.round([...document.querySelectorAll('#gia-bo .gb-hang')][1]?.getBoundingClientRect().bottom ?? 9999),
+              dinhThanh: hienThanh ? Math.round(thanh.getBoundingClientRect().top) : innerHeight,
+            };
+          });
+          const GHI_VAT = { vi: 'Giá chưa gồm VAT.', en: 'Prices exclude VAT.', ko: '부가세가 포함되지 않은 가격이에요.' }[nn];
+          tot.push(
+            ok(`${nhan}: khối Giá bò có đúng năm phần, đúng tên, đúng giá mỗi 100g, giá thấp trước`, JSON.stringify(gb.hang) === JSON.stringify(GIA_MONG), JSON.stringify(gb.hang)),
+            ok(`${nhan}: khối Giá bò: năm ảnh khay tải được; câu ghi mở đầu "${GHI_VAT}"; link tới #bo-tai-quay`,
+              gb.anh === 5 && gb.ghi.startsWith(GHI_VAT) && gb.link === '#bo-tai-quay', JSON.stringify(gb)),
+          );
+          if (rong === 390) tot.push(ok(`${nhan}: chưa cuộn, hai hàng giá đầu nằm trọn trên thanh điều hướng đáy (đáy hàng 2 ${gb.dayHang2}px, thanh ${gb.dinhThanh}px)`,
+            gb.dayHang2 <= gb.dinhThanh, JSON.stringify(gb)));
+        }
         const kieu = kieuJsonLd(kq.jsonLd);
         tot.push(ok(`${nhan}: JSON-LD đọc được; ${monMong.length ? 'có' : 'không có'} Menu`, kieu !== null && kieu.includes('Menu') === monMong.length > 0, JSON.stringify(kieu)));
 
@@ -1772,6 +1805,11 @@ try {
     for (const [rong, nn] of [[320, 'vi'], [360, 'vi'], [390, 'vi'], [768, 'vi'], [1024, 'vi'], [1440, 'vi'], [390, 'ko'], [1440, 'ko'], [390, 'en']]) {
       await thu({ kichBan: 'thuc-don-thu-suc', nn, rong, monMong: [...MON_MAU, ...MON_THU_SUC] });
     }
+    // Có giá bò tại quầy (0139): khối Giá bò đứng đầu, các khối khác như day-du.
+    for (const [rong, nn] of [[320, 'vi'], [390, 'vi'], [768, 'vi'], [1440, 'vi'], [390, 'en'], [1440, 'en'], [390, 'ko'], [1440, 'ko']]) {
+      await thu({ kichBan: 'thuc-don-gia-bo', nn, rong, monMong: MON_MAU });
+    }
+    await thu({ kichBan: 'thuc-don-gia-bo', nn: 'vi', rong: 390, monMong: MON_MAU, khongJs: true });
     mayGia.datKichBan('day-du');
   });
 

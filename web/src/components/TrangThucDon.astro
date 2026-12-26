@@ -2,8 +2,8 @@
 /**
  * TRANG THỰC ĐƠN — một trang, không tab (hướng A, Khánh duyệt 07/12/2026)
  *
- * Thứ tự: đầu trang (h1, một dòng dẫn) → hàng nút nhóm dính (ThucDonChip) → các nhóm món ăn theo thứ tự của
- * database (Tartare & Salad · Cơm · Mì Ý · Miến & Mì · Canh Hàn Quốc · Món ăn kèm & Tráng miệng) → Bộ sốt →
+ * Thứ tự: đầu trang (h1, một dòng dẫn) → hàng nút nhóm dính (ThucDonChip) → Giá bò mỗi 100g (GiaBoTaiQuay, 26/12/2026:
+ * khách từ quảng cáo Google Maps thấy giá bò trước; chỉ khi đọc được giá) → các nhóm món ăn theo thứ tự của database (Tartare & Salad · Cơm · Mì Ý · Miến & Mì · Canh Hàn Quốc · Món ăn kèm & Tráng miệng) → Bộ sốt →
  * Đồ uống → Bò tại quầy → dòng ngày cập nhật thực đơn. Nhóm chưa có món công bố thì không có khối, không có nút.
  *
  *  · MÓN ĂN: mỗi nhóm một lưới ô vuông (ThucDonO): 2 cột từ 320px, 3 cột từ 768px, 4 cột từ 1080px. Chạm /
@@ -15,8 +15,10 @@
  *  · BỘ SỐT (nhóm goi_them của boTaiQuay): hàng gọn, ảnh nhỏ 64px, tên, mô tả (nếu có), giá.
  *  · ĐỒ UỐNG: danh sách chữ theo nhóm (ThucDonNhom), nhãn "Có cồn"; không ảnh. Đồ uống có cồn chỉ được nhắc
  *    khi hien_do_uong_co_con bật (luật quảng cáo rượu bia); dòng luật 18 tuổi đúng điều kiện cũ.
- *  · BÒ TẠI QUẦY: khối cuối, một thẻ trắng trên nền kem — KHÔNG BAO GIỜ có giá (giá và trọng lượng của khay
- *    chỉ có trên nhãn, tại quầy): chữ của quầy, link Các phần thịt bò, ChonTheoGu (khi có dữ liệu), NhanKhay,
+ *  · GIÁ BÒ: khối đầu, giá mỗi 100g của từng phần đang bán, cùng số với tem cân (lib/gia-bo-quay.ts). Có khối này thì ảnh món
+ *    đầu tiên không còn ở màn đầu nên không ảnh nào tải ngay.
+ *  · BÒ TẠI QUẦY: khối cuối, một thẻ trắng trên nền kem, cách chọn khay và đọc nhãn — không có giá (giá mỗi 100g ở khối
+ *    đầu; tiền và trọng lượng của từng khay chỉ có trên nhãn): chữ của quầy, link Các phần thịt bò, ChonTheoGu (khi có dữ liệu), NhanKhay,
  *    câu gọi thêm, nhóm bò tại quầy (tên phần thịt, không giá).
  *
  * Chưa công bố món nào (công tắc thực đơn tắt): đầu trang, lời giới thiệu bằng tên nhóm món và nhóm đồ uống
@@ -37,14 +39,16 @@ import Anh from './Anh.astro';
 import BieuTuong from './BieuTuong.astro';
 import NhanKhay from './NhanKhay.astro';
 import ChonTheoGu from './ChonTheoGu.astro';
+import GiaBoTaiQuay from './GiaBoTaiQuay.astro';
 import type { PhanCatGu } from '../lib/chon-theo-gu';
+import type { GiaBo } from '../lib/gia-bo-quay';
 import ThucDonNhom from './ThucDonNhom.astro';
 import ThucDonO from './ThucDonO.astro';
 import ThucDonChip from './ThucDonChip.astro';
 import ThucDonChiTiet from './ThucDonChiTiet.astro';
 
-interface Props { ngonNgu: NgonNgu; noiDung: NoiDung; thucDon: ThucDon; theoGu?: PhanCatGu[]; }
-const { ngonNgu, noiDung: nd, thucDon: td, theoGu = [] } = Astro.props;
+interface Props { ngonNgu: NgonNgu; noiDung: NoiDung; thucDon: ThucDon; theoGu?: PhanCatGu[]; giaBo?: GiaBo[]; }
+const { ngonNgu, noiDung: nd, thucDon: td, theoGu = [], giaBo = [] } = Astro.props;
 const t = chu(ngonNgu);
 
 const c = dich(ngonNgu, {
@@ -53,13 +57,15 @@ const c = dich(ngonNgu, {
     en: 'Beef from the counter, food for the table',
     ko: '정육 코너에서 고르는 소고기, 함께 나누는 요리',
   },
-  // Bản A của "Đầu trang Thực đơn" (lời văn giao diện 07/12/2026).
+  // 26/12/2026: nói thẳng đây là quán nướng Hàn Quốc (chữ khách gõ khi tìm, trang này là trang đích của quảng cáo Google Maps).
+  // Trước đó là bản A của "Đầu trang Thực đơn" (lời văn giao diện 07/12/2026), không có chữ "quán nướng".
   dan: {
-    vi: 'Thực đơn Beeftown có bò bạn tự chọn tại quầy, món ăn và đồ uống để cả bàn dùng chung.',
-    en: 'The Beeftown menu has beef you choose yourself at the counter, plus dishes and drinks for the whole table to share.',
-    ko: 'Beeftown 메뉴에는 정육 코너에서 직접 고르는 소고기와 테이블에서 함께 나누는 요리, 음료가 있어요.',
+    vi: 'Beeftown là quán nướng Hàn Quốc: chọn bò tại quầy, nướng tại bàn, gọi thêm món và đồ uống.',
+    en: 'Beeftown is a Korean BBQ restaurant: pick your beef at the counter, grill it at your table, add dishes and drinks.',
+    ko: 'Beeftown은 한국식 고기구이 식당이에요. 정육 코너에서 소고기를 골라 테이블에서 굽고 요리와 음료도 곁들여요.',
   },
   cacPhan: { vi: 'Các phần của thực đơn', en: 'Menu sections', ko: '메뉴 구성' },
+  tabGia: { vi: 'Giá bò', en: 'Beef prices', ko: '소고기 가격' },
   tabQuay: { vi: 'Bò tại quầy', en: 'Beef counter', ko: '정육 코너' },
   tabMon: { vi: 'Món ăn', en: 'Dishes', ko: '요리' },
   tabUong: { vi: 'Đồ uống', en: 'Drinks', ko: '음료' },
@@ -148,8 +154,10 @@ const nhomSot = td.boTaiQuay.filter(n => n.loai !== 'thit_bo');
 
 // Neo của từng nhóm: idNhomThucDon (lib/thuc-don.ts) — các ô món của trang chủ dẫn tới đúng neo này.
 const idNhom = (n: NhomMon) => idNhomThucDon(n.ma);
-// Ảnh ưu tiên của trang: ảnh của ô món đầu tiên có ảnh (một ảnh duy nhất tải ngay).
-const monUuTien = td.monAn.flatMap(n => n.mon).find(m => !!ANH_CUA_MON[m.ma])?.ma ?? null;
+// Ảnh ưu tiên của trang: ảnh của ô món đầu tiên có ảnh (một ảnh duy nhất tải ngay). Có khối Giá bò đứng trước thì ô món nằm
+// dưới màn đầu: không ảnh nào tải ngay.
+const coGiaBo = giaBo.length > 0;
+const monUuTien = coGiaBo ? null : td.monAn.flatMap(n => n.mon).find(m => !!ANH_CUA_MON[m.ma])?.ma ?? null;
 // Dòng "ảnh minh họa" đứng ngay sau nhóm cuối có ảnh (món ăn rồi Bộ sốt), chỉ khi có ít nhất một ảnh minh họa;
 // chỉ ảnh quán chụp hay không ảnh nào thì không có dòng (nhomGhiAnhMinhHoa, lib/anh.ts).
 const nhomGhiAnh = nhomGhiAnhMinhHoa([...td.monAn, ...nhomSot]);
@@ -162,6 +170,7 @@ const MA_CO_TAM = "(function(){var h=document.documentElement;"
   + "})();";
 
 const cacNut = [
+  ...(coGiaBo ? [{ id: 'gia-bo', ten: c.tabGia }] : []),
   ...(coMonAn ? td.monAn.map(n => ({ id: idNhom(n), ten: n.ten })) : [{ id: 'mon-an', ten: c.tabMon }]),
   ...nhomSot.map(n => ({ id: idNhom(n), ten: n.ten })),
   { id: 'do-uong', ten: c.tabUong },
@@ -189,6 +198,9 @@ const jsonThucDon = thucDonJsonLd(td, ngonNgu, gocTrang ? gocTrang + duongDanTuo
 <ThucDonChip nhan={c.cacPhan} cacNhom={cacNut} />
 
 <div class="td be-kem">
+  {/* GIÁ BÒ MỖI 100G — khối đầu, chỉ khi đọc được giá ---------------------------- */}
+  {coGiaBo && <GiaBoTaiQuay ngonNgu={ngonNgu} giaBo={giaBo} />}
+
   {/* MÓN ĂN ------------------------------------------------------------------ */}
   {coMonAn ? td.monAn.map(n => {
     const cau = CAU_NHOM[n.ma]?.[ngonNgu] ?? null;
@@ -279,7 +291,7 @@ const jsonThucDon = thucDonJsonLd(td, ngonNgu, gocTrang ? gocTrang + duongDanTuo
     </div>
   </section>
 
-  {/* BÒ TẠI QUẦY — khối cuối, thẻ trắng; không bao giờ có giá ------------------ */}
+  {/* BÒ TẠI QUẦY — khối cuối, thẻ trắng; không có giá (giá ở khối đầu) ---------- */}
   <section id="bo-tai-quay" class="td-khoi" aria-labelledby="td-h-quay">
     <div class="khung">
       <div class="the td-quay">
