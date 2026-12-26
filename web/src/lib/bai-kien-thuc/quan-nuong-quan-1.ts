@@ -11,8 +11,8 @@ export const BAI: BaiKienThuc = {
   tieuDe: '11 quán nướng quanh Quận 1 cũ, chia theo kiểu nướng Hàn, nướng Nhật và steak',
   moTa: 'Bạn muốn ăn nướng Hàn, nướng Nhật hay steak? Xem danh sách 11 quán quanh Quận 1 cũ, kèm địa chỉ và giờ mở cửa do từng quán công bố.',
   sapo: 'Bài này do Beeftown viết, và Beeftown là một trong các quán trong danh sách. Nếu bạn đang tìm quán nướng quanh Quận 1 cũ, chúng tôi chia 11 quán thành ba nhóm để bạn dễ chọn: nướng Hàn Quốc tại bàn, nướng Nhật (yakiniku) và nhà hàng steak. Chúng tôi lấy địa chỉ và giờ mở cửa từ trang web của từng quán vào ngày 25/12/2026 [W1][W2][W3][W4][W5][W6][W7][W8][W9][W10][B3].',
-  ngayDang: '2027-01-01',
-  ngaySua: '2027-01-01',
+  ngayDang: '2026-12-26',
+  ngaySua: '2026-12-26',
   duyet: { ngay: '2026-12-25', loi: 'Duyệt cả 2 bài; Đồng ý 5 dòng' },
   anhChinh: {
     loai: 'anh',

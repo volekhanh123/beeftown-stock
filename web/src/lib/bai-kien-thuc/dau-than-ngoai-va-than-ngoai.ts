@@ -11,8 +11,8 @@ export const BAI: BaiKienThuc = {
   tieuDe: 'Đầu thăn ngoại và thăn ngoại khác nhau thế nào?',
   moTa: 'Đầu thăn ngoại (ribeye) béo hơn, có phần nắp rất mềm. Thăn ngoại (striploin) nạc hơn. Bạn thích ăn kiểu nào thì chọn phần đó.',
   sapo: 'Đầu thăn ngoại (ribeye) nằm ở phần sườn, còn thăn ngoại (striploin) nằm ngay phía sau, dọc theo lưng bò [Q125]. Đầu thăn ngoại có nhiều vân mỡ, ăn béo thơm và có phần nắp rất mềm [Q140][B2]. Nếu thích ăn thịt nạc hơn, bạn chọn thăn ngoại [Q140].',
-  ngayDang: '2026-12-31',
-  ngaySua: '2026-12-31',
+  ngayDang: '2026-12-26',
+  ngaySua: '2026-12-26',
   duyet: { ngay: '2026-12-25', loi: 'Gộp và deploy' },
   anhChinh: {
     loai: 'anh',

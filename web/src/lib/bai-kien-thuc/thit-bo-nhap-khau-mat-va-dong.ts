@@ -11,8 +11,8 @@ export const BAI: BaiKienThuc = {
   tieuDe: 'Thịt bò nhập khẩu: hàng mát và hàng đông khác nhau thế nào?',
   moTa: 'Thịt bò nhập khẩu hàng mát và hàng đông khác nhau ở nhiệt độ bảo quản, hạn dùng và độ mọng nước. Bạn có thể phân biệt hai loại qua nhãn trên gói thịt.',
   sapo: 'Thịt bò nhập khẩu hàng mát được giữ từ 0°C đến 4°C và không đông đá [V130]. Hàng đông được cấp đông đến khi nhiệt độ giữa miếng thịt xuống âm 12°C hoặc thấp hơn [V131]. Thịt bò đông lạnh để được lâu hơn nhưng khi rã đông có thể mất nước và bớt mọng [V131] [K171].',
-  ngayDang: '2026-12-30',
-  ngaySua: '2026-12-30',
+  ngayDang: '2026-12-26',
+  ngaySua: '2026-12-26',
   duyet: { ngay: '2026-12-25', loi: 'Gộp và deploy' },
   anhChinh: {
     loai: 'anh',

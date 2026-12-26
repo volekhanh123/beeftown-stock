@@ -11,8 +11,8 @@ export const BAI: BaiKienThuc = {
   tieuDe: 'Lõi vai bò là gì? Lõi vai bò Mỹ khác gì?',
   moTa: 'Lõi vai bò (flat iron) là phần thịt mềm chỉ sau thăn nội. Tìm hiểu cách phân biệt lõi vai nguyên gân và các hạng thịt bò Mỹ Prime, Choice, Select.',
   sapo: 'Lõi vai bò (flat iron) là phần thịt gần xương bả vai, đã lọc bỏ dải gân ở giữa [B2][Q125]. Khi lọc hết gân, lõi vai bò mềm chỉ sau thăn nội [Q124]. Lõi vai bò Mỹ lấy từ bò nuôi ở Mỹ, còn các hạng Prime, Choice, Select giúp bạn biết thịt nhiều hay ít vân mỡ [Q129].',
-  ngayDang: '2026-12-31',
-  ngaySua: '2026-12-31',
+  ngayDang: '2026-12-26',
+  ngaySua: '2026-12-26',
   duyet: { ngay: '2026-12-25', loi: 'Gộp và deploy' },
   anhChinh: {
     loai: 'anh',

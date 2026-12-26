@@ -11,8 +11,8 @@ export const BAI: BaiKienThuc = {
   tieuDe: 'Diềm thăn bò là gì? Có phải nội tạng không? Nướng thế nào cho khỏi dai?',
   moTa: 'Diềm thăn bò là phần cơ hoành phía sườn, không phải nội tạng. Cách phân biệt diềm thăn ngoài, diềm thăn trong và cách nướng cho khỏi dai.',
   sapo: 'Diềm thăn bò là phần cơ hoành phía xương sườn, không phải nội tạng [Q104][B2]. Phần thịt này có tên tiếng Anh là outside skirt, tiếng Hàn là 안창살 (anchangsal) [Q104][B2]. Diềm thăn có thớ to, nên bạn thái ngang thớ rồi nướng nhanh để thịt dễ nhai [Q113][Q115][B2].',
-  ngayDang: '2026-12-28',
-  ngaySua: '2026-12-28',
+  ngayDang: '2026-12-26',
+  ngaySua: '2026-12-26',
   duyet: { ngay: '2026-12-25', loi: 'Gộp và deploy' },
   anhChinh: {
     loai: 'anh',

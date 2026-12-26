@@ -11,8 +11,8 @@ export const BAI: BaiKienThuc = {
   tieuDe: 'Rã đông thịt bò thế nào cho đúng? Thịt đông lạnh có kém thịt mát không',
   moTa: 'Bạn có thể rã đông thịt bò trong ngăn mát, bằng nước lạnh hoặc lò vi sóng. Mỗi cách mất bao lâu? Làm sao để thịt ít mất nước?',
   sapo: 'Cách an toàn nhất để rã đông thịt bò là để thịt trong ngăn mát tủ lạnh ở 4,4°C trở xuống [Q90]. Nếu cần nhanh hơn, bạn ngâm túi thịt kín trong nước lạnh và thay nước mỗi 30 phút [Q90]. Bạn cần nấu thịt bò ngay sau khi rã đông bằng nước lạnh hoặc lò vi sóng [Q90].',
-  ngayDang: '2026-12-29',
-  ngaySua: '2026-12-29',
+  ngayDang: '2026-12-26',
+  ngaySua: '2026-12-26',
   duyet: { ngay: '2026-12-23', loi: 'Duyệt cả 5 bài' },
   anhChinh: {
     loai: 'so-lieu',

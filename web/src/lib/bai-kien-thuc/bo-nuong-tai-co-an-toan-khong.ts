@@ -12,8 +12,8 @@ export const BAI: BaiKienThuc = {
   tieuDe: 'Bò nướng tái có an toàn không? Nhiệt độ từng mức chín',
   moTa: 'Bò nướng tái có an toàn không? Xem nhiệt độ từng mức chín, cách đo bằng nhiệt kế và những ai nên ăn thịt bò chín kỹ.',
   sapo: 'Thịt bò nguyên miếng nướng tái thường ít có nguy cơ gây ngộ độc nếu bạn nướng xém đều mặt ngoài [Q47]. Mức an toàn được khuyến nghị là nướng đến khi giữa miếng thịt đạt 63°C rồi để thịt nghỉ 3 phút [Q45]. Thịt bò xay cần nấu tới 71°C, còn người dễ bị ngộ độc nên ăn thịt chín kỹ [Q45][Q50].',
-  ngayDang: '2026-12-28',
-  ngaySua: '2026-12-28',
+  ngayDang: '2026-12-26',
+  ngaySua: '2026-12-26',
   duyet: { ngay: '2026-12-23', loi: 'Duyệt cả 5 bài' },
   anhChinh: {
     loai: 'anh',

@@ -11,8 +11,8 @@ export const BAI: BaiKienThuc = {
   tieuDe: 'Dẻ sườn bò là gì? Nướng thế nào cho đỡ dai?',
   moTa: 'Dẻ sườn bò là dải thịt nằm giữa các xương sườn, tiếng Hàn gọi là galbisal. Dẻ sườn khác sườn non thế nào, nướng sao cho đỡ dai?',
   sapo: 'Dẻ sườn bò là những dải thịt dài và hẹp lóc ra từ khe giữa các xương sườn [Q100]. Thịt hơi dai, càng nhai bạn càng cảm nhận rõ vị béo và mùi thơm của thịt bò [B2]. Khi nướng tại bàn, bạn có thể chọn mức chín vừa (medium) hoặc gần chín (medium well) tùy sở thích [B2].',
-  ngayDang: '2026-12-27',
-  ngaySua: '2026-12-27',
+  ngayDang: '2026-12-26',
+  ngaySua: '2026-12-26',
   duyet: { ngay: '2026-12-25', loi: 'Gộp và deploy' },
   anhChinh: {
     loai: 'anh',
