@@ -45,7 +45,7 @@ export function oMuaThitManDau(trangThai: TrangThaiTrang, menu: MenuMuaThit): Do
  * Mỗi câu chỉ khi trang Mua thịt về in cùng điều đó (TrangMuaThitVe.astro):
  *   · «Quán gọi hẹn giờ giao sau khi bạn trả tiền.» = dải ba điều khi trả trước qua VNPay (dieuGoiVnpay + dòng phụ
  *     dieuGoiVnpayPhu), mà dòng phụ đó chỉ in khi chủ chưa công bố chữ giờ giao riêng (mua_thit_gio_nhan).
- *   · «Giá gói đã gồm phí giao, chưa gồm VAT.» = coDongGia của trang: traVnpay và câu VAT nói giá chưa gồm VAT.
+ *   · «Giá gói đã gồm phí giao và VAT.» = coDongGia của trang: traVnpay và câu VAT nói giá đã gồm VAT.
  *   · Câu khu vực và giờ giao («Giao tới nội thành TP.HCM trong giờ làm việc của quán.») trang Mua thịt về không in →
  *     khối trang chủ không in.
  */
@@ -80,7 +80,7 @@ export interface KhoiMuaThitTrangChu {
   oGoi: OGoiTrangChu[];
   /** Câu «Quán gọi hẹn giờ giao sau khi bạn trả tiền.» */
   coCauGoi: boolean;
-  /** Dòng «Giá gói đã gồm phí giao, chưa gồm VAT.» */
+  /** Dòng «Giá gói đã gồm phí giao và VAT.» */
   coDongGia: boolean;
 }
 
@@ -94,6 +94,6 @@ export function khoiMuaThitTrangChu(trangThai: TrangThaiTrang, menu: MenuMuaThit
   return {
     oGoi: chonGoiTrangChu(menu),
     coCauGoi: traVnpay && !coGioNhan,
-    coDongGia: traVnpay && /chưa gồm VAT/.test(CHO_TRONG.VAT.vi),
+    coDongGia: traVnpay && /đã gồm VAT/.test(CHO_TRONG.VAT.vi),
   };
 }

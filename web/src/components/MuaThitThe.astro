@@ -25,6 +25,8 @@
  *    tính form="…" (idForm) nên form POST gửi chúng cả khi tắt JavaScript, cả khi hộp đang đóng.
  *  · Nút −/+ chỉ chạy nhờ script của trang nên ra trang với hidden. Không mang lớp .nut — vuông 48px, viền --vien-o.
  *  · Mỗi gói đặt được có ô ẩn gia_<khoa> mang giá khách đang thấy: database so với giá hiện tại khi ghi đơn (0113).
+ *  · THÔNG TIN HÀNG (26/12/2026, hồ sơ thông báo website thương mại điện tử): cuối hộp chi tiết có xuất xứ (CHO_TRONG, chờ quầy
+ *    xác nhận từng phần thịt), đơn vị chịu trách nhiệm, bảo quản, ngày đóng gói và hạn dùng ghi trên nhãn.
  *  · Gói "Tạm hết ở quầy": trong hộp, giá vẫn hiện, chữ tạm hết thay cụm chọn. Mọi gói tạm hết, hay coOChon = false
  *    (trạng thái mọi gói tạm hết): thẻ ghi "Tạm hết ở quầy", không nút, không hộp.
  *  · Số tiền chỉ qua dinhDangTien, chỉ trong phần tử có data-tien (bộ quét chữ cấm miễn đúng chỗ đó).
@@ -32,7 +34,8 @@
  * trong ngoặc. Chỉ đổi cách hiện: đơn gửi quán mang khóa gói, tên trên đơn là tên database.
  * Kiểm thử: crm/test/test-cong-khai-mua-thit-ve.mjs, test-cong-khai-ten-phan-thit.mjs, test-cong-khai-anh.mjs.
  */
-import { dich } from '../lib/chu';
+import { dich, PHAP_NHAN } from '../lib/chu';
+import { XUAT_XU_THEO_MA } from '../lib/cho-trong';
 import type { NgonNgu } from '../lib/noi-dung';
 import { CHU_DON, SO_GOI_TOI_DA, dinhDangTien, nhanGoi, type SanPhamMua } from '../lib/don-mua-thit';
 import { TEN_GU, type Gu } from '../lib/chon-theo-gu';
@@ -72,6 +75,13 @@ const c = dich(ngonNgu, {
   vePhan: { vi: 'Xem phần thịt này', en: 'About this cut', ko: '이 부위 알아보기' },
   // "Cách dùng" của menu bán lẻ nói cả cách nướng thịt lẫn cách ăn kim chi (Codex rà 12/11/2026).
   cachDung: { vi: 'Cách dùng:', en: 'How to use:', ko: '드시는 방법:' },
+  // Thông tin hàng hóa ở cuối hộp chi tiết (chỉ gói thịt mát).
+  ttXuatXu: { vi: 'Xuất xứ', en: 'Origin', ko: '원산지' },
+  ttDonVi: { vi: 'Đơn vị chịu trách nhiệm', en: 'Responsible company', ko: '책임 회사' },
+  ttBaoQuan: { vi: 'Bảo quản', en: 'Storage', ko: '보관' },
+  ttBaoQuanMat: { vi: 'Ngăn mát, 0 đến 2 độ C', en: 'In the fridge, 0 to 2 °C', ko: '냉장, 0~2도' },
+  ttHanDung: { vi: 'Ngày đóng gói, hạn dùng', en: 'Packing date, use-by date', ko: '포장일, 소비기한' },
+  ttTrenNhan: { vi: 'Ghi trên nhãn gói', en: 'On the pack label', ko: '팩 라벨에 표시' },
   dong: { vi: 'Đóng', en: 'Close', ko: '닫기' },
   xong: { vi: 'Xong', en: 'Done', ko: '완료' },
   // Nhãn đọc cho trình đọc màn hình — cùng một chữ cho gói thịt và hộp kim chi.
@@ -124,6 +134,7 @@ const langTen = ngonNgu !== 'vi' && sanPham.ten === sanPham.tenVi ? 'vi' : undef
 // Tên hiện ra: trang Việt "Đầu thăn ngoại (Ribeye)", trang Hàn "꽃등심 (Ribeye)" khi bảng nhà có tên; tên gốc ở chỗ còn lại.
 const ten = tenHienThi(sanPham, ngonNgu);
 const lienKetPhan = lienKetPhanThit(sanPham, ngonNgu);
+const xuatXu = XUAT_XU_THEO_MA[sanPham.ma]?.[ngonNgu] ?? null;
 // Tên đã đổi sang tiếng của trang (Việt trên trang Việt, Hàn trên trang Hàn) thì không còn là "tên tiếng Việt lạc giữa trang khác".
 const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
 ---
@@ -210,6 +221,15 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
           );
         })}
       </div>
+
+      {!laKimChi && (
+        <dl class="mtv-thong-tin" data-mtv-thong-tin>
+          {xuatXu && (<div><dt>{c.ttXuatXu}</dt><dd>{xuatXu}</dd></div>)}
+          <div><dt>{c.ttBaoQuan}</dt><dd>{c.ttBaoQuanMat}</dd></div>
+          <div><dt>{c.ttHanDung}</dt><dd>{c.ttTrenNhan}</dd></div>
+          <div><dt>{c.ttDonVi}</dt><dd lang="vi">{PHAP_NHAN.ten}</dd></div>
+        </dl>
+      )}
 
       <div class="mtv-hop-chan">
         <p class="mtv-da-chon" data-mtv-da-chon hidden={daChonSo === 0}>{daChon}</p>
@@ -359,6 +379,11 @@ const langTenHienThi = ten === sanPham.ten ? langTen : undefined;
 
   /* Hàng gói trong hộp. Hộp hẹp: nhãn gói và giá một dòng, cụm −/ô/+ dòng dưới căn phải. Hộp rộng (từ 440px): một
      hàng — đo theo bề ngang của phần gói, không theo màn. */
+  /* Thông tin hàng hóa cuối hộp: nhãn đậm bên trái, chữ bên phải; hẹp quá thì xuống hàng. */
+  .mtv-thong-tin { margin: var(--k-4) 0 0; font-size: var(--co-nho); }
+  .mtv-thong-tin div { display: flex; flex-wrap: wrap; column-gap: var(--k-2); padding: var(--k-1) 0; }
+  .mtv-thong-tin dt { font-weight: 700; }
+  .mtv-thong-tin dd { margin: 0; color: var(--chu-phu); }
   .mtv-cac-goi { container-type: inline-size; margin-top: var(--k-4); border-top: 1px solid var(--vien); }
   .mtv-goi {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--k-2) var(--k-3);

@@ -11,12 +11,13 @@
  *   1. Tám trang (Điều khoản, Chính sách giá, Thanh toán, Giao hàng, Đổi trả hoàn tiền, Khiếu nại, Điều kiện bán
  *      hàng, Hỗ trợ) có đúng đường dẫn vi / en / ko Khánh đề xuất, có file trang, đủ ba thứ tiếng, ngày cập nhật.
  *   2. Link trong câu: ba thứ tiếng trỏ cùng chỗ, đường dẫn nội bộ có thật, link ngoài chỉ tel / mailto / https.
- *   3. Chỗ trống (lib/cho-trong.ts): đúng 13 chỗ Khánh liệt kê, chỉ nằm ở một file, ba thứ tiếng cùng chỗ trống,
- *      mỗi chỗ có trang dùng — điền một chỗ là mọi trang đổi theo.
+ *   3. Chỗ trống (lib/cho-trong.ts): đúng 13 chỗ Khánh liệt kê ngày 16/11/2026 và 12 chỗ thêm ngày 26/12/2026, chỉ nằm ở
+ *      một file, ba thứ tiếng cùng chỗ trống, mỗi chỗ có trang dùng — điền một chỗ là mọi trang đổi theo.
  *   4. Không deploy khi còn chỗ trống: kiem-tra/cho-con-trong.mjs bắt đúng dạng, gắn ở đầu cả hai lệnh deploy.
  *   5. Chân trang: email ngay dưới số điện thoại pháp nhân, nhóm CHÍNH SÁCH chín link, biểu tượng xác nhận ẩn.
- *   6. Trang Mua thịt về: câu cạnh nút Đặt hàng có ba link, dòng VAT, dòng cổng thử theo VNPAY_MOI_TRUONG.
- *   7. Quyền riêng tư: mục "Ai giữ thông tin của bạn", thời hạn giữ đơn; địa chỉ đăng ký chỉ ở chân trang.
+ *   6. Trang Mua thịt về: ô đồng ý ngay trên nút Đặt hàng có sáu link, dòng VAT, dòng cổng thử theo VNPAY_MOI_TRUONG.
+ *   7. Quyền riêng tư: mục "Ai giữ thông tin của bạn", ai nhận được thông tin, thời hạn giữ đơn và đặt bàn; địa chỉ đăng ký
+ *      chỉ ở chân trang.
  *
  * Chữ cấm, chữ ghi chú review, chữ Việt lẫn trong bản en / ko và luật địa điểm của chữ tám trang chạy ở
  * test-cong-khai-cau-chu.mjs (nó đọc cả lib/chinh-sach.ts); trang đã dựng ở web/kiem-tra/trinh-duyet.mjs.
@@ -36,7 +37,7 @@ const nap = f => import(pathToFileURL(join(SRC, 'lib', f)).href);
 const doc = (...p) => readFileSync(join(SRC, ...p), 'utf8');
 
 const { CHINH_SACH, THU_TU_CHINH_SACH, NGAY_CAP_NHAT, CAU_CAP_NHAT, XAC_NHAN_CO_QUAN, tachLienKet, chuCuaCau } = await nap('chinh-sach.ts');
-const { CHO_TRONG } = await nap('cho-trong.ts');
+const { CHO_TRONG, XUAT_XU_THEO_MA } = await nap('cho-trong.ts');
 const { CAP_DUONG_DAN, PHAP_NHAN, chu, NGON_NGU } = await nap('chu.ts');
 const { timChoTrong, MAU_CHO_TRONG } = await import(pathToFileURL(join(WEB, 'kiem-tra', 'cho-con-trong.mjs')).href);
 
@@ -53,10 +54,14 @@ const BANG = [
   ['dieuKienBan',  'Điều kiện bán hàng', '/dieu-kien-ban-hang', '/en/conditions', '/ko/conditions'],
   ['hoTro',        'Hỗ trợ',             '/ho-tro',             '/en/support',    '/ko/support'],
 ];
-// 13 chỗ chờ trả lời Khánh liệt kê, chép tay.
+// 13 chỗ chờ trả lời Khánh liệt kê ngày 16/11/2026, chép tay; 12 chỗ thêm ngày 26/12/2026 (hồ sơ thông báo website với Bộ
+// Công Thương): bốn đề xuất chờ chốt, tám dữ kiện chờ giấy tờ và lời xác nhận của quầy.
 const TEN_CHO_TRONG = ['EMAIL', 'VUNG_GIAO', 'GIO_GIAO', 'DON_VI_GIAO', 'GIU_LANH', 'CACH_TINH_GOI', 'VAT', 'GIAO_LAI',
-  'GIO_BAO_LOI', 'NGAY_HOAN', 'GIO_TRA_LOI', 'GIO_HO_TRO', 'THOI_GIAN_GIU_DON'];
-const MOT_CHUOI = ['EMAIL', 'GIO_BAO_LOI', 'NGAY_HOAN'];
+  'GIO_BAO_LOI', 'NGAY_HOAN', 'GIO_TRA_LOI', 'GIO_HO_TRO', 'THOI_GIAN_GIU_DON',
+  'GIO_CHOT_GIAO', 'HAN_XU_LY', 'HAN_XU_LY_KHAC', 'THOI_GIAN_GIU_DAT_BAN',
+  'NGUOI_DAI_DIEN', 'CAP_DKDN', 'GIAY_ATTP', 'XUAT_XU_RIBEYE_CAP', 'XUAT_XU_OUTSIDE_SKIRT', 'XUAT_XU_TOP_BLADE',
+  'XUAT_XU_GALBISAL', 'XUAT_XU_CHUCK_EYE_ROLL'];
+const MOT_CHUOI = ['EMAIL', 'GIO_BAO_LOI', 'NGAY_HOAN', 'GIO_CHOT_GIAO', 'NGUOI_DAI_DIEN'];
 
 const laCau = x => x && typeof x === 'object' && NGON_NGU.every(k => typeof x[k] === 'string');
 /** Mọi câu { vi, en, ko } trong một trang (tên, tiêu đề, mô tả, tiêu đề mục, đoạn, dòng của danh sách). */
@@ -140,13 +145,13 @@ await nhom('2 · LINK TRONG CÂU: CÙNG ĐÍCH Ở BA THỨ TIẾNG, ĐƯỜNG D
 });
 
 // ===========================================================================
-await nhom('3 · CHỖ CÒN TRỐNG: ĐÚNG 13 CHỖ, MỘT FILE, BA THỨ TIẾNG CÙNG CHỖ, CHỖ NÀO CŨNG CÓ TRANG DÙNG', async () => {
-  ok('CHO_TRONG có đúng 13 khóa Khánh liệt kê', JSON.stringify(Object.keys(CHO_TRONG).sort()) === JSON.stringify([...TEN_CHO_TRONG].sort()),
+await nhom('3 · CHỖ CÒN TRỐNG: ĐÚNG 25 CHỖ, MỘT FILE, BA THỨ TIẾNG CÙNG CHỖ, CHỖ NÀO CŨNG CÓ TRANG DÙNG', async () => {
+  ok('CHO_TRONG có đúng 25 khóa (13 của ngày 16/11/2026, 12 thêm ngày 26/12/2026)', JSON.stringify(Object.keys(CHO_TRONG).sort()) === JSON.stringify([...TEN_CHO_TRONG].sort()),
      Object.keys(CHO_TRONG).join(', '));
   for (const k of TEN_CHO_TRONG) {
     const v = CHO_TRONG[k];
     if (MOT_CHUOI.includes(k)) {
-      ok(`${k}: một chuỗi (email / con số, giống nhau ở ba thứ tiếng), chưa điền thì đúng là chỗ trống của chính nó`,
+      ok(`${k}: một chuỗi (email, con số, giờ, họ tên — giống nhau ở ba thứ tiếng), chưa điền thì đúng là chỗ trống của chính nó`,
          typeof v === 'string' && v.trim() !== '' && (!v.includes('{{') || v === `{{${k}}}`), JSON.stringify(v));
     } else {
       const ban = laCau(v) ? NGON_NGU.map(nn => v[nn]) : [];
@@ -162,13 +167,14 @@ await nhom('3 · CHỖ CÒN TRỐNG: ĐÚNG 13 CHỖ, MỘT FILE, BA THỨ TIẾ
   ok('Mọi câu của tám trang: bản en, ko có đúng những chỗ trống của bản vi', lech.length === 0, lech.join(' | '));
   // Mỗi chỗ trống hiện ở trang Khánh định (theo giá trị, nên vẫn đúng sau khi điền).
   const DUNG_O = {
-    giaoHang: ['VUNG_GIAO', 'GIO_GIAO', 'DON_VI_GIAO', 'GIU_LANH', 'GIAO_LAI'],
+    giaoHang: ['VUNG_GIAO', 'GIO_GIAO', 'GIO_CHOT_GIAO', 'DON_VI_GIAO', 'GIU_LANH', 'GIAO_LAI'],
     chinhSachGia: ['VAT', 'CACH_TINH_GOI'],
     thanhToan: ['NGAY_HOAN'],
-    doiTra: ['GIO_BAO_LOI', 'NGAY_HOAN'],
-    khieuNai: ['GIO_TRA_LOI', 'EMAIL'],
+    doiTra: ['GIO_BAO_LOI', 'NGAY_HOAN', 'GIO_TRA_LOI', 'HAN_XU_LY'],
+    khieuNai: ['GIO_TRA_LOI', 'HAN_XU_LY', 'HAN_XU_LY_KHAC', 'EMAIL'],
     hoTro: ['GIO_HO_TRO', 'EMAIL'],
-    dieuKhoan: ['EMAIL'],
+    dieuKienBan: ['NGAY_HOAN'],
+    dieuKhoan: ['EMAIL', 'NGUOI_DAI_DIEN', 'CAP_DKDN', 'GIAY_ATTP'],
   };
   for (const [khoa, ds] of Object.entries(DUNG_O)) {
     for (const nn of NGON_NGU) {
@@ -180,6 +186,10 @@ await nhom('3 · CHỖ CÒN TRỐNG: ĐÚNG 13 CHỖ, MỘT FILE, BA THỨ TIẾ
   const dungNgoai = [
     ['EMAIL', 'components/ChanTrang.astro', '{CHO_TRONG.EMAIL}'],
     ['VAT', 'components/TrangMuaThitVe.astro', '${CHO_TRONG.VAT.vi}'],
+    ['GIO_CHOT_GIAO', 'components/TrangMuaThitVe.astro', '${CHO_TRONG.GIO_CHOT_GIAO}'],
+    ['THOI_GIAN_GIU_DAT_BAN', 'pages/quyen-rieng-tu.astro', '{CHO_TRONG.THOI_GIAN_GIU_DAT_BAN.vi}'],
+    ['THOI_GIAN_GIU_DAT_BAN', 'pages/en/privacy.astro', '{CHO_TRONG.THOI_GIAN_GIU_DAT_BAN.en}'],
+    ['THOI_GIAN_GIU_DAT_BAN', 'pages/ko/privacy.astro', '{CHO_TRONG.THOI_GIAN_GIU_DAT_BAN.ko}'],
     ['THOI_GIAN_GIU_DON', 'pages/quyen-rieng-tu.astro', '{CHO_TRONG.THOI_GIAN_GIU_DON.vi}'],
     ['THOI_GIAN_GIU_DON', 'pages/en/privacy.astro', '{CHO_TRONG.THOI_GIAN_GIU_DON.en}'],
     ['THOI_GIAN_GIU_DON', 'pages/ko/privacy.astro', '{CHO_TRONG.THOI_GIAN_GIU_DON.ko}'],
@@ -188,7 +198,18 @@ await nhom('3 · CHỖ CÒN TRỐNG: ĐÚNG 13 CHỖ, MỘT FILE, BA THỨ TIẾ
     ['EMAIL', 'pages/ko/privacy.astro', '{CHO_TRONG.EMAIL}'],
   ];
   for (const [k, f, chuoi] of dungNgoai) ok(`${f} in ${k} qua CHO_TRONG`, doc(...f.split('/')).includes(chuoi));
-  const daDung = new Set([...Object.values(DUNG_O).flat(), ...dungNgoai.map(d => d[0])]);
+  // Xuất xứ từng phần thịt: bảng mã sản phẩm → nước, hộp chi tiết của thẻ gói in dòng Xuất xứ khi có.
+  const XUAT_XU = { 'ribeye-with-cap': 'XUAT_XU_RIBEYE_CAP', 'outside-skirt': 'XUAT_XU_OUTSIDE_SKIRT', 'top-blade': 'XUAT_XU_TOP_BLADE',
+    galbisal: 'XUAT_XU_GALBISAL', 'chuck-eye-roll': 'XUAT_XU_CHUCK_EYE_ROLL' };
+  ok('XUAT_XU_THEO_MA: năm phần thịt đang bán về, mỗi mã đúng khóa của nó',
+     JSON.stringify(Object.keys(XUAT_XU_THEO_MA).sort()) === JSON.stringify(Object.keys(XUAT_XU).sort())
+       && Object.entries(XUAT_XU).every(([ma, k]) => XUAT_XU_THEO_MA[ma] === CHO_TRONG[k]), Object.keys(XUAT_XU_THEO_MA).join(', '));
+  const the = doc('components', 'MuaThitThe.astro');
+  ok('Hộp chi tiết của thẻ gói: xuất xứ (chỉ khi có trong bảng), bảo quản, ngày đóng gói và hạn dùng ghi trên nhãn, đơn vị chịu trách nhiệm (PHAP_NHAN.ten); chỉ gói thịt',
+     /const xuatXu = XUAT_XU_THEO_MA\[sanPham\.ma\]\?\.\[ngonNgu\] \?\? null;/.test(the)
+       && /\{!laKimChi && \(\s*<dl class="mtv-thong-tin" data-mtv-thong-tin>\s*\{xuatXu && \(<div><dt>\{c\.ttXuatXu\}<\/dt><dd>\{xuatXu\}<\/dd><\/div>\)\}/.test(the)
+       && the.includes('<dd lang="vi">{PHAP_NHAN.ten}</dd>') && the.includes("ttTrenNhan: { vi: 'Ghi trên nhãn gói'"));
+  const daDung = new Set([...Object.values(DUNG_O).flat(), ...dungNgoai.map(d => d[0]), ...Object.values(XUAT_XU)]);
   ok('Chỗ trống nào cũng có ít nhất một trang in nó', TEN_CHO_TRONG.every(k => daDung.has(k)), TEN_CHO_TRONG.filter(k => !daDung.has(k)).join(', '));
   // Chỗ trống chỉ nằm ở lib/cho-trong.ts: điền một chỗ là mọi trang đổi theo, không còn bản chép nằm ở trang nào.
   const thay = timChoTrong(SRC);
@@ -255,13 +276,17 @@ await nhom('5 · CHÂN TRANG: EMAIL, NHÓM CHÍNH SÁCH, BIỂU TƯỢNG XÁC NH
 });
 
 // ===========================================================================
-await nhom('6 · MUA THỊT VỀ: BA LINK CẠNH NÚT ĐẶT HÀNG, DÒNG VAT, DÒNG CỔNG THỬ THEO MÔI TRƯỜNG', async () => {
+await nhom('6 · MUA THỊT VỀ: Ô ĐỒNG Ý TRÊN NÚT ĐẶT HÀNG, DÒNG VAT, DÒNG CỔNG THỬ THEO MÔI TRƯỜNG', async () => {
   const mtv = doc('components', 'TrangMuaThitVe.astro');
-  ok('Câu cạnh nút Đặt hàng: "Xem" + Quyền riêng tư, Điều khoản, Đổi trả và hoàn tiền, viết liền một dòng',
-     /\{c\.xemChinhSach\} <a href=\{duongQuyenRiengTu\}>\{c\.quyenRiengTu\}<\/a>, <a href=\{duongDieuKhoan\}>\{c\.dieuKhoan\}<\/a>, <a href=\{duongDoiTra\}>\{c\.doiTraHoanTien\}<\/a>\.<\/p>/.test(mtv));
-  ok('Chữ ba link đủ ba thứ tiếng',
-     mtv.includes("xemChinhSach: { vi: 'Xem', en: 'See', ko: '자세한 내용:' }") && mtv.includes("dieuKhoan: { vi: 'Điều khoản', en: 'Terms', ko: '이용약관' }")
-       && mtv.includes("doiTraHoanTien: { vi: 'Đổi trả và hoàn tiền', en: 'Returns and refunds', ko: '교환·환불' }"));
+  ok('Ô đồng ý ngay trên nút Đặt hàng: dong_y=co, required, KHÔNG đánh dấu sẵn, nhãn gắn đúng ô',
+     /<div class="mtv-dong-y" data-chinh-sach>\s*<input type="checkbox" id="mtv-dong-y" name="dong_y" value="co" required aria-describedby="mtv-dong-y-link" \/>/.test(mtv)
+       && /<label for="mtv-dong-y" class="mtv-dong-y-chu">\{c\.oDongY\} <em>\(\{c\.batBuoc\}\)<\/em><\/label>/.test(mtv)
+       && mtv.includes("oDongY: { vi: 'Tôi đã đọc và đồng ý với:', en: 'I have read and agree to:', ko: '다음 내용을 읽고 동의해요:' }"));
+  ok('Sáu link của ô đồng ý: Điều khoản, Chính sách giá, Thanh toán, Giao hàng, Đổi trả hoàn tiền (CHINH_SACH, đúng thứ tiếng), Quyền riêng tư cuối; mở thẻ mới để đơn đang điền không mất',
+     mtv.includes("...(['dieuKhoan', 'chinhSachGia', 'thanhToan', 'giaoHang', 'doiTra'] as const).map(k => ({ url: duongDanTuongUng(CHINH_SACH[k].duong, nn), chu: CHINH_SACH[k].ten[nn] })),")
+       && mtv.includes('{ url: duongQuyenRiengTu, chu: c.quyenRiengTu },')
+       && mtv.includes('{linkDongY.map(l => <li><a href={l.url} target="_blank" rel="noopener">{l.chu}</a></li>)}'));
+  ok('Máy chủ kiểm lại ô đồng ý trước khi gọi database (kiemDonGui)', /if \(!d\.dongY\) return cau\.chuaDongY;/.test(doc('lib', 'dat-hang-mua-thit.ts')));
   ok('Dòng VAT ngay dưới "Giá gói đã gồm phí giao", cùng chữ với trang Chính sách giá',
      mtv.includes('vat: { vi: `VAT: ${CHO_TRONG.VAT.vi}.`, en: `VAT: ${CHO_TRONG.VAT.en}.`, ko: `VAT: ${CHO_TRONG.VAT.ko}.` }')
        && /\{d\.phu && <p class="mtv-dieu-phu">\{d\.phu\}<\/p>\}\{d\.them && <p class="mtv-dieu-phu" data-vat>\{d\.them\}<\/p>\}/.test(mtv)
@@ -287,6 +312,11 @@ await nhom('7 · QUYỀN RIÊNG TƯ: AI GIỮ THÔNG TIN, THỜI HẠN GIỮ Đ�
        !!muc && ['{PHAP_NHAN.ten}', '{PHAP_NHAN.maSoThue}', '{PHAP_NHAN.dienThoai}', '{CHO_TRONG.EMAIL}', xoa].every(x => muc.includes(x)), muc.slice(0, 200));
     ok(`${f}: mục đó đứng trước "Quyền của bạn"`, s.indexOf(tieuDe) > -1 && s.indexOf(tieuDe) < s.indexOf({ vi: '<h2>Quyền của bạn</h2>', en: '<h2>Your rights</h2>', ko: '<h2>이용자의 권리</h2>' }[nn]));
     ok(`${f}: câu giữ đơn mua thịt có thời hạn THOI_GIAN_GIU_DON`, s.replace(/\s+/g, ' ').includes(giuDon));
+    // 26/12/2026: đơn mua thịt đi qua đơn vị giao và VNPay — trang phải nói vậy, và không còn câu "không đơn vị nào khác đọc được".
+    const nhan = s.split({ vi: '<h2>Ai nhận được thông tin</h2>', en: '<h2>Who receives your information</h2>', ko: '<h2>정보를 받는 곳</h2>' }[nn])[1]?.split('<h2>')[0] ?? '';
+    ok(`${f}: mục ai nhận được thông tin kể đủ Supabase, đơn vị giao (CHO_TRONG.DON_VI_GIAO), VNPay, Meta, Anthropic; không còn câu "ngoài Supabase không ai đọc được"`,
+       ['Supabase', `{CHO_TRONG.DON_VI_GIAO.${nn}}`, 'VNPay', 'Meta', 'Anthropic'].every(x => nhan.includes(x))
+         && !/Ngoài Supabase|from Supabase, nobody|Supabase 외에/.test(s.replace(/\s+/g, ' ')), nhan.slice(0, 200));
     ok(`${f}: không in địa chỉ đăng ký (đúng một lần mỗi trang, ở chân trang)`, !s.includes(PHAP_NHAN.diaChi) && !s.includes('PHAP_NHAN.diaChi'));
   }
   const thanTrang = Object.values(CHINH_SACH).flatMap(t => NGON_NGU.map(nn => chuTrang(t, nn))).join('\n');

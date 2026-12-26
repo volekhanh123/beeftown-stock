@@ -61,9 +61,11 @@
  * JavaScript); script báo lỗi sát ô, giữ chữ đã gõ như ô liên hệ, và không gửi bốn ô khi khách không chọn. Luật mã số
  * thuế và email: lib/don-mua-thit.ts (loiOHoaDon) — cùng luật với database (tao_don_mua_thit, 0125).
  *
- * CHÍNH SÁCH (Khánh giao 16/11/2026, hồ sơ thông báo website thương mại điện tử): câu cạnh nút Đặt hàng trỏ tới
- * Quyền riêng tư, Điều khoản, Đổi trả và hoàn tiền (lib/chinh-sach.ts); dưới "Giá gói đã gồm phí giao" có dòng VAT
- * (CHO_TRONG.VAT — còn chờ Sang, John trả lời). Dòng "Đang thử cổng VNPay" hiện khi VNPAY_MOI_TRUONG khác "that".
+ * CHÍNH SÁCH (Khánh giao 16/11/2026, hồ sơ thông báo website thương mại điện tử): dưới "Giá gói đã gồm phí giao" có
+ * dòng VAT (CHO_TRONG.VAT). Dòng "Đang thử cổng VNPay" hiện khi VNPAY_MOI_TRUONG khác "that". Từ 26/12/2026 ngay trên nút
+ * Đặt hàng có Ô ĐỒNG Ý (dong_y=co): không đánh dấu sẵn, bắt buộc, link tới sáu trang chính sách; trình duyệt chặn khi chưa
+ * đánh dấu (required, chạy cả khi tắt JavaScript), máy chủ kiểm lại (lib/dat-hang-mua-thit.ts). Danh sách điều kiện có thêm
+ * Tổng phải trả, Thuế và giờ giao dự kiến (CHO_TRONG.GIO_CHOT_GIAO) khi trả trước qua VNPay.
  */
 import { THUONG_HIEU, dich as dichCau, duongDanTuongUng } from '../lib/chu';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
@@ -145,11 +147,11 @@ const c = dichCau(nn, {
   // Hướng A (07/12/2026, chữ đã duyệt: noi_bat → dau_trang_mua_thit, bản A): câu thứ hai chỉ khi trả trước qua VNPay.
   danVnpay: { vi: 'Bạn trả trước qua VNPay.', en: 'You pay in advance with VNPay.', ko: 'VNPay로 미리 결제해요.' },
   // Một dòng giá ở đầu trang (vong_2 → mua-thit-mot-dong, bản A): chỉ khi trang tự nói cả hai điều (giá gói gồm phí
-  // giao = traVnpay; chưa gồm VAT = CHO_TRONG.VAT), như dải ba điều.
+  // giao = traVnpay; đã gồm VAT = CHO_TRONG.VAT), như dải ba điều.
   dongGia: {
-    vi: 'Giá gói đã gồm phí giao, chưa gồm VAT.',
-    en: 'Pack prices include delivery, not VAT.',
-    ko: '팩 가격에 배달비는 포함되고 VAT는 포함되지 않아요.',
+    vi: 'Giá gói đã gồm phí giao và VAT.',
+    en: 'Pack prices include delivery and VAT.',
+    ko: '팩 가격에 배달비와 VAT가 포함돼요.',
   },
 
   // --- Dải ba điều (đợt 3) ------------------------------------------------------------
@@ -255,7 +257,17 @@ const c = dichCau(nn, {
   phiGiaoDaGom: { vi: 'Đã gồm trong giá gói.', en: 'Included in the pack price.', ko: '팩 가격에 포함되어 있어요.' },
   dtKhuVuc: { vi: 'Khu vực giao', en: 'Delivery area', ko: '배달 지역' },
   dtGioGiao: { vi: 'Giờ giao', en: 'Delivery time', ko: '배달 시간' },
-  gioGiaoVnpay: { vi: 'Quán gọi hẹn với bạn sau khi bạn trả tiền.', en: 'We call to agree it with you after you pay.', ko: '결제 후 전화로 함께 정해요.' },
+  gioGiaoVnpay: {
+    vi: `Trả tiền trước ${CHO_TRONG.GIO_CHOT_GIAO}: giao trong ngày. Sau giờ đó: giao hôm sau. Quán gọi hẹn giờ sau khi bạn trả tiền.`,
+    en: `Pay before ${CHO_TRONG.GIO_CHOT_GIAO}: delivered the same day. After that: the next day. We call to agree the time after you pay.`,
+    ko: `${CHO_TRONG.GIO_CHOT_GIAO} 전에 결제하시면 당일, 그 뒤에는 다음 날 배달해요. 결제 후 전화로 시간을 함께 정해요.`,
+  },
+  dtTong: { vi: 'Tổng phải trả', en: 'Total to pay', ko: '총 결제 금액' },
+  tongVnpay: {
+    vi: 'Đúng số tiền tạm tính ở Đơn của bạn, không cộng thêm khoản nào.',
+    en: 'The subtotal shown in Your order, with nothing added.',
+    ko: '주문 내역에 표시된 소계 그대로예요. 추가되는 금액은 없어요.',
+  },
   gioGiaoMacDinh: { vi: 'Quán hẹn với bạn khi gọi xác nhận.', en: 'We agree it with you when we call.', ko: '확인 전화 때 함께 정해요.' },
   dtTraTien: { vi: 'Trả tiền', en: 'Payment', ko: '결제' },
   traTien: {
@@ -274,6 +286,8 @@ const c = dichCau(nn, {
     ko: 'VNPay 테스트 중이에요. 테스트 카드로만 결제되고 실제 돈은 나가지 않아요.',
   },
   dtThue: { vi: 'Thuế', en: 'Tax', ko: '세금' },
+  // Chỉ khi CHO_TRONG.VAT nói giá gói đã gồm VAT và chủ chưa công bố chữ thuế riêng (mua_thit_thue).
+  thueDaGom: { vi: 'VAT đã gồm trong giá gói.', en: 'VAT is included in the pack price.', ko: 'VAT는 팩 가격에 포함되어 있어요.' },
   giaCongBo: {
     vi: 'Giá từng gói là giá quán đã công bố.',
     en: "Each pack's price is the price we have published.",
@@ -294,10 +308,8 @@ const c = dichCau(nn, {
     ko: '주문하기를 누르시면 Beeftown이 배달을 위해 이 이름, 전화번호, 주소를 사용하고, 결제를 위해 VNPay 페이지로 이동해요.',
   },
   quyenRiengTu: { vi: 'Quyền riêng tư', en: 'Privacy', ko: '개인정보 처리방침' },
-  // Ba link sau câu đồng ý: "Xem Quyền riêng tư, Điều khoản, Đổi trả và hoàn tiền."
-  xemChinhSach: { vi: 'Xem', en: 'See', ko: '자세한 내용:' },
-  dieuKhoan: { vi: 'Điều khoản', en: 'Terms', ko: '이용약관' },
-  doiTraHoanTien: { vi: 'Đổi trả và hoàn tiền', en: 'Returns and refunds', ko: '교환·환불' },
+  // Ô đồng ý: câu này rồi sáu link, tên link là tên trang (CHINH_SACH[…].ten) — "Tôi đã đọc và đồng ý với: Điều khoản, …".
+  oDongY: { vi: 'Tôi đã đọc và đồng ý với:', en: 'I have read and agree to:', ko: '다음 내용을 읽고 동의해요:' },
   boTamHet: {
     vi: 'Có gói vừa tạm hết ở quầy nên không có trong đơn.',
     en: 'A pack you chose is sold out at the counter for now, so it is not in the order.',
@@ -363,11 +375,15 @@ const baDieu: { bt: TenBieuTuong; chu: string; phu: string | null; them?: string
 const guTheoMa = new Map<string, readonly Gu[]>(theoGu.map(p => [p.ma, p.gu]));
 const coKimChi = menu.nhom.some(n => n.loai === 'kim_chi');
 const duongQuyenRiengTu = duongDanTuongUng('/quyen-rieng-tu', nn);
-const duongDieuKhoan = duongDanTuongUng(CHINH_SACH.dieuKhoan.duong, nn);
-const duongDoiTra = duongDanTuongUng(CHINH_SACH.doiTra.duong, nn);
+// Sáu trang khách đồng ý khi đặt hàng, theo thứ tự nhóm Chính sách ở chân trang; Quyền riêng tư đứng cuối.
+const linkDongY = [
+  ...(['dieuKhoan', 'chinhSachGia', 'thanhToan', 'giaoHang', 'doiTra'] as const).map(k => ({ url: duongDanTuongUng(CHINH_SACH[k].duong, nn), chu: CHINH_SACH[k].ten[nn] })),
+  { url: duongQuyenRiengTu, chu: c.quyenRiengTu },
+];
 const duongGiaoHang = duongDanTuongUng(CHINH_SACH.giaoHang.duong, nn);
-// Dòng giá ở đầu trang: chỉ khi giá gói gồm phí giao (traVnpay) và câu VAT của trang nói giá chưa gồm VAT.
-const coDongGia = traVnpay && /chưa gồm VAT/.test(CHO_TRONG.VAT.vi);
+// Dòng giá ở đầu trang: chỉ khi giá gói gồm phí giao (traVnpay) và câu VAT của trang nói giá đã gồm VAT.
+const daGomVat = /đã gồm VAT/.test(CHO_TRONG.VAT.vi);
+const coDongGia = traVnpay && daGomVat;
 // Ảnh duy nhất tải ngay: ảnh của gói đầu tiên (theo thứ tự trên trang) có ảnh trong bảng ANH_GOI.
 const maAnhDau = menu.nhom.flatMap(n => n.sanPham).find(sp => anhGoi(sp))?.ma;
 const ID_FORM = 'mtv-dat';
@@ -575,6 +591,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
                 <dl class="mtv-dieu-kien">
                   {traVnpay ? (
                     <>
+                      <dt>{c.dtTong}</dt><dd>{c.tongVnpay}</dd>
                       <dt>{c.dtPhiGiao}</dt><dd>{c.phiGiaoDaGom}</dd>
                       {giaoHang && (<><dt>{c.dtKhuVuc}</dt><dd>{giaoHang}</dd></>)}
                       <dt>{c.dtGioGiao}</dt><dd>{gioGiao ?? c.gioGiaoVnpay}</dd>
@@ -587,12 +604,23 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
                       <dt>{c.dtTraTien}</dt><dd>{c.traTien}</dd>
                     </>
                   )}
-                  {thue && (<><dt>{c.dtThue}</dt><dd>{thue}</dd></>)}
+                  {(thue || daGomVat) && (<><dt>{c.dtThue}</dt><dd>{thue ?? c.thueDaGom}</dd></>)}
                 </dl>
                 <p class="mtv-ghi">{c.giaCongBo}</p>
                 <p class="mtv-bao" role="status" data-mtv-bao></p>
                 {traVnpay && congThu && (<p class="mtv-ghi" data-cong-thu><strong>{c.congThu}</strong></p>)}
-                <p class="mtv-ghi" data-chinh-sach>{traVnpay ? c.dongYVnpay : c.dongY} {c.xemChinhSach} <a href={duongQuyenRiengTu}>{c.quyenRiengTu}</a>, <a href={duongDieuKhoan}>{c.dieuKhoan}</a>, <a href={duongDoiTra}>{c.doiTraHoanTien}</a>.</p>
+                <p class="mtv-ghi" data-cau-gui>{traVnpay ? c.dongYVnpay : c.dongY}</p>
+                {/* Ô đồng ý: required nên trình duyệt chặn gửi và chỉ đúng ô này khi chưa đánh dấu, cả khi tắt JavaScript. Link mở
+                    thẻ mới để đơn đang điền không mất. */}
+                <div class="mtv-dong-y" data-chinh-sach>
+                  <input type="checkbox" id="mtv-dong-y" name="dong_y" value="co" required aria-describedby="mtv-dong-y-link" />
+                  <div>
+                    <label for="mtv-dong-y" class="mtv-dong-y-chu">{c.oDongY} <em>({c.batBuoc})</em></label>
+                    <ul class="mtv-dong-y-link" id="mtv-dong-y-link">
+                      {linkDongY.map(l => <li><a href={l.url} target="_blank" rel="noopener">{l.chu}</a></li>)}
+                    </ul>
+                  </div>
+                </div>
               </div>
               <div class="hang-nut mtv-nut-dat">
                 <button class="nut nut-chinh" type="submit" data-mtv-nut-dat>{c.datHang}</button>
@@ -1175,6 +1203,16 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
   .mtv-dieu-kien dt:first-child { margin-top: 0; }
   .mtv-dieu-kien dd { margin: var(--k-1) 0 0; color: var(--chu-phu); }
   .mtv-ghi { margin: var(--k-3) 0 0; font-size: var(--co-nho); color: var(--chu-phu); max-width: 60ch; }
+  /* Ô đồng ý: ô đánh dấu 24px tự vẽ (cong-khai.css) cạnh câu, sáu link xếp hàng bên dưới, mỗi link cao 48px. */
+  .mtv-dong-y {
+    display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: var(--k-3); align-items: start;
+    margin: var(--k-4) 0 0; padding-top: var(--k-3); border-top: 1px solid var(--vien);
+  }
+  .mtv-dong-y > input { margin-top: var(--k-3); }
+  .mtv-dong-y-chu { display: flex; align-items: center; flex-wrap: wrap; column-gap: var(--k-1); min-height: 48px; font-size: 15px; font-weight: 700; line-height: 1.5; cursor: pointer; }
+  .mtv-dong-y-chu em { font-weight: 400; font-style: normal; color: var(--chu-phu); }
+  .mtv-dong-y-link { display: flex; flex-wrap: wrap; column-gap: var(--k-4); margin: 0; padding: 0; list-style: none; font-size: var(--co-nho); }
+  .mtv-dong-y-link a { display: inline-flex; align-items: center; min-height: 48px; }
   /* Nút Đặt hàng: con trực tiếp của khối điền, dính đáy (trên thanh điều hướng đáy) khi khối đang trên màn hình — từ
      ô giao hàng đầu tiên tới câu đồng ý, nút gửi thật luôn trong tầm mắt. Dải nền của trang, vạch trên. */
   .mtv-nut-dat {

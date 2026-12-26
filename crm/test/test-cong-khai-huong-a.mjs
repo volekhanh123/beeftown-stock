@@ -446,10 +446,10 @@ await nhom('7 · KHỐI «MUA THỊT VỀ»: KHI NÀO HIỆN, Ô GÓI CÓ ẢNH 
   ok('Câu «Quán gọi hẹn giờ giao sau khi bạn trả tiền.»: chỉ khi trả trước qua VNPay và chủ chưa công bố chữ giờ giao (như dải ba điều: dieuGoiVnpay + dieuGoiVnpayPhu)',
      k(MO, menu(nam), true, null).coCauGoi === true && k(MO, menu(nam), true, '  ').coCauGoi === true
        && k(MO, menu(nam), false, null).coCauGoi === false && k(MO, menu(nam), true, 'Giao từ 10:30 đến 21:00.').coCauGoi === false);
-  const vatChua = /chưa gồm VAT/.test(CHO_TRONG.VAT.vi);
-  ok(`Dòng giá «Giá gói đã gồm phí giao, chưa gồm VAT.»: đúng coDongGia của trang (traVnpay và CHO_TRONG.VAT nói chưa gồm VAT; hôm nay ${vatChua})`,
-     k(MO, menu(nam), true).coDongGia === vatChua && k(MO, menu(nam), false).coDongGia === false
-       && /const coDongGia = traVnpay && \/chưa gồm VAT\/\.test\(CHO_TRONG\.VAT\.vi\);/.test(doc('components', 'TrangMuaThitVe.astro')));
+  const vatGom = /đã gồm VAT/.test(CHO_TRONG.VAT.vi);
+  ok(`Dòng giá «Giá gói đã gồm phí giao và VAT.»: đúng coDongGia của trang (traVnpay và CHO_TRONG.VAT nói đã gồm VAT; hôm nay ${vatGom})`,
+     k(MO, menu(nam), true).coDongGia === vatGom && k(MO, menu(nam), false).coDongGia === false
+       && /const daGomVat = \/đã gồm VAT\/\.test\(CHO_TRONG\.VAT\.vi\);\nconst coDongGia = traVnpay && daGomVat;/.test(doc('components', 'TrangMuaThitVe.astro')));
   ok('Trang Mua thịt về không in khu vực giao (VUNG_GIAO) hay «trong giờ làm việc của quán» (GIO_GIAO) → khối trang chủ cũng không',
      !/VUNG_GIAO|GIO_GIAO|nội thành|giờ làm việc/.test(template(doc('components', 'TrangMuaThitVe.astro')) + doc('components', 'MuaThitThe.astro')));
 
@@ -476,7 +476,7 @@ await nhom('7 · KHỐI «MUA THỊT VỀ»: KHI NÀO HIỆN, Ô GÓI CÓ ẢNH 
      J(['hieu', 'tieuDe', 'cauGoi', 'xemGoi'].map(x => chuoi(mt, x))));
   ok('Dùng lại chữ trang Mua thịt về ở cả ba thứ tiếng: nhãn = hieu, tiêu đề = h1, dòng giá = dongGia (vong_2 mua-thit-mot-dong bản A)',
      J(chuoi(mt, 'hieu')) === J(chuoi(tmv, 'hieu')) && J(chuoi(mt, 'tieuDe')) === J(chuoi(tmv, 'h1')) && J(chuoi(mt, 'dongGia')) === J(chuoi(tmv, 'dongGia'))
-       && chuoi(tmv, 'dongGia')?.vi === 'Giá gói đã gồm phí giao, chưa gồm VAT.');
+       && chuoi(tmv, 'dongGia')?.vi === 'Giá gói đã gồm phí giao và VAT.');
   ok('Dùng lại chữ thẻ gói (MuaThitThe.astro): «Từ» và «N cỡ gói» y như thẻ',
      J(chuoi(mt, 'tu')) === J(chuoi(mtThe, 'tu')) && /soCoGoi: \{ vi: \(n: number\) => `\$\{n\} cỡ gói`, en: \(n: number\) => `\$\{n\} pack sizes`, ko: \(n: number\) => `팩 크기 \$\{n\}가지` \}/.test(mt));
   ok('Sản phẩm đơn vị hộp nhiều cỡ: «N cỡ hộp» y như thẻ gói (cùng chuỗi soCoHop, cùng phép chọn theo donVi)',

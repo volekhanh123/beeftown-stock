@@ -11,7 +11,8 @@
  * trước khi build — còn một chỗ trống trong web/src là từ chối, in tên chỗ và file.
  *
  * CÁCH ĐIỀN. Mọi trang đọc từ đây, nên mỗi câu trả lời điền đúng MỘT chỗ:
- *   · khóa một chuỗi (EMAIL, GIO_BAO_LOI, NGAY_HOAN): viết thẳng giá trị — email, hay một con số;
+ *   · khóa một chuỗi (EMAIL, GIO_BAO_LOI, NGAY_HOAN, GIO_CHOT_GIAO, NGUOI_DAI_DIEN): viết thẳng giá trị — email, một con
+ *     số, một giờ, một họ tên;
  *   · khóa { vi, en, ko }: viết cụm chữ ở cả ba thứ tiếng, dịch đúng ý bản tiếng Việt (John hoặc Sang đọc
  *     bản tiếng Hàn). Cụm được ghép vào câu có sẵn: đọc câu đó ở lib/chinh-sach.ts (tìm tên khóa) trước khi
  *     viết, để câu ghép xong đọc trôi.
@@ -55,8 +56,11 @@ export const CHO_TRONG = {
     en: 'you pay the price shown on the website, with no reweighing',
     ko: '웹사이트에 표시된 가격 그대로 결제하시며, 다시 계량해 가격을 바꾸지 않아요',
   },
-  /** Giá gói đã gồm VAT chưa (ghép sau "VAT:" ở trang Chính sách giá và trang Mua thịt về). Khánh trả lời 23/11/2026: chưa gồm VAT. */
-  VAT: { vi: 'giá gói chưa gồm VAT', en: 'pack prices do not include VAT', ko: '팩 가격에는 VAT가 포함되어 있지 않아요' },
+  /** Giá gói đã gồm VAT chưa (ghép sau "VAT:" ở trang Chính sách giá và trang Mua thịt về). Khánh trả lời 23/11/2026: chưa
+      gồm VAT. ĐỀ XUẤT 26/12/2026, chờ Khánh chốt: đã gồm VAT. Luật Giá 2023, khoản 1 Điều 29: giá niêm yết là giá đã gồm
+      thuế; và lúc đặt hàng web không cộng thêm đồng VAT nào, nên số tiền khách trả không đổi. Các câu nói giá gói đã gồm
+      VAT ở trang Mua thịt về và trang chủ đi theo khóa này. */
+  VAT: { vi: 'giá gói đã gồm VAT', en: 'pack prices include VAT', ko: '팩 가격에는 VAT가 포함되어 있어요' },
   /** Khách hẹn lại, giao lần 2 có tính thêm phí không. Khánh trả lời 16/11/2026: không tính phí. */
   GIAO_LAI: { vi: 'không tính thêm phí', en: 'no extra charge', ko: '추가 요금 없음' },
   /** Số giờ khách được báo hàng lỗi, kể từ lúc nhận — chỉ con số. Khánh trả lời 16/11/2026: 1 ngày. */
@@ -67,6 +71,41 @@ export const CHO_TRONG = {
   GIO_TRA_LOI: { vi: '2 ngày làm việc', en: '2 working days', ko: '영업일 2일' },
   /** Giờ nhận điện thoại, tin nhắn (ghép sau "Giờ nhận điện thoại, tin nhắn:"). Khánh trả lời 16/11/2026: như giờ làm việc. */
   GIO_HO_TRO: { vi: 'trong giờ làm việc của quán', en: 'during our working hours', ko: '매장 영업시간 중' },
-  /** Giữ đơn mua thịt bao lâu rồi xóa thông tin khách (ghép sau "Đơn mua thịt được giữ"). Khánh trả lời 23/11/2026: giữ tối thiểu 2 năm. */
-  THOI_GIAN_GIU_DON: { vi: 'tối thiểu 2 năm', en: 'for at least 2 years', ko: '최소 2년' },
+  /** Giữ đơn mua thịt bao lâu rồi xóa thông tin khách (ghép sau "Đơn mua thịt được giữ"). Khánh trả lời 23/11/2026: giữ tối
+      thiểu 2 năm. ĐỀ XUẤT 26/12/2026, chờ Khánh chốt: 3 năm (Luật Thương mại điện tử 2025, khoản 2 Điều 16: ít nhất 3 năm). */
+  THOI_GIAN_GIU_DON: { vi: '3 năm', en: '3 years', ko: '3년' },
+
+  // --- Bổ sung cho hồ sơ thông báo website với Bộ Công Thương (26/12/2026). Bốn khóa dưới là ĐỀ XUẤT, chờ Khánh chốt ------
+  /** Đơn trả tiền trước giờ này được giao trong ngày, sau giờ này giao hôm sau (trang Giao hàng, Mua thịt về) — chỉ giờ. */
+  GIO_CHOT_GIAO: '20:00',
+  /** Khiếu nại về hàng, về tiền đã trừ: xử lý xong trong bao lâu, tính từ lúc Beeftown trả lời (trang Khiếu nại). */
+  HAN_XU_LY: { vi: '2 ngày làm việc', en: '2 working days', ko: '영업일 2일' },
+  /** Khiếu nại khác: xử lý xong trong bao lâu, tính từ lúc Beeftown trả lời (trang Khiếu nại). */
+  HAN_XU_LY_KHAC: { vi: '5 ngày làm việc', en: '5 working days', ko: '영업일 5일' },
+  /** Giữ thông tin đặt bàn bao lâu (trang Quyền riêng tư, ghép sau "Thông tin đặt bàn được giữ"). */
+  THOI_GIAN_GIU_DAT_BAN: { vi: '24 tháng', en: '24 months', ko: '24개월' },
+
+  // --- Chờ điền: chép từ giấy tờ của công ty và tờ hàng nhập, không tự điền. ----------------------------
+  /** Họ tên người đại diện theo pháp luật, đúng như giấy đăng ký doanh nghiệp (trang Điều khoản, mục Bên bán). */
+  NGUOI_DAI_DIEN: '{{NGUOI_DAI_DIEN}}',
+  /** Giấy đăng ký doanh nghiệp: nơi cấp, ngày cấp lần đầu, lần thay đổi gần nhất (ghép sau "Giấy chứng nhận đăng ký doanh
+      nghiệp:"). Chép từ chính tờ giấy. */
+  CAP_DKDN: { vi: '{{CAP_DKDN}}', en: '{{CAP_DKDN}}', ko: '{{CAP_DKDN}}' },
+  /** Giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm: số, ngày cấp, nơi cấp. Chép từ chính tờ giấy. */
+  GIAY_ATTP: { vi: '{{GIAY_ATTP}}', en: '{{GIAY_ATTP}}', ko: '{{GIAY_ATTP}}' },
+  /** Nước xuất xứ của từng phần thịt bán về, đúng theo tờ hàng nhập (chỉ tên nước, ghép sau "Xuất xứ:" ở hộp chi tiết gói). */
+  XUAT_XU_RIBEYE_CAP: { vi: '{{XUAT_XU_RIBEYE_CAP}}', en: '{{XUAT_XU_RIBEYE_CAP}}', ko: '{{XUAT_XU_RIBEYE_CAP}}' },
+  XUAT_XU_OUTSIDE_SKIRT: { vi: '{{XUAT_XU_OUTSIDE_SKIRT}}', en: '{{XUAT_XU_OUTSIDE_SKIRT}}', ko: '{{XUAT_XU_OUTSIDE_SKIRT}}' },
+  XUAT_XU_TOP_BLADE: { vi: '{{XUAT_XU_TOP_BLADE}}', en: '{{XUAT_XU_TOP_BLADE}}', ko: '{{XUAT_XU_TOP_BLADE}}' },
+  XUAT_XU_GALBISAL: { vi: '{{XUAT_XU_GALBISAL}}', en: '{{XUAT_XU_GALBISAL}}', ko: '{{XUAT_XU_GALBISAL}}' },
+  XUAT_XU_CHUCK_EYE_ROLL: { vi: '{{XUAT_XU_CHUCK_EYE_ROLL}}', en: '{{XUAT_XU_CHUCK_EYE_ROLL}}', ko: '{{XUAT_XU_CHUCK_EYE_ROLL}}' },
 } as const satisfies Record<string, string | BaThuTieng>;
+
+/** Mã sản phẩm (ban_le_san_pham.ma) → nước xuất xứ. Sản phẩm chưa có ở đây thì hộp chi tiết không in dòng Xuất xứ. */
+export const XUAT_XU_THEO_MA: Readonly<Record<string, BaThuTieng>> = {
+  'ribeye-with-cap': CHO_TRONG.XUAT_XU_RIBEYE_CAP,
+  'outside-skirt': CHO_TRONG.XUAT_XU_OUTSIDE_SKIRT,
+  'top-blade': CHO_TRONG.XUAT_XU_TOP_BLADE,
+  galbisal: CHO_TRONG.XUAT_XU_GALBISAL,
+  'chuck-eye-roll': CHO_TRONG.XUAT_XU_CHUCK_EYE_ROLL,
+};

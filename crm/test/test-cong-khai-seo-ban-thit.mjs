@@ -179,8 +179,8 @@ await nhom('3 · NEO CỦA THẺ GÓI, ĐẦU TRANG KHÔNG LINK, DÒNG "CHI TI�
        && /\.mtv-chi-tiet-giao \.lien-ket \{ white-space: nowrap; \}/.test(thanh));
   ok('Dòng giao hàng không có số (giá, ngày, giờ, km): chỉ khu vực, giờ làm việc, hẹn giờ',
      BA.every(nn => !/\d/.test(`${CHO_TRONG.VUNG_GIAO[nn]} ${CHO_TRONG.GIO_GIAO[nn]}`.replace(/TP\.HCM/g, ''))));
-  ok('Câu VAT giữ nguyên chữ ở cả ba thứ tiếng', thanh.includes("vat: { vi: `VAT: ${CHO_TRONG.VAT.vi}.`, en: `VAT: ${CHO_TRONG.VAT.en}.`, ko: `VAT: ${CHO_TRONG.VAT.ko}.` }")
-     && CHO_TRONG.VAT.vi === 'giá gói chưa gồm VAT' && CHO_TRONG.VAT.en === 'pack prices do not include VAT' && CHO_TRONG.VAT.ko === '팩 가격에는 VAT가 포함되어 있지 않아요');
+  ok('Câu VAT đúng chữ ở cả ba thứ tiếng (đã gồm VAT, đề xuất 26/12/2026)', thanh.includes("vat: { vi: `VAT: ${CHO_TRONG.VAT.vi}.`, en: `VAT: ${CHO_TRONG.VAT.en}.`, ko: `VAT: ${CHO_TRONG.VAT.ko}.` }")
+     && CHO_TRONG.VAT.vi === 'giá gói đã gồm VAT' && CHO_TRONG.VAT.en === 'pack prices include VAT' && CHO_TRONG.VAT.ko === '팩 가격에는 VAT가 포함되어 있어요');
   ok('Chữ của link giao hàng không dính chữ cấm', ['Chi tiết giao hàng', 'Delivery details', '배달 안내 보기'].every(s => timChuoiCam(s).length === 0));
 });
 

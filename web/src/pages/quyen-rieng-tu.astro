@@ -1,7 +1,9 @@
 ---
 /* Trang này BẮT BUỘC có từ ngày đầu. Ngay khi mời người ta gửi số điện thoại
-   để ứng tuyển là đã thu thập dữ liệu cá nhân, và Nghị định 13/2023 đòi phải
-   nói rõ thu để làm gì, giữ bao lâu, ai giữ.
+   để ứng tuyển là đã thu thập dữ liệu cá nhân, và luật (Luật Bảo vệ dữ liệu cá nhân 2025,
+   Nghị định 356/2025, thay Nghị định 13/2023 từ 01/01/2026) đòi phải nói rõ thu để làm gì, giữ bao lâu, ai giữ.
+   Bổ sung 26/12/2026 cho hồ sơ thông báo website thương mại điện tử: "Ai nhận được thông tin" (đơn mua thịt đi qua
+   đơn vị giao và VNPay), "Cách Beeftown bảo vệ thông tin", thời hạn giữ thông tin đặt bàn, hạn trả lời yêu cầu.
    Mục "Khi bạn xem trang web này": Meta Pixel (lib/meta-pixel.ts) — Khánh chốt
    27/10/2026 bật cho mọi người, không hỏi đồng ý, nên trang phải nói đúng Meta
    nhận gì. Đổi sự kiện của pixel thì sửa danh sách nút ở đây, en/privacy, ko/privacy.
@@ -49,10 +51,13 @@ const nd = await docNoiDung('vi');
         cookie; khi bạn gửi yêu cầu đặt bàn, thông tin được lưu cùng yêu cầu để
         Beeftown biết kênh nào đưa khách tới nhà hàng, và không được gửi cho Meta
         hay Google.</p>
-      <p>Dữ liệu được lưu tại Supabase, một dịch vụ database mà Beeftown thuê.
-        Ngoài Supabase, không đơn vị nào khác đọc được dữ liệu này — riêng tin
-        nhắn bạn gửi qua Messenger thì đi qua Meta, tin nhắn gửi Trang ở trang
-        Mua thịt về thì đi qua Anthropic (xem các mục bên dưới).</p>
+
+      <h2>Ai nhận được thông tin</h2>
+      <p>Dữ liệu được lưu tại Supabase, một dịch vụ database mà Beeftown thuê, máy chủ
+        đặt ở Singapore. Với đơn mua thịt, Beeftown gửi họ tên, số điện thoại và địa chỉ
+        giao cho {CHO_TRONG.DON_VI_GIAO.vi} để giao hàng, và gửi mã đơn, số tiền, địa chỉ IP cho VNPay để thu
+        tiền. Tin nhắn bạn gửi qua Messenger đi qua Meta, tin nhắn gửi Trang ở trang Mua
+        thịt về đi qua Anthropic (xem các mục bên dưới).</p>
 
       <h2>Khi bạn xem trang web này</h2>
       <p>Beeftown dùng Meta Pixel, công cụ đo lường của Meta (công ty sở hữu
@@ -146,8 +151,8 @@ const nd = await docNoiDung('vi');
         thấy và không lưu số thẻ, tên chủ thẻ hay mật khẩu nào. Beeftown chỉ lưu
         số tiền, kết quả trả, mã ngân hàng và mã giao dịch VNPay gửi về, để biết
         đơn đã được trả và đối chiếu khi cần hoàn tiền.</p>
-      <p>Địa chỉ IP của lượt đặt chỉ dùng để chặn gửi quá nhiều đơn, không lưu
-        kèm đơn. Nếu việc gửi đơn không thành, trình duyệt của bạn tạm giữ họ
+      <p>Địa chỉ IP của lượt đặt dùng để chặn gửi quá nhiều đơn và gửi cho VNPay khi bạn
+        trả tiền; Beeftown không lưu kèm đơn. Nếu việc gửi đơn không thành, trình duyệt của bạn tạm giữ họ
         tên, số điện thoại, địa chỉ và thông tin hóa đơn bạn đã ghi trong thẻ đang
         mở 15 phút để bạn không phải gõ lại; dữ liệu đó không rời máy của bạn.</p>
 
@@ -164,9 +169,16 @@ const nd = await docNoiDung('vi');
         đó họ tên, số điện thoại, email, địa chỉ IP và file CV bị xóa. Phần còn
         lại — ngày nộp và vị trí ứng tuyển — được giữ ở dạng không còn nhận ra
         bạn là ai, để nhà hàng biết mỗi đợt tuyển có bao nhiêu người quan tâm.</p>
-      <p>Thông tin đặt bàn được giữ để nhà hàng đối chiếu lịch sử đặt chỗ của
-        bạn. Đơn mua thịt được giữ {CHO_TRONG.THOI_GIAN_GIU_DON.vi} để quán đối chiếu đơn đã giao. Bạn yêu cầu
-        xóa lúc nào cũng được.</p>
+      <p>Thông tin đặt bàn được giữ {CHO_TRONG.THOI_GIAN_GIU_DAT_BAN.vi} kể từ ngày đặt, để nhà hàng đối chiếu
+        lịch sử đặt chỗ của bạn. Đơn mua thịt được giữ {CHO_TRONG.THOI_GIAN_GIU_DON.vi} để quán đối chiếu đơn đã giao.
+        Thời hạn này tính từ ngày đặt, theo Luật Thương mại điện tử 2025. Bạn yêu cầu xóa sớm
+        hơn lúc nào cũng được: Beeftown xóa mọi phần luật không buộc giữ.</p>
+
+      <h2>Cách Beeftown bảo vệ thông tin</h2>
+      <p>Website dùng kết nối mã hóa. Đơn mua thịt và thông tin đặt bàn chỉ mở được bằng tài
+        khoản nhân viên đã được phân quyền. CV nằm trong kho riêng, chỉ chủ nhà hàng và quản
+        lý mở được. Khi có sự cố lộ thông tin, Beeftown báo cho bạn và cơ quan nhà nước theo
+        thời hạn của luật.</p>
 
       <h2>Ai giữ thông tin của bạn</h2>
       <p>Bên thu thập và giữ thông tin của bạn là {PHAP_NHAN.ten} (mã số thuế {PHAP_NHAN.maSoThue}); địa chỉ đăng ký của công ty ghi ở cuối trang.{' '}
@@ -179,8 +191,12 @@ const nd = await docNoiDung('vi');
           ? <>Gửi yêu cầu tới <a href={`mailto:${nd.email_lien_he}`}>{nd.email_lien_he}</a>.</>
           : <>Gửi yêu cầu bằng cách nhắn cho Trang Beeftown trên Messenger.</>}
       </p>
+      <p>Bạn cũng có quyền rút lại đồng ý đã cho. Beeftown trả lời yêu cầu trong 2 ngày làm việc,
+        cho xem hoặc sửa xong trong 10 ngày, dừng dùng thông tin trong 15 ngày khi bạn rút lại
+        đồng ý, và xóa xong trong 20 ngày. Việc cần bên khác cùng làm có thể lâu hơn, theo Nghị
+        định 356/2025/NĐ-CP.</p>
 
       <p class="nho">Tuân theo Luật Bảo vệ dữ liệu cá nhân 2025 (hiệu lực từ
-        01/01/2026) và Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.</p>
+        01/01/2026) và Nghị định 356/2025/NĐ-CP.</p>
   </TrangVanBan>
 </Trang>

@@ -26,10 +26,14 @@ const nd = await docNoiDung('en');
         disappears when you close it, and no cookies are used; when you send a table
         request, it is saved with your request so Beeftown knows which channel
         brought you to the restaurant, and it is not sent to Meta or Google.</p>
-      <p>The data is held in Supabase, a database service Beeftown rents. Apart
-        from Supabase, nobody else reads it — except that messages you send us on
-        Messenger go through Meta, and messages to Trang on the Take home page go
-        through Anthropic (see the sections below).</p>
+
+      <h2>Who receives your information</h2>
+      <p>The data is held in Supabase, a database service Beeftown rents, on servers in
+        Singapore. For take-home orders, Beeftown gives your name, phone number and delivery
+        address to {CHO_TRONG.DON_VI_GIAO.en} so they can deliver, and gives VNPay the order code, amount and
+        IP address so you can pay. Messages you send us on Messenger go through Meta, and
+        messages to Trang on the Take home page go through Anthropic (see the sections
+        below).</p>
 
       <h2>When you browse this website</h2>
       <p>Beeftown uses Meta Pixel, a measurement tool from Meta (the company that
@@ -125,8 +129,8 @@ const nd = await docNoiDung('en');
         number, cardholder name or password. Beeftown only stores the amount, the
         result, the bank code and the transaction number VNPay sends back, to know
         the order is paid and to check it if a refund is needed.</p>
-      <p>The IP address of the order is only used to block too many orders and
-        is not stored with the order. If sending the order fails, your browser
+      <p>The IP address of the order is used to block too many orders and is given to
+        VNPay when you pay; Beeftown does not store it with the order. If sending the order fails, your browser
         keeps your name, phone number, address and any VAT invoice details you
         typed in the open tab for 15 minutes so you do not have to type them
         again; that data does not leave your device.</p>
@@ -147,9 +151,17 @@ const nd = await docNoiDung('en');
         erased. What remains — the date and the role applied for — is kept in a
         form that no longer identifies you, so the restaurant knows how many
         people applied in each round.</p>
-      <p>Booking details are kept so the restaurant can see your history with us.
-        Take-home orders are kept for {CHO_TRONG.THOI_GIAN_GIU_DON.en} so we can check orders we delivered. You can
-        ask us to delete them at any time.</p>
+      <p>Booking details are kept for {CHO_TRONG.THOI_GIAN_GIU_DAT_BAN.en} from the date you book, so the restaurant can
+        see your history with us. Take-home orders are kept for {CHO_TRONG.THOI_GIAN_GIU_DON.en} so we can check orders we delivered.
+        This period runs from the date you order and follows Vietnam's Law on E-commerce 2025. You can
+        ask us to delete them sooner at any time: Beeftown deletes everything the law does not
+        require us to keep.</p>
+
+      <h2>How we protect it</h2>
+      <p>The website uses an encrypted connection. Take-home orders and booking details can only
+        be opened with a staff account that has been given access. CVs are kept in a private
+        store that only the owner and managers can open. If information is ever leaked, Beeftown
+        tells you and the authorities within the time the law sets.</p>
 
       <h2>Who holds your information</h2>
       <p>Your information is collected and held by <span lang="vi">{PHAP_NHAN.ten}</span> (tax code {PHAP_NHAN.maSoThue}); the company's registered address is at the foot of this page.{' '}
@@ -162,9 +174,12 @@ const nd = await docNoiDung('en');
           ? <>Write to <a href={`mailto:${nd.email_lien_he}`}>{nd.email_lien_he}</a>.</>
           : <>Send your request by messaging the Beeftown Page on Messenger.</>}
       </p>
+      <p>You can also withdraw a consent you gave. Beeftown replies within 2 working days, shows
+        or corrects your information within 10 days, stops using it within 15 days when you
+        withdraw consent, and deletes it within 20 days. Requests that involve another company
+        may take longer, under Decree 356/2025/ND-CP.</p>
 
       <p class="nho">In line with Vietnam's Law on Personal Data Protection 2025
-        (in force from 1 January 2026) and Decree 13/2023/ND-CP on personal data
-        protection.</p>
+        (in force from 1 January 2026) and Decree 356/2025/ND-CP.</p>
   </TrangVanBan>
 </Trang>
