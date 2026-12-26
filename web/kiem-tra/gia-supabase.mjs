@@ -423,8 +423,8 @@ export function boTaiQuayTheoGu(kichBan, nn = 'vi') {
 
 /**
  * Giá bò tại quầy THỬ (không phải giá thật của quán) — đúng hai cột của gia_bo_tai_quay_cong_khai() (0139). 1017 có giá mà
- * trang cố ý không hiện (lib/gia-bo-quay.ts); 9014 là mã lạ; 1019 thứ hai và giá 9.900 thì trang phải bỏ. 199.000 là số bị
- * cấm ở chữ thường (chuoi-cam.js): nằm đúng trong data-tien thì mọi phép quét phải cho qua.
+ * trang cố ý không hiện (lib/gia-bo-quay.ts); 9014 là mã lạ; 1019 thứ hai và giá 9.900 thì trang phải bỏ. Giá ở đây
+ * CHƯA gồm VAT như trong kho; trang in giá đã cộng VAT của ngày (lib/thue-vat.ts).
  */
 export const GIA_BO_THU = [
   { ma_can: '1011', gia_100g: 251000 }, { ma_can: '1016', gia_100g: 199000 }, { ma_can: '1017', gia_100g: 181000 },

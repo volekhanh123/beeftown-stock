@@ -3,7 +3,9 @@
 Ba trang `/thuc-don`, `/en/menu`, `/ko/menu` đọc món qua đúng một cửa: hàm `thuc_don_cong_khai()` của
 database (migration 0011, 0036). Khối **Giá bò** đứng đầu trang (từ 0139, 26/12/2026): giá mỗi 100g của từng phần đang
 bán, đọc từ giá trong Kho hàng — giá Beeftown Cân gửi xuống cân — qua `gia_bo_tai_quay_cong_khai()`. Đổi giá ở Kho hàng
-thì trang đổi theo, không sửa mã; thêm hay bớt một phần thì sửa bảng `PHAN_THEO_MA_CAN` (`src/lib/gia-bo-quay.ts`). Không
+thì trang đổi theo, không sửa mã. Kho hàng, tem khay và FABi giữ giá chưa gồm VAT; trang in giá **đã gồm VAT** và ghi mức
+thuế, theo bảng ngày ở `src/lib/thue-vat.ts` (8% tới 31/12/2026, 10% từ 01/01/2027; đổi mức thuế thì sửa bảng này và FABi
+cùng ngày); thêm hay bớt một phần thì sửa bảng `PHAN_THEO_MA_CAN` (`src/lib/gia-bo-quay.ts`). Không
 đọc được giá thì trang không có khối này. Phần **Bò tại quầy** ở cuối luôn hiện (giải thích khay, nhãn, cách tính giá) và
 không có giá: tiền của từng khay xem trên nhãn. Phần **Món ăn** và **Đồ uống** chỉ hiện
 những món đã qua đủ ba lớp:

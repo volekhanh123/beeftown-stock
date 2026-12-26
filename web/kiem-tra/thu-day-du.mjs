@@ -1625,29 +1625,34 @@ try {
         tot.push(ok(chiTietTrongO ? `${nhan}: không nút mở tấm chi tiết nào (không nút chết)` : `${nhan}: mỗi ô món một nút mở tấm chi tiết`,
           chiTietTrongO ? kq.nutMo === 0 : kq.nutMo === kq.soO, `${kq.nutMo} nút / ${kq.soO} ô`));
         if (coGiaBo) {
-          // Chép tay theo GIA_BO_THU (gia-supabase.mjs): thấp trước, 1017 và 9014 không hiện, dòng 1019 giá 9.900 bị bỏ.
+          // Chép tay theo GIA_BO_THU (gia-supabase.mjs) cộng VAT của hôm nay, không tính bằng lib của trang: 8% tới hết
+          // 31/12/2026, 10% từ 01/01/2027. Thấp trước, 1017 và 9014 không hiện, dòng 1019 giá 9.900 bị bỏ.
+          const mucVat = homNayVn() < '2027-01-01' ? 8 : 10;
+          const TIEN_MONG = { 8: ['152.280 đ', '184.680 đ', '214.920 đ', '271.080 đ', '271.080 đ'], 10: ['155.100 đ', '188.100 đ', '218.900 đ', '276.100 đ', '276.100 đ'] }[mucVat];
           const GIA_MONG = {
-            vi: [['Dẻ sườn bò', '141.000 đ'], ['Lõi vai bò nguyên gân', '171.000 đ'], ['Diềm thăn bò', '199.000 đ'], ['Đầu thăn ngoại', '251.000 đ'], ['Nạc vai bò', '251.000 đ']],
-            en: [['Rib finger', '141.000 đ'], ['Oyster blade', '171.000 đ'], ['Outside skirt', '199.000 đ'], ['Ribeye', '251.000 đ'], ['Chuck eye roll', '251.000 đ']],
-            ko: [['갈비살', '141.000 đ'], ['부채살', '171.000 đ'], ['안창살', '199.000 đ'], ['꽃등심', '251.000 đ'], ['윗등심', '251.000 đ']],
-          }[nn];
+            vi: ['Dẻ sườn bò', 'Lõi vai bò nguyên gân', 'Diềm thăn bò', 'Đầu thăn ngoại', 'Nạc vai bò'],
+            en: ['Rib finger', 'Oyster blade', 'Outside skirt', 'Ribeye', 'Chuck eye roll'],
+            ko: ['갈비살', '부채살', '안창살', '꽃등심', '윗등심'],
+          }[nn].map((ten, i) => [ten, TIEN_MONG[i]]);
           const gb = await p.evaluate(() => {
             scrollTo({ top: 0, behavior: 'instant' });
             const thanh = document.querySelector('nav.dieu-huong-day'), hienThanh = thanh?.checkVisibility();
             return {
               hang: [...document.querySelectorAll('#gia-bo .gb-hang')].map(h => [h.querySelector('.gb-ten').textContent.trim(), h.querySelector('.gb-gia').textContent.trim()]),
               anh: [...document.querySelectorAll('#gia-bo figure.anh img')].filter(i => i.complete && i.naturalWidth > 0).length,
-              ghi: document.querySelector('#gia-bo .gb-ghi')?.textContent.trim() ?? '',
+              vat: document.querySelector('#gia-bo h2 + .gb-vat')?.textContent.trim() ?? '',
+              nhan: document.querySelector('#gia-bo .gb-nhan')?.textContent.trim() ?? '',
               link: document.querySelector('#gia-bo .gb-link a')?.getAttribute('href') ?? '',
               dayHang2: Math.round([...document.querySelectorAll('#gia-bo .gb-hang')][1]?.getBoundingClientRect().bottom ?? 9999),
               dinhThanh: hienThanh ? Math.round(thanh.getBoundingClientRect().top) : innerHeight,
             };
           });
-          const GHI_VAT = { vi: 'Giá chưa gồm VAT.', en: 'Prices exclude VAT.', ko: '부가세가 포함되지 않은 가격이에요.' }[nn];
+          const CAU_VAT = { vi: `Giá đã gồm ${mucVat}% VAT.`, en: `Prices include ${mucVat}% VAT.`, ko: `부가세 ${mucVat}%가 포함된 가격이에요.` }[nn];
+          const NHAN_CHUA_VAT = { vi: 'chưa gồm VAT', en: 'before VAT', ko: '부가세 별도' }[nn];
           tot.push(
-            ok(`${nhan}: khối Giá bò có đúng năm phần, đúng tên, đúng giá mỗi 100g, giá thấp trước`, JSON.stringify(gb.hang) === JSON.stringify(GIA_MONG), JSON.stringify(gb.hang)),
-            ok(`${nhan}: khối Giá bò: năm ảnh khay tải được; câu ghi mở đầu "${GHI_VAT}"; link tới #bo-tai-quay`,
-              gb.anh === 5 && gb.ghi.startsWith(GHI_VAT) && gb.link === '#bo-tai-quay', JSON.stringify(gb)),
+            ok(`${nhan}: khối Giá bò có đúng năm phần, đúng tên, đúng giá mỗi 100g đã cộng ${mucVat}% VAT, giá thấp trước`, JSON.stringify(gb.hang) === JSON.stringify(GIA_MONG), JSON.stringify(gb.hang)),
+            ok(`${nhan}: khối Giá bò: năm ảnh khay tải được; dòng "${CAU_VAT}" ngay dưới tiêu đề; có câu nhãn khay in giá chưa gồm VAT; link tới #bo-tai-quay`,
+              gb.anh === 5 && gb.vat === CAU_VAT && gb.nhan.includes(NHAN_CHUA_VAT) && gb.link === '#bo-tai-quay', JSON.stringify(gb)),
           );
           if (rong === 390) tot.push(ok(`${nhan}: chưa cuộn, hai hàng giá đầu nằm trọn trên thanh điều hướng đáy (đáy hàng 2 ${gb.dayHang2}px, thanh ${gb.dinhThanh}px)`,
             gb.dayHang2 <= gb.dinhThanh, JSON.stringify(gb)));

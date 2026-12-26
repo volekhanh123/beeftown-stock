@@ -1164,7 +1164,7 @@ function doKhiDungYen(conChay = []) {
       }
     }
     // Không dòng VAT chung cho món (brief 07/12/2026). Lời giải thích "thành tiền" của thẻ đọc nhãn khay nói về VAT của
-    // tem khay — không tính; câu "Giá chưa gồm VAT" của khối Giá bò cũng nói về giá khay, không phải giá món.
+    // tem khay — không tính; dòng "Giá đã gồm 8% VAT." của khối Giá bò nói về giá bò trong khối, không phải giá món.
     const chuTd = td ? td.cloneNode(true) : null;
     chuTd?.querySelectorAll('.nk-the, #gia-bo').forEach(e => e.remove());
     if (/\bVAT\b|부가세/.test(chuTd?.textContent ?? '')) sai('trang Thực đơn có dòng VAT chung cho món — bản mẫu A không có');

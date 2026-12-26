@@ -2,7 +2,7 @@
  * GIÁ BÒ TẠI QUẦY — khối "Giá bò mỗi 100g" ở đầu trang Thực đơn (26/12/2026)
  * ==========================================================================
  * Khách bấm quảng cáo Google Maps tới /thuc-don mà không thấy giá bò: trang chỉ nói "giá xem trên nhãn". Khối này in giá
- * mỗi 100g của từng phần đang bán, cùng con số với tem cân ở quầy.
+ * mỗi 100g của từng phần đang bán: giá trên tem cân ở quầy cộng VAT.
  *
  *  · NGUỒN GIÁ: gia_bo_tai_quay_cong_khai() (migration 0139) đọc kho_mat_hang.gia_ban_kg, giá Beeftown Cân gửi xuống
  *    cân. Không con số nào viết trong mã: đổi giá ở Kho hàng thì trang đổi theo.
@@ -10,8 +10,9 @@
  *    Lõi vai bò (Flat Iron, mã 1017) để ngoài vì quầy đang không bán. Bán lại thì thêm '1017': 'loi-vai'.
  *  · KHÔNG NÉM LỖI: chưa nối database, chưa chạy 0139, lỗi, hết giờ, dữ liệu lạ đều ra [] và đúng một dòng log "[gia-bo]"
  *    (chưa nối database thì không log). Rỗng thì trang không có khối, các phần khác như cũ.
- *  · VAT: câu ghi dưới khối là câu riêng của trang này (GHI_VAT), cùng nội dung với thẻ đọc nhãn khay (NhanKhay): giá ở
- *    quầy chưa gồm VAT. Không dùng chung với CHO_TRONG.VAT của gói mang về.
+ *  · VAT: giá đọc từ kho CHƯA gồm VAT, như tem khay và FABi. Trang in giá ĐÃ gồm VAT: component cộng bằng gomVat() với
+ *    mức thuế của hôm nay (vatMonAn, lib/thue-vat.ts) và ghi đúng mức đó ngay dưới tiêu đề (cauVat). Tem khay in số chưa
+ *    gồm VAT nên thấp hơn, khối có một câu nói rõ. Không dùng chung với CHO_TRONG.VAT của gói mang về.
  *
  * File chỉ chạy ở máy chủ (nạp supabase-js qua noi-dung.ts). Kiểm thử: crm/test/test-gia-bo-tai-quay.mjs.
  */
@@ -29,17 +30,18 @@ export const PHAN_THEO_MA_CAN: Readonly<Record<string, IdPhanBo>> = {
   '1020': 'loi-vai-nguyen-gan',
 };
 
-export const GHI_VAT: BaThuTieng = {
-  vi: 'Giá chưa gồm VAT.',
-  en: 'Prices exclude VAT.',
-  ko: '부가세가 포함되지 않은 가격이에요.',
-};
+/** Câu dưới tiêu đề của khối; `phanTram` phải là đúng mức đã dùng để tính giá trong khối. */
+export const cauVat = (phanTram: number): BaThuTieng => ({
+  vi: `Giá đã gồm ${phanTram}% VAT.`,
+  en: `Prices include ${phanTram}% VAT.`,
+  ko: `부가세 ${phanTram}%가 포함된 가격이에요.`,
+});
 
 export interface GiaBo {
   id: IdPhanBo;
   /** Tên ba thứ tiếng của lib/phan-bo.ts. */
   ten: BaThuTieng;
-  /** Đồng mỗi 100g. */
+  /** Đồng mỗi 100g, CHƯA gồm VAT (như tem khay). In ra trang phải qua gomVat(). */
   gia: number;
 }
 

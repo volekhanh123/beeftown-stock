@@ -3,27 +3,30 @@
  * GIÁ BÒ MỖI 100G — khối đầu tiên của trang Thực đơn (26/12/2026), ngay dưới hàng nút nhóm
  *
  * Mỗi phần thịt một hàng: ảnh khay thật của quán, tên (dưới tên là tên tiếng Anh; trang en / ko in tên tiếng Việt để khách
- * nói với nhân viên quầy), giá mỗi 100g. Giá lấy từ lib/gia-bo-quay.ts (cùng số với tem cân), thấp trước. Danh sách
- * rỗng thì trang không dựng khối này: không khung trống, không câu xin lỗi.
+ * nói với nhân viên quầy), giá mỗi 100g ĐÃ gồm VAT. Giá lấy từ lib/gia-bo-quay.ts (số trên tem cân, chưa gồm VAT) rồi
+ * cộng mức VAT của hôm nay (lib/thue-vat.ts), thấp trước. Mức thuế in ngay dưới tiêu đề và mức dùng để tính là cùng một
+ * biến `vat`. Danh sách rỗng thì trang không dựng khối này: không khung trống, không câu xin lỗi.
  *
  * Số tiền chỉ nằm trong <span data-tien>. Một thẻ trắng trên nền kem như thẻ Bò tại quầy; từ 900px hai cột.
  */
 import { dich } from '../lib/chu';
 import { dinhDangGia } from '../lib/thuc-don';
-import { GHI_VAT, type GiaBo } from '../lib/gia-bo-quay';
+import { cauVat, type GiaBo } from '../lib/gia-bo-quay';
+import { gomVat, vatMonAn } from '../lib/thue-vat';
 import type { NgonNgu } from '../lib/noi-dung';
 import AnhPhanBo from './AnhPhanBo.astro';
 import BieuTuong from './BieuTuong.astro';
 
 interface Props { ngonNgu: NgonNgu; giaBo: readonly GiaBo[]; }
 const { ngonNgu, giaBo } = Astro.props;
+const vat = vatMonAn();
 const c = dich(ngonNgu, {
-  tieuDe: { vi: 'Giá bò tại quầy, mỗi 100g', en: 'Beef at the counter, price per 100 g', ko: '정육 코너 소고기, 100g당 가격' },
+  tieuDe: { vi: 'Giá bò mỗi 100g', en: 'Beef prices per 100 g', ko: '소고기 100g당 가격' },
   moi: { vi: 'mỗi 100g', en: 'per 100 g', ko: '100g당' },
-  tinh: {
-    vi: 'Tiền của khay là giá mỗi 100g nhân với trọng lượng, in sẵn trên nhãn.',
-    en: 'Each tray has its total on the label: the price per 100 g times the weight of that tray.',
-    ko: '100g당 가격에 트레이의 중량을 곱한 금액이 라벨에 적혀 있어요.',
+  nhan: {
+    vi: 'Nhãn khay ở quầy in giá chưa gồm VAT nên thấp hơn giá ở đây. VAT cộng vào hóa đơn khi thanh toán.',
+    en: 'Tray labels at the counter show prices before VAT, so they are lower than the prices here. VAT is added to your bill.',
+    ko: '정육 코너의 트레이 라벨에는 부가세 별도 가격이 적혀 있어 여기보다 낮아요. 부가세는 계산할 때 더해져요.',
   },
   ghi: {
     vi: 'Có phần hết sớm trong ngày, bạn xem khay còn lại tại quầy.',
@@ -37,6 +40,7 @@ const c = dich(ngonNgu, {
   <div class="khung">
     <div class="the gb">
       <h2 id="gb-tieu-de">{c.tieuDe}</h2>
+      <p class="gb-vat" data-vat={vat}>{cauVat(vat)[ngonNgu]}</p>
       <ul class="gb-ds" role="list">
         {giaBo.map(b => (
           <li class="gb-hang" data-gia-bo={b.id}>
@@ -45,13 +49,13 @@ const c = dich(ngonNgu, {
               <p class="gb-ten">{b.ten[ngonNgu]}</p>
               {ngonNgu === 'vi' ? <p class="gb-ten-phu" lang="en">{b.ten.en}</p> : <p class="gb-ten-phu" lang="vi">{b.ten.vi}</p>}
             </div>
-            <p class="gb-gia"><span data-tien>{dinhDangGia(b.gia)}</span></p>
+            <p class="gb-gia"><span data-tien>{dinhDangGia(gomVat(b.gia, vat))}</span></p>
             <p class="gb-moi">{c.moi}</p>
           </li>
         ))}
       </ul>
-      <p class="gb-tinh">{c.tinh}</p>
-      <p class="nho gb-ghi">{GHI_VAT[ngonNgu]} {c.ghi}</p>
+      <p class="gb-nhan">{c.nhan}</p>
+      <p class="nho gb-ghi">{c.ghi}</p>
       <p class="gb-link"><a class="lien-ket" href="#bo-tai-quay">{c.cachChon}<BieuTuong ten="mui-ten" /></a></p>
     </div>
   </div>
@@ -61,8 +65,9 @@ const c = dich(ngonNgu, {
   /* Khối đầu trang, sát hàng nút nhóm: khoảng trên nhỏ hơn các khối sau để vài giá đầu còn nằm trong màn đầu điện thoại. */
   #gia-bo { padding-top: var(--k-4); }
   @media (min-width: 900px) { #gia-bo { padding-top: var(--k-6); } }
-  /* Danh sách đứng ngay dưới tiêu đề, câu cách tính ở dưới danh sách: trên điện thoại vài giá đầu nằm trong màn đầu. */
-  .gb h2 { margin: 0 0 var(--k-4); }
+  /* Dưới tiêu đề chỉ có dòng VAT, câu về nhãn khay ở dưới danh sách: trên điện thoại vài giá đầu nằm trong màn đầu. */
+  .gb h2 { margin: 0; }
+  .gb-vat { margin: var(--k-1) 0 var(--k-3); font-weight: 600; line-height: 1.4; }
   .gb-ds {
     list-style: none; margin: 0; padding: 0;
     display: grid; column-gap: var(--k-7); grid-template-columns: minmax(0, 1fr);
@@ -80,7 +85,7 @@ const c = dich(ngonNgu, {
   .gb-ten-phu { margin: 2px 0 0; font-size: var(--co-nho); line-height: 1.4; color: var(--chu-phu); }
   .gb-gia { margin: 0; align-self: end; text-align: right; font-weight: 700; line-height: 1.35; color: var(--nhan); white-space: nowrap; }
   .gb-moi { margin: 0; grid-column: 3; text-align: right; font-size: var(--co-nho); line-height: 1.4; color: var(--chu-phu); white-space: nowrap; }
-  .gb-tinh { margin: var(--k-4) 0 0; max-width: 60ch; }
+  .gb-nhan { margin: var(--k-4) 0 0; max-width: 60ch; }
   .gb-ghi { margin: var(--k-2) 0 0; max-width: 60ch; }
   .gb-link { margin: var(--k-2) 0 0; }
 </style>

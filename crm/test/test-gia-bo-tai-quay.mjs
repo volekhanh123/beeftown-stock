@@ -4,15 +4,17 @@
  *
  *     node test/test-gia-bo-tai-quay.mjs
  *
- * Trang /thuc-don (vi, en, ko) có khối "Giá bò tại quầy, mỗi 100g". Giá đọc từ kho_mat_hang.gia_ban_kg — giá Beeftown Cân
- * gửi xuống cân — qua gia_bo_tai_quay_cong_khai() (anon).
+ * Trang /thuc-don (vi, en, ko) có khối "Giá bò mỗi 100g". Giá đọc từ kho_mat_hang.gia_ban_kg — giá Beeftown Cân gửi
+ * xuống cân, chưa gồm VAT — qua gia_bo_tai_quay_cong_khai() (anon); trang cộng VAT theo mức của ngày (lib/thue-vat.ts).
  *
  * Bất biến:
  *   1. Hàm công khai chỉ trả mã cân và giá mỗi 100g của phần cắt đang dùng, có mã cân, có giá; không tồn, không giá vốn,
  *      không tên nội bộ. Anon gọi được hàm, vẫn không đọc được bảng. Đổi giá trong kho thì hàm trả giá mới ngay.
  *   2. Web (lib/gia-bo-quay.ts): chỉ phần có trong PHAN_THEO_MA_CAN; dòng lạ, giá gõ nhầm bị bỏ; giá thấp trước; không bao
  *      giờ ném lỗi — lỗi, ném, hết giờ, chưa nối database đều ra danh sách rỗng (trang không có khối).
- *   3. Trang: khối đứng đầu, chỉ khi có giá; không con số nào viết trong mã; giá chỉ nằm trong <span data-tien>; đủ ba thứ
+ *   3. Thuế: giá in ra = giá trong kho cộng đúng mức VAT đang ghi ở dòng dưới tiêu đề; mức thuế chỉ viết ở lib/thue-vat.ts;
+ *      sang 00:00 ngày 01/01/2027 giờ Việt Nam thì 8% thành 10%.
+ *   4. Trang: khối đứng đầu, chỉ khi có giá; không con số nào viết trong mã; giá chỉ nằm trong <span data-tien>; đủ ba thứ
  *      tiếng, không chữ cấm.
  */
 import { readFileSync } from 'node:fs';
@@ -24,7 +26,9 @@ const GOC = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WEB = join(GOC, 'web', 'src');
 const nap = f => import(pathToFileURL(join(WEB, 'lib', f)).href);
 const doc = (...p) => readFileSync(join(WEB, ...p), 'utf8');
-const { PHAN_THEO_MA_CAN, GHI_VAT, GIA_THAP_NHAT, GIA_CAO_NHAT, locGiaBo, docGiaBoQuay } = await nap('gia-bo-quay.ts');
+const { PHAN_THEO_MA_CAN, cauVat, GIA_THAP_NHAT, GIA_CAO_NHAT, locGiaBo, docGiaBoQuay } = await nap('gia-bo-quay.ts');
+const { MUC_VAT_MON_AN, vatMonAn, gomVat } = await nap('thue-vat.ts');
+const { homNayVn } = await nap('gio-vn.ts');
 const { PHAN_BO } = await nap('phan-bo.ts');
 const { timChuoiCam } = await nap('chuoi-cam.js');
 
@@ -97,7 +101,28 @@ await nhom('2 · WEB: CHỈ PHẦN CÓ TRONG BẢNG, BỎ DÒNG LẠ VÀ GIÁ G�
 });
 
 // ===========================================================================
-await nhom('3 · MÃ NGUỒN VÀ CÂU CHỮ', async () => {
+await nhom('3 · THUẾ: MỘT CHỖ GHI MỨC THUẾ, ĐỔI ĐÚNG NGÀY, GIÁ CỘNG ĐÚNG', async () => {
+  ok('26/12/2026 và 31/12/2026: 8%; 01/01/2027 trở đi: 10%',
+     vatMonAn('2026-12-26') === 8 && vatMonAn('2026-12-31') === 8 && vatMonAn('2027-01-01') === 10 && vatMonAn('2027-06-30') === 10);
+  ok('Đổi mức đúng nửa đêm giờ Việt Nam (16:59:59 và 17:00:00 UTC ngày 31/12/2026)',
+     vatMonAn(homNayVn(Date.UTC(2026, 11, 31, 16, 59, 59))) === 8 && vatMonAn(homNayVn(Date.UTC(2026, 11, 31, 17, 0, 0))) === 10);
+  ok('Không truyền ngày → mức của hôm nay giờ Việt Nam', vatMonAn() === vatMonAn(homNayVn()));
+  ok('Ngày trước dòng đầu của bảng → vẫn ra một mức thuế, không ném lỗi', vatMonAn('2020-01-01') === MUC_VAT_MON_AN[0].phanTram);
+  ok('Bảng mức thuế: ngày YYYY-MM-DD tăng dần, phần trăm là số nguyên 1 đến 20',
+     MUC_VAT_MON_AN.every((m, i) => /^\d{4}-\d{2}-\d{2}$/.test(m.tuNgay) && Number.isInteger(m.phanTram) && m.phanTram >= 1 && m.phanTram <= 20
+       && (i === 0 || MUC_VAT_MON_AN[i - 1].tuNgay < m.tuNgay)), JSON.stringify(MUC_VAT_MON_AN));
+  ok('Cộng thuế: 141.000 → 152.280 (8%), 155.100 (10%); 251.000 → 271.080, 276.100; số lẻ làm tròn tới đồng',
+     gomVat(141000, 8) === 152280 && gomVat(141000, 10) === 155100 && gomVat(251000, 8) === 271080 && gomVat(251000, 10) === 276100 && gomVat(141005, 8) === 152285);
+  const thanh = doc('components', 'GiaBoTaiQuay.astro');
+  ok('Component: một biến vat dùng cho cả giá và dòng ghi mức thuế, dòng đó đứng ngay dưới tiêu đề',
+     (thanh.match(/vatMonAn\(/g) ?? []).length === 1 && thanh.includes('const vat = vatMonAn();') && thanh.includes('gomVat(b.gia, vat)')
+       && /<h2 id="gb-tieu-de">\{c\.tieuDe\}<\/h2>\s*<p class="gb-vat" data-vat=\{vat\}>\{cauVat\(vat\)\[ngonNgu\]\}<\/p>/.test(thanh));
+  ok('Component và lib giá bò không tự gõ mức thuế (8%, 10%, 1.08, 1.1)',
+     !/\b(?:8|10)\s?%|\b1[.,](?:08|1)\b/.test((thanh + doc('lib', 'gia-bo-quay.ts')).replace(/\/\*[\s\S]*?\*\//g, '')));
+});
+
+// ===========================================================================
+await nhom('4 · MÃ NGUỒN VÀ CÂU CHỮ', async () => {
   const idPhanBo = PHAN_BO.map(p => p.id);
   ok('Mọi phần trong PHAN_THEO_MA_CAN có mục ở lib/phan-bo.ts, không trùng; mã cân bốn chữ số',
      Object.values(PHAN_THEO_MA_CAN).every(id => idPhanBo.includes(id)) && new Set(Object.values(PHAN_THEO_MA_CAN)).size === Object.keys(PHAN_THEO_MA_CAN).length
@@ -106,8 +131,8 @@ await nhom('3 · MÃ NGUỒN VÀ CÂU CHỮ', async () => {
   const lib = doc('lib', 'gia-bo-quay.ts');
   ok('Không giá nào viết trong mã (component, lib): giá chỉ đến từ database',
      !/\d{2,3}[.,]\d{3}\s*(?:đ|VND|동)/.test(thanh + lib) && !/\b(?:139|169|199|249)[._]?000\b/.test(thanh + lib));
-  ok('Giá chỉ in một chỗ, trong <span data-tien>, qua dinhDangGia',
-     (thanh.match(/dinhDangGia\(/g) ?? []).length === 1 && thanh.includes('<p class="gb-gia"><span data-tien>{dinhDangGia(b.gia)}</span></p>'));
+  ok('Giá chỉ in một chỗ, trong <span data-tien>, qua gomVat rồi dinhDangGia',
+     (thanh.match(/dinhDangGia\(/g) ?? []).length === 1 && thanh.includes('<p class="gb-gia"><span data-tien>{dinhDangGia(gomVat(b.gia, vat))}</span></p>'));
   const td = doc('components', 'TrangThucDon.astro');
   const viTri = s => td.indexOf(s);
   ok('TrangThucDon: khối Giá bò đứng trước mọi nhóm món, chỉ khi có giá; nút "Giá bò" đứng đầu hàng nút cùng điều kiện',
@@ -122,12 +147,14 @@ await nhom('3 · MÃ NGUỒN VÀ CÂU CHỮ', async () => {
   }
   // Mỗi khóa chữ của khối và câu VAT: đủ ba thứ tiếng, không chữ cấm, bản tiếng Việt không dấu gạch dài.
   const chuKhoi = [...thanh.matchAll(/(\w+): \{\s*vi: '([^']+)',\s*en: '([^']+)',\s*ko: '([^']+)',?\s*\}/g)].map(m => ({ khoa: m[1], vi: m[2], en: m[3], ko: m[4] }));
-  ok('Khối có năm khóa chữ (tiêu đề, "mỗi 100g", cách tính, còn khay, link)', chuKhoi.map(x => x.khoa).join() === 'tieuDe,moi,tinh,ghi,cachChon', chuKhoi.map(x => x.khoa).join());
-  for (const x of [...chuKhoi, { khoa: 'GHI_VAT', ...GHI_VAT }]) {
+  ok('Khối có năm khóa chữ (tiêu đề, "mỗi 100g", nhãn khay, còn khay, link)', chuKhoi.map(x => x.khoa).join() === 'tieuDe,moi,nhan,ghi,cachChon', chuKhoi.map(x => x.khoa).join());
+  for (const x of [...chuKhoi, { khoa: 'cauVat 8%', ...cauVat(8) }, { khoa: 'cauVat 10%', ...cauVat(10) }]) {
     ok(`Chữ "${x.khoa}": đủ ba thứ tiếng, ko là chữ Hàn, không chữ cấm, không gạch dài`,
        /[가-힣]/.test(x.ko) && timChuoiCam([x.vi, x.en, x.ko].join(' | ')).length === 0 && !/[–—]/.test(x.vi + x.en + x.ko), JSON.stringify(x));
   }
-  ok('Câu VAT cùng nội dung với thẻ đọc nhãn khay: giá ở quầy chưa gồm VAT', /chưa gồm VAT/.test(GHI_VAT.vi) && /chưa gồm VAT/.test(doc('components', 'NhanKhay.astro')));
+  ok('Dòng VAT ghi đúng mức được truyền vào, ở cả ba thứ tiếng', [8, 10].every(p => Object.values(cauVat(p)).every(s => s.includes(`${p}%`))) && cauVat(8).vi === 'Giá đã gồm 8% VAT.');
+  ok('Câu nhãn khay khớp thẻ đọc nhãn khay: số trên nhãn chưa gồm VAT, ba thứ tiếng',
+     /chưa gồm VAT/.test(chuKhoi[2].vi) && /before VAT/.test(chuKhoi[2].en) && /부가세 별도/.test(chuKhoi[2].ko) && /chưa gồm VAT/.test(doc('components', 'NhanKhay.astro')));
   ok('Dòng dẫn đầu trang Thực đơn có chữ "quán nướng Hàn Quốc" (en "Korean BBQ", ko "고기구이")',
      /vi: 'Beeftown là quán nướng Hàn Quốc:/.test(td) && /en: 'Beeftown is a Korean BBQ restaurant:/.test(td) && /ko: 'Beeftown은 한국식 고기구이 식당이에요\./.test(td));
 });
