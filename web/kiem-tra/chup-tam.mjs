@@ -1,6 +1,6 @@
 // NHÁNH TẠM: chụp ảnh các trang đổi, trạng thái như trang thật (đã nối database giả, giá thật đang bán, VNPay đã cài).
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -63,14 +63,14 @@ const thu = async (ten, fn) => { try { await fn(); console.log('✓', ten); } ca
 const dinhLai = pg => pg.addStyleTag({ content: 'nav.dieu-huong-day{display:none!important} header.dau-trang,nav.td-chip{position:static!important}' });
 
 for (const [rong, cao] of [[390, 844], [1280, 900]]) {
-  const c = await trinhDuyet.newContext({ viewport: { width: rong, height: cao }, deviceScaleFactor: rong === 390 ? 2 : 1 });
+  const c = await trinhDuyet.newContext({ viewport: { width: rong, height: cao }, deviceScaleFactor: rong === 390 ? 1.5 : 1 });
   const pg = await c.newPage();
   if (coHoSo) {
     may.datKichBan('mua-thit-nam-goi');
-    for (const d of HO_SO) await thu(`${d} ${rong}`, async () => { await mo(pg, d); await dinhLai(pg); await pg.screenshot({ path: join(RA, `${tenTep(d)}-${rong}.png`), fullPage: true }); });
+    for (const d of rong === 390 ? HO_SO : []) await thu(`${d} ${rong}`, async () => { await mo(pg, d); await dinhLai(pg); await pg.screenshot({ path: join(RA, `${tenTep(d)}-${rong}.jpg`), type: 'jpeg', quality: 74, fullPage: true }); });
     await thu(`mua thịt về ${rong}`, async () => {
       await mo(pg, '/mua-thit-ve');
-      await pg.screenshot({ path: join(RA, `mua-thit-ve-man-dau-${rong}.png`) });
+      await pg.screenshot({ path: join(RA, `mua-thit-ve-man-dau-${rong}.jpg`), type: 'jpeg', quality: 74 });
       // Mở hộp gói đầu tiên, chọn một gói, chụp hộp.
       await pg.locator('[data-mtv-mo-chi-tiet]').first().click();
       await cho(600);
@@ -78,24 +78,24 @@ for (const [rong, cao] of [[390, 844], [1280, 900]]) {
       await cho(300);
       const hop = pg.locator('[popover]:popover-open').first();
       await hop.evaluate(e => { e.style.maxHeight = 'none'; e.scrollTop = 0; });
-      await hop.screenshot({ path: join(RA, `mua-thit-ve-hop-goi-${rong}.png`) });
+      await hop.screenshot({ path: join(RA, `mua-thit-ve-hop-goi-${rong}.jpg`), type: 'jpeg', quality: 74 });
       await pg.keyboard.press('Escape');
       await cho(400);
       await dinhLai(pg);
       const dien = pg.locator('.mtv-dien').first();
       await dien.scrollIntoViewIfNeeded();
-      await dien.screenshot({ path: join(RA, `mua-thit-ve-dat-hang-${rong}.png`) });
+      await dien.screenshot({ path: join(RA, `mua-thit-ve-dat-hang-${rong}.jpg`), type: 'jpeg', quality: 74 });
     });
-    for (const d of ['/en/buy-meat', '/ko/buy-meat', '/en/terms', '/ko/terms']) await thu(`${d} ${rong}`, async () => { await mo(pg, d); await dinhLai(pg); await pg.screenshot({ path: join(RA, `${tenTep(d)}-${rong}.png`), fullPage: true }); });
-    await thu(`trang chủ, khối mua thịt ${rong}`, async () => { await mo(pg, '/'); await dinhLai(pg); await pg.screenshot({ path: join(RA, `trang-chu-${rong}.png`), fullPage: true }); });
+    for (const d of rong === 390 ? ['/en/terms', '/ko/terms'] : []) await thu(`${d} ${rong}`, async () => { await mo(pg, d); await dinhLai(pg); await pg.screenshot({ path: join(RA, `${tenTep(d)}-${rong}.jpg`), type: 'jpeg', quality: 74, fullPage: true }); });
+    await thu(`trang chủ, khối mua thịt ${rong}`, async () => { await mo(pg, '/'); await dinhLai(pg); await pg.screenshot({ path: join(RA, `trang-chu-${rong}.jpg`), type: 'jpeg', quality: 74, fullPage: true }); });
   }
   if (coThucDon) {
     may.datKichBan(TEN === 'sau-thuc-don' ? 'thuc-don-gia-bo' : 'day-du');
     for (const d of ['/thuc-don', '/en/menu', '/ko/menu']) await thu(`${d} ${rong}`, async () => {
       await mo(pg, d);
-      await pg.screenshot({ path: join(RA, `${tenTep(d)}-man-dau-${rong}.png`) });
+      await pg.screenshot({ path: join(RA, `${tenTep(d)}-man-dau-${rong}.jpg`), type: 'jpeg', quality: 74 });
       await dinhLai(pg);
-      await pg.screenshot({ path: join(RA, `${tenTep(d)}-${rong}.png`), fullPage: true });
+      await pg.screenshot({ path: join(RA, `${tenTep(d)}-${rong}.jpg`), type: 'jpeg', quality: 74, fullPage: true });
     });
   }
   await c.close();
@@ -104,4 +104,12 @@ await trinhDuyet.close();
 try { process.kill(-p.pid, 'SIGTERM'); } catch { /* đã tắt */ }
 await may.dong();
 console.log(hong ? `${hong} ảnh hỏng` : 'đủ ảnh');
+// In ảnh ra nhật ký (base64) để đọc lại qua API của GitHub.
+for (const f of readdirSync(RA)) {
+  const b = readFileSync(join(RA, f)).toString('base64');
+  const n = Math.ceil(b.length / 8000);
+  for (let i = 0; i < n; i++) console.log(`@@ANH ${f} ${i + 1}/${n} ${b.slice(i * 8000, (i + 1) * 8000)}`);
+  await cho(20);
+}
+await new Promise(r => process.stdout.write('', r));
 process.exit(0);
