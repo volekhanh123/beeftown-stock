@@ -72,9 +72,9 @@ for (const [rong, cao] of [[390, 844], [1280, 900]]) {
       await mo(pg, '/mua-thit-ve');
       await pg.screenshot({ path: join(RA, `mua-thit-ve-man-dau-${rong}.png`) });
       // Mở hộp gói đầu tiên, chọn một gói, chụp hộp.
-      await pg.locator('.mtv-the button[popovertarget], .mtv-the [data-mtv-mo], .mtv-the button').first().click();
+      await pg.locator('[data-mtv-mo-chi-tiet]').first().click();
       await cho(600);
-      await pg.locator('[data-mtv-them]:visible, button[aria-label*="Thêm"]:visible').first().click().catch(() => {});
+      await pg.locator('[data-mtv-hop]:popover-open .mtv-buoc[data-mtv-buoc="1"]').first().click({ timeout: 5000 }).catch(() => {});
       await cho(300);
       const hop = pg.locator('[popover]:popover-open').first();
       await hop.evaluate(e => { e.style.maxHeight = 'none'; e.scrollTop = 0; });
