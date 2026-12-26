@@ -7,9 +7,9 @@
  * Facebook chỉ cho một ảnh mỗi câu mẫu, và ứng dụng điện thoại gửi câu mẫu ngay khi chạm — không gắn thêm được 8 trang
  * menu còn lại. Hàm này gửi nốt các trang đó, trong MỘT lần gọi Send API, ngay sau tin của nhân viên.
  *
- * KHÔNG PHẢI BOT: chỉ phản ứng với TIN CỦA CHÍNH TRANG (sự kiện message_echoes, message.is_echo = true) có chữ bắt đầu
+ * PHẦN GỬI MENU chỉ phản ứng với TIN CỦA CHÍNH TRANG (sự kiện message_echoes, message.is_echo = true) có chữ bắt đầu
  * bằng CAU_MO_DAU_MENU. Tin của khách, ảnh (kể cả ảnh chính hàm này vừa gửi — echo của nó không có chữ), tin khác của
- * nhân viên: bỏ qua.
+ * nhân viên: phần này bỏ qua. Từ 0138, tin của khách đi tới BOT ở bot.ts — mặc định tắt, chỉ người chạy thử được trả lời.
  *
  * Một lần Meta gọi (xuLyYeuCau):
  *   GET  xác minh webhook: hub.mode = subscribe, hub.verify_token = MESSENGER_VERIFY_TOKEN → trả hub.challenge; sai → 403.
@@ -95,6 +95,10 @@ export interface PhuThuoc {
   urlDb: string;
   /** Khóa service_role (bản JWT cũ hay khóa bí mật mới sb_secret_…). */
   khoaDb: string;
+  /** Khóa anon / publishable: bot đặt bàn, tra cứu như website (bot.ts). Thiếu → chỉ bot không chạy, phần gửi menu vẫn chạy. */
+  khoaAnon?: string;
+  /** Bot trả lời khách (xuLyTinBot của bot.ts, index.ts đưa vào). Không có → chỉ gửi menu như trước 0138. */
+  bot?: ((json: unknown, pt: PhuThuoc, ghi: (c: string) => void) => Promise<void>) | null;
   /** fetch cho Meta, database, Storage (kiểm thử thay bằng fetch giả). Mặc định fetch toàn cục. */
   fetch?: typeof fetch;
   /** EdgeRuntime.waitUntil: trả 200 cho Meta ngay, gửi ảnh sau. Không có → gửi xong rồi mới trả. */
@@ -479,13 +483,15 @@ export async function xuLyYeuCau(req: Request, pt: PhuThuoc): Promise<Response> 
     let json: unknown;
     try { json = JSON.parse(new TextDecoder().decode(than)); } catch { return traChu(400, 'sai_json'); }
     const ds = tachTinMenu(json);
-    if (!ds.length) return traChu(200, 'EVENT_RECEIVED');
+    if (!ds.length && !pt.bot) return traChu(200, 'EVENT_RECEIVED');
 
     const viec = (async () => {
       for (const t of ds) {
         try { await guiMenuChoKhach(t, pt, ghi); }
         catch (e) { ghi(`lỗi khi gửi menu: ${e instanceof Error ? e.message : String(e)}`); }
       }
+      try { await pt.bot?.(json, pt, ghi); }
+      catch (e) { ghi(`lỗi khi bot trả lời: ${e instanceof Error ? e.message : String(e)}`); }
     })();
     let daGiao = false;
     if (typeof pt.chayNen === 'function') {

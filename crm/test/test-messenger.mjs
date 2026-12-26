@@ -87,7 +87,9 @@ const demHomNay = async loai => (await mot(
 const GOI_DUOC = ['mess_lay_phien', 'mess_luu_phien', 'mess_ghi_tra_cuu', 'mess_xin_dat_ban', 'mess_ghi_su_kien',
                   'mess_doc_cau_hinh', 'mess_luu_cau_hinh', 'mess_tong_quan'].sort();
 const NOI_BO = ['mess_loai_su_kien', 'mess_kiem_psid', 'mess_dem', 'mess_don_phien', 'mess_sach_loi',
-                'mess_phien_json', 'mess_cau_hinh_json'].sort();
+                'mess_phien_json', 'mess_cau_hinh_json',
+                // 0138: hai hàm nội bộ và hai RPC chỉ service_role (Edge Function) gọi — thử ở test-messenger-bot.mjs.
+                'mess_la_may', 'mess_dang_thu', 'mess_thu', 'mess_nhan_vien_tra_loi'].sort();
 
 // ===========================================================================
 await nhom('0 · TIỀN ĐỀ — enum, file riêng, chữ ký, quyền gọi hàm, khóa bảng', async () => {
@@ -143,8 +145,8 @@ await nhom('0 · TIỀN ĐỀ — enum, file riêng, chữ ký, quyền gọi h�
   // KHÔNG lưu PSID thô, KHÔNG lưu nội dung tin nhắn: đúng các cột này, không hơn.
   const cot = (await q(`select column_name from information_schema.columns where table_name = 'mess_phien' order by ordinal_position`))
     .map(r => r.column_name).join();
-  ok('mess_phien chỉ có psid_bam, buoc, du_lieu, tam_dung_den, tra_cuu_sai, sai_tu, cap_nhat + bộ đếm gửi đặt bàn',
-     cot === 'psid_bam,buoc,du_lieu,tam_dung_den,tra_cuu_sai,sai_tu,cap_nhat,dat_ban_ngay,dat_ban_dem,dat_ban_luc', cot);
+  ok('mess_phien chỉ có psid_bam, buoc, du_lieu, tam_dung_den, tra_cuu_sai, sai_tu, cap_nhat + bộ đếm gửi đặt bàn, hai mốc giờ của 0138',
+     cot === 'psid_bam,buoc,du_lieu,tam_dung_den,tra_cuu_sai,sai_tu,cap_nhat,dat_ban_ngay,dat_ban_dem,dat_ban_luc,thu_den,khach_luc', cot);
   const cotTk = (await q(`select column_name from information_schema.columns where table_name = 'mess_thong_ke_ngay' order by ordinal_position`))
     .map(r => r.column_name).join();
   ok('mess_thong_ke_ngay chỉ đếm (ngay, loai, dem)', cotTk === 'ngay,loai,dem', cotTk);

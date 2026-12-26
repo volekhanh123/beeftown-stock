@@ -877,6 +877,11 @@ Kiểm thử: `node crm/test/test-zalo.mjs` (database) và `node crm/test/test-z
 
 ## Messenger (`/noi-bo/messenger`)
 
+> **Từ 0138 (26/12/2026) bot chạy trong Edge Function `messenger-gui-menu`** — mục "Bot trả lời khách trong Edge Function" bên
+> dưới: dùng luôn App, Trang và bí mật đã nối cho việc gửi menu, chỉ một lần xin Meta duyệt. Đường cũ trên web
+> (`/hook/messenger`, sáu bí mật Worker, tài khoản máy) giữ lại, chưa bật lần nào; **không nối cả hai cùng lúc** — khách sẽ
+> nhận hai câu trả lời. Máy trạng thái và câu chữ (`src/lib/messenger.ts`) dùng chung.
+
 Bot trả lời tin nhắn Trang Facebook: **đặt bàn** (ngày → giờ còn nhận → số khách 1–8 → tên → SĐT → xác nhận), **tra / hủy đặt bàn** (mã + SĐT), **giờ mở cửa & địa chỉ**, **thực đơn**, **gặp nhân viên** (bot im một lúc cho nhân viên trả lời). Lệnh `menu`, `bắt đầu lại`, `hủy` dùng được mọi lúc. Database ở `crm/supabase/migrations/0051_*`, `0052_*` (đầu file 0052 liệt kê mọi RPC).
 
 | Màn | Ai | Việc |
@@ -885,7 +890,7 @@ Bot trả lời tin nhắn Trang Facebook: **đặt bàn** (ngày → giờ còn
 
 **Luồng:** Meta gọi `https://beeftown.vn/hook/messenger` (`src/worker.ts` chặn trước Astro như `/hook/ipos`; `src/pages/hook/messenger.ts` cho `astro dev`). `src/lib/messenger-hook.ts` kiểm chữ ký `X-Hub-Signature-256`, trả 200 ngay, rồi trong `ctx.waitUntil`: băm PSID (HMAC với `MESS_KHOA_BAM` — database không bao giờ thấy PSID thô, không lưu nội dung tin) → `mess_lay_phien` → máy trạng thái thuần `buocTiep` (`src/lib/messenger.ts`) → việc cần làm (đặt bàn, lịch trống, tra / hủy, nội dung công khai — `src/lib/messenger-anon.ts`, **client anon không phiên**, đúng các hàm website dùng; đặt bàn ghi `utm_source = messenger`, `utm_medium = chatbot`) → `mess_luu_phien` → Send API. Bot nói "Beeftown **đã nhận yêu cầu**", không bao giờ "đặt bàn thành công". Tin nhân viên gõ trên Trang (echo không mang `metadata: beeftown_bot`) làm bot im cho khách đó.
 
-> **Chưa đối chiếu tài liệu Meta.** Lúc viết, proxy chặn developers.facebook.com. Mọi chi tiết API (Graph `v21.0`, `/me/messages`, `/me/messenger_profile`, quick reply `user_phone_number`, giới hạn 13 quick reply / 20 ký tự / 640 ký tự / 3 nút / lời chào 160 ký tự, `metadata` để nhận ra echo của bot) nằm trong **một** hằng `META_API` đầu `src/lib/messenger.ts` ("CHỈNH KHI CÓ TÀI LIỆU"). Sửa ở đó rồi chạy `node crm/test/test-messenger-web.mjs`.
+> **Chi tiết API của Meta.** Phiên bản Graph đọc lại tài liệu ngày 26/12/2026; phần còn lại viết 27/09/2026 theo chuẩn đã biết, chưa thử thật. Mọi chi tiết (Graph `v27.0`, `/me/messages`, `/me/messenger_profile`, quick reply `user_phone_number`, giới hạn 13 quick reply / 20 ký tự / 640 ký tự / 3 nút / lời chào 160 ký tự, `metadata` để nhận ra echo của bot) nằm trong **một** hằng `META_API` đầu `src/lib/messenger.ts`. Sửa ở đó rồi chạy `node crm/test/test-messenger-web.mjs`.
 
 ### Sáu bí mật Worker
 
@@ -944,7 +949,7 @@ thoại chạm vào câu mẫu là gửi ngay, nên nhân viên không gắn th�
 `messenger-gui-menu` (`crm/supabase/functions/messenger-gui-menu/`: `xu-ly.ts` phần xử lý, `index.ts` nối Deno) gửi nốt các
 trang đó cho đúng khách, trong **một** tin, vài giây sau câu mẫu.
 
-**Không phải bot.** Hàm chỉ phản ứng với **tin của chính Trang** (sự kiện `message_echoes`) có chữ **bắt đầu** bằng
+**Phần gửi menu không phải bot** (bot nằm ở mục kế tiếp, mặc định tắt). Phần này chỉ phản ứng với **tin của chính Trang** (sự kiện `message_echoes`) có chữ **bắt đầu** bằng
 "Em xin phép gửi Menu quán em ạ" (không phân biệt chữ hoa thường, khoảng trắng thừa, xuống dòng; dấu tiếng Việt phải đủ).
 Tin của khách (kể cả khách gõ đúng câu đó), ảnh, tin khác của nhân viên: bỏ qua. **Sửa câu trả lời mẫu thì giữ nguyên câu mở
 đầu ở đầu tin** — đổi câu đó thì khách không nhận thêm menu nữa. Muốn đổi câu: sửa hằng `CAU_MO_DAU_MENU` đầu `xu-ly.ts`,
@@ -995,7 +1000,7 @@ lượt nào trong 30 ngày thì "Chưa bật".
    `MESSENGER_VERIFY_TOKEN` (chuỗi ngẫu nhiên ≥ 32 ký tự tự đặt, `openssl rand -hex 24`). Thiếu cái nào hàm trả 503 `chua_cai`
    và không làm gì.
 5. Deploy hàm `messenger-gui-menu` với **verify_jwt = false** (webhook của Meta không mang khóa Supabase; hàm tự kiểm chữ ký):
-   hai file `index.ts`, `xu-ly.ts`, entrypoint `index.ts`.
+   mọi file `.ts` trong thư mục hàm (từ 0138 là bảy: `index.ts`, `xu-ly.ts`, `bot.ts` và bốn bản chép), entrypoint `index.ts`.
 6. App → Messenger → **Webhooks**: *Callback URL*
    `https://bzfzutyuqwxjarlsmgjt.supabase.co/functions/v1/messenger-gui-menu`, *Verify token* = `MESSENGER_VERIFY_TOKEN` →
    **Verify and save**. Đăng ký cho Trang hai trường: **`messages`**, **`message_echoes`**.
@@ -1023,6 +1028,36 @@ miễn phí.
 
 Kiểm thử: `crm/test/test-messenger-gui-menu.mjs` (database, chữ ký, câu mở đầu, Meta và Storage giả, giao lặp, lỗi từng
 kiểu), `test-suc-khoe-web.mjs` nhóm 21 (đèn). Không gọi Meta thật.
+
+## Bot trả lời khách trong Edge Function (0138)
+
+Cùng hàm `messenger-gui-menu`: tin của **khách** đi tới `bot.ts`. Hội thoại là máy trạng thái của `src/lib/messenger.ts` (xem
+menu, đặt bàn, tra / hủy, giờ và địa chỉ, gửi xe, giá mỗi người, buffet, mang về, gặp nhân viên). `bot.ts` nhớ bước bằng các RPC
+`mess_*` (0053, từ 0138 nhận thêm khóa service_role), đặt bàn / tra cứu bằng khóa anon như website, gửi trả lời bằng Send API;
+khách xin menu thì gửi kèm mọi ảnh trong `menu-messenger/`. `messenger.ts`, `gio-vn.ts`, `messenger-anon.ts`,
+`loi-database.ts` trong thư mục hàm là **bản chép đúng từng byte** của `src/lib` — sửa ở `src/lib` rồi chép lại
+(`test-messenger-bot.mjs` nhóm 1 kiểm).
+
+**Mặc định tắt.** `mess_cau_hinh.dang_bat = false` thì bot im với mọi người. Công tắc bật / tắt, lời chào, số phút im vẫn ở
+`/noi-bo/messenger`.
+
+**Chạy thử** (App chưa được duyệt thì Meta chỉ cho nhắn với người có vai trò trong App):
+
+1. Mở khoảng thử — SQL Editor: `update mess_cau_hinh set thu_den = now() + interval '24 hours' where id = 1;`
+2. Người thử nhắn Trang đúng câu **thử bot** → từ đó bot chỉ trả lời riêng người này. Đặt bàn, hủy bàn trong lượt thử **không** ghi
+   vào hệ thống, bot nói rõ "CHẠY THỬ". Nhắn **thôi thử** để thôi; bot đang im vì "gặp nhân viên" thì nhắn **thử bot** lần nữa.
+3. Đóng: `update mess_cau_hinh set thu_den = null where id = 1;` (hết hạn thì tự đóng). Người trực Trang vẫn thấy đoạn chat thử
+   trong hộp thư.
+
+**Nhân viên trả lời** từ hộp thư Trang → bot im với khách đó (`phut_tam_dung`, mặc định 60 phút). Tin tự động của Meta (lời chào, tin
+vắng mặt, trả lời theo từ khóa) cũng tới như tin của Trang; tới trong 8 giây sau tin khách thì không tính là nhân viên. Khi bật
+thật nên **tắt** các tin tự động đó để khách không nhận hai câu.
+
+**Bật cho khách thật** — theo thứ tự: Meta xác minh doanh nghiệp → App Review quyền `pages_messaging` (mục ở trên) → App chuyển
+**Live** → tắt tin tự động của Meta → chủ bật ở `/noi-bo/messenger`. Webhook của App cần đủ ba trường `messages`, `message_echoes`, `messaging_postbacks`.
+Nút "Cài nút Bắt đầu + menu Messenger" ở màn đó còn đi bằng bí mật Worker của đường cũ: chưa dùng được với đường này.
+
+Kiểm thử: `node crm/test/test-messenger-bot.mjs` (`IN_HOI_THOAI=1` in các câu bot trả lời).
 
 ---
 
