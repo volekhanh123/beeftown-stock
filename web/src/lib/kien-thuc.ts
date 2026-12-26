@@ -542,16 +542,19 @@ const TRANG_GIAY_PHEP: Partial<Record<GiayPhepAnh, string>> = {
 };
 
 /** Tác giả của bài: người viết có tên nếu có, không thì Beeftown (Organization). */
+/** Beeftown trong JSON-LD của bài: cùng @id với Restaurant của Trang.astro (idNhaHang), để máy đọc nối bài với quán. */
+const beeftownJsonLd = (goc: string) => ({ '@type': 'Organization', '@id': `${goc}/#nha-hang`, name: THUONG_HIEU.ten, url: `${goc}/` });
+
 function tacGiaJsonLd(bai: BaiKienThuc, goc: string): Record<string, unknown> {
   if (bai.nguoiViet) {
     return {
       '@type': 'Person', name: bai.nguoiViet.ten,
       ...(bai.nguoiViet.vaiTro ? { jobTitle: bai.nguoiViet.vaiTro } : {}),
       ...(bai.nguoiViet.url ? { url: bai.nguoiViet.url } : {}),
-      worksFor: { '@type': 'Organization', name: THUONG_HIEU.ten, url: `${goc}/` },
+      worksFor: beeftownJsonLd(goc),
     };
   }
-  return { '@type': 'Organization', name: THUONG_HIEU.ten, url: `${goc}/` };
+  return beeftownJsonLd(goc);
 }
 
 /**
@@ -584,7 +587,7 @@ export function baiJsonLd(bai: BaiKienThuc, goc: string): Record<string, unknown
     dateModified: bai.ngaySua,
     author: tacGiaJsonLd(bai, goc),
     publisher: {
-      '@type': 'Organization', name: THUONG_HIEU.ten, url: `${goc}/`,
+      ...beeftownJsonLd(goc),
       logo: { '@type': 'ImageObject', url: `${goc}/thuong-hieu/bieu-tuong-180.png`, width: 180, height: 180 },
     },
     ...(anh.length ? { image: anh } : {}),

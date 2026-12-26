@@ -15,8 +15,8 @@
  * ĐIỀU KHÔNG ĐƯỢC XUẤT HIỆN Ở ĐÂY:
  *   · giá, ngày mở, giờ phục vụ, số điện thoại của nhà hàng — chưa chốt, thuộc cổng nội dung
  *     (số điện thoại của pháp nhân trong PHAP_NHAN là chữ pháp lý đã chốt, không phải hotline).
- *     Ngoại lệ: khoảng chi tiêu mỗi người (300.000–500.000 đ, Khánh nói 24/11/2026) — chỉ ở hỏi đáp trang Đến Beeftown
- *     và priceRange của JSON-LD, không ở file này; xem KHOANG_GIA_DA_DUYET trong chuoi-cam.js
+ *     Ngoại lệ: khoảng chi tiêu mỗi người (300.000–500.000 đ, Khánh nói 24/11/2026) — ở hỏi đáp trang chủ và
+ *     trang Đến Beeftown, khối Thông tin nhanh (thong-tin-nhanh.ts), cuối trang Thực đơn và priceRange của JSON-LD, không ở file này; xem KHOANG_GIA_DA_DUYET trong chuoi-cam.js
  *   · "rẻ", lợi thế giá, "best beef in town", "số một", "duy nhất"
  *   · Wagyu, MB9, số ngày ủ, nguồn gốc hay grade thịt
  *   · phòng riêng, lối cho xe lăn — chưa xác nhận. (Chỗ gửi xe: lời Khánh 18/12/2026 "miễn phí ngay trước nhà hàng, hết
@@ -46,6 +46,13 @@ export const THUONG_HIEU = {
  */
 export const TRIPADVISOR_URL =
   'https://www.tripadvisor.com/Restaurant_Review-g293925-d34877444-Reviews-BEEFTOWN_Chilled_Beef_BBQ-Ho_Chi_Minh_City.html';
+
+/**
+ * TÊN KHÁC CỦA QUÁN trên hai hồ sơ ngoài mà quán đang quản lý: Google Business Profile và Tripadvisor (chép 23/12/2026).
+ * `alternateName` của JSON-LD Restaurant: máy đọc biết hai hồ sơ đó và trang này là một nơi. Không in ra trang. Đổi tên ở
+ * hồ sơ nào thì sửa ở đây.
+ */
+export const TEN_KHAC = ['Beeftown - Chilled Beef BBQ Restaurant', 'BEEFTOWN Chilled Beef BBQ'] as const;
 
 /**
  * PHÁP NHÂN — công ty đứng tên trang, ghi ở chân MỌI trang công khai, ngay dưới

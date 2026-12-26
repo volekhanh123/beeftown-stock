@@ -162,6 +162,7 @@ import { chuHienRa, boTienDaChot } from './chu-hien-ra.mjs';
 import { taoChonNhom } from './chon-nhom.mjs';
 import { choDungYen, doGiaoDien, PHEP_DO } from './do-giao-dien.mjs';
 import { moChromium, moChromiumKhongRoute, ghiPixel, docHangDoi, suKienTrong } from './chan-meta.mjs';
+import { KHOANG_GIA_DA_DUYET } from '../src/lib/chuoi-cam.js';
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ANH_LOI = join(WEB, 'kiem-tra', 'anh-loi', 'day-du');
@@ -177,8 +178,11 @@ const { CAP_DUONG_DAN, NGON_NGU, chu, duongDanTuongUng, cauLoiDatabase, DIA_CHI_
 const { NHAN_MON, CAU_NHOM, dinhDangGia } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'thuc-don.ts')).href);
 /** Giá đã duyệt in trên trang Thực đơn: đúng một số tiền "239.000 đ" (dinhDangGia) — bộ quét chữ cấm miễn đúng dạng đó. */
 const MOT_GIA = /^\d{1,3}(?:\.\d{3})+ đ$/;
-/** Bỏ các số tiền đúng dạng giá đã duyệt khỏi chữ đã hiện (innerText) trước khi quét chữ cấm; dạng khác vẫn bị báo. */
-const boGiaDaDuyet = chu => chu.replace(/(?<![\p{N}.,])\d{1,3}(?:\.\d{3})+[ \u00a0]đ(?![\p{L}\p{N}])/gu, ' ');
+/**
+ * Bỏ các số tiền đúng dạng giá đã duyệt khỏi chữ đã hiện (innerText) trước khi quét chữ cấm; dạng khác vẫn bị báo. Khoảng chi tiêu
+ * mỗi người (KHOANG_GIA_DA_DUYET) bỏ TRƯỚC: bỏ riêng "500.000 đ" thì còn trơ "300.000 đến", máy quét đọc thành "300.000 đ".
+ */
+const boGiaDaDuyet = chu => chu.replace(KHOANG_GIA_DA_DUYET, ' ').replace(/(?<![\p{N}.,])\d{1,3}(?:\.\d{3})+[ \u00a0]đ(?![\p{L}\p{N}])/gu, ' ');
 const { ANH_CUA_MON, DANH_MUC_ANH } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'anh.ts')).href);
 const { congNgay, homNayVn } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'gio-vn.ts')).href);
 const { dinhDangNgay } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'noi-dung.ts')).href);

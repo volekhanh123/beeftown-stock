@@ -25,6 +25,12 @@
  *      trong CAP_DUONG_DAN, ngày có thật, không ở tương lai; /phan-thit-bo = NGAY_SUA_PHAN_BO; trang khác không lastmod.
  *   7. JSON-LD Restaurant: form đặt bàn mở → acceptsReservations là URL trang Đặt bàn cùng thứ tiếng (/dat-ban, /en/book,
  *      /ko/book); form chưa mở → false; không biết tên miền → true.
+ *
+ * GEO 23/12/2026 (hỏi thử ChatGPT, Gemini, Google, Perplexity):
+ *   8. Khối "Thông tin nhanh" (lib/thong-tin-nhanh.ts) ở trang Đến Beeftown và Đặt bàn: đúng thứ tự, chưa công bố giờ thì không có
+ *      dòng giờ, câu giá y hệt hdGiaD, đủ ba thứ tiếng, không chữ cấm, không loại xe hay số tiền gửi xe. Trang Thực đơn nói gọi món
+ *      và khoảng giá đã duyệt. H1 trang Đến Beeftown có tên quán và địa chỉ.
+ *   9. JSON-LD Restaurant: alternateName là tên trên Google và Tripadvisor; image có hai ảnh thật, file có trong bản build.
  */
 
 import { readFileSync, existsSync } from 'node:fs';
@@ -202,6 +208,58 @@ await nhom('7. acceptsReservations: URL trang Đặt bàn khi form mở', async 
   const trang = doc(SRC, 'layouts', 'Trang.astro');
   ok('Trang.astro: mở → goc + duongDanTuongUng(\'/dat-ban\', ngonNgu); không biết tên miền → true; chưa mở → false',
      trang.includes("acceptsReservations: nd.form_dat_ban_dang_mo === true ? (goc ? goc + duongDanTuongUng('/dat-ban', ngonNgu) : true) : false,"));
+});
+
+await nhom('8. Khối Thông tin nhanh', async () => {
+  const { CHU_THONG_TIN, NHAN_THONG_TIN, dongThongTinNhanh } = await nap('thong-tin-nhanh.ts');
+  const { timChuoiCam } = await nap('chuoi-cam.js');
+  const { DIA_CHI_NHA_HANG } = await nap('chu.ts');
+  const GIO = 'Mở cửa mỗi ngày: 11:00–14:00 và 17:00–23:00';
+  const khoa = ds => ds.map(d => d.khoa).join(' ');
+  for (const nn of ['vi', 'en', 'ko']) {
+    const du = dongThongTinNhanh(nn, { gio: GIO, diaChi: DIA_CHI_NHA_HANG });
+    ok(`[${nn}] đủ sáu dòng, đúng thứ tự`, khoa(du) === 'quan diaChi gio gia phucVu guiXe', khoa(du));
+    ok(`[${nn}] chưa công bố giờ → không có dòng giờ, không giờ mặc định`, khoa(dongThongTinNhanh(nn, { gio: null, diaChi: DIA_CHI_NHA_HANG })) === 'quan diaChi gia phucVu guiXe');
+    ok(`[${nn}] trang Đặt bàn (diaChi null) → không có dòng địa chỉ`, khoa(dongThongTinNhanh(nn, { gio: GIO, diaChi: null })) === 'quan gio gia phucVu guiXe');
+    ok(`[${nn}] dòng địa chỉ: địa chỉ đầy đủ rồi khu vực`, du[1].diaChi === DIA_CHI_NHA_HANG && du[1].chu === CHU_THONG_TIN.khuVuc[nn]);
+    ok(`[${nn}] địa chỉ công bố đã có "Quận 1 cũ" → không nhắc khu vực lần nữa`, dongThongTinNhanh(nn, { gio: null, diaChi: '63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM' })[1].chu === '');
+    ok(`[${nn}] mọi dòng có nhãn và chữ, không chữ cấm, không gạch dài`, du.every(d => d.nhan.trim() && d.chu.trim() && timChuoiCam(`${d.nhan} ${d.chu}`).length === 0 && !d.chu.includes('—')), JSON.stringify(du));
+    ok(`[${nn}] gửi xe: không loại xe, không con số`, !/xe máy|ô tô|motorbike|\bcars?\b|오토바이|자동차|\d/iu.test(CHU_THONG_TIN.guiXe[nn]), CHU_THONG_TIN.guiXe[nn]);
+    ok(`[${nn}] nói rõ không có buffet`, /không có buffet|no buffet|뷔페가 아니라/.test(CHU_THONG_TIN.phucVu[nn]));
+    ok(`[${nn}] tiêu đề khối có chữ`, !!NHAN_THONG_TIN.tieuDe[nn].trim());
+  }
+  const db = doc(SRC, 'components', 'TrangDenBeeftown.astro');
+  const giaDb = Object.fromEntries([.../hdGiaD: \{([\s\S]*?)\}/.exec(db)[1].matchAll(/\b(vi|en|ko): '([^']*)'/g)].map(m => [m[1], m[2]]));
+  for (const nn of ['vi', 'en', 'ko']) ok(`[${nn}] câu giá y hệt TrangDenBeeftown.hdGiaD`, CHU_THONG_TIN.gia[nn] === giaDb[nn], `${CHU_THONG_TIN.gia[nn]} ≠ ${giaDb[nn]}`);
+  const h1 = Object.fromEntries([.../\btieuDe: \{([\s\S]*?)\}/.exec(db)[1].matchAll(/\b(vi|en|ko): '([^']*)'/g)].map(m => [m[1], m[2]]));
+  for (const nn of ['vi', 'en', 'ko']) ok(`[${nn}] h1 trang Đến Beeftown có tên quán và "Hồ Tùng Mậu"`, h1[nn]?.includes('Beeftown') && h1[nn].includes('Hồ Tùng Mậu'), h1[nn]);
+  ok('Trang Đến Beeftown in khối kèm địa chỉ', db.includes('<ThongTinNhanh ngonNgu={ngonNgu} noiDung={nd} />'));
+  const hb = doc(SRC, 'components', 'TrangDatBan.astro');
+  ok('Trang Đặt bàn in khối SAU form và ba bước, không kèm địa chỉ (khối tầng 3 đã in)',
+    hb.includes('<ThongTinNhanh khongDiaChi ngonNgu={ngonNgu} noiDung={nd} />') && hb.indexOf('<ThongTinNhanh ') > hb.indexOf('<LenTang3 gon'));
+  const kh = doc(SRC, 'components', 'ThongTinNhanh.astro');
+  ok('Khối lấy giờ từ gio-mo-cua.ts, chữ hiện sẵn: không <details>, không script', /cauGioMoCua\(await docGioMoCuaTrongLuot\(Astro\.request, nd\), ngonNgu\)/.test(kh) && !/<details|<script/.test(kh));
+  const td = doc(SRC, 'components', 'TrangThucDon.astro');
+  const them = Object.fromEntries([.../\bphucVu: \{([\s\S]*?)\}/.exec(td)[1].matchAll(/\b(vi|en|ko): '([^']*)'/g)].map(m => [m[1], m[2]]));
+  for (const nn of ['vi', 'en', 'ko'])
+    ok(`[${nn}] Thực đơn: câu gọi món và khoảng giá đã duyệt, không chữ cấm`, /300[.,]000/.test(them[nn] ?? '') && /buffet|뷔페/.test(them[nn]) && timChuoiCam(them[nn]).length === 0, them[nn]);
+  ok('Thực đơn in câu đó sau khối Bò tại quầy (đầu trang giữ chỗ cho hàng ảnh món trên điện thoại)', td.indexOf('<p class="td-phuc-vu">{c.phucVu}</p>') > td.indexOf('id="bo-tai-quay"'));
+  const { NGAY_SUA_THEO_TRANG } = await nap('ngay-sua-trang.ts');
+  ok('/thuc-don không có ngày viết tay (món và giá đổi trong database)', !('/thuc-don' in NGAY_SUA_THEO_TRANG));
+});
+
+await nhom('9. JSON-LD Restaurant: tên khác, ảnh thật', async () => {
+  const { TEN_KHAC, THUONG_HIEU } = await nap('chu.ts');
+  const { ANH_QUAN_JSON_LD } = await nap('trang-cong-khai.ts');
+  const { DANH_MUC_ANH } = await nap('anh.ts');
+  const trang = doc(SRC, 'layouts', 'Trang.astro');
+  ok('TEN_KHAC: hai tên, khác tên chính, đều có Beeftown', TEN_KHAC.length === 2 && TEN_KHAC.every(t => /beeftown/i.test(t) && t !== THUONG_HIEU.ten), TEN_KHAC.join(' | '));
+  ok('Trang.astro: alternateName: [...TEN_KHAC]', trang.includes('alternateName: [...TEN_KHAC],'));
+  for (const a of ANH_QUAN_JSON_LD) {
+    ok(`${a}: file có thật trong web/public`, existsSync(join(WEB, 'public', a)));
+    const id = /^\/anh\/(.+)-\dx\d-\d+\.webp$/.exec(a)?.[1];
+    ok(`${a}: ảnh chụp thật (minhHoa false)`, DANH_MUC_ANH[id]?.minhHoa === false, String(id));
+  }
 });
 
 process.exit(ketThuc('TÍN HIỆU GEO'));

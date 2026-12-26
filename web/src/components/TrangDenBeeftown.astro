@@ -24,6 +24,9 @@
  * tên bãi, số tiền), đường lên, đặt bàn (chỉ khi có kênh thật), "Beeftown này ở đâu?";
  * cộng link viết đánh giá Google.
  *
+ * Khối "Thông tin nhanh" (GEO 23/12/2026, ThongTinNhanh.astro) ngay dưới hai nút của đầu trang: quán gì, địa chỉ, giờ, giá,
+ * gọi món hay buffet, gửi xe — chữ hiện sẵn, không gập. Hỏi đáp bên dưới giữ nguyên.
+ *
  * Khối "Địa chỉ và lối lên" có ảnh chụp thật mặt tiền 63 Hồ Tùng Mậu (01/12/2026, LenTang3 anhMatTien): biển đỏ
  * Beeftown trên cùng, GS25 ở tầng trệt — khách nhận ra đúng chỗ. Không nhãn minh họa, alt không ghi số tầng.
  *
@@ -38,6 +41,7 @@ import type { NgonNgu, NoiDung } from '../lib/noi-dung';
 import Anh from './Anh.astro';
 import BieuTuong from './BieuTuong.astro';
 import LenTang3 from './LenTang3.astro';
+import ThongTinNhanh from './ThongTinNhanh.astro';
 
 interface Props { ngonNgu: NgonNgu; noiDung: NoiDung; }
 const { ngonNgu, noiDung: nd } = Astro.props;
@@ -105,7 +109,12 @@ const c = dich(ngonNgu, {
 
   // Tiêu đề khối địa chỉ: h1 đã nói "tầng 3", nên khối bên dưới gọi đúng việc nó làm.
   tieuDeDiaChi: { vi: 'Địa chỉ và lối lên', en: 'Address and the way up', ko: '주소와 올라오는 길' },
-  tieuDe: { vi: 'Hẹn gặp bạn ở tầng 3', en: 'See you on Floor 3', ko: '3층에서 만나요' },
+  // GEO 23/12/2026: h1 nói trang này là gì (trước: "Hẹn gặp bạn ở tầng 3" — người và máy đọc riêng dòng này không biết là đâu).
+  tieuDe: {
+    vi: 'Đường tới Beeftown, tầng\u00a03, 63 Hồ Tùng Mậu',
+    en: 'How to get to Beeftown, Floor\u00a03, 63 Hồ Tùng Mậu',
+    ko: 'Beeftown 오시는 길, Hồ Tùng Mậu 63, 3층',
+  },
   dan: {
     vi: 'Beeftown ở 63 Hồ Tùng Mậu, Quận 1 cũ. Dưới đây là đường đi, từ lối vào riêng ngay cạnh GS25 tới quầy bò ở tầng 3.',
     en: 'Beeftown is at 63 Hồ Tùng Mậu, former District 1. Here is the way from our own entrance, right next to GS25, to the beef counter on Floor 3.',
@@ -172,6 +181,7 @@ const c = dich(ngonNgu, {
         {lh.goi && lh.hotline && <a class:list={['nut', lh.maps ? 'nut-vien' : 'nut-chinh']} href={lh.goi}><BieuTuong ten="dien-thoai" /><span>{t.goi}</span></a>}
       </div>
     )}
+    <div class="db-ttn"><ThongTinNhanh ngonNgu={ngonNgu} noiDung={nd} /></div>
   </div>
 </section>
 
@@ -324,6 +334,7 @@ const c = dich(ngonNgu, {
 
 <style>
   .db-nut-dau { margin-top: var(--k-5); }
+  .db-ttn { margin-top: var(--k-6); max-width: 820px; }
   /* --- Ba bước --------------------------------------------------------------- */
   .db-buoc h2 { max-width: 18ch; }
   .db-ds {

@@ -370,7 +370,7 @@ với khách công ty. Chi tiết và ví dụ: [tham-khao/cau-chu.md](tham-khao
 - **Đủ thứ tiếng**: trang công khai vi / en / ko, nội bộ và kho vi / en — không câu Việt nào nằm ngoài
   cặp `{ vi, en }` / bộ `{ vi, en, ko }`.
 - **Không viết tắt** trong câu cho người đọc lẫn trong mã (tên hàm, biến, chú thích tiếng Việt).
-- Guideline cấm thêm: **buffet, cao cấp**, chữ về than, lửa, khói, số phần
+- Guideline cấm thêm: **buffet, cao cấp** ("buffet": chỉ được viết để nói quán gọi món, KHÔNG phục vụ buffet — hỏi đáp trang chủ duyệt 18/12/2026), chữ về than, lửa, khói, số phần
   trăm khi chưa có phép thử. Từ 18/12/2026 Khánh cho dùng "Korean BBQ", "nướng kiểu Hàn", "quán nướng Hàn Quốc" (en "Korean BBQ", ko "한국식 고기구이") làm từ khóa định vị: mỗi tiêu đề, mô tả một cụm, không nhồi; vẫn không nhắc rượu, "nhậu", tên đồ uống (Nghị định 81), không hứa mâm banchan.
 - Tagline *Pick it, grill it, love it!* (dấu phẩy, chấm than — theo logo, Khánh chốt 26/10/2026; logo
   chính đã in tagline, đừng gõ lại cạnh logo) — descriptor *Beef Specialty Restaurant*. Câu chính cho
