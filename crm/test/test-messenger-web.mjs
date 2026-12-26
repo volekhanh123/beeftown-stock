@@ -387,11 +387,11 @@ await nhom('3 · BODY SEND API / MESSENGER PROFILE TRONG GIỚI HẠN META', asy
      hs.get_started.payload === 'BT_BAT_DAU' && [...hs.greeting[0].text].length <= 160 && hs.greeting[0].locale === 'default'
      && hs.persistent_menu[0].call_to_actions.length === 5 && hs.persistent_menu[0].call_to_actions.every(x => x.type === 'postback' && [...x.title].length <= 30)
      && M.META_API.urlHoSo.endsWith('/me/messenger_profile'));
-  ok('Menu chính: Đặt bàn · Tra/hủy đặt bàn · Giờ mở cửa & địa chỉ · Thực đơn · Gặp nhân viên (mỗi tiêu đề ≤ 20)',
-     M.MENU_CHINH.map(m => m.tieuDe).join(' · ') === 'Đặt bàn · Tra/hủy đặt bàn · Giờ mở cửa & địa chỉ · Thực đơn · Gặp nhân viên'
+  ok('Menu chính: Xem menu · Đặt bàn · Tra/hủy đặt bàn · Giờ mở cửa, địa chỉ · Gặp nhân viên (mỗi tiêu đề ≤ 20)',
+     M.MENU_CHINH.map(m => m.tieuDe).join(' · ') === 'Xem menu · Đặt bàn · Tra/hủy đặt bàn · Giờ mở cửa, địa chỉ · Gặp nhân viên'
      && M.MENU_CHINH.every(m => [...m.tieuDe].length <= 20));
-  ok('Hằng META_API ghi "CHỈNH KHI CÓ TÀI LIỆU", phiên bản Graph, ba trường webhook',
-     /CHỈNH KHI CÓ TÀI LIỆU[\s\S]{0,1500}export const META_API/.test(readFileSync(join(GOC, 'web/src/lib/messenger.ts'), 'utf8'))
+  ok('Hằng META_API: phiên bản Graph v27.0 (đọc tài liệu 26/12/2026), ba trường webhook',
+     M.META_API.phienBan === 'v27.0' && M.META_API.urlGuiTin === 'https://graph.facebook.com/v27.0/me/messages'
      && JSON.stringify(M.META_API.truongDangKy) === '["messages","messaging_postbacks","message_echoes"]'
      && G.nutNhanh === 13 && G.tieuDeNutNhanh === 20 && G.chu === 640 && G.nut === 3 && G.loiChao === 160);
 
@@ -432,7 +432,7 @@ await nhom('4 · ĐẶT BÀN TRỌN VÒNG → tao_dat_ban ĐÚNG THAM SỐ + UTM
   r = await c.gui(suNut(PSID.a, 'BT_KHACH:4'), '[4 người]');
   ok('4 người → hỏi tên', /tên người đặt bàn/.test(r.chu));
   r = await c.gui(suTin(PSID.a, 'Nguyễn   Văn An'), 'Nguyễn   Văn An');
-  ok('Tên → hỏi SĐT, có nút user_phone_number', /Số điện thoại/.test(r.chu) && r.body[0].message.quick_replies[0].content_type === 'user_phone_number');
+  ok('Tên → hỏi SĐT, có nút user_phone_number', /số điện thoại để nhân viên gọi xác nhận/.test(r.chu) && r.body[0].message.quick_replies[0].content_type === 'user_phone_number');
   r = await c.gui(suTin(PSID.a, '+84 912 345 678'), '+84 912 345 678');
   ok('SĐT gõ +84… → chuẩn hóa, tóm tắt: ngày, giờ, số khách, tên, SĐT + Xác nhận / Sửa / Hủy',
      /Thứ Bảy, 03\/10\/2026/.test(r.chu) && /Giờ: 19:00/.test(r.chu) && /Số khách: 4/.test(r.chu) && /Tên: Nguyễn Văn An/.test(r.chu)
@@ -447,7 +447,7 @@ await nhom('4 · ĐẶT BÀN TRỌN VÒNG → tao_dat_ban ĐÚNG THAM SỐ + UTM
        p_utm_campaign: null, p_trang_gioi_thieu: null, p_ip: null,
      }), JSON.stringify(dat[0]?.ts));
   ok('Trả lời: "Beeftown đã nhận yêu cầu", mã đặt bàn, chỉ có hiệu lực khi nhân viên gọi xác nhận, SĐT che; KHÔNG "thành công"',
-     /Beeftown đã nhận yêu cầu đặt bàn/.test(r.chu) && /Mã đặt bàn: K7M2QX/.test(r.chu) && /nhân viên gọi xác nhận/.test(r.chu)
+     /Beeftown đã nhận yêu cầu đặt bàn/.test(r.chu) && /Mã đặt bàn: K7M2QX/.test(r.chu) && /chưa có bàn nào được giữ: nhân viên sẽ gọi/.test(r.chu)
      && /09\*\*\*\*5678/.test(r.chu) && !/thành công/i.test(r.chu) && !/còn \d+ bàn/.test(r.chu), r.chu);
   maDatBan = 'K7M2QX';
   const psidBam = await M.bamPsid(PSID.a, KHOA_BAM);
@@ -481,7 +481,7 @@ await nhom('5 · HẾT BÀN, NGÀY QUÁ KHỨ / QUÁ XA, NGÀY GÕ TAY, SĐT SAI
   r = await c.gui(suTin(PSID.b, '2 người'), '2 người');
   r = await c.gui(suTin(PSID.b, 'Trần Bình'), 'Trần Bình');
   r = await c.gui(suTin(PSID.b, '12345'), '12345');
-  ok('SĐT sai → "chưa đúng", vẫn hỏi SĐT, chưa đặt', /Số điện thoại chưa đúng/.test(r.chu) && r.body[0].message.quick_replies[0].content_type === 'user_phone_number'
+  ok('SĐT sai → "chưa đúng", vẫn hỏi SĐT, chưa đặt', /số điện thoại chưa đúng/.test(r.chu) && r.body[0].message.quick_replies[0].content_type === 'user_phone_number'
      && c.goi('tao_dat_ban').length === 0, r.chu);
   r = await c.gui(bocTin({ sender: { id: PSID.b }, recipient: { id: 'P' }, message: { mid: 'q', text: '+84987654321', quick_reply: { payload: '+84987654321' } } }), '[nút số trong Facebook: +84987654321]');
   ok('SĐT từ nút user_phone_number → tóm tắt với 0987654321', /0987654321/.test(r.chu) && /Giờ: 19:30/.test(r.chu), r.chu);
@@ -556,7 +556,7 @@ await nhom('6 · 9 KHÁCH → NHÂN VIÊN; GẶP NHÂN VIÊN → BOT IM; LỆNH 
 
   const g = taoCuoc({ may: mayGia({ phut: 30 }), ten: 'Gặp nhân viên' });
   r = await g.gui(suNut(PSID.d, M.PAYLOAD.nhanVien), '[Gặp nhân viên]');
-  ok('Gặp nhân viên → báo đã gọi nhân viên, bot im 30 phút (theo cấu hình)', /đã báo nhân viên/.test(r.chu) && /30 phút/.test(r.chu)
+  ok('Gặp nhân viên → nói nhân viên sẽ trả lời tại đây, bot im 30 phút (theo cấu hình)', /nhân viên Beeftown sẽ trả lời/.test(r.chu) && /30 phút/.test(r.chu)
      && cuoiCung(g.goi('mess_luu_phien')).ts.p_tam_dung_phut === 30);
   r = await g.gui(suTin(PSID.d, 'menu'), 'menu (sau 10 phút)');
   ok('Trong lúc tạm dừng, kể cả "menu" → im', r.tin.length === 0);
@@ -568,7 +568,7 @@ await nhom('6 · 9 KHÁCH → NHÂN VIÊN; GẶP NHÂN VIÊN → BOT IM; LỆNH 
   const h = taoCuoc({ ten: 'Lệnh giữa chừng' });
   await h.gui(suNut(PSID.e, M.PAYLOAD.datBan), '[Đặt bàn]');
   r = await h.gui(suTin(PSID.e, 'Hủy'), 'Hủy');
-  ok('"hủy" giữa chừng → "Đã dừng việc đang làm" + menu, phiên về menu', /Đã dừng/.test(r.chu) && cuoiCung(h.goi('mess_luu_phien')).ts.p_buoc === 'menu');
+  ok('"hủy" giữa chừng → "em dừng lại rồi" + menu, phiên về menu', /em dừng lại rồi/.test(r.chu) && cuoiCung(h.goi('mess_luu_phien')).ts.p_buoc === 'menu');
   await h.gui(suNut(PSID.e, M.PAYLOAD.datBan), '[Đặt bàn]');
   r = await h.gui(suTin(PSID.e, 'Bắt đầu lại'), 'Bắt đầu lại');
   ok('"bắt đầu lại" → menu', cuoiCung(h.goi('mess_luu_phien')).ts.p_buoc === 'menu' && r.body[0].message.quick_replies.length === 5);
@@ -587,7 +587,7 @@ await nhom('7 · TRA CỨU + HỦY; KHÓA SAU 5 LẦN SAI', async () => {
   let r = await c.gui(suNut(PSID.a, M.PAYLOAD.traCuu), '[Tra/hủy đặt bàn]');
   ok('Tra/hủy → hỏi mã đặt bàn', /mã đặt bàn/.test(r.chu));
   r = await c.gui(suTin(PSID.a, 'k7m 2qx'), 'k7m 2qx');
-  ok('Mã gõ thường, có dấu cách → nhận, hỏi SĐT (có nút số trong Facebook)', /Số điện thoại đã dùng/.test(r.chu) && r.body[0].message.quick_replies[0].content_type === 'user_phone_number');
+  ok('Mã gõ thường, có dấu cách → nhận, hỏi SĐT (có nút số trong Facebook)', /số điện thoại anh\/chị đã dùng/.test(r.chu) && r.body[0].message.quick_replies[0].content_type === 'user_phone_number');
   r = await c.gui(suTin(PSID.a, '0912 345 678'), '0912 345 678');
   const tc = cuoiCung(c.goi('tra_cuu_mot_dat_ban'));
   ok('tra_cuu_mot_dat_ban(p_ma K7M2QX, p_sdt chuẩn hóa, p_ip null) → mess_ghi_tra_cuu(true); KHÔNG gọi ghi_nhat_ky_tra_cuu (0084: hàm tra tự ghi)',
@@ -595,19 +595,19 @@ await nhom('7 · TRA CỨU + HỦY; KHÓA SAU 5 LẦN SAI', async () => {
      && c.goi('ghi_nhat_ky_tra_cuu').length === 0
      && cuoiCung(c.goi('mess_ghi_tra_cuu')).ts.p_thanh_cong === true);
   const tpl = r.body[0].message.attachment?.payload;
-  ok('Kết quả: ngày, giờ, số khách, tên và SĐT đã che, trạng thái + nút [Hủy đặt bàn] [Về menu]',
+  ok('Kết quả: ngày, giờ, số khách, tên và SĐT đã che, trạng thái + nút [Hủy đặt bàn] [Về mục chính]',
      /Tìm thấy đặt bàn K7M2QX/.test(r.chu) && /Nguyễn V\. A/.test(r.chu) && /09\*\*\*\*5678/.test(r.chu) && /Chờ nhà hàng gọi xác nhận/.test(r.chu)
-     && tpl?.buttons.map(b => b.title).join('|') === 'Hủy đặt bàn|Về menu' && !r.chu.includes(SDT), r.chu);
+     && tpl?.buttons.map(b => b.title).join('|') === 'Hủy đặt bàn|Về mục chính' && !r.chu.includes(SDT), r.chu);
   r = await c.gui(suPostback(PSID.a, M.PAYLOAD.huyDatBan), '[Hủy đặt bàn]');
   ok('Hủy đặt bàn → hỏi chắc chắn (Có, hủy bàn / Không)', /chắc chắn muốn hủy đặt bàn K7M2QX/.test(r.chu) && r.body[0].message.quick_replies.length === 2);
   r = await c.gui(suNut(PSID.a, M.PAYLOAD.huyCo), '[Có, hủy bàn]');
-  ok('Có → huy_dat_ban(p_ma, p_sdt, p_ly_do, p_ip null) → "Đã hủy"; đếm huy_dat_ban',
+  ok('Có → huy_dat_ban(p_ma, p_sdt, p_ly_do, p_ip null) → "em đã hủy"; đếm huy_dat_ban',
      JSON.stringify(cuoiCung(c.goi('huy_dat_ban')).ts) === JSON.stringify({ p_ma: 'K7M2QX', p_sdt: SDT, p_ly_do: 'Khách hủy qua Messenger', p_ip: null })
-     && /Đã hủy yêu cầu đặt bàn K7M2QX/.test(r.chu) && c.may.st.suKien.includes('huy_dat_ban') && c.anon.st.datBan.get('K7M2QX').trang_thai === 'da_huy', r.chu);
+     && /đã hủy yêu cầu đặt bàn K7M2QX/.test(r.chu) && c.may.st.suKien.includes('huy_dat_ban') && c.anon.st.datBan.get('K7M2QX').trang_thai === 'da_huy', r.chu);
   await c.gui(suNut(PSID.a, M.PAYLOAD.traCuu), '[Tra/hủy đặt bàn]');
   await c.gui(suTin(PSID.a, 'K7M2QX'), 'K7M2QX');
   r = await c.gui(suTin(PSID.a, SDT), SDT);
-  ok('Tra lại → "Đã hủy", không còn nút Hủy', /Trạng thái: Đã hủy/.test(r.chu) && r.body[0].message.attachment.payload.buttons.map(b => b.title).join() === 'Về menu');
+  ok('Tra lại → "Đã hủy", không còn nút Hủy', /Trạng thái: Đã hủy/.test(r.chu) && r.body[0].message.attachment.payload.buttons.map(b => b.title).join() === 'Về mục chính');
 
   const k = taoCuoc({ ten: 'Khóa tra cứu' });
   let lan = 0;
@@ -616,7 +616,7 @@ await nhom('7 · TRA CỨU + HỦY; KHÓA SAU 5 LẦN SAI', async () => {
     await k.gui(suTin(PSID.f, 'ZZZZZ' + i), 'ZZZZZ' + i);
     r = await k.gui(suTin(PSID.f, '0909000111'), '0909000111');
     lan++;
-    if (i < 5) ok(`Sai lần ${i} → "Không tìm thấy" + Thử lại`, /Không tìm thấy/.test(r.chu) && !/tạm khóa/.test(r.chu) && r.body[0].message.quick_replies[0].title === 'Thử lại');
+    if (i < 5) ok(`Sai lần ${i} → "Không tìm thấy" + Thử lại`, /không tìm thấy/.test(r.chu) && !/tạm khóa/.test(r.chu) && r.body[0].message.quick_replies[0].title === 'Thử lại');
   }
   ok('Sai lần thứ 5 → mess_ghi_tra_cuu báo bi_khoa → "tạm khóa 15 phút" + hotline nhà hàng',
      /tạm khóa 15 phút/.test(r.chu) && /0281234567/.test(r.chu) && k.goi('mess_ghi_tra_cuu').every(g => g.ts.p_thanh_cong === false), r.chu);
@@ -669,12 +669,12 @@ await nhom('9 · GIỜ MỞ CỬA, ĐỊA CHỈ, THỰC ĐƠN', async () => {
   let r = await c.gui(suNut(PSID.h, M.PAYLOAD.gioMo), '[Giờ mở cửa & địa chỉ]');
   const nut = r.body[0].message.attachment?.payload?.buttons ?? [];
   ok('Giờ đã công bố → địa chỉ, giờ trưa / tối, hotline + nút [Chỉ đường] (web_url) [Gọi nhà hàng] (+84…) + menu',
-     /12 Đường Thử/.test(r.chu) && /trưa 11:00–14:00, tối 17:00–22:00/.test(r.chu) && /Hotline: 0281234567/.test(r.chu)
+     /12 Đường Thử/.test(r.chu) && /Quán mở cửa mỗi ngày, trưa từ 11:00 đến 14:00, tối từ 17:00 đến 22:00/.test(r.chu) && /Hotline: 0281234567/.test(r.chu)
      && nut[0]?.type === 'web_url' && nut[1]?.type === 'phone_number' && nut[1]?.payload === '+84281234567' && r.body[0].message.quick_replies.length === 5, r.chu);
   ok('Đếm hoi_dap', c.may.st.suKien.includes('hoi_dap'));
   const d = taoCuoc({ anon: anonGia({ gioChot: false }) });
   r = await d.gui(suTin(PSID.h, 'mấy giờ mở cửa vậy'), 'mấy giờ mở cửa vậy');
-  ok('Giờ chưa công bố → không nói giờ, nói "chưa được công bố"', /chưa được công bố/.test(r.chu) && !/11:00/.test(r.chu), r.chu);
+  ok('Giờ chưa công bố → không nói giờ, nói sẽ báo khi chốt lịch', /khi chốt lịch/.test(r.chu) && !/11:00/.test(r.chu), r.chu);
   r = await c.gui(suNut(PSID.h, M.PAYLOAD.thucDon), '[Thực đơn]');
   ok('Thực đơn chưa công bố → câu "đang được hoàn thiện", không link', /đang được hoàn thiện/.test(r.chu) && !r.body[0].message.attachment);
   const e = taoCuoc({ anon: anonGia({ hienThucDon: true }) });
@@ -689,7 +689,7 @@ await nhom('9 · GIỜ MỞ CỬA, ĐỊA CHỈ, THỰC ĐƠN', async () => {
   ok('Link thực đơn của bot dẫn tới trang có thật (web/src/pages/thuc-don.astro)', existsSync(join(GOC, 'web', 'src', 'pages', 'thuc-don.astro')));
   const x = taoCuoc({ ten: 'Xóa dữ liệu' });
   r = await x.gui(suTin(PSID.h, 'xóa dữ liệu'), 'xóa dữ liệu');
-  ok('"xóa dữ liệu" → xóa phần đang lưu dở + báo nhân viên (tạm dừng)', /đã xóa thông tin bot đang lưu dở/.test(r.chu)
+  ok('"xóa dữ liệu" → xóa phần đang lưu dở + nhân viên xử lý phần đặt bàn (tạm dừng)', /đã xóa thông tin đang lưu dở/.test(r.chu)
      && cuoiCung(x.goi('mess_luu_phien')).ts.p_tam_dung_phut === 60 && JSON.stringify(cuoiCung(x.goi('mess_luu_phien')).ts.p_du_lieu) === '{}');
 });
 
@@ -705,14 +705,14 @@ await nhom('9c · KHÔNG MỞ CA TRƯA (0131, tạm nghỉ trưa từ 07/12/2026
   ok('KHÔNG TRƯA: khung tối thứ 12 không vừa nút → nêu trong chữ để khách gõ (22:30)', /Còn nhận thêm \(gõ giờ để chọn\): 22:30$/m.test(r.chu), r.chu);
   r = await c.gui(suTin(PSID.g, '12:00'), '12:00 (giờ trưa)');
   ok('KHÔNG TRƯA: gõ giờ trưa "12:00" → "không có trong các giờ còn nhận", chưa sang bước số khách',
-     /Giờ 12:00 không có trong các giờ còn nhận/.test(r.chu) && !/mấy người/.test(r.chu), r.chu);
+     /giờ 12:00 không có trong các giờ còn nhận/.test(r.chu) && !/mấy người/.test(r.chu), r.chu);
   r = await c.gui(suTin(PSID.g, '22:30'), '22:30');
   ok('KHÔNG TRƯA: gõ "22:30" (khung không có nút) → nhận, hỏi số khách', /mấy người/.test(r.chu), r.chu);
 
   const h = taoCuoc({ anon: anonGia({ khongTrua: true }) });
   r = await h.gui(suNut(PSID.h, M.PAYLOAD.gioMo), '[Giờ mở cửa & địa chỉ] (không mở ca trưa)');
-  ok('KHÔNG TRƯA: giờ mở cửa → "Giờ phục vụ: tối 17:00–23:00", không chữ "trưa", không "chưa được công bố"',
-     /Giờ phục vụ: tối 17:00–23:00/.test(r.chu) && !/trưa/.test(r.chu) && !/chưa được công bố/.test(r.chu), r.chu);
+  ok('KHÔNG TRƯA: giờ mở cửa → "mở cửa mỗi ngày, tối từ 17:00 đến 23:00", không chữ "trưa", không "khi chốt lịch"',
+     /Quán mở cửa mỗi ngày, tối từ 17:00 đến 23:00/.test(r.chu) && !/trưa/.test(r.chu) && !/khi chốt lịch/.test(r.chu), r.chu);
 });
 
 // ===========================================================================
@@ -725,7 +725,7 @@ await nhom('10 · SEND API LỖI, DATABASE LỖI, LOG SẠCH, GIỚI HẠN MỌI
      && LOG.some(l => /Send API từ chối/.test(l)), loi?.ts.p_loi);
   const n = taoCuoc({ anon: anonGia({ nemLoi: true }) });
   let r2 = await n.gui(suNut(PSID.b, M.PAYLOAD.datBan), '[Đặt bàn] (database đứt)');
-  ok('Đọc database lỗi → "chưa đọc được", đếm lỗi, không ném', r2.res.status === 200 && /Chưa đọc được/.test(r2.chu) && n.may.st.suKien.includes('loi'), r2.chu);
+  ok('Đọc database lỗi → "chưa xem được", đếm lỗi, không ném', r2.res.status === 200 && /chưa xem được/.test(r2.chu) && n.may.st.suKien.includes('loi'), r2.chu);
   const m = taoCuoc();
   m.may.client.auth.signInWithPassword = async () => ({ data: {}, error: { message: 'Invalid login credentials' } });
   r2 = await m.gui(suTin(PSID.b, 'hi'), 'hi');
@@ -772,9 +772,9 @@ await nhom('10b · RÀ SOÁT: "đúng"/"dừng", đứt mạng khi đặt, gửi
   await datPhien(a, PSID.c);
   r = await a.gui(suTin(PSID.c, 'dung'), 'dung (không dấu)');
   ok('Gõ "dung" không dấu ở bước xác nhận → hỏi lại bằng nút, KHÔNG xóa đặt bàn đang điền, không gửi',
-     a.goi('tao_dat_ban').length === 1 && /chọn một nút/.test(r.chu) && /Bạn kiểm tra lại/.test(r.chu), r.chu);
+     a.goi('tao_dat_ban').length === 1 && /chọn một nút/.test(r.chu) && /xem lại giúp em:/.test(r.chu), r.chu);
   r = await a.gui(suTin(PSID.c, 'dừng'), 'dừng');
-  ok('"dừng" → dừng việc đang làm', /Đã dừng việc đang làm/.test(r.chu) && a.goi('tao_dat_ban').length === 1, r.chu);
+  ok('"dừng" → dừng việc đang làm', /em dừng lại rồi/.test(r.chu) && a.goi('tao_dat_ban').length === 1, r.chu);
   await datPhien(a, PSID.c, 'huy_xac_nhan', { ma: 'K7M2QX', sdt: SDT });
   r = await a.gui(suTin(PSID.c, 'hủy'), 'hủy (khi đang hỏi chắc chắn hủy bàn?)');
   ok('Đang hỏi "chắc chắn hủy bàn?" mà gõ "hủy" → nói rõ bàn VẪN GIỮ NGUYÊN, không gọi huy_dat_ban',
@@ -829,8 +829,8 @@ await nhom('10b · RÀ SOÁT: "đúng"/"dừng", đứt mạng khi đặt, gửi
   await datPhien(h, PSID.h, 'huy_xac_nhan', { ma: 'K7M2QX', sdt: SDT });
   h.anon.client.rpc = async () => ({ data: null, error: { message: 'TypeError: fetch failed', code: '' } });
   r = await h.gui(suNut(PSID.h, M.PAYLOAD.huyCo), '[Có, hủy bàn] (đứt mạng)');
-  ok('huy_dat_ban đứt mạng → "chưa tra cứu được", KHÔNG ghi lượt sai (mess_ghi_tra_cuu)',
-     /Chưa tra cứu được/.test(r.chu) && h.goi('mess_ghi_tra_cuu').length === 0, r.chu);
+  ok('huy_dat_ban đứt mạng → "chưa tra được", KHÔNG ghi lượt sai (mess_ghi_tra_cuu)',
+     /chưa tra được/.test(r.chu) && h.goi('mess_ghi_tra_cuu').length === 0, r.chu);
 
   // Buổi có hơn 11 khung (bước 15 phút): giờ không vừa nút vẫn được nêu để khách gõ, và gõ được.
   const nhieu = { ngay: '2026-10-03', trua: [], toi: Array.from({ length: 16 }, (_, i) => `${String(17 + Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`) };
@@ -942,7 +942,7 @@ await nhom('11 · CHẠY THẬT TRÊN PGLITE: ĐẶT BÀN QUA BOT → dat_ban (u
   await gui(suPostback(psid, M.PAYLOAD.huyDatBan));
   b = await gui(suNut(psid, M.PAYLOAD.huyCo));
   const { rows: [d2] } = await db.query(`select trang_thai from dat_ban where ma_dat_ban = $1`, [ma]);
-  ok('Hủy thật → dat_ban da_huy, bot báo đã hủy', d2.trang_thai === 'da_huy' && /Đã hủy/.test(chuCua(b)), chuCua(b));
+  ok('Hủy thật → dat_ban da_huy, bot báo đã hủy', d2.trang_thai === 'da_huy' && /đã hủy/.test(chuCua(b)), chuCua(b));
   const { rows: nk } = await db.query(`select count(*)::int as n from nhat_ky_tra_cuu where ip is null`);
   ok('nhat_ky_tra_cuu có dòng của bot (ip null)', nk[0].n >= 2);
 

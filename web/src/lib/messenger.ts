@@ -21,19 +21,24 @@
  *
  * LỜI BOT NÓI tuân theo trang đặt bàn (lib/dat-ban.ts, TrangDatBan.astro):
  * "Beeftown đã nhận yêu cầu", không bao giờ "đặt bàn thành công" — yêu cầu chỉ
- * có hiệu lực khi nhân viên gọi xác nhận. Không nói số bàn còn trống, không giá.
+ * có hiệu lực khi nhân viên gọi xác nhận. Không nói số bàn còn trống, không giá món.
+ * Giọng của quán: em với anh/chị, không gạch ngang trong câu (26/12/2026). Câu hỏi
+ * thường gặp chỉ nói điều trang /den-beeftown và CauHoi.astro đã nói — đổi ở đó thì đổi
+ * ở đây (test-messenger-bot.mjs so hai bên).
  */
 
 import { homNayVn, gioVnTuMs, congNgay as congNgayVn } from './gio-vn.ts';
 
 // =============================================================================
-// CHỈNH KHI CÓ TÀI LIỆU — mọi chi tiết API của Meta nằm ở đúng một chỗ này.
-// Lúc viết (27/09/2026) proxy chặn developers.facebook.com, nên các giá trị dưới
-// đây theo chuẩn Messenger Platform đã biết (Graph API, Send API, Messenger
-// Profile API, webhook "page"). Phiên bản Graph ghi rõ; đổi phiên bản = sửa
-// một dòng, chạy lại node crm/test/test-messenger-web.mjs.
+// Mọi chi tiết API của Meta nằm ở đúng một chỗ này. Phiên bản Graph mới nhất là
+// v27.0 (04/11/2026; đọc lại tài liệu 26/12/2026) — cùng phiên bản với
+// functions/messenger-gui-menu/xu-ly.ts. Đổi phiên bản = sửa một dòng, chạy lại
+// node crm/test/test-messenger-web.mjs.
+//
+// Edge Function messenger-gui-menu giữ một BẢN CHÉP đúng từng byte của file này
+// (cùng gio-vn.ts, messenger-anon.ts, loi-database.ts) — test-messenger-bot.mjs kiểm.
 // =============================================================================
-const PHIEN_BAN_GRAPH = 'v21.0';
+const PHIEN_BAN_GRAPH = 'v27.0';
 
 export const META_API = {
   /** Phiên bản Graph API. */
@@ -411,6 +416,8 @@ export interface Tin {
   nutNhanh?: NutNhanh[];
   /** Có nút → button template (tối đa 3 nút). */
   nut?: Nut[];
+  /** Gửi kèm các trang menu (ảnh) ngay SAU tin này. Lớp gửi không có ảnh thì bỏ qua: tin luôn có sẵn đường dẫn. */
+  anhMenu?: true;
 }
 
 /** Cắt theo ký tự (không cắt đôi chữ có dấu), thêm "…" khi phải cắt. */
@@ -487,12 +494,12 @@ export const PAYLOAD = {
   traLai: 'BT_TRA_LAI',
 } as const;
 
-/** Menu chính — cũng là menu cố định cài bằng Messenger Profile API. */
+/** Menu chính — cũng là menu cố định cài bằng Messenger Profile API. Xem menu đứng đầu: khách từ quảng cáo hỏi menu nhiều nhất. */
 export const MENU_CHINH: ReadonlyArray<{ tieuDe: string; payload: string }> = [
+  { tieuDe: 'Xem menu', payload: PAYLOAD.thucDon },
   { tieuDe: 'Đặt bàn', payload: PAYLOAD.datBan },
   { tieuDe: 'Tra/hủy đặt bàn', payload: PAYLOAD.traCuu },
-  { tieuDe: 'Giờ mở cửa & địa chỉ', payload: PAYLOAD.gioMo },
-  { tieuDe: 'Thực đơn', payload: PAYLOAD.thucDon },
+  { tieuDe: 'Giờ mở cửa, địa chỉ', payload: PAYLOAD.gioMo },
   { tieuDe: 'Gặp nhân viên', payload: PAYLOAD.nhanVien },
 ];
 
@@ -604,88 +611,104 @@ export interface KetQuaBuoc {
 
 // --- Câu chữ -----------------------------------------------------------------
 export const CAU_BOT = {
-  hoiMenu: 'Bạn cần Beeftown giúp gì? Chọn một mục bên dưới nhé.',
-  troGiup: 'Mình là trợ lý tự động của Beeftown: đặt bàn, tra/hủy đặt bàn, giờ mở cửa và địa chỉ, thực đơn. '
-    + 'Bạn chọn một mục bên dưới, hoặc chọn "Gặp nhân viên" để nói chuyện với người thật.',
-  daDung: 'Đã dừng việc đang làm.',
-  chiDocChu: 'Mình chỉ đọc được tin chữ.',
-  nutCu: 'Nút này thuộc bước trước nên không dùng được nữa.',
-  chonNut: 'Bạn chọn một nút bên dưới giúp mình nhé.',
+  hoiMenu: 'Anh/chị cần em giúp gì nữa không ạ? Chọn một mục bên dưới, hoặc cứ nhắn cho em nhé.',
+  khongHieu: 'Dạ em là trợ lý tự động của Beeftown nên câu này em chưa trả lời được ạ. '
+    + 'Anh/chị bấm "Gặp nhân viên" để nhân viên trả lời ngay tại đây, hoặc chọn một mục bên dưới nhé.',
+  daDung: 'Dạ em dừng lại rồi ạ.',
+  chiDocChu: 'Dạ em chỉ đọc được tin chữ thôi ạ.',
+  nutCu: 'Dạ nút này thuộc bước trước nên không dùng được nữa ạ.',
+  chonNut: 'Anh/chị chọn một nút bên dưới giúp em nhé.',
+  camOn: 'Dạ em cảm ơn anh/chị ạ. Cần gì anh/chị cứ nhắn em nhé.',
   // Đặt bàn
-  chuaMoDatBan: 'Beeftown chưa mở đặt bàn qua tin nhắn. Bạn chọn "Gặp nhân viên" để nhân viên giữ chỗ giúp bạn.',
-  hoiNgay: `Bạn muốn đặt bàn ngày nào? Chọn nút bên dưới hoặc gõ ngày (vd: 28/9, mai, thứ bảy). Beeftown nhận đặt bàn trong ${NGAY_TOI_DA} ngày tới.`,
-  ngayKhongHieu: 'Mình chưa hiểu ngày bạn gõ. Bạn gõ kiểu 28/9, mai, thứ bảy — hoặc chọn nút bên dưới.',
-  ngaySai: 'Ngày này không có trên lịch. Bạn kiểm tra lại giúp mình nhé.',
-  ngayQua: (d: string) => `${d} đã qua. Bạn chọn ngày từ hôm nay trở đi nhé.`,
-  ngayXa: (d: string) => `Beeftown chỉ nhận đặt bàn trong ${NGAY_TOI_DA} ngày tới (đến ${d}). Bạn chọn ngày gần hơn nhé.`,
-  hetGio: (d: string) => `${d} không còn giờ nào nhận đặt bàn (đã kín chỗ hoặc đã qua giờ). Bạn chọn ngày khác nhé.`,
-  chuaCoLich: 'Beeftown chưa mở lịch đặt bàn cho ngày này. Bạn chọn ngày khác, hoặc chọn "Gặp nhân viên" nhé.',
-  khongDocLich: 'Chưa đọc được lịch trống lúc này. Bạn thử lại sau ít phút, hoặc chọn "Gặp nhân viên".',
-  hoiBuoi: (d: string) => `${d}: bạn muốn đến buổi trưa hay buổi tối?`,
-  hoiGio: (d: string) => `${d} còn nhận các giờ dưới đây. Bạn chọn giờ đến (hoặc gõ giờ, vd 19:30):`,
-  gioKhongCo: (g: string) => `Giờ ${g} không có trong các giờ còn nhận của ngày này. Bạn chọn một nút bên dưới nhé.`,
-  gioKhongHieu: 'Mình chưa hiểu giờ bạn gõ. Bạn chọn một nút bên dưới, hoặc gõ kiểu 19:30.',
-  hoiKhach: `Bàn cho mấy người? (nhận từ 1 đến ${KHACH_TOI_DA} người)`,
-  khachSai: `Bạn chọn số người từ 1 đến ${KHACH_TOI_DA} nhé.`,
-  nhomDong: 'Nhóm từ 9 người trở lên thì nhân viên Beeftown sẽ trực tiếp sắp xếp với bạn. '
-    + 'Mình đã báo nhân viên — nhân viên sẽ trả lời bạn ngay trong cuộc trò chuyện này.',
-  hoiTen: 'Cho Beeftown xin tên người đặt bàn:',
-  tenSai: 'Bạn gõ họ tên (2–60 ký tự, không kèm số điện thoại) giúp mình nhé.',
-  hoiSdt: 'Số điện thoại để nhân viên gọi xác nhận? Bấm nút bên dưới để dùng số trong Facebook, hoặc gõ số (vd 0912345678).',
-  sdtSai: 'Số điện thoại chưa đúng. Beeftown nhận số Việt Nam 10 chữ số, vd 0912345678.',
+  chuaMoDatBan: 'Dạ Beeftown chưa mở đặt bàn qua tin nhắn ạ. Anh/chị bấm "Gặp nhân viên" để nhân viên giữ chỗ giúp mình nhé.',
+  hoiNgay: 'Dạ anh/chị muốn đặt bàn ngày nào ạ? Chọn nút bên dưới, hoặc nhắn ngày cho em (ví dụ 28/9, mai, thứ bảy). '
+    + `Beeftown nhận đặt bàn trong ${NGAY_TOI_DA} ngày tới.`,
+  ngayKhongHieu: 'Dạ em chưa hiểu ngày anh/chị nhắn. Anh/chị nhắn kiểu 28/9, mai, thứ bảy, hoặc chọn nút bên dưới giúp em nhé.',
+  ngaySai: 'Dạ ngày này không có trên lịch. Anh/chị xem lại giúp em nhé.',
+  ngayQua: (d: string) => `Dạ ${d} đã qua rồi ạ. Anh/chị chọn từ hôm nay trở đi nhé.`,
+  ngayXa: (d: string) => `Dạ Beeftown chỉ nhận đặt bàn trong ${NGAY_TOI_DA} ngày tới (đến ${d}). Anh/chị chọn ngày gần hơn nhé.`,
+  hetGio: (d: string) => `Dạ ${d} không còn giờ nào nhận đặt bàn (đã kín chỗ hoặc đã qua giờ). Anh/chị chọn ngày khác nhé.`,
+  chuaCoLich: 'Dạ Beeftown chưa mở lịch đặt bàn cho ngày này. Anh/chị chọn ngày khác, hoặc bấm "Gặp nhân viên" nhé.',
+  khongDocLich: 'Dạ em chưa xem được lịch bàn lúc này. Anh/chị thử lại sau ít phút, hoặc bấm "Gặp nhân viên" nhé.',
+  hoiBuoi: (d: string) => `${d}: anh/chị đến buổi trưa hay buổi tối ạ?`,
+  hoiGio: (d: string) => `${d} quán còn nhận các giờ dưới đây. Anh/chị chọn giờ đến, hoặc nhắn giờ cho em (ví dụ 19:30):`,
+  gioKhongCo: (g: string) => `Dạ giờ ${g} không có trong các giờ còn nhận của ngày này. Anh/chị chọn một nút bên dưới nhé.`,
+  gioKhongHieu: 'Dạ em chưa hiểu giờ anh/chị nhắn. Anh/chị chọn một nút bên dưới, hoặc nhắn kiểu 19:30 giúp em nhé.',
+  hoiKhach: `Dạ mình đi mấy người ạ? (từ 1 đến ${KHACH_TOI_DA} người)`,
+  khachSai: `Dạ anh/chị chọn số người từ 1 đến ${KHACH_TOI_DA} giúp em nhé.`,
+  nhomDong: `Dạ nhóm từ ${KHACH_TOI_DA + 1} người trở lên thì nhân viên Beeftown sắp bàn trực tiếp với anh/chị ạ. `
+    + 'Anh/chị nhắn giúp em ngày, giờ, số người và số điện thoại, nhân viên sẽ trả lời ngay tại đây nhé.',
+  hoiTen: 'Dạ anh/chị cho em xin tên người đặt bàn ạ:',
+  tenSai: 'Dạ anh/chị nhắn giúp em họ tên thôi nhé (từ 2 đến 60 ký tự, không kèm số điện thoại).',
+  hoiSdt: 'Dạ anh/chị cho em xin số điện thoại để nhân viên gọi xác nhận ạ. Bấm nút bên dưới để dùng số trong Facebook, hoặc nhắn số (ví dụ 0912345678).',
+  sdtSai: 'Dạ số điện thoại chưa đúng ạ. Beeftown nhận số Việt Nam 10 chữ số, ví dụ 0912345678.',
   xacNhan: (d: DuLieu) => [
-    'Bạn kiểm tra lại giúp Beeftown:',
+    'Dạ anh/chị xem lại giúp em:',
     `• Ngày: ${d.ngay ? ngayDep(d.ngay) : ''}`,
     `• Giờ: ${d.gio ?? ''}`,
     `• Số khách: ${d.so_khach ?? ''}`,
     `• Tên: ${d.ho_ten ?? ''}`,
     `• Số điện thoại: ${d.sdt ?? ''}`,
-    'Bấm "Xác nhận" để gửi yêu cầu. Nhân viên sẽ gọi lại để xác nhận bàn.',
+    'Đúng rồi thì anh/chị bấm "Xác nhận" để gửi yêu cầu. Nhân viên sẽ gọi lại để xác nhận bàn ạ.',
   ].join('\n'),
-  hoiSua: 'Bạn muốn sửa mục nào?',
+  hoiSua: 'Dạ anh/chị muốn sửa mục nào ạ?',
   daNhan: (ma: string, d: DuLieu) => [
-    'Beeftown đã nhận yêu cầu đặt bàn của bạn.',
+    'Dạ Beeftown đã nhận yêu cầu đặt bàn của anh/chị ạ.',
     `Mã đặt bàn: ${ma}`,
     `${d.ngay ? ngayDep(d.ngay) : ''} lúc ${d.gio ?? ''}, ${d.so_khach ?? ''} khách.`,
-    'Yêu cầu chỉ có hiệu lực sau khi nhân viên gọi xác nhận — hiện chưa có bàn nào được giữ. '
-      + `Nhân viên sẽ gọi số ${d.sdt ? cheSdt(d.sdt) : ''} để xác nhận.`,
-    'Cần tra hoặc hủy, bạn chọn "Tra/hủy đặt bàn" và nhập mã này.',
+    `Hiện chưa có bàn nào được giữ: nhân viên sẽ gọi số ${d.sdt ? cheSdt(d.sdt) : ''} để xác nhận, lúc đó bàn mới được giữ ạ.`,
+    'Cần xem lại hoặc hủy, anh/chị bấm "Tra/hủy đặt bàn" rồi nhắn mã này.',
   ].join('\n'),
-  vuaHetCho: (g: string) => `Giờ ${g} vừa hết chỗ. Yêu cầu CHƯA được ghi nhận — bạn chọn giờ khác nhé.`,
-  gioVuaQua: (g: string) => `Giờ ${g} hôm nay vừa qua. Yêu cầu CHƯA được ghi nhận — bạn chọn giờ khác nhé.`,
-  formDong: 'Đặt bàn trực tuyến đang tạm đóng. Yêu cầu CHƯA được ghi nhận. Bạn chọn "Gặp nhân viên" để nhân viên giữ chỗ giúp bạn.',
-  chuaGhi: 'Chưa gửi được yêu cầu. Yêu cầu của bạn CHƯA được ghi nhận.',
-  khongChac: 'Không nhận được phản hồi. Beeftown KHÔNG CHẮC yêu cầu đã được ghi nhận hay chưa. '
-    + 'Bạn chọn "Gặp nhân viên" để kiểm tra — đừng gửi lại nhiều lần.',
-  dangGui: 'Beeftown đang xử lý yêu cầu đặt bàn bạn vừa gửi — bạn đợi tin trả lời trong giây lát nhé, không cần gửi lại.',
-  quaLuot: `Hôm nay bạn đã gửi ${DAT_BAN_TOI_DA_NGAY} yêu cầu đặt bàn qua tin nhắn nên yêu cầu này CHƯA được ghi nhận. `
-    + 'Cần đặt thêm, bạn chọn "Gặp nhân viên" để nhân viên hỗ trợ nhé.',
-  heThongBan: 'Xin lỗi, trợ lý tự động của Beeftown đang gặp trục trặc nên chưa trả lời được. '
-    + 'Nếu bạn đang đặt bàn, yêu cầu CHƯA được gửi. Nhân viên sẽ xem tin nhắn và trả lời bạn sớm.',
+  vuaHetCho: (g: string) => `Dạ giờ ${g} vừa hết chỗ. Yêu cầu CHƯA được ghi nhận, anh/chị chọn giờ khác giúp em nhé.`,
+  gioVuaQua: (g: string) => `Dạ giờ ${g} hôm nay vừa qua. Yêu cầu CHƯA được ghi nhận, anh/chị chọn giờ khác giúp em nhé.`,
+  formDong: 'Dạ đặt bàn qua mạng đang tạm đóng nên yêu cầu CHƯA được ghi nhận. Anh/chị bấm "Gặp nhân viên" để nhân viên giữ chỗ giúp mình nhé.',
+  chuaGhi: 'Dạ em chưa gửi được yêu cầu. Yêu cầu của anh/chị CHƯA được ghi nhận.',
+  khongChac: 'Dạ em không nhận được phản hồi nên KHÔNG CHẮC yêu cầu đã được ghi nhận hay chưa. '
+    + 'Anh/chị bấm "Gặp nhân viên" để kiểm tra, đừng gửi lại nhiều lần giúp em nhé.',
+  dangGui: 'Dạ Beeftown đang xử lý yêu cầu đặt bàn anh/chị vừa gửi. Anh/chị đợi em một lát nhé, không cần gửi lại ạ.',
+  quaLuot: `Dạ hôm nay anh/chị đã gửi ${DAT_BAN_TOI_DA_NGAY} yêu cầu đặt bàn qua tin nhắn nên yêu cầu này CHƯA được ghi nhận. `
+    + 'Cần đặt thêm, anh/chị bấm "Gặp nhân viên" nhé.',
+  heThongBan: 'Dạ em xin lỗi, trợ lý tự động của Beeftown đang gặp trục trặc nên chưa trả lời được. '
+    + 'Nếu anh/chị đang đặt bàn thì yêu cầu CHƯA được gửi. Nhân viên sẽ xem tin và trả lời anh/chị ạ.',
   // Tra / hủy
-  hoiMa: 'Bạn gõ mã đặt bàn (6 ký tự, có trong tin Beeftown gửi khi nhận yêu cầu):',
-  maSai: 'Mã đặt bàn gồm chữ và số, vd K7M2QX. Bạn gõ lại giúp mình nhé.',
-  hoiSdtTra: 'Số điện thoại đã dùng khi đặt bàn?',
-  khoaTra: (hotline: string | null) => 'Bạn đã nhập sai nhiều lần nên tra cứu tạm khóa 15 phút. '
-    + (hotline ? `Cần gấp, bạn gọi nhà hàng: ${hotline}.` : 'Cần gấp, bạn chọn "Gặp nhân viên" nhé.'),
-  khongThay: 'Không tìm thấy đặt bàn nào khớp mã và số điện thoại này (chỉ tra được đặt bàn từ hôm qua trở đi). Bạn kiểm tra lại nhé.',
-  khongTraDuoc: 'Chưa tra cứu được lúc này. Bạn thử lại sau ít phút, hoặc chọn "Gặp nhân viên".',
+  hoiMa: 'Dạ anh/chị nhắn giúp em mã đặt bàn (6 ký tự, có trong tin Beeftown gửi khi nhận yêu cầu):',
+  maSai: 'Dạ mã đặt bàn gồm chữ và số, ví dụ K7M2QX. Anh/chị nhắn lại giúp em nhé.',
+  hoiSdtTra: 'Dạ số điện thoại anh/chị đã dùng khi đặt bàn là số nào ạ?',
+  khoaTra: (hotline: string | null) => 'Dạ anh/chị đã nhập sai nhiều lần nên tra cứu tạm khóa 15 phút. '
+    + (hotline ? `Cần gấp, anh/chị gọi nhà hàng: ${hotline}.` : 'Cần gấp, anh/chị bấm "Gặp nhân viên" nhé.'),
+  khongThay: 'Dạ em không tìm thấy đặt bàn nào khớp mã và số điện thoại này (em chỉ tra được đặt bàn từ hôm qua trở đi). Anh/chị xem lại giúp em nhé.',
+  khongTraDuoc: 'Dạ em chưa tra được lúc này. Anh/chị thử lại sau ít phút, hoặc bấm "Gặp nhân viên" nhé.',
   hoiHuy: (ma: string, ngay?: string, gio?: string) =>
-    `Bạn chắc chắn muốn hủy đặt bàn ${ma}${ngay ? ` ngày ${ngayDep(ngay)}` : ''}${gio ? ` lúc ${gio}` : ''}?`,
-  daHuy: (ma: string) => `Đã hủy yêu cầu đặt bàn ${ma}. Hẹn gặp bạn dịp khác!`,
-  khongHuyDuoc: 'Không hủy được: không còn đặt bàn nào khớp mã và số điện thoại này từ hôm nay trở đi.',
-  giuNguyen: 'Đặt bàn của bạn vẫn giữ nguyên.',
+    `Dạ anh/chị chắc chắn muốn hủy đặt bàn ${ma}${ngay ? ` ngày ${ngayDep(ngay)}` : ''}${gio ? ` lúc ${gio}` : ''} ạ?`,
+  daHuy: (ma: string) => `Dạ em đã hủy yêu cầu đặt bàn ${ma}. Hẹn gặp anh/chị dịp khác ạ!`,
+  khongHuyDuoc: 'Dạ em không hủy được: không còn đặt bàn nào khớp mã và số điện thoại này từ hôm nay trở đi.',
+  giuNguyen: 'Dạ đặt bàn của anh/chị vẫn giữ nguyên ạ.',
   // Câu hỏi thường gặp
-  gioChuaCo: 'Giờ phục vụ chưa được công bố — Beeftown sẽ cập nhật trên Trang khi chốt lịch mở cửa.',
-  chuaCoThongTin: 'Địa chỉ và giờ mở cửa sẽ được công bố trên Trang Beeftown sớm. Bạn cần gì, chọn "Gặp nhân viên" nhé.',
-  khongDocThongTin: 'Chưa đọc được thông tin lúc này. Bạn thử lại sau ít phút, hoặc chọn "Gặp nhân viên".',
-  thucDonCo: 'Thực đơn Beeftown có trên website:',
-  thucDonChua: 'Thực đơn đang được hoàn thiện và sẽ công bố trên website và Trang Beeftown. Cần tư vấn món, bạn chọn "Gặp nhân viên" nhé.',
+  gioChuaCo: 'Giờ mở cửa Beeftown sẽ báo trên Trang khi chốt lịch ạ.',
+  chuaCoThongTin: 'Dạ địa chỉ và giờ mở cửa Beeftown sẽ báo trên Trang sớm ạ. Anh/chị cần gì, bấm "Gặp nhân viên" nhé.',
+  khongDocThongTin: 'Dạ em chưa xem được thông tin lúc này. Anh/chị thử lại sau ít phút, hoặc bấm "Gặp nhân viên" nhé.',
+  duongLen: 'Quán ở tầng 3. Lối vào riêng ngay cạnh GS25, anh/chị đi thang máy lên nhé.',
+  thucDonCo: 'Dạ em gửi menu Beeftown ạ. Riêng thịt bò thì mình chọn từng khay ở quầy, trên nhãn có ghi trọng lượng và giá, rồi nướng tại bàn.',
+  thucDonXong: 'Dạ anh/chị xem menu nhé. Muốn em nhận đặt bàn thì anh/chị bấm "Đặt bàn" ạ.',
+  thucDonChua: 'Dạ thực đơn đang được hoàn thiện ạ. Cần tư vấn món, anh/chị bấm "Gặp nhân viên" nhé.',
+  giaNguoi: 'Dạ khoảng 300.000 đến 500.000 đ/người ạ, chưa gồm VAT. Thịt bò tính tiền theo từng khay, trên nhãn ở quầy có ghi trọng lượng và giá nên lúc chọn là mình biết tiền rồi ạ.',
+  buffet: 'Dạ Beeftown phục vụ gọi món, không có buffet ạ. Mình chọn từng khay thịt bò ở quầy, có ghi sẵn trọng lượng và giá, rồi gọi thêm món ăn và thức uống theo thực đơn.',
+  guiXe: 'Dạ quán có chỗ gửi xe miễn phí ngay trước nhà hàng ạ. Chỗ có hạn, hết chỗ thì anh/chị gửi ở bãi bên cạnh, bãi này có tính phí.',
+  mangVe: 'Dạ Beeftown có bán thịt bò giao tận nơi trong nội thành TP.HCM ạ. Giá gói trên web đã gồm phí giao, chưa gồm VAT. '
+    + 'Anh/chị chọn gói và trả trước ở đường dẫn bên dưới, rồi quán gọi hẹn giờ giao. Muốn ghé quán lấy thì anh/chị bấm "Gặp nhân viên" nhé.',
+  nhanVienTraLoi: 'Dạ câu này em nhờ nhân viên trả lời anh/chị cho chính xác ạ. Nhân viên sẽ nhắn ngay tại đây nhé.',
+  tiengAnh: 'Hi! I am Beeftown\'s automated assistant and I mostly speak Vietnamese. Our menu, opening hours and booking form are in English on the links below. '
+    + 'Need a person? Tap "Gặp nhân viên" and our staff will reply here.',
   // Người thật
-  gapNhanVien: (phut: number) => 'Mình đã báo nhân viên Beeftown. Nhân viên sẽ trả lời bạn ngay trong cuộc trò chuyện này (trong giờ làm việc). '
-    + `Trong ${phut} phút tới bot sẽ không tự trả lời để nhân viên nói chuyện với bạn.`,
-  xoaDuLieu: 'Beeftown đã xóa thông tin bot đang lưu dở cho cuộc trò chuyện này. '
-    + 'Để xóa thông tin đặt bàn (tên, số điện thoại), mình đã báo nhân viên — nhân viên sẽ xử lý và trả lời bạn tại đây.',
+  gapNhanVien: (phut: number) => 'Dạ nhân viên Beeftown sẽ trả lời anh/chị ngay tại đây trong giờ quán mở cửa ạ. '
+    + `Trong ${phut} phút tới em không tự trả lời để nhân viên nói chuyện với mình nhé.`,
+  xoaDuLieu: 'Dạ em đã xóa thông tin đang lưu dở của cuộc trò chuyện này. '
+    + 'Thông tin đặt bàn (tên, số điện thoại) thì nhân viên sẽ xử lý và trả lời anh/chị tại đây ạ.',
+  // Chạy thử (0138) — chỉ người mở thử thấy
+  thuBat: 'Đã mở chạy thử cho riêng anh/chị. Cứ nhắn như một khách, đặt bàn thử cũng không gửi về quán. Muốn thôi thì nhắn "thôi thử".',
+  thuTat: 'Đã tắt chạy thử.',
+  thuDatBan: 'CHẠY THỬ: yêu cầu dưới đây KHÔNG gửi về quán, mã cũng không có thật. Khách thật sẽ thấy câu này:',
+  thuHuy: 'CHẠY THỬ: đặt bàn này KHÔNG bị hủy thật. Khách thật sẽ thấy câu này:',
 } as const;
 
 const TRANG_THAI: Record<string, string> = {
@@ -705,7 +728,10 @@ const KHOA_TRA_CUU = /^Tra cứu bị tạm khoá/;
 /** Câu tao_dat_ban từ chối vì giới hạn tần suất (0084) — phần đầu câu, đuôi có thể đổi. */
 const GIOI_HAN_DAT_BAN = /^(Số điện thoại này đã có nhiều yêu cầu đặt bàn|Mạng bạn đang dùng đã gửi quá nhiều|Hệ thống đang nhận quá nhiều yêu cầu)/;
 
-const LENH_MENU = new Set(['menu', 'bat dau', 'bat dau lai', 'start', 'restart', 've menu', 'quay lai', 'lam lai', 'get started']);
+// "menu" không nằm ở đây: khách của quán nhắn "menu" là xin thực đơn (xem LENH_THUC_DON).
+const LENH_MENU = new Set(['bat dau', 'bat dau lai', 'start', 'restart', 've menu', 'quay lai', 'lam lai', 'get started']);
+/** Chỉ đúng những chữ này: gửi thực đơn ngay, kể cả đang ở giữa một việc khác. */
+const LENH_THUC_DON = /^(?:(?:xin|cho|gui|xem|coi|em|anh|chi|minh|quan|shop|ban|oi|a|nha|nhe|voi|cai) )*(?:menu|me nu|thuc don)(?: (?:a|ah|nha|nhe|voi|di|em|quan|shop|ban|oi|nhe em|cua quan|quan em))*$/;
 const LENH_HUY = new Set(['huy', 'huy bo', 'thoi', 'dung', 'dung lai', 'thoat', 'cancel', 'stop', 'khong dat nua']);
 
 const qrMenu = (): NutNhanh[] => MENU_CHINH.map(m => ({ ...m }));
@@ -839,9 +865,18 @@ const qrHuy = (): NutNhanh[] => [
   { tieuDe: 'Không', payload: PAYLOAD.huyKhong },
 ];
 
-function batDauDatBan(): KetQuaBuoc {
+function batDauDatBan(d: DuLieu = {}): KetQuaBuoc {
   // Hỏi công tắc form_dat_ban_dang_mo trước — database mới là luật.
-  return kq('dat_ngay', {}, [], { goi: { goi: 'thong_tin', muc: 'dat_ban' } });
+  return kq('dat_ngay', d, [], { goi: { goi: 'thong_tin', muc: 'dat_ban' } });
+}
+
+function hoiThongTin(muc: 'gio_mo' | 'thuc_don'): KetQuaBuoc {
+  return kq('menu', {}, [], { goi: { goi: 'thong_tin', muc } });
+}
+
+/** Câu trả lời có sẵn, kèm nút của menu chính. */
+function traLoi(chu: string, nut?: Nut[]): KetQuaBuoc {
+  return kq('menu', {}, [{ chu, ...(nut ? { nut } : {}), nutNhanh: qrMenu() }], { dem: ['hoi_dap'] });
 }
 
 function batDauTraCuu(nc: NguCanh): KetQuaBuoc {
@@ -855,7 +890,7 @@ function gapNhanVien(nc: NguCanh, cau?: string): KetQuaBuoc {
 
 function loiChaoVaMenu(nc: NguCanh): KetQuaBuoc {
   const chao = String(nc.loiChao ?? '').trim();
-  return kq('menu', {}, [{ chu: chao ? `${chao}\n${CAU_BOT.hoiMenu}` : CAU_BOT.hoiMenu, nutNhanh: qrMenu() }]);
+  return kq('menu', {}, [{ chu: chao || CAU_BOT.hoiMenu, nutNhanh: qrMenu() }]);
 }
 
 /** Đổi phiên vào thành phiên dùng được: thiếu / hỏng / để quá lâu → menu. */
@@ -893,6 +928,7 @@ export function buocTiep(phienVao: PhienBot | null, vao: DauVao, nc: NguCanh): K
   const dungKhongDau = bd === 'dung' && thuong === 'dung';
 
   if (LENH_MENU.has(bd)) return veMenu();
+  if (LENH_THUC_DON.test(bd)) return hoiThongTin('thuc_don');
   if (LENH_HUY.has(bd) && !noiDung && !(dungKhongDau && buocHoiChac)) {
     // Đang hỏi "chắc chắn hủy bàn?" mà khách gõ "hủy / thôi": nói rõ bàn vẫn giữ.
     if (phien.buoc === 'huy_xac_nhan') return veMenu([CAU_BOT.giuNguyen]);
@@ -956,17 +992,44 @@ export function buocTiep(phienVao: PhienBot | null, vao: DauVao, nc: NguCanh): K
   }
 }
 
-/** Chữ tự do ở menu: đoán việc khách muốn; không đoán được → lời chào / trợ giúp. */
+/** Khách nhắn tiếng Anh: chữ không có trong tiếng Việt bỏ dấu ("the", "book" thì có, nên không dùng). */
+const TIENG_ANH = /(^| )(table|reservation|reserve|english|opening|hours|address|where|how much|do you|are you|can i|can we|please|tonight|tomorrow|people|parking)( |$)/;
+
+/** Chữ tự do ở menu: đoán việc khách muốn; không đoán được → lời chào / nhờ nhân viên. Thứ tự các dòng là thứ tự ưu tiên. */
 function hieuYMenu(bd: string, khachMoi: boolean, nc: NguCanh): KetQuaBuoc {
-  if (/(^| )(huy|tra cuu|kiem tra|xem lai)( |$)/.test(bd) && /(dat ban|ban|ma)/.test(bd)) return batDauTraCuu(nc);
-  if (/(^| )(dat ban|dat cho|giu ban|giu cho|book|booking|dat)( |$)/.test(bd)) return batDauDatBan();
-  if (/(nhan vien|nguoi that|tu van|hotline|goi dien|lien he)/.test(bd)) return gapNhanVien(nc);
-  if (/(gio mo|mo cua|may gio|dia chi|o dau|cho nao|duong nao|chi duong|ban do)/.test(bd)) {
-    return kq('menu', {}, [], { goi: { goi: 'thong_tin', muc: 'gio_mo' } });
+  const web = nc.web.replace(/\/$/, '');
+  if (TIENG_ANH.test(bd)) {
+    return traLoi(CAU_BOT.tiengAnh, [
+      { loai: 'web', tieuDe: 'Menu', url: `${web}/en/menu` },
+      { loai: 'web', tieuDe: 'Book a table', url: `${web}/en/book` },
+      { loai: 'web', tieuDe: 'Hours & directions', url: `${web}/en/visit` },
+    ]);
   }
-  if (/(thuc don|menu mon|mon an|co mon|(^| )gia( |$))/.test(bd)) return kq('menu', {}, [], { goi: { goi: 'thong_tin', muc: 'thuc_don' } });
+  if (/(^| )(huy|tra cuu|kiem tra|xem lai)( |$)/.test(bd) && /(dat ban|ban|ma)/.test(bd)) return batDauTraCuu(nc);
+  if (/(mang ve|mang di|dem ve|mua ve|mua thit|giao hang|giao tan|(^| )ship( |$)|take ?away|delivery)/.test(bd)) {
+    return traLoi(CAU_BOT.mangVe, [{ loai: 'web', tieuDe: 'Xem và đặt thịt', url: `${web}/mua-thit-ve` }]);
+  }
+  // Bỏ dấu thì "đặt" và "đắt" cùng là "dat": một chữ "dat" đứng lẻ trong câu dài không tính là đặt bàn ("giá có đắt không").
+  if (/(^| )(dat ban|dat cho|dat truoc|dat lich|dat tiec|giu ban|giu cho|book|booking)( |$)|^((em|anh|chi|minh|cho em|cho minh|cho anh|cho chi) )?((muon|can) )?dat( (nhe|nha|a))?$/.test(bd)) {
+    // "đặt bàn 4 người" → khỏi hỏi lại số khách; "đặt bàn 12 người" → nhân viên ngay, không hỏi ngày giờ rồi mới từ chối.
+    const m = bd.match(/(?:^| )(\d{1,3}) ?(?:nguoi|khach|ng|pax)(?: |$)/);
+    const so = m ? Number(m[1]) : 0;
+    if (so > KHACH_TOI_DA) return gapNhanVien(nc, CAU_BOT.nhomDong);
+    return batDauDatBan(so >= 1 ? { so_khach: so } : {});
+  }
+  if (/(nhan vien|nguoi that|tu van|hotline|goi dien|lien he)/.test(bd)) return gapNhanVien(nc);
+  if (/(gui|de|dau|do|bai|cho|giu) (xe|oto|o to)( |$)/.test(bd)) return traLoi(CAU_BOT.guiXe);
+  // Giống bò, xuất xứ chưa có câu đã duyệt (chuoi-cam.js) → người thật trả lời.
+  if (/(xuat xu|nguon goc|nhap khau|nhap tu|bo my|bo uc|bo nhat|wagyu|loai bo|bo gi|thit gi)/.test(bd)) return gapNhanVien(nc, CAU_BOT.nhanVienTraLoi);
+  if (/(buffet|bup phe|an thoai mai|tinh theo nguoi)/.test(bd)) return traLoi(CAU_BOT.buffet);
+  if (/(gio mo|mo cua|dong cua|may gio|dia chi|o dau|cho nao|duong nao|chi duong|ban do|tang may|con mo (cua|khong|ko))/.test(bd)) return hoiThongTin('gio_mo');
+  if (/(^| )(?<!(danh|tham) )gia(?! dinh)( |$)|bao nhieu tien|nhieu tien|het bao nhieu|chi phi|(dat|mac) (khong|ko|hong|qua|lam)( |$)/.test(bd)) return traLoi(CAU_BOT.giaNguoi);
+  if (/((^| )menu( |$)|thuc don|mon an|co mon|mon gi)/.test(bd)) return hoiThongTin('thuc_don');
+  if (/^(ok|oke|okay|da|vang|uh|uhm|cam on|cam on em|cam on ban|cam on shop|da cam on|thanks|thank you|tks)( (a|nha|nhe|em|ban|shop|nhieu))*$/.test(bd) && !khachMoi) {
+    return kq('menu', {}, [{ chu: CAU_BOT.camOn }]);
+  }
   if (khachMoi || /^(xin chao|chao|hi|hello|alo|hey|chao shop|chao ban|shop oi|ad oi|admin oi)( .*)?$/.test(bd)) return loiChaoVaMenu(nc);
-  return veMenu([CAU_BOT.troGiup]);
+  return kq('menu', {}, [{ chu: CAU_BOT.khongHieu, nutNhanh: qrMenu() }]);
 }
 
 function cauNgaySai(n: Extract<KetQuaNgay, { ok: false }>, nc: NguCanh): string {
@@ -1077,11 +1140,10 @@ function xuLyNut(phien: PhienBot, payload: string, nc: NguCanh): KetQuaBuoc {
 
 function dongThongTin(tt: ThongTinCongKhai): { chu: string; nut: Nut[] } {
   const dong: string[] = [];
-  const ten = !tt.tenChiNhanh ? 'Beeftown' : /beeftown/i.test(tt.tenChiNhanh) ? tt.tenChiNhanh : `Beeftown — ${tt.tenChiNhanh}`;
-  if (tt.diaChi) dong.push(`${ten}\nĐịa chỉ: ${tt.diaChi}`);
+  if (tt.diaChi) dong.push(`Dạ Beeftown ở ${tt.diaChi} ạ. ${CAU_BOT.duongLen}`);
   if (tt.gio && (tt.gio.trua || tt.gio.toi)) {
-    const phan = [tt.gio.trua && `trưa ${tt.gio.trua[0]}–${tt.gio.trua[1]}`, tt.gio.toi && `tối ${tt.gio.toi[0]}–${tt.gio.toi[1]}`].filter(Boolean);
-    dong.push(`Giờ phục vụ: ${phan.join(', ')}`);
+    const phan = [tt.gio.trua && `trưa từ ${tt.gio.trua[0]} đến ${tt.gio.trua[1]}`, tt.gio.toi && `tối từ ${tt.gio.toi[0]} đến ${tt.gio.toi[1]}`].filter(Boolean);
+    dong.push(`Quán mở cửa mỗi ngày, ${phan.join(', ')}.`);
   } else if (tt.diaChi) {
     dong.push(CAU_BOT.gioChuaCo);
   }
@@ -1149,7 +1211,7 @@ function xuLyKetQua(phien: PhienBot, r: KetQuaGoi, nc: NguCanh): KetQuaBuoc {
       ].filter(Boolean).join('\n');
       const huyDuoc = (x.trang_thai === 'cho_xac_nhan' || x.trang_thai === 'da_xac_nhan') && ngay >= ngayVn(nc.bayGio);
       const nut: Nut[] = huyDuoc ? [{ loai: 'postback', tieuDe: 'Hủy đặt bàn', payload: PAYLOAD.huyDatBan }] : [];
-      nut.push({ loai: 'postback', tieuDe: 'Về menu', payload: PAYLOAD.menu });
+      nut.push({ loai: 'postback', tieuDe: 'Về mục chính', payload: PAYLOAD.menu });
       return kq('tra_ket_qua', { ma: x.ma_dat_ban, sdt: d.sdt, tra_ngay: ngay, tra_gio: gio }, [{ chu, nut }]);
     }
     case 'huy': {
@@ -1173,12 +1235,16 @@ function xuLyKetQua(phien: PhienBot, r: KetQuaGoi, nc: NguCanh): KetQuaBuoc {
       if (r.muc === 'khoa') return veMenu([CAU_BOT.khoaTra(tt.hotline)]);
       if (r.muc === 'dat_ban') {
         if (tt.formMo !== true) return veMenu([CAU_BOT.chuaMoDatBan]);
-        return diTiep({}, nc);
+        return diTiep(d.so_khach ? { so_khach: d.so_khach } : {}, nc);
       }
       if (r.muc === 'thuc_don') {
         if (tt.hienThucDon) {
           // Trang thực đơn riêng (web/src/pages/thuc-don.astro). Bot chỉ nói tiếng Việt nên không dẫn sang /en/menu.
-          return kq('menu', {}, [{ chu: CAU_BOT.thucDonCo, nut: [{ loai: 'web', tieuDe: 'Xem thực đơn', url: `${nc.web.replace(/\/$/, '')}/thuc-don` }], nutNhanh: qrMenu() }], { dem: ['hoi_dap'] });
+          // Ảnh menu đi giữa hai tin; nút trả lời nhanh để ở tin cuối (Messenger giấu nút của tin trước khi có tin mới).
+          return kq('menu', {}, [
+            { chu: CAU_BOT.thucDonCo, nut: [{ loai: 'web', tieuDe: 'Xem thực đơn', url: `${nc.web.replace(/\/$/, '')}/thuc-don` }], anhMenu: true },
+            { chu: CAU_BOT.thucDonXong, nutNhanh: qrMenu() },
+          ], { dem: ['hoi_dap'] });
         }
         return veMenu([CAU_BOT.thucDonChua], { dem: ['hoi_dap'] });
       }

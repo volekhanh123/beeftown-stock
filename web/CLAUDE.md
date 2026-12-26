@@ -24,6 +24,7 @@ thẳng file `.ts` của `src/lib/`. Tìm test của một file: `cd crm && npm 
 | Kho | bảng "Kho" bên dưới | `src/pages/noi-bo/kho/`, `src/lib/kho/` |
 | Zalo OA | `README.md`, "Zalo" | `src/lib/zalo.ts`, `src/lib/zalo-gui.ts`, `src/pages/noi-bo/zalo/` |
 | Messenger | `README.md`, "Messenger" | `src/pages/hook/messenger.ts`, `src/lib/messenger.ts` |
+| Bot trả lời khách trên Messenger, chạy thử (0138) | `README.md`, "Bot trả lời khách trong Edge Function" | `crm/supabase/functions/messenger-gui-menu/bot.ts`, `src/lib/messenger.ts` (sửa xong chép lại vào thư mục hàm); test `test-messenger-bot.mjs`, `test-messenger-web.mjs` |
 | Gửi đủ menu qua Messenger (nhân viên trả lời mẫu "menu" → Edge Function gửi nốt các trang menu; đèn Gửi menu qua Messenger) | `README.md`, "Gửi đủ menu qua Messenger" | `crm/supabase/functions/messenger-gui-menu/xu-ly.ts` (`CAU_MO_DAU_MENU`, `PHIEN_BAN_GRAPH`), migration `0134`; đèn: `src/lib/suc-khoe.ts` |
 | iPOS / FABi | `KHO.md` mục 3j | `src/pages/hook/ipos/`, `src/lib/kho/ipos.ts`, `src/lib/kho/ipos-hook.ts`, `src/lib/kho/ipos-dong-bo.ts`; file nhập món `mon-fabi.xlsx.ts` (`?da_co=` của extension `mo-rong-fabi/README.md`) |
 | Sức khỏe hệ thống, báo động | `README.md`, "Sức khỏe hệ thống", "Báo động" | `src/lib/suc-khoe.ts`, `src/lib/bao-dong-chinh-sach.ts`, `src/components/SucKhoeHeThong.astro` |
