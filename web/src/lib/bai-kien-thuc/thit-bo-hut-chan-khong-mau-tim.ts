@@ -11,8 +11,8 @@ export const BAI: BaiKienThuc = {
   tieuDe: 'Thịt bò hút chân không màu tím có sao không? Màu, nước đỏ và mùi khi mở túi',
   moTa: 'Thịt bò hút chân không có màu đỏ tím là bình thường. Tìm hiểu khi nào thịt đỏ lại, vì sao túi có nước đỏ và cách nhận biết thịt hư.',
   sapo: 'Thịt bò tươi có màu đỏ tím trong túi hút chân không là bình thường [Q63]. Sau khi bạn mở túi, thịt bò thường đỏ tươi trở lại trong khoảng 15 đến 30 phút [Q63][V63]. Nước đỏ trong túi là nước tự nhiên của thịt lẫn chất đạm, không phải máu [Q63].',
-  ngayDang: '2026-12-26',
-  ngaySua: '2026-12-26',
+  ngayDang: '2026-12-30',
+  ngaySua: '2026-12-30',
   duyet: { ngay: '2026-12-23', loi: 'Duyệt cả 5 bài' },
   anhChinh: {
     loai: 'anh',

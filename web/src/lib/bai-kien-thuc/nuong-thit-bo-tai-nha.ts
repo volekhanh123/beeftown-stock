@@ -11,8 +11,8 @@ export const BAI: BaiKienThuc = {
   tieuDe: 'Nướng thịt bò mua về tại nhà thế nào cho ngon và an toàn?',
   moTa: 'Cách nướng thịt bò tại nhà bằng chảo, lò hoặc bếp nướng gas. Bạn cần để thịt nghỉ bao lâu, cắt ngang thớ thế nào và cất thịt thừa ra sao?',
   sapo: 'Mua thịt bò về, bạn cất ngay vào ngăn mát ở 4°C tới lúc nướng [Q158]. Trước khi nướng, bạn thấm khô mặt thịt và làm nóng chảo hoặc vỉ [Q164] [Q165]. Với thịt bò nguyên miếng, bạn dùng nhiệt kế kiểm tra xem bên trong đã đạt 63°C chưa, rồi để thịt nghỉ ít nhất 3 phút trước khi cắt ngang thớ [Q158] [Q165].',
-  ngayDang: '2026-12-26',
-  ngaySua: '2026-12-26',
+  ngayDang: '2026-12-29',
+  ngaySua: '2026-12-29',
   duyet: { ngay: '2026-12-25', loi: 'Gộp và deploy' },
   anhChinh: {
     loai: 'anh',

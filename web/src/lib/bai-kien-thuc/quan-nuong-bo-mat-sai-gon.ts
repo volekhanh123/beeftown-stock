@@ -11,8 +11,8 @@ export const BAI: BaiKienThuc = {
   tieuDe: 'Quán nướng nào ở trung tâm Sài Gòn tự ghi dùng bò mát hoặc bò tươi? (Beeftown tổng hợp)',
   moTa: 'Trong 8 quán nướng ở trung tâm Sài Gòn, 3 quán nhắc đến bò mát hoặc bò tươi, 5 quán ghi rõ loại bò hoặc nơi bò đến.',
   sapo: 'Bài này do Beeftown viết, và Beeftown là một trong các quán trong danh sách. Ở trung tâm Sài Gòn, chúng tôi tìm thấy 3 quán nướng tự ghi dùng bò mát hoặc bò tươi và 5 quán ghi rõ loại bò hoặc nơi bò đến [B1][W11][W7][W1][W9][W8][W10][W5]. Chúng tôi chỉ ghi lại những gì từng quán tự viết trên trang của mình vào thời điểm chúng tôi xem, ngày 25/12/2026.',
-  ngayDang: '2026-12-26',
-  ngaySua: '2026-12-26',
+  ngayDang: '2027-01-01',
+  ngaySua: '2027-01-01',
   duyet: { ngay: '2026-12-25', loi: 'Duyệt cả 2 bài; Đồng ý 5 dòng' },
   anhChinh: {
     loai: 'anh',

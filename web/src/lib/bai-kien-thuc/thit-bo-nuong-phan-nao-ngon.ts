@@ -12,8 +12,8 @@ export const BAI: BaiKienThuc = {
   tieuDe: 'Thịt bò nướng phần nào ngon? Chọn theo độ mềm và vị béo',
   moTa: 'Thịt bò nướng phần nào mềm, phần nào béo thơm? So sánh lõi vai, nạc vai, đầu thăn ngoại, dẻ sườn và diềm thăn để chọn đúng khẩu vị.',
   sapo: 'Thích thịt bò nướng mềm, ít béo, bạn chọn lõi vai bò [B2]. Thích vị béo thơm, bạn chọn đầu thăn ngoại hoặc dẻ sườn bò [B2]. Nếu thích miếng thịt dai giòn, đậm mùi bò, bạn chọn diềm thăn bò [B2].',
-  ngayDang: '2026-12-26',
-  ngaySua: '2026-12-26',
+  ngayDang: '2026-12-27',
+  ngaySua: '2026-12-27',
   duyet: { ngay: '2026-12-23', loi: 'Duyệt cả 5 bài' },
   anhChinh: {
     loai: 'anh',
