@@ -387,7 +387,7 @@ function formMau(them = {}) {
     ma_gui: MA_GUI, 'ribeye-cap_200': '2', 'gia_ribeye-cap_200': '400000', ho_ten: 'Nguyễn Thị Hoa', sdt: '0912 345 678',
     dia_chi: '12 Nguyễn Huệ, phường Sài Gòn', ghi_chu: '',
     xuat_hoa_don: 'co', hoa_don_ten_don_vi: ' Công ty TNHH  Thử Nghiệm ', hoa_don_ma_so_thue: '0123 456 789 – 001',
-    hoa_don_dia_chi: '', hoa_don_email: ' ketoan@example.com ', ...them,
+    hoa_don_dia_chi: '', hoa_don_email: ' ketoan@example.com ', dong_y: 'co', ...them,
   };
   for (const [k, v] of Object.entries(o)) if (v !== undefined) f.append(k, v);
   return f;

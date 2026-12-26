@@ -50,7 +50,7 @@ export interface TrangChinhSach {
  * Ngày cập nhật in ở cuối mỗi trang. Đổi chữ trang nào (kể cả khi điền chỗ trống) thì đổi ngày này —
  * Điều khoản hứa: "Beeftown ghi ngày cập nhật ở cuối trang".
  */
-export const NGAY_CAP_NHAT = '23/11/2026';
+export const NGAY_CAP_NHAT = '26/12/2026';
 export const CAU_CAP_NHAT: Cau = {
   vi: `Cập nhật ngày ${NGAY_CAP_NHAT}.`,
   en: `Last updated ${NGAY_CAP_NHAT}.`,
@@ -64,7 +64,8 @@ const EMAIL = `[${CHO_TRONG.EMAIL}](mailto:${CHO_TRONG.EMAIL})`;
 const MESSENGER = '[facebook.com/beeftownvn](https://www.facebook.com/beeftownvn)';
 // Tên Zalo OA giữ nguyên chữ Việt ở mọi thứ tiếng: khách gõ đúng tên này để tìm OA.
 const ZALO_OA = 'Nhà hàng Beeftown Hồ Tùng Mậu';
-const { VUNG_GIAO, GIO_GIAO, DON_VI_GIAO, GIU_LANH, CACH_TINH_GOI, VAT, GIAO_LAI, GIO_BAO_LOI, NGAY_HOAN, GIO_TRA_LOI, GIO_HO_TRO } = CHO_TRONG;
+const { VUNG_GIAO, GIO_GIAO, DON_VI_GIAO, GIU_LANH, CACH_TINH_GOI, VAT, GIAO_LAI, GIO_BAO_LOI, NGAY_HOAN, GIO_TRA_LOI, GIO_HO_TRO,
+  GIO_CHOT_GIAO, HAN_XU_LY, HAN_XU_LY_KHAC, NGUOI_DAI_DIEN, CAP_DKDN, GIAY_ATTP } = CHO_TRONG;
 
 const LIEN_HE: readonly Cau[] = [
   { vi: `Điện thoại: ${GOI}`, en: `Phone: ${GOI}`, ko: `전화: ${GOI}` },
@@ -93,9 +94,9 @@ export const CHINH_SACH: Readonly<Record<KhoaChinhSach, TrangChinhSach>> = {
     muc: [
       { tieuDe: { vi: 'Áp dụng cho', en: 'What these terms cover', ko: '적용 범위' }, khoi: [
         {
-          vi: 'Các điều khoản này áp dụng cho đơn đặt qua trang [Mua thịt về](/mua-thit-ve) của beeftown.vn. Bấm Đặt hàng nghĩa là bạn đồng ý các điều khoản này.',
-          en: 'These terms apply to orders placed on the [Take home](/mua-thit-ve) page of beeftown.vn. By tapping Place order you agree to them.',
-          ko: '이 약관은 beeftown.vn의 [포장 구매](/mua-thit-ve) 페이지에서 하신 주문에 적용돼요. 주문하기를 누르시면 이 약관에 동의하시는 거예요.',
+          vi: 'Các điều khoản này áp dụng cho đơn đặt qua trang [Mua thịt về](/mua-thit-ve) của beeftown.vn. Đánh dấu ô đồng ý rồi bấm Đặt hàng nghĩa là bạn đồng ý các điều khoản này.',
+          en: 'These terms apply to orders placed on the [Take home](/mua-thit-ve) page of beeftown.vn. By ticking the box and tapping Place order you agree to them.',
+          ko: '이 약관은 beeftown.vn의 [포장 구매](/mua-thit-ve) 페이지에서 하신 주문에 적용돼요. 동의란에 체크하고 주문하기를 누르시면 이 약관에 동의하시는 거예요.',
         },
         {
           vi: 'Hàng bán qua web: thịt bò mát và kim chi cải thảo hộp 500 g.',
@@ -108,6 +109,16 @@ export const CHINH_SACH: Readonly<Record<KhoaChinhSach, TrangChinhSach>> = {
           vi: `Bên bán là ${PHAP_NHAN.ten}, mã số thuế ${PHAP_NHAN.maSoThue}, điện thoại ${GOI}, email ${EMAIL}. Địa chỉ đăng ký của công ty ghi ở cuối trang.`,
           en: `The seller is ${PHAP_NHAN.ten}, tax code ${PHAP_NHAN.maSoThue}, phone ${GOI}, email ${EMAIL}. The company's registered address is at the foot of this page.`,
           ko: `판매자는 ${PHAP_NHAN.ten}(세금 코드 ${PHAP_NHAN.maSoThue})이에요. 전화 ${GOI}, 이메일 ${EMAIL}. 회사 등록 주소는 페이지 맨 아래에 있어요.`,
+        },
+        {
+          vi: `Người đại diện theo pháp luật: ${NGUOI_DAI_DIEN}. Giấy chứng nhận đăng ký doanh nghiệp: ${CAP_DKDN.vi}.`,
+          en: `Legal representative: ${NGUOI_DAI_DIEN}. Business registration certificate: ${CAP_DKDN.en}.`,
+          ko: `법정 대표자: ${NGUOI_DAI_DIEN}. 사업자 등록증: ${CAP_DKDN.ko}.`,
+        },
+        {
+          vi: `Giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm: ${GIAY_ATTP.vi}.`,
+          en: `Food safety certificate: ${GIAY_ATTP.en}.`,
+          ko: `식품안전 인증서: ${GIAY_ATTP.ko}.`,
         },
         {
           vi: 'Hàng giao đi từ nhà hàng Beeftown, 63 Hồ Tùng Mậu, TP.HCM.',
@@ -142,6 +153,56 @@ export const CHINH_SACH: Readonly<Record<KhoaChinhSach, TrangChinhSach>> = {
             ko: '받으신 뒤 바로 고기를 냉장실이나 냉동실에 넣어 주세요.',
           },
         ] },
+      ] },
+      { tieuDe: { vi: 'Quyền của bạn', en: 'Your rights', ko: '고객님의 권리' }, khoi: [
+        { danhSach: [
+          { vi: 'Xem lại và sửa đơn trước khi bấm Đặt hàng.', en: 'Review and change your order before you tap Place order.', ko: '주문하기를 누르시기 전에 주문을 다시 보고 고칠 수 있어요.' },
+          { vi: 'Nhận đúng phần thịt, trọng lượng và giá đã đặt.', en: 'Receive the cut, weight and price you ordered.', ko: '주문하신 부위, 중량, 가격 그대로 받으실 수 있어요.' },
+          { vi: 'Hủy đơn chưa giao và nhận lại toàn bộ tiền.', en: 'Cancel an order that has not been delivered and get all your money back.', ko: '아직 배달되지 않은 주문을 취소하고 전액 환불받으실 수 있어요.' },
+          {
+            vi: 'Đổi gói mới hoặc được hoàn tiền theo trang [Đổi trả, hoàn tiền](/doi-tra-hoan-tien).',
+            en: 'Get a new pack or a refund as set out on the [Returns and refunds](/doi-tra-hoan-tien) page.',
+            ko: '[교환·환불](/doi-tra-hoan-tien) 페이지에 따라 새 팩으로 교환하거나 환불받으실 수 있어요.',
+          },
+          {
+            vi: 'Xem, sửa, xóa thông tin của mình theo trang [Quyền riêng tư](/quyen-rieng-tu).',
+            en: 'See, correct or delete your information as set out on the [Privacy](/quyen-rieng-tu) page.',
+            ko: '[개인정보 처리방침](/quyen-rieng-tu)에 따라 본인 정보를 열람, 수정, 삭제하실 수 있어요.',
+          },
+          {
+            vi: 'Khiếu nại với Beeftown và với cơ quan nhà nước theo trang [Khiếu nại](/khieu-nai).',
+            en: 'Complain to Beeftown and to the authorities as set out on the [Complaints](/khieu-nai) page.',
+            ko: '[불만 접수](/khieu-nai) 페이지에 따라 Beeftown과 관계 기관에 불만을 제기하실 수 있어요.',
+          },
+        ] },
+      ] },
+      { tieuDe: { vi: 'Quyền của Beeftown', en: "Beeftown's rights", ko: 'Beeftown의 권리' }, khoi: [
+        { danhSach: [
+          {
+            vi: 'Từ chối hoặc hủy đơn khi địa chỉ ngoài khu vực giao, khi hết hàng, khi không liên lạc được với bạn hoặc khi đơn có dấu hiệu gian lận. Đơn đã trả tiền mà bị hủy thì bạn được hoàn đủ.',
+            en: 'Refuse or cancel an order if the address is outside the delivery area, if something sells out, if we cannot reach you or if the order looks fraudulent. If a paid order is cancelled, you get a full refund.',
+            ko: '주소가 배달 지역 밖이거나, 품절되었거나, 연락이 닿지 않거나, 부정 주문으로 의심되면 주문을 거절하거나 취소할 수 있어요. 결제하신 주문이 취소되면 전액 환불해 드려요.',
+          },
+          {
+            vi: 'Đổi giá hoặc ngừng bán một sản phẩm. Đơn đã trả tiền giữ đúng giá lúc đặt.',
+            en: 'Change a price or stop selling a product. A paid order keeps the price it had when you placed it.',
+            ko: '가격을 바꾸거나 상품 판매를 멈출 수 있어요. 결제하신 주문은 주문 당시 가격 그대로예요.',
+          },
+        ] },
+      ] },
+      { tieuDe: { vi: 'Khuyến mãi', en: 'Promotions', ko: '프로모션' }, khoi: [
+        {
+          vi: 'Khi có chương trình khuyến mãi, mức giảm, điều kiện, ngày bắt đầu và ngày kết thúc được ghi ngay trên trang [Mua thịt về](/mua-thit-ve).',
+          en: 'When there is a promotion, the discount, conditions, start date and end date are shown on the [Take home](/mua-thit-ve) page.',
+          ko: '프로모션이 있을 때는 할인 폭, 조건, 시작일과 종료일을 [포장 구매](/mua-thit-ve) 페이지에 적어 둬요.',
+        },
+      ] },
+      { tieuDe: { vi: 'An toàn trên website', en: 'Using the website safely', ko: '웹사이트 안전' }, khoi: [
+        {
+          vi: 'Bạn không dùng beeftown.vn để đặt đơn giả, phát tán mã độc hay lấy thông tin của người khác. Beeftown giữ website chạy an toàn và cung cấp thông tin cho cơ quan nhà nước khi có yêu cầu đúng luật.',
+          en: 'Do not use beeftown.vn to place fake orders, spread malicious code or take other people\'s information. Beeftown keeps the website safe and gives information to the authorities when they lawfully ask for it.',
+          ko: 'beeftown.vn을 허위 주문, 악성 코드 유포, 다른 사람의 정보 수집에 이용하지 말아 주세요. Beeftown은 웹사이트를 안전하게 운영하고, 관계 기관이 법에 따라 요청하면 정보를 제공해요.',
+        },
       ] },
       { tieuDe: { vi: 'Ảnh trên web', en: 'Photos on the website', ko: '웹사이트 사진' }, khoi: [
         {
@@ -190,6 +251,7 @@ export const CHINH_SACH: Readonly<Record<KhoaChinhSach, TrangChinhSach>> = {
             ko: '팩 가격에는 [배달](/giao-hang) 페이지에 안내한 지역까지의 배달비가 포함돼요.',
           },
           { vi: `VAT: ${VAT.vi}.`, en: `VAT: ${VAT.en}.`, ko: `VAT: ${VAT.ko}.` },
+          { vi: 'Ngoài giá gói, bạn không trả thêm khoản nào.', en: 'You pay nothing on top of the pack prices.', ko: '팩 가격 외에 추가로 내실 금액은 없어요.' },
         ] },
       ] },
       { tieuDe: { vi: 'Gói theo trọng lượng', en: 'Packs sold by weight', ko: '중량으로 표시된 팩' }, khoi: [
@@ -264,6 +326,13 @@ export const CHINH_SACH: Readonly<Record<KhoaChinhSach, TrangChinhSach>> = {
           ko: `돈이 빠져나갔는데 주문이 보이지 않거나 배달 시간을 정하는 전화가 오지 않으면 ${GOI}로 전화하시거나 Beeftown에 메시지를 보내 주세요. Beeftown이 VNPay와 확인한 뒤 주문을 배달하거나 영업일 기준 ${NGAY_HOAN}일 이내에 환불해 드려요.`,
         },
       ] },
+      { tieuDe: { vi: 'Hoàn tiền', en: 'Refunds', ko: '환불' }, khoi: [
+        {
+          vi: `Tiền hoàn về đúng thẻ hoặc ví bạn đã dùng để trả qua VNPay, trong ${NGAY_HOAN} ngày làm việc kể từ lúc Beeftown đồng ý hoàn. Các trường hợp được hoàn tiền: xem trang [Đổi trả, hoàn tiền](/doi-tra-hoan-tien).`,
+          en: `Refunds go back to the card or wallet you used to pay with VNPay, within ${NGAY_HOAN} working days of Beeftown agreeing to the refund. For when you get a refund, see the [Returns and refunds](/doi-tra-hoan-tien) page.`,
+          ko: `환불은 VNPay 결제에 쓰신 카드나 지갑으로, Beeftown이 환불을 승인한 때부터 영업일 기준 ${NGAY_HOAN}일 이내에 해 드려요. 환불받으실 수 있는 경우는 [교환·환불](/doi-tra-hoan-tien) 페이지를 확인해 주세요.`,
+        },
+      ] },
     ],
   },
 
@@ -298,11 +367,28 @@ export const CHINH_SACH: Readonly<Record<KhoaChinhSach, TrangChinhSach>> = {
           ko: '남겨 주신 전화번호로 연락드려 시간을 정해요.',
         },
       ] },
+      { tieuDe: { vi: 'Thời gian giao dự kiến', en: 'Expected delivery', ko: '예상 배달 시간' }, khoi: [
+        {
+          vi: `Đơn trả tiền trước ${GIO_CHOT_GIAO} được giao trong ngày. Đơn trả tiền sau giờ đó được giao ngày hôm sau.`,
+          en: `Orders paid before ${GIO_CHOT_GIAO} are delivered the same day. Orders paid after that are delivered the next day.`,
+          ko: `${GIO_CHOT_GIAO} 전에 결제하신 주문은 당일에, 그 뒤에 결제하신 주문은 다음 날 배달해 드려요.`,
+        },
+        {
+          vi: 'Giao trễ hơn giờ đã hẹn thì quán gọi báo trước.',
+          en: 'If we are going to be later than the agreed time, we call you first.',
+          ko: '약속한 시간보다 늦어지면 매장에서 미리 전화드려요.',
+        },
+      ] },
       { tieuDe: { vi: 'Người giao và giữ lạnh', en: 'Who delivers, and keeping it cold', ko: '배달하는 사람과 냉장 유지' }, khoi: [
         { vi: `Người giao: ${DON_VI_GIAO.vi}.`, en: `Delivered by: ${DON_VI_GIAO.en}.`, ko: `배달: ${DON_VI_GIAO.ko}.` },
         { vi: `Giữ lạnh: ${GIU_LANH.vi}.`, en: `Keeping it cold: ${GIU_LANH.en}.`, ko: `냉장 유지: ${GIU_LANH.ko}.` },
       ] },
       { tieuDe: { vi: 'Khi nhận hàng', en: 'When your order arrives', ko: '받으실 때' }, khoi: [
+        {
+          vi: 'Bạn được mở túi kiểm hàng trước khi người giao rời đi. Lúc này bạn chưa mở màng của gói.',
+          en: 'You can open the bag and check the order before the driver leaves. Please do not open the film on the packs yet.',
+          ko: '배달하는 분이 떠나기 전에 봉투를 열어 상품을 확인하실 수 있어요. 이때는 팩의 포장 필름은 열지 말아 주세요.',
+        },
         {
           vi: 'Kiểm số gói, tên phần thịt trên nhãn, gói còn kín và còn lạnh.',
           en: 'Check the number of packs, the cut name on each label, and that every pack is sealed and still cold.',
@@ -360,6 +446,32 @@ export const CHINH_SACH: Readonly<Record<KhoaChinhSach, TrangChinhSach>> = {
         },
         { vi: 'Giữ lại gói, chưa dùng.', en: 'Keep the pack and do not use it.', ko: '팩은 사용하지 말고 보관해 주세요.' },
       ] },
+      { tieuDe: { vi: 'Các bước', en: 'What happens next', ko: '처리 순서' }, khoi: [
+        { danhSach: [
+          {
+            vi: `Bước 1: bạn báo trong ${GIO_BAO_LOI} giờ, kèm ảnh nhãn gói và chỗ lỗi.`,
+            en: `Step 1: you tell us within ${GIO_BAO_LOI} hours, with a photo of the pack label and the problem.`,
+            ko: `1단계: ${GIO_BAO_LOI}시간 이내에 팩 라벨과 문제가 있는 부분의 사진을 보내 알려 주세요.`,
+          },
+          {
+            vi: `Bước 2: Beeftown trả lời trong ${GIO_TRA_LOI.vi}, bạn chọn đổi gói mới hoặc hoàn tiền.`,
+            en: `Step 2: Beeftown replies within ${GIO_TRA_LOI.en}, and you choose a new pack or a refund.`,
+            ko: `2단계: Beeftown이 ${GIO_TRA_LOI.ko} 이내에 답변드리고, 새 팩 교환과 환불 중에서 고르시면 돼요.`,
+          },
+          {
+            vi: `Bước 3: Beeftown giao gói mới trong ${HAN_XU_LY.vi}, hoặc hoàn tiền trong ${NGAY_HOAN} ngày làm việc.`,
+            en: `Step 3: Beeftown delivers the new pack within ${HAN_XU_LY.en}, or refunds you within ${NGAY_HOAN} working days.`,
+            ko: `3단계: Beeftown이 ${HAN_XU_LY.ko} 이내에 새 팩을 배달하거나, 영업일 기준 ${NGAY_HOAN}일 이내에 환불해 드려요.`,
+          },
+        ] },
+      ] },
+      { tieuDe: { vi: 'Chi phí', en: 'Who pays', ko: '비용' }, khoi: [
+        {
+          vi: 'Hàng lỗi do quán hoặc do khâu giao thì Beeftown trả toàn bộ phí giao gói mới và phí lấy gói cũ về.',
+          en: 'If the problem is ours or happened during delivery, Beeftown pays the full cost of delivering the new pack and collecting the old one.',
+          ko: '매장이나 배달 과정에서 생긴 문제라면 새 팩 배달비와 기존 팩 회수비를 모두 Beeftown이 부담해요.',
+        },
+      ] },
       { tieuDe: { vi: 'Không nhận trả', en: 'What we cannot take back', ko: '반품을 받지 않는 경우' }, khoi: [
         {
           vi: 'Beeftown không nhận trả khi bạn đổi ý sau khi đã nhận hàng, vì thịt và kim chi đã giao không bán lại được.',
@@ -408,12 +520,32 @@ export const CHINH_SACH: Readonly<Record<KhoaChinhSach, TrangChinhSach>> = {
       ] },
       { tieuDe: { vi: 'Thời hạn', en: 'How soon we reply', ko: '답변 기한' }, khoi: [
         { vi: `Beeftown trả lời trong ${GIO_TRA_LOI.vi}.`, en: `Beeftown replies within ${GIO_TRA_LOI.en}.`, ko: `Beeftown은 ${GIO_TRA_LOI.ko} 이내에 답변해 드려요.` },
+        { vi: 'Hạn xử lý xong, tính từ lúc Beeftown trả lời:', en: 'Time to resolve it, counted from our reply:', ko: '답변드린 때부터 처리가 끝날 때까지 걸리는 시간:' },
+        { danhSach: [
+          {
+            vi: `Giao sai, thiếu gói, gói rách, thịt không còn lạnh: ${HAN_XU_LY.vi}.`,
+            en: `Wrong or missing pack, torn pack, beef no longer cold: ${HAN_XU_LY.en}.`,
+            ko: `다른 상품 배달, 팩 누락, 팩 파손, 차갑지 않은 고기: ${HAN_XU_LY.ko}.`,
+          },
+          {
+            vi: `Đã bị trừ tiền mà chưa thấy đơn: ${HAN_XU_LY.vi}.`,
+            en: `Charged but no order: ${HAN_XU_LY.en}.`,
+            ko: `돈이 빠져나갔는데 주문이 보이지 않는 경우: ${HAN_XU_LY.ko}.`,
+          },
+          { vi: 'Thông tin cá nhân bị lộ hoặc bị dùng sai: 15 ngày.', en: 'Personal information leaked or misused: 15 days.', ko: '개인정보 유출이나 오용: 15일.' },
+          { vi: `Việc khác: ${HAN_XU_LY_KHAC.vi}.`, en: `Anything else: ${HAN_XU_LY_KHAC.en}.`, ko: `그 밖의 경우: ${HAN_XU_LY_KHAC.ko}.` },
+        ] },
       ] },
       { tieuDe: { vi: 'Cách giải quyết', en: 'How we resolve it', ko: '처리 방법' }, khoi: [
         {
           vi: 'Beeftown kiểm đơn và ảnh bạn gửi, rồi đổi hàng, hoàn tiền hoặc giải thích lý do từ chối.',
           en: 'Beeftown checks the order and the photos you sent, then replaces the goods, refunds you, or explains why we decline.',
           ko: 'Beeftown이 주문과 보내 주신 사진을 확인한 뒤 교환이나 환불을 해 드리거나, 거절하는 이유를 설명해 드려요.',
+        },
+        {
+          vi: 'Xử lý xong, Beeftown báo lại cho bạn qua cách bạn đã gửi khiếu nại.',
+          en: 'When it is done, Beeftown lets you know the same way you sent the complaint.',
+          ko: '처리가 끝나면 불만을 보내 주신 방법으로 다시 알려 드려요.',
         },
       ] },
       { tieuDe: { vi: 'Chưa đồng ý cách giải quyết', en: 'If you do not agree', ko: '처리 결과에 동의하지 않으실 때' }, khoi: [
@@ -435,9 +567,9 @@ export const CHINH_SACH: Readonly<Record<KhoaChinhSach, TrangChinhSach>> = {
       ko: 'beeftown.vn 판매 조건',
     },
     moTa: {
-      vi: 'Nơi giao, số gói tối đa, khi hàng hết sau lúc bạn đã trả, và ai mua được qua beeftown.vn.',
-      en: 'Where we deliver, how many packs you can order, what happens if something sells out after you pay, and who can buy on beeftown.vn.',
-      ko: 'beeftown.vn의 배달 지역, 주문 가능한 팩 수, 결제 후 품절될 때, 구매 대상을 안내해요.',
+      vi: 'Nơi giao, số gói tối đa, giờ nhận đơn, khi web tạm ngừng hay hàng hết sau lúc bạn đã trả, và ai mua được qua beeftown.vn.',
+      en: 'Where we deliver, how many packs you can order, ordering hours, what happens if the website is down or something sells out after you pay, and who can buy on beeftown.vn.',
+      ko: 'beeftown.vn의 배달 지역, 주문 가능한 팩 수, 주문 시간, 웹사이트가 멈추거나 결제 후 품절될 때, 구매 대상을 안내해요.',
     },
     muc: [
       { tieuDe: { vi: 'Nơi giao', en: 'Where we deliver', ko: '배달 지역' }, khoi: [
@@ -452,6 +584,20 @@ export const CHINH_SACH: Readonly<Record<KhoaChinhSach, TrangChinhSach>> = {
           vi: 'Mỗi gói đặt được tối đa 10 trên web. Cần nhiều hơn thì ghi ở ô Ghi chú, quán gọi báo có đủ hàng không.',
           en: 'You can order up to 10 of each pack on the website. If you need more, say so in the Note box and we will call to tell you whether we have enough.',
           ko: '웹사이트에서는 팩마다 최대 10개까지 주문하실 수 있어요. 더 필요하시면 메모란에 적어 주세요. 재고가 충분한지 전화로 알려 드려요.',
+        },
+      ] },
+      { tieuDe: { vi: 'Giờ nhận đơn và giao', en: 'Ordering and delivery hours', ko: '주문과 배달 시간' }, khoi: [
+        {
+          vi: 'Web nhận đơn cả ngày. Quán chuẩn bị và giao hàng trong giờ mở cửa ghi ở trang [Đến Beeftown](/den-beeftown).',
+          en: 'The website takes orders all day. We prepare and deliver orders during the opening hours on the [Visit](/den-beeftown) page.',
+          ko: '웹사이트에서는 하루 종일 주문을 받아요. 상품 준비와 배달은 [오시는 길](/den-beeftown) 페이지에 안내한 영업시간에 해요.',
+        },
+      ] },
+      { tieuDe: { vi: 'Khi web tạm ngừng', en: 'If the website is down', ko: '웹사이트가 멈출 때' }, khoi: [
+        {
+          vi: `Web có thể ngừng nhận đơn để bảo trì, do lỗi kỹ thuật, mất điện hoặc thiên tai. Đơn đã trả tiền mà không giao được thì quán gọi báo, hẹn giờ khác hoặc hoàn toàn bộ tiền trong ${NGAY_HOAN} ngày làm việc.`,
+          en: `The website may stop taking orders for maintenance, or because of a technical fault, a power cut or a natural disaster. If we cannot deliver a paid order, we call you and agree another time or refund the full amount within ${NGAY_HOAN} working days.`,
+          ko: `점검, 기술 오류, 정전, 자연재해로 웹사이트가 주문을 받지 못할 수 있어요. 결제하신 주문을 배달하지 못하면 전화로 알려 드리고, 다른 시간을 정하거나 영업일 기준 ${NGAY_HOAN}일 이내에 전액 환불해 드려요.`,
         },
       ] },
       { tieuDe: { vi: 'Khi hàng hết', en: 'If something sells out', ko: '품절될 때' }, khoi: [

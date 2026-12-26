@@ -8,6 +8,8 @@
  * 0125 (Khánh 18/11/2026): ô "Cần xuất hóa đơn đỏ" (xuat_hoa_don=co) và bốn ô hoa_don_ten_don_vi, hoa_don_ma_so_thue,
  * hoa_don_dia_chi, hoa_don_email — chỉ đọc khi ô đó được chọn; chỉ khi đó lời gọi mới mang p_hoa_don (database chưa
  * chạy 0125 vẫn nhận đơn không cần hóa đơn).
+ * 26/12/2026 (hồ sơ thông báo website thương mại điện tử): ô đồng ý điều khoản (dong_y=co) bắt buộc. Thiếu ô đó thì đơn
+ * bị chặn ở kiemDonGui, chưa gọi database; database không giữ ô này (đơn chỉ được ghi khi đã đồng ý).
  * lib/xu-ly-form.ts đọc thân POST rồi gọi guiDonMuaThit; trang đọc kết quả qua cookie sau khi chuyển hướng.
  *
  * Database quyết định đơn: tự tính từ giá đã chốt, từ chối gói ngừng bán / tạm hết, từ chối khi giá khách đã thấy
@@ -54,6 +56,11 @@ export const CAU_DAT_HANG = {
     vi: 'Vui lòng điền địa chỉ giao: số nhà, tên đường và khu vực.',
     en: 'Please enter the delivery address: house number, street and area.',
     ko: '배달 주소를 입력해 주세요. 번지, 거리 이름, 지역까지 적어 주세요.',
+  },
+  chuaDongY: {
+    vi: 'Vui lòng đánh dấu ô đồng ý ngay trên nút Đặt hàng rồi gửi lại.',
+    en: 'Please tick the agreement box just above the Place order button, then send it again.',
+    ko: '주문하기 버튼 바로 위의 동의란에 체크한 뒤 다시 보내 주세요.',
   },
   chuaGhi: {
     vi: 'Chưa đặt được hàng. Đơn của bạn CHƯA được ghi nhận.',
@@ -144,6 +151,8 @@ export interface DonGui {
   giaDaXem: Record<string, number>;
   /** 0125 · null = khách không chọn "Cần xuất hóa đơn đỏ" (bốn ô hóa đơn, nếu có gửi lên, bị bỏ qua). */
   hoaDon: HoaDonGui | null;
+  /** 26/12/2026 · khách đã đánh dấu ô đồng ý điều khoản và chính sách. */
+  dongY: boolean;
 }
 
 /** khoaGoi của don-mua-thit.ts: mã sản phẩm (0099: chữ thường không dấu, số, gạch nối) + "_" + số gam. */
@@ -193,6 +202,7 @@ export function docDonGui(form: FormData): DonGui {
     gio,
     giaDaXem,
     hoaDon,
+    dongY: chu(form.get('dong_y')) === 'co',
   };
 }
 
@@ -209,6 +219,7 @@ export function kiemDonGui(d: DonGui, ngonNgu: NgonNgu): string | null {
       ?? loiOHoaDon('email', d.hoaDon.email);
     if (loi) return cau[loi];
   }
+  if (!d.dongY) return cau.chuaDongY;
   return null;
 }
 

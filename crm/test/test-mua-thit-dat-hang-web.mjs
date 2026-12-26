@@ -50,7 +50,7 @@ function formMau(them = {}) {
   const o = {
     ma_gui: MA_GUI, 'ribeye-cap_200': '2', 'gia_ribeye-cap_200': '400000', 'kim-chi-cai-thao_500': '1',
     'gia_kim-chi-cai-thao_500': '90000', ho_ten: 'Nguyễn Thị Hoa', sdt: '0912 345 678',
-    dia_chi: '12 Nguyễn Huệ, phường Sài Gòn', ghi_chu: '', ...them,
+    dia_chi: '12 Nguyễn Huệ, phường Sài Gòn', ghi_chu: '', dong_y: 'co', ...them,
   };
   for (const [k, v] of Object.entries(o)) if (v !== undefined) f.append(k, v);
   return f;
@@ -119,6 +119,8 @@ await nhom('2 · CHẶN SỚM, CÂU BA THỨ TIẾNG (cau-chu)', async () => {
     ['thiếu họ tên', { ho_ten: '   ' }, 'thieuHoTen'],
     ['số điện thoại ít hơn 9 chữ số', { sdt: '0912 34' }, 'thieuSdt'],
     ['địa chỉ dưới 8 ký tự', { dia_chi: 'Q1' }, 'thieuDiaChi'],
+    ['chưa đánh dấu ô đồng ý', { dong_y: undefined }, 'chuaDongY'],
+    ['ô đồng ý mang giá trị lạ', { dong_y: 'khong' }, 'chuaDongY'],
   ];
   for (const [ten, them, khoa] of CA) {
     for (const nn of NGON_NGU) {

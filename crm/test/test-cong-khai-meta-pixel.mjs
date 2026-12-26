@@ -19,7 +19,7 @@
  *   4. URL không mang thông tin cá nhân: form có ô họ tên, số điện thoại, email là POST; form GET không có ô đó.
  *   5. Ba trang Quyền riêng tư: bỏ câu "không pixel quảng cáo"; có mục Meta Pixel (sau "Chúng tôi thu những gì", trước
  *      Messenger) kể đủ nút gửi sự kiện, IP, cookie, câu "không gửi cho Meta", cách không bị đo; câu luật có Luật Bảo vệ
- *      dữ liệu cá nhân 2025 (hiệu lực 01/01/2026) và Nghị định 13/2023.
+ *      dữ liệu cá nhân 2025 (hiệu lực 01/01/2026) và Nghị định 356/2025 (thay Nghị định 13/2023 từ ngày đó).
  *
  * Trang dựng thật: web/kiem-tra/trinh-duyet.mjs nhóm 12 (mã gốc trên mọi trang, ViewContent, Contact, tắt JavaScript,
  * 404, Meta bị chặn) và web/kiem-tra/thu-day-du.mjs nhóm 13 (Lead sau khi database nhận, không Lead khi lỗi,
@@ -351,21 +351,21 @@ await nhom('5 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG META NHẬN GÌ (VI / EN /
       nut: ['gọi điện', 'mở Zalo', 'mở Messenger', 'đặt mua thịt', 'gửi yêu cầu đặt bàn'],
       con: ['Meta Pixel', 'trang bạn đang xem', 'địa chỉ IP', 'loại trình duyệt', 'mã cookie', 'không gửi cho Meta',
         'bất kỳ thông tin nào bạn điền vào form', 'nước ngoài', 'chặn trình theo dõi', 'Cài đặt quảng cáo'],
-      luat: ['Luật Bảo vệ dữ liệu cá nhân 2025', '01/01/2026', 'Nghị định 13/2023/NĐ-CP'] },
+      luat: ['Luật Bảo vệ dữ liệu cá nhân 2025', '01/01/2026', 'Nghị định 356/2025/NĐ-CP'] },
     en: { f: 'web/src/pages/en/privacy.astro', muc: 'When you browse this website', truoc: 'What we collect',
       sau: 'When you message Beeftown on Messenger',
       cam: /no advertising pixels|uses no third-party analytics|no tracking you/i,
       nut: ['calling', 'opening Zalo', 'opening Messenger', 'placing a take-home order', 'sending a table request'],
       con: ['Meta Pixel', 'the page you are viewing', 'IP address', 'browser type', 'cookie ID', 'does not send Meta',
         'anything you type into a form', 'outside Vietnam', 'tracker blocking', 'ad preferences'],
-      luat: ['Law on Personal Data Protection 2025', '1 January 2026', 'Decree 13/2023/ND-CP'] },
+      luat: ['Law on Personal Data Protection 2025', '1 January 2026', 'Decree 356/2025/ND-CP'] },
     ko: { f: 'web/src/pages/ko/privacy.astro', muc: '이 웹사이트를 보실 때', truoc: '수집하는 정보',
       sau: 'Messenger로 Beeftown에 메시지를 보내실 때',
       cam: /광고 픽셀도 쓰지 않|제3자 분석 도구를 사용하지 않|추적하지도/,
       nut: ['전화 걸기', 'Zalo 열기', 'Messenger 열기', '포장 구매 주문하기', '테이블 문의 보내기'],
       con: ['Meta Pixel', '보고 계신 페이지', 'IP 주소', '브라우저 종류', '쿠키 식별값', 'Meta에 보내지 않아요',
         '양식에 입력하신 어떤 정보도', '해외', '추적 방지', '광고 설정'],
-      luat: ['Luật Bảo vệ dữ liệu cá nhân 2025', '2026년 1월 1일', 'Nghị định 13/2023/NĐ-CP'] },
+      luat: ['Luật Bảo vệ dữ liệu cá nhân 2025', '2026년 1월 1일', 'Nghị định 356/2025/NĐ-CP'] },
   };
   /** Chữ khách đọc: bỏ thẻ, gộp khoảng trắng (trang dựng với compressHTML — xuống dòng giữa chữ thành một dấu cách). */
   const chuDoc = s => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
@@ -388,7 +388,7 @@ await nhom('5 · TRANG QUYỀN RIÊNG TƯ NÓI ĐÚNG META NHẬN GÌ (VI / EN /
     ok(`[${nn}] mục Meta Pixel không chữ cấm`, cam.length === 0, cam.map(c => c.tim_thay).join(' · '));
     const cuoi = chuDoc((than.match(/<p class="nho">[\s\S]*?<\/p>/g) ?? []).at(-1) ?? '');
     const thieuLuat = x.luat.filter(l => !cuoi.includes(l));
-    ok(`[${nn}] câu luật cuối trang có Luật Bảo vệ dữ liệu cá nhân 2025 (hiệu lực 01/01/2026) và Nghị định 13/2023`,
+    ok(`[${nn}] câu luật cuối trang có Luật Bảo vệ dữ liệu cá nhân 2025 (hiệu lực 01/01/2026) và Nghị định 356/2025`,
        thieuLuat.length === 0, `«${cuoi}» thiếu ${thieuLuat.join(', ')}`);
   }
 });

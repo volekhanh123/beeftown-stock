@@ -1779,16 +1779,19 @@ try {
   // Trang Mua thịt về khi đã nối database — khách đặt thẳng trên website (0113). Supabase giả trả menu thử MENU_THU
   // (giá THỬ) theo kịch bản mua-thit-* và ghi đơn (tao_don_mua_thit). Đơn mong đợi tính bằng CHÍNH lib của trang
   // (don-mua-thit.ts); câu "đã nhận" đọc từ dat-hang-mua-thit.ts. "Hiện / không hiện" đo bằng isVisible().
-  // Câu cạnh nút Đặt hàng (Khánh giao 16/11/2026, hồ sơ thông báo website thương mại điện tử): ba link, chép tay.
+  // Ô đồng ý trên nút Đặt hàng (26/12/2026, hồ sơ thông báo website thương mại điện tử): sáu link, chép tay.
   const LINK_DAT_HANG = {
-    vi: [['/quyen-rieng-tu', 'Quyền riêng tư'], ['/dieu-khoan', 'Điều khoản'], ['/doi-tra-hoan-tien', 'Đổi trả và hoàn tiền']],
-    en: [['/en/privacy', 'Privacy'], ['/en/terms', 'Terms'], ['/en/returns', 'Returns and refunds']],
-    ko: [['/ko/privacy', '개인정보 처리방침'], ['/ko/terms', '이용약관'], ['/ko/returns', '교환·환불']],
+    vi: [['/dieu-khoan', 'Điều khoản'], ['/chinh-sach-gia', 'Chính sách giá'], ['/thanh-toan', 'Thanh toán'], ['/giao-hang', 'Giao hàng'],
+      ['/doi-tra-hoan-tien', 'Đổi trả, hoàn tiền'], ['/quyen-rieng-tu', 'Quyền riêng tư']],
+    en: [['/en/terms', 'Terms'], ['/en/pricing', 'Pricing'], ['/en/payment', 'Payment'], ['/en/delivery', 'Delivery'],
+      ['/en/returns', 'Returns and refunds'], ['/en/privacy', 'Privacy']],
+    ko: [['/ko/terms', '이용약관'], ['/ko/pricing', '가격 정책'], ['/ko/payment', '결제'], ['/ko/delivery', '배달'],
+      ['/ko/returns', '교환·환불'], ['/ko/privacy', '개인정보 처리방침']],
   };
   const CAU_CHINH_SACH = {
-    vi: { duoi: 'Xem Quyền riêng tư, Điều khoản, Đổi trả và hoàn tiền.' },
-    en: { duoi: 'See Privacy, Terms, Returns and refunds.' },
-    ko: { duoi: '자세한 내용: 개인정보 처리방침, 이용약관, 교환·환불.' },
+    vi: { dau: 'Tôi đã đọc và đồng ý với: (bắt buộc)' },
+    en: { dau: 'I have read and agree to: (required)' },
+    ko: { dau: '다음 내용을 읽고 동의해요: (필수)' },
   };
   await nhom('12 · MUA THỊT VỀ: CHỌN GÓI, ĐẶT HÀNG, BẤM ĐÚP, TẮT JAVASCRIPT, DATABASE TỪ CHỐI, MẤT MẠNG, BỀ RỘNG', async () => {
     const ba = (vi, en, ko) => ({ vi, en, ko });
@@ -1902,7 +1905,10 @@ try {
     const moTaMeta = p => p.evaluate(() => document.querySelector('meta[name="description"]')?.getAttribute('content') ?? '');
     const tranNgang = p => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     /** Điền ba ô liên hệ (bỏ qua ô đã có chữ khi giu = true). */
-    const dien = async p => { for (const [ten, v] of Object.entries(KHACH_MUA)) await p.fill(`form[data-mtv-form] [name="${ten}"]`, v); };
+    const dien = async p => {
+      for (const [ten, v] of Object.entries(KHACH_MUA)) await p.fill(`form[data-mtv-form] [name="${ten}"]`, v);
+      await p.locator('#mtv-dong-y').check();
+    };
     const nutDat = p => p.locator('form[data-mtv-form] [data-mtv-nut-dat]');
     const datVaCho = async (p, { dup = false } = {}) => {
       const nut = nutDat(p);
@@ -2023,14 +2029,16 @@ try {
           tot.push(ok(`${nhan}: JSON-LD — mọi Product và Offer có sku, url có neo có thật trong trang; đổi trả có; chưa cài VNPay thì không phí giao`,
                       seoMua.nSp === menu.length && seoMua.nOffer === menu.reduce((n, sp) => n + sp.goi.length, 0) && seoMua.neoDu && seoMua.doiTra && !seoMua.coVanChuyen,
                       JSON.stringify(seoMua)));
-          // Khánh giao 16/11/2026 · câu cạnh nút Đặt hàng: "Xem Quyền riêng tư, Điều khoản, Đổi trả và hoàn tiền." — ba link
-          // đúng thứ tiếng, chữ liền (không dính ở chỗ ghép). Chép tay, không đọc lib/chinh-sach.ts.
+          // 26/12/2026 · ô đồng ý ngay trên nút Đặt hàng: chưa đánh dấu sẵn, bắt buộc, sáu link đúng thứ tiếng. Chép tay, không
+          // đọc lib/chinh-sach.ts.
           const cauCs = p.locator('.mtv-dien [data-chinh-sach]');
           const linkCs = await cauCs.locator('a').evaluateAll(as => as.map(a => [a.getAttribute('href'), a.textContent.trim()]));
           const chuCs = motDong(await cauCs.innerText().catch(() => ''));
-          tot.push(ok(`${nhan}: câu cạnh nút Đặt hàng kết bằng "${CAU_CHINH_SACH[nn].duoi}", ba link ${LINK_DAT_HANG[nn].map(l => l[0]).join(', ')}`,
-                      JSON.stringify(linkCs) === JSON.stringify(LINK_DAT_HANG[nn]) && chuCs.endsWith(CAU_CHINH_SACH[nn].duoi),
-                      `${chuCs.slice(-120)} · ${JSON.stringify(linkCs)}`));
+          const oCs = await cauCs.locator('input[name="dong_y"]').evaluate(o => ({ chon: o.checked, batBuoc: o.required, cao: o.closest('.mtv-dong-y').querySelector('label').getBoundingClientRect().height }));
+          tot.push(ok(`${nhan}: ô đồng ý trên nút Đặt hàng mở đầu "${CAU_CHINH_SACH[nn].dau}", chưa đánh dấu sẵn, bắt buộc, hàng chữ cao ≥ 48px, sáu link ${LINK_DAT_HANG[nn].map(l => l[0]).join(', ')}`,
+                      JSON.stringify(linkCs) === JSON.stringify(LINK_DAT_HANG[nn]) && chuCs.startsWith(CAU_CHINH_SACH[nn].dau)
+                        && oCs.chon === false && oCs.batBuoc === true && oCs.cao >= 48,
+                      `${chuCs.slice(0, 160)} · ${JSON.stringify(oCs)} · ${JSON.stringify(linkCs)}`));
           // Đợt 3 · nút lọc nhóm (chạy nhờ script): "Kim chi" chỉ còn thẻ kim chi; "Tất cả" hiện lại hết.
           const nutLoc = p.locator('[data-mtv-loc] button');
           const chuLoc = (await nutLoc.allInnerTexts()).map(motDong);
@@ -2739,7 +2747,7 @@ try {
       const guiThang = async khoa => {
         const r = await c.request.post(goc + duong, {
           maxRedirects: 0, headers: { origin: goc },
-          form: { ma_gui: crypto.randomUUID(), [khoa]: '1', [`gia_${khoa}`]: '360000', ...KHACH_MUA },
+          form: { ma_gui: crypto.randomUUID(), [khoa]: '1', [`gia_${khoa}`]: '360000', ...KHACH_MUA, dong_y: 'co' },
         });
         await p.goto(new URL(r.headers().location ?? duong, goc).href, { waitUntil: 'load' });
         return motDong(await p.locator('[data-ket-qua="loi"]').innerText().catch(() => ''));
@@ -3021,6 +3029,7 @@ try {
       for (const [ten, v] of Object.entries({ ho_ten: KHACH.ho_ten, sdt: KHACH.sdt, dia_chi: '12 Nguyễn Huệ, phường Sài Gòn' })) {
         await p.fill(`form[data-mtv-form] [name="${ten}"]`, v);
       }
+      await p.locator('#mtv-dong-y').check();
       await p.locator('form[data-mtv-form] [data-mtv-nut-dat]').click();
       await cho(300);
       const sauRong = tenSuKien(lenh);

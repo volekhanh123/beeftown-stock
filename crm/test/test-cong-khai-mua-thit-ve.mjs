@@ -277,18 +277,19 @@ await nhom('5 · Ô GIAO HÀNG, QUYỀN RIÊNG TƯ, KHÔNG <img>, VÙNG THÔNG B
   // 0125: bốn ô giao hàng + bốn ô hóa đơn đỏ (nhóm 12).
   ok('Mỗi ô có <label for> riêng (bốn ô giao hàng, bốn ô hóa đơn đỏ); không placeholder thay nhãn',
      id.length === 8 && id.every(i => TRANG.khuon.includes(`<label for="${i}">`)) && !/placeholder=/.test(TRANG.khuon), id.join(', '));
-  // 0125 (Khánh 18/11/2026): đúng một ô đánh dấu — "Cần xuất hóa đơn đỏ" — không chọn sẵn, không bắt buộc. Vẫn không
-  // radio, không ô đồng ý (bấm Đặt hàng là đồng ý), không type="email" (ô đang ẩn mang lỗi chặn gửi cả form — nhóm 12).
+  // 0125 (Khánh 18/11/2026): ô đánh dấu "Cần xuất hóa đơn đỏ" — không chọn sẵn, không bắt buộc. 26/12/2026 (hồ sơ thông báo
+  // website thương mại điện tử): thêm ô đồng ý ngay trên nút Đặt hàng — không chọn sẵn, BẮT BUỘC. Vẫn không radio, không
+  // type="email" (ô đang ẩn mang lỗi chặn gửi cả form — nhóm 12).
   const danhDau = HAI.flatMap(([, f]) => f.khuon.match(/<input[^>]*type="checkbox"[^>]*>/g) ?? []);
-  ok('Đúng một ô đánh dấu: name="xuat_hoa_don" value="co", không checked, không required; không radio, không type="email"',
-     danhDau.length === 1 && /name="xuat_hoa_don"/.test(danhDau[0]) && /value="co"/.test(danhDau[0]) && !/\schecked|required/.test(danhDau[0])
+  ok('Đúng hai ô đánh dấu, không ô nào chọn sẵn: name="xuat_hoa_don" value="co" không required; name="dong_y" value="co" required; không radio, không type="email"',
+     danhDau.length === 2 && /name="xuat_hoa_don"/.test(danhDau[0]) && /value="co"/.test(danhDau[0]) && !/\schecked|required/.test(danhDau[0])
+       && /name="dong_y"/.test(danhDau[1]) && /value="co"/.test(danhDau[1]) && /\srequired\s/.test(danhDau[1]) && !/\schecked/.test(danhDau[1])
        && HAI.every(([, f]) => !/type="(?:radio|email)"/.test(f.khuon)), danhDau.join(' | '));
-  // Khánh giao 16/11/2026 (hồ sơ thông báo website thương mại điện tử): sau câu đồng ý là ba link — Quyền riêng tư,
-  // Điều khoản, Đổi trả và hoàn tiền —, viết liền một dòng (compressHTML), đường dẫn đúng thứ tiếng.
-  ok('Câu cho biết họ tên, số điện thoại, địa chỉ dùng để gọi xác nhận và giao, kèm link Quyền riêng tư, Điều khoản, Đổi trả và hoàn tiền đúng thứ tiếng',
-     /\{traVnpay \? c\.dongYVnpay : c\.dongY\} \{c\.xemChinhSach\} <a href=\{duongQuyenRiengTu\}>\{c\.quyenRiengTu\}<\/a>, <a href=\{duongDieuKhoan\}>\{c\.dieuKhoan\}<\/a>, <a href=\{duongDoiTra\}>\{c\.doiTraHoanTien\}<\/a>\./.test(TRANG.khuon)
-       && /duongDanTuongUng\('\/quyen-rieng-tu', nn\)/.test(TRANG.dau)
-       && /duongDanTuongUng\(CHINH_SACH\.dieuKhoan\.duong, nn\)/.test(TRANG.dau) && /duongDanTuongUng\(CHINH_SACH\.doiTra\.duong, nn\)/.test(TRANG.dau)
+  // Câu nói rõ dùng thông tin để làm gì, rồi ô đồng ý có sáu link (test-cong-khai-chinh-sach.mjs nhóm 6 giữ từng link).
+  ok('Câu cho biết họ tên, số điện thoại, địa chỉ dùng để gọi xác nhận và giao, ngay trước ô đồng ý; link đúng thứ tiếng',
+     /<p class="mtv-ghi" data-cau-gui>\{traVnpay \? c\.dongYVnpay : c\.dongY\}<\/p>/.test(TRANG.khuon)
+       && TRANG.khuon.indexOf('data-cau-gui') < TRANG.khuon.indexOf('data-chinh-sach')
+       && /duongDanTuongUng\('\/quyen-rieng-tu', nn\)/.test(TRANG.dau) && /duongDanTuongUng\(CHINH_SACH\[k\]\.duong, nn\)/.test(TRANG.dau)
        && ['vi', 'en', 'ko'].every(nn => (cauCua('dongY')?.[nn]?.[0] ?? '').length > 20 && (cauCua('dongYVnpay')?.[nn]?.[0] ?? '').length > 20));
   // Hướng A (07/12/2026; bảng ảnh: src/lib/anh-goi.ts, nhóm 13 dưới đây, test-cong-khai-anh.mjs nhóm 5): thẻ có MỘT
   // <Anh> lấy id từ bảng anhGoi, khung 4:3, uuTien do trang chọn; gói không có ảnh thật thì khung trống aria-hidden
@@ -328,8 +329,8 @@ await nhom('6 · CÂU CHỮ: ĐÚNG SỰ THẬT, ĐỦ BA THỨ TIẾNG', async 
        && /결제하지 않아요/.test(cauCua('traTien')?.ko?.[0] ?? ''));
   ok('Nút Đặt hàng / Place order / 주문하기', JSON.stringify([cauCua('datHang')?.vi?.[0], cauCua('datHang')?.en?.[0], cauCua('datHang')?.ko?.[0]])
      === JSON.stringify(['Đặt hàng', 'Place order', '주문하기']));
-  ok('Phí giao, giờ giao, thuế: chữ chủ đã công bố thay câu mặc định; thuế chỉ khi đã công bố',
-     /\{giaoHang \?\? c\.phiGiaoMacDinh\}/.test(TRANG.khuon) && /\{gioGiao \?\? c\.gioGiaoMacDinh\}/.test(TRANG.khuon) && /\{thue && \(/.test(TRANG.khuon));
+  ok('Phí giao, giờ giao, thuế: chữ chủ đã công bố thay câu mặc định; chưa công bố chữ thuế thì chỉ nói "VAT đã gồm trong giá gói" khi CHO_TRONG.VAT nói vậy',
+     /\{giaoHang \?\? c\.phiGiaoMacDinh\}/.test(TRANG.khuon) && /\{gioGiao \?\? c\.gioGiaoMacDinh\}/.test(TRANG.khuon) && /\{\(thue \|\| daGomVat\) && \(<><dt>\{c\.dtThue\}<\/dt><dd>\{thue \?\? c\.thueDaGom\}<\/dd><\/>\)\}/.test(TRANG.khuon));
   ok('Hỏi đáp chỉ gồm câu chủ đã công bố (không câu mặc định); không câu nào thì không có khối',
      /\.filter\(\(x\): x is [^=]*=> x\[1\] !== null\)/.test(TRANG.dau) && /\{hoiDap\.length > 0 && \(/.test(TRANG.khuon)
        && /<div class="cau-hoi">/.test(TRANG.khuon) && /<BieuTuong ten="cong" class="bt-mo" \/><BieuTuong ten="tru" class="bt-dong" \/>/.test(TRANG.khuon));
@@ -602,10 +603,10 @@ await nhom('11 · ĐỢT 3: KHUÔN THẺ, GU, BA ĐIỀU, LỌC NHÓM, CỘT Đ�
        && /khoiDatDangHien = dangHien\.size > 0;/.test(s) && /for \(const k of khoiDat\) quan\.observe\(k\);/.test(s));
   const vt = t => TRANG.khuon.indexOf(t);
   const thuTu = ['id="chon-goi"', 'class="mtv-truoc-dat"', 'data-mtv-don>', 'id="dat-hang"', 'class="mtv-hoa-don"', 'class="mtv-chot"', 'data-chinh-sach', 'data-mtv-nut-dat', 'data-mtv-thanh'];
-  ok('DOM theo thứ tự đọc: lưới gói → ba điều, Trang → cột đơn → ô giao hàng → hóa đơn → điều kiện → câu đồng ý → nút Đặt hàng → thanh "Xem đơn" (điện thoại một cột đúng thứ tự đó)',
+  ok('DOM theo thứ tự đọc: lưới gói → ba điều, Trang → cột đơn → ô giao hàng → hóa đơn → điều kiện → ô đồng ý → nút Đặt hàng → thanh "Xem đơn" (điện thoại một cột đúng thứ tự đó)',
      thuTu.every(t => vt(t) > 0) && thuTu.every((t, i) => i === 0 || vt(thuTu[i - 1]) < vt(t)), thuTu.map(vt).join(' < '));
-  ok('Nút Đặt hàng là con trực tiếp cuối của khối điền (khối chứa nó khi dính đáy) và đứng sau câu đồng ý',
-     /<p class="mtv-ghi" data-chinh-sach>[^\n]*<\/p>\s*<\/div>\s*<div class="hang-nut mtv-nut-dat">\s*<button class="nut nut-chinh" type="submit" data-mtv-nut-dat>\{c\.datHang\}<\/button>\s*<\/div>\s*<\/div>\s*<\/form>/.test(TRANG.khuon));
+  ok('Nút Đặt hàng là con trực tiếp cuối của khối điền (khối chứa nó khi dính đáy) và đứng ngay sau ô đồng ý',
+     /<\/ul>\s*<\/div>\s*<\/div>\s*<\/div>\s*<div class="hang-nut mtv-nut-dat">\s*<button class="nut nut-chinh" type="submit" data-mtv-nut-dat>\{c\.datHang\}<\/button>\s*<\/div>\s*<\/div>\s*<\/form>/.test(TRANG.khuon));
 });
 
 // ===========================================================================
@@ -687,15 +688,15 @@ await nhom('13 · HƯỚNG A: ĐẦU TRANG, ẢNH THEO BẢNG, MỘT CHẠM, "XE
   const ba = khoa => ['vi', 'en', 'ko'].map(nn => cauCua(khoa)?.[nn]?.[0] ?? '');
 
   // Ba câu mới duy nhất của trang (brief U8 mục 11), đúng từng chữ; không gạch nối, không chữ cấm.
-  ok('Ba câu mới đúng chữ: «Bạn trả trước qua VNPay.», «Giá gói đã gồm phí giao, chưa gồm VAT.», «Xem đơn» — đủ en, ko; không gạch nối, không chữ cấm',
-     vi('danVnpay') === 'Bạn trả trước qua VNPay.' && vi('dongGia') === 'Giá gói đã gồm phí giao, chưa gồm VAT.' && vi('xemDon') === 'Xem đơn'
+  ok('Ba câu mới đúng chữ: «Bạn trả trước qua VNPay.», «Giá gói đã gồm phí giao và VAT.», «Xem đơn» — đủ en, ko; không gạch nối, không chữ cấm',
+     vi('danVnpay') === 'Bạn trả trước qua VNPay.' && vi('dongGia') === 'Giá gói đã gồm phí giao và VAT.' && vi('xemDon') === 'Xem đơn'
        && ['danVnpay', 'dongGia', 'xemDon'].every(x => ba(x).every(s => s.length > 1 && !/[-–—]/.test(s) && timChuoiCam(s).length === 0)),
      ['danVnpay', 'dongGia', 'xemDon'].map(x => ba(x).join(' / ')).join(' | '));
   ok('Đoạn dẫn: câu cũ, thêm «Bạn trả trước qua VNPay.» chỉ khi traVnpay, câu kim chi giữ điều kiện của nó',
      /<p class="dan">\{\[c\.dan, traVnpay \? c\.danVnpay : null, coKimChi \? c\.coKimChi : null\]\.filter\(Boolean\)\.join\(' '\)\}<\/p>/.test(k)
        && /Chọn gói, điền địa chỉ giao rồi bấm Đặt hàng\./.test(vi('dan')));
-  ok('Dòng giá chỉ khi dữ liệu của trang nói cả hai điều: có VNPay (giá gói đã gồm phí giao) VÀ dòng VAT công bố "chưa gồm VAT"',
-     /const coDongGia = traVnpay && \/chưa gồm VAT\/\.test\(CHO_TRONG\.VAT\.vi\);/.test(TRANG.dau)
+  ok('Dòng giá chỉ khi dữ liệu của trang nói cả hai điều: có VNPay (giá gói đã gồm phí giao) VÀ dòng VAT công bố "đã gồm VAT"',
+     /const daGomVat = \/đã gồm VAT\/\.test\(CHO_TRONG\.VAT\.vi\);\nconst coDongGia = traVnpay && daGomVat;/.test(TRANG.dau)
        && /\{coDongGia && \(<p class="mtv-dong-gia" data-mtv-dong-gia>\{c\.dongGia\}<\/p>\)\}/.test(k));
   const dau = /<section class="mo-dau-trang be-kem mtv-dau"[\s\S]*?<\/section>/.exec(k)?.[0] ?? '';
   ok('Đầu trang mở / tạm hết: h1, đoạn dẫn, dòng giá — không nút "Xem các gói", không câu giao hàng tóm tắt, không link nào',
