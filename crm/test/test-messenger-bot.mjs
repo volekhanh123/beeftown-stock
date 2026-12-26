@@ -277,9 +277,9 @@ await nhom('7 · CÂU KHÁCH HAY HỎI TRÊN TRANG', async () => {
   await hoi('mấy giờ đóng cửa', /23:00/);
   await hoi('gửi xe ở đâu ạ', /miễn phí ngay trước nhà hàng/);
   await hoi('có buffet không', /không có buffet/);
-  await hoi('giá bao nhiêu 1 người', /300\.000 đến 500\.000 đ\/người/);
+  await hoi('giá bao nhiêu 1 người', /300\.000 đến 500\.000 đ\/người ạ, chưa gồm VAT/);
   await hoi('thịt bò xuất xứ ở đâu', /nhờ nhân viên trả lời/);
-  await hoi('có ship không', /khay thịt mang về/, r => r.tin[0].message.attachment.payload.buttons[0].url === 'https://beeftown.vn/mua-thit-ve');
+  await hoi('có ship không', /giao tận nơi trong nội thành TP\.HCM[\s\S]*đã gồm phí giao, chưa gồm VAT[\s\S]*gọi hẹn giờ giao/, r => r.tin[0].message.attachment.payload.buttons[0].url === 'https://beeftown.vn/mua-thit-ve');
   await hoi('đặt bàn 12 người tối mai', /nhóm từ 9 người/);
   await hoi('Do you have an English menu?', /in English/, r => /\/en\/menu$/.test(r.tin[0].message.attachment.payload.buttons[0].url));
   await hoi('giá có đắt không em', /300\.000 đến 500\.000 đ\/người/);
@@ -334,6 +334,13 @@ await nhom('9 · CÂU CHỮ', async () => {
      web.includes('300.000 đến 500.000 đ/người') && M.CAU_BOT.giaNguoi.includes('300.000 đến 500.000 đ/người')
      && /miễn phí ngay trước nhà hàng/.test(web) && /miễn phí ngay trước nhà hàng/.test(M.CAU_BOT.guiXe)
      && /bãi bên cạnh có tính phí/.test(web) && /không phục vụ buffet/.test(web) && /không có buffet/.test(M.CAU_BOT.buffet));
+  const doc = f => readFileSync(join(GOC, 'web', 'src', f), 'utf8');
+  ok('Khớp trang Mua thịt về: giao tận nơi, giá gói đã gồm phí giao và chưa gồm VAT, trả trước, quán gọi hẹn giờ, khu vực giao',
+     /Giá gói đã gồm phí giao, chưa gồm VAT/.test(doc('components/TrangMuaThitVe.astro')) && /đã gồm phí giao, chưa gồm VAT/.test(M.CAU_BOT.mangVe)
+     && /Thịt bò Beeftown, giao tận nơi/.test(doc('components/TrangMuaThitVe.astro')) && /giao tận nơi/.test(M.CAU_BOT.mangVe)
+     && /Quán gọi hẹn giờ giao/.test(doc('components/TrangMuaThitVe.astro')) && /quán gọi hẹn giờ giao/.test(M.CAU_BOT.mangVe)
+     && /VUNG_GIAO: \{ vi: 'nội thành TP\.HCM'/.test(doc('lib/cho-trong.ts')) && /nội thành TP\.HCM/.test(M.CAU_BOT.mangVe)
+     && /VAT: \{ vi: 'giá gói chưa gồm VAT'/.test(doc('lib/cho-trong.ts')));
   const lo = LOG.filter(l => [KHACH, KHANH, LA, PAGE_TOKEN, APP_SECRET, KHOA_DB, '0933222111', '0912345678'].some(b => l.includes(b)));
   ok(`${LOG.length} câu log: không PSID, SĐT, token, khóa`, LOG.length > 0 && lo.length === 0, lo.slice(0, 2).join(' | '));
 });

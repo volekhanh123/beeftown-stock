@@ -691,10 +691,11 @@ export const CAU_BOT = {
   thucDonCo: 'Dạ em gửi menu Beeftown ạ. Riêng thịt bò thì mình chọn từng khay ở quầy, trên nhãn có ghi trọng lượng và giá, rồi nướng tại bàn.',
   thucDonXong: 'Dạ anh/chị xem menu nhé. Muốn em nhận đặt bàn thì anh/chị bấm "Đặt bàn" ạ.',
   thucDonChua: 'Dạ thực đơn đang được hoàn thiện ạ. Cần tư vấn món, anh/chị bấm "Gặp nhân viên" nhé.',
-  giaNguoi: 'Dạ khoảng 300.000 đến 500.000 đ/người ạ. Thịt bò tính tiền theo từng khay, trên nhãn ở quầy có ghi trọng lượng và giá nên lúc chọn là mình biết tiền rồi ạ.',
+  giaNguoi: 'Dạ khoảng 300.000 đến 500.000 đ/người ạ, chưa gồm VAT. Thịt bò tính tiền theo từng khay, trên nhãn ở quầy có ghi trọng lượng và giá nên lúc chọn là mình biết tiền rồi ạ.',
   buffet: 'Dạ Beeftown phục vụ gọi món, không có buffet ạ. Mình chọn từng khay thịt bò ở quầy, có ghi sẵn trọng lượng và giá, rồi gọi thêm món ăn và thức uống theo thực đơn.',
   guiXe: 'Dạ quán có chỗ gửi xe miễn phí ngay trước nhà hàng ạ. Chỗ có hạn, hết chỗ thì anh/chị gửi ở bãi bên cạnh, bãi này có tính phí.',
-  mangVe: 'Dạ Beeftown có bán khay thịt mang về ạ. Anh/chị xem và đặt ở đường dẫn bên dưới, hoặc bấm "Gặp nhân viên" để hỏi thêm nhé.',
+  mangVe: 'Dạ Beeftown có bán thịt bò giao tận nơi trong nội thành TP.HCM ạ. Giá gói trên web đã gồm phí giao, chưa gồm VAT. '
+    + 'Anh/chị chọn gói và trả trước ở đường dẫn bên dưới, rồi quán gọi hẹn giờ giao. Muốn ghé quán lấy thì anh/chị bấm "Gặp nhân viên" nhé.',
   nhanVienTraLoi: 'Dạ câu này em nhờ nhân viên trả lời anh/chị cho chính xác ạ. Nhân viên sẽ nhắn ngay tại đây nhé.',
   tiengAnh: 'Hi! I am Beeftown\'s automated assistant and I mostly speak Vietnamese. Our menu, opening hours and booking form are in English on the links below. '
     + 'Need a person? Tap "Gặp nhân viên" and our staff will reply here.',
@@ -1006,7 +1007,7 @@ function hieuYMenu(bd: string, khachMoi: boolean, nc: NguCanh): KetQuaBuoc {
   }
   if (/(^| )(huy|tra cuu|kiem tra|xem lai)( |$)/.test(bd) && /(dat ban|ban|ma)/.test(bd)) return batDauTraCuu(nc);
   if (/(mang ve|mang di|dem ve|mua ve|mua thit|giao hang|giao tan|(^| )ship( |$)|take ?away|delivery)/.test(bd)) {
-    return traLoi(CAU_BOT.mangVe, [{ loai: 'web', tieuDe: 'Xem khay thịt', url: `${web}/mua-thit-ve` }]);
+    return traLoi(CAU_BOT.mangVe, [{ loai: 'web', tieuDe: 'Xem và đặt thịt', url: `${web}/mua-thit-ve` }]);
   }
   // Bỏ dấu thì "đặt" và "đắt" cùng là "dat": một chữ "dat" đứng lẻ trong câu dài không tính là đặt bàn ("giá có đắt không").
   if (/(^| )(dat ban|dat cho|dat truoc|dat lich|dat tiec|giu ban|giu cho|book|booking)( |$)|^((em|anh|chi|minh|cho em|cho minh|cho anh|cho chi) )?((muon|can) )?dat( (nhe|nha|a))?$/.test(bd)) {
