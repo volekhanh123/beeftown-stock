@@ -631,6 +631,12 @@ function doKhiDungYen(conChay = []) {
   // Chép tay như ANH_THAT (crm/test/test-cong-khai-anh.mjs: ANH_KIEN_THUC).
   const ANH_HINH_BAI = new RegExp('/anh/(?:' + ['kt-thit-bo-mat-tam-thit', 'kt-thit-bo-mat-nhiet-do'].join('|')
     + ')-\\d+x\\d+-\\d+\\.(?:avif|webp)(?:$|[?#])');
+  // Ảnh chính của bài kiến thức (id bai-…, thư mục riêng /anh-bai/, 24 và 25/12/2026): ảnh chụp thật, minhHoa: false,
+  // không nhãn (Khánh 24/12/2026: "không cần ghi minh hoạ"). Đo như ảnh chụp thật. Chép tay như ANH_THAT
+  // (crm/test/test-cong-khai-anh.mjs: ANH_BAI_MANG_KHUNG, ANH_BAI_QUAN_KHUNG). Thiếu ở đây thì bài lên ngày nào, phép đo đỏ ngày đó.
+  const ANH_BAI = new RegExp('/anh-bai/(?:' + ['bai-uop-thit', 'bai-cac-phan-thit', 'bai-bo-tai', 'bai-nuong-han-quoc', 'bai-de-suon',
+    'bai-khay-diem-than', 'bai-ap-chao', 'bai-tu-mat', 'bai-loi-vai', 'bai-dau-than-va-than-ngoai'].join('|')
+    + ')-\\d+x\\d+-\\d+\\.(?:avif|webp)(?:$|[?#])');
   // Ảnh món của trang Thực đơn (24 id mon-menu-…, khung vuông): không nhãn trên ảnh, alt là tên món (ngắn).
   const ANH_MON_MENU = /\/anh\/mon-menu-[a-z-]+-1x1-\d+\.(?:avif|webp)(?:$|[?#])/;
   const NHAN_ANH = { vi: 'Ảnh minh họa', en: 'Illustrative image', ko: '연출 이미지' };
@@ -659,7 +665,7 @@ function doKhiDungYen(conChay = []) {
     if (trongOTrangChu || trongOGoi) { if (a.getAttribute('alt') !== '') kq.anh.push(`${ten}: ảnh trong ô ${trongOGoi ? 'gói' : 'món'} của trang chủ phải alt="" (tên đã là chữ của link)`); }
     else if ((a.getAttribute('alt') ?? '').trim().length < (laAnhMon ? 2 : 20)) kq.anh.push(`${ten}: alt quá ngắn hoặc rỗng${laAnhMon ? ' (ảnh món: alt là tên món)' : ''}`);
     const laHinhBai = ANH_HINH_BAI.test(a.getAttribute('src') ?? '');
-    if (ANH_THAT.test(a.getAttribute('src') ?? '') || laHinhBai || laAnhMon) {
+    if (ANH_THAT.test(a.getAttribute('src') ?? '') || ANH_BAI.test(a.getAttribute('src') ?? '') || laHinhBai || laAnhMon) {
       if (f.querySelector('figcaption.chu-thich-anh')) {
         kq.anh.push(laAnhMon ? `${ten}: ảnh món (trang Thực đơn, ô món trang chủ) mà có nhãn trên ảnh — trang ghi một dòng chung "Ảnh món là ảnh minh họa."`
           : `${ten}: ${laHinhBai ? 'hình số liệu của bài kiến thức' : 'ảnh chụp thật'} mà có nhãn "${NHAN_ANH[NGON_NGU]}" — nhãn chỉ dành cho ảnh AI giống thật`);

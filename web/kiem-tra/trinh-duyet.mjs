@@ -388,6 +388,14 @@ function doTrang() {
     ].filter(Boolean).join('\n'),
     // Cả HTML của trang — để đếm dòng pháp nhân và tìm địa chỉ khác ở chỗ không hiện thành chữ.
     htmlTrang: document.documentElement.outerHTML,
+    // Hai bài tổng hợp quán nướng (Khánh duyệt 25/12/2026, lên 01/01/2027): các khối chữ trong thân bài KHÔNG nhắc Beeftown — chúng ghi địa chỉ của quán
+    // khác. Phép đo địa chỉ bỏ đúng các khối này; đầu trang, chân trang, JSON-LD và khối nhắc Beeftown vẫn đo như mọi trang.
+    // doTrang chạy trong trình duyệt (page.evaluate) nên không thấy hằng của file: danh sách chép tay ở đây.
+    khoiQuanKhac: ['/kien-thuc/quan-nuong-quan-1', '/kien-thuc/quan-nuong-bo-mat-sai-gon'].includes(location.pathname)
+      ? [...document.querySelectorAll('main article :is(p, li, dd, dt, td, th, h2, h3, caption)')]
+        .filter(e => !/beeftown/i.test(e.innerText)).flatMap(e => [e.innerText, e.outerHTML]).filter(Boolean)
+        .sort((a, b) => b.length - a.length)
+      : [],
     diaChiJsonLd: (() => {
       try { return JSON.parse(document.querySelector('script[type="application/ld+json"]')?.textContent ?? 'null')?.address ?? null; }
       catch { return null; }
@@ -486,8 +494,9 @@ try {
         const phapNhan = dongPhapNhan(ngonNguCua(duong));
         // Chữ của trang sau khi bỏ dòng pháp nhân: tên đường / tên phường của địa chỉ khác tìm cả trong HTML thô,
         // số nhà và vế phường / quận chỉ tìm trong chữ khách đọc.
-        const chuKhongPhapNhan = boPhapNhan(them.chuCaTrang, phapNhan[2]);
-        const diaChiKhac = TEN_DIA_CHI_KHAC.tim(boPhapNhan(them.htmlTrang, phapNhan[2]))
+        const boQuanKhac = chuDo => them.khoiQuanKhac.reduce((c, k) => c.split(k).join('\n'), chuDo);
+        const chuKhongPhapNhan = boQuanKhac(boPhapNhan(them.chuCaTrang, phapNhan[2]));
+        const diaChiKhac = TEN_DIA_CHI_KHAC.tim(boQuanKhac(boPhapNhan(them.htmlTrang, phapNhan[2])))
           ?? TEN_DIA_CHI_KHAC.tim(chuKhongPhapNhan) ?? SO_NHA_KHAC.tim(chuKhongPhapNhan);
         const phuongQuan = PHUONG_QUAN.tim(chuKhongPhapNhan);
         const tot = [
