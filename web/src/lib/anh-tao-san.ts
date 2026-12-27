@@ -156,7 +156,7 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
     '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#4F4143' },
   },
   'bai-chon-thit': {
-    '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#9D5855' },
+    '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#E5808E' },
   },
   'bai-van-mo': {
     '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#B75457' },

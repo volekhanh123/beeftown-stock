@@ -17,8 +17,8 @@ export const BAI: BaiKienThuc = {
     loai: 'anh',
     anh: 'bai-chon-thit',
     khung: '3x2',
-    alt: 'Cận cảnh mặt thịt bò sống màu đỏ, thấy rõ thớ thịt chạy song song và vài đường mỡ trắng mảnh.',
-    nguonAnh: { tacGia: 'webandi', giayPhep: 'kho-anh-mien-phi', trangGoc: 'https://pixabay.com/photos/flesh-structure-raw-raw-meat-beef-1284176/', ngay: '2026-12-27' },
+    alt: 'Những miếng thịt bò sống cắt dày, màu đỏ tươi, có viền mỡ trắng, xếp sát nhau.',
+    nguonAnh: { tacGia: 'Cindie Hansen', giayPhep: 'kho-anh-mien-phi', trangGoc: 'https://unsplash.com/photos/close-up-photo-of-raw-meat-8IQlsHB2OS8', ngay: '2026-12-27' },
   },
   noiDung: [
     { loai: 'muc', id: 'thit-bo-tuoi-trong-nhu-the', chu: 'Thịt bò tươi trông như thế nào?' },

@@ -555,9 +555,9 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
   'bai-chon-thit': {
     minhHoa: false,
     alt: {
-      vi: 'Cận cảnh mặt thịt bò sống màu đỏ, thấy rõ thớ thịt chạy song song và vài đường mỡ trắng mảnh.',
-      en: 'Close-up of a red raw beef surface with clearly visible parallel grain and a few thin white lines of fat.',
-      ko: '붉은 생소고기 표면을 가까이 찍은 사진으로, 나란히 난 결과 가는 흰 지방 줄 몇 개가 또렷이 보여요.',
+      vi: 'Những miếng thịt bò sống cắt dày, màu đỏ tươi, có viền mỡ trắng, xếp sát nhau.',
+      en: 'Thick raw beef steaks, bright red with a white fat edge, laid close together.',
+      ko: '두툼하게 썬 생소고기가 선홍색을 띠고 흰 지방 테두리가 있으며, 서로 붙어 놓여 있어요.',
     },
   },
   'bai-van-mo': {

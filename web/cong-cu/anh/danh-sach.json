@@ -627,10 +627,10 @@
       }
     },
     "bai-chon-thit": {
-      "mo_ta": "Ảnh chính của bài Chọn thịt bò tươi thế nào (/kien-thuc/chon-thit-bo-tuoi): cận cảnh mặt thịt bò sống màu đỏ, thấy rõ thớ thịt và vài đường mỡ trắng mảnh.",
+      "mo_ta": "Ảnh chính của bài Chọn thịt bò tươi thế nào (/kien-thuc/chon-thit-bo-tuoi): những miếng thịt bò sống cắt dày, màu đỏ tươi, có viền mỡ trắng, xếp sát nhau.",
       "nguon": {
-        "tu": "Kho ảnh miễn phí, trang gốc https://pixabay.com/photos/flesh-structure-raw-raw-meat-beef-1284176/ (tác giả webandi); chụp bản hiện trên trang gốc bằng trình duyệt cloud ngày 27/12/2026, không tải bản gốc; cắt khung 3:2",
-        "cong_cu": "Ảnh chụp thật của người khác, Pixabay Content License cho dùng thương mại không cần ghi tên, kiểm trên trang của ảnh ngày 27/12/2026 — web/cong-cu/anh/NGUON-ANH-BAI.md; không qua công cụ tạo ảnh",
+        "tu": "Kho ảnh miễn phí, trang gốc https://unsplash.com/photos/close-up-photo-of-raw-meat-8IQlsHB2OS8 (tác giả Cindie Hansen); chụp bản hiện trên trang gốc bằng trình duyệt cloud ngày 27/12/2026, không tải bản gốc; cắt khung 3:2",
+        "cong_cu": "Ảnh chụp thật của người khác, Unsplash License cho dùng thương mại không cần ghi tên, kiểm trên trang của ảnh ngày 27/12/2026 — web/cong-cu/anh/NGUON-ANH-BAI.md; không qua công cụ tạo ảnh",
         "da_chon": "Khánh 24/12/2026: \"Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé\"; ảnh gửi anh xem cùng tài liệu đợt 3 ngày 27/12/2026"
       },
       "goc": "bai-chon-thit-3x2.png",
