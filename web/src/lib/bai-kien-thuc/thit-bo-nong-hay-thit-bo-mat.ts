@@ -22,6 +22,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Chưa chắc. Sau khi mổ, thớ thịt bò co cứng dần và cứng hẳn sau 12 đến 24 giờ; nếu nấu lúc thịt đang co cứng, bạn sẽ thấy thịt rất dai [Q20]. Thịt mềm lại khi enzyme trong thịt có thêm thời gian làm việc trong điều kiện lạnh, và đó cũng là quãng thời gian thịt bò mát được giữ lạnh và ủ [Q20][K21].',
   ngayDang: '2026-12-21',
   ngaySua: '2026-12-21',
+  duyet: { ngay: '2026-12-21', loi: 'Duyệt, bỏ câu vị chua' },
   anhChinh: {
     loai: 'so-lieu',
     anh: 'kt-thit-bo-mat-nhiet-do',

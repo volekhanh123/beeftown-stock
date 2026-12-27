@@ -832,12 +832,12 @@ await nhom('21 · CRON RIÊNG, HẾT GIỜ, WORKER', async () => {
      && sch.indexOf('CRON_BAO_DONG') < sch.indexOf('dongBoTatCa') && sch.indexOf('CRON_BAO_DONG') < sch.indexOf('guiZaloTatCa'));
   const t = readFileSync(join(GOC, 'web', 'wrangler.toml'), 'utf8');
   const crons = JSON.parse(t.match(/^crons = (\[.*\])$/m)?.[1] ?? '[]');
-  ok('wrangler.toml: đúng hai cron, cron báo động = CRON_BAO_DONG, lệch cron iPOS / Zalo',
-     crons.length === 2 && crons[0] === '*/5 * * * *' && crons[1] === CRON_BAO_DONG && CRON_BAO_DONG === '2-59/5 * * * *', JSON.stringify(crons));
+  ok('wrangler.toml: ba cron, cron báo động = CRON_BAO_DONG, lệch cron iPOS / Zalo; cron thứ ba báo IndexNow bài mới (lib/indexnow-bai-moi.ts)',
+     crons.length === 3 && crons[0] === '*/5 * * * *' && crons[1] === CRON_BAO_DONG && CRON_BAO_DONG === '2-59/5 * * * *' && crons[2] === '5 17 * * *', JSON.stringify(crons));
   const ban = join(GOC, 'web', 'dist', 'server', 'wrangler.json');
   if (existsSync(ban)) {
     const j = JSON.parse(readFileSync(ban, 'utf8'));
-    ok('Bản build (dist/server/wrangler.json) có cả hai cron', JSON.stringify(j.triggers?.crons) === JSON.stringify(crons), JSON.stringify(j.triggers));
+    ok('Bản build (dist/server/wrangler.json) có đủ các cron', JSON.stringify(j.triggers?.crons) === JSON.stringify(crons), JSON.stringify(j.triggers));
   } else {
     console.log('  (chưa build web — bỏ qua kiểm dist/server/wrangler.json)');
   }

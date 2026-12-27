@@ -115,7 +115,7 @@
  *       lượt trả từ bộ nhớ đệm, hay chỉ tra bộ nhớ đệm, không tính) — với Chromium (nghe Clear-Site-Data của trả lời kết
  *       thúc phiên: trang "xác nhận gửi lại form" của trình duyệt), với trình duyệt không nghe lệnh đó (giả bằng cookie:
  *       trang được xin lại bằng GET), và khi đã đăng nhập lại trước khi Quay lại (form cũ không chạy dưới phiên mới).
- *       Thịt bán mỗi ngày (/noi-bo/thit-ban, 0137) ở 390 và 320 px: chữ, số, giờ Việt Nam, không tràn ngang; ba nút Tiếng
+ *       Thịt bán mỗi ngày (/noi-bo/thit-ban, 0140) ở 390 và 320 px: chữ, số, giờ Việt Nam, không tràn ngang; ba nút Tiếng
  *       Việt, English, 한국어 đổi cả tên thịt và ngày, mở lại vẫn nhớ; database lỗi → "chưa đọc được", không số nào.
  *  18. Đổi ngày ở trang Đặt bàn (vi/en/ko; lịch riêng từng ngày của gia-supabase.mjs): gõ ngày bằng bàn phím, không bấm
  *       "Xem ngày này" → khung giờ của ngày đó hiện, không tải lại trang lần nào, con trỏ ở yên ô ngày; số người, họ tên,
@@ -3407,7 +3407,7 @@ try {
            trangThai.length === 4 && trangThai.every(s => / 200$/.test(s)), trangThai.join(' · '));
       }
 
-      // ---- Thịt bán mỗi ngày (0137): trang dựng thật, chữ và số đúng, không tràn ngang ở điện thoại hẹp nhất ----------
+      // ---- Thịt bán mỗi ngày (0140): trang dựng thật, chữ và số đúng, không tràn ngang ở điện thoại hẹp nhất ----------
       {
         const { c, t, loiJs } = await moTab();
         try {

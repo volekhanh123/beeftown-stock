@@ -466,7 +466,7 @@ await nhom('6 · HSTS VÀ CACHE-CONTROL', async () => {
     if (/^\S/.test(dong)) { dang = dong.trim(); khoi[dang] = {}; }
     else if (dang) { const i = dong.indexOf(':'); khoi[dang][dong.slice(0, i).trim().toLowerCase()] = dong.slice(i + 1).trim(); }
   }
-  for (const duong of ['/anh/*', '/thuong-hieu/*']) {
+  for (const duong of ['/anh/*', '/anh-bai/*', '/thuong-hieu/*']) {
     const cc = khoi[duong]?.['cache-control'] ?? '';
     const ma = Number(cc.match(/max-age=(\d+)/)?.[1]), swr = Number(cc.match(/stale-while-revalidate=(\d+)/)?.[1]);
     ok(`_headers ${duong}: public, max-age 1–7 ngày + stale-while-revalidate, KHÔNG immutable (tên file không băm), không max-age=0`,

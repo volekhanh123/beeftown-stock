@@ -35,7 +35,7 @@
  *      tao-co-anh.py, rồi thêm id vào các danh sách chép tay của crm/test/test-cong-khai-anh.mjs (ANH_DA_DAT, CO_GOC…).
  *      Ảnh đã có của trang khác (vd. ảnh khay phan-bo-… làm ảnh chính): không thêm ảnh mới, thêm các cỡ còn thiếu vào
  *      khung đó (danh sách cỡ là hợp của hai nơi; trình duyệt vẫn chọn theo sizes của từng trang).
- *      Ảnh mạng: chỉ ảnh công cộng, CC0 hoặc ảnh kho cho dùng thương mại không cần ghi tên; mỗi ảnh một dòng nguon_anh.csv
+ *      Ảnh mạng: chỉ ảnh công cộng, CC0 hoặc ảnh kho cho dùng thương mại không cần ghi tên; mỗi ảnh một dòng web/cong-cu/anh/NGUON-ANH-BAI.md
  *      của bài ngoài repo. Không ảnh CC BY, CC BY-SA, ảnh báo, ảnh đối thủ.
  *   3. Mỗi số lên bài: Claude mở nguồn gốc kiểm trước (kế hoạch mục 1), số mang mã nguồn [K5] trong chữ, nguồn có trong
  *      danh sách `nguon` của bài. kiemTraBai() bắt mã nguồn thiếu, nguồn không ai dẫn, gạch ngang, chữ cấm, ảnh chưa dựng.
@@ -48,7 +48,21 @@
  *      Mọi mẫu khác (wagyu, A5, giá, "ngon nhất"…) không đổi, kể cả trong câu có mã nguồn.
  *
  * NGÀY ĐĂNG LÀ NGÀY LÊN TRANG. Bài có ngayDang sau hôm nay (giờ Việt Nam, lib/gio-vn.ts) chưa lên: 404, không vào sitemap,
- * không vào danh sách. Nhờ vậy gộp bài trước ngày đăng cũng được.
+ * không vào danh sách. Nhờ vậy gộp bài trước ngày đăng cũng được: trang dựng theo từng lượt xem (output 'server'), nên tới
+ * 00:00 ngày đăng giờ Việt Nam bài tự lên, không cần deploy lại. Cron 00:05 (lib/indexnow-bai-moi.ts) báo IndexNow những
+ * bài lên trong ngày. Repo công khai: bài gộp sớm đọc được trên GitHub trước ngày đăng.
+ *
+ * CHỈ BÀI ĐÃ DUYỆT MỚI LÊN (23/12/2026, Khánh muốn đăng mỗi ngày và để web tự đăng). Bài không có `duyet` (ngày Khánh duyệt
+ * chữ và câu anh trả lời) không bao giờ lên, dù tới ngày đăng: gộp bản nháp vào main cũng không lộ ra trang. Ngày duyệt
+ * không sau ngày đăng. Chỉ ghi `duyet` khi Khánh đã đọc trọn chữ của đúng bản đó và trả lời duyệt.
+ *
+ * LINK SANG BÀI CHƯA LÊN: [chữ](/kien-thuc/<bài>) trỏ tới bài chưa tới ngày đăng (hay chưa duyệt) in thành chữ thường, tới
+ * ngày bài đó lên thì tự thành link (linkDaLen). Các bài trong cùng đợt dẫn chéo nhau được, không bao giờ trỏ tới 404.
+ *
+ * MÃ NGUỒN KHÔNG HIỆN CHO KHÁCH (23/12/2026, Khánh: "hạn chế đánh mấy cái như trích nguồn"). Chữ bài vẫn mang mã [K5] để
+ * kiemTraBai và bộ quét bản build kiểm số và số ngày ủ; trang không in mã thành chữ, chỉ in thẻ rỗng có data-nguon (khách,
+ * Google và trợ lý AI đọc HTML đều không thấy [K5]; bộ quét chu-hien-ra.mjs đổi thẻ lại thành mã). Khoảng trắng ngay trước
+ * mã bỏ theo (tachDongHien). Danh sách nguồn cuối bài vẫn hiện, không kèm mã; bảng không còn dòng "Nguồn:".
  */
 import { DANH_MUC_ANH, coAnh, duongDanAnh, type IdAnh } from './anh.ts';
 import type { CoAnh } from './anh-tao-san';
@@ -58,6 +72,20 @@ import { homNayVn, laNgayCoThat } from './gio-vn.ts';
 import { BAI as BAI_THIT_BO_MAT } from './bai-kien-thuc/thit-bo-mat-la-gi.ts';
 import { BAI as BAI_U_UOT } from './bai-kien-thuc/u-uot-thit-bo-la-gi.ts';
 import { BAI as BAI_THIT_NONG } from './bai-kien-thuc/thit-bo-nong-hay-thit-bo-mat.ts';
+import { BAI as BAI_PHAN_NAO_NGON } from './bai-kien-thuc/thit-bo-nuong-phan-nao-ngon.ts';
+import { BAI as BAI_MUC_CHIN } from './bai-kien-thuc/bo-nuong-tai-co-an-toan-khong.ts';
+import { BAI as BAI_UOP } from './bai-kien-thuc/cach-uop-thit-bo-nuong.ts';
+import { BAI as BAI_RA_DONG } from './bai-kien-thuc/ra-dong-thit-bo.ts';
+import { BAI as BAI_MAU_TIM } from './bai-kien-thuc/thit-bo-hut-chan-khong-mau-tim.ts';
+import { BAI as BAI_NUONG_HAN } from './bai-kien-thuc/an-thit-nuong-han-quoc.ts';
+import { BAI as BAI_DE_SUON } from './bai-kien-thuc/de-suon-bo.ts';
+import { BAI as BAI_DIEM_THAN } from './bai-kien-thuc/diem-than-bo.ts';
+import { BAI as BAI_NUONG_TAI_NHA } from './bai-kien-thuc/nuong-thit-bo-tai-nha.ts';
+import { BAI as BAI_NHAP_KHAU } from './bai-kien-thuc/thit-bo-nhap-khau-mat-va-dong.ts';
+import { BAI as BAI_LOI_VAI } from './bai-kien-thuc/loi-vai-bo.ts';
+import { BAI as BAI_DAU_THAN } from './bai-kien-thuc/dau-than-ngoai-va-than-ngoai.ts';
+import { BAI as BAI_TONG_HOP_Q1 } from './bai-kien-thuc/quan-nuong-quan-1.ts';
+import { BAI as BAI_TONG_HOP_BO_MAT } from './bai-kien-thuc/quan-nuong-bo-mat-sai-gon.ts';
 
 /** Đường dẫn của mục. Bài: `${DUONG_DAN_KIEN_THUC}/<duong>`. */
 export const DUONG_DAN_KIEN_THUC = '/kien-thuc';
@@ -106,7 +134,7 @@ export type GiayPhepAnh =
   | 'quan-dung'       // hình quán tự dựng: hình số liệu (chữ và số dựng bằng code, hình màu nước GPT vẽ không chữ)
   | 'cong-cong'       // tài sản công cộng (public domain), vd. ảnh của cơ quan Chính phủ Mỹ: kiểm từng ảnh
   | 'cc0'             // CC0 1.0
-  | 'kho-anh-mien-phi'; // ảnh kho cho dùng thương mại không cần ghi tên; tên kho và link chỉ ghi trong nguon_anh.csv
+  | 'kho-anh-mien-phi'; // ảnh kho cho dùng thương mại không cần ghi tên; tên kho và link chỉ ghi trong web/cong-cu/anh/NGUON-ANH-BAI.md
 
 /** Nguồn của một ảnh: nằm trong file bài, không in lên ảnh. */
 export interface NguonAnh {
@@ -170,6 +198,14 @@ export interface NguoiViet {
   url?: string;
 }
 
+/** Lần Khánh duyệt chữ của bài: ngày và câu anh trả lời (chép đúng chữ). */
+export interface DuyetBai {
+  /** Ngày Khánh duyệt, YYYY-MM-DD (giờ Việt Nam). */
+  ngay: string;
+  /** Câu Khánh trả lời khi duyệt, chép đúng chữ. */
+  loi: string;
+}
+
 export interface BaiKienThuc {
   /** Đường dẫn bài dưới /kien-thuc/: chữ thường không dấu, số, gạch nối. Không đổi sau khi đăng. */
   duong: string;
@@ -185,6 +221,8 @@ export interface BaiKienThuc {
   ngayDang: string;
   /** Ngày sửa nội dung gần nhất, YYYY-MM-DD, không trước ngày đăng. */
   ngaySua: string;
+  /** Khánh đã duyệt chữ bản này. Thiếu thì bài không bao giờ lên trang (baiDaDang). */
+  duyet?: DuyetBai;
   /** Người viết có tên. Bỏ trống thì tác giả là Beeftown. */
   nguoiViet?: NguoiViet;
   /** Hình đầu bài (og:image và image của Article). Bỏ trống thì lấy hình đầu tiên trong nội dung. */
@@ -198,11 +236,20 @@ export interface BaiKienThuc {
 // ---------------------------------------------------------------------------
 
 /** Mọi bài của mục, mỗi bài một file trong lib/bai-kien-thuc/ (thứ tự ở đây không quan trọng: baiDaDang tự xếp). */
-export const BAI_KIEN_THUC: readonly BaiKienThuc[] = [BAI_THIT_BO_MAT, BAI_U_UOT, BAI_THIT_NONG];
+export const BAI_KIEN_THUC: readonly BaiKienThuc[] = [
+  BAI_THIT_BO_MAT, BAI_U_UOT, BAI_THIT_NONG,
+  // Đợt 2 (26/12 đến 30/12/2026): Khánh duyệt chữ 23/12, mỗi bài tự lên lúc 0 giờ ngày đăng.
+  BAI_UOP, BAI_PHAN_NAO_NGON, BAI_MUC_CHIN, BAI_RA_DONG, BAI_MAU_TIM,
+  // Đợt 3 (Khánh 25/12/2026: mỗi ngày hai bài): mỗi ngày từ 26/12 đến 30/12 thêm một bài, ngày 31/12 hai bài. Bài nạc vai bò
+  // chưa vào: chờ quầy xác nhận khay nạc vai cắt từ miếng nào.
+  BAI_NUONG_HAN, BAI_DE_SUON, BAI_DIEM_THAN, BAI_NUONG_TAI_NHA, BAI_NHAP_KHAU, BAI_LOI_VAI, BAI_DAU_THAN,
+  // Hai bài tổng hợp quán nướng (Khánh 25/12/2026: "top các quán nướng quanh quận 1", "quán nướng bò tươi chill"), lên 01/01/2027.
+  BAI_TONG_HOP_Q1, BAI_TONG_HOP_BO_MAT,
+];
 
 /** Bài đã tới ngày đăng (giờ Việt Nam), mới nhất trước; cùng ngày thì theo tiêu đề. */
 export function baiDaDang(ds: readonly BaiKienThuc[] = BAI_KIEN_THUC, homNay: string = homNayVn()): BaiKienThuc[] {
-  return ds.filter(b => b.ngayDang <= homNay)
+  return ds.filter(b => b.duyet !== undefined && b.duyet.ngay <= homNay && b.ngayDang <= homNay)
     .sort((a, b) => (a.ngayDang === b.ngayDang ? a.tieuDe.localeCompare(b.tieuDe, 'vi') : a.ngayDang < b.ngayDang ? 1 : -1));
 }
 
@@ -214,6 +261,16 @@ export function timBai(duong: string | undefined, ds: readonly BaiKienThuc[] = B
 
 export function duongDanBai(bai: Pick<BaiKienThuc, 'duong'>): string {
   return `${DUONG_DAN_KIEN_THUC}/${bai.duong}`;
+}
+
+/**
+ * Link trong chữ bài đã lên được chưa: link tới một bài (/kien-thuc/<bài>, có thể kèm #neo) chỉ lên khi bài đó đã lên
+ * (baiDaDang); link khác (trang của web, https, #neo trong bài) luôn lên. DongKienThuc in link chưa lên thành chữ thường.
+ */
+export function linkDaLen(href: string, ds: readonly BaiKienThuc[] = BAI_KIEN_THUC, homNay: string = homNayVn()): boolean {
+  const duong = href.split('#')[0];
+  if (!duong.startsWith(`${DUONG_DAN_KIEN_THUC}/`)) return true;
+  return timBai(duong.slice(DUONG_DAN_KIEN_THUC.length + 1), ds, homNay) !== null;
 }
 
 /**
@@ -287,6 +344,18 @@ export function tachDong(chu: string): ManhDong[] {
   }
   if (i < chu.length) ra.push({ loai: 'chu', chu: chu.slice(i) });
   return ra;
+}
+
+/**
+ * Như tachDong, cho trang in ra (DongKienThuc): mã nguồn in trong thẻ hidden nên khoảng trắng đứng ngay trước mã sẽ thành
+ * khoảng trắng thừa trước dấu chấm ("âm 1,5°C ."). Bỏ khoảng trắng cuối của mảnh chữ đứng ngay trước mã; mảnh chỉ còn
+ * khoảng trắng (giữa hai mã) thì bỏ hẳn. Chữ sau mã giữ nguyên (" và…" vẫn có khoảng trắng của nó).
+ */
+export function tachDongHien(chu: string): ManhDong[] {
+  const ra = tachDong(chu);
+  return ra
+    .map((m, i) => (m.loai === 'chu' && ra[i + 1]?.loai === 'nguon' ? { loai: 'chu' as const, chu: m.chu.replace(/\s+$/u, '') } : m))
+    .filter(m => !(m.loai === 'chu' && m.chu === ''));
 }
 
 /** Neo của một nguồn trong danh sách nguồn: #nguon-k5. */
@@ -365,6 +434,11 @@ export function kiemTraBai(
   them(ngayThat(bai.ngayDang), `ngày đăng "${bai.ngayDang}" không phải ngày có thật dạng YYYY-MM-DD`);
   them(ngayThat(bai.ngaySua), `ngày sửa "${bai.ngaySua}" không phải ngày có thật dạng YYYY-MM-DD`);
   them(bai.ngaySua >= bai.ngayDang, 'ngày sửa trước ngày đăng');
+  if (bai.duyet) {
+    them(ngayThat(bai.duyet.ngay), `ngày duyệt "${bai.duyet.ngay}" không phải ngày có thật dạng YYYY-MM-DD`);
+    them(bai.duyet.ngay <= bai.ngayDang, 'ngày duyệt sau ngày đăng');
+    them(bai.duyet.loi.trim().length > 0, 'thiếu câu Khánh trả lời khi duyệt');
+  }
   if (bai.nguoiViet) {
     them(bai.nguoiViet.ten.trim().length > 0, 'người viết không có tên');
     them(!bai.nguoiViet.url || /^https:\/\//.test(bai.nguoiViet.url), 'link người viết phải là https');

@@ -179,8 +179,11 @@ await nhom('3 · CHỮ TRONG ĐOẠN: MÃ NGUỒN, LINK, NGOẶC VUÔNG THƯỜN
   ok('Ngày in kiểu Việt: 2026-12-05 → 05/12/2026', ngayKieuViet('2026-12-05') === '05/12/2026');
   const dong = doc(SRC, 'components', 'DongKienThuc.astro');
   ok('DongKienThuc.astro: cả dòng map viết trên MỘT dòng (compressHTML bỏ khoảng trắng cạnh thẻ nội dòng ở đầu, cuối dòng)',
-     /^\{tachDong\(chu\)\.map\(m => .*<a class="kt-ma" href=\{`#\$\{neoNguon\(m\.ma\)\}`\}.*<a href=\{m\.href\}>\{m\.chu\}<\/a>\)\}$/m.test(dong));
-  ok('Mã nguồn có tên cho trình đọc màn hình ("Nguồn K5")', dong.includes('aria-label={`${c.nguon} ${m.ma}`}'));
+     /^\{tachDongHien\(chu\)\.map\(m => .*<span class="kt-ma" data-nguon=\{m\.ma\}><\/span>.*linkDaLen\(m\.href\) \? <a href=\{m\.href\}>\{m\.chu\}<\/a> : m\.chu\)\}$/m.test(dong));
+  const bangSrc = doc(SRC, 'components', 'BangKienThuc.astro'), nguonSrc = doc(SRC, 'components', 'NguonKienThuc.astro');
+  ok('Mã nguồn không có trong HTML trả về (23/12/2026: Google và trợ lý AI đọc cả phần ẩn): thẻ mã rỗng, không link #nguon-…, không in [{m.ma}]; bảng không còn dòng "Nguồn:", danh sách nguồn không in mã',
+     !/<a class="kt-ma"/.test(dong) && !/\[\{m\.ma\}\]/.test(dong) && !/hidden/.test(dong.split('---').pop())
+       && !/kt-bang-nguon|bang\.nguon\.map/.test(bangSrc) && !/kt-ma-nguon|\[\{n\.ma\}\]/.test(nguonSrc));
 });
 
 // ===========================================================================
@@ -403,8 +406,16 @@ await nhom('9 · SỐ NGÀY Ủ: CÓ MÃ NGUỒN TRONG BÀI THÌ QUA, KHÔNG MÃ
      /laBaiKienThuc\(duong\)\s*\?\s*chuCamBaiKienThuc\(html\)\s*:\s*timChuoiCam\(chuHienRa\(boTienDaChot\(html, duong\)\)\)/.test(quetMa));
   ok('NguonKienThuc.astro: danh sách nguồn là <section class="kt-nguon">, mỗi dòng <li id={neoNguon(n.ma)}> (bộ quét đọc mã của bài từ neo này)',
      /<section class="kt-nguon"/.test(doc(SRC, 'components', 'NguonKienThuc.astro')) && /<li id=\{neoNguon\(n\.ma\)\}>/.test(doc(SRC, 'components', 'NguonKienThuc.astro')));
-  ok('DongKienThuc.astro: mã nguồn in thành chữ [K5] trong link tới #nguon-k5 (bộ quét thấy mã cùng câu)',
-     /href=\{`#\$\{neoNguon\(m\.ma\)\}`\}[^>]*>\[\{m\.ma\}\]<\/a>/.test(doc(SRC, 'components', 'DongKienThuc.astro')));
+  ok('DongKienThuc.astro: mã nguồn in thành thẻ rỗng <span class="kt-ma" data-nguon=…></span> (không có chữ [K5] trong HTML)',
+     /<span class="kt-ma" data-nguon=\{m\.ma\}><\/span>/.test(doc(SRC, 'components', 'DongKienThuc.astro')));
+  ok('Bản build, trang bài: thẻ mã rỗng cùng câu mở ngoại lệ (bộ quét đổi thẻ lại thành [B1])',
+     quet(trangBai('<p>Thịt được ủ ít nhất 2 tuần<span class="kt-ma" data-nguon="B1" data-astro-cid-y></span>.</p>'), '/kien-thuc/bai-mau').length === 0);
+  ok('Bản build, trang bài: thẻ mã của nguồn không có trong danh sách nguồn không mở ngoại lệ',
+     quet(trangBai('<p>Thịt được ủ ít nhất 2 tuần<span class="kt-ma" data-nguon="K9"></span>.</p>'), '/kien-thuc/bai-mau').length > 0);
+  ok('Bản build, trang bài: thẻ khác có data-nguon (không phải class kt-ma) không mở ngoại lệ',
+     quet(trangBai('<p>Thịt được ủ ít nhất 2 tuần<span class="khac" data-nguon="B1"></span>.</p>'), '/kien-thuc/bai-mau').length > 0);
+  ok('Bản build, trang bài: thẻ mã ở câu khác không mở ngoại lệ cho câu này',
+     quet(trangBai('<p>Thịt được ủ ít nhất 2 tuần.</p><p>Xem thêm<span class="kt-ma" data-nguon="B1"></span>.</p>'), '/kien-thuc/bai-mau').length > 0);
 
   // Thư mục hàm của trợ lý Trang giữ bản chép đúng từng byte (test-tro-ly-trang-ham.mjs): mẫu mới đi cùng.
   ok('Bản chép chuoi-cam.js của trợ lý Trang giống web/src/lib/chuoi-cam.js',
@@ -472,6 +483,82 @@ await nhom('10 · LINK TỚI MỤC TỪ TRANG KHÁC: CHÂN TRANG, MENU ĐẦU TR
   }
   ok('Chỉ ChanTrang.astro, DauTrang.astro và TrangPhanBo.astro đặt link tới mục (ngoài các trang của chính mục)',
      JSON.stringify(choLink.sort()) === JSON.stringify(['ChanTrang.astro', 'DauTrang.astro', 'TrangPhanBo.astro']), choLink.join(', '));
+});
+
+// ===========================================================================
+await nhom('11 · CHỈ BÀI ĐÃ DUYỆT MỚI TỰ LÊN; LINK SANG BÀI CHƯA LÊN; INDEXNOW NGÀY ĐĂNG (23/12/2026)', async () => {
+  const { linkDaLen } = kt;
+  const chuaDuyet = saoBaiMau(b => { b.duong = 'bai-chua-duyet'; delete b.duyet; return b; });
+  const ds = [BAI_MAU, chuaDuyet];
+  ok('Bài không có duyet: không bao giờ lên, kể cả sau ngày đăng (404, không danh sách, không sitemap)',
+     baiDaDang(ds, '2999-12-31').length === 1 && timBai('bai-chua-duyet', ds, '2999-12-31') === null
+       && !urlSitemapKienThuc('https://beeftown.vn', ds, '2999-12-31').some(u => u.includes('bai-chua-duyet')));
+  const dangChay = ['thit-bo-mat-la-gi', 'u-uot-thit-bo-la-gi', 'thit-bo-nong-hay-thit-bo-mat'];
+  ok('Ba bài đang chạy (đã duyệt 15/12 và 21/12/2026) có duyet: gộp cổng duyệt không gỡ bài nào khỏi trang',
+     dangChay.every(d => BAI_KIEN_THUC.find(b => b.duong === d)?.duyet?.loi.trim()) && dangChay.every(d => timBai(d, BAI_KIEN_THUC, '2026-12-23') !== null));
+  console.log(`  (bài chưa duyệt, chưa lên: ${BAI_KIEN_THUC.filter(b => !b.duyet).map(b => b.duong).join(', ') || 'không có'})`);
+  ok('kiemTraBai: ngày duyệt sau ngày đăng → lỗi', loiCua(saoBaiMau(b => { b.duyet = { ngay: '2026-12-20', loi: 'Duyệt' }; return b; })).some(l => l.includes('ngày duyệt sau ngày đăng')));
+  ok('kiemTraBai: ngày duyệt không có thật → lỗi', loiCua(saoBaiMau(b => { b.duyet = { ngay: '2026-02-31', loi: 'Duyệt' }; return b; })).some(l => l.includes('ngày duyệt')));
+  ok('kiemTraBai: thiếu câu trả lời khi duyệt → lỗi', loiCua(saoBaiMau(b => { b.duyet = { ngay: '2026-12-15', loi: ' ' }; return b; })).some(l => l.includes('câu Khánh trả lời')));
+  ok('kiemTraBai: bài nháp chưa duyệt vẫn kiểm được (không lỗi vì thiếu duyet)', loiCua(chuaDuyet, ds).length === 0, loiCua(chuaDuyet, ds).join('; '));
+
+  const mai = saoBaiMau(b => { b.duong = 'bai-ngay-mai'; b.ngayDang = '2026-12-16'; b.ngaySua = '2026-12-16'; return b; });
+  const ds2 = [BAI_MAU, mai, chuaDuyet];
+  ok('linkDaLen: link tới bài chưa tới ngày đăng → chưa lên; tới ngày → lên',
+     !linkDaLen('/kien-thuc/bai-ngay-mai', ds2, '2026-12-15') && linkDaLen('/kien-thuc/bai-ngay-mai', ds2, '2026-12-16'));
+  ok('linkDaLen: kèm #neo cũng xét theo bài; bài chưa duyệt không bao giờ lên', !linkDaLen('/kien-thuc/bai-ngay-mai#a', ds2, '2026-12-15') && !linkDaLen('/kien-thuc/bai-chua-duyet', ds2, '2999-12-31'));
+  ok('linkDaLen: trang khác, https và #neo trong bài luôn lên', linkDaLen('/phan-thit-bo', ds2, '2026-12-15') && linkDaLen('https://www.fsis.usda.gov/', ds2, '2026-12-15') && linkDaLen('#nguon-k5', ds2, '2026-12-15'));
+
+  const inb = await nap('indexnow-bai-moi.ts');
+  ok('CRON_BAI_MOI = "5 17 * * *" (00:05 giờ Việt Nam) và có trong wrangler.toml', inb.CRON_BAI_MOI === '5 17 * * *'
+     && JSON.parse(doc(WEB, 'wrangler.toml').match(/^crons = (\[.*\])$/m)?.[1] ?? '[]').includes(inb.CRON_BAI_MOI));
+  ok('Khóa IndexNow trùng cong-cu/indexnow.mjs và file công khai public/<khóa>.txt',
+     doc(WEB, 'cong-cu', 'indexnow.mjs').includes(`'${inb.KHOA_INDEXNOW}'`) && doc(WEB, 'public', `${inb.KHOA_INDEXNOW}.txt`).trim() === inb.KHOA_INDEXNOW);
+  ok('urlBaiMoi: chỉ bài lên đúng hôm nay cùng /kien-thuc; ngày khác rỗng; bài chưa duyệt không vào',
+     JSON.stringify(inb.urlBaiMoi('2026-12-16', ds2)) === JSON.stringify(['https://beeftown.vn/kien-thuc/bai-ngay-mai', 'https://beeftown.vn/kien-thuc'])
+       && inb.urlBaiMoi('2026-12-17', ds2).length === 0 && inb.urlBaiMoi('2026-12-15', [chuaDuyet]).length === 0);
+  const goi = [];
+  const fetchGia = trang => async (url, tc) => { goi.push({ url, body: JSON.parse(tc.body) }); return { status: trang.shift() }; };
+  const tl1 = await inb.baoIndexNowBaiMoi(fetchGia([202]), '2026-12-16', ds2);
+  ok('baoIndexNowBaiMoi: gửi api.indexnow.org một lần, đúng host, khóa, urlList', goi.length === 1 && goi[0].url === 'https://api.indexnow.org/indexnow'
+     && goi[0].body.host === 'beeftown.vn' && goi[0].body.key === inb.KHOA_INDEXNOW && goi[0].body.urlList.length === 2 && tl1.includes('đã nhận'));
+  goi.length = 0;
+  const tl2 = await inb.baoIndexNowBaiMoi(fetchGia([500, 200]), '2026-12-16', ds2);
+  ok('baoIndexNowBaiMoi: api.indexnow.org hỏng thì gửi www.bing.com/indexnow', goi.length === 2 && goi[1].url === 'https://www.bing.com/indexnow' && tl2.includes('www.bing.com'));
+  goi.length = 0;
+  const tl3 = await inb.baoIndexNowBaiMoi(fetchGia([]), '2026-12-17', ds2);
+  ok('baoIndexNowBaiMoi: không có bài mới thì không gửi gì', goi.length === 0 && tl3 === 'không có bài mới');
+  const tl4 = await inb.baoIndexNowBaiMoi(async () => { throw new Error('mạng'); }, '2026-12-16', ds2);
+  ok('baoIndexNowBaiMoi: lỗi mạng không ném ra ngoài', tl4.startsWith('không gửi được'));
+  const w = doc(SRC, 'worker.ts');
+  ok('worker.ts: cron bài mới chỉ chạy baoIndexNowBaiMoi (waitUntil) rồi dừng, trước hai việc cũ',
+     /if \(dieuKhien\?\.cron === CRON_BAI_MOI\) \{\s*ctx\.waitUntil\(baoIndexNowBaiMoi\(\)\);\s*return;\s*\}/.test(w)
+       && w.indexOf('CRON_BAI_MOI)') < w.indexOf('dongBoTatCa(env)'));
+});
+
+// ===========================================================================
+await nhom('12 · MÃ NGUỒN ẨN KHÔNG ĐỂ LẠI KHOẢNG TRẮNG TRƯỚC DẤU CÂU (23/12/2026)', async () => {
+  const { tachDongHien, chuKhachDoc } = kt;
+  const hien = chu => tachDongHien(chu).map(m => (m.loai === 'nguon' ? '' : m.chu)).join('');
+  const j = x => JSON.stringify(x);
+  ok('tachDongHien: "âm 1,5°C [V2]." → chữ hiện "âm 1,5°C." (mã vẫn còn, khoảng trắng trước mã bỏ)',
+     hien('âm 1,5°C [V2].') === 'âm 1,5°C.' && tachDongHien('âm 1,5°C [V2].').some(m => m.loai === 'nguon' && m.ma === 'V2'));
+  ok('tachDongHien: hai mã liền nhau "[Q45] [Q50]" → không còn mảnh chỉ có khoảng trắng',
+     j(tachDongHien('nghỉ 3 phút [Q45] [Q50].')) === j([{ loai: 'chu', chu: 'nghỉ 3 phút' }, { loai: 'nguon', ma: 'Q45' }, { loai: 'nguon', ma: 'Q50' }, { loai: 'chu', chu: '.' }]));
+  ok('tachDongHien: mã giữa câu giữ khoảng trắng của chữ sau ("abc [K5] và xyz" → "abc và xyz")', hien('abc [K5] và xyz') === 'abc và xyz');
+  ok('tachDongHien: link rồi mã → link giữ, khoảng trắng trước mã bỏ',
+     j(tachDongHien('[bài](/kien-thuc/a) [K5].').map(m => m.loai)) === j(['link', 'nguon', 'chu']));
+  ok('tachDongHien: đoạn không có mã giữ nguyên như tachDong', j(tachDongHien('Thịt mát, [chữ](/a) nhé.')) === j(tachDong('Thịt mát, [chữ](/a) nhé.')));
+  const loi = [];
+  for (const b of BAI_KIEN_THUC) {
+    for (const c of chuKhachDoc(b)) {
+      const h = hien(c);
+      if (/\s[.,;:!?)]/.test(h) || /\s{2,}/.test(h) || /\s$/.test(h)) loi.push(`${b.duong}: "${h.slice(0, 80)}"`);
+    }
+    for (const c of [b.tieuDe, b.moTa, b.tieuDeTrang ?? '']) if (/\[[A-Z]{1,3}\d{1,3}\]/.test(c)) loi.push(`${b.duong}: mã trong tiêu đề hay mô tả`);
+  }
+  ok(`Mọi bài (${BAI_KIEN_THUC.length}, cả bài chờ ngày đăng): chữ khách thấy không có khoảng trắng trước dấu câu, hai khoảng trắng liền, khoảng trắng cuối; tiêu đề, mô tả (thẻ mô tả, JSON-LD) không có mã`,
+     loi.length === 0, loi.slice(0, 5).join(' | '));
 });
 
 process.exit(ketThuc('BÀI KIẾN THỨC'));

@@ -170,7 +170,12 @@ await nhom('1 · KHÔNG FILE NÀO CỦA TRANG CÔNG KHAI CÒN ĐỊA CHỈ KHÁC
 
   const thay = timDong(FILE_CONG_KHAI, TEN_DIA_CHI_KHAC);
   const ngoaiLe = thay.filter(d => d.file === 'web/src/lib/chu.ts' && d.chu === DONG_PHAP_NHAN_TRONG_MA);
-  const sai = thay.filter(d => !ngoaiLe.includes(d));
+  // Bài tổng hợp quán nướng (Khánh duyệt 25/12/2026) ghi địa chỉ của QUÁN KHÁC: phường Cầu Ông Lãnh là tên phường mới
+  // của một phần Quận 1 cũ. Chỉ tha đúng tên đó, chỉ ở hai file này, và chỉ ở dòng không nhắc Beeftown.
+  const BAI_TONG_HOP = new Set(['web/src/lib/bai-kien-thuc/quan-nuong-quan-1.ts', 'web/src/lib/bai-kien-thuc/quan-nuong-bo-mat-sai-gon.ts']);
+  const quanKhac = thay.filter(d => BAI_TONG_HOP.has(d.file) && !/beeftown/i.test(d.chu)
+    && d.thay.every(t => /^C[aầ]u\s*[ÔO]ng\s*L[aã]nh$/iu.test(t)));
+  const sai = thay.filter(d => !ngoaiLe.includes(d) && !quanKhac.includes(d));
   ok('Không dòng nào ghi tên đường hay tên phường của địa chỉ khác (Hàm Nghi, Nguyễn Thái Học, Cầu Ông Lãnh, Võ Trường Toản, 49-BTT, phường Bình Trưng…)',
      sai.length === 0, `${sai.length} dòng: ${inDong(sai)}`);
   ok('Ngoại lệ duy nhất là ĐÚNG MỘT dòng: PHAP_NHAN.diaChi trong web/src/lib/chu.ts', ngoaiLe.length === 1,

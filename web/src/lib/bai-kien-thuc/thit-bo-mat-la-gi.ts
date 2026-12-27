@@ -25,6 +25,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Thịt bò mát là thịt được làm lạnh trong tối đa 48 giờ sau giết mổ, để điểm giữa chỗ dày nhất của khối thịt xuống dưới 7°C nhưng không thấp hơn âm 1,5°C [V2]. Khi không qua cấp đông, thịt tránh bước rã đông làm thoát dịch; ủ có kiểm soát còn giúp thịt mềm dần và mùi bò rõ hơn [K12][K5][B1].',
   ngayDang: '2026-12-15',
   ngaySua: '2026-12-15',
+  duyet: { ngay: '2026-12-15', loi: 'Duyệt rồi, đưa bài lên PR #277 nhé' },
   anhChinh: {
     loai: 'anh',
     anh: 'phan-bo-dau-than-ngoai',
