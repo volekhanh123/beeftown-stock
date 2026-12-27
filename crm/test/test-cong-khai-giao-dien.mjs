@@ -337,7 +337,7 @@ await nhom(`3 · BỘ LOGO 21/10/2026: ĐÚNG TẬP FILE, ${SVG.length} SVG SẠ
 });
 
 // ===========================================================================
-const THU_MUC_TAI_SAN = ['public/thuong-hieu', 'public/anh', 'cong-cu'].map(d => join(WEB, d));
+const THU_MUC_TAI_SAN = ['public/thuong-hieu', 'public/anh', 'public/anh-bai', 'cong-cu'].map(d => join(WEB, d));
 const BO_QUA = f => /(^|[\\/])(__pycache__|\.DS_Store)([\\/]|$)|\.pyc$/.test(f);
 
 await nhom('4 · TÊN FILE ASCII; ẢNH ĐỦ CỠ, ĐỦ ĐỊNH DẠNG, KHÔNG QUÁ NẶNG', async () => {
@@ -362,15 +362,17 @@ await nhom('4 · TÊN FILE ASCII; ẢNH ĐỦ CỠ, ĐỦ ĐỊNH DẠNG, KHÔNG
   }
   const thieu = can.filter(d => !existsSync(join(WEB, 'public', d)));
   const nang = can.filter(d => existsSync(join(WEB, 'public', d)) && statSync(join(WEB, 'public', d)).size > GIOI_HAN);
-  const tong = can.filter(d => existsSync(join(WEB, 'public', d))).reduce((s, d) => s + statSync(join(WEB, 'public', d)).size, 0);
-  const coSan = moiFile(THU_MUC_ANH).filter(f => !BO_QUA(f)).map(f => `/${tuGoc(f).replace(/^web\/public\//, '')}`);
+  // Hai thư mục, mỗi thư mục trần 8 MB riêng: /anh/ và /anh-bai/ (ảnh chính của bài kiến thức, 24/12/2026).
+  const tongCua = thuMuc => can.filter(d => d.startsWith(`/${thuMuc}/`) && existsSync(join(WEB, 'public', d))).reduce((s, d) => s + statSync(join(WEB, 'public', d)).size, 0);
+  const tong = Math.max(tongCua('anh'), tongCua('anh-bai'));
+  const coSan = [THU_MUC_ANH, join(WEB, 'public', 'anh-bai')].flatMap(moiFile).filter(f => !BO_QUA(f)).map(f => `/${tuGoc(f).replace(/^web\/public\//, '')}`);
   const thua = coSan.filter(d => !can.includes(d));
   ok(`anh-tao-san.ts: ${Object.keys(ANH_TAO_SAN).length} ảnh khai đúng (id có trong danh mục, đủ thông số)`, loi.length === 0, loi.join(' | '));
   ok(`Mỗi cỡ ảnh khai trong anh-tao-san.ts có đủ .avif và .webp trong web/public/anh (${can.length} file)`, thieu.length === 0,
      thieu.slice(0, 5).join(', '));
   ok('Mỗi file ảnh ≤ 300 KB', nang.length === 0, nang.map(d => `${d} ${(statSync(join(WEB, 'public', d)).size / 1024).toFixed(0)} KB`).join(', '));
-  ok('Tổng dung lượng ảnh ≤ 8 MB', tong <= 8 * 1024 * 1024, `${(tong / 1024 / 1024).toFixed(1)} MB`);
-  ok('Không file ảnh nào trong web/public/anh mà anh-tao-san.ts không khai (ảnh thừa, ảnh gốc lọt vào)', thua.length === 0,
+  ok('Tổng dung lượng ảnh ≤ 8 MB mỗi thư mục (/anh/, /anh-bai/)', tong <= 8 * 1024 * 1024, `${(tongCua('anh') / 1024 / 1024).toFixed(1)} MB · ${(tongCua('anh-bai') / 1024 / 1024).toFixed(1)} MB`);
+  ok('Không file ảnh nào trong web/public/anh và web/public/anh-bai mà anh-tao-san.ts không khai (ảnh thừa, ảnh gốc lọt vào)', thua.length === 0,
      thua.slice(0, 5).join(', '));
 });
 

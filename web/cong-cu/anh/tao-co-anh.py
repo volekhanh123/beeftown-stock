@@ -20,7 +20,8 @@ Nhiều thư mục ảnh gốc: tìm file gốc lần lượt trong từng thư 
     giờ lên trang.
 
 Đầu ra:
-  · web/public/anh/<id>-<khung>-<rộng>.avif và .webp — mỗi file ≤ 300 KB, cả thư mục ≤ 8 MB;
+  · web/public/anh/<id>-<khung>-<rộng>.avif và .webp — mỗi file ≤ 300 KB, cả thư mục ≤ 8 MB; ảnh của bài kiến thức (id
+    bắt đầu bằng "bai-") vào web/public/anh-bai/, cùng quy tắc, trần 8 MB riêng (24/12/2026);
   · web/src/lib/anh-tao-san.ts — danh sách cỡ đã dựng, component <Anh> đọc. Ảnh nào chưa có ở đây thì
     trang hiện KhungAnh thay vào, không bao giờ có thẻ <img> trỏ tới file không có.
 
@@ -58,7 +59,7 @@ Hai loại ảnh, hai đường:
   5. Dựng xong cả khung trong thư mục tạm rồi mới xóa file cũ của khung đó và chép file mới vào: chạy hỏng
      giữa chừng không để lại nửa bộ ảnh.
 
-anh-tao-san.ts luôn được ghi lại từ CHÍNH các file đang có trong public/anh (đọc lại từng file: đúng cỡ,
+anh-tao-san.ts luôn được ghi lại từ CHÍNH các file đang có trong public/anh và public/anh-bai (đọc lại từng file: đúng cỡ,
 không còn siêu dữ liệu, màu trung bình) — chạy hai lần cho cùng một kết quả, và --chi một ảnh không làm
 mất dòng của ảnh khác. Chạy đủ (không --chi) thì xóa luôn file của khung / ảnh không còn trong mục "anh"
 của danh-sach.json (ảnh chuyển sang "du_phong" cũng vậy).
@@ -84,6 +85,10 @@ from PIL import Image, ImageCms, ImageOps, ImageStat, features
 
 THU_MUC_WEB = Path(__file__).resolve().parents[2]
 THU_MUC_RA = THU_MUC_WEB / 'public' / 'anh'
+# Ảnh của bài kiến thức (id bắt đầu bằng "bai-", 24/12/2026): thư mục riêng, trần riêng 8 MB — thư mục ảnh chung đã gần
+# chạm trần. Cùng quy tắc file (≤ 300 KB, avif + webp, không siêu dữ liệu). src/lib/anh.ts thuMucAnh đọc cùng quy ước.
+THU_MUC_RA_BAI = THU_MUC_WEB / 'public' / 'anh-bai'
+TIEN_TO_ANH_BAI = 'bai-'
 FILE_TAO_SAN = THU_MUC_WEB / 'src' / 'lib' / 'anh-tao-san.ts'
 FILE_ID_ANH = THU_MUC_WEB / 'src' / 'lib' / 'anh.ts'
 FILE_DANH_SACH = Path(__file__).resolve().with_name('danh-sach.json')
@@ -108,6 +113,11 @@ CHAT_LUONG_TACH_NEN = {'avif': 40, 'webp': 60}
 CHAT_LUONG_ALPHA_WEBP = 50
 # Ảnh tách nền: điểm có độ đục từ mức này trở xuống (trên 255) coi như trong suốt khi tìm hộp bao phần có hình.
 NGUONG_ALPHA = 8
+
+def thu_muc_cua(id_anh):
+    """Thư mục xuất của một ảnh: public/anh-bai cho ảnh bài kiến thức (id "bai-…"), public/anh cho mọi ảnh khác."""
+    return THU_MUC_RA_BAI if id_anh.startswith(TIEN_TO_ANH_BAI) else THU_MUC_RA
+
 
 MAU_TEN_FILE = re.compile(r'^(?P<id>[a-z0-9]+(?:-[a-z0-9]+)*)-(?P<khung>\d+x\d+)-(?P<rong>\d+)\.(?P<duoi>avif|webp)$')
 MAU_ID = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
@@ -348,11 +358,12 @@ def ma_hoa(anh, duoi, bat_dau=None):
 
 
 def file_cua(id_anh, khung=None):
-    """File đã xuất của một ảnh (hoặc một khung của ảnh đó) trong public/anh."""
-    if not THU_MUC_RA.is_dir():
+    """File đã xuất của một ảnh (hoặc một khung của ảnh đó) trong thư mục của nó (public/anh hay public/anh-bai)."""
+    thu_muc = thu_muc_cua(id_anh)
+    if not thu_muc.is_dir():
         return []
     kq = []
-    for f in THU_MUC_RA.iterdir():
+    for f in thu_muc.iterdir():
         m = MAU_TEN_FILE.match(f.name)
         if m and m['id'] == id_anh and (khung is None or m['khung'] == khung):
             kq.append(f)
@@ -397,11 +408,12 @@ def dung_mot_khung(anh, id_anh, ten_khung, k, dong, tach_nen=None, chat_luong_ri
         if vuot:
             dong['loi'].append('vượt 300 KB ở chất lượng sàn, giữ nguyên bản cũ: ' + '; '.join(vuot))
             return
-        THU_MUC_RA.mkdir(parents=True, exist_ok=True)
+        thu_muc = thu_muc_cua(id_anh)
+        thu_muc.mkdir(parents=True, exist_ok=True)
         for cu in file_cua(id_anh, ten_khung):
             cu.unlink()
         for moi in sorted(tam.iterdir()):
-            shutil.copyfile(moi, THU_MUC_RA / moi.name)
+            shutil.copyfile(moi, thu_muc / moi.name)
     finally:
         shutil.rmtree(tam, ignore_errors=True)
 
@@ -567,10 +579,12 @@ def main():
             if MAU_TEN_FILE.match(f.name)['khung'] not in mo_ta['khung']:
                 f.unlink()
                 canh_bao.append(f'xóa {f.name} — khung không còn trong danh-sach.json')
-    if not tham_so.chi and THU_MUC_RA.is_dir():
-        for f in sorted(THU_MUC_RA.iterdir()):
+    for thu_muc in (THU_MUC_RA, THU_MUC_RA_BAI):
+        if tham_so.chi or not thu_muc.is_dir():
+            continue
+        for f in sorted(thu_muc.iterdir()):
             m = MAU_TEN_FILE.match(f.name)
-            if f.suffix in ('.avif', '.webp') and (not m or m['id'] not in danh_sach):
+            if f.suffix in ('.avif', '.webp') and (not m or m['id'] not in danh_sach or thu_muc_cua(m['id']) != thu_muc):
                 f.unlink()
                 canh_bao.append(f'xóa {f.name} — không thuộc ảnh nào trong mục "anh" của danh-sach.json')
 
@@ -598,9 +612,11 @@ def main():
     for h in hang:
         in_dong(h)
 
-    tong = sum(f.stat().st_size for f in THU_MUC_RA.iterdir() if f.suffix in ('.avif', '.webp')) if THU_MUC_RA.is_dir() else 0
-    so_file = len([f for f in THU_MUC_RA.iterdir() if f.suffix in ('.avif', '.webp')]) if THU_MUC_RA.is_dir() else 0
-    print(f'\npublic/anh: {so_file} file, tổng {tong / 1024 / 1024:.2f} MB (tối đa 8 MB)')
+    tong = {}
+    for thu_muc in (THU_MUC_RA, THU_MUC_RA_BAI):
+        tep = [f for f in thu_muc.iterdir() if f.suffix in ('.avif', '.webp')] if thu_muc.is_dir() else []
+        tong[thu_muc.name] = sum(f.stat().st_size for f in tep)
+        print(f'\npublic/{thu_muc.name}: {len(tep)} file, tổng {tong[thu_muc.name] / 1024 / 1024:.2f} MB (tối đa 8 MB)')
     print(f'anh-tao-san.ts: {"đã ghi lại" if da_doi else "không đổi"} — '
           f'{sum(len(v) for v in da_dung.values())} khung của {len(da_dung)} ảnh')
 
@@ -610,8 +626,9 @@ def main():
         for e in d['loi']:
             loi.append(f"{d['id']} / {d['khung']}: {e}")
     loi.extend(loi_doc_lai)
-    if tong > TOI_DA_TONG:
-        loi.append(f'public/anh tổng {tong / 1024 / 1024:.2f} MB — quá 8 MB: bớt bề rộng hoặc bớt khung trong danh-sach.json')
+    for ten, t in tong.items():
+        if t > TOI_DA_TONG:
+            loi.append(f'public/{ten} tổng {t / 1024 / 1024:.2f} MB — quá 8 MB: bớt bề rộng hoặc bớt khung trong danh-sach.json')
     for c in canh_bao:
         print(f'  cảnh báo: {c}')
     if du_phong:

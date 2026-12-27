@@ -1,5 +1,5 @@
 /**
- * BEEFTOWN — THỊT BÁN MỖI NGÀY (/noi-bo/thit-ban, migration 0137)
+ * BEEFTOWN — THỊT BÁN MỖI NGÀY (/noi-bo/thit-ban, migration 0140)
  * ===============================================================
  *
  *     node test/test-kho-thit-ban-ngay.mjs
@@ -12,7 +12,7 @@
  *   2. Đếm: dòng KG = một miếng, dù kho suy so_goi khác 1; cùng loại thịt nhiều cách viết tên gom một; hóa đơn hủy, món
  *      nấu, phí tẩm ướp không tính; miếng 0 đồng vẫn tính; món cân chưa ghép kho vẫn hiện; gói chưa có kg: "chưa rõ".
  *   3. Giờ Việt Nam: 23:50 và 00:10 thuộc hai ngày khác nhau; ngày không có thật, ngày mai → hôm nay.
- *   4. Mất mạng, chưa chạy 0137, lỗi 500: ném lỗi — trang nói "chưa đọc được", không bao giờ in số 0.
+ *   4. Mất mạng, chưa chạy 0140, lỗi 500: ném lỗi — trang nói "chưa đọc được", không bao giờ in số 0.
  *   5. Trang: chỉ xem (không POST), không tiền, câu đủ hai thứ tiếng, không JavaScript.
  */
 
@@ -26,7 +26,7 @@ const SRC = join(GOC, 'web', 'src');
 const TB = await import(pathToFileURL(join(SRC, 'lib', 'thit-ban.ts')).href);
 const { VAI_NGUOI } = await import(pathToFileURL(join(SRC, 'lib', 'dieu-huong-noi-bo.ts')).href);
 
-const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — THỊT BÁN MỖI NGÀY (0137)');
+const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — THỊT BÁN MỖI NGÀY (0140)');
 const { db, cnA, cnB, duoi, duoiAnon } = await dungDatabase();
 await themMayIpos(db, cnA, cnB);
 const clientCua = await taoClientPg({ db, duoi, duoiAnon });
@@ -156,7 +156,7 @@ await nhom('4 · ĐỌC QUA THƯ VIỆN WEB, MẤT MẠNG KHÔNG THÀNH SỐ 0',
   ok('Chủ (không gắn chi nhánh): chi nhánh đầu tiên', TB.tongNgay(c.mon).soMieng === 5);
   const nem = async f => { try { await f(); return null; } catch (e) { return e?.message ?? String(e); } };
   const gia = kq => ({ rpc: async () => kq });
-  ok('Chưa chạy 0137 (PGRST202): ném lỗi', await nem(() => TB.docThitBan(gia({ data: null, error: { message: 'Could not find the function', code: 'PGRST202' } }), 'x', '2026-12-22')) !== null);
+  ok('Chưa chạy 0140 (PGRST202): ném lỗi', await nem(() => TB.docThitBan(gia({ data: null, error: { message: 'Could not find the function', code: 'PGRST202' } }), 'x', '2026-12-22')) !== null);
   ok('Mất mạng (fetch ném): ném lỗi', await nem(() => TB.docThitBan({ rpc: async () => { throw new Error('fetch failed'); } }, 'x', '2026-12-22')) === 'fetch failed');
   ok('Trả lời rỗng hay sai ngày: ném lỗi, không thành "0 miếng"',
     await nem(() => TB.docThitBan(gia({ data: null, error: null }), 'x', '2026-12-22')) !== null

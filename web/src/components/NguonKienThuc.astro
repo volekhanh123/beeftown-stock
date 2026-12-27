@@ -2,7 +2,7 @@
 /**
  * DANH SÁCH NGUỒN CUỐI BÀI KIẾN THỨC (lib/kien-thuc.ts, NguonBai)
  *
- * Danh sách đánh số, mỗi dòng: mã nguồn [K5] trong thẻ hidden (23/12/2026: khách không thấy mã), tên tài liệu
+ * Danh sách đánh số, mỗi dòng (neo id="nguon-k5", không in mã, 23/12/2026): tên tài liệu
  * (<cite>, đúng thứ tiếng gốc, là link khi có), nơi phát hành, năm. Tên tài liệu là chữ của người khác: giữ nguyên, kể cả
  * gạch ngang trong số hiệu (kiemTraBai không soát gạch ngang ở đây). Cùng danh sách được khai trong JSON-LD (citation).
  */
@@ -17,7 +17,7 @@ const { nguon } = Astro.props;
     <h2 id="kt-h-nguon">{c.nguon}</h2>
     <ol>
       {nguon.map(n => (
-        <li id={neoNguon(n.ma)}><span class="kt-ma-nguon" hidden>[{n.ma}]</span> {n.lienKet ? <a href={n.lienKet}><cite lang={n.ngonNguTieuDe}>{n.tieuDe}</cite></a> : <cite lang={n.ngonNguTieuDe}>{n.tieuDe}</cite>}. {n.noiPhatHanh}, {n.nam}.</li>
+        <li id={neoNguon(n.ma)}>{n.lienKet ? <a href={n.lienKet}><cite lang={n.ngonNguTieuDe}>{n.tieuDe}</cite></a> : <cite lang={n.ngonNguTieuDe}>{n.tieuDe}</cite>}. {n.noiPhatHanh}, {n.nam}.</li>
       ))}
     </ol>
   </section>
@@ -30,7 +30,6 @@ const { nguon } = Astro.props;
   .kt-nguon ol { margin: 0; padding-left: 1.6em; font-size: var(--co-nho); }
   .kt-nguon li { margin-bottom: var(--k-3); max-width: 80ch; overflow-wrap: anywhere; scroll-margin-top: calc(var(--cao-dau) + 16px); }
   .kt-nguon li:target { background: var(--kem-am-sau); outline: 6px solid var(--kem-am-sau); }
-  .kt-ma-nguon { font-weight: 700; }
   .kt-nguon a { color: var(--chu-chinh); text-decoration: underline; text-underline-offset: .2em; }
   @media (hover: hover) { .kt-nguon a:hover { color: var(--nhan); } }
 </style>

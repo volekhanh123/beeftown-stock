@@ -3,8 +3,8 @@
  * BẢNG SỐ CỦA BÀI KIẾN THỨC (lib/kien-thuc.ts, BangSo)
  *
  * Bảng HTML thật (caption, thead, th scope) để Google và AI đọc được số: bảng so sánh trong bài, hoặc bảng chữ gập dưới
- * hình số liệu (HinhKienThuc.astro). Ô đầu mỗi hàng là tên hàng (th scope="row"). Dưới bảng: dòng "Nguồn: [K5] [K6]" ẩn
- * (hidden, 23/12/2026: khách không thấy mã; bộ quét bản build vẫn đọc). Điện thoại hẹp: bảng cuộn ngang trong khung của nó, trang không tràn.
+ * hình số liệu (HinhKienThuc.astro). Ô đầu mỗi hàng là tên hàng (th scope="row"). Nguồn của bảng (bang.nguon) chỉ để
+ * kiemTraBai soát, không in ra trang (23/12/2026: không còn dòng "Nguồn: [K5]" dưới bảng). Điện thoại hẹp: bảng cuộn ngang trong khung của nó, trang không tràn.
  */
 import type { BangSo } from '../lib/kien-thuc';
 import { CHU_KIEN_THUC as c } from '../lib/kien-thuc';
@@ -26,7 +26,6 @@ const { bang } = Astro.props;
     </tbody>
   </table>
 </div>
-<p class="kt-bang-nguon" hidden>{c.nguon}: <DongKienThuc chu={bang.nguon.map(ma => `[${ma}]`).join(' ')} /></p>
 
 <style>
   /* Bảng đọc được trên điện thoại: khung cuộn ngang khi bảng rộng hơn cột chữ (trang không tràn); vòng focus khi Tab vào. */
@@ -41,5 +40,4 @@ const { bang } = Astro.props;
   }
   .kt-bang tbody th, .kt-bang tbody td { padding: var(--k-3) var(--k-4) var(--k-3) 0; border-bottom: 1px solid var(--vien); text-align: left; vertical-align: top; }
   .kt-bang tbody th { font-weight: 700; }
-  .kt-bang-nguon { margin: var(--k-2) 0 0; font-size: var(--co-nho); color: var(--chu-phu); }
 </style>

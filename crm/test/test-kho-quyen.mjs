@@ -412,7 +412,7 @@ await nhom('8 · HÀM NỘI BỘ KHÔNG LỌT RA NGOÀI', async () => {
     'kho_ds_ncc_mat_hang', 'kho_luu_ncc_mat_hang',
     // 0112: lô nhập mua → NCC cho màn trả hàng (nhap hoặc ke_toan, không tiền)
     'kho_ncc_cua_lo',
-    // 0137: thịt bán mỗi ngày — bảy vai người của chi nhánh (kể cả thu ngân, marketing), không tiền
+    // 0140: thịt bán mỗi ngày — bảy vai người của chi nhánh (kể cả thu ngân, marketing), không tiền
     // (test-kho-thit-ban-ngay.mjs nhóm 1)
     'kho_thit_ban_ngay',
   ].sort();

@@ -156,13 +156,15 @@ const HET_KHOI = /<\/(?:p|li|h[1-6]|td|th|caption|figcaption|summary|dt|dd|div|s
 /** Danh sách nguồn cuối bài (components/NguonKienThuc.astro). */
 const DANH_SACH_NGUON = /<section\b[^>]*\bclass="[^"]*\bkt-nguon\b[^"]*"[^>]*>[\s\S]*?<\/section\s*>/i;
 const MA_NGUON_TRONG_CHU = /\[([A-Z]{1,3}\d{1,3})\]/g;
+/** Mã nguồn trang in thành thẻ rỗng (components/DongKienThuc.astro, 23/12/2026): đổi lại thành chữ [K5] trước khi quét. */
+const THE_MA_NGUON = /<span\b(?=[^>]*\bclass="kt-ma")[^>]*\bdata-nguon="([A-Z]{1,3}\d{1,3})"[^>]*>\s*<\/span\s*>/g;
 
 /** Chữ cấm của một bài kiến thức đã dựng (xem đầu file). Trả như timChuoiCam: rỗng là sạch. */
 export function chuCamBaiKienThuc(html) {
   const s = typeof html === 'string' ? html : '';
   const maNguon = [...s.matchAll(/\bid="nguon-([a-z0-9]+)"/g)].map(m => m[1].toUpperCase());
   const dsNguon = s.match(DANH_SACH_NGUON)?.[0] ?? '';
-  const than = s.replace(DANH_SACH_NGUON, ' ').replace(HET_KHOI, '$&\n');
+  const than = s.replace(DANH_SACH_NGUON, ' ').replace(THE_MA_NGUON, ' [$1]').replace(HET_KHOI, '$&\n');
   const chuNguon = chuHienRa(dsNguon).replace(MA_NGUON_TRONG_CHU, (ca, ma) => (maNguon.includes(ma) ? ' ' : ca));
   return [...timChuoiCamBai(chuHienRa(than), maNguon), ...timChuoiCam(chuNguon)];
 }

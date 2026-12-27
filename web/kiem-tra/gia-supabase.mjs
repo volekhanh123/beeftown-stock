@@ -755,12 +755,12 @@ const HAM = {
   tao_don_mua_thit: { thamSo: THAM_SO_DAT_HANG, batBuoc: THAM_SO_DAT_HANG.slice(0, 8) },
   // /noi-bo (0092): số đỏ trên menu kho. Chỉ người đăng nhập, đúng chi nhánh của mình.
   kho_dem_viec: { thamSo: ['p_chi_nhanh_id'], batBuoc: ['p_chi_nhanh_id'] },
-  // /noi-bo/thit-ban (0137): thịt bán một ngày.
+  // /noi-bo/thit-ban (0140): thịt bán một ngày.
   kho_thit_ban_ngay: { thamSo: ['p_chi_nhanh_id', 'p_ngay'], batBuoc: ['p_chi_nhanh_id'] },
 };
 
 /**
- * Thịt bán của một ngày giả (hình dạng kho_thit_ban_ngay, 0137): ngày CO_THIT có hai loại (một mức chưa rõ gram),
+ * Thịt bán của một ngày giả (hình dạng kho_thit_ban_ngay, 0140): ngày CO_THIT có hai loại (một mức chưa rõ gram),
  * ngày LOI trả 500, ngày khác chưa có hóa đơn.
  */
 export const THIT_BAN_THU = {
