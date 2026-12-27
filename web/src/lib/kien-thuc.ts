@@ -86,6 +86,10 @@ import { BAI as BAI_LOI_VAI } from './bai-kien-thuc/loi-vai-bo.ts';
 import { BAI as BAI_DAU_THAN } from './bai-kien-thuc/dau-than-ngoai-va-than-ngoai.ts';
 import { BAI as BAI_TONG_HOP_Q1 } from './bai-kien-thuc/quan-nuong-quan-1.ts';
 import { BAI as BAI_TONG_HOP_BO_MAT } from './bai-kien-thuc/quan-nuong-bo-mat-sai-gon.ts';
+import { BAI as BAI_TEN_PHAN_THIT } from './bai-kien-thuc/ten-cac-phan-thit-bo.ts';
+import { BAI as BAI_CHON_THIT } from './bai-kien-thuc/chon-thit-bo-tuoi.ts';
+import { BAI as BAI_VAN_MO } from './bai-kien-thuc/van-mo-thit-bo.ts';
+import { BAI as BAI_BO_AN_CO } from './bai-kien-thuc/bo-an-co-va-bo-an-ngu-coc.ts';
 
 /** Đường dẫn của mục. Bài: `${DUONG_DAN_KIEN_THUC}/<duong>`. */
 export const DUONG_DAN_KIEN_THUC = '/kien-thuc';
@@ -245,6 +249,9 @@ export const BAI_KIEN_THUC: readonly BaiKienThuc[] = [
   BAI_NUONG_HAN, BAI_DE_SUON, BAI_DIEM_THAN, BAI_NUONG_TAI_NHA, BAI_NHAP_KHAU, BAI_LOI_VAI, BAI_DAU_THAN,
   // Hai bài tổng hợp quán nướng (Khánh 25/12/2026: "top các quán nướng quanh quận 1", "quán nướng bò tươi chill"), lên 01/01/2027.
   BAI_TONG_HOP_Q1, BAI_TONG_HOP_BO_MAT,
+  // Đợt 4 (Khánh 27/12/2026: "Đẩy các bài viết GEO lên tiếp nhé"): 02/01/2027 tên các phần thịt bò và chọn thịt bò tươi,
+  // 03/01/2027 vân mỡ và bò ăn cỏ, bò ăn ngũ cốc. Lên trang chỉ khi có `duyet` (Khánh duyệt chữ và ảnh).
+  BAI_TEN_PHAN_THIT, BAI_CHON_THIT, BAI_VAN_MO, BAI_BO_AN_CO,
 ];
 
 /** Bài đã tới ngày đăng (giờ Việt Nam), mới nhất trước; cùng ngày thì theo tiêu đề. */
