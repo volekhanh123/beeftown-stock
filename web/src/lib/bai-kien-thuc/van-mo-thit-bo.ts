@@ -11,8 +11,9 @@ export const BAI: BaiKienThuc = {
   tieuDe: 'Vân mỡ thịt bò là gì? Thịt nhiều vân mỡ có ngon hơn không?',
   moTa: 'Vân mỡ là những đốm và sợi mỡ nhỏ xen trong phần nạc. Cách nhìn vân mỡ trên khay, chọn thịt theo khẩu vị và canh lửa khi nướng.',
   sapo: 'Vân mỡ thịt bò là những đốm và sợi mỡ nhỏ nằm xen trong phần nạc [Q240][Q129]. Thịt nhiều vân mỡ thường thơm, mềm và mọng nước hơn [Q240]. Nhưng đến một mức nào đó, thêm mỡ cũng không làm bạn thấy thịt ngon hơn bao nhiêu [Q252][K212].',
-  ngayDang: '2027-01-03',
-  ngaySua: '2027-01-03',
+  ngayDang: '2026-12-27',
+  ngaySua: '2026-12-27',
+  duyet: { ngay: '2026-12-27', loi: 'THU CI, khong phai loi duyet' },
   anhChinh: {
     loai: 'anh',
     anh: 'bai-van-mo',

@@ -11,8 +11,9 @@ export const BAI: BaiKienThuc = {
   tieuDe: 'Bò ăn cỏ và bò ăn ngũ cốc khác nhau thế nào?',
   moTa: 'Thịt bò ăn cỏ thường nạc hơn, mỡ hơi vàng. Thịt bò ăn ngũ cốc thường nhiều vân mỡ hơn. Hai loại khác nhau thế nào về vị và cách nướng?',
   sapo: 'Thịt bò ăn cỏ thường nạc hơn, còn thịt bò ăn ngũ cốc thường nhiều vân mỡ hơn [Q278]. Bò ăn cỏ được nuôi bằng cỏ đến khi xuất chuồng [Q269][Q262]. Bò ăn ngũ cốc cũng ăn cỏ phần lớn đời, chỉ được vỗ béo bằng ngũ cốc ở giai đoạn cuối [Q270][Q261].',
-  ngayDang: '2027-01-03',
-  ngaySua: '2027-01-03',
+  ngayDang: '2026-12-27',
+  ngaySua: '2026-12-27',
+  duyet: { ngay: '2026-12-27', loi: 'THU CI, khong phai loi duyet' },
   anhChinh: {
     loai: 'anh',
     anh: 'bai-bo-an-co',

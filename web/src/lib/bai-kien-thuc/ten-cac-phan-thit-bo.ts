@@ -11,8 +11,9 @@ export const BAI: BaiKienThuc = {
   tieuDe: 'Tên các phần thịt bò bằng tiếng Việt, tiếng Anh và tiếng Hàn',
   moTa: 'Tra tên các phần thịt bò bằng tiếng Việt, Anh và Hàn. Ribeye, striploin, sirloin, 갈비살, 안창살, 차돌박이 và 우삼겹 là phần nào?',
   sapo: 'Đầu thăn ngoại tiếng Anh là ribeye, tiếng Hàn là 꽃등심 [B2][Q200]. Dẻ sườn bò tiếng Anh là rib finger, tiếng Hàn là 갈비살 [B2][Q200]. Bạn có thể tra tên từng phần thịt và xem phần đó nằm ở đâu trong bảng dưới đây.',
-  ngayDang: '2027-01-02',
-  ngaySua: '2027-01-02',
+  ngayDang: '2026-12-27',
+  ngaySua: '2026-12-27',
+  duyet: { ngay: '2026-12-27', loi: 'THU CI, khong phai loi duyet' },
   anhChinh: {
     loai: 'anh',
     anh: 'bai-ten-phan-thit',

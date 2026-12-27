@@ -11,8 +11,9 @@ export const BAI: BaiKienThuc = {
   tieuDe: 'Cách chọn thịt bò tươi: nhìn mặt thịt, mỡ, mùi, độ đàn hồi và nhãn',
   moTa: 'Cách chọn thịt bò tươi qua màu nạc, màu mỡ, mùi và độ đàn hồi. Bạn nên xem gì trên nhãn và giữ lạnh thịt thế nào trên đường về?',
   sapo: 'Thịt bò tươi có bề mặt khô, không nhớt, không dính tay và không có mùi lạ [V130][V132]. Bạn ấn nhẹ rồi nhấc tay ra, mặt thịt không còn vết lõm [V132][V210]. Khi mua, ngoài màu thịt, bạn nhớ xem cả hạn dùng trên nhãn [Q174][Q62].',
-  ngayDang: '2027-01-02',
-  ngaySua: '2027-01-02',
+  ngayDang: '2026-12-27',
+  ngaySua: '2026-12-27',
+  duyet: { ngay: '2026-12-27', loi: 'THU CI, khong phai loi duyet' },
   anhChinh: {
     loai: 'anh',
     anh: 'bai-chon-thit',
