@@ -18,11 +18,15 @@
 --       Đóng ngay:                               update mess_cau_hinh set thu_den = null where id = 1;
 --   3 · mess_nhan_vien_tra_loi(psid): tin do Trang gửi (không phải bot) → bot im phut_tam_dung phút cho khách đó. Tin tự động
 --       của Meta (lời chào, tin vắng mặt, trả lời theo từ khóa) cũng tới như tin của Trang, nhưng tới trong vài giây sau tin
---       của khách — người thật không gõ kịp. Trong 8 giây sau tin khách thì không tính là nhân viên.
+--       của khách — người thật không gõ kịp. Trong 8 giây sau tin khách thì không tính là nhân viên, và khách chưa nhắn lần nào
+--       (lời chào quảng cáo tới trước tin đầu tiên) cũng không tính; trừ câu trả lời mẫu "menu" — câu đó chỉ nhân viên gửi.
+--   4 · MỘT KHÁCH MỘT LƯỢT: mess_nhan_luot(psid, tin) giữ lượt 45 giây và nhớ 20 tin gần nhất (chuỗi băm của mã tin).
+--       Meta giao lặp một tin → bỏ, khách không nhận hai câu trả lời; hai tin nhắn liền nhau → xử lý lần lượt, tin sau không
+--       ghi đè bước của tin trước. Xong thì mess_tra_luot; hàm chết giữa chừng thì lượt tự hết hạn.
 --
 -- Chạy file này KHÔNG bật gì: dang_bat giữ nguyên (đang false), thu_den null.
 -- Không thêm giá trị enum. Không câu raise exception mới. Không xóa dòng nào.
--- Dữ liệu cá nhân: như 0053 — chỉ chuỗi băm của PSID, không nội dung tin. Hai cột mới chỉ là mốc giờ.
+-- Dữ liệu cá nhân: như 0053 — chỉ chuỗi băm của PSID, không nội dung tin. Cột mới chỉ là mốc giờ và chuỗi băm của mã tin.
 -- Chỉ chạy lên production sau khi PR được gộp và Khánh đồng ý; chạy migration TRƯỚC, deploy Edge Function SAU.
 -- =============================================================================
 
@@ -33,7 +37,10 @@
 alter table mess_cau_hinh add column thu_den timestamptz;
 alter table mess_phien
   add column thu_den   timestamptz,
-  add column khach_luc timestamptz not null default now();
+  add column khach_luc timestamptz not null default now(),
+  add column giu_den   timestamptz,
+  add column tin_gan   text[] not null default '{}',
+  add constraint mess_phien_tin_gan check (cardinality(tin_gan) <= 20);
 
 comment on column mess_cau_hinh.thu_den is
   'Cho chạy thử bot tới mốc này (0138): ai nhắn câu mở thử thì được bot trả lời, kể cả khi dang_bat = false. Null = không cho thử.';
@@ -41,6 +48,10 @@ comment on column mess_phien.thu_den is
   'Khách này đang chạy thử bot tới mốc này (0138). Null = không thử.';
 comment on column mess_phien.khach_luc is
   'Lúc khách nhắn tin gần nhất mà bot trả lời (0138) — để phân biệt tin tự động của Meta với tin nhân viên gõ.';
+comment on column mess_phien.giu_den is
+  'Bot đang trả lời khách này, giữ lượt tới mốc này (0138) — tin sau chờ. Null = rảnh.';
+comment on column mess_phien.tin_gan is
+  'HMAC của mã 20 tin gần nhất bot đã nhận xử lý (0138) — để bỏ tin Meta giao lặp. Không phải nội dung tin.';
 
 
 -- =============================================================================
@@ -313,8 +324,78 @@ $$;
 
 
 -- =============================================================================
--- 4 · HAI RPC MÁY MỚI
+-- 4 · BỐN RPC MÁY MỚI
 -- =============================================================================
+-- Gọi sau mess_lay_phien, khi bot sắp trả lời. p_tin_bam = HMAC của mã tin (null: tin không có mã, không chặn lặp được).
+-- → { ok: true, phien } — phiên đọc lại sau khi giữ được lượt; phien = null là khách mới, chưa nhắn lần nào
+-- | { ok: false, ly_do: 'lap' (tin này đã nhận rồi) | 'ban' (lượt trước của khách này chưa xong — hỏi lại sau) }
+create or replace function mess_nhan_luot(p_psid_bam text, p_tin_bam text default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_p mess_phien;
+begin
+  if not mess_la_may() then
+    raise exception 'Chỉ tài khoản máy Messenger mới gọi được hàm này'
+      using errcode = 'insufficient_privilege';
+  end if;
+  perform mess_kiem_psid(p_psid_bam);
+  if p_tin_bam is not null then
+    perform mess_kiem_psid(p_tin_bam);
+  end if;
+
+  insert into mess_phien (psid_bam) values (p_psid_bam) on conflict (psid_bam) do nothing;
+  select * into v_p from mess_phien where psid_bam = p_psid_bam for update;
+
+  if p_tin_bam = any(v_p.tin_gan) then
+    return jsonb_build_object('ok', false, 'ly_do', 'lap');
+  end if;
+  if v_p.giu_den > now() then
+    return jsonb_build_object('ok', false, 'ly_do', 'ban');
+  end if;
+
+  update mess_phien
+  set giu_den = now() + interval '45 seconds',
+      tin_gan = case when p_tin_bam is null then tin_gan
+                     else (array_prepend(p_tin_bam, tin_gan))[1:20] end
+  where psid_bam = p_psid_bam;
+
+  -- Dòng vừa tạo ở mess_lay_phien, chưa tin nào được xử lý → với buocTiep là khách mới (chào hỏi).
+  return jsonb_build_object('ok', true, 'phien',
+    case when v_p.tin_gan = '{}' and v_p.buoc = 'menu' and v_p.du_lieu = '{}'::jsonb and v_p.tam_dung_den is null
+              and v_p.tra_cuu_sai = 0 and v_p.dat_ban_ngay is null
+         then null else mess_phien_json(v_p) end);
+end;
+$$;
+
+comment on function mess_nhan_luot(text, text) is
+  'Máy Messenger (0138): giữ lượt trả lời một khách trong 45 giây, bỏ tin Meta giao lặp. Xong thì mess_tra_luot.';
+
+-- Chỉ trả lượt của chính tin đó: lượt đã hết hạn và tin sau đang giữ thì không đụng.
+create or replace function mess_tra_luot(p_psid_bam text, p_tin_bam text default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not mess_la_may() then
+    raise exception 'Chỉ tài khoản máy Messenger mới gọi được hàm này'
+      using errcode = 'insufficient_privilege';
+  end if;
+  perform mess_kiem_psid(p_psid_bam);
+  update mess_phien set giu_den = null
+  where psid_bam = p_psid_bam and (p_tin_bam is null or tin_gan[1] = p_tin_bam);
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+comment on function mess_tra_luot(text, text) is
+  'Máy Messenger (0138): bot trả lời xong khách này, tin kế tiếp được xử lý ngay.';
+
 -- mess_thu(psid, true)  → { ok: true, thu_den } | { ok: false, ly_do: 'dang_bat' (bot đang bật cho mọi người, không cần thử)
 --                         | 'chua_mo' (chủ quán chưa mở chạy thử, hoặc đã hết hạn) }. Được thử thì bắt đầu lại từ menu, bỏ tạm dừng.
 -- mess_thu(psid, false) → { ok: true } — thôi thử; không có phiên cũng ok.
@@ -358,8 +439,10 @@ comment on function mess_thu(text, boolean) is
   'Máy Messenger (0138): bật / thôi chạy thử bot cho một khách. Chỉ bật được khi mess_cau_hinh.thu_den còn hạn và bot đang tắt.';
 
 -- → { tam_dung: true } bot im phut_tam_dung phút cho khách này
--- | { tam_dung: false, ly_do: 'bot_tat' (bot tắt, khách không chạy thử — không ghi gì) | 'tu_dong' (≤ 8 giây sau tin khách) }
-create or replace function mess_nhan_vien_tra_loi(p_psid_bam text)
+-- | { tam_dung: false, ly_do: 'bot_tat' (bot tắt, khách không chạy thử — không ghi gì) | 'tu_dong' (≤ 8 giây sau tin khách, hoặc
+--     khách chưa nhắn lần nào từ khi bot bật: lời chào của quảng cáo tới trước tin đầu tiên) }
+-- p_chac_chan = true: Edge Function nhận ra câu trả lời mẫu của nhân viên → im ngay, không xét 8 giây.
+create or replace function mess_nhan_vien_tra_loi(p_psid_bam text, p_chac_chan boolean default false)
 returns jsonb
 language plpgsql
 security definer
@@ -381,7 +464,7 @@ begin
   if not v_cfg.dang_bat and not mess_dang_thu(v_p.thu_den) then
     return jsonb_build_object('tam_dung', false, 'ly_do', 'bot_tat');
   end if;
-  if v_p.khach_luc > now() - interval '8 seconds' then
+  if p_chac_chan is not true and (v_p.psid_bam is null or v_p.khach_luc > now() - interval '8 seconds') then
     return jsonb_build_object('tam_dung', false, 'ly_do', 'tu_dong');
   end if;
 
@@ -393,8 +476,8 @@ begin
 end;
 $$;
 
-comment on function mess_nhan_vien_tra_loi(text) is
-  'Máy Messenger (0138): Trang vừa gửi tin không phải của bot → bot im cho khách đó. Bỏ qua khi bot tắt, và tin tự động của Meta (≤ 8 giây sau tin khách).';
+comment on function mess_nhan_vien_tra_loi(text, boolean) is
+  'Máy Messenger (0138): Trang vừa gửi tin không phải của bot → bot im cho khách đó. Bỏ qua khi bot tắt, và tin tự động của Meta (≤ 8 giây sau tin khách, hoặc trước tin đầu tiên của khách).';
 
 
 -- =============================================================================
@@ -403,14 +486,16 @@ comment on function mess_nhan_vien_tra_loi(text) is
 revoke execute on function mess_la_may() from public;
 revoke execute on function mess_dang_thu(timestamptz) from public;
 revoke execute on function mess_thu(text, boolean) from public;
-revoke execute on function mess_nhan_vien_tra_loi(text) from public;
+revoke execute on function mess_nhan_vien_tra_loi(text, boolean) from public;
+revoke execute on function mess_nhan_luot(text, text) from public;
+revoke execute on function mess_tra_luot(text, text) from public;
 do $$
 declare
   v_ham text;
 begin
-  -- Bốn hàm mới: anon và người đăng nhập không gọi được (0053: năm RPC cũ giữ nguyên quyền của authenticated).
+  -- Sáu hàm mới: anon và người đăng nhập không gọi được (0053: năm RPC cũ giữ nguyên quyền của authenticated).
   foreach v_ham in array array['mess_la_may()', 'mess_dang_thu(timestamptz)', 'mess_thu(text, boolean)',
-                               'mess_nhan_vien_tra_loi(text)'] loop
+                               'mess_nhan_vien_tra_loi(text, boolean)', 'mess_nhan_luot(text, text)', 'mess_tra_luot(text, text)'] loop
     if exists (select 1 from pg_roles where rolname = 'anon') then
       execute format('revoke execute on function %s from anon', v_ham);
     end if;
@@ -418,11 +503,12 @@ begin
       execute format('revoke execute on function %s from authenticated', v_ham);
     end if;
   end loop;
-  -- Bảy RPC mà Edge Function gọi.
+  -- Chín RPC mà Edge Function gọi.
   if exists (select 1 from pg_roles where rolname = 'service_role') then
     foreach v_ham in array array['mess_lay_phien(text)', 'mess_luu_phien(text, text, jsonb, integer)',
                                  'mess_ghi_tra_cuu(text, boolean)', 'mess_xin_dat_ban(text)', 'mess_ghi_su_kien(text, text)',
-                                 'mess_thu(text, boolean)', 'mess_nhan_vien_tra_loi(text)'] loop
+                                 'mess_thu(text, boolean)', 'mess_nhan_vien_tra_loi(text, boolean)',
+                                 'mess_nhan_luot(text, text)', 'mess_tra_luot(text, text)'] loop
       execute format('grant execute on function %s to service_role', v_ham);
     end loop;
   end if;

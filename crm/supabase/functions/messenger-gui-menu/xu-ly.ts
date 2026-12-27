@@ -104,6 +104,8 @@ export interface PhuThuoc {
   /** EdgeRuntime.waitUntil: trả 200 cho Meta ngay, gửi ảnh sau. Không có → gửi xong rồi mới trả. */
   chayNen?: ((p: Promise<unknown>) => void) | null;
   ghiLog?: (cau: string) => void;
+  /** Chờ một khoảng (bot.ts, chờ lượt trước của cùng khách). Kiểm thử thay bằng hàm không chờ thật. */
+  cho?: (ms: number) => Promise<void>;
 }
 
 /** Một tin "menu" của nhân viên. psid = khách nhận; mid = mã tin của nhân viên (khóa chặn gửi hai lần). */

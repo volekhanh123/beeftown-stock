@@ -7,9 +7,10 @@
  * Meta và Storage là giả (không mạng, không token thật); database là PGlite với mọi migration, gọi qua fetch giả đúng hai
  * vai mà hàm dùng: khóa service_role → vai service_role, khóa anon → vai anon. Theo 9 mục "xong":
  *
- *   1. quyen — hai RPC mới và hai hàm nội bộ: chỉ service_role; năm RPC cũ: service_role gọi được, vai người / anon / không
+ *   1. quyen — bốn RPC mới và hai hàm nội bộ: chỉ service_role; năm RPC cũ: service_role gọi được, vai người / anon / không
  *      phiên vẫn bị từ chối; webhook sai chữ ký không tới được bot.
- *   2. bam-hai-lan — bấm "Xác nhận" hai lần: một đặt bàn. Echo của chính bot không làm bot im.
+ *   2. bam-hai-lan — bấm "Xác nhận" hai lần: một đặt bàn. Meta giao lặp một tin: một câu trả lời. Hai tin nhắn liền nhau: xử lý
+ *      lần lượt, không mất bước nào (nhóm 6b). Echo của chính bot không làm bot im.
  *   3. gio-vn — không áp dụng ở đây: ngày giờ do buocTiep và lich_trong_theo_ma tính (test-messenger-web.mjs nhóm 8, 0131).
  *   4. chu-va-so — câu mở thử không phân biệt hoa thường, dấu; "đặt bàn 12 người" đọc đúng số; câu khách hay hỏi trên Trang.
  *   5. mat-mang — database hỏng, Meta từ chối, kho ảnh trống: không ném, không nói đã nhận khi chưa chắc.
@@ -51,7 +52,8 @@ const MAY_CU = [
   ['mess_lay_phien', `mess_lay_phien($1)`], ['mess_luu_phien', `mess_luu_phien($1, 'menu')`],
   ['mess_ghi_tra_cuu', `mess_ghi_tra_cuu($1, true)`], ['mess_xin_dat_ban', `mess_xin_dat_ban($1)`],
 ];
-const MAY_MOI = [['mess_thu', `mess_thu($1, true)`], ['mess_nhan_vien_tra_loi', `mess_nhan_vien_tra_loi($1)`]];
+const MAY_MOI = [['mess_thu', `mess_thu($1, true)`], ['mess_nhan_vien_tra_loi', `mess_nhan_vien_tra_loi($1)`],
+  ['mess_nhan_luot', `mess_nhan_luot($1, $1)`], ['mess_tra_luot', `mess_tra_luot($1, $1)`]];
 const NOI_BO = [['mess_la_may', `mess_la_may() and $1 <> ''`], ['mess_dang_thu', `mess_dang_thu(now()) and $1 <> ''`]];
 
 /** Chạy dưới vai service_role — vai của Edge Function. */
@@ -71,10 +73,10 @@ const lamLai = async () => { await db.query('delete from mess_phien'); await db.
 
 // ---- fetch giả: PostgREST trên PGlite, Storage, Meta ----
 const KIEU = { p_ngay: 'date', p_gio: 'time', p_so_khach: 'smallint', p_ip: 'inet', p_dong_y: 'boolean', p_thanh_cong: 'boolean',
-               p_du_lieu: 'jsonb', p_tam_dung_phut: 'integer', p_bat: 'boolean' };
+               p_du_lieu: 'jsonb', p_tam_dung_phut: 'integer', p_bat: 'boolean', p_chac_chan: 'boolean' };
 const TAP = new Set(['lich_trong_theo_ma', 'tao_dat_ban', 'chi_nhanh_cong_khai']);
 const LOG = [];
-function taoMay({ meta, storage, hongDb = () => false } = {}) {
+function taoMay({ meta, storage, hongDb = () => false, cho } = {}) {
   const goi = { rpc: [], gui: [], dangGo: 0 };
   let so = 0;
   const f = async (url, init = {}) => {
@@ -101,7 +103,7 @@ function taoMay({ meta, storage, hongDb = () => false } = {}) {
     throw new Error(`fetch lạ: ${u}`);
   };
   const pt = { appSecret: APP_SECRET, pageToken: PAGE_TOKEN, verifyToken: 'v'.repeat(40), urlDb: URL_DB, khoaDb: KHOA_DB, khoaAnon: KHOA_ANON,
-               bot: xuLyTinBot, fetch: f, ghiLog: c => LOG.push(c) };
+               bot: xuLyTinBot, fetch: f, ghiLog: c => LOG.push(c), cho: cho ?? (() => new Promise(x => setImmediate(x))) };
   const nhan = async (sk, { kenh = 'messaging', chuKy } = {}) => {
     const body = JSON.stringify({ object: 'page', entry: [{ id: 'P', time: 1, [kenh]: [sk] }] });
     const dau = goi.gui.length;
@@ -226,9 +228,11 @@ await nhom('5 · NHÂN VIÊN VÀ TIN TỰ ĐỘNG CỦA META', async () => {
   ok('Nhân viên gõ thật (echo ở standby) → bot im', (await phienCua(KHANH)).tam_dung_den > new Date() && (await m.nhan(tinCua(KHANH, 'menu'))).tin.length === 0);
   await m.nhan(tinCua(KHANH, 'thử bot'));
   ok('Tin khách ở standby (hộp thư đang giữ) → im', (await m.nhan(tinCua(KHANH, 'menu'), { kenh: 'standby' })).tin.length === 0);
-  await luiTinKhach();
+  // Nhân viên bấm câu mẫu ngay sau tin khách (dưới 8 giây) vẫn là nhân viên: câu đó Meta không tự gửi.
+  await m.nhan(tinCua(KHANH, 'thử bot'));
+  await m.nhan(tinCua(KHANH, 'địa chỉ'));
   const r = await m.nhan(echo(KHANH, `${CAU_MO_DAU_MENU}, mời anh xem`));
-  ok('Nhân viên gửi câu mẫu "menu" → phần gửi menu (0134) vẫn chạy, bot im', r.tin.length === 1 && r.tin[0].message.attachments.length === ANH.length
+  ok('Nhân viên gửi câu mẫu "menu" ngay sau tin khách → phần gửi menu (0134) vẫn chạy, bot im', r.tin.length === 1 && r.tin[0].message.attachments.length === ANH.length
      && (await phienCua(KHANH)).tam_dung_den > new Date(), r.chu);
 });
 
@@ -261,6 +265,58 @@ await nhom('6 · BẬT THẬT — đặt bàn thật qua Edge Function, bấm ha
   ok('Không lưu PSID thô', !JSON.stringify((await db.query('select * from mess_phien')).rows).includes(KHACH));
 });
 
+await nhom('6b · TIN GIAO LẶP, TIN LIỀN NHAU, LỜI CHÀO CỦA QUẢNG CÁO', async () => {
+  await lamLai();
+  await datCauHinh(true, null);
+  let m = taoMay();
+  // Quảng cáo bấm vào nhắn tin: Meta gửi lời chào TRƯỚC tin đầu tiên của khách.
+  await m.nhan(echo(LA, 'Chào anh/chị, Beeftown nghe ạ'));
+  ok('Lời chào tự động tới trước tin đầu tiên → không tạo phiên, không làm bot im', !(await phienCua(LA)));
+  let r = await m.nhan(tinCua(LA, 'alo'));
+  ok('…khách nhắn tin đầu → được chào như khách mới', /Chào anh\/chị! Beeftown/.test(r.chu), r.chu);
+
+  const tin = tinCua(KHACH, 'địa chỉ ở đâu');
+  ok('Tin gửi lần đầu → trả lời', (await m.nhan(tin)).tin.length === 1);
+  ok('Meta giao lại đúng tin đó → không trả lời lần hai', (await m.nhan(tin)).tin.length === 0);
+  const nut = { sender: { id: KHACH }, recipient: { id: 'P' }, timestamp: 1700000000000, postback: { title: 'Đặt bàn', payload: M.PAYLOAD.datBan } };
+  ok('Nút bấm không có mã tin: giao lại cũng không trả lời lần hai', (await m.nhan(nut)).tin.length === 1 && (await m.nhan(nut)).tin.length === 0);
+  ok('…bấm lại chính nút đó lúc khác → vẫn trả lời', (await m.nhan({ ...nut, timestamp: 1700000009000 })).tin.length === 1);
+  const p = await phienCua(KHACH);
+  ok('Mã tin lưu dạng băm, không lưu mã thật; xong việc thì trả lượt', p.tin_gan.length === 3 && p.tin_gan.every(x => /^[0-9a-f]{64}$/.test(x)) && p.giu_den === null, JSON.stringify(p));
+  for (let i = 0; i < 22; i++) await m.nhan(tinCua(KHACH, 'địa chỉ'));
+  ok('Chỉ nhớ 20 tin gần nhất', (await phienCua(KHACH)).tin_gan.length === 20);
+
+  // Hai tin liền nhau, hai lần gọi hàm chạy cùng lúc.
+  await db.query('delete from mess_phien');
+  await m.nhan(tinCua(KHACH, 'alo'));
+  await m.nhan(nutCua(KHACH, M.PAYLOAD.datBan));
+  const homNay = await mot(`select to_char((now() at time zone 'Asia/Ho_Chi_Minh')::date + 3, 'YYYY-MM-DD') as n`);
+  await db.query(`update mess_phien set buoc = 'dat_ten', du_lieu = $1`, [JSON.stringify({ ngay: homNay.n, gio: '19:00', so_khach: 2 })]);
+  await Promise.all([m.nhan(tinCua(KHACH, 'Lê Thị Hoa')), m.nhan(tinCua(KHACH, '0933222111'))]);
+  const sau = await phienCua(KHACH);
+  ok('Gửi tên và số điện thoại liền nhau → còn đủ cả hai, tới bước xác nhận', sau.buoc === 'dat_xac_nhan' && sau.du_lieu.ho_ten === 'Lê Thị Hoa' && sau.du_lieu.sdt === '0933222111', JSON.stringify(sau));
+
+  // Lượt trước chết giữa chừng: tin sau chờ, hết hạn thì trả lời.
+  await db.query(`update mess_phien set giu_den = now() + interval '45 seconds'`);
+  let lan = 0;
+  m = taoMay({ cho: async () => { if (++lan === 3) await db.query(`update mess_phien set giu_den = now() - interval '1 second'`); } });
+  r = await m.nhan(tinCua(KHACH, 'menu'));
+  ok('Lượt trước chưa xong → chờ rồi mới trả lời', lan === 3 && /em gửi menu Beeftown/.test(r.chu), `${lan} ${r.chu}`);
+  await db.query(`update mess_phien set giu_den = now() + interval '45 seconds'`);
+  m = taoMay({ cho: async () => {} });
+  ok('Lượt trước giữ mãi → bỏ cuộc, không treo', (await m.nhan(tinCua(KHACH, 'menu'))).tin.length === 0 && LOG.some(l => /chờ lượt quá lâu/.test(l)));
+  const bam = await bamPsid(KHACH, APP_SECRET);
+  await dichVu('select mess_tra_luot($1, $2)', [bam, 'b'.repeat(64)]);
+  ok('Tin khác trả lượt → không đụng lượt đang giữ', (await phienCua(KHACH)).giu_den > new Date());
+
+  // "thử bot" giao lặp.
+  await lamLai();
+  await datCauHinh(false, 24);
+  m = taoMay();
+  const thu = tinCua(KHANH, 'thử bot');
+  ok('"thử bot" giao lặp → một câu trả lời', (await m.nhan(thu)).tin.length === 1 && (await m.nhan(thu)).tin.length === 0);
+});
+
 await nhom('7 · CÂU KHÁCH HAY HỎI TRÊN TRANG', async () => {
   await lamLai();
   await datCauHinh(true, null);
@@ -286,6 +342,13 @@ await nhom('7 · CÂU KHÁCH HAY HỎI TRÊN TRANG', async () => {
   await hoi('cho xem mấy món nướng trong menu đi', /em gửi menu Beeftown/);
   await hoi('gia đình mình có con nhỏ', /Gặp nhân viên/);
   await hoi('mình muốn đặt', /đặt bàn ngày nào/);
+  await hoi('thôi', /./);
+  await hoi('đặt 4 người tối nay', /đặt bàn ngày nào/);
+  await hoi('thôi', /./);
+  await hoi('đặt 1 bàn tối mai', /đặt bàn ngày nào/);
+  await hoi('thôi', /./);
+  await hoi('tối nay giá có đắt không', /300\.000 đến 500\.000 đ\/người/);
+  await hoi('đặt bàn 6 người lớn 4 trẻ em', /nhóm từ 9 người/);
   await hoi('thôi', /./);
   await hoi('quán còn mở không', /23:00/);
   await hoi('có ghế em bé không', /Gặp nhân viên/);
@@ -317,6 +380,36 @@ await nhom('8 · HỎNG GIỮA CHỪNG', async () => {
   r = await tuChoi.nhan(tinCua(KHACH, 'địa chỉ'));
   ok('Meta từ chối → 200, thử đúng một lần, đếm lỗi', r.res.status === 200 && r.tin.length === 1
      && (await mot(`select dem from mess_thong_ke_ngay where loai = 'loi'`))?.dem >= 1);
+  const loiCuoi = async () => (await mot('select loi_cuoi from mess_cau_hinh where id = 1')).loi_cuoi ?? '';
+  ok('…câu lỗi của Meta nằm ở loi_cuoi (màn Bot Messenger và đèn sức khỏe đọc)', /Send API/.test(await loiCuoi()) && !(await loiCuoi()).includes(PAGE_TOKEN), await loiCuoi());
+  await db.query(`update mess_phien set buoc = 'menu', du_lieu = '{}'`);
+  await taoMay({ hongDb: ten => ten === 'mess_luu_phien' }).nhan(tinCua(KHACH, 'địa chỉ'));
+  ok('Không lưu được phiên → câu lỗi cũng nằm ở loi_cuoi', /không lưu được phiên/.test(await loiCuoi()), await loiCuoi());
+  await db.query(`update mess_phien set giu_den = null`);
+  await taoMay({ hongDb: ten => ten === 'noi_dung_cong_khai' }).nhan(tinCua(KHACH, 'địa chỉ'));
+  ok('Không đọc được thông tin quán → câu lỗi cũng nằm ở loi_cuoi', /không đọc được nội dung công khai/.test(await loiCuoi()), await loiCuoi());
+});
+
+await nhom('8b · TIN DÀI KHÔNG TREO HÀM; PHIÊN CŨ KHÔNG LÀM MẤT SỐ KHÁCH; TRẺ EM', async () => {
+  const nc = { bayGio: Date.now(), loiChao: '', phutTamDung: 60, biKhoa: false, capNhat: null, web: 'https://beeftown.vn' };
+  const dau = Date.now();
+  M.buocTiep({ buoc: 'menu', duLieu: {} }, { loai: 'tin', chu: `menu${' nhé em của quán'.repeat(120)} x` }, nc);
+  M.buocTiep({ buoc: 'menu', duLieu: {} }, { loai: 'tin', chu: `${'em ơi cho xem '.repeat(120)}x` }, nc);
+  ok('Tin dài lặp chữ → xong trong 1 giây', Date.now() - dau < 1000, `${Date.now() - dau} ms`);
+  const so = c => { const r = M.buocTiep({ buoc: 'menu', duLieu: {} }, { loai: 'tin', chu: c }, nc); return r.phien?.duLieu?.so_khach ?? 0; };
+  const mau = [['đặt bàn 4 người', 4], ['đặt bàn 4 người lớn 2 trẻ em', 6], ['đặt bàn 4 người lớn và 2 bé', 6], ['đặt bàn 4 người lớn và mấy bé', 0],
+    ['đặt bàn 4 người, 2 người ăn chay', 0], ['đặt bàn', 0], ['đặt 3 khách trưa mai', 3]];
+  for (const [c, n] of mau) ok(`"${c}" → ${n || 'hỏi số khách'}`, so(c) === n, String(so(c)));
+  for (const c of ['giá có đắt không', 'chỗ đậu xe đất rộng không', 'đắt quá', 'mai giá đắt hơn à']) {
+    const r = M.buocTiep({ buoc: 'menu', duLieu: {} }, { loai: 'tin', chu: c }, nc);
+    ok(`"${c}" → không coi là đặt bàn`, !/^dat_/.test(r.phien?.buoc ?? ''), r.phien?.buoc);
+  }
+  // Khách quay lại sau 2 ngày: phiên lưu lần trước đã cũ, số khách vừa nhắn phải còn khi có lịch trống.
+  const cu = { ...nc, capNhat: new Date(Date.now() - 2 * 864e5).toISOString() };
+  const b1 = M.buocTiep({ buoc: 'dat_ten', duLieu: { so_khach: 9 } }, { loai: 'tin', chu: 'đặt bàn 5 người' }, cu);
+  const tt = { formMo: true };
+  const b2 = M.buocTiep(b1.phien, { loai: 'ket_qua', kq: { goi: 'thong_tin', ok: true, muc: 'dat_ban', tt } }, cu);
+  ok('Phiên cũ + việc vừa chạy xong → còn số khách vừa nhắn, không về menu', b1.goi?.goi === 'thong_tin' && b2.phien?.duLieu?.so_khach === 5 && b2.phien.buoc === 'dat_ngay', JSON.stringify(b2.phien));
 });
 
 await nhom('9 · CÂU CHỮ', async () => {

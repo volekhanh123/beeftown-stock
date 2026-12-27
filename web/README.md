@@ -1050,10 +1050,14 @@ khách xin menu thì gửi kèm mọi ảnh trong `menu-messenger/`. `messenger.
    trong hộp thư.
 
 **Nhân viên trả lời** từ hộp thư Trang → bot im với khách đó (`phut_tam_dung`, mặc định 60 phút). Tin tự động của Meta (lời chào, tin
-vắng mặt, trả lời theo từ khóa) cũng tới như tin của Trang; tới trong 8 giây sau tin khách thì không tính là nhân viên. Khi bật
-thật nên **tắt** các tin tự động đó để khách không nhận hai câu.
+vắng mặt, trả lời theo từ khóa) cũng tới như tin của Trang; tới trong 8 giây sau tin khách, hay trước tin đầu tiên của khách (lời
+chào của quảng cáo), thì không tính là nhân viên. Câu trả lời mẫu "menu" luôn tính là nhân viên. Khi bật thật nên **tắt** các tin tự động đó để khách không nhận hai câu.
 
-**Bật cho khách thật** — theo thứ tự: Meta xác minh doanh nghiệp → App Review quyền `pages_messaging` (mục ở trên) → App chuyển
+**Một khách một lượt.** `mess_nhan_luot` giữ lượt 45 giây và nhớ mã (đã băm) của 20 tin gần nhất: Meta giao lặp một tin thì bỏ,
+hai tin nhắn liền nhau thì trả lời lần lượt. Lỗi khi trả lời (Meta từ chối, database hỏng) ghi câu lỗi vào
+`mess_cau_hinh.loi_cuoi`, đèn "Bot Messenger" trên bảng sức khỏe đọc ở đó.
+
+**Bật cho khách thật** — theo thứ tự: bản mới của trang Quyền riêng tư và Xóa dữ liệu đã lên web → Meta xác minh doanh nghiệp → App Review quyền `pages_messaging` (mục ở trên) → App chuyển
 **Live** → tắt tin tự động của Meta → chủ bật ở `/noi-bo/messenger`. Webhook của App cần đủ ba trường `messages`, `message_echoes`, `messaging_postbacks`.
 Nút "Cài nút Bắt đầu + menu Messenger" ở màn đó còn đi bằng bí mật Worker của đường cũ: chưa dùng được với đường này.
 

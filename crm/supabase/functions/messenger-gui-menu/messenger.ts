@@ -730,8 +730,11 @@ const GIOI_HAN_DAT_BAN = /^(Số điện thoại này đã có nhiều yêu cầ
 
 // "menu" không nằm ở đây: khách của quán nhắn "menu" là xin thực đơn (xem LENH_THUC_DON).
 const LENH_MENU = new Set(['bat dau', 'bat dau lai', 'start', 'restart', 've menu', 'quay lai', 'lam lai', 'get started']);
-/** Chỉ đúng những chữ này: gửi thực đơn ngay, kể cả đang ở giữa một việc khác. */
-const LENH_THUC_DON = /^(?:(?:xin|cho|gui|xem|coi|em|anh|chi|minh|quan|shop|ban|oi|a|nha|nhe|voi|cai) )*(?:menu|me nu|thuc don)(?: (?:a|ah|nha|nhe|voi|di|em|quan|shop|ban|oi|nhe em|cua quan|quan em))*$/;
+/**
+ * Chỉ đúng những chữ này: gửi thực đơn ngay, kể cả đang ở giữa một việc khác. Mỗi lựa chọn trong nhóm lặp là MỘT từ:
+ * thêm cụm hai từ mà từng từ đã có sẵn ("nhe em") là mỗi lần lặp nhân đôi số cách khớp, một tin dài treo cả hàm.
+ */
+const LENH_THUC_DON = /^(?:(?:xin|cho|gui|xem|coi|em|anh|chi|minh|quan|shop|ban|oi|a|nha|nhe|voi|cai) )*(?:menu|me nu|thuc don)(?: (?:a|ah|nha|nhe|voi|di|em|quan|shop|ban|oi|cua))*$/;
 const LENH_HUY = new Set(['huy', 'huy bo', 'thoi', 'dung', 'dung lai', 'thoat', 'cancel', 'stop', 'khong dat nua']);
 
 const qrMenu = (): NutNhanh[] => MENU_CHINH.map(m => ({ ...m }));
@@ -911,8 +914,9 @@ function chuanPhien(p: PhienBot | null, nc: NguCanh): PhienBot {
  * hoặc kết quả của việc (goi) mà bước trước yêu cầu.
  */
 export function buocTiep(phienVao: PhienBot | null, vao: DauVao, nc: NguCanh): KetQuaBuoc {
+  // Kết quả của việc vừa yêu cầu trong cùng lượt: phiên này vừa tạo ra, đừng xét "để quá lâu" theo giờ lưu của lần trước.
+  if (vao.loai === 'ket_qua') return xuLyKetQua(chuanPhien(phienVao, { ...nc, capNhat: null }), vao.kq, nc);
   const phien = chuanPhien(phienVao, nc);
-  if (vao.loai === 'ket_qua') return xuLyKetQua(phien, vao.kq, nc);
   if (vao.loai === 'nut' || vao.loai === 'postback') return xuLyNut(phien, vao.payload, nc);
   if (vao.loai === 'khac') {
     if (phien.buoc === 'menu') return veMenu([CAU_BOT.chiDocChu]);
@@ -988,15 +992,44 @@ export function buocTiep(phienVao: PhienBot | null, vao: DauVao, nc: NguCanh): K
       if (/^(khong|ko|no|thoi)$/.test(bd)) return xuLyNut(phien, PAYLOAD.huyKhong, nc);
       return hoiLai(phien, nc, CAU_BOT.chonNut);
     default:
-      return hieuYMenu(bd, phienVao === null, nc);
+      return hieuYMenu(bd, thuong, phienVao === null, nc);
   }
 }
 
 /** Khách nhắn tiếng Anh: chữ không có trong tiếng Việt bỏ dấu ("the", "book" thì có, nên không dùng). */
 const TIENG_ANH = /(^| )(table|reservation|reserve|english|opening|hours|address|where|how much|do you|are you|can i|can we|please|tonight|tomorrow|people|parking)( |$)/;
 
+/** Khách gọi thẳng đặt bàn: cụm rõ nghĩa ở bất cứ đâu, hoặc cả tin chỉ là "(mình muốn) đặt". */
+const XIN_DAT_BAN = /(^| )(dat ban|dat cho|dat truoc|dat lich|dat tiec|giu ban|giu cho|book|booking)( |$)|^((em|anh|chi|minh|cho em|cho minh|cho anh|cho chi) )?((muon|can) )?dat( (nhe|nha|a))?$/;
+/** Thứ đi cùng chữ "đặt" khi khách đặt bàn: số người, số bàn, ngày, giờ ("đặt 4 người tối nay", "đặt một bàn"). */
+const KEM_DAT_BAN = /(^| )(\d{1,3} ?(nguoi|khach|ng|pax|ban)|(mot|hai|ba|bon) ban|(toi|trua|chieu) (nay|mai|mot)|hom nay|ngay mai|mai|cuoi tuan|thu (hai|ba|tu|nam|sau|bay|[2-7])|chu nhat|\d{1,2} ?(h|g|gio)\d{0,2}|\d{1,2}:\d{2}|\d{1,2}[/-]\d{1,2})( |$)/;
+
+/**
+ * Khách đang xin đặt bàn? Bỏ dấu thì "đặt", "đắt", "đất" cùng là "dat": chữ "dat" đứng lẻ chỉ tính khi đi cùng số người,
+ * ngày hay giờ, và chữ gốc không viết "đắt" / "đất" ("tối nay giá có đắt không").
+ */
+function xinDatBan(bd: string, thuong: string): boolean {
+  if (XIN_DAT_BAN.test(bd)) return true;
+  if (!/(^| )dat( |$)/.test(bd) || /(^| )dat (khong|ko|hong|qua|lam|the|vay)( |$)/.test(bd)) return false;
+  if (/đắt|đất|đạt/.test(thuong) && !/đặt/.test(thuong)) return false;
+  return KEM_DAT_BAN.test(bd);
+}
+
+/**
+ * Số người trong câu. Một con số → số đó. Người lớn kèm trẻ em ("4 người lớn 2 trẻ em") → cộng lại, vì trẻ em cũng cần
+ * chỗ. Nhiều con số mà không rõ là cộng hay kể riêng ("4 người, 2 người ăn chay") → 0: để bot hỏi.
+ */
+function soNguoiTrongCau(bd: string): number {
+  const lon = [...bd.matchAll(/(?:^| )(\d{1,3}) ?(?:nguoi lon|nguoi|khach|ng|pax)(?=[ ,.;+&]|$)/g)].map(m => Number(m[1]));
+  const nho = [...bd.matchAll(/(?:^| )(\d{1,3}) ?(?:tre em|tre con|tre nho|tre|em be|be|chau|con nit)(?=[ ,.;+&]|$)/g)].map(m => Number(m[1]));
+  if (lon.length > 1 || nho.length > 1) return 0;
+  // Có nhắc trẻ em mà không ghi số ("4 người lớn và mấy bé"): chưa biết tổng.
+  if (!nho.length && lon.length && /(^| )(tre em|tre con|em be|may be|con nit|chau be|co be|va be)( |$)/.test(bd)) return 0;
+  return (lon[0] ?? 0) + (lon.length ? nho[0] ?? 0 : 0);
+}
+
 /** Chữ tự do ở menu: đoán việc khách muốn; không đoán được → lời chào / nhờ nhân viên. Thứ tự các dòng là thứ tự ưu tiên. */
-function hieuYMenu(bd: string, khachMoi: boolean, nc: NguCanh): KetQuaBuoc {
+function hieuYMenu(bd: string, thuong: string, khachMoi: boolean, nc: NguCanh): KetQuaBuoc {
   const web = nc.web.replace(/\/$/, '');
   if (TIENG_ANH.test(bd)) {
     return traLoi(CAU_BOT.tiengAnh, [
@@ -1009,11 +1042,9 @@ function hieuYMenu(bd: string, khachMoi: boolean, nc: NguCanh): KetQuaBuoc {
   if (/(mang ve|mang di|dem ve|mua ve|mua thit|giao hang|giao tan|(^| )ship( |$)|take ?away|delivery)/.test(bd)) {
     return traLoi(CAU_BOT.mangVe, [{ loai: 'web', tieuDe: 'Xem và đặt thịt', url: `${web}/mua-thit-ve` }]);
   }
-  // Bỏ dấu thì "đặt" và "đắt" cùng là "dat": một chữ "dat" đứng lẻ trong câu dài không tính là đặt bàn ("giá có đắt không").
-  if (/(^| )(dat ban|dat cho|dat truoc|dat lich|dat tiec|giu ban|giu cho|book|booking)( |$)|^((em|anh|chi|minh|cho em|cho minh|cho anh|cho chi) )?((muon|can) )?dat( (nhe|nha|a))?$/.test(bd)) {
+  if (xinDatBan(bd, thuong)) {
     // "đặt bàn 4 người" → khỏi hỏi lại số khách; "đặt bàn 12 người" → nhân viên ngay, không hỏi ngày giờ rồi mới từ chối.
-    const m = bd.match(/(?:^| )(\d{1,3}) ?(?:nguoi|khach|ng|pax)(?: |$)/);
-    const so = m ? Number(m[1]) : 0;
+    const so = soNguoiTrongCau(bd);
     if (so > KHACH_TOI_DA) return gapNhanVien(nc, CAU_BOT.nhomDong);
     return batDauDatBan(so >= 1 ? { so_khach: so } : {});
   }
