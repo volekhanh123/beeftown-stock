@@ -1,6 +1,6 @@
 /**
  * bai-19-van-mo-thit-bo (/kien-thuc/van-mo-thit-bo)
- * NHÁP, CHƯA DUYỆT. Chữ: Claude viết nháp (27/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (27/12), Claude soát
+ * ĐÃ DUYỆT. Chữ: Claude viết nháp (27/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (27/12), Claude soát
  * số và nguồn, đưa vào tài liệu đợt 3 cho Khánh đọc (27/12). Chỉ thêm `duyet` khi Khánh đã đọc trọn bản này và trả lời duyệt.
  * Lịch (Khánh 25/12/2026: mỗi ngày hai bài): bài lên lúc 0 giờ ngày 03/01/2027. Ảnh chính: web/cong-cu/anh/NGUON-ANH-BAI.md.
  */
@@ -13,6 +13,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Vân mỡ thịt bò là những đốm và sợi mỡ nhỏ nằm xen trong phần nạc [Q240][Q129]. Thịt nhiều vân mỡ thường thơm, mềm và mọng nước hơn [Q240]. Nhưng đến một mức nào đó, thêm mỡ cũng không làm bạn thấy thịt ngon hơn bao nhiêu [Q252][K212].',
   ngayDang: '2027-01-03',
   ngaySua: '2027-01-03',
+  duyet: { ngay: '2026-12-27', loi: 'Duyệt, gộp và deploy' },
   anhChinh: {
     loai: 'anh',
     anh: 'bai-van-mo',

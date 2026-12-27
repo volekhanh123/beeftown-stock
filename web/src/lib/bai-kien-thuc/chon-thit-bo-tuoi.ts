@@ -1,6 +1,6 @@
 /**
  * bai-18-chon-thit-bo-tuoi (/kien-thuc/chon-thit-bo-tuoi)
- * NHÁP, CHƯA DUYỆT. Chữ: Claude viết nháp (27/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (27/12), Claude soát
+ * ĐÃ DUYỆT. Chữ: Claude viết nháp (27/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (27/12), Claude soát
  * số và nguồn, đưa vào tài liệu đợt 3 cho Khánh đọc (27/12). Chỉ thêm `duyet` khi Khánh đã đọc trọn bản này và trả lời duyệt.
  * Lịch (Khánh 25/12/2026: mỗi ngày hai bài): bài lên lúc 0 giờ ngày 02/01/2027. Ảnh chính: web/cong-cu/anh/NGUON-ANH-BAI.md.
  */
@@ -13,6 +13,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Thịt bò tươi có bề mặt khô, không nhớt, không dính tay và không có mùi lạ [V130][V132]. Bạn ấn nhẹ rồi nhấc tay ra, mặt thịt không còn vết lõm [V132][V210]. Khi mua, ngoài màu thịt, bạn nhớ xem cả hạn dùng trên nhãn [Q174][Q62].',
   ngayDang: '2027-01-02',
   ngaySua: '2027-01-02',
+  duyet: { ngay: '2026-12-27', loi: 'Duyệt, gộp và deploy' },
   anhChinh: {
     loai: 'anh',
     anh: 'bai-chon-thit',

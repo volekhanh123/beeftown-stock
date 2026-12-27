@@ -1,6 +1,6 @@
 /**
  * bai-17-ten-cac-phan-thit-bo (/kien-thuc/ten-cac-phan-thit-bo)
- * NHÁP, CHƯA DUYỆT. Chữ: Claude viết nháp (27/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (27/12), Claude soát
+ * ĐÃ DUYỆT. Chữ: Claude viết nháp (27/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (27/12), Claude soát
  * số và nguồn, đưa vào tài liệu đợt 3 cho Khánh đọc (27/12). Chỉ thêm `duyet` khi Khánh đã đọc trọn bản này và trả lời duyệt.
  * Lịch (Khánh 25/12/2026: mỗi ngày hai bài): bài lên lúc 0 giờ ngày 02/01/2027. Ảnh chính: web/cong-cu/anh/NGUON-ANH-BAI.md.
  */
@@ -13,6 +13,7 @@ export const BAI: BaiKienThuc = {
   sapo: 'Đầu thăn ngoại tiếng Anh là ribeye, tiếng Hàn là 꽃등심 [B2][Q200]. Dẻ sườn bò tiếng Anh là rib finger, tiếng Hàn là 갈비살 [B2][Q200]. Bạn có thể tra tên từng phần thịt và xem phần đó nằm ở đâu trong bảng dưới đây.',
   ngayDang: '2027-01-02',
   ngaySua: '2027-01-02',
+  duyet: { ngay: '2026-12-27', loi: 'Duyệt, gộp và deploy' },
   anhChinh: {
     loai: 'anh',
     anh: 'bai-ten-phan-thit',
