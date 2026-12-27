@@ -613,6 +613,54 @@
       "khung": {
         "3x2": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
       }
+    },
+    "bai-ten-phan-thit": {
+      "mo_ta": "Ảnh chính của bài Tên các phần thịt bò bằng tiếng Việt, tiếng Anh và tiếng Hàn (/kien-thuc/ten-cac-phan-thit-bo): nhiều miếng thịt bò sống của các phần khác nhau xếp thành một hàng trên nền đá xám đậm, không có nhãn.",
+      "nguon": {
+        "tu": "Kho ảnh miễn phí, trang gốc https://unsplash.com/photos/a-group-of-raw-meats-laid-out-on-a-table-qXrrbHUzmkE (tác giả Sergey Kotenev); chụp bản hiện trên trang gốc bằng trình duyệt cloud ngày 27/12/2026, không tải bản gốc; cắt khung 3:2",
+        "cong_cu": "Ảnh chụp thật của người khác, Unsplash License cho dùng thương mại không cần ghi tên, kiểm trên trang của ảnh ngày 27/12/2026 — web/cong-cu/anh/NGUON-ANH-BAI.md; không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 24/12/2026: \"Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé\"; ảnh gửi anh xem cùng tài liệu đợt 3 ngày 27/12/2026"
+      },
+      "goc": "bai-ten-phan-thit-3x2.png",
+      "khung": {
+        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
+      }
+    },
+    "bai-chon-thit": {
+      "mo_ta": "Ảnh chính của bài Chọn thịt bò tươi thế nào (/kien-thuc/chon-thit-bo-tuoi): cận cảnh mặt thịt bò sống màu đỏ, thấy rõ thớ thịt và vài đường mỡ trắng mảnh.",
+      "nguon": {
+        "tu": "Kho ảnh miễn phí, trang gốc https://pixabay.com/photos/flesh-structure-raw-raw-meat-beef-1284176/ (tác giả webandi); chụp bản hiện trên trang gốc bằng trình duyệt cloud ngày 27/12/2026, không tải bản gốc; cắt khung 3:2",
+        "cong_cu": "Ảnh chụp thật của người khác, Pixabay Content License cho dùng thương mại không cần ghi tên, kiểm trên trang của ảnh ngày 27/12/2026 — web/cong-cu/anh/NGUON-ANH-BAI.md; không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 24/12/2026: \"Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé\"; ảnh gửi anh xem cùng tài liệu đợt 3 ngày 27/12/2026"
+      },
+      "goc": "bai-chon-thit-3x2.png",
+      "khung": {
+        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
+      }
+    },
+    "bai-van-mo": {
+      "mo_ta": "Ảnh chính của bài Vân mỡ thịt bò là gì (/kien-thuc/van-mo-thit-bo): nhiều miếng thịt bò sống cắt khối trên đĩa trắng, mặt thịt đỏ có vân mỡ trắng đan dày.",
+      "nguon": {
+        "tu": "Kho ảnh miễn phí, trang gốc https://pixabay.com/photos/beef-korean-food-sirloin-263252/ (tác giả joon2079); chụp bản hiện trên trang gốc bằng trình duyệt cloud ngày 27/12/2026, không tải bản gốc; cắt khung 3:2",
+        "cong_cu": "Ảnh chụp thật của người khác, Pixabay Content License cho dùng thương mại không cần ghi tên, kiểm trên trang của ảnh ngày 27/12/2026 — web/cong-cu/anh/NGUON-ANH-BAI.md; không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 24/12/2026: \"Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé\"; ảnh gửi anh xem cùng tài liệu đợt 3 ngày 27/12/2026"
+      },
+      "goc": "bai-van-mo-3x2.png",
+      "khung": {
+        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
+      }
+    },
+    "bai-bo-an-co": {
+      "mo_ta": "Ảnh chính của bài Bò ăn cỏ và bò ăn ngũ cốc (/kien-thuc/bo-an-co-va-bo-an-ngu-coc): ba con bò gặm cỏ trên đồng cỏ xanh dưới tán cây, không có người.",
+      "nguon": {
+        "tu": "Kho ảnh miễn phí, trang gốc https://unsplash.com/photos/a-herd-of-cattle-grazing-on-a-lush-green-field-QxpYNaQhAB8 (tác giả David Banning); chụp bản hiện trên trang gốc bằng trình duyệt cloud ngày 27/12/2026, không tải bản gốc; cắt khung 3:2",
+        "cong_cu": "Ảnh chụp thật của người khác, Unsplash License cho dùng thương mại không cần ghi tên, kiểm trên trang của ảnh ngày 27/12/2026 — web/cong-cu/anh/NGUON-ANH-BAI.md; không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 24/12/2026: \"Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé\"; ảnh gửi anh xem cùng tài liệu đợt 3 ngày 27/12/2026"
+      },
+      "goc": "bai-bo-an-co-3x2.png",
+      "khung": {
+        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
+      }
     }
   },
   "du_phong": {

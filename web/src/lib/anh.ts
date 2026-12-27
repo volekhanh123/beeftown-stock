@@ -86,7 +86,8 @@ export type IdAnh = 'dau-trang-ban-nuong' | 'dau-trang-cat-bo' | 'hero-vi-gas' |
   | 'mat-tien' | 'tu-ben-kia-duong' | 'bien-hieu' | 'quay-tu-thit'
   | 'kt-thit-bo-mat-tam-thit' | 'kt-thit-bo-mat-nhiet-do'
   | 'bai-uop-thit' | 'bai-cac-phan-thit' | 'bai-bo-tai'
-  | 'bai-nuong-han-quoc' | 'bai-de-suon' | 'bai-khay-diem-than' | 'bai-ap-chao' | 'bai-tu-mat' | 'bai-loi-vai' | 'bai-dau-than-va-than-ngoai';
+  | 'bai-nuong-han-quoc' | 'bai-de-suon' | 'bai-khay-diem-than' | 'bai-ap-chao' | 'bai-tu-mat' | 'bai-loi-vai' | 'bai-dau-than-va-than-ngoai'
+  | 'bai-ten-phan-thit' | 'bai-chon-thit' | 'bai-van-mo' | 'bai-bo-an-co';
 
 export interface MoTaAnh {
   /**
@@ -541,6 +542,38 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
       vi: 'Khối đầu thăn ngoại sống và khối thăn ngoại sống đặt cạnh nhau trên nền xám nhạt, cả hai còn lớp mỡ trắng phủ bên trên.',
       en: 'A raw ribeye roll beside a raw striploin on a light grey background, both still covered by a layer of white fat on top.',
       ko: '연회색 배경 위에 생 꽃등심 덩어리와 생 채끝 덩어리가 나란히 놓여 있고, 위쪽은 흰 지방층으로 덮여 있어요.',
+    },
+  },
+  'bai-ten-phan-thit': {
+    minhHoa: false,
+    alt: {
+      vi: 'Nhiều miếng thịt bò sống của các phần khác nhau xếp thành một hàng trên nền đá xám đậm, miếng có xương, miếng có vân mỡ.',
+      en: 'Several raw beef cuts of different shapes laid in a row on a dark grey stone surface, some with bone and some with marbling.',
+      ko: '짙은 회색 돌판 위에 모양이 다른 생소고기 여러 덩어리가 한 줄로 놓여 있고, 뼈가 붙은 것도 마블링이 있는 것도 있어요.',
+    },
+  },
+  'bai-chon-thit': {
+    minhHoa: false,
+    alt: {
+      vi: 'Cận cảnh mặt thịt bò sống màu đỏ, thấy rõ thớ thịt chạy song song và vài đường mỡ trắng mảnh.',
+      en: 'Close-up of a red raw beef surface with clearly visible parallel grain and a few thin white lines of fat.',
+      ko: '붉은 생소고기 표면을 가까이 찍은 사진으로, 나란히 난 결과 가는 흰 지방 줄 몇 개가 또렷이 보여요.',
+    },
+  },
+  'bai-van-mo': {
+    minhHoa: false,
+    alt: {
+      vi: 'Nhiều miếng thịt bò sống cắt khối chồng lên nhau trên đĩa trắng, mặt thịt đỏ có vân mỡ trắng đan dày.',
+      en: 'Pieces of raw beef cut into chunks piled on a white plate, the red meat laced with dense white marbling.',
+      ko: '흰 접시 위에 덩어리로 썬 생소고기가 겹쳐 있고, 붉은 살 사이로 흰 마블링이 촘촘히 퍼져 있어요.',
+    },
+  },
+  'bai-bo-an-co': {
+    minhHoa: false,
+    alt: {
+      vi: 'Đàn bò gặm cỏ trên một đồng cỏ xanh mướt, phía sau là hàng cây cao.',
+      en: 'Cows grazing on a lush green pasture with tall trees behind them.',
+      ko: '푸른 풀밭에서 소들이 풀을 뜯고 있고, 뒤로는 키 큰 나무들이 서 있어요.',
     },
   },
 };
