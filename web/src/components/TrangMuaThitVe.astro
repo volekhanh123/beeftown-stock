@@ -895,7 +895,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
       const cap: [string, string][] = [];
       for (const [ten, giaTri] of new FormData(form)) if (typeof giaTri === 'string') cap.push([ten, giaTri]);
       const { gio, boTamHet } = docGio(cap, menu);
-      const don = tinhDon(gio, menu, boTamHet);
+      const don = tinhDon(gio, menu, boTamHet, thuePhanTram);
       donHienTai = don;
       const rong = don.dong.length === 0;
       const dem = CHU_DON.dem[nn](don.soGoi, don.soHop);

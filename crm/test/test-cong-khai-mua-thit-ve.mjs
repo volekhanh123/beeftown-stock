@@ -183,8 +183,9 @@ await nhom('0 · HAI COMPONENT CÓ MẶT, NHẬN ĐÚNG PROPS', async () => {
   // cho đúng một ảnh tải ngay (ảnh đầu tiên của trang, nhóm 13).
   ok('MuaThitThe nhận { sanPham, ngonNgu, gio, coOChon, gu (đợt 3, mặc định rỗng), idForm, uuTien (mặc định tắt) }',
      /const \{ sanPham, ngonNgu, gio, coOChon, gu = \[\], idForm, uuTien = false \} = Astro\.props;/.test(THE.dau));
-  ok('Đơn tính bằng hàm của don-mua-thit.ts: docGio(thamSo, menu.sanPham) → tinhDon(gio, menu.sanPham, boTamHet)',
-     /docGio\(thamSo, menu\.sanPham\)/.test(TRANG.dau) && /tinhDon\(gio, menu\.sanPham, boTamHet\)/.test(TRANG.dau));
+  ok('Đơn tính bằng hàm của don-mua-thit.ts: docGio(thamSo, menu.sanPham) → tinhDon(gio, menu.sanPham, boTamHet, thuePhanTram); script tính lại cũng kèm thuế suất (thiếu thì tổng mất VAT)',
+     /docGio\(thamSo, menu\.sanPham\)/.test(TRANG.dau) && /tinhDon\(gio, menu\.sanPham, boTamHet, thuePhanTram\)/.test(TRANG.dau)
+       && (TRANG.script.match(/\btinhDon\([^)]*\)/g) ?? []).every(g => /, thuePhanTram\)$/.test(g)) && /\btinhDon\(/.test(TRANG.script));
 });
 
 // ===========================================================================
