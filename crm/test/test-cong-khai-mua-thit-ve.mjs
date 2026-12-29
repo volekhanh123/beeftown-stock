@@ -302,8 +302,8 @@ await nhom('5 · Ô GIAO HÀNG, QUYỀN RIÊNG TƯ, KHÔNG <img>, VÙNG THÔNG B
        && /<div class="mtv-anh-trong" aria-hidden="true" data-mtv-anh-trong><img src="\/thuong-hieu\/dau-bo-do\.svg" width="177" height="169" alt="" \/><\/div>/.test(THE.khuon)
        && !/url\([^)]*thuong-hieu/.test(THE.style));
   const live = HAI.reduce((s, [, f]) => s + dem(f.nguon, /aria-live/), 0);
-  ok('Đúng hai aria-live — tạm tính (có mẩu ẩn đọc sau mỗi lần −/+) và số gói trên thẻ (polite) — và một role="status" (câu giỏ rỗng)',
-     live === 2 && /aria-live="polite"/.test(theMo(TRANG.khuon, 'data-mtv-tam-tinh')) && /data-mtv-vua-doi/.test(TRANG.khuon)
+  ok('Hai vùng aria-live khi chạy — số khách trả (tổng có VAT, hay tạm tính khi chưa có thuế suất: hai nhánh trong mã; có mẩu ẩn đọc sau mỗi lần −/+) và số gói trên thẻ (polite) — và một role="status" (câu giỏ rỗng)',
+     live === 3 && /aria-live="polite"/.test(theMo(TRANG.khuon, 'data-mtv-tam-tinh')) && /aria-live="polite"/.test(theMo(TRANG.khuon, 'data-mtv-tong')) && /data-mtv-vua-doi/.test(TRANG.khuon)
        && /aria-live="polite"/.test(theMo(THE.khuon, 'data-mtv-so-the'))
        && /role="status"/.test(theMo(TRANG.khuon, 'data-mtv-bao')));
   ok('Ô số gói là <select name={goi.khoa}> 0–SO_GOI_TOI_DA gắn vào form đặt hàng (form={idForm}), chọn sẵn theo giỏ; nhãn ẩn đọc tên gói và tên sản phẩm',
@@ -329,7 +329,7 @@ await nhom('6 · CÂU CHỮ: ĐÚNG SỰ THẬT, ĐỦ BA THỨ TIẾNG', async 
   ok('Nút Đặt hàng / Place order / 주문하기', JSON.stringify([cauCua('datHang')?.vi?.[0], cauCua('datHang')?.en?.[0], cauCua('datHang')?.ko?.[0]])
      === JSON.stringify(['Đặt hàng', 'Place order', '주문하기']));
   ok('Phí giao, giờ giao, thuế: chữ chủ đã công bố thay câu mặc định; thuế chỉ khi đã công bố',
-     /\{giaoHang \?\? c\.phiGiaoMacDinh\}/.test(TRANG.khuon) && /\{gioGiao \?\? c\.gioGiaoMacDinh\}/.test(TRANG.khuon) && /\{thue && \(/.test(TRANG.khuon));
+     /\{giaoHang \?\? c\.phiGiaoMacDinh\}/.test(TRANG.khuon) && /\{gioGiao \?\? `\$\{c\.lichGiao\} \$\{c\.gioGiaoMacDinh\}`\}/.test(TRANG.khuon) && /\{thue && \(/.test(TRANG.khuon));
   ok('Hỏi đáp chỉ gồm câu chủ đã công bố (không câu mặc định); không câu nào thì không có khối',
      /\.filter\(\(x\): x is [^=]*=> x\[1\] !== null\)/.test(TRANG.dau) && /\{hoiDap\.length > 0 && \(/.test(TRANG.khuon)
        && /<div class="cau-hoi">/.test(TRANG.khuon) && /<BieuTuong ten="cong" class="bt-mo" \/><BieuTuong ten="tru" class="bt-dong" \/>/.test(TRANG.khuon));
@@ -561,10 +561,10 @@ await nhom('11 · ĐỢT 3: KHUÔN THẺ, GU, BA ĐIỀU, LỌC NHÓM, CỘT Đ�
   // test-cong-khai-chinh-sach.mjs nhóm 6 giữ chữ và chỗ in của dòng đó).
   ok('Ba điều khi có VNPay: giá gói đã gồm phí giao (phụ: khu vực giao đã công bố; thêm: dòng VAT), trả trước qua VNPay, quán gọi hẹn giờ giao (phụ: giờ giao đã công bố, không thì "sau khi bạn trả tiền")',
      /\{ bt: 'xe-giao', chu: c\.dieuGiaVnpay, phu: giaoHang, them: c\.vat \}/.test(nhanhVnpay ?? '') && /\{ bt: 'the-tra', chu: c\.dieuTraVnpay, phu: c\.dieuTraVnpayPhu \}/.test(nhanhVnpay ?? '')
-       && /\{ bt: 'dien-thoai', chu: c\.dieuGoiVnpay, phu: gioGiao \?\? c\.dieuGoiVnpayPhu \}/.test(nhanhVnpay ?? ''), baDieu.slice(0, 300));
+       && /\{ bt: 'dien-thoai', chu: c\.dieuGoiVnpay, phu: gioGiao \?\? c\.dieuGoiVnpayPhu, lich \}/.test(nhanhVnpay ?? ''), baDieu.slice(0, 300));
   ok('Ba điều khi chưa cài VNPay: giao tận nơi (phụ: phí giao đã công bố, không thì "quán báo phí giao khi gọi"), trả khi nhận hàng, quán gọi xác nhận đơn',
      /\{ bt: 'xe-giao', chu: c\.dieuGiao, phu: giaoHang \?\? c\.dieuGiaoPhu \}/.test(nhanhKhong ?? '') && /\{ bt: 'the-tra', chu: c\.dieuTra, phu: c\.dieuTraPhu \}/.test(nhanhKhong ?? '')
-       && /\{ bt: 'dien-thoai', chu: c\.dieuGoi, phu: gioGiao \?\? c\.dieuGoiPhu \}/.test(nhanhKhong ?? '') && !/Vnpay/.test(nhanhKhong ?? ''));
+       && /\{ bt: 'dien-thoai', chu: c\.dieuGoi, phu: gioGiao \?\? c\.dieuGoiPhu, lich \}/.test(nhanhKhong ?? '') && !/Vnpay/.test(nhanhKhong ?? ''));
   const vi = khoa => cauCua(khoa)?.vi?.[0] ?? '';
   ok('Câu ba điều nói đúng: có VNPay thì "đã gồm phí giao", "trả trước"; chưa cài thì "khi nhận hàng", "xác nhận đơn"; đoạn dẫn không còn nói tiền',
      /đã gồm phí giao/.test(vi('dieuGiaVnpay')) && /Trả trước qua VNPay/.test(vi('dieuTraVnpay')) && /khi nhận hàng/.test(vi('dieuTra'))
@@ -743,7 +743,7 @@ await nhom('13 · HƯỚNG A: ĐẦU TRANG, ẢNH THEO BẢNG, MỘT CHẠM, "XE
   ok('Thẻ, dòng đơn và thanh cùng đọc MỘT đơn (tinhDon từ FormData của form): nút một chạm ẩn khi đã chọn, cụm −, số, + hiện với đúng số; viền thẻ chọn',
      /for \(const \[ten, giaTri\] of new FormData\(form\)\)/.test(s) && /motCham\.hidden = so > 0;\s*cum\.hidden = so === 0;/.test(s)
        && /soThe\.textContent = String\(so\)/.test(s) && /the\.classList\.toggle\('mtv-the-chon', so > 0\)/.test(s)
-       && /thanhChu\?\.replaceChildren\(\.\.\.\(rong \? \[\] : \[`\$\{dem\} · \$\{CHU_DON\.tamTinh\[nn\]\}: `, oTien\(don\.tamTinh\)\]\)\)/.test(s));
+       && /thanhChu\?\.replaceChildren\(\.\.\.\(rong \? \[\] : \[`\$\{dem\} · \$\{nhanTong\}: `, oTien\(don\.tong\)\]\)\)/.test(s));
   ok('Dòng đơn có cùng cụm −, số, + như thẻ (nút chép từ hàng gói, mang data-mtv-khoa); về 0 bằng nút − của thẻ thì con trỏ về nút một chạm',
      /const bot = nutCua\(d\.goi\.khoa, '-1'\);\s*const them = nutCua\(d\.goi\.khoa, '1'\);/.test(s) && /so\.className = 'mtv-so-dong';/.test(s)
        && /nut\.dataset\.mtvKhoa = khoa;/.test(s)

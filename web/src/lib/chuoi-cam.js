@@ -88,6 +88,12 @@ export const CAM = [
 export const KHOANG_GIA_DA_DUYET = /300[.,]000(?:\s?[–\-~]\s?|\sđến\s)500[.,]000\s?(?:đ|vnđ|vnd|₫|동)/gi;
 
 /**
+ * NGOẠI LỆ DUY NHẤT của mẫu "Grade và giống bò": đúng cụm "호주산 와규" (wagyu Úc) trên tên và mô tả tiếng Hàn của nạc vai
+ * bò, quán yêu cầu ghi đủ 29/12/2026. "와규" đứng một mình, "wagyu", MB9, A5 ở mọi thứ tiếng vẫn bị chặn.
+ */
+export const WAGYU_UC_DA_DUYET = /호주산 와규/g;
+
+/**
  * Tìm mọi mẫu cấm trong một đoạn chữ. Trả về mảng rỗng nếu sạch.
  * Mỗi mẫu báo tối đa ba chỗ khác nhau — đủ để người đọc thấy vấn đề, không
  * đủ để làm ngập màn hình khi một trang lặp một từ hai chục lần.
@@ -104,7 +110,7 @@ const VO_HINH = new RegExp(CO_VO_HINH.source, 'g');
 
 export function timChuoiCam(chu) {
   const thay = [];
-  const goc = String(chu ?? '').normalize('NFKC').replace(KHOANG_GIA_DA_DUYET, ' ');
+  const goc = String(chu ?? '').normalize('NFKC').replace(KHOANG_GIA_DA_DUYET, ' ').replace(WAGYU_UC_DA_DUYET, ' ');
   const cacBan = CO_VO_HINH.test(goc) ? [goc.replace(VO_HINH, ''), goc.replace(VO_HINH, ' ')] : [goc];
   for (const { re, vi_sao } of CAM) {
     const tim = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');

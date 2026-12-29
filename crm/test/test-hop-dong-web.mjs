@@ -406,6 +406,8 @@ await nhom('5 · WEB KHÔNG GỌI HÀM NGOÀI DANH SÁCH CHO PHÉP', async () =>
     'tao_don_mua_thit',
     // 0115: mở một lần trả VNPay cho đơn có ma_gui này (lib/dat-hang-mua-thit.ts) — chỉ trả mã đơn, số tiền, mã giao dịch.
     'mua_thit_mo_vnpay',
+    // 0141: thuế suất VAT của trang Mua thịt về (lib/mua-thit-ve.ts) — một con số.
+    'mua_thit_thue_suat',
   ];
 
   for (const g of goiRpc.filter(laAnon)) {

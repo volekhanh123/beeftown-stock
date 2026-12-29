@@ -121,6 +121,8 @@ await nhom('1 · QUYỀN THỰC THI HÀM (lỗ hổng 1 và 4)', async () => {
     // đơn biết); số tiền do database chốt; tối đa 10 lần mỗi đơn; không đọc lại được gì ngoài mã đơn, số tiền, mã giao
     // dịch. Ghi kết quả trả tiền thì KHÔNG phải anon (máy may_vnpay). test-mua-thit-vnpay.mjs.
     'mua_thit_mo_vnpay',
+    // Thuế suất VAT của thịt mang về (0141): một con số theo ngày, không dữ liệu nào khác. test-mua-thit-vat.mjs.
+    'mua_thit_thue_suat',
     'noi_dung_cong_khai',
     'nop_ho_so_ung_tuyen',
     'tao_dat_ban',

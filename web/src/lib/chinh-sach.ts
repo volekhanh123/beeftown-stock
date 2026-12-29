@@ -50,7 +50,7 @@ export interface TrangChinhSach {
  * Ngày cập nhật in ở cuối mỗi trang. Đổi chữ trang nào (kể cả khi điền chỗ trống) thì đổi ngày này —
  * Điều khoản hứa: "Beeftown ghi ngày cập nhật ở cuối trang".
  */
-export const NGAY_CAP_NHAT = '23/11/2026';
+export const NGAY_CAP_NHAT = '29/12/2026';
 export const CAU_CAP_NHAT: Cau = {
   vi: `Cập nhật ngày ${NGAY_CAP_NHAT}.`,
   en: `Last updated ${NGAY_CAP_NHAT}.`,
@@ -291,7 +291,7 @@ export const CHINH_SACH: Readonly<Record<KhoaChinhSach, TrangChinhSach>> = {
         },
       ] },
       { tieuDe: { vi: 'Giờ giao', en: 'Delivery times', ko: '배달 시간' }, khoi: [
-        { vi: `Giờ giao: ${GIO_GIAO.vi}.`, en: `Delivery times: ${GIO_GIAO.en}.`, ko: `배달 시간: ${GIO_GIAO.ko}.` },
+        { vi: `Giờ giao: ${GIO_GIAO.vi}.`, en: `Delivery times: orders ${GIO_GIAO.en}.`, ko: `배달 시간: ${GIO_GIAO.ko}.` },
         {
           vi: 'Quán gọi số điện thoại bạn ghi để hẹn giờ.',
           en: 'We call the phone number you gave to agree a time.',

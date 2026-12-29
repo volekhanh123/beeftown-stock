@@ -416,7 +416,7 @@ await nhom('4 · GỬI HAI LẦN (bam-hai-lan)', async () => {
 
 // ===========================================================================
 await nhom('7 · CHỮ CỦA KHỐI ĐƠN (CHU_DON)', async () => {
-  const KHOA = ['goiChu', 'dem', 'dongDau', 'daChon', 'tamTinh', 'donTrong', 'vuaDoi'];
+  const KHOA = ['goiChu', 'dem', 'dongDau', 'daChon', 'tamTinh', 'vat', 'tong', 'donTrong', 'vuaDoi'];
   const C = DON.CHU_DON;
   const thieu = KHOA.filter(k => !C[k] || NGON_NGU.some(nn => C[k][nn] === undefined || typeof C[k][nn] !== typeof C[k].vi));
   ok('Mọi khóa đủ vi, en, ko', thieu.length === 0 && Object.keys(C).sort().join() === [...KHOA].sort().join(),
@@ -427,7 +427,7 @@ await nhom('7 · CHỮ CỦA KHỐI ĐƠN (CHU_DON)', async () => {
   const cauCua = nn => [
     C.goiChu[nn]('goi', 200), C.goiChu[nn]('hop', 500), C.goiChu[nn]('goi', 1000),
     ...[[1, 0], [2, 1], [0, 2], [3, 3], [1, 1]].map(([a, b]) => C.dem[nn](a, b)),
-    C.dongDau[nn](TEN[nn], DON.nhanGoi('goi', 200, nn), 2), C.tamTinh[nn], C.donTrong[nn],
+    C.dongDau[nn](TEN[nn], DON.nhanGoi('goi', 200, nn), 2), C.tamTinh[nn], C.vat[nn](8), C.tong[nn], C.donTrong[nn],
     C.vuaDoi[nn](TEN[nn], DON.nhanGoi('goi', 400, nn), 3),
     ...[[1, 0], [2, 0], [0, 1], [0, 3]].map(([a, b]) => C.daChon[nn](a, b)),
   ];

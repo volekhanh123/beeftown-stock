@@ -37,9 +37,13 @@ export const CHO_TRONG = {
   EMAIL: 'cskh@beeftown.vn',
   /** Giao tới đâu (cụm chữ, ghép sau "Khu vực giao:"). Khánh trả lời 16/11/2026: nội thành TP.HCM. */
   VUNG_GIAO: { vi: 'nội thành TP.HCM', en: 'central Ho Chi Minh City', ko: '호치민시 시내' },
-  /** Khung giờ giao trong ngày (ghép sau "Giờ giao:"). Khánh trả lời 16/11/2026: như giờ làm việc. Đơn trả sau
-      mấy giờ thì giao hôm sau: chưa trả lời — có thì ghép thêm vào cụm này. */
-  GIO_GIAO: { vi: 'trong giờ làm việc của quán', en: 'during our working hours', ko: '매장 영업시간 중' },
+  /** Giờ chốt đơn và khung giờ giao (ghép sau "Giờ giao:" ở trang Giao hàng, và ở dải ba điều, khối đơn của trang Mua
+      thịt về). Theo góp ý của quán 29/12/2026: ba khung dưới, thay cho "trong giờ làm việc của quán" (16/11/2026). */
+  GIO_GIAO: {
+    vi: 'đặt trước 11:30 giao 12:00–14:00 cùng ngày; đặt trước 15:30 giao 16:00–18:00 cùng ngày; đặt sau 15:30 giao 12:00–14:00 hôm sau',
+    en: 'placed by 11:30 arrive 12:00–14:00 the same day; placed by 15:30 arrive 16:00–18:00 the same day; placed after 15:30 arrive 12:00–14:00 the next day',
+    ko: '11:30까지 주문하시면 당일 12:00–14:00, 15:30까지 주문하시면 당일 16:00–18:00, 15:30 이후 주문은 다음 날 12:00–14:00에 배달해요',
+  },
   /** Ai giao: nhân viên quán, Ahamove… (ghép sau "Người giao:"). Khánh trả lời 23/11/2026: Ahamove. */
   DON_VI_GIAO: { vi: 'Ahamove', en: 'Ahamove', ko: 'Ahamove' },
   /** Đóng gói giữ lạnh thế nào, tối đa bao lâu trên đường (ghép sau "Giữ lạnh:"). Khánh trả lời 23/11/2026: ghi lưu ý bỏ vào ngăn mát 0–2 độ ngay (không hứa thời gian trên đường). */
