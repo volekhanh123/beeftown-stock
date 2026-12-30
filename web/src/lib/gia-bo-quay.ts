@@ -4,11 +4,11 @@
  * Khách bấm quảng cáo Google Maps tới /thuc-don mà không thấy giá bò: trang chỉ nói "giá xem trên nhãn". Khối này in giá
  * mỗi 100g của từng phần đang bán: giá trên tem cân ở quầy cộng VAT.
  *
- *  · NGUỒN GIÁ: gia_bo_tai_quay_cong_khai() (migration 0139) đọc kho_mat_hang.gia_ban_kg, giá Beeftown Cân gửi xuống
+ *  · NGUỒN GIÁ: gia_bo_tai_quay_cong_khai() (migration 0142) đọc kho_mat_hang.gia_ban_kg, giá Beeftown Cân gửi xuống
  *    cân. Không con số nào viết trong mã: đổi giá ở Kho hàng thì trang đổi theo.
  *  · PHẦN NÀO LÊN TRANG: bảng PHAN_THEO_MA_CAN. Tên và ảnh lấy theo lib/phan-bo.ts. Mã cân ngoài bảng thì không hiện.
  *    Lõi vai bò (Flat Iron, mã 1017) để ngoài vì quầy đang không bán. Bán lại thì thêm '1017': 'loi-vai'.
- *  · KHÔNG NÉM LỖI: chưa nối database, chưa chạy 0139, lỗi, hết giờ, dữ liệu lạ đều ra [] và đúng một dòng log "[gia-bo]"
+ *  · KHÔNG NÉM LỖI: chưa nối database, chưa chạy 0142, lỗi, hết giờ, dữ liệu lạ đều ra [] và đúng một dòng log "[gia-bo]"
  *    (chưa nối database thì không log). Rỗng thì trang không có khối, các phần khác như cũ.
  *  · VAT: giá đọc từ kho CHƯA gồm VAT, như tem khay và FABi. Trang in giá ĐÃ gồm VAT: component cộng bằng gomVat() với
  *    mức thuế của hôm nay (vatMonAn, lib/thue-vat.ts) và ghi đúng mức đó ngay dưới tiêu đề (cauVat). Tem khay in số chưa

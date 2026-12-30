@@ -2,7 +2,7 @@
 import Trang from '../../layouts/Trang.astro';
 import TrangMuaThitVe from '../../components/TrangMuaThitVe.astro';
 import { docNoiDung } from '../../lib/noi-dung';
-import { docMuaThitVe, trangThaiMuaThit } from '../../lib/mua-thit-ve';
+import { docMuaThitVeCoThue, trangThaiMuaThit } from '../../lib/mua-thit-ve';
 import { muaThitVeMo } from '../../lib/dich-dat-hang';
 import { moTaTrangMuaThit } from '../../lib/trang-cong-khai';
 import { xuLyDatHang, ketQuaDatHang, vnpayChoTrang } from '../../lib/xu-ly-form';
@@ -11,7 +11,7 @@ import { docBoTheoGu } from '../../lib/chon-theo-gu';
 const chuyenHuong = await xuLyDatHang(Astro, '/ko/buy-meat', 'ko');
 if (chuyenHuong) return chuyenHuong;
 
-const [noiDung, menu, vnpay, theoGu] = await Promise.all([docNoiDung('ko'), docMuaThitVe('ko'), vnpayChoTrang(Astro, 'ko'), docBoTheoGu('ko')]);
+const [noiDung, menu, vnpay, theoGu] = await Promise.all([docNoiDung('ko'), docMuaThitVeCoThue('ko'), vnpayChoTrang(Astro, 'ko'), docBoTheoGu('ko')]);
 const trangThai = trangThaiMuaThit(muaThitVeMo(noiDung), menu);
 const ketQua = ketQuaDatHang(Astro, 'ko');
 ---
