@@ -14,6 +14,12 @@
  * KHÔNG BAO GIỜ ở trang này: phan-bo-loi-vai (ảnh phần thịt đã lóc gân, gói thì còn gân), và ba ảnh AI cũ mua-thit-mat,
  * mua-thit-dong-lanh, mua-kim-chi (đã chuyển sang mục dự phòng của web/cong-cu/anh/danh-sach.json).
  *
+ * HAI BẢNG (30/12/2026, Khánh duyệt bản thử rồi quyết "Đưa lên web luôn"):
+ *  · ANH_GOI là ảnh khay có tem cân: hộp chi tiết của gói, khối Mua thịt về của trang chủ, `image` của JSON-LD.
+ *  · ANH_THE là miếng thịt của cùng phần đó trên nền đen (web/cong-cu/anh/NGUON-ANH-GOI.md): thẻ gói. Ảnh thật của quán, cắt
+ *    khỏi khay bằng tay, không qua công cụ tạo ảnh.
+ * Thẻ của gói chưa có ảnh nền đen dùng ảnh khay; không có cả hai thì khung trống.
+ *
  * Khóa là tên tiếng Việt của database (tenVi), khớp trọn tên như lib/ten-phan-thit.ts ("Ribeye" và "Ribeye with Cap"
  * khác nhau): chỉ thịt, kim chi luôn là khung trống.
  * Kiểm thử: crm/test/test-cong-khai-mua-thit-ve.mjs (nhóm 13), test-cong-khai-anh.mjs.
@@ -28,12 +34,27 @@ export const ANH_GOI: Readonly<Record<string, IdAnh>> = {
   'chuck eye roll': 'phan-bo-nac-vai',
 };
 
+/** Miếng thịt trên nền đen của thẻ gói: cùng khóa với ANH_GOI. */
+export const ANH_THE: Readonly<Record<string, IdAnh>> = {
+  'ribeye with cap': 'goi-dau-than-ngoai',
+  'outside skirt': 'goi-diem-than',
+  'top blade': 'goi-loi-vai-nguyen-gan',
+  'galbisal': 'goi-de-suon',
+  'chuck eye roll': 'goi-nac-vai',
+};
+
 const chuanHoa = (s: string): string => s.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
 
-/** Ảnh của gói, hay null (khung trống). */
+/** Ảnh khay của gói, hay null. */
 export function anhGoi(sp: { loai: string; tenVi: string }): IdAnh | null {
   if (sp.loai !== 'thit') return null;
   return ANH_GOI[chuanHoa(sp.tenVi)] ?? null;
+}
+
+/** Ảnh trên thẻ của trang Mua thịt về: miếng thịt trên nền đen, chưa có thì ảnh khay, không có cả hai thì null (khung trống). */
+export function anhThe(sp: { loai: string; tenVi: string }): IdAnh | null {
+  if (sp.loai !== 'thit') return null;
+  return ANH_THE[chuanHoa(sp.tenVi)] ?? anhGoi(sp);
 }
 
 /**

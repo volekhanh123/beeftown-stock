@@ -87,7 +87,8 @@ export type IdAnh = 'dau-trang-ban-nuong' | 'dau-trang-cat-bo' | 'hero-vi-gas' |
   | 'kt-thit-bo-mat-tam-thit' | 'kt-thit-bo-mat-nhiet-do'
   | 'bai-uop-thit' | 'bai-cac-phan-thit' | 'bai-bo-tai'
   | 'bai-nuong-han-quoc' | 'bai-de-suon' | 'bai-khay-diem-than' | 'bai-ap-chao' | 'bai-tu-mat' | 'bai-loi-vai' | 'bai-dau-than-va-than-ngoai'
-  | 'bai-ten-phan-thit' | 'bai-chon-thit' | 'bai-van-mo' | 'bai-bo-an-co';
+  | 'bai-ten-phan-thit' | 'bai-chon-thit' | 'bai-van-mo' | 'bai-bo-an-co'
+  | 'goi-dau-trang' | 'goi-dau-than-ngoai' | 'goi-diem-than' | 'goi-loi-vai-nguyen-gan' | 'goi-de-suon' | 'goi-nac-vai';
 
 export interface MoTaAnh {
   /**
@@ -576,6 +577,61 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
       ko: '푸른 풀밭에서 소들이 풀을 뜯고 있고, 뒤로는 키 큰 나무들이 서 있어요.',
     },
   },
+
+  // --- Ảnh gói của trang Mua thịt về (id "goi-…", thư mục public/anh-goi, 30/12/2026) ----------------------------------
+  // Khánh 30/12/2026: "tôi nghĩ là bạn có thể tăng độ hình ảnh hoặc các hiệu ứng", rồi duyệt bản thử có sáu ảnh này: "Đưa lên
+  // web luôn". Ảnh chụp thật của quán (cùng miếng thịt với ảnh khay ở trang Các phần thịt bò), cắt miếng thịt khỏi khay theo
+  // đường viền vẽ tay và đặt lên nền đen — không qua công cụ tạo ảnh, nên minhHoa: false. Nguồn và cách cắt:
+  // web/cong-cu/anh/NGUON-ANH-GOI.md. Nền đen nằm sẵn trong ảnh (không kênh trong suốt): không khai tachNen.
+  // goi-dau-trang là ảnh màn đầu của trang, năm ảnh còn lại ở thẻ gói (lib/anh-goi.ts, ANH_THE).
+  'goi-dau-trang': {
+    minhHoa: false,
+    alt: {
+      vi: 'Miếng thịt bò sống nhiều vân mỡ trắng nhìn gần trên nền đen.',
+      en: 'A close view of a raw beef cut with dense white marbling on a black background.',
+      ko: '검은 배경 위에 흰 마블링이 촘촘한 생소고기 한 덩어리를 가까이에서 본 모습이에요.',
+    },
+  },
+  'goi-dau-than-ngoai': {
+    minhHoa: false,
+    alt: {
+      vi: 'Miếng đầu thăn ngoại sống trên nền đen, thịt đỏ tươi có vân mỡ trắng.',
+      en: 'A raw ribeye with cap on a black background, bright red meat with white marbling.',
+      ko: '검은 배경 위에 생 꽃등심 한 덩어리가 놓여 있고, 선홍색 살에 흰 마블링이 있어요.',
+    },
+  },
+  'goi-diem-than': {
+    minhHoa: false,
+    alt: {
+      vi: 'Miếng diềm thăn bò sống thớ dài trên nền đen.',
+      en: 'A raw outside skirt with a long grain on a black background.',
+      ko: '검은 배경 위에 결이 긴 생 안창살 한 덩어리가 놓여 있어요.',
+    },
+  },
+  'goi-loi-vai-nguyen-gan': {
+    minhHoa: false,
+    alt: {
+      vi: 'Lõi vai bò sống trên nền đen, có đường gân trắng chạy dọc giữa miếng thịt.',
+      en: 'Raw top blade on a black background, with a white line of tissue running through the middle.',
+      ko: '검은 배경 위에 생 부채살이 놓여 있고, 가운데로 흰 힘줄이 지나가요.',
+    },
+  },
+  'goi-de-suon': {
+    minhHoa: false,
+    alt: {
+      vi: 'Các miếng dẻ sườn bò sống trên nền đen, mỡ trắng xen giữa các thớ thịt đỏ.',
+      en: 'Raw galbisal pieces on a black background, white fat running between the red grain.',
+      ko: '검은 배경 위에 생 갈비살 여러 조각이 놓여 있고, 붉은 살 사이사이에 흰 지방이 있어요.',
+    },
+  },
+  'goi-nac-vai': {
+    minhHoa: false,
+    alt: {
+      vi: 'Miếng nạc vai bò sống trên nền đen, vân mỡ trắng đan trong thịt đỏ.',
+      en: 'A raw chuck eye roll on a black background, white marbling woven through the red meat.',
+      ko: '검은 배경 위에 생 윗등심 한 덩어리가 놓여 있고, 붉은 살 사이로 흰 마블링이 퍼져 있어요.',
+    },
+  },
 };
 
 /**
@@ -646,9 +702,11 @@ export function coAnh(id: IdAnh, khung: string): CoAnh | null {
   return (ANH_TAO_SAN as Readonly<Record<string, Readonly<Record<string, CoAnh>>>>)[id]?.[khung] ?? null;
 }
 
-/** Thư mục của một ảnh: ảnh bài kiến thức (id "bai-…") ở /anh-bai/ (trần 8 MB riêng, 24/12/2026), mọi ảnh khác ở /anh/.
+/** Thư mục của một ảnh: ảnh bài kiến thức (id "bai-…") ở /anh-bai/ (trần 8 MB riêng, 24/12/2026), ảnh gói của trang Mua thịt về
+ * (id "goi-…") ở /anh-goi/ (trần 8 MB riêng, 30/12/2026), mọi ảnh khác ở /anh/.
  *  Cùng quy ước với thu_muc_cua của web/cong-cu/anh/tao-co-anh.py. */
-export function thuMucAnh(id: IdAnh): 'anh' | 'anh-bai' {
+export function thuMucAnh(id: IdAnh): 'anh' | 'anh-bai' | 'anh-goi' {
+  if (id.startsWith('goi-')) return 'anh-goi';
   return id.startsWith('bai-') ? 'anh-bai' : 'anh';
 }
 

@@ -36,8 +36,21 @@
  *   · Form POST: họ tên, số điện thoại, địa chỉ không bao giờ nằm trên địa chỉ trang.
  *   · Một nút chính cho mỗi nhóm nút; không khối kêu gọi cuối trang: trang có một hành động chính là Đặt hàng.
  *
+ * GIAO DIỆN 30/12/2026 — Khánh: "tôi nghĩ là bạn có thể tăng độ hình ảnh hoặc các hiệu ứng, chú ý về UI UX design", "hạn chế
+ * xài quá nhiều size chữ khác nhau"; xem bản thử rồi quyết "Đưa lên web luôn". Giữ nguyên bố cục, form, giá và luật của hướng A
+ * bên dưới, đổi phần nhìn:
+ *   · Màn đầu nền đen, một ảnh thịt thật (goi-dau-trang, 3:2, ảnh tải ngay duy nhất của trang) — trên điện thoại ảnh ở trên,
+ *     chữ ở dưới; từ 600px chữ trái, ảnh phải. Không chữ nào nằm trên ảnh; dải mờ dần về đen không nhận con trỏ.
+ *   · Câu "Đặt bây giờ, giao 16:00–18:00 hôm nay" (lib/gio-giao.ts) khi trang đang theo lịch giao chung (chủ chưa công bố
+ *     giờ giao riêng): máy chủ ghi sẵn, script ghi lại mỗi phút.
+ *   · Thẻ gói chọn cỡ và thêm vào đơn ngay trên thẻ (MuaThitThe.astro); thẻ đầu tiên rộng hết hàng.
+ *   · Dòng đơn có ảnh nhỏ của gói; thanh dính đáy ghi số gói và tổng khách trả bằng chữ lớn; hàng nút Đặt hàng cũng ghi tổng.
+ *   · BỐN CỠ CHỮ trong phần thân: h1, 20px, 16px, 14px; hai độ đậm 700 và 400, tiêu đề h1, h2 giữ 800 (THIET-KE.md; thu-day-du.mjs nhóm 12 đếm).
+ *   · Hiệu ứng nhẹ, chỉ transform và opacity, tắt hết khi máy đặt giảm chuyển động: ảnh màn đầu lùi vào, ảnh thẻ phóng 4 %,
+ *     miếng thịt bay về thanh đơn khi bấm Thêm, tổng nảy một nhịp, hộp và thanh trượt lên.
+ *
  * BỐ CỤC — HƯỚNG A (giao diện làm lại 07/12/2026; đợt 3 ngày 12/11/2026 là bản trước):
- *   · Điện thoại, từ trên xuống: đầu trang (h1, đoạn dẫn, một dòng giá) → lưới gói hai cột → dải ba điều (giá và phí
+ *   · Điện thoại, từ trên xuống: đầu trang (h1, đoạn dẫn, giờ giao, một dòng giá) → lưới gói hai cột → dải ba điều (giá và phí
  *     giao, cách trả tiền, quán gọi hẹn giờ; chữ theo traVnpay, dòng phụ là chữ chủ đã công bố) với link "Chi tiết giao
  *     hàng" một dòng riêng → thẻ mời của trợ lý Trang → đơn (gói đã chọn, giao hàng, hóa đơn đỏ, điều kiện, nút Đặt
  *     hàng) → hỏi đáp. Từ 1024px: lưới gói, ba điều, Trang và ô giao hàng ở cột trái; cột "Đơn của bạn" dính bên phải.
@@ -69,7 +82,8 @@
 import { THUONG_HIEU, dich as dichCau, duongDanTuongUng } from '../lib/chu';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
 import { jsonTrongScript, lienHe } from '../lib/trang-cong-khai';
-import { anhGoi } from '../lib/anh-goi';
+import { anhThe } from '../lib/anh-goi';
+import { cauGiao } from '../lib/gio-giao';
 import { sanPhamJsonLd, type LoaiNhom, type MenuMuaThit, type TrangThaiTrang } from '../lib/mua-thit-ve';
 import { tenHienThi } from '../lib/ten-phan-thit';
 import { CHU_DON, dinhDangTien, docGio, nhanGoi, rutGonMenu, tinhDon } from '../lib/don-mua-thit';
@@ -79,6 +93,7 @@ import { laCongThuVnpay } from '../lib/vnpay';
 import { CHINH_SACH } from '../lib/chinh-sach';
 import { CHO_TRONG } from '../lib/cho-trong';
 import type { Gu, PhanCatGu } from '../lib/chon-theo-gu';
+import Anh from './Anh.astro';
 import BieuTuong, { type TenBieuTuong } from './BieuTuong.astro';
 import TroLyTrang from './TroLyTrang.astro';
 import MuaThitThe from './MuaThitThe.astro';
@@ -375,8 +390,11 @@ const linkDongY = [
 const duongGiaoHang = duongDanTuongUng(CHINH_SACH.giaoHang.duong, nn);
 // Dòng giá ở đầu trang: chỉ khi giá gói gồm phí giao (traVnpay) và câu VAT của trang nói giá chưa gồm VAT.
 const coDongGia = traVnpay && /chưa gồm VAT/.test(CHO_TRONG.VAT.vi);
-// Ảnh duy nhất tải ngay: ảnh của gói đầu tiên (theo thứ tự trên trang) có ảnh trong bảng ANH_GOI.
-const maAnhDau = menu.nhom.flatMap(n => n.sanPham).find(sp => anhGoi(sp))?.ma;
+// Thẻ rộng hết hàng: sản phẩm đầu tiên của trang, khi nó có ảnh (khung trống mà phóng to thì chỉ là một mảng nền).
+const spDau = menu.nhom[0]?.sanPham[0];
+const maTheLon = spDau && anhThe(spDau) ? spDau.ma : undefined;
+// Câu "Đặt bây giờ, giao …": chỉ khi đang nhận đơn và trang theo lịch giao chung (chủ chưa công bố giờ giao riêng).
+const giaoNgay = trangThai === 'mo' && !gioGiao ? cauGiao(nn, Date.now()) : null;
 const ID_FORM = 'mtv-dat';
 const dem = CHU_DON.dem[nn](don.soGoi, don.soHop);
 // Tên hiện trên trang: tên Việt (hay Hàn) kèm tên gốc trong ngoặc (lib/ten-phan-thit.ts). Menu cho script của trang (data-menu)
@@ -452,12 +470,19 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
 
 {!daNhan && !khongChac && (trangThai === 'mo' || trangThai === 'het_quay') && (
   <>
-    <section class="mo-dau-trang be-kem mtv-dau" aria-labelledby="mtv-tieu-de">
-      <div class="khung">
-        <h1 id="mtv-tieu-de">{c.h1}</h1>
-        <p class="dan">{[c.dan, traVnpay ? c.danVnpay : null, coKimChi ? c.coKimChi : null].filter(Boolean).join(' ')}</p>
-        {coDongGia && (<p class="mtv-dong-gia" data-mtv-dong-gia>{c.dongGia}</p>)}
-        {trangThai === 'het_quay' && (<p class="mtv-loi"><strong>{c.hetQuay}</strong></p>)}
+    <section class="mo-dau-trang be-toi mtv-dau" aria-labelledby="mtv-tieu-de">
+      <div class="khung mtv-dau-trong">
+        <div class="mtv-dau-chu">
+          <h1 id="mtv-tieu-de">{c.h1}</h1>
+          <p class="dan">{[c.dan, traVnpay ? c.danVnpay : null, coKimChi ? c.coKimChi : null].filter(Boolean).join(' ')}</p>
+          {giaoNgay && (<p class="mtv-giao-ngay"><BieuTuong ten="xe-giao" /><span data-mtv-giao-ngay>{giaoNgay}</span></p>)}
+          {coDongGia && (<p class="mtv-dong-gia" data-mtv-dong-gia>{c.dongGia}</p>)}
+          {trangThai === 'het_quay' && (<p class="mtv-loi"><strong>{c.hetQuay}</strong></p>)}
+        </div>
+        {/* Ảnh tải ngay duy nhất của trang. Đứng sau chữ trong mã (trình đọc màn hình gặp h1 trước); trên điện thoại CSS đưa lên trên. */}
+        <div class="mtv-dau-anh">
+          <Anh id="goi-dau-trang" ngonNgu={nn} khung="3x2" sizes="(min-width: 1280px) 576px, (min-width: 600px) 45vw, 100vw" uuTien={true} nenKhung="toi" />
+        </div>
       </div>
     </section>
 
@@ -476,7 +501,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
               <div class="mtv-luoi-the">
                 {n.sanPham.map(sp => (
                   <MuaThitThe sanPham={sp} ngonNgu={nn} gio={gio} coOChon={trangThai === 'mo'} gu={guTheoMa.get(sp.ma)}
-                              idForm={ID_FORM} uuTien={sp.ma === maAnhDau} />
+                              idForm={ID_FORM} lon={sp.ma === maTheLon} />
                 ))}
               </div>
             </div>
@@ -623,6 +648,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
                 </div>
               </div>
               <div class="hang-nut mtv-nut-dat">
+                <p class="mtv-chot-tong" data-mtv-chot-tong hidden></p>
                 <button class="nut nut-chinh" type="submit" data-mtv-nut-dat>{c.datHang}</button>
               </div>
             </div>
@@ -639,7 +665,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     </div>
 
     {hoiDap.length > 0 && (
-      <section class="muc be-kem" aria-labelledby="mtv-hoi-dap">
+      <section class="muc be-kem mtv-hoi-dap" aria-labelledby="mtv-hoi-dap">
         <div class="khung khung-hep">
           <h2 id="mtv-hoi-dap">{c.hoiDap}</h2>
           <div class="cau-hoi">
@@ -664,6 +690,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     CAU_HOA_DON, CHU_DON, SO_GOI_TOI_DA, dinhDangTien, docGio, docThuePhanTram, loiOHoaDon, nhanGoi, tinhDon,
     type Don, type LoiHoaDon, type SanPhamMua,
   } from '../lib/don-mua-thit';
+  import { cauGiao } from '../lib/gio-giao';
   import { guiSuKienMotLan } from '../lib/meta-pixel';
 
   type ThuTieng = keyof typeof CHU_DON.tamTinh;
@@ -702,14 +729,20 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
   /** Như boBang của phần đầu trang: câu dòng đơn bỏ " = " cuối, dấu bằng nằm trong span .an-chu. */
   const boBang = (cau: string): string => cau.replace(/\s*=\s*$/, '');
 
+  /** Máy đặt giảm chuyển động: không hiệu ứng nào chạy bằng script. */
+  const itChuyenDong = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   /**
    * Các dòng đơn, dựng bằng nút DOM (tên sản phẩm đến từ database: không ghép thành mã HTML). Mỗi dòng có cụm −, số, +
    * chép từ hàng gói trong hộp chi tiết (cùng tên đọc, cùng biểu tượng), mang data-mtv-khoa của gói: bấm ở đây hay trên
-   * thẻ là đổi cùng một ô chọn, thẻ và dòng đơn luôn khớp nhau.
+   * thẻ là đổi cùng một ô chọn, thẻ và dòng đơn luôn khớp nhau. Gói có ảnh thì đầu dòng là ảnh nhỏ của nó (hinhCua).
    */
-  function dongCua(don: Don, nn: ThuTieng, nutCua: (khoa: string, buoc: string) => HTMLButtonElement | null): HTMLLIElement[] {
+  function dongCua(don: Don, nn: ThuTieng, nutCua: (khoa: string, buoc: string) => HTMLButtonElement | null,
+                   hinhCua: (ma: string, khoa: string) => HTMLElement | null): HTMLLIElement[] {
     return don.dong.map(d => {
       const li = document.createElement('li');
+      const hinh = hinhCua(d.sanPham.ma, d.goi.khoa);
+      if (hinh) { li.className = 'mtv-dong-co-anh'; li.append(hinh); }
       const chu = document.createElement('span');
       chu.className = 'mtv-dong-chu';
       // Số tiền nằm ở hàng dưới (cạnh cụm −, +): dấu " = " cuối câu chỉ còn cho trình đọc màn hình, mắt không thấy dấu bằng treo.
@@ -738,6 +771,20 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
   const khungKetQua = document.querySelector<HTMLElement>('[data-ket-qua]');
   if (khungKetQua?.dataset.ketQua === 'da-nhan' || khungKetQua?.dataset.ketQua === 'khong-chac') xoaDaLuu();
   khungKetQua?.focus();
+
+  // "Đặt bây giờ, giao …" ở màn đầu: máy chủ đã ghi theo giờ lúc dựng trang; script ghi lại mỗi phút và khi khách quay lại
+  // trang, để trang mở từ sáng không còn hứa khung giao đã qua.
+  const oGiaoNgay = document.querySelector<HTMLElement>('[data-mtv-giao-ngay]');
+  if (oGiaoNgay) {
+    const nnTrang: ThuTieng = THU_TIENG.find(x => x === document.documentElement.lang) ?? 'vi';
+    const ghiGiao = () => {
+      const cau = cauGiao(nnTrang, Date.now());
+      if (oGiaoNgay.textContent !== cau) oGiaoNgay.textContent = cau;
+    };
+    ghiGiao();
+    setInterval(ghiGiao, 60 * 1000);
+    window.addEventListener('pageshow', ghiGiao);
+  }
 
   // Nút lọc nhóm (đợt 3) chỉ chạy nhờ script nên ra trang với hidden: bấm một nhóm thì các nhóm khác ẩn — ô chọn của
   // chúng vẫn ở trong form và vẫn được gửi theo đơn. Tắt JavaScript: không nút lọc, mọi nhóm cùng hiện.
@@ -784,6 +831,8 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     const vuaDoi = form.querySelector<HTMLElement>('[data-mtv-vua-doi]');
     const thanh = goc.querySelector<HTMLElement>('[data-mtv-thanh]');
     const thanhChu = goc.querySelector<HTMLElement>('[data-mtv-thanh-chu]');
+    const chotTong = form.querySelector<HTMLElement>('[data-mtv-chot-tong]');
+    const khoiDon = form.querySelector<HTMLElement>('[data-mtv-don]');
     const tieuDeDon = form.querySelector<HTMLElement>('#mtv-don-cua-ban');
     // Khối từ ô giao hàng đầu tiên tới câu đồng ý (nút Đặt hàng dính đáy bên trong): khối này trên màn hình thì thanh
     // "Xem đơn" ẩn — không hai thanh cùng lúc, không che ô đang gõ.
@@ -863,7 +912,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
 
     // Hộp chọn gói (popover của MuaThitThe): trình duyệt chưa biết popover thì hộp đã đứng thẳng trong thẻ — ẩn nút
     // mở / đóng vô dụng. Biết popover: mở hộp thì con trỏ vào ô chọn đầu tiên của hộp.
-    // Hộp mở từ đâu (nút tên, nút "Chọn gói", ảnh): đóng hộp thì con trỏ về đúng chỗ đó.
+    // Hộp mở từ đâu (nút tên, ảnh): đóng hộp thì con trỏ về đúng chỗ đó.
     const moTu = new Map<string, HTMLElement>();
     const coPopover = Object.prototype.hasOwnProperty.call(HTMLElement.prototype, 'popover');
     if (!coPopover) {
@@ -882,9 +931,10 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
       }, true);
       goc.querySelectorAll<HTMLElement>('[data-mtv-hop]').forEach(hop => {
         hop.addEventListener('toggle', e => {
-          if ((e as ToggleEvent).newState === 'open') { hop.querySelector<HTMLSelectElement>('select.mtv-so')?.focus(); return; }
+          // Con trỏ vào ô số gói đầu tiên nhưng hộp vẫn mở từ đầu: màn thấp không cuộn mất tên và ảnh.
+          if ((e as ToggleEvent).newState === 'open') { hop.querySelector<HTMLSelectElement>('select.mtv-so')?.focus({ preventScroll: true }); return; }
           // Đóng bằng bấm ra ngoài: trình duyệt không trả con trỏ — đưa về chỗ đã mở hộp (không giật con trỏ khi khách đã
-          // bấm sang chỗ khác). Nút "Chọn gói" vừa ẩn (gói đã chọn) thì về nút tên.
+          // bấm sang chỗ khác). Chỗ đó đang ẩn thì về nút tên.
           const conTro = document.activeElement;
           if (!conTro || conTro === document.body || hop.contains(conTro)) {
             const tu = moTu.get(hop.id);
@@ -918,13 +968,13 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
       const dangO = document.activeElement instanceof HTMLElement && dongDon?.contains(document.activeElement)
         ? document.activeElement : null;
       const veNut = dangO ? [dangO.dataset.mtvKhoa ?? '', dangO.dataset.mtvBuoc ?? ''] : null;
-      dongDon?.replaceChildren(...dongCua(don, nn, nutDong));
+      dongDon?.replaceChildren(...dongCua(don, nn, nutDong, hinhDong));
       if (veNut) {
         const nut = dongDon?.querySelector<HTMLElement>(`[data-mtv-khoa="${CSS.escape(veNut[0])}"][data-mtv-buoc="${CSS.escape(veNut[1])}"]`);
         (nut ?? tieuDeDon)?.focus();
       }
-      // "Đã chọn: 2 gói" trên thẻ và ở chân hộp của từng sản phẩm; viền đỏ của thẻ đã chọn; gói một cỡ: nút "Chọn gói"
-      // khi chưa chọn, cụm −, số, + khi đã chọn.
+      // "Đã chọn: 2 gói" trên thẻ và ở chân hộp của từng sản phẩm; viền đỏ của thẻ đã chọn; từng cỡ: nút Thêm khi chưa chọn,
+      // cụm −, số, + khi đã chọn, chấm đếm ở nút cỡ.
       for (const sp of menu) {
         const so = don.dong.filter(d => d.sanPham.ma === sp.ma).reduce((tong, d) => tong + d.soLuong, 0);
         const chu = CHU_DON.daChon[nn](sp.donVi === 'hop' ? 0 : so, sp.donVi === 'hop' ? so : 0);
@@ -935,13 +985,19 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
           o.hidden = so === 0;
         });
         the.classList.toggle('mtv-the-chon', so > 0);
-        const motCham = the.querySelector<HTMLElement>('[data-mtv-mot-cham]');
-        const cum = the.querySelector<HTMLElement>('[data-mtv-buoc-the]');
-        if (motCham && cum) {
-          motCham.hidden = so > 0;
-          cum.hidden = so === 0;
-          const soThe = cum.querySelector<HTMLElement>('[data-mtv-so-the]');
-          if (soThe && soThe.textContent !== String(so)) soThe.textContent = String(so);
+        for (const g of sp.goi) {
+          const n = don.dong.find(d => d.goi.khoa === g.khoa)?.soLuong ?? 0;
+          const mua = the.querySelector<HTMLElement>(`[data-mtv-mua="${CSS.escape(g.khoa)}"]`);
+          const them = mua?.querySelector<HTMLElement>('[data-mtv-mot-cham]');
+          const cum = mua?.querySelector<HTMLElement>('[data-mtv-buoc-the]');
+          if (them && cum) {
+            them.hidden = n > 0;
+            cum.hidden = n === 0;
+            const soThe = cum.querySelector<HTMLElement>('[data-mtv-so-the]');
+            if (soThe && soThe.textContent !== String(n)) soThe.textContent = String(n);
+          }
+          const cham = the.querySelector<HTMLElement>(`[data-mtv-co="${CSS.escape(g.khoa)}"] [data-mtv-co-so]`);
+          if (cham) { cham.textContent = String(n); cham.hidden = n === 0; }
         }
       }
       if (trong) trong.hidden = !rong;
@@ -949,9 +1005,10 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
       for (const [o, tien] of [[tamTinh, don.tamTinh], [oThue, don.tienThue], [oTong, don.tong]] as const) {
         o?.querySelector<HTMLElement>('[data-tien]')?.replaceWith(oTien(tien));
       }
-      // Thanh dính đáy ghi số khách trả: tổng đã có VAT, hay tạm tính khi chưa biết thuế suất (hai số lúc đó bằng nhau).
-      const nhanTong = thuePhanTram === null ? CHU_DON.tamTinh[nn] : CHU_DON.tong[nn];
-      thanhChu?.replaceChildren(...(rong ? [] : [`${dem} · ${nhanTong}: `, oTien(don.tong)]));
+      // Thanh dính đáy và hàng nút Đặt hàng ghi số khách trả: tổng đã có VAT, hay tạm tính khi chưa biết thuế suất (hai số lúc
+      // đó bằng nhau). Hai dòng: số gói, rồi số tiền chữ lớn.
+      for (const o of [thanhChu, chotTong]) o?.replaceChildren(...(rong ? [] : haiDongTong(dem, don.tong)));
+      if (chotTong) chotTong.hidden = rong;
       if (bao && !rong) bao.textContent = '';
       capNhatThanh();
     }
@@ -966,6 +1023,82 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
         capNhatThanh();
       });
       for (const k of khoiDat) quan.observe(k);
+    }
+
+    /** "2 gói · đã gồm VAT" và số khách trả, cho thanh dính đáy và hàng nút Đặt hàng. */
+    function haiDongTong(dem: string, tong: number): (Node | string)[] {
+      const tren = document.createElement('span');
+      tren.className = 'mtv-tong-dem';
+      tren.textContent = `${dem} · ${thuePhanTram === null ? CHU_DON.tamTinh[nn] : CHU_DON.gomVat[nn]}`;
+      const nhan = document.createElement('span');
+      nhan.className = 'an-chu';
+      nhan.textContent = `${thuePhanTram === null ? CHU_DON.tamTinh[nn] : CHU_DON.tong[nn]}: `;
+      const tien = document.createElement('span');
+      tien.className = 'mtv-tong-tien';
+      tien.append(nhan, oTien(tong));
+      return [tren, ' ', tien];
+    }
+
+    // Ảnh nhỏ ở đầu dòng đơn: chép khung ảnh của thẻ, ẩn với trình đọc màn hình (tên gói đứng ngay cạnh). Giữ lại theo khóa
+    // gói để mỗi lần đổi số không dựng ảnh mới (ảnh chớp).
+    const hinhDon = new Map<string, HTMLElement>();
+    function hinhDong(ma: string, khoa: string): HTMLElement | null {
+      const co = hinhDon.get(khoa);
+      if (co) return co;
+      const mau = goc.querySelector<HTMLElement>(`[data-mtv-the="${CSS.escape(ma)}"] .mtv-anh figure.anh`);
+      if (!mau) return null;
+      const hinh = document.createElement('span');
+      hinh.className = 'mtv-dong-anh';
+      hinh.setAttribute('aria-hidden', 'true');
+      const chep = mau.cloneNode(true) as HTMLElement;
+      chep.querySelectorAll<HTMLElement>('source, img').forEach(x => x.setAttribute('sizes', '64px'));
+      hinh.append(chep);
+      hinhDon.set(khoa, hinh);
+      return hinh;
+    }
+
+    // --- Hiệu ứng khi thêm gói: bản chép của ảnh thẻ bay về thanh đơn (máy tính: cột "Đơn của bạn"), tổng nảy một nhịp. Chỉ để
+    // nhìn: đơn đã đổi trước khi hiệu ứng chạy, máy đặt giảm chuyển động thì không có gì chạy.
+    function bay(the: HTMLElement | null) {
+      if (!the || itChuyenDong()) return;
+      const anh = the.querySelector<HTMLImageElement>('.mtv-anh figure img');
+      const noi = thanh && thanh.offsetHeight > 0 ? thanh : khoiDon;
+      if (!anh || !anh.complete || !anh.naturalWidth || !noi) return;
+      const [a, n] = [anh.getBoundingClientRect(), noi.getBoundingClientRect()];
+      if (!a.width || !n.width) return;
+      const ban = document.createElement('img');
+      ban.className = 'mtv-bay';
+      ban.alt = '';
+      ban.src = anh.currentSrc || anh.src;
+      Object.assign(ban.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px` });
+      document.body.append(ban);
+      const x = n.left + 40 - (a.left + a.width / 2);
+      const y = Math.min(n.top + 30, window.innerHeight - 30) - (a.top + a.height / 2);
+      const bo = () => ban.replaceWith();
+      ban.animate([
+        { transform: 'none', opacity: 1 },
+        { transform: `translate(${x * 0.5}px, ${y * 0.35 - 30}px) scale(.55)`, opacity: 1, offset: 0.5 },
+        { transform: `translate(${x}px, ${y}px) scale(.12)`, opacity: 0.4 },
+      ], { duration: 520, easing: 'cubic-bezier(.4, .1, .3, 1)' }).finished.then(bo, bo);
+      goc.querySelectorAll<HTMLElement>('.mtv-tong-tien').forEach(o => {
+        o.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 280, easing: 'ease-out' });
+      });
+    }
+
+    /** Đổi cỡ đang chọn trên thẻ: nút cỡ được nhấn, khối mua của cỡ đó hiện, các khối khác ẩn. Không đổi đơn. */
+    function chonCo(the: HTMLElement, khoa: string) {
+      if (!the.querySelector<HTMLElement>(`[data-mtv-mua="${CSS.escape(khoa)}"]`)) return;
+      the.querySelectorAll<HTMLElement>('[data-mtv-co]').forEach(n => { n.setAttribute('aria-pressed', String(n.dataset.mtvCo === khoa)); });
+      the.querySelectorAll<HTMLElement>('[data-mtv-mua]').forEach(k => { k.hidden = k.dataset.mtvMua !== khoa; });
+    }
+    /** Trang mới vào hay quay lại (trình duyệt điền lại ô chọn): thẻ đang ở cỡ chưa có gói thì sang cỡ có gói. */
+    function chonCoTheoDon() {
+      for (const sp of menu) {
+        const the = goc.querySelector<HTMLElement>(`[data-mtv-the="${CSS.escape(sp.ma)}"]`);
+        const dang = the?.querySelector<HTMLElement>('[data-mtv-mua]:not([hidden])')?.dataset.mtvMua;
+        const coGoi = sp.goi.filter(g => Number(oChon(g.khoa)?.value ?? '0') > 0);
+        if (the && dang && coGoi.length > 0 && !coGoi.some(g => g.khoa === dang)) chonCo(the, coGoi[0].khoa);
+      }
     }
 
     // Nút −/+ của dòng đơn: chép nút của hàng gói trong hộp chi tiết, gắn khóa gói.
@@ -995,14 +1128,23 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     goc.querySelectorAll<HTMLButtonElement>('[data-mtv-buoc][hidden]').forEach(nut => { nut.hidden = false; });
     goc.addEventListener('click', e => {
       const dich = e.target instanceof Element ? e.target : null;
-      // Một chạm (gói một cỡ): nút "Chọn gói" đặt 1 thay vì mở hộp; con trỏ sang nút + của thẻ.
+      // Nút cỡ gói trên thẻ: đổi cỡ đang chọn thay vì mở hộp.
+      const nutCo = dich?.closest<HTMLElement>('[data-mtv-co]');
+      const theCo = nutCo?.closest<HTMLElement>('[data-mtv-the]');
+      if (nutCo && theCo) {
+        e.preventDefault();
+        chonCo(theCo, nutCo.dataset.mtvCo ?? '');
+        return;
+      }
+      // Một chạm: nút Thêm đặt 1 gói cỡ đang chọn thay vì mở hộp; con trỏ sang nút + của cỡ đó.
       const motCham = dich?.closest<HTMLElement>('[data-mtv-mot-cham]');
       if (motCham) {
         const o = oChon(motCham.dataset.mtvMotCham ?? '');
         if (!o) return;
         e.preventDefault();
         datSo(o, Math.max(1, Number(o.value) || 0));
-        motCham.closest('[data-mtv-the]')?.querySelector<HTMLElement>('[data-mtv-buoc-the] [data-mtv-buoc="1"]')?.focus();
+        motCham.closest('[data-mtv-mua]')?.querySelector<HTMLElement>('[data-mtv-buoc-the] [data-mtv-buoc="1"]')?.focus();
+        bay(motCham.closest<HTMLElement>('[data-mtv-the]'));
         return;
       }
       // Bấm ảnh của thẻ: mở hộp chi tiết như bấm tên.
@@ -1016,8 +1158,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
       // "Xem đơn": đưa đơn vào tầm mắt, con trỏ về tiêu đề "Đơn của bạn".
       if (dich?.closest('[data-mtv-xem-don]') && tieuDeDon) {
         e.preventDefault();
-        const nhe = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        tieuDeDon.scrollIntoView({ block: 'start', behavior: nhe ? 'auto' : 'smooth' });
+        tieuDeDon.scrollIntoView({ block: 'start', behavior: itChuyenDong() ? 'auto' : 'smooth' });
         tieuDeDon.focus({ preventScroll: true });
         return;
       }
@@ -1026,13 +1167,21 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
       const o = nut.dataset.mtvKhoa ? oChon(nut.dataset.mtvKhoa) : nut.parentElement?.querySelector<HTMLSelectElement>('select.mtv-so');
       if (!o) return;
       const moi = (Number(o.value) || 0) + (Number(nut.dataset.mtvBuoc) || 0);
-      // Về 0 bằng nút − của thẻ: nút "Chọn gói" quay lại, con trỏ về nó.
+      // Về 0 bằng nút − của thẻ: nút Thêm quay lại, con trỏ về nó.
       const cumThe = nut.closest('[data-mtv-buoc-the]');
+      const cu = Number(o.value) || 0;
       datSo(o, moi);
-      if (cumThe && moi <= 0) cumThe.closest('[data-mtv-the]')?.querySelector<HTMLElement>('[data-mtv-mot-cham]')?.focus();
+      if (cumThe && moi <= 0) cumThe.closest('[data-mtv-mua]')?.querySelector<HTMLElement>('[data-mtv-mot-cham]')?.focus();
+      if (cumThe && (Number(o.value) || 0) > cu) bay(cumThe.closest<HTMLElement>('[data-mtv-the]'));
     });
-    goc.addEventListener('change', () => {
+    goc.addEventListener('change', e => {
       if (!tuNut && vuaDoi) vuaDoi.textContent = '';
+      // Chọn số ở hộp chi tiết, ở dòng đơn hay qua Trang: thẻ sang đúng cỡ vừa đổi.
+      const o = e.target;
+      if (o instanceof HTMLSelectElement && o.value !== '0') {
+        const the = o.closest<HTMLElement>('[data-mtv-the]');
+        if (the) chonCo(the, o.name);
+      }
       capNhat();
     });
 
@@ -1063,7 +1212,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
       if (!donHienTai || donHienTai.dong.length === 0) {
         e.preventDefault();
         if (bao) bao.textContent = form.dataset.thieuGio ?? '';
-        // Nút "Chọn gói" đầu tiên (ô chọn nằm trong hộp đang đóng); trình duyệt chưa biết popover: ô chọn đầu tiên.
+        // Nút Thêm đầu tiên (ô chọn nằm trong hộp đang đóng); trình duyệt chưa biết popover: ô chọn đầu tiên.
         const dau = [...goc.querySelectorAll<HTMLElement>('[data-mtv-mo-hop], select.mtv-so')].find(o => !o.hidden && o.offsetParent !== null);
         dau?.focus();
         return;
@@ -1099,8 +1248,10 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     // Bấm Back về trang (bộ nhớ đệm của trình duyệt): mở khóa nút, tính lại đơn từ ô chọn trình duyệt điền lại.
     window.addEventListener('pageshow', () => {
       moKhoa();
+      chonCoTheoDon();
       capNhat();
     });
+    chonCoTheoDon();
     capNhat();
   }
 </script>
@@ -1111,11 +1262,38 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
   [hidden] { display: none !important; }
 
   .mtv-hang-nut-dau { margin-top: var(--k-6); }
-  /* Đầu trang gọn (hướng A): h1, đoạn dẫn, một dòng giá — không dòng hiệu (thanh điều hướng đáy đã ghi "Mua về"), để
-     cả hàng gói đầu tiên vào màn hình đầu 390×844 kể cả khi đoạn dẫn có câu VNPay. */
-  .mtv-dau { padding-bottom: var(--k-4); }   /* dưới 600px: đệm chung của .mo-dau-trang (cong-khai.css) */
-  .mtv-dau .dan { margin: var(--k-3) 0 0; }
-  .mtv-dong-gia { margin: var(--k-2) 0 0; font-size: var(--co-nho); font-weight: 700; }
+  /* --- Bốn cỡ chữ của phần thân: h1 (32–48px của site), 20px, 16px, 14px (Khánh 30/12/2026: "hạn chế xài quá nhiều size chữ
+     khác nhau"). h2, tên thẻ đầu, tổng tiền đều 20px; chữ 15, 17, 18px của khối dùng chung (nhãn ô, nút lọc, hỏi đáp) về 16px ở
+     trang này. */
+  .mtv-dau, .mtv-cua-hang, .mtv-hoi-dap { --co-h2: 20px; --co-h3: 20px; --co-dan: 20px; }
+  .mtv-cua-hang .o > label, .mtv-cua-hang .chon-loc button, .mtv-hoi-dap .cau-hoi summary { font-size: var(--co-than); }
+  .mtv-cua-hang .chon-loc button, .mtv-cua-hang .chon-loc button[aria-pressed='true'] { font-weight: 700; }
+
+  /* --- Màn đầu: nền đen, một ảnh thịt thật. Điện thoại: ảnh 3:2 rộng hết màn ở trên, chữ dưới ảnh; từ 600px: chữ trái, ảnh
+     phải. Không chữ trên ảnh: mép ảnh mờ dần về đen bằng một dải không nhận con trỏ. h1 giữ cỡ của mọi trang con. */
+  .mo-dau-trang.mtv-dau { padding-block: 0 var(--k-5); }
+  .mtv-dau-trong { display: grid; gap: var(--k-4); }
+  .mtv-dau-anh { order: -1; position: relative; margin-inline: calc(-1 * var(--le)); }
+  .mtv-dau-anh :global(.anh) { border-radius: 0; }
+  .mtv-dau-anh::after {
+    content: ''; position: absolute; inset: 60% 0 0; pointer-events: none;
+    background: linear-gradient(transparent, var(--than));
+  }
+  .mtv-dau .mtv-dau-chu .dan { margin: var(--k-3) 0 0; font-size: var(--co-than); line-height: 1.5; color: var(--chu-phu); }
+  .mtv-giao-ngay { display: flex; align-items: center; gap: var(--k-3); margin: var(--k-3) 0 0; font-weight: 700; line-height: 1.4; }
+  .mtv-giao-ngay :global(svg) { width: 24px; height: 24px; flex: none; color: var(--nhan); }
+  .mtv-dong-gia { margin: var(--k-2) 0 0; font-size: var(--co-nho); color: var(--chu-phu); }
+  @media (min-width: 600px) {
+    .mo-dau-trang.mtv-dau { padding-block: 0; }
+    .mtv-dau-trong { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--k-6); }
+    .mtv-dau-chu { padding-block: var(--k-5); }
+    .mtv-dau-anh { order: 0; margin-inline: 0; }
+    .mtv-dau-anh::after {
+      inset: 0;
+      background: linear-gradient(to right, transparent 80%, var(--than)), linear-gradient(transparent 76%, var(--than));
+    }
+  }
+  /* Khối cửa hàng nối liền màn đầu (đệm trên 0): khoảng thở nằm ở lề của lưới bên trong. */
   .mtv-cua-hang { padding-top: 0; }
 
   /* --- Dải ba điều: một cột (vạch ngang giữa các điều) dưới 600px; ba cột ngăn bằng vạch dọc từ 600px ------- */
@@ -1152,7 +1330,8 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
      thẳng trong lưới này. Cột đơn trải ba hàng (lưới gói, ba điều, khối điền) và dính dưới đầu trang; cao hơn màn hình
      thì tự cuộn bên trong. */
   .mtv-form { display: contents; }
-  .mtv-bo-cuc { display: grid; gap: var(--k-7); grid-template-columns: minmax(0, 1fr); }
+  .mtv-bo-cuc { display: grid; gap: var(--k-7); grid-template-columns: minmax(0, 1fr); margin-top: var(--k-5); }
+  @media (min-width: 1024px) { .mtv-bo-cuc { margin-top: var(--k-7); } }
   @media (min-width: 1024px) {
     .mtv-co-don { grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 380px); column-gap: var(--k-7); align-items: start; }
     .mtv-co-don .mtv-danh-sach, .mtv-co-don .mtv-truoc-dat, .mtv-co-don .mtv-dien { grid-column: 1; }
@@ -1163,12 +1342,12 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     }
   }
 
-  /* Lưới gói: hai cột trên điện thoại (cả màn 320px), ba cột từ 600px (từ 1024px phần gói chỉ còn cột trái). */
+  /* Lưới gói: hai cột ở mọi bề rộng, thẻ đầu tiên có ảnh rộng hết hàng (.mtv-the-lon của MuaThitThe). */
   .mtv-danh-sach { display: grid; gap: var(--k-4); min-width: 0; }
   .mtv-nhom + .mtv-nhom { margin-top: var(--k-4); }
   .mtv-nhom h2 { margin-bottom: var(--k-2); font-size: var(--co-h3); }
-  .mtv-luoi-the { display: grid; gap: var(--k-2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @media (min-width: 600px) { .mtv-luoi-the { gap: var(--k-4); grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .mtv-luoi-the { display: grid; gap: var(--k-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 600px) { .mtv-luoi-the { gap: var(--k-4); } }
   /* Trình duyệt chưa biết popover (Safari / iOS tới 16.x, Chrome dưới 114, Firefox dưới 125): hộp chi tiết đứng trong
      thẻ, hàng gói cần ~184px (−, ô số 72px, +) — một cột trên điện thoại, hai cột từ 600px. Tắt JavaScript: @supports;
      có JavaScript: lớp .mtv-khong-popover script gắn lên khối gốc (cùng quy tắc; Safari cũ hơn 14.1 chưa hiểu
@@ -1199,12 +1378,18 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     padding: var(--k-2) 0; border-bottom: 1px solid var(--vien);
   }
   .mtv-dong-don :global(.mtv-dong-chu) { grid-column: 1 / -1; }
+  /* Gói có ảnh: ảnh 64px cạnh chữ; hàng dưới là cụm −, số, + (chiếm cả cột ảnh) và tiền. */
+  .mtv-dong-don :global(.mtv-dong-co-anh) { grid-template-columns: 64px minmax(0, 1fr) auto; }
+  .mtv-dong-don :global(.mtv-dong-anh) { grid-column: 1; width: 64px; }
+  .mtv-dong-don :global(.mtv-dong-co-anh .mtv-dong-chu) { grid-column: 2 / -1; }
+  .mtv-dong-don :global(.mtv-dong-co-anh .mtv-buoc-dong) { grid-column: 1 / 3; }
   .mtv-dong-don :global(li > [data-tien]) { grid-column: 2; justify-self: end; white-space: nowrap; font-weight: 700; }
+  .mtv-dong-don :global(li.mtv-dong-co-anh > [data-tien]) { grid-column: 3; }
   .mtv-dong-don :global(.mtv-buoc-dong) { display: inline-flex; align-items: center; gap: var(--k-2); }
   .mtv-dong-don :global(.mtv-so-dong) { min-width: 22px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .mtv-tam-tinh :global([data-tien]), .mtv-thanh-chu :global([data-tien]) { white-space: nowrap; font-weight: 700; }
+  .mtv-tam-tinh :global([data-tien]) { white-space: nowrap; font-weight: 700; }
   .mtv-trong { margin: 0; color: var(--chu-phu); }
-  .mtv-dem { margin: var(--k-3) 0 0; font-weight: 600; }
+  .mtv-dem { margin: var(--k-3) 0 0; font-weight: 700; }
   .mtv-tam-tinh { margin: var(--k-2) 0 0; font-size: var(--co-dan); font-weight: 700; }
   /* 0141 · Tạm tính, VAT, tổng: nhãn bên trái, số tiền bên phải; tổng đậm, có vạch trên. */
   .mtv-dong-tien { display: flex; justify-content: space-between; gap: var(--k-3); margin: var(--k-2) 0 0; }
@@ -1221,7 +1406,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     margin: var(--k-4) 0 0; padding-top: var(--k-3); border-top: 1px solid var(--vien);
   }
   .mtv-dong-y > input { margin-top: var(--k-3); }
-  .mtv-dong-y-chu { display: flex; align-items: center; flex-wrap: wrap; column-gap: var(--k-1); min-height: 48px; font-size: 15px; font-weight: 700; line-height: 1.5; cursor: pointer; }
+  .mtv-dong-y-chu { display: flex; align-items: center; flex-wrap: wrap; column-gap: var(--k-1); min-height: 48px; font-size: var(--co-than); font-weight: 700; line-height: 1.5; cursor: pointer; }
   .mtv-dong-y-chu em { font-weight: 400; font-style: normal; color: var(--chu-phu); }
   .mtv-dong-y-link { display: flex; flex-wrap: wrap; column-gap: var(--k-4); margin: 0; padding: 0; list-style: none; font-size: var(--co-nho); }
   .mtv-dong-y-link a { display: inline-flex; align-items: center; min-height: 48px; }
@@ -1231,7 +1416,14 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     position: sticky; bottom: var(--cao-dhd, 0px); z-index: 20;
     margin: var(--k-4) 0 0; padding: var(--k-3) 0; background: var(--nen); border-top: 1px solid var(--vien);
   }
-  .mtv-nut-dat .nut { width: 100%; }
+  /* Tổng khách trả bên trái (khi đã chọn gói), nút Đặt hàng chiếm phần còn lại — một hàng ở mọi bề rộng. */
+  .mtv-dien .mtv-nut-dat { flex-flow: row nowrap; align-items: center; gap: var(--k-4); }
+  .mtv-dien .mtv-nut-dat .nut { flex: 1 1 0; width: auto; }
+  .mtv-chot-tong, .mtv-thanh-chu { margin: 0; min-width: 0; line-height: 1.3; }
+  .mtv-chot-tong :global(.mtv-tong-dem), .mtv-thanh-chu :global(.mtv-tong-dem) { display: block; font-size: var(--co-nho); color: var(--chu-phu); }
+  .mtv-chot-tong :global(.mtv-tong-tien), .mtv-thanh-chu :global(.mtv-tong-tien) {
+    display: inline-block; font-size: var(--co-dan); font-weight: 700; white-space: nowrap; transform-origin: left center;
+  }
   /* Tab (hay nút "tiếp" của bàn phím điện thoại) tới một ô, ô đánh dấu hay link trong khối điền: trình duyệt cuộn nó lên
      trên dải nút Đặt hàng (nút 48px, đệm 12px hai đầu, vạch 1px) và thanh điều hướng đáy, chừa 12px. <html> chỉ chừa
      thanh điều hướng đáy (cong-khai.css). */
@@ -1249,7 +1441,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     margin: 0 0 var(--k-5); padding-top: var(--k-3); border-top: 1px solid var(--vien);
   }
   .mtv-hoa-don > input { margin-top: var(--k-3); }
-  .mtv-hoa-don-chon { display: flex; align-items: center; min-height: 48px; font-size: 15px; font-weight: 700; line-height: 1.5; cursor: pointer; }
+  .mtv-hoa-don-chon { display: flex; align-items: center; min-height: 48px; font-size: var(--co-than); font-weight: 700; line-height: 1.5; cursor: pointer; }
   .mtv-hoa-don-o { grid-column: 1 / -1; display: none; padding-top: var(--k-3); }
   .mtv-hoa-don > input:checked ~ .mtv-hoa-don-o { display: block; }
   .mtv-hoa-don-dan { margin: 0 0 var(--k-4); }
@@ -1262,7 +1454,6 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     display: flex; align-items: center; justify-content: space-between; gap: var(--k-3);
     padding: var(--k-3) var(--le);
   }
-  .mtv-thanh-chu { margin: 0; font-size: var(--co-nho); font-weight: 600; line-height: 1.4; }
   .mtv-thanh .nut { flex: none; }
   @media (min-width: 1024px) { .mtv-thanh { display: none; } }
   /* Màn thấp (điện thoại xoay ngang): thanh và nút Đặt hàng gọn một hàng 56px, đường tới đơn vẫn thấy được. */
@@ -1270,6 +1461,16 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     .mtv-thanh { min-height: 0; padding-block: var(--k-1); }
     .mtv-nut-dat { padding-block: var(--k-1); margin-top: var(--k-3); }
   }
+
+  /* Hiệu ứng nhẹ: chỉ transform và opacity, không có gì chạy khi máy đặt giảm chuyển động (bản chép bay của ảnh thẻ cũng vậy:
+     script tự kiểm). Bản chép nằm ngoài khối của trang nên chọn bằng :global. */
+  :global(.mtv-bay) { position: fixed; z-index: 35; object-fit: cover; border-radius: var(--bo-anh); pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .mtv-dau-anh :global(img) { animation: mtv-lui 1100ms cubic-bezier(.2, .7, .2, 1) both; }
+    .mtv-thanh { animation: mtv-len 260ms cubic-bezier(.2, .7, .2, 1); }
+  }
+  @keyframes mtv-lui { from { transform: scale(1.06); opacity: .4; } }
+  @keyframes mtv-len { from { transform: translateY(24px); opacity: 0; } }
 
   /* Tương phản cao (Windows): nền đen của thanh bị ép mất — giữ đường viền trên để thanh tách khỏi trang. */
   @media (forced-colors: active) {

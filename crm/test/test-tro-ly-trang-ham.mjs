@@ -391,8 +391,8 @@ await nhom('10 · SAU BỘ CHẤM LẦN 1: ĐƠN LỚN LUÔN HIỆN CÁCH LIÊN 
     L.includes('Thêm thời gian (phút, giờ, đêm)') && L.includes('Nói như đang làm việc ngoài khung nhắn tin') && L.includes('Không mở đầu bằng lời chào'));
   ok('Lời dặn: giao bao lâu, giờ nào theo câu đã học; khu vực giao chưa có thì không tự nói giao được hay không; tên tiếng Hàn không bao giờ nói "không có"',
     L.includes('trả lời theo câu ĐÃ HỌC THÊM về giao hàng') && L.includes('không tự nói giao được, không giao được, hay chỉ giao trong khu nào') && !L.includes('TP.HCM (giao bao lâu') && L.includes('립아이 là ribeye') && L.includes('không bao giờ nói "không có"'));
-  ok('Lời dặn (sau lần 2): nhắc đúng mẹo của dữ liệu; chỉ hướng dẫn nút có trên trang (Chọn gói, Cho vào đơn chỉ ở thẻ đơn); dẻ sườn bò chưa ướp; hỏi phần rẻ thì nói thẳng phần giá thấp hơn',
-    L.includes('nhắc đúng câu của dữ liệu, không thêm') && L.includes('nút "Cho vào đơn" chỉ có ở thẻ đơn em gửi') && L.includes('Dẻ sườn bò là thịt mát, chưa ướp') && L.includes('không lảng sang hỏi gu'));
+  ok('Lời dặn (sau lần 2): nhắc đúng mẹo của dữ liệu; chỉ hướng dẫn nút có trên trang (Thêm, Cho vào đơn chỉ ở thẻ đơn); dẻ sườn bò chưa ướp; hỏi phần rẻ thì nói thẳng phần giá thấp hơn',
+    L.includes('nhắc đúng câu của dữ liệu, không thêm') && L.includes('rồi bấm nút "Thêm" ở từng phần thịt') && L.includes('nút "Cho vào đơn" chỉ có ở thẻ đơn em gửi') && L.includes('Dẻ sườn bò là thịt mát, chưa ướp') && L.includes('không lảng sang hỏi gu'));
 });
 
 await nhom('11 · TIẾNG HÀN (Khánh 23/11/2026 "Làm tiếng Hàn")', async () => {
