@@ -1,4 +1,4 @@
--- 0142 · TRANG THỰC ĐƠN ĐỌC GIÁ BÒ TẠI QUẦY (26/12/2026)
+-- 0143 · TRANG THỰC ĐƠN ĐỌC GIÁ BÒ TẠI QUẦY (26/12/2026)
 -- ==================================================================
 -- Trang /thuc-don có khối "Giá bò mỗi 100g". Giá đọc từ đúng một nguồn: kho_mat_hang.gia_ban_kg — giá Beeftown Cân
 -- gửi xuống cân tại quầy, in trên tem của từng khay. Đổi giá ở Kho hàng thì trang đổi theo, không ai chép tay.
@@ -33,7 +33,7 @@ as $$
 $$;
 
 comment on function gia_bo_tai_quay_cong_khai() is
-  'CÔNG KHAI (0142): mã cân và giá mỗi 100g của phần cắt đang dùng, cho khối "Giá bò mỗi 100g" ở trang Thực đơn. Cùng số với tem cân. Không tồn, không giá vốn.';
+  'CÔNG KHAI (0143): mã cân và giá mỗi 100g của phần cắt đang dùng, cho khối "Giá bò mỗi 100g" ở trang Thực đơn. Cùng số với tem cân. Không tồn, không giá vốn.';
 
 revoke all on function gia_bo_tai_quay_cong_khai() from public;
 do $$

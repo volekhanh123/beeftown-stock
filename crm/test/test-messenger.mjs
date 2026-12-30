@@ -587,7 +587,7 @@ await nhom('8 · ANON VÀ CHỐT QUYỀN KHÔNG ĐỔI', async () => {
   // 0101 thêm mua_thit_ve_cong_khai (menu trang Mua thịt về): 13 → 14 hàm. 0113 thêm tao_don_mua_thit (khách đặt
   // mua thịt về trên website): 14 → 15 hàm. 0115 thêm mua_thit_mo_vnpay (mở lần trả VNPay theo ma_gui): 15 → 16 hàm.
   // 0116 thêm bo_tai_quay_theo_gu (khối Chọn theo gu ở trang Thực đơn): 16 → 17 hàm.
-  // 0141 thêm mua_thit_thue_suat (thuế suất VAT của trang Mua thịt về): 17 → 18 hàm. 0142 thêm gia_bo_tai_quay_cong_khai
+  // 0141 thêm mua_thit_thue_suat (thuế suất VAT của trang Mua thịt về): 17 → 18 hàm. 0143 thêm gia_bo_tai_quay_cong_khai
   // (giá bò mỗi 100g ở trang Thực đơn): 18 → 19 hàm.
   const DUOC_PHEP = ['bo_tai_quay_theo_gu', 'chi_nhanh_cong_khai', 'ghi_su_kien_web', 'gia_bo_tai_quay_cong_khai', 'huy_dat_ban', 'lich_trong_theo_ma',
                      'mini_app_con_hang', 'mua_thit_mo_vnpay', 'mua_thit_thue_suat', 'mua_thit_ve_cong_khai',
@@ -598,7 +598,7 @@ await nhom('8 · ANON VÀ CHỐT QUYỀN KHÔNG ĐỔI', async () => {
     .map(r => r.proname);
   ok('anon gọi được đúng danh sách cũ (DUOC_PHEP của test-an-toan)', anon.join() === DUOC_PHEP.join(), anon.join());
   const aT = readFileSync(join(__dirname, 'test-an-toan.mjs'), 'utf8');
-  ok('test-an-toan.mjs vẫn liệt kê đúng 19 hàm (0084 bớt ghi_nhat_ky_tra_cuu, 0093 thêm mini_app_con_hang, 0101 thêm mua_thit_ve_cong_khai, 0113 thêm tao_don_mua_thit, 0115 thêm mua_thit_mo_vnpay, 0116 thêm bo_tai_quay_theo_gu, 0141 thêm mua_thit_thue_suat, 0142 thêm gia_bo_tai_quay_cong_khai), không có mess_',
+  ok('test-an-toan.mjs vẫn liệt kê đúng 19 hàm (0084 bớt ghi_nhat_ky_tra_cuu, 0093 thêm mini_app_con_hang, 0101 thêm mua_thit_ve_cong_khai, 0113 thêm tao_don_mua_thit, 0115 thêm mua_thit_mo_vnpay, 0116 thêm bo_tai_quay_theo_gu, 0141 thêm mua_thit_thue_suat, 0143 thêm gia_bo_tai_quay_cong_khai), không có mess_',
      DUOC_PHEP.length === 19 && DUOC_PHEP.every(h => aT.includes(`'${h}'`)) && !/'mess_/.test(aT));
 
   const khoi = f => {

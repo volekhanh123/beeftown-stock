@@ -71,7 +71,7 @@
  *       quay lại, focus về nút đã mở. Tắt JavaScript: mô tả và cảnh báo hiện trong ô, không nút chết. rong: không món,
  *       không dòng chung, không Menu. khong-con-tat (công tắc đồ uống có cồn tắt): ba ly signature, nhãn Có cồn, dòng
  *       luật rượu đều không hiện. thuc-don-thu-suc: món không ảnh, tên và mô tả rất dài, giá bảy chữ số, nhóm lạ chưa
- *       có câu — không tràn, vẫn đạt mọi phép đo. thuc-don-gia-bo (0142): khối Giá bò đứng đầu, năm phần theo giá thấp
+ *       có câu — không tràn, vẫn đạt mọi phép đo. thuc-don-gia-bo (0143): khối Giá bò đứng đầu, năm phần theo giá thấp
  *       trước, đúng tên và giá mỗi 100g, ảnh khay tải được; mã cân không hiện, giá gõ thiếu số 0 bị bỏ; 390 × 844 hai hàng
  *       giá đầu nằm trên thanh điều hướng đáy; kịch bản khác không có khối này.
  *  12. Trang Mua thịt về — khách đặt thẳng trên website, chỉ giao tận nơi (0113; kịch bản mua-thit-* của
@@ -1810,7 +1810,7 @@ try {
     for (const [rong, nn] of [[320, 'vi'], [360, 'vi'], [390, 'vi'], [768, 'vi'], [1024, 'vi'], [1440, 'vi'], [390, 'ko'], [1440, 'ko'], [390, 'en']]) {
       await thu({ kichBan: 'thuc-don-thu-suc', nn, rong, monMong: [...MON_MAU, ...MON_THU_SUC] });
     }
-    // Có giá bò tại quầy (0142): khối Giá bò đứng đầu, các khối khác như day-du.
+    // Có giá bò tại quầy (0143): khối Giá bò đứng đầu, các khối khác như day-du.
     for (const [rong, nn] of [[320, 'vi'], [390, 'vi'], [768, 'vi'], [1440, 'vi'], [390, 'en'], [1440, 'en'], [390, 'ko'], [1440, 'ko']]) {
       await thu({ kichBan: 'thuc-don-gia-bo', nn, rong, monMong: MON_MAU });
     }

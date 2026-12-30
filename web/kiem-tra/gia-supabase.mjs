@@ -24,7 +24,7 @@
  *                                            kịch bản cũ trả [] (kênh chưa mở), mua-thit-* trả MENU_THU
  *   bo_tai_quay_theo_gu(p_ngon_ngu)        → bảng 6 cột (0116): phần thịt của MENU_THU đã gắn gu (GU_THU); chỉ
  *                                            day-du và thuc-don-thu-suc, kịch bản khác trả [] (khối ẩn)
- *   gia_bo_tai_quay_cong_khai()            → bảng 2 cột (0142): mã cân, giá mỗi 100g (GIA_BO_THU, giá THỬ); chỉ
+ *   gia_bo_tai_quay_cong_khai()            → bảng 2 cột (0143): mã cân, giá mỗi 100g (GIA_BO_THU, giá THỬ); chỉ
  *                                            thuc-don-gia-bo, kịch bản khác trả [] (trang chưa có khối Giá bò)
  *
  * supabase-js gọi POST {URL}/rest/v1/rpc/<tên hàm> với thân JSON. PostgREST chọn hàm
@@ -424,7 +424,7 @@ export function boTaiQuayTheoGu(kichBan, nn = 'vi') {
 }
 
 /**
- * Giá bò tại quầy THỬ (không phải giá thật của quán) — đúng hai cột của gia_bo_tai_quay_cong_khai() (0142). 1017 có giá mà
+ * Giá bò tại quầy THỬ (không phải giá thật của quán) — đúng hai cột của gia_bo_tai_quay_cong_khai() (0143). 1017 có giá mà
  * trang cố ý không hiện (lib/gia-bo-quay.ts); 9014 là mã lạ; 1019 thứ hai và giá 9.900 thì trang phải bỏ. Giá ở đây
  * CHƯA gồm VAT như trong kho; trang in giá đã cộng VAT của ngày (lib/thue-vat.ts).
  */

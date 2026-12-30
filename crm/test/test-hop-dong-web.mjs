@@ -402,7 +402,7 @@ await nhom('5 · WEB KHÔNG GỌI HÀM NGOÀI DANH SÁCH CHO PHÉP', async () =>
     'mua_thit_ve_cong_khai',
     // 0116: khối Chọn theo gu của trang Thực đơn (lib/chon-theo-gu.ts) — tên, mô tả, gu của phần thịt; không giá.
     'bo_tai_quay_theo_gu',
-    // 0142: khối Giá bò của trang Thực đơn (lib/gia-bo-quay.ts) — mã cân và giá mỗi 100g, không tồn, không giá vốn.
+    // 0143: khối Giá bò của trang Thực đơn (lib/gia-bo-quay.ts) — mã cân và giá mỗi 100g, không tồn, không giá vốn.
     'gia_bo_tai_quay_cong_khai',
     // 0113: trang Mua thịt về ghi đơn giao tận nơi (lib/dat-hang-mua-thit.ts) — chỉ trả mã đơn vừa tạo.
     'tao_don_mua_thit',

@@ -1,7 +1,7 @@
 # Thực đơn trên beeftown.vn
 
 Ba trang `/thuc-don`, `/en/menu`, `/ko/menu` đọc món qua đúng một cửa: hàm `thuc_don_cong_khai()` của
-database (migration 0011, 0036). Khối **Giá bò** đứng đầu trang (từ 0142, 26/12/2026): giá mỗi 100g của từng phần đang
+database (migration 0011, 0036). Khối **Giá bò** đứng đầu trang (từ 0143, 26/12/2026): giá mỗi 100g của từng phần đang
 bán, đọc từ giá trong Kho hàng — giá Beeftown Cân gửi xuống cân — qua `gia_bo_tai_quay_cong_khai()`. Đổi giá ở Kho hàng
 thì trang đổi theo, không sửa mã. Kho hàng, tem khay và FABi giữ giá chưa gồm VAT; trang in giá **đã gồm VAT** và ghi mức
 thuế, theo bảng ngày ở `src/lib/thue-vat.ts` (8% tới 31/12/2026, 10% từ 01/01/2027; đổi mức thuế thì sửa bảng này và FABi

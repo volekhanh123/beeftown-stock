@@ -1,5 +1,5 @@
 /**
- * BEEFTOWN — GIÁ BÒ TẠI QUẦY Ở TRANG THỰC ĐƠN (0142)
+ * BEEFTOWN — GIÁ BÒ TẠI QUẦY Ở TRANG THỰC ĐƠN (0143)
  * ==================================================
  *
  *     node test/test-gia-bo-tai-quay.mjs
@@ -32,7 +32,7 @@ const { homNayVn } = await nap('gio-vn.ts');
 const { PHAN_BO } = await nap('phan-bo.ts');
 const { timChuoiCam } = await nap('chuoi-cam.js');
 
-const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — GIÁ BÒ TẠI QUẦY Ở TRANG THỰC ĐƠN (0142)');
+const { ok, nhom, ketThuc } = taoBoDem('BEEFTOWN — GIÁ BÒ TẠI QUẦY Ở TRANG THỰC ĐƠN (0143)');
 const { db, duoi, duoiAnon } = await dungDatabase();
 const clientCua = await taoClientPg({ db, duoi, duoiAnon });
 
@@ -90,7 +90,7 @@ await nhom('2 · WEB: CHỈ PHẦN CÓ TRONG BẢNG, BỎ DÒNG LẠ VÀ GIÁ G�
   try {
     ok('Chưa nối database (client null) → [], không log', (await docGiaBoQuay(null)).length === 0 && log.length === 0);
     const loi = await docGiaBoQuay({ rpc: async () => ({ data: null, error: { code: 'PGRST202', message: 'Could not find the function' } }) });
-    ok('Chưa chạy 0142 (PGRST202) → [], đúng một dòng log [gia-bo]', loi.length === 0 && log.length === 1 && log[0].startsWith('[gia-bo]'), log.join(' | '));
+    ok('Chưa chạy 0143 (PGRST202) → [], đúng một dòng log [gia-bo]', loi.length === 0 && log.length === 1 && log[0].startsWith('[gia-bo]'), log.join(' | '));
     const nem = await docGiaBoQuay({ rpc: () => { throw new Error('fetch failed'); } });
     ok('Mất mạng (ném lỗi) → [], thêm một dòng log', nem.length === 0 && log.length === 2, log.join(' | '));
     const cham = await docGiaBoQuay({ rpc: () => new Promise(() => {}) }, 30);
@@ -159,4 +159,4 @@ await nhom('4 · MÃ NGUỒN VÀ CÂU CHỮ', async () => {
      /vi: 'Beeftown là quán nướng Hàn Quốc:/.test(td) && /en: 'Beeftown is a Korean BBQ restaurant:/.test(td) && /ko: 'Beeftown은 한국식 고기구이 식당이에요\./.test(td));
 });
 
-process.exit(ketThuc('GIÁ BÒ TẠI QUẦY Ở TRANG THỰC ĐƠN (0142)'));
+process.exit(ketThuc('GIÁ BÒ TẠI QUẦY Ở TRANG THỰC ĐƠN (0143)'));
