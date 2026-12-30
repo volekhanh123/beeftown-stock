@@ -164,4 +164,22 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
   'bai-bo-an-co': {
     '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#6F821D' },
   },
+  'goi-dau-trang': {
+    '3x2': { rong: 1080, cao: 720, cac: [480, 720, 1080], mau: '#8C4E46' },
+  },
+  'goi-dau-than-ngoai': {
+    '4x3': { rong: 1080, cao: 810, cac: [320, 480, 720, 1080], mau: '#583833' },
+  },
+  'goi-diem-than': {
+    '4x3': { rong: 720, cao: 540, cac: [320, 480, 720], mau: '#5D3B35' },
+  },
+  'goi-loi-vai-nguyen-gan': {
+    '4x3': { rong: 720, cao: 540, cac: [320, 480, 720], mau: '#583C37' },
+  },
+  'goi-de-suon': {
+    '4x3': { rong: 720, cao: 540, cac: [320, 480, 720], mau: '#573532' },
+  },
+  'goi-nac-vai': {
+    '4x3': { rong: 720, cao: 540, cac: [320, 480, 720], mau: '#92514A' },
+  },
 };
