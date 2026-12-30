@@ -2140,7 +2140,7 @@ try {
     // bấm nút cỡ đổi cỡ và giá trên nút Thêm, một chạm đặt đúng cỡ đó, không mở hộp; tên và ảnh mở hộp chi tiết. Thanh chỉ một
     // nút "Xem đơn"; chỉ nút gửi mới mang chữ "Đặt hàng". Bấm "Xem đơn" xong nút Đặt hàng đã trong màn hình, và còn trong màn
     // hình khi từng ô giao hàng đang trên màn hình. Ảnh: hai bảng ảnh gói chép tay (lib/anh-goi.ts), khung trống cho mọi gói
-    // khác, không nhãn ảnh, không ảnh cấm, đúng một ảnh tải ngay (ảnh màn đầu). Phần thân nhiều nhất bốn cỡ chữ, hai độ đậm.
+    // khác, không nhãn ảnh, không ảnh cấm, đúng một ảnh tải ngay (ảnh màn đầu). Phần thân nhiều nhất bốn cỡ chữ; ngoài tiêu đề hai độ đậm.
     {
       const XEM_DON = ba('Xem đơn', 'View order', '주문 보기');
       // [miếng thịt trên nền đen của thẻ, khay có tem cân của hộp chi tiết]
@@ -2175,7 +2175,8 @@ try {
                  && anh.nhanAnh === 0 && !ANH_CAM.test(anh.nguon), JSON.stringify({ the: anh.the, taiNgay: anh.taiNgay, nhanAnh: anh.nhanAnh })),
           ];
 
-          // Khánh 30/12/2026: "hạn chế xài quá nhiều size chữ khác nhau". Mọi chữ thấy được trong <main>: h1, 20, 16, 14px; đậm 400, 700.
+          // Khánh 30/12/2026: "hạn chế xài quá nhiều size chữ khác nhau". Mọi chữ thấy được trong <main>: h1, 20, 16, 14px; đậm 400,
+          // 700 (h1, h2 giữ độ đậm 800 của mọi trang).
           const chuTrang = () => p.evaluate(() => {
             const co = new Map(), dam = new Map();
             for (const e of document.querySelectorAll('main *')) {
@@ -2183,12 +2184,12 @@ try {
               const cs = getComputedStyle(e);
               const ten = `${e.tagName.toLowerCase()}.${typeof e.className === 'string' ? e.className : ''}`;
               if (!co.has(cs.fontSize)) co.set(cs.fontSize, ten);
-              if (!dam.has(cs.fontWeight)) dam.set(cs.fontWeight, ten);
+              if (!e.closest('h2') && !dam.has(cs.fontWeight)) dam.set(cs.fontWeight, ten);
             }
             return { co: [...co], dam: [...dam] };
           });
           const chu1 = await chuTrang();
-          tot.push(ok(`${nhan}: ngoài h1 chỉ ba cỡ chữ 20, 16, 14px và hai độ đậm 400, 700 trong phần thân trang`,
+          tot.push(ok(`${nhan}: ngoài h1 chỉ ba cỡ chữ 20, 16, 14px, ngoài tiêu đề chỉ hai độ đậm 400, 700 trong phần thân trang`,
             chu1.co.every(([x]) => ['20px', '16px', '14px'].includes(x)) && chu1.dam.every(([x]) => ['400', '700'].includes(x)), JSON.stringify(chu1)));
 
           // Một chạm.

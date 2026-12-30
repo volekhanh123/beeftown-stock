@@ -10,10 +10,11 @@
  *   · đặt sau 15:30  → giao 12:00–14:00 hôm sau.
  * Đổi lịch thì sửa cả hai chỗ: crm/test/test-cong-khai-mua-thit-ve.mjs đọc giờ trong GIO_GIAO và so với LICH ở đây.
  *
- * Giờ Việt Nam (UTC+7, không đổi giờ mùa) tính từ mốc UTC, nên khách ở múi giờ nào cũng thấy đúng giờ quán. Chỉ nạp kiểu:
- * script của trang dùng được file này mà không kéo gì chạy ở máy chủ.
+ * Giờ Việt Nam lấy từ gio-vn.ts (một chỗ duy nhất của web), nên khách ở múi giờ nào cũng thấy đúng giờ quán. gio-vn.ts là hàm
+ * thuần: script của trang dùng được file này mà không kéo gì chạy ở máy chủ.
  */
 import type { NgonNgu } from './noi-dung.ts';
+import { gioVnTuMs } from './gio-vn.ts';
 
 /** Phút trong ngày (giờ Việt Nam): đặt tới hết phút này thì vào khung giao đó. */
 export const LICH: readonly { denPhut: number; tu: string; den: string; homSau: boolean }[] = [
@@ -24,8 +25,8 @@ export const LICH: readonly { denPhut: number; tu: string; den: string; homSau: 
 
 /** Phút trong ngày theo giờ Việt Nam của một mốc thời gian (ms). */
 export function phutVietNam(ms: number): number {
-  const d = new Date(ms + 7 * 3600 * 1000);
-  return d.getUTCHours() * 60 + d.getUTCMinutes();
+  const gio = gioVnTuMs(ms);   // "2026-12-30T21:05:00"
+  return Number(gio.slice(11, 13)) * 60 + Number(gio.slice(14, 16));
 }
 
 export function khungGiao(ms: number): { gio: string; homSau: boolean } {
