@@ -238,7 +238,8 @@ Thang chữ trang công khai (khai trên `.ck`; theo plan redesign 11/10/2026):
   (chưa khai `viewport-fit=cover` — việc để sau).
 - Bo góc `--bo` 4px (nút, ô) và `--bo-anh` 6px (ảnh, thẻ). **Không bo tròn kiểu viên thuốc.**
 - Thẻ: đệm `--dem-the` 20px (từ 600px: 24px), viền mảnh, **không bóng đổ**; thẻ trắng trên mọi bề mặt (07/12/2026).
-- Chuyển màu `--nhanh` 180ms. Di chuột: đổi màu, **không phóng to, không bóng đổ**. Không hiệu ứng
+- Chuyển màu `--nhanh` 180ms. Di chuột: đổi màu, **không phóng to, không bóng đổ** (ngoại lệ duy nhất, Khánh 30/12/2026: ảnh
+  thẻ gói trang Mua thịt về phóng 4 %, chỉ `transform`, tắt khi giảm chuyển động — `web/THIET-KE.md`). Không hiệu ứng
   khi cuộn. `prefers-reduced-motion` tắt mọi chuyển động (đã có trong `chung.css`).
 - Mốc màn hình: **400** (dưới mốc này đầu trang dùng brandmark đỏ thay logo phụ) · **600** (điện thoại → máy tính bảng) ·
   **900** (hai cột) · **1024** · **1080** (đầu trang đủ điều hướng và nút Đặt bàn; dưới mốc này: nút Gọi
