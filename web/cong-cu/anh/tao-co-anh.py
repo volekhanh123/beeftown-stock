@@ -21,7 +21,8 @@ Nhiều thư mục ảnh gốc: tìm file gốc lần lượt trong từng thư 
 
 Đầu ra:
   · web/public/anh/<id>-<khung>-<rộng>.avif và .webp — mỗi file ≤ 300 KB, cả thư mục ≤ 8 MB; ảnh của bài kiến thức (id
-    bắt đầu bằng "bai-") vào web/public/anh-bai/, cùng quy tắc, trần 8 MB riêng (24/12/2026);
+    bắt đầu bằng "bai-") vào web/public/anh-bai/, cùng quy tắc, trần 8 MB riêng (24/12/2026); ảnh miếng thịt trên nền đen của
+    trang Mua thịt về (id bắt đầu bằng "goi-") vào web/public/anh-goi/, cùng quy tắc, trần 8 MB riêng (30/12/2026);
   · web/src/lib/anh-tao-san.ts — danh sách cỡ đã dựng, component <Anh> đọc. Ảnh nào chưa có ở đây thì
     trang hiện KhungAnh thay vào, không bao giờ có thẻ <img> trỏ tới file không có.
 
@@ -59,7 +60,7 @@ Hai loại ảnh, hai đường:
   5. Dựng xong cả khung trong thư mục tạm rồi mới xóa file cũ của khung đó và chép file mới vào: chạy hỏng
      giữa chừng không để lại nửa bộ ảnh.
 
-anh-tao-san.ts luôn được ghi lại từ CHÍNH các file đang có trong public/anh và public/anh-bai (đọc lại từng file: đúng cỡ,
+anh-tao-san.ts luôn được ghi lại từ CHÍNH các file đang có trong public/anh, public/anh-bai và public/anh-goi (đọc lại từng file: đúng cỡ,
 không còn siêu dữ liệu, màu trung bình) — chạy hai lần cho cùng một kết quả, và --chi một ảnh không làm
 mất dòng của ảnh khác. Chạy đủ (không --chi) thì xóa luôn file của khung / ảnh không còn trong mục "anh"
 của danh-sach.json (ảnh chuyển sang "du_phong" cũng vậy).
@@ -89,6 +90,9 @@ THU_MUC_RA = THU_MUC_WEB / 'public' / 'anh'
 # chạm trần. Cùng quy tắc file (≤ 300 KB, avif + webp, không siêu dữ liệu). src/lib/anh.ts thuMucAnh đọc cùng quy ước.
 THU_MUC_RA_BAI = THU_MUC_WEB / 'public' / 'anh-bai'
 TIEN_TO_ANH_BAI = 'bai-'
+# Ảnh miếng thịt tách nền đen của trang Mua thịt về (id bắt đầu bằng "goi-", 30/12/2026): cũng thư mục và trần riêng.
+THU_MUC_RA_GOI = THU_MUC_WEB / 'public' / 'anh-goi'
+TIEN_TO_ANH_GOI = 'goi-'
 FILE_TAO_SAN = THU_MUC_WEB / 'src' / 'lib' / 'anh-tao-san.ts'
 FILE_ID_ANH = THU_MUC_WEB / 'src' / 'lib' / 'anh.ts'
 FILE_DANH_SACH = Path(__file__).resolve().with_name('danh-sach.json')
@@ -115,7 +119,10 @@ CHAT_LUONG_ALPHA_WEBP = 50
 NGUONG_ALPHA = 8
 
 def thu_muc_cua(id_anh):
-    """Thư mục xuất của một ảnh: public/anh-bai cho ảnh bài kiến thức (id "bai-…"), public/anh cho mọi ảnh khác."""
+    """Thư mục xuất của một ảnh: public/anh-bai cho ảnh bài kiến thức (id "bai-…"), public/anh-goi cho ảnh gói của trang
+    Mua thịt về (id "goi-…"), public/anh cho mọi ảnh khác."""
+    if id_anh.startswith(TIEN_TO_ANH_GOI):
+        return THU_MUC_RA_GOI
     return THU_MUC_RA_BAI if id_anh.startswith(TIEN_TO_ANH_BAI) else THU_MUC_RA
 
 
@@ -358,7 +365,7 @@ def ma_hoa(anh, duoi, bat_dau=None):
 
 
 def file_cua(id_anh, khung=None):
-    """File đã xuất của một ảnh (hoặc một khung của ảnh đó) trong thư mục của nó (public/anh hay public/anh-bai)."""
+    """File đã xuất của một ảnh (hoặc một khung của ảnh đó) trong thư mục của nó (public/anh, public/anh-bai hay public/anh-goi)."""
     thu_muc = thu_muc_cua(id_anh)
     if not thu_muc.is_dir():
         return []
@@ -579,7 +586,7 @@ def main():
             if MAU_TEN_FILE.match(f.name)['khung'] not in mo_ta['khung']:
                 f.unlink()
                 canh_bao.append(f'xóa {f.name} — khung không còn trong danh-sach.json')
-    for thu_muc in (THU_MUC_RA, THU_MUC_RA_BAI):
+    for thu_muc in (THU_MUC_RA, THU_MUC_RA_BAI, THU_MUC_RA_GOI):
         if tham_so.chi or not thu_muc.is_dir():
             continue
         for f in sorted(thu_muc.iterdir()):
@@ -613,7 +620,7 @@ def main():
         in_dong(h)
 
     tong = {}
-    for thu_muc in (THU_MUC_RA, THU_MUC_RA_BAI):
+    for thu_muc in (THU_MUC_RA, THU_MUC_RA_BAI, THU_MUC_RA_GOI):
         tep = [f for f in thu_muc.iterdir() if f.suffix in ('.avif', '.webp')] if thu_muc.is_dir() else []
         tong[thu_muc.name] = sum(f.stat().st_size for f in tep)
         print(f'\npublic/{thu_muc.name}: {len(tep)} file, tổng {tong[thu_muc.name] / 1024 / 1024:.2f} MB (tối đa 8 MB)')

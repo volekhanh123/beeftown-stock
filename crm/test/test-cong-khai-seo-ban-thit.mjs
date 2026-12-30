@@ -153,11 +153,12 @@ await nhom('3 · NEO CỦA THẺ GÓI, ĐẦU TRANG KHÔNG LINK, DÒNG "CHI TI�
 
   const thanh = doc('components', 'TrangMuaThitVe.astro');
   // Hướng A (07/12/2026): đầu trang chỉ h1, đoạn dẫn, dòng giá (khi có) — không nút "Xem các gói", không câu giao hàng tóm
-  // tắt; hàng gói đầu tự nằm trong màn đầu (đo ở thu-day-du.mjs). Neo goi-<mã> vẫn là đích của JSON-LD và trang phần thịt.
-  const dauTrang = /<section class="mo-dau-trang be-kem mtv-dau"[\s\S]*?<\/section>/.exec(thanh)?.[0] ?? '';
+  // tắt. Bản thử Khánh duyệt 30/12/2026: nền đen, thêm câu giờ giao và một ảnh; thẻ đầu tiên vẫn ló ra trong màn đầu (đo ở
+  // thu-day-du.mjs). Neo goi-<mã> vẫn là đích của JSON-LD và trang phần thịt.
+  const dauTrang = /<section class="mo-dau-trang be-toi mtv-dau"[\s\S]*?<\/section>/.exec(thanh)?.[0] ?? '';
   ok('Hướng A: không còn chữ "Xem các gói" (xemGoi), không link tự trỏ tới thẻ đầu (data-mtv-xem-goi, goiDau)',
      dauTrang !== '' && !thanh.includes('xemGoi') && !thanh.includes('data-mtv-xem-goi') && !/const goiDau\b/.test(thanh));
-  ok('Hướng A: khối đầu trang (mtv-dau) chỉ có h1, đoạn dẫn, dòng giá, câu tạm hết — không <a>, không <button>',
+  ok('Hướng A: khối đầu trang (mtv-dau) chỉ có h1, đoạn dẫn, câu giờ giao, dòng giá, câu tạm hết, ảnh — không <a>, không <button>',
      /<h1 id="mtv-tieu-de">\{c\.h1\}<\/h1>\s*<p class="dan">/.test(dauTrang) && !/<a\b|<button\b/.test(dauTrang) && !dauTrang.includes('mtv-giao-tom'));
   ok('Hướng A: ngay sau đầu trang là lưới gói (#chon-goi), rồi dải ba điều và dòng "Chi tiết giao hàng" — gói trước chữ',
      /<\/section>\s*<div class="muc be-kem mtv-cua-hang" data-mtv-goc>\s*<div class:list=\{[^\n]*\}>\s*<section id="chon-goi"/.test(thanh)

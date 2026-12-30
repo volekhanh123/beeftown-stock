@@ -109,6 +109,8 @@ export const CHU_DON = {
   /** 0141 · dòng thuế và tổng khách trả (chỉ khi database cho biết thuế suất). */
   vat: { vi: (n: number) => `VAT ${n}%`, en: (n: number) => `VAT ${n}%`, ko: (n: number) => `VAT ${n}%` },
   tong: { vi: 'Tổng thanh toán', en: 'Total to pay', ko: '총 결제 금액' },
+  /** Cạnh số gói ở thanh dính đáy và nút Đặt hàng: số tiền kế bên là tổng khách trả (30/12/2026). */
+  gomVat: { vi: 'đã gồm VAT', en: 'VAT included', ko: 'VAT 포함' },
   donTrong: { vi: 'Bạn chưa chọn gói nào', en: 'You have not chosen any packs yet', ko: '아직 고른 팩이 없어요' },
   /** Mẩu ẩn đọc cho trình đọc màn hình sau mỗi lần bấm −/+ (vùng aria-live của tạm tính). */
   vuaDoi: {
