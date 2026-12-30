@@ -115,7 +115,7 @@
  *       lượt trả từ bộ nhớ đệm, hay chỉ tra bộ nhớ đệm, không tính) — với Chromium (nghe Clear-Site-Data của trả lời kết
  *       thúc phiên: trang "xác nhận gửi lại form" của trình duyệt), với trình duyệt không nghe lệnh đó (giả bằng cookie:
  *       trang được xin lại bằng GET), và khi đã đăng nhập lại trước khi Quay lại (form cũ không chạy dưới phiên mới).
- *       Thịt bán mỗi ngày (/noi-bo/thit-ban, 0140) ở 390 và 320 px: chữ, số, giờ Việt Nam, không tràn ngang; ba nút Tiếng
+ *       Thịt bán mỗi ngày (/noi-bo/thit-ban, 0142) ở 390 và 320 px: chữ, số, giờ Việt Nam, không tràn ngang; ba nút Tiếng
  *       Việt, English, 한국어 đổi cả tên thịt và ngày, mở lại vẫn nhớ; database lỗi → "chưa đọc được", không số nào.
  *  18. Đổi ngày ở trang Đặt bàn (vi/en/ko; lịch riêng từng ngày của gia-supabase.mjs): gõ ngày bằng bàn phím, không bấm
  *       "Xem ngày này" → khung giờ của ngày đó hiện, không tải lại trang lần nào, con trỏ ở yên ô ngày; số người, họ tên,
@@ -158,7 +158,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { setTimeout as cho } from 'node:timers/promises';
 import { batMayGia, LIEN_HE_THU, MON_MAU, MON_THU_SUC, DIA_CHI_CONG_BO_THU, NGAY_DA_MO_THU, TRANG_THAI_THU, ngaySapMoThu,
-  menuMuaThitVe, boTaiQuayTheoGu, GIO_NHAN_THU, GIAO_HANG_THU, NHAN_VIEN_THU, THIT_BAN_THU, VIDEO_THU } from './gia-supabase.mjs';
+  menuMuaThitVe, boTaiQuayTheoGu, GIO_NHAN_THU, GIAO_HANG_THU, THUE_SUAT_THU, NHAN_VIEN_THU, THIT_BAN_THU, VIDEO_THU } from './gia-supabase.mjs';
 import { timChuoiCam } from '../src/lib/chuoi-cam.js';
 import { chuHienRa, boTienDaChot } from './chu-hien-ra.mjs';
 import { taoChonNhom } from './chon-nhom.mjs';
@@ -2178,7 +2178,7 @@ try {
           await nutMot.click();
           await cho(200);
           const sauMot = await docMot();
-          const donMot = tinhDon(docGio([['top-blade_400', '1']], menu).gio, menu);
+          const donMot = tinhDon(docGio([['top-blade_400', '1']], menu).gio, menu, 0, THUE_SUAT_THU);
           tot.push(ok(`${nhan}: một chạm (gói một cỡ) — 1 gói, nút thành −, 1, + (con trỏ sang +), thẻ viền đậm cùng "${CHU_DON.daChon[nn](1, 0)}", dòng đơn đúng, hộp không mở`,
             !sauMot.nut && sauMot.buoc && sauMot.so === '1' && sauMot.chon && sauMot.daChon === CHU_DON.daChon[nn](1, 0) && !sauMot.hop && sauMot.o === '1'
               && sauMot.conTro === '1' && JSON.stringify(sauMot.dong) === JSON.stringify(dongMong(donMot, nn)) && JSON.stringify(sauMot.soDong) === '["1"]', JSON.stringify(sauMot)));
@@ -2192,8 +2192,8 @@ try {
           const datHangLa = await p.evaluate(chu => [...document.querySelectorAll('a, button, input[type="submit"], [role="button"]')]
             .filter(n => (n.textContent || n.value || '').includes(chu))
             .map(n => `${n.tagName.toLowerCase()}:${n.getAttribute('type') ?? ''}:${n.form ? n.form.id : ''}`), DAT_HANG[nn]);
-          tot.push(ok(`${nhan}: thanh dính đáy hiện (1 gói, tạm tính ${dinhDangTien(donMot.tamTinh)}) với đúng một nút "${XEM_DON[nn]}"; chỉ nút gửi mang chữ "${DAT_HANG[nn]}"`,
-            thanh.hien && thanh.chu.includes(dinhDangTien(donMot.tamTinh)) && JSON.stringify(thanh.nut) === JSON.stringify([XEM_DON[nn]])
+          tot.push(ok(`${nhan}: thanh dính đáy hiện (1 gói, tổng có VAT ${dinhDangTien(donMot.tong)}) với đúng một nút "${XEM_DON[nn]}"; chỉ nút gửi mang chữ "${DAT_HANG[nn]}"`,
+            thanh.hien && thanh.chu.includes(dinhDangTien(donMot.tong)) && JSON.stringify(thanh.nut) === JSON.stringify([XEM_DON[nn]])
               && datHangLa.length >= 1 && datHangLa.every(x => x === 'button:submit:mtv-dat'), JSON.stringify({ thanh, datHangLa })));
 
           // Về 0: bấm − của thẻ → nút "Chọn gói" trở lại (con trỏ về nút), thẻ hết viền đậm, đơn trống.
@@ -2408,14 +2408,14 @@ try {
           const motCum = await theMot.evaluate(a => [...a.querySelectorAll('[data-mtv-buoc="1"], select.mtv-so')]
             .filter(e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).length);
           const { gio } = docGio([['top-blade_400', '1']], menu);
-          const don = tinhDon(gio, menu);
+          const don = tinhDon(gio, menu, 0, THUE_SUAT_THU);
           const dongTrang = await docDong(p);
           await p.evaluate(() => window.scrollTo(0, 0));
           await cho(300);
           const thanh = { hien: await p.locator('[data-mtv-thanh]').isVisible(), chu: motDong(await p.locator('[data-mtv-thanh-chu]').innerText().catch(() => '')) };
-          ok(`${nhan}: chọn 1 gói một cỡ — đúng một cụm (một ô, một +) trên thẻ, vẫn không tràn, dòng đơn đúng lib, thanh "Xem đơn" hiện đúng tạm tính`,
+          ok(`${nhan}: chọn 1 gói một cỡ — đúng một cụm (một ô, một +) trên thẻ, vẫn không tràn, dòng đơn đúng lib, thanh "Xem đơn" hiện đúng tổng có VAT`,
              chonDuoc && motCum === 2 && sau.tran <= 0 && sau.saiThe.length === 0 && JSON.stringify(dongTrang) === JSON.stringify(dongMong(don, 'vi'))
-               && thanh.hien && thanh.chu.includes(CHU_DON.dem.vi(don.soGoi, don.soHop)) && thanh.chu.includes(dinhDangTien(don.tamTinh)),
+               && thanh.hien && thanh.chu.includes(CHU_DON.dem.vi(don.soGoi, don.soHop)) && thanh.chu.includes(dinhDangTien(don.tong)),
              JSON.stringify({ chonDuoc, motCum, tran: sau.tran, saiThe: sau.saiThe.slice(0, 4), dongTrang, thanh }));
           if (chonDuoc) {
             await dien(p);
@@ -2519,9 +2519,11 @@ try {
         const escDong = await theRibeye.locator('[data-mtv-hop]').isHidden();
         await chonSo(p, 'kim-chi-cai-thao_500', '1');
         const { gio } = docGio([['ribeye-cap_200', '2'], ['kim-chi-cai-thao_500', '1']], menu);
-        const don = tinhDon(gio, menu);
+        const don = tinhDon(gio, menu, 0, THUE_SUAT_THU);
         const dongTrang = await docDong(p);
         const tamTinh = motDong(await p.locator('[data-mtv-tam-tinh]').innerText());
+        const dongThue = motDong(await p.locator('[data-mtv-thue]').innerText());
+        const dongTong = motDong(await p.locator('[data-mtv-tong]').innerText());
         await p.evaluate(() => window.scrollTo(0, 0));
         await cho(200);
         const thanhHien = await p.locator('[data-mtv-thanh]').isVisible();
@@ -2542,8 +2544,12 @@ try {
           ok(`${nhan}: "Đơn của bạn" đúng từng dòng của lib; tạm tính ${dinhDangTien(don.tamTinh)}`,
              JSON.stringify(dongTrang) === JSON.stringify(dongMong(don, nn)) && tamTinh.endsWith(dinhDangTien(don.tamTinh)),
              `${JSON.stringify(dongTrang)} · ${tamTinh}`),
-          ok(`${nhan}: thanh giỏ hiện ở đầu trang khi có gói (đếm, tạm tính), ẩn khi khối Đặt hàng trên màn hình`,
-             thanhHien && thanhChu.includes(dinhDangTien(don.tamTinh)) && !thanhKhiODat, `${thanhHien} «${thanhChu}» · ${thanhKhiODat}`),
+          ok(`${nhan}: VAT ${THUE_SUAT_THU}% ${dinhDangTien(don.tienThue)}, tổng ${dinhDangTien(don.tong)}; đơn gửi database kèm đúng thuế suất đã in`,
+             dongThue.startsWith(CHU_DON.vat[nn](THUE_SUAT_THU)) && dongThue.endsWith(dinhDangTien(don.tienThue)) && dongTong.includes(CHU_DON.tong[nn])
+               && dongTong.endsWith(dinhDangTien(don.tong)) && don.tong === don.tamTinh + don.tienThue && ts.p_thue_phan_tram === THUE_SUAT_THU,
+             `${dongThue} · ${dongTong} · ${ts.p_thue_phan_tram}`),
+          ok(`${nhan}: thanh giỏ hiện ở đầu trang khi có gói (đếm, tổng có VAT), ẩn khi khối Đặt hàng trên màn hình`,
+             thanhHien && thanhChu.includes(dinhDangTien(don.tong)) && !thanhKhiODat, `${thanhHien} «${thanhChu}» · ${thanhKhiODat}`),
           ok(`${nhan}: tao_don_mua_thit đúng một lần, đúng giỏ, giá đã thấy, họ tên, số điện thoại, địa chỉ, thứ tiếng`,
              goi.length === 1 && JSON.stringify(ts.p_gio) === JSON.stringify({ 'ribeye-cap_200': 2, 'kim-chi-cai-thao_500': 1 })
                && ts.p_gia_da_xem?.['ribeye-cap_200'] === 400000 && ts.p_gia_da_xem?.['kim-chi-cai-thao_500'] === 90000
@@ -3407,7 +3413,7 @@ try {
            trangThai.length === 4 && trangThai.every(s => / 200$/.test(s)), trangThai.join(' · '));
       }
 
-      // ---- Thịt bán mỗi ngày (0140): trang dựng thật, chữ và số đúng, không tràn ngang ở điện thoại hẹp nhất ----------
+      // ---- Thịt bán mỗi ngày (0142): trang dựng thật, chữ và số đúng, không tràn ngang ở điện thoại hẹp nhất ----------
       {
         const { c, t, loiJs } = await moTab();
         try {
@@ -3746,9 +3752,9 @@ try {
         const g = document.querySelector('[data-mtv-form]');
         return JSON.parse(g?.dataset.menu ?? '[]');
       });
-      const td = theDon([{ khoa: 'ribeye-cap_200', so_goi: 2, ten: 'đầu thăn ngoại còn nắp' }, { khoa: 'than-ngoai_200', so_goi: 1, ten: 'thăn ngoại' }], ky, 'vi');
+      const td = theDon([{ khoa: 'ribeye-cap_200', so_goi: 2, ten: 'đầu thăn ngoại còn nắp' }, { khoa: 'than-ngoai_200', so_goi: 1, ten: 'thăn ngoại' }], ky, 'vi', THUE_SUAT_THU);
       const tongTrang = motDong(await p.locator('.tlt-tong [data-tien]').innerText());
-      ok(`Thẻ đơn: trang tự tính tổng ${dinhDangTien(td.tamTinh)} từ giá gói của menu (không lấy số từ Trang)`, tongTrang === dinhDangTien(td.tamTinh), tongTrang);
+      ok(`Thẻ đơn: trang tự tính tổng có VAT ${dinhDangTien(td.tong)} từ giá gói của menu (không lấy số từ Trang)`, tongTrang === dinhDangTien(td.tong), tongTrang);
       ok('Thẻ phần thịt: tên, tên trên nhãn, giá gói trong data-tien', /Đầu thăn ngoại còn nắp/.test(await p.locator('.tlt-the').first().innerText())
         && await p.locator('.tlt-the').first().locator('[data-tien]').count() >= 1);
       const kieuThe = await p.evaluate(() => {
@@ -3766,8 +3772,8 @@ try {
       ok('"Cho vào đơn": khung đóng', !(await hop.isVisible()));
       const giaTri = await p.evaluate(() => [...document.querySelectorAll('select.mtv-so')].filter(s => s.value !== '0').map(s => `${s.name}=${s.value}`).sort().join('&'));
       ok('Ô chọn của form đặt hàng: ribeye-cap_200 = 2, than-ngoai_200 = 1', giaTri === 'ribeye-cap_200=2&than-ngoai_200=1', giaTri);
-      const tamTinh = motDong(await p.locator('[data-mtv-tam-tinh] [data-tien]').innerText());
-      ok('"Đơn của bạn" tính lại đúng tổng của thẻ', tamTinh === dinhDangTien(td.tamTinh), tamTinh);
+      const tamTinh = motDong(await p.locator('[data-mtv-tong] [data-tien]').innerText());
+      ok('"Đơn của bạn" tính lại đúng tổng của thẻ', tamTinh === dinhDangTien(td.tong), tamTinh);
       await chupTrang('5-da-cho-vao-don');
 
       // Từ đây có nhân viên mở màn theo dõi (giả): mở lại khung thì khung hỏi lại 8 giây một lần (chưa ai trực: 30 giây).

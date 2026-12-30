@@ -124,7 +124,7 @@ await nhom('2 · THANH MENU: TỐI ĐA 5 NÚT, KHÔNG MỤC NÀO MẤT', async (
   ok('Thu ngân: Tổng quan · Đặt bàn · Đơn thịt · Bán lẻ · Thêm (0113: 6 mục, Đơn mua thịt lên thanh đáy)',
     ma('thu_ngan') === 'tong_quan,dat_ban,don_mua_thit,ban_le,them', ma('thu_ngan'));
   ok('Vai lạ / chưa đăng nhập: không mục nào, không lỗi', NB.thanhDayNoiBo('may_chung').length === 0 && NB.thanhDayNoiBo(undefined).length === 0);
-  // Vai chỉ-kho mở một trang khung NoiBo (0117 Video đào tạo, 0140 Thịt bán): đúng ba mục, Kho trước —
+  // Vai chỉ-kho mở một trang khung NoiBo (0117 Video đào tạo, 0142 Thịt bán): đúng ba mục, Kho trước —
   // thanh hiện ra để quay về Kho; không có "Tất cả chức năng" (trang đó chuyển họ sang trang Khác của kho).
   for (const vai of VAI_KHO_DS) {
     ok(`${vai}: khung NoiBo có đúng Kho · Thịt bán · Đào tạo, không "Thêm"`,
@@ -186,7 +186,7 @@ await nhom('3 · AI THẤY MỤC NÀO — KHỚP TRANG VÀ RLS', async () => {
   const { VAI_ZALO } = await import('../../web/src/lib/zalo-trang.ts');
   ok('Zalo: vai của mục = VAI_ZALO mà trang Zalo kiểm', bang(vaiCua('zalo'), VAI_ZALO));
   ok('Kho: vai của mục = vai có quyền "xem" kho (QUYEN_KHO)', bang(vaiCua('kho'), QUYEN_KHO.xem) && bang(NB.VAI_VAO_KHO, QUYEN_KHO.xem));
-  // 0117 Video đào tạo, 0140 Thịt bán mỗi ngày: hai mục nhà hàng của mọi nhân viên — vai chỉ-kho không thấy mục nào khác.
+  // 0117 Video đào tạo, 0142 Thịt bán mỗi ngày: hai mục nhà hàng của mọi nhân viên — vai chỉ-kho không thấy mục nào khác.
   ok('Vai chỉ-kho không thấy mục nhà hàng nào ngoài Kho, Thịt bán mỗi ngày và Video đào tạo',
     VAI_KHO_DS.every(v => NB.mucNoiBoCuaVai(v).map(m => m.ma).join() === 'kho,thit_ban,dao_tao'));
   ok('Thịt bán mỗi ngày: đúng bảy vai người; trang đưa vai khác về /noi-bo (quyền thật: test-kho-thit-ban-ngay.mjs)',
@@ -220,7 +220,7 @@ await nhom('3 · AI THẤY MỤC NÀO — KHỚP TRANG VÀ RLS', async () => {
     ok(`${vai}: trang Khác chỉ có mục nhà hàng của vai`, crm.every(l => MUC_CRM.find(m => m.link === l)?.vai.includes(vai)));
   }
   const phanKhacThuKho = BD.banDoChucNang('thu_kho', 'kho').filter(n => n.ma === 'nb_phan_khac').flatMap(n => n.muc.map(m => m.link));
-  ok('Thủ kho: phần nhà hàng của trang Khác chỉ có Thịt bán mỗi ngày (0140) và Video đào tạo (0117)',
+  ok('Thủ kho: phần nhà hàng của trang Khác chỉ có Thịt bán mỗi ngày (0142) và Video đào tạo (0117)',
     phanKhacThuKho.join() === '/noi-bo/thit-ban,/noi-bo/dao-tao', phanKhacThuKho.join(', '));
   // Ô menu có nhóm; mục con (`cha`, gọn menu 22/10/2026) không có nhóm — nó theo nhóm của ô cha.
   const khongNhom = MUC_KHO.filter(m => m.cha ? m.nhom : !KDH.NHOM_KHO.some(n => n.ma === m.nhom)).map(m => m.ma);

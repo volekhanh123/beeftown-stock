@@ -236,7 +236,7 @@ const CHAY_DA_DANG_NHAP = [
   'web/src/lib/vnpay-hook.ts',
   // Video đào tạo (0117) — chỉ /noi-bo/dao-tao gọi, sau middleware, bằng client của nhân sự đang đăng nhập.
   'web/src/lib/video-dao-tao.ts',
-  // Thịt bán mỗi ngày (0140) — chỉ /noi-bo/thit-ban gọi, sau middleware, bằng client của nhân sự đang đăng nhập.
+  // Thịt bán mỗi ngày (0142) — chỉ /noi-bo/thit-ban gọi, sau middleware, bằng client của nhân sự đang đăng nhập.
   'web/src/lib/thit-ban.ts',
   // Thông báo đặt bàn trên điện thoại (0133) — chỉ POST /noi-bo/dat-ban/thong-bao gọi, sau middleware, bằng client
   // của nhân sự đang đăng nhập; ba hàm dat_ban_push_* tự kiểm vai (như crm_cn_duoc).
@@ -408,6 +408,8 @@ await nhom('5 · WEB KHÔNG GỌI HÀM NGOÀI DANH SÁCH CHO PHÉP', async () =>
     'tao_don_mua_thit',
     // 0115: mở một lần trả VNPay cho đơn có ma_gui này (lib/dat-hang-mua-thit.ts) — chỉ trả mã đơn, số tiền, mã giao dịch.
     'mua_thit_mo_vnpay',
+    // 0141: thuế suất VAT của trang Mua thịt về (lib/mua-thit-ve.ts) — một con số.
+    'mua_thit_thue_suat',
   ];
 
   for (const g of goiRpc.filter(laAnon)) {

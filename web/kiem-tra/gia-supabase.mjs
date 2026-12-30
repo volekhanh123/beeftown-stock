@@ -225,6 +225,8 @@ export const GIAO_HANG_THU = ba(
   '매장에서 5km 이내로 배달해요. 배달비는 주문 확인 전화로 알려 드려요.',
 );
 /** Kịch bản có menu (mua_thit_ve_cong_khai trả MENU_THU). */
+/** Thuế suất VAT mua_thit_thue_suat() giả trả (0141). */
+export const THUE_SUAT_THU = 8;
 const KICH_BAN_CO_MENU = new Set(['mua-thit-mo', 'mua-thit-giao', 'mua-thit-het-quay', 'mua-thit-khong-zalo',
   'mua-thit-dat-loi', 'mua-thit-dat-dut', 'mua-thit-trang', 'mua-thit-nam-goi']);
 
@@ -731,7 +733,7 @@ const THAM_SO_NOP_HO_SO = [
 // 0125: p_hoa_don (không bắt buộc) — web chỉ gửi khi khách chọn "Cần xuất hóa đơn đỏ"; như hàm thật, thiếu thì là null.
 const THAM_SO_DAT_HANG = [
   'p_ma_gui', 'p_chi_nhanh_ma', 'p_ho_ten', 'p_sdt', 'p_dia_chi', 'p_ghi_chu', 'p_gio', 'p_gia_da_xem', 'p_ngon_ngu', 'p_ip',
-  'p_hoa_don',
+  'p_hoa_don', 'p_thue_phan_tram',
 ];
 const HAM = {
   noi_dung_cong_khai: { thamSo: ['p_ngon_ngu'], batBuoc: [] },
@@ -743,16 +745,17 @@ const HAM = {
   mua_thit_ve_cong_khai: { thamSo: ['p_ngon_ngu', 'p_chi_nhanh_ma'], batBuoc: [] },
   // 0013: giờ mở cửa của các chi nhánh; bốn mốc chỉ hiện khi gio_da_chot = true.
   chi_nhanh_cong_khai: { thamSo: [], batBuoc: [] },
+  mua_thit_thue_suat: { thamSo: ['p_ngay'], batBuoc: [] },
   bo_tai_quay_theo_gu: { thamSo: ['p_ngon_ngu'], batBuoc: [] },
   tao_don_mua_thit: { thamSo: THAM_SO_DAT_HANG, batBuoc: THAM_SO_DAT_HANG.slice(0, 8) },
   // /noi-bo (0092): số đỏ trên menu kho. Chỉ người đăng nhập, đúng chi nhánh của mình.
   kho_dem_viec: { thamSo: ['p_chi_nhanh_id'], batBuoc: ['p_chi_nhanh_id'] },
-  // /noi-bo/thit-ban (0140): thịt bán một ngày.
+  // /noi-bo/thit-ban (0142): thịt bán một ngày.
   kho_thit_ban_ngay: { thamSo: ['p_chi_nhanh_id', 'p_ngay'], batBuoc: ['p_chi_nhanh_id'] },
 };
 
 /**
- * Thịt bán của một ngày giả (hình dạng kho_thit_ban_ngay, 0140): ngày CO_THIT có hai loại (một mức chưa rõ gram),
+ * Thịt bán của một ngày giả (hình dạng kho_thit_ban_ngay, 0142): ngày CO_THIT có hai loại (một mức chưa rõ gram),
  * ngày LOI trả 500, ngày khác chưa có hóa đơn.
  */
 export const THIT_BAN_THU = {
@@ -1012,6 +1015,8 @@ export async function batMayGia({ cong = CONG_MAC_DINH, kichBan = 'day-du', im =
           if (cham > 0) return void setTimeout(() => taoDonMuaThit(thamSo), cham);
           return taoDonMuaThit(thamSo);
         }
+        // 0141: thuế suất VAT của thịt mang về — số cố định cho kịch bản, hàm thật đổi theo ngày.
+        case 'mua_thit_thue_suat': return tra(200, THUE_SUAT_THU);
         case 'bo_tai_quay_theo_gu': return tra(200, boTaiQuayTheoGu(hienTai, nn));
         case 'kho_dem_viec': {
           const v = vaiCua(req);
@@ -1249,7 +1254,7 @@ export async function batMayGia({ cong = CONG_MAC_DINH, kichBan = 'day-du', im =
       }
 
       // Trả lời tao_don_mua_thit (0113) như hàm thật: kênh đóng / gói lạ / giá lệch → 400 P0001 câu tiếng Việt;
-      // cùng p_ma_gui → đơn cũ (da_co); ghi được → { ma_don, tam_tinh, da_co: false }. Hai kịch bản -dat-: từ chối
+      // cùng p_ma_gui → đơn cũ (da_co); ghi được → { ma_don, tam_tinh, tien_thue, da_co: false }. Hai kịch bản -dat-: từ chối
       // (CHƯA ghi) và cắt kết nối (KHÔNG CHẮC).
       function taoDonMuaThit(ts) {
         if (hienTai === 'mua-thit-dat-dut') { req.socket.destroy(); return; }
@@ -1272,8 +1277,12 @@ export async function batMayGia({ cong = CONG_MAC_DINH, kichBan = 'day-du', im =
           tamTinh += n * gia.get(khoa);
         }
         if (tamTinh === 0) return tra(400, loiPostgrest('P0001', 'Đơn chưa có gói nào'));
+        const thue = ts.p_thue_phan_tram ?? null;
+        if (thue !== null && thue !== THUE_SUAT_THU) {
+          return tra(400, loiPostgrest('P0001', 'Giá vừa đổi, vui lòng tải lại trang để xem giá mới'));
+        }
         soDonMuaThit++;
-        const don = { ma_don: maDatBan(1000 + soDonMuaThit), tam_tinh: tamTinh };
+        const don = { ma_don: maDatBan(1000 + soDonMuaThit), tam_tinh: tamTinh, tien_thue: Math.round((tamTinh * (thue ?? 0)) / 100) };
         donTheoMaGui.set(ts.p_ma_gui, don);
         return tra(200, { ...don, da_co: false });
       }

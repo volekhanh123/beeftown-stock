@@ -1,5 +1,5 @@
 -- =============================================================================
--- 0140 · THỊT BÁN MỖI NGÀY · TEAM XEM SỐ MIẾNG VÀ GRAM (Khánh 23/12/2026)
+-- 0142 · THỊT BÁN MỖI NGÀY · TEAM XEM SỐ MIẾNG VÀ GRAM (Khánh 23/12/2026)
 -- =============================================================================
 -- PHẢI CHẠY SAU 0037 (kho_ipos_hoa_don, kho_ipos_dong), 0103 (kho_ipos_don_vi_dong), 0018 (duoc_truy_cap_chi_nhanh,
 -- kho_duoc). Chạy trước hay sau deploy web đều được: web chưa thấy hàm thì trang báo "chưa đọc được", không báo số 0.
@@ -85,7 +85,7 @@ end;
 $$;
 
 comment on function kho_thit_ban_ngay is
-  'Thịt bán trong một ngày giờ VN (0140, bảy vai người): mỗi loại thịt số miếng, tổng kg, từng mức gram. Từ hóa đơn iPOS chưa hủy; dòng KG là một miếng. Không tiền, không mã hóa đơn.';
+  'Thịt bán trong một ngày giờ VN (0142, bảy vai người): mỗi loại thịt số miếng, tổng kg, từng mức gram. Từ hóa đơn iPOS chưa hủy; dòng KG là một miếng. Không tiền, không mã hóa đơn.';
 
 -- Thu quyền — đúng hàm của file này (0008 mục 6): authenticated gọi được (tự kiểm vai), anon thì không.
 do $$
