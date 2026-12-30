@@ -11,8 +11,8 @@
  * trước khi build — còn một chỗ trống trong web/src là từ chối, in tên chỗ và file.
  *
  * CÁCH ĐIỀN. Mọi trang đọc từ đây, nên mỗi câu trả lời điền đúng MỘT chỗ:
- *   · khóa một chuỗi (EMAIL, GIO_BAO_LOI, NGAY_HOAN, GIO_CHOT_GIAO, NGUOI_DAI_DIEN): viết thẳng giá trị — email, một con
- *     số, một giờ, một họ tên;
+ *   · khóa một chuỗi (EMAIL, GIO_BAO_LOI, NGAY_HOAN, NGUOI_DAI_DIEN): viết thẳng giá trị — email, một con số, một
+ *     họ tên;
  *   · khóa { vi, en, ko }: viết cụm chữ ở cả ba thứ tiếng, dịch đúng ý bản tiếng Việt (John hoặc Sang đọc
  *     bản tiếng Hàn). Cụm được ghép vào câu có sẵn: đọc câu đó ở lib/chinh-sach.ts (tìm tên khóa) trước khi
  *     viết, để câu ghép xong đọc trôi.
@@ -38,9 +38,13 @@ export const CHO_TRONG = {
   EMAIL: 'cskh@beeftown.vn',
   /** Giao tới đâu (cụm chữ, ghép sau "Khu vực giao:"). Khánh trả lời 16/11/2026: nội thành TP.HCM. */
   VUNG_GIAO: { vi: 'nội thành TP.HCM', en: 'central Ho Chi Minh City', ko: '호치민시 시내' },
-  /** Khung giờ giao trong ngày (ghép sau "Giờ giao:"). Khánh trả lời 16/11/2026: như giờ làm việc. Đơn trả sau
-      mấy giờ thì giao hôm sau: chưa trả lời — có thì ghép thêm vào cụm này. */
-  GIO_GIAO: { vi: 'trong giờ làm việc của quán', en: 'during our working hours', ko: '매장 영업시간 중' },
+  /** Giờ chốt đơn và khung giờ giao (ghép sau "Giờ giao:" ở trang Giao hàng, và ở dải ba điều, khối đơn của trang Mua
+      thịt về). Theo góp ý của quán 29/12/2026: ba khung dưới, thay cho "trong giờ làm việc của quán" (16/11/2026). */
+  GIO_GIAO: {
+    vi: 'đặt trước 11:30 giao 12:00–14:00 cùng ngày; đặt trước 15:30 giao 16:00–18:00 cùng ngày; đặt sau 15:30 giao 12:00–14:00 hôm sau',
+    en: 'placed by 11:30 arrive 12:00–14:00 the same day; placed by 15:30 arrive 16:00–18:00 the same day; placed after 15:30 arrive 12:00–14:00 the next day',
+    ko: '11:30까지 주문하시면 당일 12:00–14:00, 15:30까지 주문하시면 당일 16:00–18:00, 15:30 이후 주문은 다음 날 12:00–14:00에 배달해요',
+  },
   /** Ai giao: nhân viên quán, Ahamove… (ghép sau "Người giao:"). Khánh trả lời 23/11/2026: Ahamove. */
   DON_VI_GIAO: { vi: 'Ahamove', en: 'Ahamove', ko: 'Ahamove' },
   /** Đóng gói giữ lạnh thế nào, tối đa bao lâu trên đường (ghép sau "Giữ lạnh:"). Khánh trả lời 23/11/2026: ghi lưu ý bỏ vào ngăn mát 0–2 độ ngay (không hứa thời gian trên đường). */
@@ -56,11 +60,8 @@ export const CHO_TRONG = {
     en: 'you pay the price shown on the website, with no reweighing',
     ko: '웹사이트에 표시된 가격 그대로 결제하시며, 다시 계량해 가격을 바꾸지 않아요',
   },
-  /** Giá gói đã gồm VAT chưa (ghép sau "VAT:" ở trang Chính sách giá và trang Mua thịt về). Khánh trả lời 23/11/2026: chưa
-      gồm VAT. ĐỀ XUẤT 26/12/2026, chờ Khánh chốt: đã gồm VAT. Luật Giá 2023, khoản 1 Điều 29: giá niêm yết là giá đã gồm
-      thuế; và lúc đặt hàng web không cộng thêm đồng VAT nào, nên số tiền khách trả không đổi. Các câu nói giá gói đã gồm
-      VAT ở trang Mua thịt về và trang chủ đi theo khóa này. */
-  VAT: { vi: 'giá gói đã gồm VAT', en: 'pack prices include VAT', ko: '팩 가격에는 VAT가 포함되어 있어요' },
+  /** Giá gói đã gồm VAT chưa (ghép sau "VAT:" ở trang Chính sách giá và trang Mua thịt về). Khánh trả lời 23/11/2026: chưa gồm VAT. */
+  VAT: { vi: 'giá gói chưa gồm VAT', en: 'pack prices do not include VAT', ko: '팩 가격에는 VAT가 포함되어 있지 않아요' },
   /** Khách hẹn lại, giao lần 2 có tính thêm phí không. Khánh trả lời 16/11/2026: không tính phí. */
   GIAO_LAI: { vi: 'không tính thêm phí', en: 'no extra charge', ko: '추가 요금 없음' },
   /** Số giờ khách được báo hàng lỗi, kể từ lúc nhận — chỉ con số. Khánh trả lời 16/11/2026: 1 ngày. */
@@ -75,9 +76,7 @@ export const CHO_TRONG = {
       thiểu 2 năm. ĐỀ XUẤT 26/12/2026, chờ Khánh chốt: 3 năm (Luật Thương mại điện tử 2025, khoản 2 Điều 16: ít nhất 3 năm). */
   THOI_GIAN_GIU_DON: { vi: '3 năm', en: '3 years', ko: '3년' },
 
-  // --- Bổ sung cho hồ sơ thông báo website với Bộ Công Thương (26/12/2026). Bốn khóa dưới là ĐỀ XUẤT, chờ Khánh chốt ------
-  /** Đơn trả tiền trước giờ này được giao trong ngày, sau giờ này giao hôm sau (trang Giao hàng, Mua thịt về) — chỉ giờ. */
-  GIO_CHOT_GIAO: '20:00',
+  // --- Bổ sung cho hồ sơ thông báo website với Bộ Công Thương (26/12/2026). Ba khóa dưới là ĐỀ XUẤT, chờ Khánh chốt ------
   /** Khiếu nại về hàng, về tiền đã trừ: xử lý xong trong bao lâu, tính từ lúc Beeftown trả lời (trang Khiếu nại). */
   HAN_XU_LY: { vi: '2 ngày làm việc', en: '2 working days', ko: '영업일 2일' },
   /** Khiếu nại khác: xử lý xong trong bao lâu, tính từ lúc Beeftown trả lời (trang Khiếu nại). */

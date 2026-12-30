@@ -17,10 +17,10 @@
    Mục "Ai giữ thông tin của bạn" (Khánh giao 16/11/2026, hồ sơ thông báo website thương mại điện tử): tên,
    mã số thuế, số điện thoại lấy từ PHAP_NHAN; địa chỉ đăng ký chỉ in ở chân trang (đúng một lần mỗi trang —
    web/kiem-tra/trinh-duyet.mjs); email và thời hạn giữ đơn mua thịt còn chờ trả lời (lib/cho-trong.ts).
-   Mục Messenger, đoạn gửi menu (Khánh giao 16/12/2026): ứng dụng Meta "Beeftown Gửi Menu"
-   (crm/supabase/functions/messenger-gui-menu, migration 0134) chỉ chạy khi Trang gửi mẫu trả lời
-   "menu", lưu mã tin của Trang và PSID đã băm HMAC, xóa sau 30 ngày. Đổi cách chạy thì sửa đoạn này,
-   hai bản dịch và ba trang xóa dữ liệu.
+   Mục Messenger: ứng dụng Meta "Beeftown Gửi Menu" (crm/supabase/functions/messenger-gui-menu) làm hai việc:
+   trợ lý trả lời khách (0138, chạy với mọi khách khi chủ bật) và gửi các trang menu sau mẫu trả lời "menu" của
+   nhân viên (0134). Lưu PSID và mã tin của khách đã băm HMAC, mã tin của Trang; xóa sau 30 ngày. Đoạn này phải lên
+   web TRƯỚC khi bật bot cho khách. Đổi cách chạy thì sửa đoạn này, hai bản dịch và ba trang xóa dữ liệu.
    Mục "Chúng tôi thu những gì", đoạn sổ nguồn (Khánh duyệt 18/12/2026, migration 0135, lib/so-nguon.ts): chữ do cầu
    nối GPT viết (bản A, vi/en/ko). Đổi cách ghi nguồn (thêm cookie, gửi nguồn tới GA4, Meta, Google) thì sửa đoạn này
    và hai bản dịch trước. */
@@ -105,20 +105,21 @@ const nd = await docNoiDung('vi');
       <p>Trợ lý này <strong>không lưu nội dung tin nhắn</strong>. Để nhớ bạn đang
         ở bước nào, nó lưu một mã nhận diện đã được mã hóa một chiều (không đọc
         ngược ra được tài khoản Facebook của bạn) cùng những thông tin bạn đang
-        điền dở — ngày, giờ, số khách, tên, số điện thoại. Phần này <strong>tự
+        điền dở: ngày, giờ, số khách, tên, số điện thoại. Để không trả lời một tin
+        hai lần, nó lưu thêm mã của vài tin bạn vừa nhắn, cũng đã mã hóa một chiều,
+        không phải nội dung tin. Phần này <strong>tự
         xóa sau 30 ngày</strong> không trò chuyện. Khi bạn bấm xác nhận, yêu cầu
         đặt bàn được lưu giống hệt khi đặt trên website. Beeftown chỉ đếm số lượt
         (tin nhắn, đặt bàn, gặp nhân viên) để biết trợ lý có chạy tốt không —
         không kèm tên, số điện thoại hay nội dung. Beeftown không dùng Messenger
         để gửi quảng cáo.</p>
-      <p>Khi bạn xin menu qua Messenger, nhân viên Beeftown trả lời bằng một tin
-        soạn sẵn kèm trang đầu của menu. Ngay sau đó, một ứng dụng của Beeftown tự
-        gửi tiếp các trang còn lại của menu vào cùng cuộc trò chuyện và không gửi gì
-        khác. Ứng dụng này chỉ chạy khi nhân viên gửi tin soạn sẵn đó, tin bạn nhắn
-        không làm nó chạy. Nó <strong>không lưu nội dung tin nhắn</strong>: để không
-        gửi menu hai lần, nó chỉ lưu mã của tin nhân viên vừa gửi và một mã nhận diện
-        của bạn đã được mã hóa một chiều (không đọc ngược ra được tài khoản Facebook
-        của bạn); cả hai <strong>tự xóa sau 30 ngày</strong>.</p>
+      <p>Khi bạn xin menu qua Messenger, trợ lý gửi đường dẫn thực đơn và các trang
+        menu. Nếu nhân viên trả lời bạn bằng tin soạn sẵn về menu, Beeftown tự gửi
+        tiếp các trang còn lại vào cùng cuộc trò chuyện. Việc này cũng <strong>không
+        lưu nội dung tin nhắn</strong>: để không gửi menu hai lần, Beeftown chỉ lưu mã
+        của tin nhân viên vừa gửi và một mã nhận diện của bạn đã được mã hóa một chiều
+        (không đọc ngược ra được tài khoản Facebook của bạn); cả hai <strong>tự xóa
+        sau 30 ngày</strong>. Khi nhân viên đang trả lời bạn, trợ lý tự dừng.</p>
       <p>Cách xóa dữ liệu: xem <a href="/xoa-du-lieu">hướng dẫn xóa dữ liệu</a>.</p>
 
       <h2 id="tro-ly-trang">Khi bạn nhắn Trang ở trang Mua thịt về</h2>

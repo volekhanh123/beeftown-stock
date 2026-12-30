@@ -106,6 +106,9 @@ export const CHU_DON = {
     ko: (soGoi: number, soHop: number) => `고른 수량: ${DEM.ko(soGoi, soHop)}`,
   },
   tamTinh: { vi: 'Tạm tính', en: 'Subtotal', ko: '소계' },
+  /** 0141 · dòng thuế và tổng khách trả (chỉ khi database cho biết thuế suất). */
+  vat: { vi: (n: number) => `VAT ${n}%`, en: (n: number) => `VAT ${n}%`, ko: (n: number) => `VAT ${n}%` },
+  tong: { vi: 'Tổng thanh toán', en: 'Total to pay', ko: '총 결제 금액' },
   donTrong: { vi: 'Bạn chưa chọn gói nào', en: 'You have not chosen any packs yet', ko: '아직 고른 팩이 없어요' },
   /** Mẩu ẩn đọc cho trình đọc màn hình sau mỗi lần bấm −/+ (vùng aria-live của tạm tính). */
   vuaDoi: {
@@ -132,8 +135,23 @@ export interface Don {
   soGoi: number;
   soHop: number;
   tamTinh: number;
+  /** 0141 · VAT cộng trên tạm tính; 0 khi chưa biết thuế suất (database chưa chạy 0141). */
+  tienThue: number;
+  /** Số khách trả: tamTinh + tienThue — đúng số database mở VNPay. */
+  tong: number;
   /** Số gói khách chọn mà đang "Tạm hết ở quầy" — bị bỏ khỏi đơn, trang báo một câu. */
   boTamHet: number;
+}
+
+/** Thuế suất VAT hợp lệ: số nguyên 0–10 (ràng buộc don_mua_thit_thue của 0141). Còn lại → null. */
+export function docThuePhanTram(v: unknown): number | null {
+  const n = typeof v === 'string' && /^(?:[0-9]|10)$/.test(v) ? Number(v) : v;
+  return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 10 ? n : null;
+}
+
+/** Tiền VAT làm tròn tới đồng — cùng phép với tao_don_mua_thit (0141): round(tạm tính × phần trăm / 100). */
+export function tinhThue(tamTinh: number, thuePhanTram: number | null): number {
+  return thuePhanTram === null ? 0 : Math.round((tamTinh * thuePhanTram) / 100);
 }
 
 /** Ô số gói: đúng "0" … "10" — "01", "1.000", "1,5", " 2", "-1" không phải số gói. */
@@ -173,9 +191,11 @@ export function docGio(
 
 /**
  * Đơn từ giỏ: thành tiền = số gói × giá gói; tạm tính = tổng. Dòng theo thứ tự menu. Giỏ không qua docGio cũng an
- * toàn: số ngoài 1–10 bị bỏ, gói tạm hết bị bỏ và đếm vào boTamHet.
+ * toàn: số ngoài 1–10 bị bỏ, gói tạm hết bị bỏ và đếm vào boTamHet. thuePhanTram null: chưa cộng VAT (tổng = tạm tính).
  */
-export function tinhDon(gio: ReadonlyMap<string, number>, menu: readonly SanPhamMua[], boTamHet = 0): Don {
+export function tinhDon(
+  gio: ReadonlyMap<string, number>, menu: readonly SanPhamMua[], boTamHet = 0, thuePhanTram: number | null = null,
+): Don {
   const dong: DongDon[] = [];
   let soGoi = 0, soHop = 0, tamTinh = 0, bo = boTamHet;
   for (const sanPham of menu) {
@@ -189,7 +209,8 @@ export function tinhDon(gio: ReadonlyMap<string, number>, menu: readonly SanPham
       if (sanPham.donVi === 'hop') soHop += soLuong; else soGoi += soLuong;
     }
   }
-  return { dong, soGoi, soHop, tamTinh, boTamHet: bo };
+  const tienThue = tinhThue(tamTinh, thuePhanTram);
+  return { dong, soGoi, soHop, tamTinh, tienThue, tong: tamTinh + tienThue, boTamHet: bo };
 }
 
 /**

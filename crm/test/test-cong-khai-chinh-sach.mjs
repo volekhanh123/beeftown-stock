@@ -11,7 +11,7 @@
  *   1. Tám trang (Điều khoản, Chính sách giá, Thanh toán, Giao hàng, Đổi trả hoàn tiền, Khiếu nại, Điều kiện bán
  *      hàng, Hỗ trợ) có đúng đường dẫn vi / en / ko Khánh đề xuất, có file trang, đủ ba thứ tiếng, ngày cập nhật.
  *   2. Link trong câu: ba thứ tiếng trỏ cùng chỗ, đường dẫn nội bộ có thật, link ngoài chỉ tel / mailto / https.
- *   3. Chỗ trống (lib/cho-trong.ts): đúng 13 chỗ Khánh liệt kê ngày 16/11/2026 và 12 chỗ thêm ngày 26/12/2026, chỉ nằm ở
+ *   3. Chỗ trống (lib/cho-trong.ts): đúng 13 chỗ Khánh liệt kê ngày 16/11/2026 và 11 chỗ thêm ngày 26/12/2026, chỉ nằm ở
  *      một file, ba thứ tiếng cùng chỗ trống, mỗi chỗ có trang dùng — điền một chỗ là mọi trang đổi theo.
  *   4. Không deploy khi còn chỗ trống: kiem-tra/cho-con-trong.mjs bắt đúng dạng, gắn ở đầu cả hai lệnh deploy.
  *   5. Chân trang: email ngay dưới số điện thoại pháp nhân, nhóm CHÍNH SÁCH chín link, biểu tượng xác nhận ẩn.
@@ -54,14 +54,14 @@ const BANG = [
   ['dieuKienBan',  'Điều kiện bán hàng', '/dieu-kien-ban-hang', '/en/conditions', '/ko/conditions'],
   ['hoTro',        'Hỗ trợ',             '/ho-tro',             '/en/support',    '/ko/support'],
 ];
-// 13 chỗ chờ trả lời Khánh liệt kê ngày 16/11/2026, chép tay; 12 chỗ thêm ngày 26/12/2026 (hồ sơ thông báo website với Bộ
-// Công Thương): bốn đề xuất chờ chốt, tám dữ kiện chờ giấy tờ và lời xác nhận của quầy.
+// 13 chỗ chờ trả lời Khánh liệt kê ngày 16/11/2026, chép tay; 11 chỗ thêm ngày 26/12/2026 (hồ sơ thông báo website với Bộ
+// Công Thương): ba đề xuất chờ chốt, tám dữ kiện chờ giấy tờ và lời xác nhận của quầy.
 const TEN_CHO_TRONG = ['EMAIL', 'VUNG_GIAO', 'GIO_GIAO', 'DON_VI_GIAO', 'GIU_LANH', 'CACH_TINH_GOI', 'VAT', 'GIAO_LAI',
   'GIO_BAO_LOI', 'NGAY_HOAN', 'GIO_TRA_LOI', 'GIO_HO_TRO', 'THOI_GIAN_GIU_DON',
-  'GIO_CHOT_GIAO', 'HAN_XU_LY', 'HAN_XU_LY_KHAC', 'THOI_GIAN_GIU_DAT_BAN',
+  'HAN_XU_LY', 'HAN_XU_LY_KHAC', 'THOI_GIAN_GIU_DAT_BAN',
   'NGUOI_DAI_DIEN', 'CAP_DKDN', 'GIAY_ATTP', 'XUAT_XU_RIBEYE_CAP', 'XUAT_XU_OUTSIDE_SKIRT', 'XUAT_XU_TOP_BLADE',
   'XUAT_XU_GALBISAL', 'XUAT_XU_CHUCK_EYE_ROLL'];
-const MOT_CHUOI = ['EMAIL', 'GIO_BAO_LOI', 'NGAY_HOAN', 'GIO_CHOT_GIAO', 'NGUOI_DAI_DIEN'];
+const MOT_CHUOI = ['EMAIL', 'GIO_BAO_LOI', 'NGAY_HOAN', 'NGUOI_DAI_DIEN'];
 
 const laCau = x => x && typeof x === 'object' && NGON_NGU.every(k => typeof x[k] === 'string');
 /** Mọi câu { vi, en, ko } trong một trang (tên, tiêu đề, mô tả, tiêu đề mục, đoạn, dòng của danh sách). */
@@ -145,13 +145,13 @@ await nhom('2 · LINK TRONG CÂU: CÙNG ĐÍCH Ở BA THỨ TIẾNG, ĐƯỜNG D
 });
 
 // ===========================================================================
-await nhom('3 · CHỖ CÒN TRỐNG: ĐÚNG 25 CHỖ, MỘT FILE, BA THỨ TIẾNG CÙNG CHỖ, CHỖ NÀO CŨNG CÓ TRANG DÙNG', async () => {
-  ok('CHO_TRONG có đúng 25 khóa (13 của ngày 16/11/2026, 12 thêm ngày 26/12/2026)', JSON.stringify(Object.keys(CHO_TRONG).sort()) === JSON.stringify([...TEN_CHO_TRONG].sort()),
+await nhom('3 · CHỖ CÒN TRỐNG: ĐÚNG 24 CHỖ, MỘT FILE, BA THỨ TIẾNG CÙNG CHỖ, CHỖ NÀO CŨNG CÓ TRANG DÙNG', async () => {
+  ok('CHO_TRONG có đúng 24 khóa (13 của ngày 16/11/2026, 11 thêm ngày 26/12/2026)', JSON.stringify(Object.keys(CHO_TRONG).sort()) === JSON.stringify([...TEN_CHO_TRONG].sort()),
      Object.keys(CHO_TRONG).join(', '));
   for (const k of TEN_CHO_TRONG) {
     const v = CHO_TRONG[k];
     if (MOT_CHUOI.includes(k)) {
-      ok(`${k}: một chuỗi (email, con số, giờ, họ tên — giống nhau ở ba thứ tiếng), chưa điền thì đúng là chỗ trống của chính nó`,
+      ok(`${k}: một chuỗi (email, con số, họ tên — giống nhau ở ba thứ tiếng), chưa điền thì đúng là chỗ trống của chính nó`,
          typeof v === 'string' && v.trim() !== '' && (!v.includes('{{') || v === `{{${k}}}`), JSON.stringify(v));
     } else {
       const ban = laCau(v) ? NGON_NGU.map(nn => v[nn]) : [];
@@ -167,7 +167,7 @@ await nhom('3 · CHỖ CÒN TRỐNG: ĐÚNG 25 CHỖ, MỘT FILE, BA THỨ TIẾ
   ok('Mọi câu của tám trang: bản en, ko có đúng những chỗ trống của bản vi', lech.length === 0, lech.join(' | '));
   // Mỗi chỗ trống hiện ở trang Khánh định (theo giá trị, nên vẫn đúng sau khi điền).
   const DUNG_O = {
-    giaoHang: ['VUNG_GIAO', 'GIO_GIAO', 'GIO_CHOT_GIAO', 'DON_VI_GIAO', 'GIU_LANH', 'GIAO_LAI'],
+    giaoHang: ['VUNG_GIAO', 'GIO_GIAO', 'DON_VI_GIAO', 'GIU_LANH', 'GIAO_LAI'],
     chinhSachGia: ['VAT', 'CACH_TINH_GOI'],
     thanhToan: ['NGAY_HOAN'],
     doiTra: ['GIO_BAO_LOI', 'NGAY_HOAN', 'GIO_TRA_LOI', 'HAN_XU_LY'],
@@ -186,7 +186,6 @@ await nhom('3 · CHỖ CÒN TRỐNG: ĐÚNG 25 CHỖ, MỘT FILE, BA THỨ TIẾ
   const dungNgoai = [
     ['EMAIL', 'components/ChanTrang.astro', '{CHO_TRONG.EMAIL}'],
     ['VAT', 'components/TrangMuaThitVe.astro', '${CHO_TRONG.VAT.vi}'],
-    ['GIO_CHOT_GIAO', 'components/TrangMuaThitVe.astro', '${CHO_TRONG.GIO_CHOT_GIAO}'],
     ['THOI_GIAN_GIU_DAT_BAN', 'pages/quyen-rieng-tu.astro', '{CHO_TRONG.THOI_GIAN_GIU_DAT_BAN.vi}'],
     ['THOI_GIAN_GIU_DAT_BAN', 'pages/en/privacy.astro', '{CHO_TRONG.THOI_GIAN_GIU_DAT_BAN.en}'],
     ['THOI_GIAN_GIU_DAT_BAN', 'pages/ko/privacy.astro', '{CHO_TRONG.THOI_GIAN_GIU_DAT_BAN.ko}'],

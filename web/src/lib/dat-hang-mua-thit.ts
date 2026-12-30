@@ -26,7 +26,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { maChiNhanh, type NgonNgu } from './noi-dung.ts';
 import { cauLoiDatabase, laLoiDatabase, dich, type BaThuTieng } from './chu.ts';
-import { SO_GOI_TOI_DA, CAU_HOA_DON, chuanHoaMaSoThue, loiOHoaDon } from './don-mua-thit.ts';
+import { SO_GOI_TOI_DA, CAU_HOA_DON, chuanHoaMaSoThue, docThuePhanTram, loiOHoaDon } from './don-mua-thit.ts';
 import { docMuaThitVe } from './mua-thit-ve.ts';
 
 /**
@@ -91,7 +91,7 @@ export type MoTraTien =
 
 /**
  * Mở một lần trả VNPay cho đơn có ma_gui này — client anon, như tao_don_mua_thit. Database chốt số tiền (tạm tính
- * của đơn — giá gói đã gồm phí giao). Ném khi không nghe được trả lời (lần trả có thể đã mở: không sao, chỉ là một
+ * của đơn cộng VAT, 0141 — giá gói đã gồm phí giao). Ném khi không nghe được trả lời (lần trả có thể đã mở: không sao, chỉ là một
  * dòng "chờ" — khách bấm lại thì mở lần mới).
  */
 export async function moTraTienVnpay(
@@ -153,6 +153,8 @@ export interface DonGui {
   hoaDon: HoaDonGui | null;
   /** 26/12/2026 · khách đã đánh dấu ô đồng ý điều khoản và chính sách. */
   dongY: boolean;
+  /** 0141 · thuế suất VAT trang đã in cho khách; null = trang không có dòng VAT. */
+  thuePhanTram: number | null;
 }
 
 /** khoaGoi của don-mua-thit.ts: mã sản phẩm (0099: chữ thường không dấu, số, gạch nối) + "_" + số gam. */
@@ -203,6 +205,7 @@ export function docDonGui(form: FormData): DonGui {
     giaDaXem,
     hoaDon,
     dongY: chu(form.get('dong_y')) === 'co',
+    thuePhanTram: docThuePhanTram(chu(form.get('thue_phan_tram'))),
   };
 }
 
@@ -261,6 +264,8 @@ export async function guiDonMuaThit(
         ten_don_vi: d.hoaDon.tenDonVi, ma_so_thue: d.hoaDon.maSoThue, dia_chi: d.hoaDon.diaChi, email: d.hoaDon.email,
       },
     } : {}),
+    // 0141 · chỉ khi trang đã in dòng VAT: database cũ chưa có tham số này.
+    ...(d.thuePhanTram === null ? {} : { p_thue_phan_tram: d.thuePhanTram }),
   });
 
   if (error) {

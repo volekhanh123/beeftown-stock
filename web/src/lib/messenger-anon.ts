@@ -15,14 +15,20 @@
  * { ok: false, khongChac } (đặt bàn) hoặc { ok: false }.
  */
 
-import type { SupabaseClient } from '@supabase/supabase-js';
 import type { DongTraCuu, KhungGio, ThongTinCongKhai } from './messenger.ts';
-import { laLoiDatabase } from './chu.ts';
+import { laLoiDatabase } from './loi-database.ts';
+
+/**
+ * Đúng phần của client Supabase mà file này dùng. Website truyền client anon của supabase-js; Edge Function
+ * messenger-gui-menu (giữ bản chép của file này) truyền client PostgREST tự viết bằng khóa anon.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export interface KhachRpc { rpc: (ten: string, thamSo?: any) => PromiseLike<{ data: any; error: any }> }
 
 const loiCua = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export async function docLichTrong(
-  client: SupabaseClient, chiNhanhMa: string, ngay: string,
+  client: KhachRpc, chiNhanhMa: string, ngay: string,
 ): Promise<{ ok: true; khung: KhungGio[] } | { ok: false; loi: string }> {
   try {
     const { data, error } = await client.rpc('lich_trong_theo_ma', { p_chi_nhanh_ma: chiNhanhMa, p_ngay: ngay });
@@ -43,7 +49,7 @@ export interface ThamSoDatBanMess {
  * nhánh (0084) — giới hạn theo khách của bot nằm ở mess_xin_dat_ban (0053).
  */
 export async function taoDatBanMess(
-  client: SupabaseClient, t: ThamSoDatBanMess,
+  client: KhachRpc, t: ThamSoDatBanMess,
 ): Promise<{ ok: true; ma: string } | { ok: false; loi?: string; khongChac?: boolean }> {
   try {
     const { data, error } = await client.rpc('tao_dat_ban', {
@@ -85,7 +91,7 @@ export async function taoDatBanMess(
  * thì database trả câu tiếng Việt "Tra cứu bị tạm khoá…" → { ok: false, loi }.
  */
 export async function traCuuMess(
-  client: SupabaseClient, ma: string, sdt: string,
+  client: KhachRpc, ma: string, sdt: string,
 ): Promise<{ ok: true; dong: DongTraCuu | null } | { ok: false; loi: string }> {
   try {
     const { data, error } = await client.rpc('tra_cuu_mot_dat_ban', { p_ma: ma, p_sdt: sdt, p_ip: null });
@@ -100,7 +106,7 @@ export async function traCuuMess(
  * false = không tìm thấy; lỗi = tìm thấy nhưng không hủy được nữa, hoặc đang khoá.
  */
 export async function huyDatBanMess(
-  client: SupabaseClient, ma: string, sdt: string,
+  client: KhachRpc, ma: string, sdt: string,
 ): Promise<{ ok: true; daHuy: boolean } | { ok: false; loi: string }> {
   try {
     const { data, error } = await client.rpc('huy_dat_ban', { p_ma: ma, p_sdt: sdt, p_ly_do: 'Khách hủy qua Messenger', p_ip: null });
@@ -122,7 +128,7 @@ const chuoi = (s: unknown) => (typeof s === 'string' && s.trim() ? s.trim() : nu
  * dùng dữ kiện ĐÃ CÔNG BỐ — giờ phục vụ null khi gio_phuc_vu_da_chot tắt.
  */
 export async function docThongTinCongKhai(
-  client: SupabaseClient, chiNhanhMa: string,
+  client: KhachRpc, chiNhanhMa: string,
 ): Promise<{ ok: true; tt: ThongTinCongKhai } | { ok: false; loi: string }> {
   try {
     const [a, b] = await Promise.all([

@@ -163,11 +163,11 @@ await nhom('3 · NEO CỦA THẺ GÓI, ĐẦU TRANG KHÔNG LINK, DÒNG "CHI TI�
      /<\/section>\s*<div class="muc be-kem mtv-cua-hang" data-mtv-goc>\s*<div class:list=\{[^\n]*\}>\s*<section id="chon-goi"/.test(thanh)
        && thanh.indexOf('id="chon-goi"') < thanh.indexOf('<ul class="mtv-ba-dieu"') && thanh.indexOf('<ul class="mtv-ba-dieu"') < thanh.indexOf('<p class="mtv-chi-tiet-giao">'));
 
-  // Không câu giao hàng tóm tắt nữa: khu vực và giờ giao chỉ ở trang Giao hàng (và dòng phụ chủ công bố của dải ba điều);
-  // trang này chỉ dẫn sang đó, cùng thứ tiếng.
+  // Không câu giao hàng tóm tắt nữa: khu vực chỉ ở trang Giao hàng (và dòng phụ chủ công bố của dải ba điều). Lịch giao
+  // (29/12/2026) in từ CHO_TRONG.GIO_GIAO, cùng nguồn với trang Giao hàng, không chép tay giờ nào vào trang.
   for (const nn of BA) {
-    ok(`[${nn}] Không câu giao hàng tự viết (không CHO_TRONG.VUNG_GIAO / GIO_GIAO trên trang); link "Chi tiết giao hàng" dẫn ${duongDanTuongUng(CHINH_SACH.giaoHang.duong, nn)}`,
-       !thanh.includes('CHO_TRONG.VUNG_GIAO') && !thanh.includes('CHO_TRONG.GIO_GIAO')
+    ok(`[${nn}] Không câu giao hàng tự viết (không CHO_TRONG.VUNG_GIAO; giờ chỉ từ CHO_TRONG.GIO_GIAO); link "Chi tiết giao hàng" dẫn ${duongDanTuongUng(CHINH_SACH.giaoHang.duong, nn)}`,
+       !thanh.includes('CHO_TRONG.VUNG_GIAO') && thanh.includes(`\${CHO_TRONG.GIO_GIAO.${nn}}`) && !/\d{1,2}:\d{2}/.test(thanh.replace(/<style[\s\S]*/, '').replace(/\/\*[\s\S]*?\*\//g, ''))
          && duongDanTuongUng(CHINH_SACH.giaoHang.duong, nn) === { vi: '/giao-hang', en: '/en/delivery', ko: '/ko/delivery' }[nn]);
   }
   ok('Không chữ "hẹn giờ giao" tự viết trên trang (giaoTom bỏ): trang Giao hàng vẫn nói "Quán gọi số điện thoại bạn ghi để hẹn giờ"',
@@ -177,10 +177,12 @@ await nhom('3 · NEO CỦA THẺ GÓI, ĐẦU TRANG KHÔNG LINK, DÒNG "CHI TI�
        && thanh.includes('const duongGiaoHang = duongDanTuongUng(CHINH_SACH.giaoHang.duong, nn);')
        && /<p class="mtv-chi-tiet-giao"><a class="lien-ket" href=\{duongGiaoHang\}>\{c\.chiTietGiao\}<BieuTuong ten="mui-ten" \/><\/a><\/p>/.test(thanh)
        && /\.mtv-chi-tiet-giao \.lien-ket \{ white-space: nowrap; \}/.test(thanh));
-  ok('Dòng giao hàng không có số (giá, ngày, giờ, km): chỉ khu vực, giờ làm việc, hẹn giờ',
-     BA.every(nn => !/\d/.test(`${CHO_TRONG.VUNG_GIAO[nn]} ${CHO_TRONG.GIO_GIAO[nn]}`.replace(/TP\.HCM/g, ''))));
-  ok('Câu VAT đúng chữ ở cả ba thứ tiếng (đã gồm VAT, đề xuất 26/12/2026)', thanh.includes("vat: { vi: `VAT: ${CHO_TRONG.VAT.vi}.`, en: `VAT: ${CHO_TRONG.VAT.en}.`, ko: `VAT: ${CHO_TRONG.VAT.ko}.` }")
-     && CHO_TRONG.VAT.vi === 'giá gói đã gồm VAT' && CHO_TRONG.VAT.en === 'pack prices include VAT' && CHO_TRONG.VAT.ko === '팩 가격에는 VAT가 포함되어 있어요');
+  ok('Khu vực giao không có số (giá, ngày, km)', BA.every(nn => !/\d/.test(CHO_TRONG.VUNG_GIAO[nn].replace(/TP\.HCM/g, ''))));
+  ok('Lịch giao ba thứ tiếng cùng một lịch: chốt 11:30 → 12:00–14:00, chốt 15:30 → 16:00–18:00, sau 15:30 → hôm sau 12:00–14:00',
+     BA.every(nn => JSON.stringify(CHO_TRONG.GIO_GIAO[nn].match(/\d{2}:\d{2}(?:–\d{2}:\d{2})?/g))
+       === JSON.stringify(['11:30', '12:00–14:00', '15:30', '16:00–18:00', '15:30', '12:00–14:00'])));
+  ok('Câu VAT giữ nguyên chữ ở cả ba thứ tiếng', thanh.includes("vat: { vi: `VAT: ${CHO_TRONG.VAT.vi}.`, en: `VAT: ${CHO_TRONG.VAT.en}.`, ko: `VAT: ${CHO_TRONG.VAT.ko}.` }")
+     && CHO_TRONG.VAT.vi === 'giá gói chưa gồm VAT' && CHO_TRONG.VAT.en === 'pack prices do not include VAT' && CHO_TRONG.VAT.ko === '팩 가격에는 VAT가 포함되어 있지 않아요');
   ok('Chữ của link giao hàng không dính chữ cấm', ['Chi tiết giao hàng', 'Delivery details', '배달 안내 보기'].every(s => timChuoiCam(s).length === 0));
 });
 

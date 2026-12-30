@@ -173,7 +173,7 @@ await nhom('4 · ĐƯỜNG DẪN, VỎ TRANG', async () => {
     const q = `'${nn}'`;
     // 0115: đọc song song cả VNPay của trang (vnpayChoTrang — đủ bí mật thì đặt xong là trả trước qua VNPay).
     // Đợt 3: và gu của phần thịt (docBoTheoGu, 0116 — không bao giờ ném lỗi; lỗi thì thẻ không có dòng gu).
-    if (!s.includes(`const [noiDung, menu, vnpay, theoGu] = await Promise.all([docNoiDung(${q}), docMuaThitVe(${q}), vnpayChoTrang(Astro, ${q}), docBoTheoGu(${q})])`)
+    if (!s.includes(`const [noiDung, menu, vnpay, theoGu] = await Promise.all([docNoiDung(${q}), docMuaThitVeCoThue(${q}), vnpayChoTrang(Astro, ${q}), docBoTheoGu(${q})])`)
       || (s.match(/ngonNgu="([a-z]+)"/g) ?? []).some(x => x !== `ngonNgu="${nn}"`)
       || (s.match(new RegExp(`duongDan="${duong.replace(/\//g, '\\/')}"`, 'g')) ?? []).length !== 2
       || /duongDan=\{/.test(s)) loiSongSong.push(f);
@@ -186,13 +186,13 @@ await nhom('4 · ĐƯỜNG DẪN, VỎ TRANG', async () => {
     if (iPost < 0 || !/if \(chuyenHuong\) return chuyenHuong;/.test(s) || iPost > s.indexOf('await Promise.all')) loiPost.push(f);
     if (!s.includes(`tieuDe="${tieuDe}"`)) loiTieuDe.push(`${f}: ${s.match(/tieuDe="[^"]*"/)?.[0]}`);
     const mongNap = [`import Trang from '${len}layouts/Trang.astro';`, `import TrangMuaThitVe from '${len}components/TrangMuaThitVe.astro';`,
-      `import { docNoiDung } from '${len}lib/noi-dung';`, `import { docMuaThitVe, trangThaiMuaThit } from '${len}lib/mua-thit-ve';`,
+      `import { docNoiDung } from '${len}lib/noi-dung';`, `import { docMuaThitVeCoThue, trangThaiMuaThit } from '${len}lib/mua-thit-ve';`,
       `import { muaThitVeMo } from '${len}lib/dich-dat-hang';`, `import { moTaTrangMuaThit } from '${len}lib/trang-cong-khai';`,
       `import { xuLyDatHang, ketQuaDatHang, vnpayChoTrang } from '${len}lib/xu-ly-form';`,
       `import { docBoTheoGu } from '${len}lib/chon-theo-gu';`];
     if (mongNap.some(d => !s.includes(d))) loiNap.push(`${f}: thiếu ${mongNap.filter(d => !s.includes(d)).join(' ')}`);
   }
-  ok('Ba file vỏ đọc docNoiDung, docMuaThitVe, VNPay và gu song song (Promise.all), đúng thứ tiếng, duongDan là chuỗi cố định',
+  ok('Ba file vỏ đọc docNoiDung, docMuaThitVeCoThue (menu kèm thuế suất VAT, 0141), VNPay và gu song song (Promise.all), đúng thứ tiếng, duongDan là chuỗi cố định',
      loiSongSong.length === 0, loiSongSong.join(', '));
   ok('Ba file vỏ tính trạng thái bằng trangThaiMuaThit(muaThitVeMo(noiDung), menu); mô tả mở khi mo hoặc het_quay; kết quả lượt đặt qua ketQuaDatHang',
      loiTrangThai.length === 0, loiTrangThai.join(', '));

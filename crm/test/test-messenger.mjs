@@ -87,7 +87,9 @@ const demHomNay = async loai => (await mot(
 const GOI_DUOC = ['mess_lay_phien', 'mess_luu_phien', 'mess_ghi_tra_cuu', 'mess_xin_dat_ban', 'mess_ghi_su_kien',
                   'mess_doc_cau_hinh', 'mess_luu_cau_hinh', 'mess_tong_quan'].sort();
 const NOI_BO = ['mess_loai_su_kien', 'mess_kiem_psid', 'mess_dem', 'mess_don_phien', 'mess_sach_loi',
-                'mess_phien_json', 'mess_cau_hinh_json'].sort();
+                'mess_phien_json', 'mess_cau_hinh_json',
+                // 0138: hai hàm nội bộ và bốn RPC chỉ service_role (Edge Function) gọi — thử ở test-messenger-bot.mjs.
+                'mess_la_may', 'mess_dang_thu', 'mess_thu', 'mess_nhan_vien_tra_loi', 'mess_nhan_luot', 'mess_tra_luot'].sort();
 
 // ===========================================================================
 await nhom('0 · TIỀN ĐỀ — enum, file riêng, chữ ký, quyền gọi hàm, khóa bảng', async () => {
@@ -143,8 +145,8 @@ await nhom('0 · TIỀN ĐỀ — enum, file riêng, chữ ký, quyền gọi h�
   // KHÔNG lưu PSID thô, KHÔNG lưu nội dung tin nhắn: đúng các cột này, không hơn.
   const cot = (await q(`select column_name from information_schema.columns where table_name = 'mess_phien' order by ordinal_position`))
     .map(r => r.column_name).join();
-  ok('mess_phien chỉ có psid_bam, buoc, du_lieu, tam_dung_den, tra_cuu_sai, sai_tu, cap_nhat + bộ đếm gửi đặt bàn',
-     cot === 'psid_bam,buoc,du_lieu,tam_dung_den,tra_cuu_sai,sai_tu,cap_nhat,dat_ban_ngay,dat_ban_dem,dat_ban_luc', cot);
+  ok('mess_phien chỉ có psid_bam, buoc, du_lieu, tam_dung_den, tra_cuu_sai, sai_tu, cap_nhat + bộ đếm gửi đặt bàn; 0138: ba mốc giờ và mã tin đã băm',
+     cot === 'psid_bam,buoc,du_lieu,tam_dung_den,tra_cuu_sai,sai_tu,cap_nhat,dat_ban_ngay,dat_ban_dem,dat_ban_luc,thu_den,khach_luc,giu_den,tin_gan', cot);
   const cotTk = (await q(`select column_name from information_schema.columns where table_name = 'mess_thong_ke_ngay' order by ordinal_position`))
     .map(r => r.column_name).join();
   ok('mess_thong_ke_ngay chỉ đếm (ngay, loai, dem)', cotTk === 'ngay,loai,dem', cotTk);
@@ -585,8 +587,9 @@ await nhom('8 · ANON VÀ CHỐT QUYỀN KHÔNG ĐỔI', async () => {
   // 0101 thêm mua_thit_ve_cong_khai (menu trang Mua thịt về): 13 → 14 hàm. 0113 thêm tao_don_mua_thit (khách đặt
   // mua thịt về trên website): 14 → 15 hàm. 0115 thêm mua_thit_mo_vnpay (mở lần trả VNPay theo ma_gui): 15 → 16 hàm.
   // 0116 thêm bo_tai_quay_theo_gu (khối Chọn theo gu ở trang Thực đơn): 16 → 17 hàm.
+  // 0141 thêm mua_thit_thue_suat (thuế suất VAT của trang Mua thịt về): 17 → 18 hàm.
   const DUOC_PHEP = ['bo_tai_quay_theo_gu', 'chi_nhanh_cong_khai', 'ghi_su_kien_web', 'huy_dat_ban', 'lich_trong_theo_ma',
-                     'mini_app_con_hang', 'mua_thit_mo_vnpay', 'mua_thit_ve_cong_khai',
+                     'mini_app_con_hang', 'mua_thit_mo_vnpay', 'mua_thit_thue_suat', 'mua_thit_ve_cong_khai',
                      'noi_dung_cong_khai', 'nop_ho_so_ung_tuyen', 'tao_dat_ban', 'tao_don_mua_thit', 'thuc_don_cong_khai',
                      'tin_tuyen_dung_cong_khai', 'tra_cuu_mot_dat_ban', 've_con_hieu_luc', 'xin_phieu_tai_cv'].sort();
   const anon = (await q(`select distinct p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -594,8 +597,8 @@ await nhom('8 · ANON VÀ CHỐT QUYỀN KHÔNG ĐỔI', async () => {
     .map(r => r.proname);
   ok('anon gọi được đúng danh sách cũ (DUOC_PHEP của test-an-toan)', anon.join() === DUOC_PHEP.join(), anon.join());
   const aT = readFileSync(join(__dirname, 'test-an-toan.mjs'), 'utf8');
-  ok('test-an-toan.mjs vẫn liệt kê đúng 17 hàm (0084 bớt ghi_nhat_ky_tra_cuu, 0093 thêm mini_app_con_hang, 0101 thêm mua_thit_ve_cong_khai, 0113 thêm tao_don_mua_thit, 0115 thêm mua_thit_mo_vnpay, 0116 thêm bo_tai_quay_theo_gu), không có mess_',
-     DUOC_PHEP.length === 17 && DUOC_PHEP.every(h => aT.includes(`'${h}'`)) && !/'mess_/.test(aT));
+  ok('test-an-toan.mjs vẫn liệt kê đúng 18 hàm (0084 bớt ghi_nhat_ky_tra_cuu, 0093 thêm mini_app_con_hang, 0101 thêm mua_thit_ve_cong_khai, 0113 thêm tao_don_mua_thit, 0115 thêm mua_thit_mo_vnpay, 0116 thêm bo_tai_quay_theo_gu, 0141 thêm mua_thit_thue_suat), không có mess_',
+     DUOC_PHEP.length === 18 && DUOC_PHEP.every(h => aT.includes(`'${h}'`)) && !/'mess_/.test(aT));
 
   const khoi = f => {
     const s = readFileSync(join(MIG, f), 'utf8');

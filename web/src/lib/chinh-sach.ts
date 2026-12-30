@@ -50,7 +50,7 @@ export interface TrangChinhSach {
  * Ngày cập nhật in ở cuối mỗi trang. Đổi chữ trang nào (kể cả khi điền chỗ trống) thì đổi ngày này —
  * Điều khoản hứa: "Beeftown ghi ngày cập nhật ở cuối trang".
  */
-export const NGAY_CAP_NHAT = '26/12/2026';
+export const NGAY_CAP_NHAT = '30/12/2026';
 export const CAU_CAP_NHAT: Cau = {
   vi: `Cập nhật ngày ${NGAY_CAP_NHAT}.`,
   en: `Last updated ${NGAY_CAP_NHAT}.`,
@@ -65,7 +65,7 @@ const MESSENGER = '[facebook.com/beeftownvn](https://www.facebook.com/beeftownvn
 // Tên Zalo OA giữ nguyên chữ Việt ở mọi thứ tiếng: khách gõ đúng tên này để tìm OA.
 const ZALO_OA = 'Nhà hàng Beeftown Hồ Tùng Mậu';
 const { VUNG_GIAO, GIO_GIAO, DON_VI_GIAO, GIU_LANH, CACH_TINH_GOI, VAT, GIAO_LAI, GIO_BAO_LOI, NGAY_HOAN, GIO_TRA_LOI, GIO_HO_TRO,
-  GIO_CHOT_GIAO, HAN_XU_LY, HAN_XU_LY_KHAC, NGUOI_DAI_DIEN, CAP_DKDN, GIAY_ATTP } = CHO_TRONG;
+  HAN_XU_LY, HAN_XU_LY_KHAC, NGUOI_DAI_DIEN, CAP_DKDN, GIAY_ATTP } = CHO_TRONG;
 
 const LIEN_HE: readonly Cau[] = [
   { vi: `Điện thoại: ${GOI}`, en: `Phone: ${GOI}`, ko: `전화: ${GOI}` },
@@ -251,7 +251,11 @@ export const CHINH_SACH: Readonly<Record<KhoaChinhSach, TrangChinhSach>> = {
             ko: '팩 가격에는 [배달](/giao-hang) 페이지에 안내한 지역까지의 배달비가 포함돼요.',
           },
           { vi: `VAT: ${VAT.vi}.`, en: `VAT: ${VAT.en}.`, ko: `VAT: ${VAT.ko}.` },
-          { vi: 'Ngoài giá gói, bạn không trả thêm khoản nào.', en: 'You pay nothing on top of the pack prices.', ko: '팩 가격 외에 추가로 내실 금액은 없어요.' },
+          {
+            vi: 'Đơn trên trang [Mua thịt về](/mua-thit-ve) ghi tiền hàng, VAT và tổng phải trả trước khi bạn bấm Đặt hàng. Ngoài giá gói và VAT, bạn không trả thêm khoản nào.',
+            en: 'Your order on the [Take home](/mua-thit-ve) page shows the subtotal, the VAT and the total to pay before you tap Place order. You pay nothing on top of the pack prices and VAT.',
+            ko: '[포장 구매](/mua-thit-ve) 페이지의 주문 내역에는 주문하기를 누르시기 전에 소계, VAT, 총 결제 금액이 표시돼요. 팩 가격과 VAT 외에 추가로 내실 금액은 없어요.',
+          },
         ] },
       ] },
       { tieuDe: { vi: 'Gói theo trọng lượng', en: 'Packs sold by weight', ko: '중량으로 표시된 팩' }, khoi: [
@@ -360,18 +364,11 @@ export const CHINH_SACH: Readonly<Record<KhoaChinhSach, TrangChinhSach>> = {
         },
       ] },
       { tieuDe: { vi: 'Giờ giao', en: 'Delivery times', ko: '배달 시간' }, khoi: [
-        { vi: `Giờ giao: ${GIO_GIAO.vi}.`, en: `Delivery times: ${GIO_GIAO.en}.`, ko: `배달 시간: ${GIO_GIAO.ko}.` },
+        { vi: `Giờ giao: ${GIO_GIAO.vi}.`, en: `Delivery times: orders ${GIO_GIAO.en}.`, ko: `배달 시간: ${GIO_GIAO.ko}.` },
         {
           vi: 'Quán gọi số điện thoại bạn ghi để hẹn giờ.',
           en: 'We call the phone number you gave to agree a time.',
           ko: '남겨 주신 전화번호로 연락드려 시간을 정해요.',
-        },
-      ] },
-      { tieuDe: { vi: 'Thời gian giao dự kiến', en: 'Expected delivery', ko: '예상 배달 시간' }, khoi: [
-        {
-          vi: `Đơn trả tiền trước ${GIO_CHOT_GIAO} được giao trong ngày. Đơn trả tiền sau giờ đó được giao ngày hôm sau.`,
-          en: `Orders paid before ${GIO_CHOT_GIAO} are delivered the same day. Orders paid after that are delivered the next day.`,
-          ko: `${GIO_CHOT_GIAO} 전에 결제하신 주문은 당일에, 그 뒤에 결제하신 주문은 다음 날 배달해 드려요.`,
         },
         {
           vi: 'Giao trễ hơn giờ đã hẹn thì quán gọi báo trước.',
@@ -588,9 +585,9 @@ export const CHINH_SACH: Readonly<Record<KhoaChinhSach, TrangChinhSach>> = {
       ] },
       { tieuDe: { vi: 'Giờ nhận đơn và giao', en: 'Ordering and delivery hours', ko: '주문과 배달 시간' }, khoi: [
         {
-          vi: 'Web nhận đơn cả ngày. Quán chuẩn bị và giao hàng trong giờ mở cửa ghi ở trang [Đến Beeftown](/den-beeftown).',
-          en: 'The website takes orders all day. We prepare and deliver orders during the opening hours on the [Visit](/den-beeftown) page.',
-          ko: '웹사이트에서는 하루 종일 주문을 받아요. 상품 준비와 배달은 [오시는 길](/den-beeftown) 페이지에 안내한 영업시간에 해요.',
+          vi: 'Web nhận đơn cả ngày. Quán giao hàng theo khung giờ ghi ở trang [Giao hàng](/giao-hang).',
+          en: 'The website takes orders all day. We deliver in the time slots shown on the [Delivery](/giao-hang) page.',
+          ko: '웹사이트에서는 하루 종일 주문을 받아요. 배달은 [배달](/giao-hang) 페이지에 안내한 시간대에 해요.',
         },
       ] },
       { tieuDe: { vi: 'Khi web tạm ngừng', en: 'If the website is down', ko: '웹사이트가 멈출 때' }, khoi: [

@@ -64,8 +64,7 @@
  * CHÍNH SÁCH (Khánh giao 16/11/2026, hồ sơ thông báo website thương mại điện tử): dưới "Giá gói đã gồm phí giao" có
  * dòng VAT (CHO_TRONG.VAT). Dòng "Đang thử cổng VNPay" hiện khi VNPAY_MOI_TRUONG khác "that". Từ 26/12/2026 ngay trên nút
  * Đặt hàng có Ô ĐỒNG Ý (dong_y=co): không đánh dấu sẵn, bắt buộc, link tới sáu trang chính sách; trình duyệt chặn khi chưa
- * đánh dấu (required, chạy cả khi tắt JavaScript), máy chủ kiểm lại (lib/dat-hang-mua-thit.ts). Danh sách điều kiện có thêm
- * Tổng phải trả, Thuế và giờ giao dự kiến (CHO_TRONG.GIO_CHOT_GIAO) khi trả trước qua VNPay.
+ * đánh dấu (required, chạy cả khi tắt JavaScript), máy chủ kiểm lại (lib/dat-hang-mua-thit.ts).
  */
 import { THUONG_HIEU, dich as dichCau, duongDanTuongUng } from '../lib/chu';
 import type { NgonNgu, NoiDung } from '../lib/noi-dung';
@@ -108,7 +107,9 @@ const thongTinTrang = {
 };
 const jsonSanPham = sanPhamJsonLd(menu, trangThai, THUONG_HIEU.ten, nn, thongTinTrang);
 const { gio, boTamHet } = docGio(thamSo, menu.sanPham);
-const don = tinhDon(gio, menu.sanPham, boTamHet);
+// 0141 · thuế suất VAT database cho biết; null = chưa có (trang và đơn như trước, chưa cộng VAT).
+const thuePhanTram = menu.thuePhanTram ?? null;
+const don = tinhDon(gio, menu.sanPham, boTamHet, thuePhanTram);
 const gioRong = don.dong.length === 0;
 /** Câu dòng đơn bỏ " = " cuối (số tiền nằm ở hàng dưới); dấu bằng vẫn có trong span .an-chu cho trình đọc màn hình. */
 const boBang = (cau: string): string => cau.replace(/\s*=\s*$/, '');
@@ -147,11 +148,11 @@ const c = dichCau(nn, {
   // Hướng A (07/12/2026, chữ đã duyệt: noi_bat → dau_trang_mua_thit, bản A): câu thứ hai chỉ khi trả trước qua VNPay.
   danVnpay: { vi: 'Bạn trả trước qua VNPay.', en: 'You pay in advance with VNPay.', ko: 'VNPay로 미리 결제해요.' },
   // Một dòng giá ở đầu trang (vong_2 → mua-thit-mot-dong, bản A): chỉ khi trang tự nói cả hai điều (giá gói gồm phí
-  // giao = traVnpay; đã gồm VAT = CHO_TRONG.VAT), như dải ba điều.
+  // giao = traVnpay; chưa gồm VAT = CHO_TRONG.VAT), như dải ba điều.
   dongGia: {
-    vi: 'Giá gói đã gồm phí giao và VAT.',
-    en: 'Pack prices include delivery and VAT.',
-    ko: '팩 가격에 배달비와 VAT가 포함돼요.',
+    vi: 'Giá gói đã gồm phí giao, chưa gồm VAT.',
+    en: 'Pack prices include delivery, not VAT.',
+    ko: '팩 가격에 배달비는 포함되고 VAT는 포함되지 않아요.',
   },
 
   // --- Dải ba điều (đợt 3) ------------------------------------------------------------
@@ -180,6 +181,8 @@ const c = dichCau(nn, {
   },
   dieuGoiVnpay: { vi: 'Quán gọi hẹn giờ giao', en: 'We call to arrange a delivery time', ko: '매장에서 전화로 배달 시간을 함께 정해요' },
   dieuGoiVnpayPhu: { vi: 'Sau khi bạn trả tiền.', en: 'After you pay.', ko: '결제하신 뒤에요.' },
+  // Lịch giao (29/12/2026): một nguồn với trang Giao hàng (CHO_TRONG.GIO_GIAO).
+  lichGiao: { vi: `Đơn ${CHO_TRONG.GIO_GIAO.vi}.`, en: `Orders ${CHO_TRONG.GIO_GIAO.en}.`, ko: `${CHO_TRONG.GIO_GIAO.ko}.` },
   dieuGoi: { vi: 'Quán gọi xác nhận đơn', en: 'We call to confirm your order', ko: '매장에서 전화로 주문을 확인해요' },
   dieuGoiPhu: {
     vi: 'Hẹn giờ giao trong cuộc gọi đó.',
@@ -257,17 +260,7 @@ const c = dichCau(nn, {
   phiGiaoDaGom: { vi: 'Đã gồm trong giá gói.', en: 'Included in the pack price.', ko: '팩 가격에 포함되어 있어요.' },
   dtKhuVuc: { vi: 'Khu vực giao', en: 'Delivery area', ko: '배달 지역' },
   dtGioGiao: { vi: 'Giờ giao', en: 'Delivery time', ko: '배달 시간' },
-  gioGiaoVnpay: {
-    vi: `Trả tiền trước ${CHO_TRONG.GIO_CHOT_GIAO}: giao trong ngày. Sau giờ đó: giao hôm sau. Quán gọi hẹn giờ sau khi bạn trả tiền.`,
-    en: `Pay before ${CHO_TRONG.GIO_CHOT_GIAO}: delivered the same day. After that: the next day. We call to agree the time after you pay.`,
-    ko: `${CHO_TRONG.GIO_CHOT_GIAO} 전에 결제하시면 당일, 그 뒤에는 다음 날 배달해요. 결제 후 전화로 시간을 함께 정해요.`,
-  },
-  dtTong: { vi: 'Tổng phải trả', en: 'Total to pay', ko: '총 결제 금액' },
-  tongVnpay: {
-    vi: 'Đúng số tiền tạm tính ở Đơn của bạn, không cộng thêm khoản nào.',
-    en: 'The subtotal shown in Your order, with nothing added.',
-    ko: '주문 내역에 표시된 소계 그대로예요. 추가되는 금액은 없어요.',
-  },
+  gioGiaoVnpay: { vi: 'Quán gọi hẹn với bạn sau khi bạn trả tiền.', en: 'We call to agree it with you after you pay.', ko: '결제 후 전화로 함께 정해요.' },
   gioGiaoMacDinh: { vi: 'Quán hẹn với bạn khi gọi xác nhận.', en: 'We agree it with you when we call.', ko: '확인 전화 때 함께 정해요.' },
   dtTraTien: { vi: 'Trả tiền', en: 'Payment', ko: '결제' },
   traTien: {
@@ -286,8 +279,6 @@ const c = dichCau(nn, {
     ko: 'VNPay 테스트 중이에요. 테스트 카드로만 결제되고 실제 돈은 나가지 않아요.',
   },
   dtThue: { vi: 'Thuế', en: 'Tax', ko: '세금' },
-  // Chỉ khi CHO_TRONG.VAT nói giá gói đã gồm VAT và chủ chưa công bố chữ thuế riêng (mua_thit_thue).
-  thueDaGom: { vi: 'VAT đã gồm trong giá gói.', en: 'VAT is included in the pack price.', ko: 'VAT는 팩 가격에 포함되어 있어요.' },
   giaCongBo: {
     vi: 'Giá từng gói là giá quán đã công bố.',
     en: "Each pack's price is the price we have published.",
@@ -360,16 +351,17 @@ const c = dichCau(nn, {
 
 const TEN_NHOM: Record<LoaiNhom, string> = { mat: c.nhomMat, kim_chi: c.nhomKimChi };
 // Dải ba điều: chữ cố định theo cách trả tiền; dòng phụ là chữ chủ đã công bố khi có (khu vực / phí giao, giờ giao).
-const baDieu: { bt: TenBieuTuong; chu: string; phu: string | null; them?: string }[] = traVnpay
+const lich = gioGiao ? undefined : c.lichGiao;
+const baDieu: { bt: TenBieuTuong; chu: string; phu: string | null; them?: string; lich?: string }[] = traVnpay
   ? [
       { bt: 'xe-giao', chu: c.dieuGiaVnpay, phu: giaoHang, them: c.vat },
       { bt: 'the-tra', chu: c.dieuTraVnpay, phu: c.dieuTraVnpayPhu },
-      { bt: 'dien-thoai', chu: c.dieuGoiVnpay, phu: gioGiao ?? c.dieuGoiVnpayPhu },
+      { bt: 'dien-thoai', chu: c.dieuGoiVnpay, phu: gioGiao ?? c.dieuGoiVnpayPhu, lich },
     ]
   : [
       { bt: 'xe-giao', chu: c.dieuGiao, phu: giaoHang ?? c.dieuGiaoPhu },
       { bt: 'the-tra', chu: c.dieuTra, phu: c.dieuTraPhu },
-      { bt: 'dien-thoai', chu: c.dieuGoi, phu: gioGiao ?? c.dieuGoiPhu },
+      { bt: 'dien-thoai', chu: c.dieuGoi, phu: gioGiao ?? c.dieuGoiPhu, lich },
     ];
 // Gu theo mã sản phẩm — chỉ phần thịt Đang bán đã gắn gu có mặt (bo_tai_quay_theo_gu).
 const guTheoMa = new Map<string, readonly Gu[]>(theoGu.map(p => [p.ma, p.gu]));
@@ -381,9 +373,8 @@ const linkDongY = [
   { url: duongQuyenRiengTu, chu: c.quyenRiengTu },
 ];
 const duongGiaoHang = duongDanTuongUng(CHINH_SACH.giaoHang.duong, nn);
-// Dòng giá ở đầu trang: chỉ khi giá gói gồm phí giao (traVnpay) và câu VAT của trang nói giá đã gồm VAT.
-const daGomVat = /đã gồm VAT/.test(CHO_TRONG.VAT.vi);
-const coDongGia = traVnpay && daGomVat;
+// Dòng giá ở đầu trang: chỉ khi giá gói gồm phí giao (traVnpay) và câu VAT của trang nói giá chưa gồm VAT.
+const coDongGia = traVnpay && /chưa gồm VAT/.test(CHO_TRONG.VAT.vi);
 // Ảnh duy nhất tải ngay: ảnh của gói đầu tiên (theo thứ tự trên trang) có ảnh trong bảng ANH_GOI.
 const maAnhDau = menu.nhom.flatMap(n => n.sanPham).find(sp => anhGoi(sp))?.ma;
 const ID_FORM = 'mtv-dat';
@@ -495,7 +486,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
         <div class="mtv-truoc-dat">
           <ul class="mtv-ba-dieu" aria-label={c.baDieu}>
             {baDieu.map(d => (
-              <li><BieuTuong ten={d.bt} /><div><p class="mtv-dieu">{d.chu}</p>{d.phu && <p class="mtv-dieu-phu">{d.phu}</p>}{d.them && <p class="mtv-dieu-phu" data-vat>{d.them}</p>}</div></li>
+              <li><BieuTuong ten={d.bt} /><div><p class="mtv-dieu">{d.chu}</p>{d.phu && <p class="mtv-dieu-phu">{d.phu}</p>}{d.them && <p class="mtv-dieu-phu" data-vat>{d.them}</p>}{d.lich && <p class="mtv-dieu-phu" data-mtv-lich>{d.lich}</p>}</div></li>
             ))}
           </ul>
           <p class="mtv-chi-tiet-giao"><a class="lien-ket" href={duongGiaoHang}>{c.chiTietGiao}<BieuTuong ten="mui-ten" /></a></p>
@@ -505,8 +496,10 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
 
         {trangThai === 'mo' && (
           <form method="post" action={duongDan + '#dat-hang'} id={ID_FORM} class="mtv-form" data-mtv-form data-nn={nn}
-                data-menu={JSON.stringify(rutGonMenu(menuHienThi))} data-dang-gui={c.dangGui} data-thieu-gio={CHU_DON.donTrong[nn]}>
+                data-menu={JSON.stringify(rutGonMenu(menuHienThi))} data-dang-gui={c.dangGui} data-thieu-gio={CHU_DON.donTrong[nn]}
+                data-thue={thuePhanTram ?? undefined}>
             <input type="hidden" name="ma_gui" value={maGui} />
+            {thuePhanTram !== null && (<input type="hidden" name="thue_phan_tram" value={thuePhanTram} />)}
 
             <aside class="the mtv-don" aria-labelledby="mtv-don-cua-ban" data-mtv-don>
               <h2 id="mtv-don-cua-ban" tabindex="-1">{c.donCuaBan}</h2>
@@ -516,7 +509,15 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
               <p class="mtv-trong" data-mtv-trong hidden={!gioRong}>{CHU_DON.donTrong[nn]}. <a href="#chon-goi">{c.chonGoi}</a></p>
               {boTamHet > 0 && (<p class="mtv-ghi">{c.boTamHet}</p>)}
               <p class="mtv-dem" data-mtv-dem hidden={gioRong}>{dem}</p>
-              <p class="mtv-tam-tinh" aria-live="polite" aria-atomic="true" data-mtv-tam-tinh><span class="an-chu" data-mtv-vua-doi></span>{CHU_DON.tamTinh[nn]}: <span data-tien>{dinhDangTien(don.tamTinh)}</span></p>
+              {thuePhanTram === null ? (
+                <p class="mtv-tam-tinh" aria-live="polite" aria-atomic="true" data-mtv-tam-tinh><span class="an-chu" data-mtv-vua-doi></span>{CHU_DON.tamTinh[nn]}: <span data-tien>{dinhDangTien(don.tamTinh)}</span></p>
+              ) : (
+                <>
+                  <p class="mtv-dong-tien" data-mtv-tam-tinh><span>{CHU_DON.tamTinh[nn]}</span><span data-tien>{dinhDangTien(don.tamTinh)}</span></p>
+                  <p class="mtv-dong-tien" data-mtv-thue><span>{CHU_DON.vat[nn](thuePhanTram)}</span><span data-tien>{dinhDangTien(don.tienThue)}</span></p>
+                  <p class="mtv-dong-tien mtv-tong" aria-live="polite" aria-atomic="true" data-mtv-tong><span><span class="an-chu" data-mtv-vua-doi></span>{CHU_DON.tong[nn]}</span><span data-tien>{dinhDangTien(don.tong)}</span></p>
+                </>
+              )}
             </aside>
 
             {/* Từ ô giao hàng đầu tiên tới câu đồng ý: khối này trên màn hình thì nút Đặt hàng (con trực tiếp của khối,
@@ -591,20 +592,19 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
                 <dl class="mtv-dieu-kien">
                   {traVnpay ? (
                     <>
-                      <dt>{c.dtTong}</dt><dd>{c.tongVnpay}</dd>
                       <dt>{c.dtPhiGiao}</dt><dd>{c.phiGiaoDaGom}</dd>
                       {giaoHang && (<><dt>{c.dtKhuVuc}</dt><dd>{giaoHang}</dd></>)}
-                      <dt>{c.dtGioGiao}</dt><dd>{gioGiao ?? c.gioGiaoVnpay}</dd>
+                      <dt>{c.dtGioGiao}</dt><dd>{gioGiao ?? `${c.lichGiao} ${c.gioGiaoVnpay}`}</dd>
                       <dt>{c.dtTraTien}</dt><dd>{c.traTienVnpay}</dd>
                     </>
                   ) : (
                     <>
                       <dt>{c.dtPhiGiao}</dt><dd>{giaoHang ?? c.phiGiaoMacDinh}</dd>
-                      <dt>{c.dtGioGiao}</dt><dd>{gioGiao ?? c.gioGiaoMacDinh}</dd>
+                      <dt>{c.dtGioGiao}</dt><dd>{gioGiao ?? `${c.lichGiao} ${c.gioGiaoMacDinh}`}</dd>
                       <dt>{c.dtTraTien}</dt><dd>{c.traTien}</dd>
                     </>
                   )}
-                  {(thue || daGomVat) && (<><dt>{c.dtThue}</dt><dd>{thue ?? c.thueDaGom}</dd></>)}
+                  {thue && (<><dt>{c.dtThue}</dt><dd>{thue}</dd></>)}
                 </dl>
                 <p class="mtv-ghi">{c.giaCongBo}</p>
                 <p class="mtv-bao" role="status" data-mtv-bao></p>
@@ -661,7 +661,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
   // −/+ trên thẻ, trong hộp chi tiết và ở dòng đơn, "Đơn của bạn" đổi ngay khi chọn, thanh "Xem đơn" dính đáy màn hình,
   // chặn bấm đúp, giữ chữ đã gõ khi database từ chối. Tính đơn bằng chính các hàm máy chủ dùng (don-mua-thit.ts).
   import {
-    CAU_HOA_DON, CHU_DON, SO_GOI_TOI_DA, dinhDangTien, docGio, loiOHoaDon, nhanGoi, tinhDon,
+    CAU_HOA_DON, CHU_DON, SO_GOI_TOI_DA, dinhDangTien, docGio, docThuePhanTram, loiOHoaDon, nhanGoi, tinhDon,
     type Don, type LoiHoaDon, type SanPhamMua,
   } from '../lib/don-mua-thit';
   import { guiSuKienMotLan } from '../lib/meta-pixel';
@@ -777,6 +777,10 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
     const trong = form.querySelector<HTMLElement>('[data-mtv-trong]');
     const demGoi = form.querySelector<HTMLElement>('[data-mtv-dem]');
     const tamTinh = form.querySelector<HTMLElement>('[data-mtv-tam-tinh]');
+    // 0141 · dòng VAT và tổng: chỉ có khi máy chủ đã đọc được thuế suất (data-thue).
+    const thuePhanTram = docThuePhanTram(form.dataset.thue);
+    const oThue = form.querySelector<HTMLElement>('[data-mtv-thue]');
+    const oTong = form.querySelector<HTMLElement>('[data-mtv-tong]');
     const vuaDoi = form.querySelector<HTMLElement>('[data-mtv-vua-doi]');
     const thanh = goc.querySelector<HTMLElement>('[data-mtv-thanh]');
     const thanhChu = goc.querySelector<HTMLElement>('[data-mtv-thanh-chu]');
@@ -904,7 +908,7 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
       const cap: [string, string][] = [];
       for (const [ten, giaTri] of new FormData(form)) if (typeof giaTri === 'string') cap.push([ten, giaTri]);
       const { gio, boTamHet } = docGio(cap, menu);
-      const don = tinhDon(gio, menu, boTamHet);
+      const don = tinhDon(gio, menu, boTamHet, thuePhanTram);
       donHienTai = don;
       const rong = don.dong.length === 0;
       const dem = CHU_DON.dem[nn](don.soGoi, don.soHop);
@@ -942,8 +946,12 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
       }
       if (trong) trong.hidden = !rong;
       if (demGoi) { demGoi.textContent = dem; demGoi.hidden = rong; }
-      tamTinh?.querySelector<HTMLElement>('[data-tien]')?.replaceWith(oTien(don.tamTinh));
-      thanhChu?.replaceChildren(...(rong ? [] : [`${dem} · ${CHU_DON.tamTinh[nn]}: `, oTien(don.tamTinh)]));
+      for (const [o, tien] of [[tamTinh, don.tamTinh], [oThue, don.tienThue], [oTong, don.tong]] as const) {
+        o?.querySelector<HTMLElement>('[data-tien]')?.replaceWith(oTien(tien));
+      }
+      // Thanh dính đáy ghi số khách trả: tổng đã có VAT, hay tạm tính khi chưa biết thuế suất (hai số lúc đó bằng nhau).
+      const nhanTong = thuePhanTram === null ? CHU_DON.tamTinh[nn] : CHU_DON.tong[nn];
+      thanhChu?.replaceChildren(...(rong ? [] : [`${dem} · ${nhanTong}: `, oTien(don.tong)]));
       if (bao && !rong) bao.textContent = '';
       capNhatThanh();
     }
@@ -1198,6 +1206,10 @@ const menuHienThi = menu.sanPham.map(sp => ({ ...sp, ten: tenHienThi(sp, nn) }))
   .mtv-trong { margin: 0; color: var(--chu-phu); }
   .mtv-dem { margin: var(--k-3) 0 0; font-weight: 600; }
   .mtv-tam-tinh { margin: var(--k-2) 0 0; font-size: var(--co-dan); font-weight: 700; }
+  /* 0141 · Tạm tính, VAT, tổng: nhãn bên trái, số tiền bên phải; tổng đậm, có vạch trên. */
+  .mtv-dong-tien { display: flex; justify-content: space-between; gap: var(--k-3); margin: var(--k-2) 0 0; }
+  .mtv-dong-tien :global([data-tien]) { white-space: nowrap; }
+  .mtv-tong { padding-top: var(--k-2); border-top: 1px solid var(--vien); font-size: var(--co-dan); font-weight: 700; }
   .mtv-dieu-kien { margin: 0; padding-top: var(--k-4); border-top: 1px solid var(--vien); font-size: var(--co-nho); }
   .mtv-dieu-kien dt { font-weight: 700; margin-top: var(--k-3); }
   .mtv-dieu-kien dt:first-child { margin-top: 0; }

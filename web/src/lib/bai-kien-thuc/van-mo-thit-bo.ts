@@ -1,0 +1,308 @@
+/**
+ * bai-19-van-mo-thit-bo (/kien-thuc/van-mo-thit-bo)
+ * ĐÃ DUYỆT. Chữ: Claude viết nháp (27/12/2026), GPT Astra 6.3 viết lại giọng văn qua cầu nối trên KiG1416 (27/12), Claude soát
+ * số và nguồn, đưa vào tài liệu đợt 3 cho Khánh đọc (27/12). Chỉ thêm `duyet` khi Khánh đã đọc trọn bản này và trả lời duyệt.
+ * Lịch (Khánh 25/12/2026: mỗi ngày hai bài): bài lên lúc 0 giờ ngày 03/01/2027. Ảnh chính: web/cong-cu/anh/NGUON-ANH-BAI.md.
+ */
+import type { BaiKienThuc } from '../kien-thuc.ts';
+
+export const BAI: BaiKienThuc = {
+  duong: 'van-mo-thit-bo',
+  tieuDe: 'Vân mỡ thịt bò là gì? Thịt nhiều vân mỡ có ngon hơn không?',
+  moTa: 'Vân mỡ là những đốm và sợi mỡ nhỏ xen trong phần nạc. Cách nhìn vân mỡ trên khay, chọn thịt theo khẩu vị và canh lửa khi nướng.',
+  sapo: 'Vân mỡ thịt bò là những đốm và sợi mỡ nhỏ nằm xen trong phần nạc [Q240][Q129]. Thịt nhiều vân mỡ thường thơm, mềm và mọng nước hơn [Q240]. Nhưng đến một mức nào đó, thêm mỡ cũng không làm bạn thấy thịt ngon hơn bao nhiêu [Q252][K212].',
+  ngayDang: '2027-01-03',
+  ngaySua: '2027-01-03',
+  duyet: { ngay: '2026-12-27', loi: 'Duyệt, gộp và deploy' },
+  anhChinh: {
+    loai: 'anh',
+    anh: 'bai-van-mo',
+    khung: '3x2',
+    alt: 'Nhiều miếng thịt bò sống cắt khối chồng lên nhau trên đĩa trắng, mặt thịt đỏ có vân mỡ trắng đan dày.',
+    nguonAnh: { tacGia: 'joon2079', giayPhep: 'kho-anh-mien-phi', trangGoc: 'https://pixabay.com/photos/beef-korean-food-sirloin-263252/', ngay: '2026-12-27' },
+  },
+  noiDung: [
+    { loai: 'muc', id: 'van-mo-thit-bo-la-gi', chu: 'Vân mỡ thịt bò là gì?' },
+    {
+      loai: 'doan',
+      chu: 'Vân mỡ là những đốm mỡ trắng nằm ngay trong thớ thịt bò, còn gọi là mỡ trong cơ [Q242]. Tiếng Anh gọi vân mỡ là marbling [Q240]. Trong tiếng Hàn, 근내지방도 chỉ mức vân mỡ, một trong các yếu tố dùng để chấm hạng thịt bò [Q250].',
+    },
+    { loai: 'muc', id: 'van-mo-khac-mo-boc-ngoai', chu: 'Vân mỡ khác mỡ bọc ngoài thế nào?' },
+    {
+      loai: 'doan',
+      chu: 'Vân mỡ nằm xen trong phần nạc, còn mỡ bọc ngoài nằm ở rìa miếng thịt [Q251]. Ngoài ra, bạn còn có thể thấy một đường mỡ nằm giữa hai khối thịt [Q254]. Vì vậy, miếng thịt đã cắt bỏ mỡ thừa vẫn có thể còn vân mỡ [B2].',
+    },
+    {
+      loai: 'bang',
+      bang: {
+        ten: 'Ba loại mỡ trong thịt bò',
+        cot: ['Loại mỡ', 'Nằm ở đâu', 'Nên biết'],
+        hang: [
+          ['Mỡ bọc ngoài', 'Lớp ngoài miếng thịt', 'Một ít giúp mặt thịt không bị khô'],
+          ['Mỡ giữa thớ', 'Vệt mỡ giữa hai khối cơ', 'Nên chỉ là một đường mảnh'],
+          ['Vân mỡ', 'Đốm, sợi nhỏ trong thớ thịt', 'Tan ra khi thịt được nướng'],
+        ],
+        nguon: ['Q251', 'Q253', 'Q254', 'Q258'],
+      },
+    },
+    { loai: 'muc', id: 'thit-bo-nhieu-van-mo-co', chu: 'Thịt bò nhiều vân mỡ có ngon hơn không?' },
+    {
+      loai: 'doan',
+      chu: 'Thịt bò nhiều vân mỡ thường thơm, mềm và mọng nước hơn, nhất là ở các phần thăn [Q240]. Mỡ giữ hương vị và làm bạn tiết nước bọt khi nhai nên miếng thịt có cảm giác mọng hơn [Q240].',
+    },
+    {
+      loai: 'doan',
+      chu: 'Vân mỡ còn giúp thịt bớt mất nước khi nấu [Q242]. Thịt có quá ít vân mỡ thường dễ bị khô [Q258]. Khi thịt đã nhiều vân mỡ, thêm mỡ cũng ít làm thay đổi cảm nhận của người ăn [Q252][K212].',
+    },
+    { loai: 'muc', id: 'thit-bo-it-van-mo-co', chu: 'Thịt bò ít vân mỡ có mềm không?' },
+    {
+      loai: 'doan',
+      chu: 'Thịt bò ít vân mỡ vẫn có thể mềm, tùy phần thịt và tuổi con bò [Q243][K210]. Chẳng hạn, thăn nội và lõi vai bò (flat iron) vốn đã mềm [Q243][K30].',
+    },
+    {
+      loai: 'doan',
+      chu: 'Thịt bò non dù ít vân mỡ vẫn có thể ăn ngon [Q240]. Với bò lớn tuổi, thịt cần nhiều vân mỡ hơn để bù lại phần nào độ mềm [K210].',
+    },
+    { loai: 'muc', id: 'my-uc-va-han-quoc-cham', chu: 'Mỹ, Úc và Hàn Quốc chấm vân mỡ thế nào?' },
+    {
+      loai: 'doan',
+      chu: 'Mỹ, Úc và Hàn Quốc đều xét lượng vân mỡ khi chấm hạng thịt bò [Q245][Q240][Q250]. Ở Úc, có thang còn xét cả độ đều và độ mịn của vân mỡ [Q240].',
+    },
+    {
+      loai: 'bang',
+      bang: {
+        ten: 'Cách Mỹ, Úc và Hàn Quốc chấm vân mỡ',
+        cot: ['Nước', 'Cách chấm vân mỡ', 'Ngoài vân mỡ còn xét'],
+        hang: [
+          ['Mỹ', '9 mức, nhìn trên mặt cắt thăn lưng giữa xương sườn 12 và 13', 'Tuổi con bò'],
+          ['Úc', 'Một thang 0 đến 9 chỉ đếm lượng; một thang khác chấm cả độ đều, độ mịn', 'Độ đều và độ mịn của vân mỡ'],
+          ['Hàn Quốc', 'Hạng 1++, 1+, 1, 2, 3; hạng 1++ ghi thêm mức vân mỡ số 7, 8 hoặc 9', 'Màu thịt, màu mỡ, độ chắc của thớ, tuổi con bò'],
+        ],
+        nguon: ['Q240', 'Q241', 'Q245', 'Q249', 'Q250'],
+      },
+    },
+    {
+      loai: 'doan',
+      chu: 'Ở Mỹ, mức vân mỡ và tuổi con bò là hai yếu tố chính để chấm hạng thịt [Q245]. Bạn xem các hạng thịt bò Mỹ thường gặp trong bài [Lõi vai bò](/kien-thuc/loi-vai-bo).',
+    },
+    {
+      loai: 'doan',
+      chu: 'Ở Hàn Quốc, vân mỡ chỉ là một trong năm yếu tố để chấm hạng thịt bò [Q250]. Khi bán thịt hạng 1++, nhãn phải ghi thêm mức vân mỡ là 7, 8 hoặc 9 [Q249].',
+    },
+    { loai: 'muc', id: 'thit-bo-nhieu-van-mo-nen', chu: 'Thịt bò nhiều vân mỡ nên nướng thế nào?' },
+    {
+      loai: 'doan',
+      chu: 'Bạn có thể nướng thịt bò nhiều vân mỡ trên lửa lớn đến mức tái vừa (medium rare) hoặc chín vừa (medium) [Q243]. Vân mỡ sẽ tan dần trong miếng thịt khi nướng [Q258][Q253]. Thịt nhiều mỡ như 차돌박이 chín rất nhanh trên vỉ nóng [Q259].',
+    },
+    {
+      loai: 'doan',
+      chu: 'Nếu lỡ nướng quá tay, vân mỡ giúp thịt bớt khô nhưng khó giữ được độ mềm [K213]. Với thịt ít vân mỡ, bạn cần canh kỹ và nướng ít hơn một chút để thịt còn mềm [Q243].',
+    },
+    {
+      loai: 'doan',
+      chu: 'Khi thịt đã chín, bạn chuyển ra rìa vỉ vì để ở giữa thì thịt vẫn tiếp tục chín [B2]. Bạn xem mức chín an toàn trong bài [Bò nướng tái có an toàn không?](/kien-thuc/bo-nuong-tai-co-an-toan-khong).',
+    },
+    { loai: 'muc', id: 'nhin-khay-thit-bo-the-nao', chu: 'Nhìn khay thịt bò thế nào để thấy vân mỡ?' },
+    {
+      loai: 'doan',
+      chu: 'Bạn nhìn vào phần nạc đỏ trên khay thịt bò để tìm những đốm và sợi mỡ trắng nhỏ [Q253][B2]. Đó là vân mỡ, còn vệt mỡ dày giữa hai khối thịt là mỡ giữa thớ [Q253][B2]. Nhìn bằng mắt, bạn cũng có thể thấy miếng nào nhiều hay ít vân mỡ [Q247].',
+    },
+    {
+      loai: 'doan',
+      chu: 'Ở Beeftown, bạn xem cả vân mỡ lẫn thớ thịt trên từng khay [B2]. Thích vị béo thơm, bạn xem đầu thăn ngoại [B2]. Nếu không thích thịt quá béo, bạn xem lõi vai bò [B2].',
+    },
+    { loai: 'muc', id: 'hoi-dap', chu: 'Hỏi đáp' },
+    {
+      loai: 'hoi-dap',
+      cau: [
+        {
+          hoi: 'Mỡ bò tan ở bao nhiêu độ?',
+          dap: 'Phần lớn mỡ bò tan trong khoảng 25°C đến 50°C [K211][Q252]. Mỗi loại chất béo trong thịt bò tan ở một mức nhiệt khác nhau [K211][Q252].',
+        },
+        {
+          hoi: 'Bò ăn ngũ cốc có nhiều vân mỡ hơn không?',
+          dap: 'Thịt bò vỗ béo bằng ngũ cốc thường nhiều vân mỡ hơn thịt bò ăn cỏ [Q257][K211]. Bạn xem thêm trong bài [Bò ăn cỏ và bò ăn ngũ cốc khác nhau thế nào?](/kien-thuc/bo-an-co-va-bo-an-ngu-coc).',
+        },
+        {
+          hoi: 'Vì sao có con bò nhiều vân mỡ, có con ít?',
+          dap: 'Vân mỡ nhiều hay ít phụ thuộc vào di truyền, tuổi con bò và việc bò có ăn đủ năng lượng hay không [Q240]. Nếu bò không có gen tạo vân mỡ thì dù chăm kỹ cũng khó tăng vân mỡ [Q251]. Bò bị căng thẳng hay nhịn đói trước khi giết mổ cũng có thể bị giảm điểm vân mỡ [Q240].',
+        },
+      ],
+    },
+  ],
+  nguon: [
+    {
+      ma: 'B2',
+      tieuDe: 'Tài liệu đào tạo thịt bò của quán và trang Các phần thịt bò',
+      noiPhatHanh: 'Beeftown',
+      nam: 2026,
+    },
+    {
+      ma: 'K30',
+      tieuDe: 'Ranking of Beef Muscles for Tenderness',
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: "Calkins và Sullivan, Đại học Nebraska, Cattlemen's Beef Board",
+      nam: 2007,
+      lienKet: 'https://beefresearch.org/resources/product-quality/fact-sheets/ranking-of-beef-muscles-for-tenderness',
+    },
+    {
+      ma: 'K210',
+      tieuDe: 'Identifying Premium Quality Beef in the United States: A Comparison of Beef Palatability from Grain Finished Young and Mature Beef Cattle with Varying Marbling Scores',
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: 'McKinzie và cộng sự, Foods 14(4)',
+      nam: 2025,
+      lienKet: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11854674',
+    },
+    {
+      ma: 'K211',
+      tieuDe: 'Fatty Acid Profiles, Meat Quality, and Sensory Palatability of Grain fed and Grass fed Beef from Hanwoo, American, and Australian Crossbred Cattle',
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: 'Hwang và Joo, Korean Journal for Food Science of Animal Resources 37(2)',
+      nam: 2017,
+      lienKet: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5434201',
+    },
+    {
+      ma: 'K212',
+      tieuDe: 'Consumer Acceptability of Intramuscular Fat',
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: 'Frank, Joo và Warner, Korean Journal for Food Science of Animal Resources 36(6)',
+      nam: 2016,
+      lienKet: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5243953',
+    },
+    {
+      ma: 'K213',
+      tieuDe: "Evaluation of marbling and enhancement's abilities to compensate for reduced beef palatability at elevated degrees of doneness",
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: 'Drey và cộng sự, Journal of Animal Science 97(2)',
+      nam: 2019,
+      lienKet: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6358232',
+    },
+    {
+      ma: 'Q129',
+      tieuDe: 'Understanding USDA beef grades',
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: 'USDA AMS',
+      nam: 2026,
+      lienKet: 'https://www.ams.usda.gov/node/6532',
+    },
+    {
+      ma: 'Q240',
+      tieuDe: 'MSA07: The effect of marbling on beef eating quality',
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: 'Meat & Livestock Australia',
+      nam: 2022,
+      lienKet: 'https://mla.com.au/globalassets/mla-corporate/marketing-beef-and-lamb/documents/meat-standards-australia/msa-mla-tips-and-tools-msa07-effect-of-marbling-on-beef-eating-quality_v01.pdf',
+    },
+    {
+      ma: 'Q241',
+      tieuDe: 'AUS MEAT marbling (Chiller assessment, Solutions to feedback)',
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: 'Meat & Livestock Australia',
+      nam: 2026,
+      lienKet: 'https://solutionstofeedback.mla.com.au/cattle/chiller-assessment/aus-meat-marbling/',
+    },
+    {
+      ma: 'Q242',
+      tieuDe: 'Grading Predictions of Beef Palatability',
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: 'Beef Checkoff (NCBA)',
+      nam: 2020,
+      lienKet: 'https://www.beefresearch.org/Media/BeefResearch/Docs/grading-predictions-of-beef-palatability_10-26-2020-76.pdf',
+    },
+    {
+      ma: 'Q243',
+      tieuDe: 'Beef Up Your Knowledge: Meat Marbling 101',
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: 'USDA',
+      nam: 2014,
+      lienKet: 'https://www.usda.gov/node/18035',
+    },
+    {
+      ma: 'Q245',
+      tieuDe: 'Beef Grades and Carcass Information (P2522)',
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: 'Parish, Rhinehart và Martin, Mississippi State University Extension',
+      nam: 2026,
+      lienKet: 'https://extension.msstate.edu/publications/beef-grades-and-carcass-information',
+    },
+    {
+      ma: 'Q247',
+      tieuDe: 'Know your quality grades to get the most out of steak season',
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: 'Oklahoma State University',
+      nam: 2021,
+      lienKet: 'https://news.okstate.edu/articles/agriculture/2021/stotts_beef-quality-grades',
+    },
+    {
+      ma: 'Q249',
+      tieuDe: '소고기 1++등급 근내지방도 번호 구분 표기',
+      ngonNguTieuDe: 'ko',
+      noiPhatHanh: 'Bộ Nông nghiệp, Thực phẩm và Nông thôn Hàn Quốc',
+      nam: 2019,
+      lienKet: 'https://www.mafra.go.kr/bbs/mafra/69/322199/artclView.do',
+    },
+    {
+      ma: 'Q250',
+      tieuDe: '축산물의 등급표시',
+      ngonNguTieuDe: 'ko',
+      noiPhatHanh: '축산물품질평가원 (KAPE), qua easylaw.go.kr',
+      nam: 2026,
+      lienKet: 'https://www.easylaw.go.kr/CSA/template/hwp/csm/1011/4-3-2-8/parsed/content.view.html',
+    },
+    {
+      ma: 'Q251',
+      tieuDe: 'Management Practices to Improve Marbling and Beef Quality: Frequently Asked Questions',
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: 'Alberta Agriculture and Forestry, Canada (soát lại 2016)',
+      nam: 2007,
+      lienKet: 'https://www1.agric.gov.ab.ca/$department/deptdocs.nsf/all/faq11416',
+    },
+    {
+      ma: 'Q252',
+      tieuDe: 'Marbling and quality of beef (Meat Technology Update 3/05)',
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: 'CSIRO',
+      nam: 2005,
+      lienKet: 'https://meatupdate.csiro.au/data/MEAT_TECHNOLOGY_UPDATE_05-3.pdf',
+    },
+    {
+      ma: 'Q253',
+      tieuDe: 'Livestock Discovery: Judging Retail Meat Cuts',
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: 'Animal & Food Sciences, University of Kentucky',
+      nam: 2026,
+      lienKet: 'https://afs.mgcafe.uky.edu/extension/4-h-youth/livestock/discovery/judging-retail-meat-cuts',
+    },
+    {
+      ma: 'Q254',
+      tieuDe: 'Sơ đồ phần thịt và bảng Ranking of Beef Muscles for Tenderness',
+      noiPhatHanh: 'Department of Animal Science, Texas A&M University',
+      nam: 2026,
+      lienKet: 'https://meat.tamu.edu/?p=4435',
+    },
+    {
+      ma: 'Q257',
+      tieuDe: "Grain Fed vs Grass Fed Beef: What's the Difference?",
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: 'Elisabeth Purser, NC State Extension',
+      nam: 2021,
+      lienKet: 'https://www.ces.ncsu.edu/2021/07/809396',
+    },
+    {
+      ma: 'Q258',
+      tieuDe: "What's a good steak?",
+      ngonNguTieuDe: 'en',
+      noiPhatHanh: 'Virtual Farm, Virginia Tech',
+      nam: 2026,
+      lienKet: 'https://sites.ext.vt.edu/virtualfarm/beef/beef_steak_marbling.html',
+    },
+    {
+      ma: 'Q259',
+      tieuDe: 'Beef Brisket (차돌박이, Chadolbagi)',
+      ngonNguTieuDe: 'ko',
+      noiPhatHanh: 'Korea Tourism Organization (VisitKorea)',
+      nam: 2023,
+      lienKet: 'https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=178587',
+    },
+  ],
+};
