@@ -450,8 +450,8 @@ await nhom('7 · KHỐI «MUA THỊT VỀ»: KHI NÀO HIỆN, Ô GÓI CÓ ẢNH 
   ok(`Dòng giá «Giá gói đã gồm phí giao, chưa gồm VAT.»: đúng coDongGia của trang (traVnpay và CHO_TRONG.VAT nói chưa gồm VAT; hôm nay ${vatChua})`,
      k(MO, menu(nam), true).coDongGia === vatChua && k(MO, menu(nam), false).coDongGia === false
        && /const coDongGia = traVnpay && \/chưa gồm VAT\/\.test\(CHO_TRONG\.VAT\.vi\);/.test(doc('components', 'TrangMuaThitVe.astro')));
-  ok('Trang Mua thịt về không in khu vực giao (VUNG_GIAO) hay «trong giờ làm việc của quán» (GIO_GIAO) → khối trang chủ cũng không',
-     !/VUNG_GIAO|GIO_GIAO|nội thành|giờ làm việc/.test(template(doc('components', 'TrangMuaThitVe.astro')) + doc('components', 'MuaThitThe.astro')));
+  ok('Trang Mua thịt về không in khu vực giao (VUNG_GIAO) hay «giờ làm việc» → khối trang chủ cũng không (lịch giao của trang Mua thịt về: 29/12/2026)',
+     !/VUNG_GIAO|nội thành|giờ làm việc/.test(template(doc('components', 'TrangMuaThitVe.astro')) + doc('components', 'MuaThitThe.astro')));
 
   // Kịch bản giả, qua đúng bộ đọc của trang, ba thứ tiếng.
   for (const nn of NGON_NGU) {

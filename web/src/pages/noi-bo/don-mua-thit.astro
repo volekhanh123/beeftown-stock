@@ -81,14 +81,18 @@ const t = dichNB(nn, {
   datLuc:   { vi: 'Đặt lúc', en: 'Ordered at' },
   goi:      { vi: 'Gói', en: 'Packs' },
   tamTinh:  { vi: 'Tạm tính trên web (chưa gồm phí giao)', en: 'Website subtotal (no delivery fee)' },
+  // 0141 · VAT cộng ở bước đặt hàng
+  thue:     { vi: (n: number) => `VAT ${n}%`, en: (n: number) => `VAT ${n}%` },
+  tong:     { vi: 'Tổng khách trả', en: 'Total to pay' },
+  chuaVat:  { vi: 'chưa cộng VAT', en: 'VAT not added' },
   ghiChu:   { vi: 'Ghi chú', en: 'Note' },
   thuTieng: { vi: 'Khách đọc trang', en: 'Customer read the page in' },
   xuLy:     { vi: 'Người xử lý', en: 'Handled by' },
   ma:       { vi: 'Mã đơn', en: 'Order code' },
   dongLanh: { vi: 'đông lạnh', en: 'frozen' },
   // 0115 · trả trước qua VNPay
-  dan4:     { vi: ' Đơn ghi "Đã trả qua VNPay" là khách đã trả trước đúng tổng tiền gói (giá gói đã gồm phí giao): chỉ cần gọi hẹn giờ giao.',
-              en: ' An order marked "Paid with VNPay" has been paid in advance for the exact pack total (pack prices include delivery): just call to agree the delivery time.' },
+  dan4:     { vi: ' Đơn ghi "Đã trả qua VNPay" là khách đã trả trước đúng tổng của đơn (giá gói đã gồm phí giao, cộng VAT): chỉ cần gọi hẹn giờ giao.',
+              en: ' An order marked "Paid with VNPay" has been paid in advance for the exact order total (pack prices include delivery, plus VAT): just call to agree the delivery time.' },
   traTien:  { vi: 'Trả tiền', en: 'Payment' },
   daTra:    { vi: (tien: string, luc: string) => `✓ Đã trả qua VNPay ${tien}${luc ? ` lúc ${luc}` : ''}`,
               en: (tien: string, luc: string) => `✓ Paid with VNPay ${tien}${luc ? ` at ${luc}` : ''}` },
@@ -163,7 +167,11 @@ interface Don {
   /** 0125 — vắng khi database chưa chạy 0125 (coi như không cần hóa đơn). */
   xuat_hoa_don?: boolean; hoa_don_ten_don_vi?: string | null; hoa_don_ma_so_thue?: string | null;
   hoa_don_dia_chi?: string | null; hoa_don_email?: string | null;
+  /** 0141 — vắng hay null: đơn chưa cộng VAT (khách trả đúng tạm tính). */
+  thue_phan_tram?: number | null; tien_thue?: number;
 }
+/** Số khách phải trả: tạm tính + VAT của đơn. */
+const tongDon = (d: Don): number => Number(d.tam_tinh) + Number(d.tien_thue ?? 0);
 let dsLoi: string | null = null;
 let ds: Don[] = [];
 if (duocXem) {
@@ -243,7 +251,10 @@ const BO_LOC = [
                 </ul>
               </dd>
               <dt>{t.tamTinh}</dt>
-              <dd><strong>{dinhDangTien(Number(d.tam_tinh))}</strong></dd>
+              <dd>{dinhDangTien(Number(d.tam_tinh))}{d.thue_phan_tram == null && ` (${t.chuaVat})`}</dd>
+              {d.thue_phan_tram != null && (<><dt>{t.thue(Number(d.thue_phan_tram))}</dt><dd data-vat>{dinhDangTien(Number(d.tien_thue ?? 0))}</dd></>)}
+              <dt>{t.tong}</dt>
+              <dd data-tong><strong>{dinhDangTien(tongDon(d))}</strong></dd>
               <dt>{t.traTien}</dt>
               <dd data-tra-tien={Number(d.da_tra ?? 0) > 0 ? 'da_tra' : d.khach_ve_da_tra ? 'khach_ve' : 'chua'}>
                 {Number(d.da_tra ?? 0) > 0 ? (
@@ -251,7 +262,7 @@ const BO_LOC = [
                     <strong>{t.daTra(dinhDangTien(Number(d.da_tra)), d.tra_luc ? gioDat(d.tra_luc) : '')}</strong>
                     {d.ma_vnpay && <> · {t.maVnpay} <code>{d.ma_vnpay}</code></>}
                     {congThu && <><br /><strong data-cong-thu>{t.congThu}</strong></>}
-                    {Number(d.da_tra) > Number(d.tam_tinh) && <><br /><strong>{t.traThua(dinhDangTien(Number(d.da_tra) - Number(d.tam_tinh)))}</strong></>}
+                    {Number(d.da_tra) > tongDon(d) && <><br /><strong>{t.traThua(dinhDangTien(Number(d.da_tra) - tongDon(d)))}</strong></>}
                   </>
                 ) : d.khach_ve_da_tra ? (<strong>{t.khachVe}</strong>)
                   : Number(d.so_lan_mo ?? 0) > 0 ? t.chuaTra(Number(d.so_lan_mo)) : t.khongVnpay}

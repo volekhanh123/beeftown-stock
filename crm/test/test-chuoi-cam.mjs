@@ -31,6 +31,8 @@ const PHAI_BAT = [
   ['Hotline 0900 000 001', 'hotline mẫu'],
   ['Địa chỉ: [số nhà], [tên đường]', 'chỗ trống'],
   ['Bò Wagyu A5 nhập khẩu', 'grade chưa xác nhận'], ['와규 스테이크', 'grade (ko)'],
+  // 29/12/2026: chỉ đúng cụm "호주산 와규" được dùng; nước khác, viết liền, kèm grade hay tiếng Anh vẫn bị chặn.
+  ['일본산 와규', 'nước khác (ko)'], ['호주산와규', 'viết liền (ko)'], ['호주산 와규 MB9', 'kèm grade (ko)'], ['Australian wagyu', 'wagyu (en)'], ['Bò wagyu Úc', 'wagyu (vi)'],
   ['Combo chỉ 229.000đ', 'giá chiến dịch'],
   ['Thịt ủ 43 ngày', 'số ngày ủ'], ['Dry aged 43 days', 'số ngày ủ (en)'], ['43일 숙성', 'số ngày ủ (ko)'],
   // Từ 15/12/2026: có chữ giữa "ủ" và con số, đơn vị tuần hay tháng, số viết bằng chữ, khoảng số, số đứng trước "ủ".
@@ -55,6 +57,7 @@ const KHONG_BAT = [
   'Nướng bằng vỉ gas ngay tại bàn',
   'We have received your booking request — our staff will call you to confirm.',
   '예약 요청을 받았습니다. 직원이 전화로 확인해 드립니다.',
+  '호주산 와규 윗등심',
   'Than phiền, góp ý: nhắn tin cho trang Facebook',
   // "ủ" nằm trong chữ khác không phải số ngày ủ (mẫu trước 15/12/2026 bắt nhầm "tủ 3 ngày"); bài giữ thịt ở nhà nói về tủ lạnh.
   'Để trong tủ lạnh 3 ngày',

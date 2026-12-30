@@ -135,8 +135,8 @@ await nhom('0 · DỰNG MENU: một phần thịt đã chốt giá, công tắc 
 let MA_CO_HOA_DON = '';
 await nhom('1 · QUYỀN', async () => {
   const r = await datHang();
-  ok('anon tạo được đơn có hóa đơn đỏ; trả lời chỉ có {ma_don, tam_tinh, da_co} — không đọc lại thông tin hóa đơn',
-     r.loi === null && JSON.stringify(Object.keys(r.kq ?? {}).sort()) === '["da_co","ma_don","tam_tinh"]', vi(r));
+  ok('anon tạo được đơn có hóa đơn đỏ; trả lời chỉ có {ma_don, tam_tinh, tien_thue, da_co} — không đọc lại thông tin hóa đơn',
+     r.loi === null && JSON.stringify(Object.keys(r.kq ?? {}).sort()) === '["da_co","ma_don","tam_tinh","tien_thue"]', vi(r));
   MA_CO_HOA_DON = r.kq?.ma_don ?? '';
   const d = await dongDon(MA_CO_HOA_DON);
   ok('Đơn ghi đủ năm cột hóa đơn đúng như khách điền',
@@ -155,8 +155,8 @@ await nhom('1 · QUYỀN', async () => {
             has_function_privilege('public', p.oid, 'execute') as cong
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname = 'public' and p.proname = 'tao_don_mua_thit'`);
-  ok('Chỉ còn MỘT tao_don_mua_thit: mười một tham số, p_hoa_don jsonb cuối; anon gọi được, authenticated và PUBLIC không',
-     ham.length === 1 && /,jsonb,jsonb,text,inet,jsonb\)$/.test(ham[0].ky) && ham[0].anon === true && ham[0].dang_nhap === false
+  ok('Chỉ còn MỘT tao_don_mua_thit: mười hai tham số (p_hoa_don của 0125, p_thue_phan_tram của 0141 ở cuối); anon gọi được, authenticated và PUBLIC không',
+     ham.length === 1 && /,jsonb,jsonb,text,inet,jsonb,integer\)$/.test(ham[0].ky) && ham[0].anon === true && ham[0].dang_nhap === false
        && ham[0].cong === false, JSON.stringify(ham));
   const { rows: ds } = await db.query(
     `select has_function_privilege('anon', 'don_mua_thit_danh_sach(text)', 'execute') as anon,

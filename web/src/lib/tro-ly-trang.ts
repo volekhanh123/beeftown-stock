@@ -342,15 +342,15 @@ export function docXem(v: unknown): KetQuaXem | { ok: false; loi: LoiTrang } {
 // THẺ ĐƠN — tiền do trang tính (tinhDon), không do Trang
 // -----------------------------------------------------------------------------
 export interface DongTheDon { chu: string; thanhTien: number }
-export interface TheDon { dong: DongTheDon[]; tamTinh: number; dem: string; thieu: number; gio: Map<string, number> }
+export interface TheDon { dong: DongTheDon[]; tamTinh: number; tienThue: number; tong: number; dem: string; thieu: number; gio: Map<string, number> }
 
 /**
  * Đơn Trang gợi ý → các dòng của thẻ đơn, tính bằng chính hàm của giỏ hàng (giá gói của menu trên trang). Dòng có khóa
  * không còn trên menu (chủ vừa đổi gói) hay gói tạm hết thì bị bỏ, `thieu` đếm số dòng bị bỏ.
  */
-export function theDon(don: readonly DongDonTrang[], menu: readonly SanPhamMua[], nn: NgonNgu): TheDon {
+export function theDon(don: readonly DongDonTrang[], menu: readonly SanPhamMua[], nn: NgonNgu, thuePhanTram: number | null = null): TheDon {
   const { gio, boTamHet } = docGio(don.map(d => [d.khoa, String(d.so_goi)] as const), menu);
-  const tinh: Don = tinhDon(gio, menu, boTamHet);
+  const tinh: Don = tinhDon(gio, menu, boTamHet, thuePhanTram);
   const tenTrang = new Map(don.map(d => [d.khoa, d.ten]));
   const dong = tinh.dong.map(d => {
     const noi = tenTrang.get(d.goi.khoa) ?? '';
@@ -360,7 +360,7 @@ export function theDon(don: readonly DongDonTrang[], menu: readonly SanPhamMua[]
       ? `${noi.charAt(0).toUpperCase()}${noi.slice(1)} (${d.sanPham.ten})` : d.sanPham.ten;
     return { chu: CHU_DON.dongDau[nn](ten, nhanGoi(d.sanPham.donVi, d.goi.soGam, nn), d.soLuong), thanhTien: d.thanhTien };
   });
-  return { dong, tamTinh: tinh.tamTinh, dem: CHU_DON.dem[nn](tinh.soGoi, tinh.soHop), thieu: don.length - tinh.dong.length, gio };
+  return { dong, tamTinh: tinh.tamTinh, tienThue: tinh.tienThue, tong: tinh.tong, dem: CHU_DON.dem[nn](tinh.soGoi, tinh.soHop), thieu: don.length - tinh.dong.length, gio };
 }
 
 /** Các gói của một sản phẩm như trang ghi ("Gói 150 g") kèm giá — cho thẻ phần thịt. */

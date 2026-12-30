@@ -1,12 +1,12 @@
 /**
- * THỊT BÁN MỖI NGÀY — /noi-bo/thit-ban (migration 0140, Khánh 23/12/2026)
+ * THỊT BÁN MỖI NGÀY — /noi-bo/thit-ban (migration 0142, Khánh 23/12/2026)
  * ========================================================================
  *
  * Team mở điện thoại là biết một ngày mỗi loại thịt bán bao nhiêu miếng, từng miếng bao nhiêu gram. Số từ hóa đơn iPOS
  * đã vào kho, qua hàm kho_thit_ban_ngay — không tiền, không mã hóa đơn, nên bảy vai người đều xem được (vai không xem
- * giá vẫn không đọc được bảng dòng bán). Cách đếm ghi ở đầu migration 0140.
+ * giá vẫn không đọc được bảng dòng bán). Cách đếm ghi ở đầu migration 0142.
  *
- * Đọc không được (mất mạng, chưa chạy 0140, không có quyền) thì trang nói "chưa đọc được", KHÔNG BAO GIỜ in số 0: số 0
+ * Đọc không được (mất mạng, chưa chạy 0142, không có quyền) thì trang nói "chưa đọc được", KHÔNG BAO GIỜ in số 0: số 0
  * ở đây nghĩa là "hôm đó không bán miếng nào".
  *
  * BA THỨ TIẾNG (Khánh 23/12/2026): tên loại thịt và ngày viết theo tiếng người xem chọn — tenLoai(), chuNgay(). Tên lấy
