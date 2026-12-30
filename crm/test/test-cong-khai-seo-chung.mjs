@@ -74,7 +74,7 @@ await nhom('1 · JSON-LD RESTAURANT VÀ WEBSITE', async () => {
   ok('Trang.astro: telephone dùng soDienThoaiE164', /duLieuCoCauTruc\.telephone = soDienThoaiE164\(lh\.goi\)/.test(trang));
   ok('Trang.astro: hasMenu luôn có khi biết tên miền — KHÔNG còn bị cổng hien_thuc_don chặn — và theo thứ tiếng của trang (duongDanTuongUng)',
      /if \(goc\) duLieuCoCauTruc\.hasMenu = goc \+ duongDanTuongUng\('\/thuc-don', ngonNgu\);/.test(trang) && !trang.includes('nd.hien_thuc_don === true && goc'));
-  ok('Trang.astro: image tuyệt đối = ảnh og:image (anhChiaSe.url), chỉ khi biết tên miền', /if \(goc\) duLieuCoCauTruc\.image = anhChiaSe\.url;/.test(trang));
+  ok('Trang.astro: image tuyệt đối, ảnh og:image (anhChiaSe.url) đứng đầu rồi ảnh thật của quán, chỉ khi biết tên miền', trang.includes('if (goc) duLieuCoCauTruc.image = [anhChiaSe.url, ...ANH_QUAN_JSON_LD.map(a => goc + a)];'));
   ok('Trang.astro: ảnh dự phòng của og:image có thật trong bản build (web/public/thuong-hieu/chia-se-1200x630.png)', (() => {
     try { return readFileSync(join(WEB, 'public', 'thuong-hieu', 'chia-se-1200x630.png')).length > 1000 && trang.includes('/thuong-hieu/chia-se-1200x630.png'); } catch { return false; }
   })());

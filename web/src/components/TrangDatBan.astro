@@ -73,6 +73,7 @@ import { homNayVn } from '../lib/noi-dung';
 import { congNgay } from '../lib/gio-vn';
 import { SO_KHACH_HOI_NHANH, lienHe, soKhachTuUrl } from '../lib/trang-cong-khai';
 import LenTang3 from './LenTang3.astro';
+import ThongTinNhanh from './ThongTinNhanh.astro';
 import BieuTuong from './BieuTuong.astro';
 
 interface Props {
@@ -518,6 +519,12 @@ const NGAY_NHANH = [
       <LenTang3 gon ngonNgu={ngonNgu} noiDung={nd} />
     </div>
   </div>
+</section>
+
+{/* Thông tin nhanh (GEO 23/12/2026): dưới form, không nằm trong cột dính, nên không đẩy ô ngày giờ của điện thoại xuống. Địa chỉ
+    đã có ở khối tầng 3 ngay trên. */}
+<section class="be-kem hb-ttn">
+  <div class="khung"><ThongTinNhanh khongDiaChi ngonNgu={ngonNgu} noiDung={nd} /></div>
 </section>
 
 <script>
@@ -1022,6 +1029,8 @@ const NGAY_NHANH = [
   @media (min-width: 900px) and (min-height: 720px) {
     .hb-ben { position: sticky; top: calc(var(--cao-dau) + var(--k-5)); }
   }
+
+  .hb-ttn { padding-bottom: var(--k-8); }
 
   /* ---- Ghi chú quy trình -------------------------------------------------- */
   .hb-nho {

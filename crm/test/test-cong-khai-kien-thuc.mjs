@@ -247,6 +247,7 @@ await nhom('6 · DỮ LIỆU CÓ CẤU TRÚC VÀ THẺ CHIA SẺ', async () => {
   ok('Tác giả mặc định là Beeftown (Organization)', a?.author?.['@type'] === 'Organization' && a.author.name === 'Beeftown' && a.author.url === `${GOC_WEB}/`);
   ok('Nhà phát hành: Beeftown có logo 180 × 180', a?.publisher?.name === 'Beeftown' && a.publisher.logo?.url === `${GOC_WEB}/thuong-hieu/bieu-tuong-180.png`
      && a.publisher.logo.width === 180 && a.publisher.logo.height === 180);
+  ok('Nhà phát hành và tác giả mặc định mang @id của nhà hàng (Trang.astro idNhaHang): bài và quán là một nơi', a?.publisher?.['@id'] === `${GOC_WEB}/#nha-hang` && a?.author?.['@id'] === `${GOC_WEB}/#nha-hang`, JSON.stringify([a?.publisher, a?.author]));
   ok('Bài thuộc trang web (isPartOf #trang-web, cùng @id với WebSite của layout)', a?.isPartOf?.['@id'] === `${GOC_WEB}/#trang-web`
      && doc(SRC, 'layouts', 'Trang.astro').includes('#trang-web'));
   ok('citation: mỗi nguồn một CreativeWork có tên, nơi phát hành, năm, link khi có',

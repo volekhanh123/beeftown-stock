@@ -85,6 +85,12 @@ export const LINK_DANH_GIA_GOOGLE = 'https://g.page/r/CYQQxkRqfr6eEBM/review';
 export const KHOANG_GIA_MOI_NGUOI = '300.000–500.000 VND';
 
 /**
+ * Hai ảnh CHỤP THẬT của quán cho `image` của JSON-LD Restaurant (GEO 23/12/2026): mặt tiền 63 Hồ Tùng Mậu và tủ thịt ở quầy —
+ * bản webp 960px đã dựng, đang hiện ở trang Đến Beeftown (lib/anh.ts mat-tien, quay-tu-thit). Dựng lại ảnh mà đổi cỡ thì sửa ở đây.
+ */
+export const ANH_QUAN_JSON_LD = ['/anh/mat-tien-4x5-960.webp', '/anh/quay-tu-thit-4x3-960.webp'] as const;
+
+/**
  * Số gọi ("tel:0961245124", "tel:+84961245124") → dạng E.164 cho JSON-LD ("+84961245124"). Google và các máy đọc
  * dữ liệu có cấu trúc muốn mã quốc gia; trên trang số vẫn in đúng như đã công bố ("0961 245 124"). Số trong nước bắt đầu
  * bằng 0 thì thay 0 bằng +84; đã có "+" thì giữ. Số không có dạng nào trong hai dạng đó (đầu số tổng đài "1900…") không
