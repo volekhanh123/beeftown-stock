@@ -661,6 +661,18 @@
       "khung": {
         "3x2": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
       }
+    },
+    "bai-dry-aged": {
+      "mo_ta": "Ảnh chính của bài Bò dry aged là gì (/kien-thuc/bo-dry-aged-la-gi): khối thịt bò cắt ngang trên thớt đỏ, lớp ngoài đã khô và sẫm màu, bên trong thịt đỏ có vân mỡ trắng; không có người, không có nhãn.",
+      "nguon": {
+        "tu": "Kho ảnh miễn phí, trang gốc https://pixabay.com/photos/aged-meat-beef-meat-1021140/ (tác giả Hapilora); chụp bản 1920 hiện trên trang ảnh bằng trình duyệt cloud ngày 30/12/2026, không tải bản gốc; cắt khung 3:2",
+        "cong_cu": "Ảnh chụp thật của người khác, Pixabay Content License cho dùng thương mại không cần ghi tên, kiểm trên trang của ảnh ngày 30/12/2026 — web/cong-cu/anh/NGUON-ANH-BAI.md; không qua công cụ tạo ảnh",
+        "da_chon": "Khánh 24/12/2026: \"Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé\"; ảnh gửi anh xem cùng tài liệu đợt 5 trước khi lên"
+      },
+      "goc": "bai-dry-aged-3x2.png",
+      "khung": {
+        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
+      }
     }
   },
   "du_phong": {

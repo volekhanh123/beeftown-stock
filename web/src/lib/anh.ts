@@ -87,7 +87,8 @@ export type IdAnh = 'dau-trang-ban-nuong' | 'dau-trang-cat-bo' | 'hero-vi-gas' |
   | 'kt-thit-bo-mat-tam-thit' | 'kt-thit-bo-mat-nhiet-do'
   | 'bai-uop-thit' | 'bai-cac-phan-thit' | 'bai-bo-tai'
   | 'bai-nuong-han-quoc' | 'bai-de-suon' | 'bai-khay-diem-than' | 'bai-ap-chao' | 'bai-tu-mat' | 'bai-loi-vai' | 'bai-dau-than-va-than-ngoai'
-  | 'bai-ten-phan-thit' | 'bai-chon-thit' | 'bai-van-mo' | 'bai-bo-an-co';
+  | 'bai-ten-phan-thit' | 'bai-chon-thit' | 'bai-van-mo' | 'bai-bo-an-co'
+  | 'bai-dry-aged';
 
 export interface MoTaAnh {
   /**
@@ -574,6 +575,14 @@ export const DANH_MUC_ANH: Readonly<Record<IdAnh, MoTaAnh>> = {
       vi: 'Đàn bò gặm cỏ trên một đồng cỏ xanh mướt, phía sau là hàng cây cao.',
       en: 'Cows grazing on a lush green pasture with tall trees behind them.',
       ko: '푸른 풀밭에서 소들이 풀을 뜯고 있고, 뒤로는 키 큰 나무들이 서 있어요.',
+    },
+  },
+  'bai-dry-aged': {
+    minhHoa: false,
+    alt: {
+      vi: 'Khối thịt bò cắt ngang trên thớt đỏ, lớp ngoài đã khô và sẫm màu, bên trong thịt đỏ có vân mỡ trắng.',
+      en: 'A block of beef cut across on a red cutting board, its outer layer dried and dark, the red meat inside streaked with white marbling.',
+      ko: '빨간 도마 위에 가로로 자른 소고기 덩어리가 있고, 겉면은 말라서 짙은 색이며 안쪽 붉은 살에는 흰 마블링이 있어요.',
     },
   },
 };

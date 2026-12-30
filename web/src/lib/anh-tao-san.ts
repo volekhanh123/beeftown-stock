@@ -164,4 +164,7 @@ export const ANH_TAO_SAN: Readonly<Record<string, Readonly<Record<string, CoAnh>
   'bai-bo-an-co': {
     '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#6F821D' },
   },
+  'bai-dry-aged': {
+    '3x2': { rong: 1080, cao: 720, cac: [720, 800, 1080], mau: '#996264' },
+  },
 };

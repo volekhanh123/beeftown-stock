@@ -636,7 +636,7 @@ function doKhiDungYen(conChay = []) {
   // (crm/test/test-cong-khai-anh.mjs: ANH_BAI_MANG_KHUNG, ANH_BAI_QUAN_KHUNG). Thiếu ở đây thì bài lên ngày nào, phép đo đỏ ngày đó.
   const ANH_BAI = new RegExp('/anh-bai/(?:' + ['bai-uop-thit', 'bai-cac-phan-thit', 'bai-bo-tai', 'bai-nuong-han-quoc', 'bai-de-suon',
     'bai-khay-diem-than', 'bai-ap-chao', 'bai-tu-mat', 'bai-loi-vai', 'bai-dau-than-va-than-ngoai',
-    'bai-ten-phan-thit', 'bai-chon-thit', 'bai-van-mo', 'bai-bo-an-co'].join('|')
+    'bai-ten-phan-thit', 'bai-chon-thit', 'bai-van-mo', 'bai-bo-an-co', 'bai-dry-aged'].join('|')
     + ')-\\d+x\\d+-\\d+\\.(?:avif|webp)(?:$|[?#])');
   // Ảnh món của trang Thực đơn (24 id mon-menu-…, khung vuông): không nhãn trên ảnh, alt là tên món (ngắn).
   const ANH_MON_MENU = /\/anh\/mon-menu-[a-z-]+-1x1-\d+\.(?:avif|webp)(?:$|[?#])/;
