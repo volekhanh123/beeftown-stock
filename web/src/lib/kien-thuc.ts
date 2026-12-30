@@ -90,6 +90,7 @@ import { BAI as BAI_TEN_PHAN_THIT } from './bai-kien-thuc/ten-cac-phan-thit-bo.t
 import { BAI as BAI_CHON_THIT } from './bai-kien-thuc/chon-thit-bo-tuoi.ts';
 import { BAI as BAI_VAN_MO } from './bai-kien-thuc/van-mo-thit-bo.ts';
 import { BAI as BAI_BO_AN_CO } from './bai-kien-thuc/bo-an-co-va-bo-an-ngu-coc.ts';
+import { BAI as BAI_DRY_AGED } from './bai-kien-thuc/bo-dry-aged-la-gi.ts';
 
 /** Đường dẫn của mục. Bài: `${DUONG_DAN_KIEN_THUC}/<duong>`. */
 export const DUONG_DAN_KIEN_THUC = '/kien-thuc';
@@ -252,6 +253,8 @@ export const BAI_KIEN_THUC: readonly BaiKienThuc[] = [
   // Đợt 4 (Khánh 27/12/2026: "Đẩy các bài viết GEO lên tiếp nhé"): 02/01/2027 tên các phần thịt bò và chọn thịt bò tươi,
   // 03/01/2027 vân mỡ và bò ăn cỏ, bò ăn ngũ cốc. Lên trang chỉ khi có `duyet` (Khánh duyệt chữ và ảnh).
   BAI_TEN_PHAN_THIT, BAI_CHON_THIT, BAI_VAN_MO, BAI_BO_AN_CO,
+  // Đợt 5 (Khánh 30/12/2026: "2 bài mỗi tuần"): 04/01/2027 bò dry aged. Lên trang chỉ khi có `duyet`.
+  BAI_DRY_AGED,
 ];
 
 /** Bài đã tới ngày đăng (giờ Việt Nam), mới nhất trước; cùng ngày thì theo tiêu đề. */
