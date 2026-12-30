@@ -23,3 +23,6 @@ export function timChuoiCamBai(chu: string, maNguon: Iterable<string>): ChoCam[]
 
 /** Khoảng giá mỗi người đã duyệt — ngoại lệ duy nhất của mẫu "Giá tiền" (xem chuoi-cam.js). */
 export const KHOANG_GIA_DA_DUYET: RegExp;
+
+/** Đúng cụm "호주산 와규" — ngoại lệ duy nhất của mẫu "Grade và giống bò" (xem chuoi-cam.js). */
+export const WAGYU_UC_DA_DUYET: RegExp;

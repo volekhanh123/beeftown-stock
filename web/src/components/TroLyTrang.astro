@@ -222,7 +222,7 @@ const veGap = lh.hotline ? CHU_TRO_LY.veGapGoi[nn](lh.hotline) : CHU_TRO_LY.veGa
     CACH_DONG_AO_CHON, CHU_TRO_LY, NHIP, NHIP_XEM, docTraLoi, docXem, dongAo, goiCuaSanPham, loiChao, nnGuiHam, theDon,
     thoiGianGo, trongKhoang, type DaToiNhanVien, type LoiTrang, type ThePhanThit, type TinXem, type TraLoiTrang,
   } from '../lib/tro-ly-trang';
-  import { dinhDangTien, type SanPhamMua } from '../lib/don-mua-thit';
+  import { CHU_DON, dinhDangTien, docThuePhanTram, type SanPhamMua } from '../lib/don-mua-thit';
 
   type ThuTieng = 'vi' | 'en' | 'ko';
   type KetQuaGui = TraLoiTrang | DaToiNhanVien | { ok: false; loi: LoiTrang };
@@ -250,6 +250,8 @@ const veGap = lh.hotline ? CHU_TRO_LY.veGapGoi[nn](lh.hotline) : CHU_TRO_LY.veGa
     if (!hop || !ds || !formGo || !o || !nutGui || !diaChi) return;
     const formDat = document.querySelector<HTMLFormElement>('[data-mtv-form]');
     let menu: SanPhamMua[] = [];
+    // 0141 · thuế suất VAT của trang (data-thue của form đặt hàng); null = trang chưa cộng VAT.
+    const thue = docThuePhanTram(formDat?.dataset.thue);
     try { const m = JSON.parse(formDat?.dataset.menu ?? '[]'); if (Array.isArray(m)) menu = m; } catch { /* menu rỗng: thẻ không giá */ }
     const giam = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
@@ -431,14 +433,17 @@ const veGap = lh.hotline ? CHU_TRO_LY.veGapGoi[nn](lh.hotline) : CHU_TRO_LY.veGa
     }
 
     function theDonHang(kq: TraLoiTrang) {
-      const td = theDon(kq.don, menu, nn);
+      const td = theDon(kq.don, menu, nn, thue);
       if (!td.dong.length) { if (kq.don.length) heThong(CHU_TRO_LY.goiDaDoi[nn]); return; }
       const the = el('div', 'tlt-the');
       the.append(el('p', 'tlt-the-nhan', kq.chot ? CHU_TRO_LY.donChot[nn] : CHU_TRO_LY.donGoiY[nn]));
       const ul = el('ul');
       for (const d of td.dong) { const li = el('li', '', d.chu); li.append(oTien(d.thanhTien)); ul.append(li); }
       the.append(ul);
-      const tong = el('p', 'tlt-tong', `${td.dem} · `); tong.append(oTien(td.tamTinh)); the.append(tong);
+      if (thue !== null) {
+        const dongThue = el('p', 'tlt-the-phu', `${CHU_DON.vat[nn](thue)}: `); dongThue.append(oTien(td.tienThue)); the.append(dongThue);
+      }
+      const tong = el('p', 'tlt-tong', `${td.dem} · `); tong.append(oTien(td.tong)); the.append(tong);
       the.append(el('p', 'tlt-the-phu', goc.dataset.traTruoc ? CHU_TRO_LY.giaGomPhiGiao[nn] : CHU_TRO_LY.giaChuaGomPhiGiao[nn]));
       if (td.thieu > 0) the.append(el('p', 'tlt-the-phu', CHU_TRO_LY.goiDaDoi[nn]));
       if (formDat) {

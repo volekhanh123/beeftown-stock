@@ -28,7 +28,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { taoClient, maChiNhanh, type NgonNgu } from './noi-dung.ts';
 import { timChuoiCam } from './chuoi-cam.js';
-import { khoaGoi, type BaoQuan, type DonVi, type GoiMua, type SanPhamMua } from './don-mua-thit.ts';
+import { docThuePhanTram, khoaGoi, type BaoQuan, type DonVi, type GoiMua, type SanPhamMua } from './don-mua-thit.ts';
 import { mucPhanThit, tenHienThi } from './ten-phan-thit.ts';
 import { duongDanTuongUng } from './chu.ts';
 import { anhGoi, ANH_GOI_CUA_QUAN } from './anh-goi.ts';
@@ -64,6 +64,11 @@ export interface MenuMuaThit {
    * từ chối đơn có mã này như gói không còn bán. Không có ở menu dựng tay (kiểm thử, MENU_RONG) = rỗng.
    */
   khongGiao?: readonly string[];
+  /**
+   * 0141 · thuế suất VAT (phần trăm) cộng trên tạm tính — chỉ docMuaThitVeCoThue đọc (ba trang Mua thịt về). null hay
+   * vắng: database chưa có hàm thuế suất, trang không in dòng VAT và đơn gửi lên chưa cộng VAT (như trước 0141).
+   */
+  thuePhanTram?: number | null;
 }
 
 export const MENU_RONG: MenuMuaThit = Object.freeze({
@@ -215,6 +220,44 @@ export async function docMuaThitVe(
   } finally {
     clearTimeout(hen);
   }
+}
+
+/**
+ * Thuế suất VAT của thịt mang về (mua_thit_thue_suat, 0141). null = database chưa có hàm này (PGRST202: web lên trước
+ * migration). 'loi' = có hàm mà không đọc được: trang KHÔNG được bán với tổng thiếu thuế. Không ném lỗi.
+ */
+export async function docThueSuat(
+  client: Pick<SupabaseClient, 'rpc'> | null = taoClient(), hetGioMs = HET_GIO_MS,
+): Promise<number | null | 'loi'> {
+  if (!client) return null;
+  let hen: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const hetGio = new Promise<'het_gio'>(xong => { hen = setTimeout(() => xong('het_gio'), hetGioMs); });
+    const kq = await Promise.race([client.rpc('mua_thit_thue_suat'), hetGio]);
+    if (kq === 'het_gio') { console.error(`[mua-thit-ve] thuế suất: hết giờ sau ${hetGioMs} ms`); return 'loi'; }
+    if (kq.error) {
+      if (kq.error.code === 'PGRST202') return null;
+      console.error('[mua-thit-ve] không đọc được thuế suất:', kq.error.code ?? '', kq.error.message);
+      return 'loi';
+    }
+    const thue = docThuePhanTram(kq.data);
+    if (thue === null) console.error('[mua-thit-ve] thuế suất không hợp lệ:', typeof kq.data);
+    return thue ?? 'loi';
+  } catch (e) {
+    console.error('[mua-thit-ve] không gọi được thuế suất:', thongDiep(e));
+    return 'loi';
+  } finally {
+    clearTimeout(hen);
+  }
+}
+
+/** Menu kèm thuế suất, đọc song song — cho ba trang Mua thịt về. Thuế suất lỗi → menu 'loi' (trang mời tải lại). */
+export async function docMuaThitVeCoThue(
+  ngonNgu: NgonNgu = 'vi', client: Pick<SupabaseClient, 'rpc'> | null = taoClient(), hetGioMs = HET_GIO_MS,
+): Promise<MenuMuaThit> {
+  const [menu, thue] = await Promise.all([docMuaThitVe(ngonNgu, client, hetGioMs), docThueSuat(client, hetGioMs)]);
+  if (menu.tinhTrang !== 'co') return menu;
+  return thue === 'loi' ? MENU_LOI : { ...menu, thuePhanTram: thue };
 }
 
 /** Trạng thái của trang — một bảng chân trị cho điều hướng, trang và form. */
