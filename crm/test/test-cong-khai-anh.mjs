@@ -175,7 +175,7 @@ const ANH_BAI_MANG_KHUNG = {
   // Đợt 3 (25/12/2026): thêm ảnh Pixabay (Pixabay Content License, cũng không cần ghi tên).
   'bai-de-suon': '3x2', 'bai-ap-chao': '3x2', 'bai-tu-mat': '3x2', 'bai-loi-vai': '3x2', 'bai-dau-than-va-than-ngoai': '3x2',
   // Đợt 4 (27/12/2026, bài lên từ 02/01/2027): hai ảnh Unsplash, hai ảnh Pixabay.
-  'bai-ten-phan-thit': '3x2', 'bai-chon-thit': '3x2', 'bai-van-mo': '3x2', 'bai-bo-an-co': '3x2',
+  'bai-ten-phan-thit': '3x2', 'bai-chon-thit': '3x2', 'bai-van-mo': '3x2', 'bai-bo-an-co': '3x2', 'bai-dry-aged': '3x2',
 };
 const ANH_BAI_MANG = Object.keys(ANH_BAI_MANG_KHUNG);
 // Ảnh chính của bài kiến thức là ảnh chụp thật của quán (thư viện ảnh của quán), cũng ở public/anh-bai (25/12/2026): alt chỉ tả
@@ -239,7 +239,7 @@ const CO_GOC = {
   'bai-de-suon-3x2.png': [1080, 720], 'bai-khay-diem-than-4x3.png': [1600, 1200], 'bai-ap-chao-3x2.png': [1080, 720], 'bai-tu-mat-3x2.png': [1080, 720],
   'bai-loi-vai-3x2.png': [1080, 720], 'bai-dau-than-va-than-ngoai-3x2.png': [1080, 720], 'bai-nuong-han-quoc-3x2.png': [1341, 894],
   // Đợt 4 (27/12/2026): bốn ảnh kho chụp bằng trình duyệt cloud, cắt 3:2, thu về 1080 × 720.
-  'bai-ten-phan-thit-3x2.png': [1080, 720], 'bai-chon-thit-3x2.png': [1080, 720], 'bai-van-mo-3x2.png': [1080, 720], 'bai-bo-an-co-3x2.png': [1080, 720],
+  'bai-ten-phan-thit-3x2.png': [1080, 720], 'bai-chon-thit-3x2.png': [1080, 720], 'bai-van-mo-3x2.png': [1080, 720], 'bai-bo-an-co-3x2.png': [1080, 720], 'bai-dry-aged-3x2.png': [1080, 720],
 };
 
 // ===========================================================================
@@ -450,9 +450,9 @@ await nhom('2 · danh-sach.json: NGUỒN ĐÚNG SỰ THẬT, KHÔNG PHÓNG TO �
     } else if (ANH_BAI_MANG.includes(id)) {
       // Ảnh kho miễn phí của bài kiến thức (24/12/2026): nguồn ghi trang gốc https của kho, tác giả, ngày kiểm giấy phép,
       // tệp nguồn NGUON-ANH-BAI.md, không qua công cụ tạo ảnh, và lời Khánh.
-      ok(`${id}: nguồn ghi kho ảnh miễn phí (trang gốc https, tác giả), giấy phép kiểm ngày 24, 25 hay 27/12/2026, trỏ tới NGUON-ANH-BAI.md, không ChatGPT / Codex, lời Khánh 24/12/2026; mô tả trỏ tới bài`,
+      ok(`${id}: nguồn ghi kho ảnh miễn phí (trang gốc https, tác giả), giấy phép kiểm ngày 24, 25, 27 hay 30/12/2026, trỏ tới NGUON-ANH-BAI.md, không ChatGPT / Codex, lời Khánh 24/12/2026; mô tả trỏ tới bài`,
          /^Kho ảnh miễn phí, trang gốc https:\/\/(?:www\.pexels\.com\/photo\/|unsplash\.com\/photos\/|pixabay\.com\/photos\/)\S+ \(tác giả [^)]+\)/.test(mt.nguon?.tu ?? '')
-           && /không cần ghi tên, kiểm trên trang của ảnh ngày 2[457]\/12\/2026 — web\/cong-cu\/anh\/NGUON-ANH-BAI\.md; không qua công cụ tạo ảnh$/.test(mt.nguon?.cong_cu ?? '')
+           && /không cần ghi tên, kiểm trên trang của ảnh ngày (?:2[457]|30)\/12\/2026 — web\/cong-cu\/anh\/NGUON-ANH-BAI\.md; không qua công cụ tạo ảnh$/.test(mt.nguon?.cong_cu ?? '')
            && /Có thể tìm ảnh mạng, không cần ghi minh hoạ nhé/.test(mt.nguon?.da_chon ?? '')
            && !/ChatGPT|Codex/.test(nguon) && /\/kien-thuc\/[a-z0-9]+(?:-[a-z0-9]+)*/.test(mt.mo_ta ?? ''), JSON.stringify(mt.nguon));
       const bai = BAI_KIEN_THUC.find(b => b.anhChinh?.anh === id);
