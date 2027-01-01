@@ -57,7 +57,7 @@ jobs:
       - name: Cài Supabase CLI
         if: steps.bi-mat.outputs.co == 'true'
         # Action bên thứ ba chạy trong job sẽ cầm chuỗi kết nối database → ghim theo commit, không theo tag.
-        uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           # CLI bản mới nhất (của chính Supabase): bước khôi phục thử dựng Supabase tạm bằng CLI này — ghim bản cũ
           # thì bảng auth của nó dần thiếu cột mà Supabase thật đã có, khôi phục thử hỏng oan. Phiên bản CLI
