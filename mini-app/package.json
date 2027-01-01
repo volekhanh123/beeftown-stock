@@ -18,7 +18,7 @@
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-router-dom": "6.30.1",
-    "zmp-sdk": "2.53.1",
+    "zmp-sdk": "2.55.2",
     "zmp-ui": "1.11.14"
   },
   "devDependencies": {
@@ -28,7 +28,7 @@
     "@vitejs/plugin-react": "4.7.0",
     "typescript": "5.9.3",
     "vite": "5.4.21",
-    "zmp-cli": "4.0.3",
+    "zmp-cli": "4.0.8",
     "zmp-vite-plugin": "1.1.6"
   },
   "engines": {
