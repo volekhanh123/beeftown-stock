@@ -3285,6 +3285,8 @@ try {
          JSON.stringify(traLoiTrang.slice(-2).map(t => `${t.cach} ${t.duong} ${t.ma}`)) === JSON.stringify([`POST ${DICH} 503`, 'GET /noi-bo/chua-ghi 503'])
          && /no-store/.test(traLoiTrang.at(-1)?.dem ?? '') && p.url() === goc + '/noi-bo/chua-ghi', `${JSON.stringify(traLoiTrang)} · ${p.url()}`)) {
         await chupLoi(`ban-luc-gui-${nn}`);
+        // Mã 500 ở đây là do máy chủ thử (astro dev), không do trang: nhật ký cuối lượt chạy thì đã trôi mất dòng nói vì sao.
+        console.log(`Nhật ký astro dev lúc hỏng:\n${(mayWeb?.nhatKy ?? []).join('').slice(-3000)}`);
       }
       const trang = await p.evaluate(() => ({ chu: document.body?.innerText ?? '', link: document.querySelector('main a')?.getAttribute('href') ?? null, lang: document.documentElement.lang })).catch(() => ({}));
       ok(`${ten}: trang báo nói đúng từng chữ (${nn}): CHƯA ghi, KHÔNG bị đăng xuất, bấm Quay lại rồi gửi lại; nút "${CAU[nn].taiLai}" về ${DICH}`,
