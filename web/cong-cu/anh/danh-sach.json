@@ -661,6 +661,78 @@
       "khung": {
         "3x2": { "fx": 0.5, "fy": 0.5, "rong": [720, 800, 1080] }
       }
+    },
+    "goi-dau-trang": {
+      "mo_ta": "Miếng nạc vai bò (Chuck Eye Roll) nhiều vân mỡ trên nền đen, chụp gần: ảnh chụp thật của quán; màn đầu trang Mua thịt về",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán: bộ ảnh thịt chọn ngày 24/12/2026 (3_Nac-vai-bo_Chuck-Eye-Roll_Anh2.jpg), khay tem Chuck Eye Roll",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh: miếng thịt cắt khỏi khay theo đường viền vẽ tay, đặt lên nền đen, mép làm mềm, cân sáng bằng Pillow (web/cong-cu/anh/NGUON-ANH-GOI.md)",
+        "da_chon": "Khánh 30/12/2026: \"tôi nghĩ là bạn có thể tăng độ hình ảnh hoặc các hiệu ứng, chú ý về UI UX design\", rồi duyệt bản thử có ảnh này: \"Đưa lên web luôn\""
+      },
+      "goc": "goi-dau-trang-3x2.png",
+      "khung": {
+        "3x2": { "fx": 0.5, "fy": 0.5, "rong": [480, 720, 1080] }
+      }
+    },
+    "goi-dau-than-ngoai": {
+      "mo_ta": "Miếng đầu thăn ngoại (Ribeye with Cap) trên nền đen: ảnh chụp thật của quán; thẻ gói Ribeye with Cap của trang Mua thịt về",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán, cùng miếng thịt với ảnh khay phan-bo-dau-than-ngoai (nguồn gốc ghi ở mục đó)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh: miếng thịt cắt khỏi khay theo đường viền vẽ tay, đặt lên nền đen, mép làm mềm, cân sáng bằng Pillow (web/cong-cu/anh/NGUON-ANH-GOI.md)",
+        "da_chon": "Khánh 30/12/2026: \"tôi nghĩ là bạn có thể tăng độ hình ảnh hoặc các hiệu ứng, chú ý về UI UX design\", rồi duyệt bản thử có ảnh này: \"Đưa lên web luôn\""
+      },
+      "goc": "goi-dau-than-ngoai-4x3.png",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [320, 480, 720, 1080] }
+      }
+    },
+    "goi-diem-than": {
+      "mo_ta": "Diềm thăn bò (Outside Skirt) trên nền đen: ảnh chụp thật của quán; thẻ gói Outside Skirt của trang Mua thịt về",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán, cùng miếng thịt với ảnh khay phan-bo-diem-than (nguồn gốc ghi ở mục đó)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh: miếng thịt cắt khỏi khay theo đường viền vẽ tay, đặt lên nền đen, mép làm mềm, cân sáng bằng Pillow (web/cong-cu/anh/NGUON-ANH-GOI.md)",
+        "da_chon": "Khánh 30/12/2026: \"tôi nghĩ là bạn có thể tăng độ hình ảnh hoặc các hiệu ứng, chú ý về UI UX design\", rồi duyệt bản thử có ảnh này: \"Đưa lên web luôn\""
+      },
+      "goc": "goi-diem-than-4x3.png",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [320, 480, 720] }
+      }
+    },
+    "goi-loi-vai-nguyen-gan": {
+      "mo_ta": "Hai miếng lõi vai bò nguyên gân (Top Blade) trên nền đen, thấy đường gân: ảnh chụp thật của quán; thẻ gói Top Blade của trang Mua thịt về",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán, cùng miếng thịt với ảnh khay phan-bo-loi-vai-nguyen-gan (nguồn gốc ghi ở mục đó)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh: miếng thịt cắt khỏi khay theo đường viền vẽ tay, đặt lên nền đen, mép làm mềm, cân sáng bằng Pillow (web/cong-cu/anh/NGUON-ANH-GOI.md)",
+        "da_chon": "Khánh 30/12/2026: \"tôi nghĩ là bạn có thể tăng độ hình ảnh hoặc các hiệu ứng, chú ý về UI UX design\", rồi duyệt bản thử có ảnh này: \"Đưa lên web luôn\""
+      },
+      "goc": "goi-loi-vai-nguyen-gan-4x3.png",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [320, 480, 720] }
+      }
+    },
+    "goi-de-suon": {
+      "mo_ta": "Dẻ sườn bò (Galbisal) trên nền đen: ảnh chụp thật của quán; thẻ gói Galbisal của trang Mua thịt về",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán, cùng miếng thịt với ảnh khay phan-bo-de-suon (nguồn gốc ghi ở mục đó)",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh: miếng thịt cắt khỏi khay theo đường viền vẽ tay, đặt lên nền đen, mép làm mềm, cân sáng bằng Pillow (web/cong-cu/anh/NGUON-ANH-GOI.md)",
+        "da_chon": "Khánh 30/12/2026: \"tôi nghĩ là bạn có thể tăng độ hình ảnh hoặc các hiệu ứng, chú ý về UI UX design\", rồi duyệt bản thử có ảnh này: \"Đưa lên web luôn\""
+      },
+      "goc": "goi-de-suon-4x3.png",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [320, 480, 720] }
+      }
+    },
+    "goi-nac-vai": {
+      "mo_ta": "Miếng nạc vai bò (Chuck Eye Roll) nhiều vân mỡ trên nền đen, cùng miếng thịt với ảnh màn đầu: ảnh chụp thật của quán; thẻ gói Chuck Eye Roll của trang Mua thịt về",
+      "nguon": {
+        "tu": "Thư viện ảnh của quán: bộ ảnh thịt chọn ngày 24/12/2026 (3_Nac-vai-bo_Chuck-Eye-Roll_Anh2.jpg), khay tem Chuck Eye Roll",
+        "cong_cu": "ảnh chụp tại quán, không qua công cụ tạo ảnh: miếng thịt cắt khỏi khay theo đường viền vẽ tay, đặt lên nền đen, mép làm mềm, cân sáng bằng Pillow (web/cong-cu/anh/NGUON-ANH-GOI.md)",
+        "da_chon": "Khánh 30/12/2026: \"tôi nghĩ là bạn có thể tăng độ hình ảnh hoặc các hiệu ứng, chú ý về UI UX design\", rồi duyệt bản thử có ảnh này: \"Đưa lên web luôn\""
+      },
+      "goc": "goi-nac-vai-4x3.png",
+      "khung": {
+        "4x3": { "fx": 0.5, "fy": 0.5, "rong": [320, 480, 720] }
+      }
     }
   },
   "du_phong": {

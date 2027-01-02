@@ -416,7 +416,7 @@ await nhom('4 · GỬI HAI LẦN (bam-hai-lan)', async () => {
 
 // ===========================================================================
 await nhom('7 · CHỮ CỦA KHỐI ĐƠN (CHU_DON)', async () => {
-  const KHOA = ['goiChu', 'dem', 'dongDau', 'daChon', 'tamTinh', 'vat', 'tong', 'donTrong', 'vuaDoi'];
+  const KHOA = ['goiChu', 'dem', 'dongDau', 'daChon', 'tamTinh', 'vat', 'tong', 'gomVat', 'donTrong', 'vuaDoi'];
   const C = DON.CHU_DON;
   const thieu = KHOA.filter(k => !C[k] || NGON_NGU.some(nn => C[k][nn] === undefined || typeof C[k][nn] !== typeof C[k].vi));
   ok('Mọi khóa đủ vi, en, ko', thieu.length === 0 && Object.keys(C).sort().join() === [...KHOA].sort().join(),

@@ -149,7 +149,9 @@ await nhom('3 · CHỖ DÙNG: THẺ, ĐƠN, JSON-LD, THẺ ĐƠN CỦA TRANG; Đ
   ok('MuaThitThe.astro: h3, tên trong hộp chọn, nhãn đọc màn hình (chọn, số lượng, bớt, thêm) đều dùng `ten`; khuôn trang (ngoài phần đầu file) không còn sanPham.ten',
      // Hướng A (07/12/2026): tên trong h3 là nút mở hộp chi tiết khi có hộp, chữ trơn khi không. data-mtv-ten của
      // span .mtv-ten-chu cũng là `ten`: trình duyệt chưa biết popover hiện tên bằng span này (::after) thay cho nút không mở được gì.
-     /<h3 lang=\{langTenHienThi\}>\s*\{coHop \? \(<><button type="button" class="mtv-ten" popovertarget=\{idHop\} data-mtv-mo-chi-tiet>\{ten\}<\/button><span class="mtv-ten-chu" data-mtv-ten=\{ten\}><\/span><\/>\) : ten\}\s*<\/h3>/.test(the) && /<p class="mtv-hop-ten" id=\{`\$\{idHop\}-ten`\} lang=\{langTenHienThi\}>\{ten\}<\/p>/.test(the)
+     // Từ 30/12/2026 phần trong ngoặc (tên khay) của `ten` xuống dòng riêng: tenTach = tachTen(ten), hai mảnh ghép lại đúng là `ten`.
+     /const tenTach = tachTen\(ten\);/.test(the)
+       && /<h3 lang=\{langTenHienThi\}>\s*\{coHop \? \(<><button type="button" class="mtv-ten" popovertarget=\{idHop\} data-mtv-mo-chi-tiet>\{tenTach\.chinh\}\{tenTach\.goc && <>\{' '\}<span class="mtv-ten-goc" lang="en">\{tenTach\.goc\}<\/span><\/>\}<\/button><span class="mtv-ten-chu" data-mtv-ten=\{ten\}><\/span><\/>\)\s*: \(<>\{tenTach\.chinh\}\{tenTach\.goc && <>\{' '\}<span class="mtv-ten-goc" lang="en">\{tenTach\.goc\}<\/span><\/>\}<\/>\)\}\s*<\/h3>/.test(the) && /<p class="mtv-hop-ten" id=\{`\$\{idHop\}-ten`\} lang=\{langTenHienThi\}>\{ten\}<\/p>/.test(the)
        && /c\.soGoi\(nhan, ten\)/.test(the) && /c\.bot\(nhan, ten\)/.test(the) && /c\.them\(nhan, ten\)/.test(the) && /<span class="an-chu">: \{ten\}<\/span>/.test(the)
        && !/sanPham\.ten\b/.test(the.replace(/^---\n[\s\S]*?\n---\n/, '')), (the.replace(/^---\n[\s\S]*?\n---\n/, '').match(/.*sanPham\.ten\b.*/g) ?? []).join(' | '));
   ok('MuaThitThe.astro: link trên thẻ là .lien-ket (vùng chạm 48px, mũi tên), chữ có tên phần thịt ở phần ẩn cho trình đọc màn hình, chỉ khi có link',
