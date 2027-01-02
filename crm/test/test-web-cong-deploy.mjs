@@ -21,9 +21,12 @@
  * 15/12/2026 (Khánh: CI "mỗi lần vậy lâu quá", "Làm cả ba"): commit gộp PR có mã giống từng byte với đầu nhánh PR đã
  * xanh thì không chờ lượt của main (nhóm 6 — repo git thật dựng tạm; nhóm 7 — cổng chỉ dùng đường tắt khi lượt của
  * main còn chạy hay chưa có, không bao giờ khi đã đỏ).
+ *
+ * 02/01/2027: bản build thiếu địa chỉ và khóa Supabase lên beeftown.vn 9 phút — cau-hinh-database.mjs chặn trước và sau
+ * build (nhóm 8).
  */
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -208,6 +211,62 @@ await nhom('7 · CỔNG: ĐƯỜNG TẮT CHỈ KHI LƯỢT CỦA MAIN CÒN CHẠ
        && /`&event=\$\{suKien\}`/.test(cong));
   ok('…đường tắt nằm TRƯỚC các dòng chặn đỏ / đang chạy, và lượt main đỏ vẫn chặn như cũ',
      cong.indexOf('dauNhanhCungMa(') < cong.indexOf("if (ci.kq === 'do') tuChoi(") && cong.indexOf("if (ci.kq === 'do') tuChoi(") > 0);
+});
+
+// ===========================================================================
+await nhom('8 · THIẾU CẤU HÌNH NỐI DATABASE THÌ KHÔNG DEPLOY (02/01/2027: bản thiếu web/.env lên beeftown.vn)', async () => {
+  const FILE = join(GOC, 'web', 'kiem-tra', 'cau-hinh-database.mjs');
+  const { docCauHinh, bienThieu, bienKhongVaoBanBuild, BIEN_BAT_BUOC } = await import(pathToFileURL(FILE).href);
+  const DIA_CHI = 'https://khongcothat.supabase.co'; const KHOA = 'khoa-thu-0123456789';
+  const DU = `PUBLIC_SUPABASE_URL=${DIA_CHI}\nPUBLIC_SUPABASE_ANON_KEY=${KHOA}\n`;
+  const web = mkdtempSync(join(tmpdir(), 'beeftown-cau-hinh-'));
+  const moiTruong = Object.fromEntries(Object.entries(process.env).filter(([t]) => !BIEN_BAT_BUOC.includes(t)));
+  const chay = (...them) => {
+    const r = spawnSync(process.execPath, [FILE, '--thu-muc', web, ...them], { encoding: 'utf8', env: moiTruong });
+    return { ma: r.status, chu: `${r.stdout}${r.stderr}` };
+  };
+  const env = (chu, ten = '.env') => writeFileSync(join(web, ten), chu);
+  try {
+    const khong = chay();
+    ok('Không có web/.env → thoát mã 1, nêu tên cả hai biến và chỉ cách chép file', khong.ma === 1 && BIEN_BAT_BUOC.every(t => khong.chu.includes(t)) && /chép web\/\.env/.test(khong.chu), khong.chu);
+    env('PUBLIC_SUPABASE_URL=\nPUBLIC_SUPABASE_ANON_KEY=\nSITE_URL=https://beeftown.vn\n');
+    ok('.env chép từ .env.example, chưa điền → thoát mã 1', chay().ma === 1);
+    env(`PUBLIC_SUPABASE_URL=${DIA_CHI}\n# PUBLIC_SUPABASE_ANON_KEY=${KHOA}\n`);
+    const motBien = chay();
+    ok('Thiếu một biến (dòng bị biến thành chú thích) → thoát mã 1, chỉ nêu biến thiếu', motBien.ma === 1 && motBien.chu.includes('Thiếu: PUBLIC_SUPABASE_ANON_KEY'), motBien.chu);
+    ok('Địa chỉ không phải https:// → tính là thiếu', bienThieu({ PUBLIC_SUPABASE_URL: 'khongcothat', PUBLIC_SUPABASE_ANON_KEY: KHOA }).join() === 'PUBLIC_SUPABASE_URL');
+
+    env(DU);
+    const du = chay();
+    ok('Đủ hai biến → thoát mã 0', du.ma === 0, du.chu);
+    env(`\uFEFFPUBLIC_SUPABASE_URL="${DIA_CHI}"  # chú thích\r\nexport PUBLIC_SUPABASE_ANON_KEY='${KHOA}'\r\n`);
+    const ngoac = docCauHinh(web, {});
+    ok('Đọc đúng file lưu kiểu Windows: BOM, xuống dòng CRLF, ngoặc kép, ngoặc đơn, export, chú thích cuối dòng',
+       ngoac.PUBLIC_SUPABASE_URL === DIA_CHI && ngoac.PUBLIC_SUPABASE_ANON_KEY === KHOA, JSON.stringify(ngoac));
+    env('PUBLIC_SUPABASE_ANON_KEY=\n', '.env.production');
+    ok('.env.production đè .env như lúc build: để trống ở đó → tính là thiếu', bienThieu(docCauHinh(web, {})).join() === 'PUBLIC_SUPABASE_ANON_KEY');
+    rmSync(join(web, '.env.production'));
+
+    env(DU);
+    ok('--ban-build khi chưa có dist/ → thoát mã 1', chay('--ban-build').ma === 1);
+    mkdirSync(join(web, 'dist', 'server', 'chunks'), { recursive: true });
+    writeFileSync(join(web, 'dist', 'server', 'chunks', 'phien.mjs'), `const url = "${DIA_CHI}";`);
+    writeFileSync(join(web, 'dist', 'ghi-chu.txt'), KHOA);
+    const nua = chay('--ban-build');
+    ok('Bản build có địa chỉ mà không có khóa trong mã → thoát mã 1, nêu đúng biến', nua.ma === 1 && /chưa vào bản build: PUBLIC_SUPABASE_ANON_KEY/.test(nua.chu), nua.chu);
+    writeFileSync(join(web, 'dist', 'server', 'chunks', 'khoa.mjs'), `const khoa = "${KHOA}";`);
+    ok('Bản build có cả hai → thoát mã 0', chay('--ban-build').ma === 0 && bienKhongVaoBanBuild(join(web, 'dist'), docCauHinh(web, {})).length === 0);
+    ok('Không lần nào in giá trị của biến ra màn hình', [motBien, du, nua, chay('--ban-build')].every(r => !r.chu.includes(DIA_CHI) && !r.chu.includes(KHOA)));
+  } finally {
+    rmSync(web, { recursive: true, force: true });
+  }
+  const goi = JSON.parse(readFileSync(join(GOC, 'web', 'package.json'), 'utf8')).scripts;
+  for (const lenh of ['deploy', 'deploy:khan-cap']) {
+    const b = goi[lenh].split(' && ');
+    const truoc = b.indexOf('node kiem-tra/cau-hinh-database.mjs'); const sau = b.indexOf('node kiem-tra/cau-hinh-database.mjs --ban-build');
+    ok(`npm run ${lenh}: xét trước khi build, rồi xét bản build NGAY trước wrangler deploy`,
+       truoc > -1 && truoc < b.indexOf('astro build') && sau === b.indexOf('astro build') + 1 && b[sau + 1] === 'wrangler deploy', goi[lenh]);
+  }
 });
 
 process.exit(ketThuc('CỔNG TRƯỚC KHI DEPLOY'));
