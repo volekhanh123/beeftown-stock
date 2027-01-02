@@ -116,6 +116,7 @@ của trang Mua thịt về), ưu đãi, đếm ngược, số bàn, "Thịt chu
   sự thật thì không: câu kết quả vẫn là "đã nhận yêu cầu", nhà hàng gọi lại xác nhận.
 - Nhãn khay: tên phần cắt, giá mỗi 100g, trọng lượng, thành tiền (chưa gồm VAT), ngày đóng gói. Từ
   05/12/2026 giá trên nhãn và thực đơn chưa gồm VAT, VAT cộng vào hóa đơn khi thanh toán; không ghi mức thuế.
+  Riêng khối Giá bò ở trang Thực đơn (26/12/2026) in giá **đã gồm VAT** và ghi mức thuế, lấy từ `web/src/lib/thue-vat.ts`.
 - Nhãn món chỉ có hai: **Món sống** (luôn kèm câu cảnh báo) và **Có cồn**. Không tự thêm nhãn chay, dị
   ứng, độ cay, khẩu phần, combo.
 - Pháp nhân ở chân trang (tên · mã số thuế, địa chỉ, điện thoại) giữ nguyên từng ký tự — kiểm thử trình

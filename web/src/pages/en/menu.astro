@@ -4,8 +4,9 @@ import TrangThucDon from '../../components/TrangThucDon.astro';
 import { docNoiDung } from '../../lib/noi-dung';
 import { docThucDon } from '../../lib/thuc-don';
 import { docBoTheoGu } from '../../lib/chon-theo-gu';
+import { docGiaBoQuay } from '../../lib/gia-bo-quay';
 
-const [noiDung, thucDon, theoGu] = await Promise.all([docNoiDung('en'), docThucDon('en'), docBoTheoGu('en')]);
+const [noiDung, thucDon, theoGu, giaBo] = await Promise.all([docNoiDung('en'), docThucDon('en'), docBoTheoGu('en'), docGiaBoQuay()]);
 ---
 <Trang
   ngonNgu="en"
@@ -14,5 +15,5 @@ const [noiDung, thucDon, theoGu] = await Promise.all([docNoiDung('en'), docThucD
   tieuDe="Beeftown Menu | Korean BBQ Beef, Picked at the Counter"
   moTa="Korean BBQ at Beeftown: pick beef trays at the counter and grill them at your table, plus dishes and drinks. Floor 3, 63 Hồ Tùng Mậu, Ho Chi Minh City."
 >
-  <TrangThucDon ngonNgu="en" noiDung={noiDung} thucDon={thucDon} theoGu={theoGu} />
+  <TrangThucDon ngonNgu="en" noiDung={noiDung} thucDon={thucDon} theoGu={theoGu} giaBo={giaBo} />
 </Trang>

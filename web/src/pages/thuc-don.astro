@@ -4,15 +4,16 @@ import TrangThucDon from '../components/TrangThucDon.astro';
 import { docNoiDung } from '../lib/noi-dung';
 import { docThucDon } from '../lib/thuc-don';
 import { docBoTheoGu } from '../lib/chon-theo-gu';
+import { docGiaBoQuay } from '../lib/gia-bo-quay';
 
-const [noiDung, thucDon, theoGu] = await Promise.all([docNoiDung('vi'), docThucDon('vi'), docBoTheoGu('vi')]);
+const [noiDung, thucDon, theoGu, giaBo] = await Promise.all([docNoiDung('vi'), docThucDon('vi'), docBoTheoGu('vi'), docGiaBoQuay()]);
 ---
 <Trang
   ngonNgu="vi"
   noiDung={noiDung}
   duongDan="/thuc-don"
   tieuDe="Thực đơn Beeftown | bò nướng Hàn, chọn bò tại quầy, Quận 1 cũ"
-  moTa="Chọn khay bò cắt sẵn tại quầy, xem giá trên nhãn, rồi cùng nướng kiểu Hàn tại bàn với món Hàn và Âu. Tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM"
+  moTa="Quán nướng Hàn Quốc Beeftown: chọn khay bò cắt sẵn tại quầy, xem giá trên nhãn, nướng tại bàn, kèm món Hàn và Âu. Tầng 3, 63 Hồ Tùng Mậu, Quận 1 cũ, TP.HCM"
 >
-  <TrangThucDon ngonNgu="vi" noiDung={noiDung} thucDon={thucDon} theoGu={theoGu} />
+  <TrangThucDon ngonNgu="vi" noiDung={noiDung} thucDon={thucDon} theoGu={theoGu} giaBo={giaBo} />
 </Trang>
