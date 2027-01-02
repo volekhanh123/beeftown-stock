@@ -101,7 +101,7 @@ const NGUNG = giaCua('thit-ngung');
 let thuTu = 0;
 function formDon(goiDat) {
   const f = new URLSearchParams({
-    ma_gui: maGui(), ho_ten: 'Lê Thị Mai', sdt: `09${String(40000000 + ++thuTu).slice(-8)}`, dia_chi: '7 Pasteur, phường Sài Gòn',
+    ma_gui: maGui(), ho_ten: 'Lê Thị Mai', sdt: `09${String(40000000 + ++thuTu).slice(-8)}`, dia_chi: '7 Pasteur, phường Sài Gòn', dong_y: 'co',
   });
   for (const g of goiDat) { f.set(g.khoa, '1'); f.set(`gia_${g.khoa}`, String(g.gia)); }
   return f;

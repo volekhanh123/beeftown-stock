@@ -96,7 +96,7 @@ let thuTu = 0;
 function formDon(maGuiDon = maGui(), soGoi = '1') {
   return new URLSearchParams({
     ma_gui: maGuiDon, [KHOA_GOI]: soGoi, [`gia_${KHOA_GOI}`]: String(GIA_GOI), ho_ten: 'Lê Thị Mai',
-    sdt: `09${String(30000000 + ++thuTu).slice(-8)}`, dia_chi: '7 Pasteur, phường Sài Gòn', ghi_chu: '',
+    sdt: `09${String(30000000 + ++thuTu).slice(-8)}`, dia_chi: '7 Pasteur, phường Sài Gòn', ghi_chu: '', dong_y: 'co',
   });
 }
 const yeuCau = (body, duong = '/mua-thit-ve', ip = `203.0.113.${++thuTu % 250 + 1}`) => new Request(`https://beeftown.vn${duong}`, {

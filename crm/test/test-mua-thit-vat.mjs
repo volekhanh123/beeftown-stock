@@ -100,7 +100,7 @@ await nhom('2 · MỘT SỐ TIỀN Ở MỌI NƠI, BA THỨ TIẾNG', async () =
     const ma = maGui();
     for (const [k, v] of [['ma_gui', ma], ['ho_ten', 'Khách Thử'], ['sdt', `091200000${++ip % 10}`], ['dia_chi', '45 Lê Lợi, Quận 1'],
       ['chuck-eye-roll_150', '2'], ['gia_chuck-eye-roll_150', '373500'], ['rib-finger_150', '3'], ['gia_rib-finger_150', '208500'],
-      ['thue_phan_tram', String(menu.thuePhanTram)]]) f.set(k, v);
+      ['thue_phan_tram', String(menu.thuePhanTram)], ['dong_y', 'co']]) f.set(k, v);
     const kq = await DH.guiDonMuaThit(anon, DH.docDonGui(f), `198.51.100.${ip}`, nn);
     const luu = await mot(`select tam_tinh, tien_thue, thue_phan_tram, ngon_ngu from don_mua_thit where ma_gui = $1`, [ma]);
     const vnpay = await DH.moTraTienVnpay(anon, ma, nn);
