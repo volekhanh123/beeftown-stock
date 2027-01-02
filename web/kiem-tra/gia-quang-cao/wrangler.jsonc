@@ -1,0 +1,7 @@
+// Worker quảng cáo GIẢ, chỉ cho kiểm thử (thu-day-du.mjs bật bằng `wrangler dev`; không bao giờ deploy). Cùng tên, cùng
+// entrypoint với Worker thật để binding SO_QUANG_CAO của web/wrangler.toml tự nối vào qua sổ dev của wrangler.
+{
+  "name": "beeftown-google-ads",
+  "main": "gia-quang-cao.mjs",
+  "compatibility_date": "2026-01-01"
+}

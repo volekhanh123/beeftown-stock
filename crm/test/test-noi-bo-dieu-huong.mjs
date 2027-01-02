@@ -192,6 +192,9 @@ await nhom('3 · AI THẤY MỤC NÀO — KHỚP TRANG VÀ RLS', async () => {
   ok('Thịt bán mỗi ngày: đúng bảy vai người; trang đưa vai khác về /noi-bo (quyền thật: test-kho-thit-ban-ngay.mjs)',
     bang(vaiCua('thit_ban'), MOI_VAI)
     && /if \(!\(VAI_NGUOI as readonly string\[\]\)\.includes\(nhanSu\.vai_tro\)\) return Astro\.redirect\('\/noi-bo', 302\)/.test(doc('web/src/pages/noi-bo/thit-ban.astro')));
+  const { VAI_XEM_QUANG_CAO } = await import('../../web/src/lib/quang-cao.ts');
+  ok('Hiệu suất quảng cáo: chỉ chủ = VAI_XEM_QUANG_CAO (trang tự chặn: test-noi-bo-quang-cao.mjs)',
+    bang(vaiCua('quang_cao'), ['chu_so_huu']) && bang(vaiCua('quang_cao'), VAI_XEM_QUANG_CAO));
   const { VAI_XEM_DAO_TAO, VAI_SUA_DAO_TAO } = await import('../../web/src/lib/video-dao-tao.ts');
   // 0119: thêm học viên — tài khoản demo của buổi đào tạo, Video đào tạo là mục DUY NHẤT của vai đó
   // (test-noi-bo-hoc-vien.mjs nhóm 6).

@@ -40,6 +40,14 @@ enabled = true
 [observability.logs]
 invocation_logs = false
 
+# Số quảng cáo cho /noi-bo/quang-cao (chỉ chủ xem): gọi thẳng Worker beeftown-google-ads trong cùng tài khoản Cloudflare,
+# entrypoint SoQuangCao, chỉ đọc, không địa chỉ công khai, không khóa nào ở đây. Worker đó phải lên TRƯỚC web: thiếu nó
+# thì wrangler deploy dừng, bản web đang chạy giữ nguyên (README.md, "Hiệu suất quảng cáo").
+[[services]]
+binding = "SO_QUANG_CAO"
+service = "beeftown-google-ads"
+entrypoint = "SoQuangCao"
+
 # iPOS tự đẩy hóa đơn sang /hook/ipos/<khóa> (GĐ7c). Cron 5 phút chỉ thử lại
 # dòng bán đang chờ và đọc thực đơn iPOS mỗi giờ — lượt rất nhẹ. Bí mật
 # IPOS_CALLBACK_KHOA, IPOS_ACCESS_TOKEN, KHO_IPOS_EMAIL, KHO_IPOS_MAT_KHAU đặt
