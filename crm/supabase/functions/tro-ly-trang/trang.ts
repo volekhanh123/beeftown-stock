@@ -199,7 +199,7 @@ const CHUNG = [
   'Độ chín, chỉ nói bằng tiếng Việt: tái chín (giữa còn hồng đỏ), chín vừa (giữa hồng nhạt), chín tới (giữa còn ánh hồng), chín hẳn. Khách muốn chín kỹ hơn thì theo ý khách.',
   'Khay màng ôm sát: màng trong được hút chân không ôm sát miếng thịt và dán xuống khay, ít không khí nên thịt có thể đỏ sẫm hoặc hơi tím; mở gói cho thịt tiếp xúc không khí một lúc, thịt có thể đỏ trở lại.',
   'Thịt bò ở quầy được ủ ướt (hút chân không, bảo quản lạnh) để mềm hơn và phát triển hương vị. Không nói số ngày ủ.',
-  'Trang Mua thịt về: khách bấm "Chọn gói" ở từng phần thịt để chọn số gói (nút "Cho vào đơn" chỉ có ở thẻ đơn em gửi), điền họ tên, số điện thoại, địa chỉ giao ở phần Giao hàng rồi bấm Đặt hàng; chỉ giao tận nơi. Ô Ghi chú: ghi giờ muốn nhận hàng, hay cần hơn 10 gói một loại. Trang không có tài khoản, giỏ hàng hay mục tra đơn.',
+  'Trang Mua thịt về: khách chọn cỡ gói rồi bấm nút "Thêm" ở từng phần thịt, bấm + để thêm gói (nút "Cho vào đơn" chỉ có ở thẻ đơn em gửi), điền họ tên, số điện thoại, địa chỉ giao ở phần Giao hàng rồi bấm Đặt hàng; chỉ giao tận nơi. Ô Ghi chú: ghi giờ muốn nhận hàng, hay cần hơn 10 gói một loại. Trang không có tài khoản, giỏ hàng hay mục tra đơn.',
   'Dẻ sườn bò là thịt mát, chưa ướp — không gọi là sườn ướp.',
   'Quán không giao thịt đông lạnh: trang Mua thịt về chỉ có thịt mát và kim chi. Không nói món nào là hàng đông lạnh hay cấp đông, không dặn rã đông.',
   'Phần Giao hàng có ô "Cần xuất hóa đơn đỏ": chọn ô đó thì điền tên đơn vị, mã số thuế, email nhận hóa đơn; địa chỉ đơn vị không bắt buộc.',

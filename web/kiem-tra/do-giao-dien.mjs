@@ -22,7 +22,7 @@ export const PHEP_DO = {
   dieuHuongDay: 'thanh điều hướng đáy: dưới 1080px (cả màn thấp) nền trắng, dính đáy, đứng sau chân trang; đúng 5 link, mỗi link biểu tượng 24px + nhãn ≥ 13px nằm trong ô, cao ≥ 48px, không tràn ngang; nhiều nhất một ô đang xem (link tới chính trang này thì là nó, aria-current="page"; ô của mục chứa trang thì "true"), đậm ≥ 700 và có vạch; --cao-dhd đúng chiều cao thanh, scroll-padding-bottom chừa đủ; từ 1080px thì ẩn',
   ngonNgu: 'bộ chọn ngôn ngữ: ở mọi bề rộng một nút quả địa cầu ghi mã VI / EN / KO trên thanh; danh sách đủ 3 thứ tiếng, thứ tiếng đang xem đánh dấu bằng chữ đậm và nét gạch (không chỉ bằng màu)',
   nenTrongBang: 'mọi màu nền (kể cả dải màu background-image và phần tử giả ::before / ::after) thuộc bảng 22/10/2026 và hai nền kem ấm 07/12/2026 của trang công khai; body nền kem ấm FAF4EA, html kem ấm hoặc trong suốt; ô đánh dấu tự vẽ',
-  nut: 'nút: bo 4px, đệm ngang 20px, đúng màu theo bề mặt; mỗi nhóm nút một nút chính',
+  nut: 'nút: bo 4px, đệm ngang 20px, đúng màu theo bề mặt; mỗi nhóm nút một nút chính; nút Thêm của thẻ gói Mua thịt về đỏ chữ trắng, chữ 16px, cao ≥ 48px, chữ nằm trọn trong nút',
   the: 'thẻ: nền trắng hoặc xám nhạt F4, đệm 20px (điện thoại) / 24px, viền mảnh, không bóng đổ; thẻ khác màu nền phía sau hoặc viền tương phản ≥ 1,35 : 1',
   cauHoi: 'câu hỏi thường gặp: mỗi hàng cao ≥ 56px, bấm được trên toàn chiều rộng, có biểu tượng mở/đóng',
   bieuTuong: 'biểu tượng: 24px, nét 1,5px, đỏ trên nền sáng, trắng trên đỏ, trắng hoặc đỏ trên đen, đi kèm nhãn chữ',
@@ -436,6 +436,22 @@ function doKhiDungYen(conChay = []) {
       if (so(cs.borderTopWidth) < 1) kq.nut.push(`${ten} (nút phụ) không có viền`);
     }
   }
+  // Nút Thêm của thẻ gói trang Mua thịt về (MuaThitThe.astro, 30/12/2026): không mang .nut vì đệm ngang 20px không vừa thẻ hai cột
+  // trên điện thoại, nên đo riêng ở đây — vẫn là màu, góc và cỡ chữ của nút chính.
+  for (const n of moi('.mtv-them').filter(hien)) {
+    const cs = getComputedStyle(n);
+    const k = n.getBoundingClientRect();
+    const ten = moTa(n);
+    if (n.classList.contains('nut')) kq.nut.push(`${ten} (nút Thêm) mang cả lớp .nut`);
+    if (so(cs.borderTopLeftRadius) !== 4) kq.nut.push(`${ten} (nút Thêm) bo góc ${cs.borderTopLeftRadius}, cần 4px`);
+    if (so(cs.fontSize) !== 16 || Number(cs.fontWeight) !== 700) kq.nut.push(`${ten} (nút Thêm) chữ ${cs.fontSize} đậm ${cs.fontWeight}, cần 16px đậm 700`);
+    if (![DO, DO_DAM].includes(bo(mau(cs.backgroundColor))) || bo(mau(cs.color)) !== TRANG) kq.nut.push(`${ten} (nút Thêm) nền ${cs.backgroundColor} chữ ${cs.color}, cần đỏ chữ trắng`);
+    if (k.height < 47.5) kq.nut.push(`${ten} (nút Thêm) cao ${k.height.toFixed(1)}px, cần ≥ 48px`);
+    for (const c of [...n.children].filter(x => !x.classList.contains('an-chu'))) {
+      const kc = c.getBoundingClientRect();
+      if (kc.left < k.left - 0.5 || kc.right > k.right + 0.5 || kc.top < k.top - 0.5 || kc.bottom > k.bottom + 0.5) kq.nut.push(`${ten} (nút Thêm): chữ «${c.textContent.trim()}» tràn ra ngoài nút`);
+    }
+  }
   for (const h of moi('.hang-nut').filter(hien)) {
     const chinh = [...h.querySelectorAll('.nut-chinh')].filter(hien);
     if (chinh.length > 1) kq.nut.push(`nhóm nút có ${chinh.length} nút chính: ${chinh.map(moTa).join(' · ')}`);
@@ -451,12 +467,13 @@ function doKhiDungYen(conChay = []) {
     // Ô món có ảnh — lưới Thực đơn (.the.tdo, bản mẫu A 07/12/2026) và ô món trang chủ (.the.bacn-o, 08/12/2026):
     // ảnh vuông tràn mép trên, nên thẻ đệm 0 và phần chữ (.tdo-chu / .bacn-o-chu) đệm 12px dưới 600px, 16px từ 600px
     // — ô hai cột ở màn 320px chỉ rộng ~132px. Thẻ khác: đệm 20 / 24px. Ô món thiếu phần chữ thì đo chính thẻ (hỏng).
-    // Ô gói của khối Mua thịt về trang chủ (.the.mtt-o, U6c 08/12/2026): ảnh 4:3 tràn mép trái, cùng luật ô ảnh.
-    const laO = t.classList.contains('tdo') || t.classList.contains('bacn-o') || t.classList.contains('mtt-o');
-    const chuO = laO ? t.querySelector(':scope > .tdo-chu, :scope > .bacn-o-chu, :scope > .mtt-o-chu') : null;
+    // Ô gói của khối Mua thịt về trang chủ (.the.mtt-o, U6c 08/12/2026): ảnh 4:3 tràn mép trái, cùng luật ô ảnh. Thẻ gói của
+    // trang Mua thịt về (.the.mtv-the, 30/12/2026): ảnh 4:3 tràn mép trên (thẻ rộng hết hàng: mép trái), cùng luật ô ảnh.
+    const laO = ['tdo', 'bacn-o', 'mtt-o', 'mtv-the'].some(l => t.classList.contains(l));
+    const chuO = laO ? t.querySelector(':scope > .tdo-chu, :scope > .bacn-o-chu, :scope > .mtt-o-chu, :scope > .mtv-the-chu') : null;
     const csDem = chuO ? getComputedStyle(chuO) : cs;
     const mong = laO ? (DIEN_THOAI ? 12 : 16) : DIEN_THOAI ? 20 : 24;
-    if (laO && (so(cs.paddingRight) > 0.5 || so(cs.paddingBottom) > 0.5)) kq.the.push(`${ten} (ô món) đệm ${cs.padding} — ảnh tràn mép nên thẻ đệm 0`);
+    if (laO && (so(cs.paddingRight) > 0.5 || so(cs.paddingBottom) > 0.5)) kq.the.push(`${ten} (ô có ảnh tràn mép) đệm ${cs.padding} — ảnh tràn mép nên thẻ đệm 0`);
     if (Math.abs(so(csDem.paddingRight) - mong) > 0.5 || Math.abs(so(csDem.paddingBottom) - mong) > 0.5) {
       kq.the.push(`${ten}${laO ? ' phần chữ' : ''} đệm phải ${csDem.paddingRight}, dưới ${csDem.paddingBottom} — cần ${mong}px`);
     }
@@ -638,6 +655,10 @@ function doKhiDungYen(conChay = []) {
     'bai-khay-diem-than', 'bai-ap-chao', 'bai-tu-mat', 'bai-loi-vai', 'bai-dau-than-va-than-ngoai',
     'bai-ten-phan-thit', 'bai-chon-thit', 'bai-van-mo', 'bai-bo-an-co'].join('|')
     + ')-\\d+x\\d+-\\d+\\.(?:avif|webp)(?:$|[?#])');
+  // Ảnh gói của trang Mua thịt về (id goi-…, thư mục riêng /anh-goi/, 30/12/2026): miếng thịt thật của quán trên nền đen, minhHoa:
+  // false, không nhãn. Đo như ảnh chụp thật. Chép tay như ANH_THAT (crm/test/test-cong-khai-anh.mjs: ANH_GOI_DEN_KHUNG).
+  const ANH_GOI_DEN = new RegExp('/anh-goi/(?:' + ['goi-dau-trang', 'goi-dau-than-ngoai', 'goi-diem-than', 'goi-loi-vai-nguyen-gan', 'goi-de-suon', 'goi-nac-vai'].join('|')
+    + ')-\\d+x\\d+-\\d+\\.(?:avif|webp)(?:$|[?#])');
   // Ảnh món của trang Thực đơn (24 id mon-menu-…, khung vuông): không nhãn trên ảnh, alt là tên món (ngắn).
   const ANH_MON_MENU = /\/anh\/mon-menu-[a-z-]+-1x1-\d+\.(?:avif|webp)(?:$|[?#])/;
   const NHAN_ANH = { vi: 'Ảnh minh họa', en: 'Illustrative image', ko: '연출 이미지' };
@@ -649,13 +670,13 @@ function doKhiDungYen(conChay = []) {
   const laNutCuaO = (tc, f) => tc.matches('.tdo-mo') && !!tc.closest('.tdo')?.contains(f);
   const cuonDau = scrollY;
   const veCho = y => scrollTo({ top: y, left: 0, behavior: 'instant' });
-  for (const a of moi('img').filter(i => /\/anh\//.test(i.getAttribute('src') ?? ''))) {
+  for (const a of moi('img').filter(i => /\/anh(?:-bai|-goi)?\//.test(i.getAttribute('src') ?? ''))) {
     if (!a.closest('figure.anh')) kq.anh.push(`${a.getAttribute('src')} không nằm trong <figure class="anh"> — ảnh phải đi qua component Anh`);
   }
   const khungAnh = moi('figure.anh');
   for (const f of khungAnh) {
     const a = f.querySelector('img');
-    const ten = (a?.getAttribute('src') ?? '').replace(/^.*\/anh\//, '').replace(/-\d+\.(?:avif|webp).*$/, '') || moTa(f);
+    const ten = (a?.getAttribute('src') ?? '').replace(/^.*\/anh(?:-bai|-goi)?\//, '').replace(/-\d+\.(?:avif|webp).*$/, '') || moTa(f);
     if (!a) { kq.anh.push(`${ten}: <figure class="anh"> không có <img>`); continue; }
     const laAnhMon = ANH_MON_MENU.test(a.getAttribute('src') ?? '');
     // Ô món của trang chủ (a.bacn-o, 08/12/2026): tên món đã là chữ của link — ảnh alt RỖNG để trình đọc màn hình đọc
@@ -666,7 +687,7 @@ function doKhiDungYen(conChay = []) {
     if (trongOTrangChu || trongOGoi) { if (a.getAttribute('alt') !== '') kq.anh.push(`${ten}: ảnh trong ô ${trongOGoi ? 'gói' : 'món'} của trang chủ phải alt="" (tên đã là chữ của link)`); }
     else if ((a.getAttribute('alt') ?? '').trim().length < (laAnhMon ? 2 : 20)) kq.anh.push(`${ten}: alt quá ngắn hoặc rỗng${laAnhMon ? ' (ảnh món: alt là tên món)' : ''}`);
     const laHinhBai = ANH_HINH_BAI.test(a.getAttribute('src') ?? '');
-    if (ANH_THAT.test(a.getAttribute('src') ?? '') || ANH_BAI.test(a.getAttribute('src') ?? '') || laHinhBai || laAnhMon) {
+    if ([ANH_THAT, ANH_BAI, ANH_GOI_DEN].some(re => re.test(a.getAttribute('src') ?? '')) || laHinhBai || laAnhMon) {
       if (f.querySelector('figcaption.chu-thich-anh')) {
         kq.anh.push(laAnhMon ? `${ten}: ảnh món (trang Thực đơn, ô món trang chủ) mà có nhãn trên ảnh — trang ghi một dòng chung "Ảnh món là ảnh minh họa."`
           : `${ten}: ${laHinhBai ? 'hình số liệu của bài kiến thức' : 'ảnh chụp thật'} mà có nhãn "${NHAN_ANH[NGON_NGU]}" — nhãn chỉ dành cho ảnh AI giống thật`);
@@ -758,19 +779,18 @@ function doKhiDungYen(conChay = []) {
   }
   veCho(cuonDau);
   // Mỗi trang nhiều nhất một ảnh tải ngay; mọi ảnh khác lazy. Ảnh tải ngay phải có fetchpriority="high" và là ảnh màn
-  // đầu trang chủ, ảnh của ô món ĐẦU TIÊN có ảnh của trang Thực đơn, hoặc ảnh gói đầu tiên của trang Mua thịt về (hướng A,
-  // 07/12/2026: hàng gói đầu nằm trong màn đầu ở 390 × 844) — ảnh gói đó phải nằm trong màn đầu khi chưa cuộn — hoặc ảnh
-  // chính của bài kiến thức (.kt-anh-chinh, 15/12/2026: ngay dưới tiêu đề và đoạn mở đầu, thường là phần tử LCP trên điện
-  // thoại). (Ảnh của tấm chi tiết món chỉ có khi tấm mở.)
+  // đầu trang chủ, ảnh của ô món ĐẦU TIÊN có ảnh của trang Thực đơn, hoặc ảnh màn đầu của trang Mua thịt về (.mtv-dau-anh, từ
+  // 30/12/2026; trước đó là ảnh của gói đầu tiên) — ảnh đó phải nằm trong màn đầu khi chưa cuộn — hoặc ảnh chính của bài kiến
+  // thức (.kt-anh-chinh, 15/12/2026: ngay dưới tiêu đề và đoạn mở đầu, thường là phần tử LCP trên điện thoại). (Ảnh của tấm chi tiết món chỉ có khi tấm mở.)
   const taiNgay = khungAnh.filter(f => !f.closest('dialog')).map(f => f.querySelector('img')).filter(a => a && a.getAttribute('loading') !== 'lazy');
   if (taiNgay.length > 1) kq.anh.push(`${taiNgay.length} ảnh tải ngay — mỗi trang nhiều nhất một ảnh tải ngay`);
   const oCoAnhDau = document.querySelector('.tdo-co-anh');
   for (const a of taiNgay) {
     if (a.getAttribute('fetchpriority') !== 'high') kq.anh.push(`${a.getAttribute('src')}: tải ngay mà không có fetchpriority="high"`);
-    const goiDau = a.closest('#chon-goi .mtv-anh') && a === document.querySelector('#chon-goi .mtv-anh img');
+    const dauMuaThit = a.closest('.mtv-dau-anh') && a === document.querySelector('.mtv-dau-anh img');
     const anhChinhBai = a.closest('.kt-anh-chinh') && a === document.querySelector('.kt-anh-chinh img');
-    if (!a.closest('.kmd') && !(oCoAnhDau && oCoAnhDau.contains(a)) && !goiDau && !anhChinhBai) kq.anh.push(`${a.getAttribute('src')}: tải ngay nhưng không phải ảnh màn đầu trang chủ, ô món đầu tiên của Thực đơn, ảnh gói đầu của Mua thịt về hay ảnh chính của bài kiến thức`);
-    if (goiDau && a.getBoundingClientRect().top + scrollY >= innerHeight) kq.anh.push(`${a.getAttribute('src')}: ảnh gói đầu tải ngay mà nằm ngoài màn đầu`);
+    if (!a.closest('.kmd') && !(oCoAnhDau && oCoAnhDau.contains(a)) && !dauMuaThit && !anhChinhBai) kq.anh.push(`${a.getAttribute('src')}: tải ngay nhưng không phải ảnh màn đầu trang chủ, ô món đầu tiên của Thực đơn, ảnh màn đầu của Mua thịt về hay ảnh chính của bài kiến thức`);
+    if (dauMuaThit && a.getBoundingClientRect().top + scrollY >= innerHeight) kq.anh.push(`${a.getAttribute('src')}: ảnh màn đầu Mua thịt về tải ngay mà nằm ngoài màn đầu`);
   }
   for (const a of khungAnh.map(f => f.querySelector('img')).filter(a => a && a.getAttribute('loading') === 'lazy')) {
     if (a.getAttribute('fetchpriority') === 'high') kq.anh.push(`${a.getAttribute('src')}: lazy mà lại fetchpriority="high"`);

@@ -75,9 +75,10 @@
  *  12. Trang Mua thịt về — khách đặt thẳng trên website, chỉ giao tận nơi (0113; kịch bản mua-thit-* của
  *       gia-supabase.mjs, menu thử MENU_THU — giá THỬ). Mở (vi/en/ko × 390, 1440 px): đủ gói đúng nhóm, đúng giá trong
  *       [data-tien], ô giao hàng có nhãn, nút Đặt hàng; không Zalo, không "nhận tại quầy"; điều hướng năm mục; không
- *       tràn ngang. Thẻ gọn kiểu El Gaucho: tên, giá "Từ", nút "Chọn gói" mở hộp chọn (popover: con trỏ vào ô chọn
- *       đầu, nằm trọn trong màn, Esc đóng, chạy cả khi tắt JavaScript). Chọn gói (nút + và ô chọn trong hộp), "Đã
- *       chọn" trên thẻ, "Đơn của bạn" đúng từng dòng của lib, điền ô, Đặt hàng → tao_don_mua_thit
+ *       tràn ngang. Thẻ (30/12/2026): ảnh, tên, dòng ngắn, giá mỗi 100 g, nút cỡ, nút "Thêm {giá}" một chạm; tên và ảnh mở
+ *       hộp chi tiết (popover: con trỏ vào ô chọn đầu, nằm trọn trong màn, Esc đóng, chạy cả khi tắt JavaScript); trong phần
+ *       thân nhiều nhất bốn cỡ chữ. Chọn gói (nút + và ô chọn trong hộp), "Đã chọn" trên thẻ, "Đơn của bạn" đúng từng dòng của
+ *       lib, điền ô, Đặt hàng → tao_don_mua_thit
  *       nhận đúng giỏ, giá đã thấy, họ tên…; trang "đã nhận" có mã, không form; địa chỉ trang không mang dữ liệu khách.
  *       Bấm đúp (database chậm) → một lần gọi. Giỏ rỗng → không gọi. Tắt JavaScript → vẫn đặt được. Database từ chối
  *       (mua-thit-dat-loi) → câu lỗi đúng thứ tiếng, giỏ và ô liên hệ điền lại. Mất mạng (mua-thit-dat-dut) → "không
@@ -193,6 +194,8 @@ const { CHU_DON, CAU_HOA_DON, dinhDangTien, docGio, nhanGoi, tinhDon } =
 const { CAU_DAT_HANG } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'dat-hang-mua-thit.ts')).href);
 const { CAU_DAT_BAN } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'dat-ban.ts')).href);
 const { TEN_GU } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'chon-theo-gu.ts')).href);
+// Dòng ngắn dưới tên thẻ gói ("Thớ mềm, nhiều vân mỡ").
+const { chuGon } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'the-goi.ts')).href);
 // Khu nội bộ (nhóm 16): câu báo của form sửa video, đọc từ chính thư viện của trang.
 const { CAU: CAU_VIDEO } = await import(pathToFileURL(join(WEB, 'src', 'lib', 'video-dao-tao.ts')).href);
 
@@ -1798,6 +1801,7 @@ try {
     const TU = ba('Từ', 'From', '최저');
     // Đợt 3: cỡ gói dưới giá, dòng gu, cách dùng trong hộp, dải ba điều (chưa cài VNPay — máy thử không có bí mật VNPay).
     const SO_CO = { goi: ba(n => `${n} cỡ gói`, n => `${n} pack sizes`, n => `팩 크기 ${n}가지`), hop: ba(n => `${n} cỡ hộp`, n => `${n} box sizes`, n => `통 크기 ${n}가지`) };
+    const THEM = ba('Thêm', 'Add', '담기');
     const GU_LA = ba('Gu:', 'Taste:', '맛:');
     const CACH_DUNG = ba('Cách dùng:', 'How to use:', '드시는 방법:');
     const BA_DIEU = ba(['Giao tận nơi', 'Trả khi nhận hàng', 'Quán gọi xác nhận đơn'],
@@ -1841,25 +1845,30 @@ try {
         + await p.locator('header a.dt-hoi-ban').count(),
       coMua: await p.locator(`header nav a[href="${duongMua(nn)}"]`).count() > 0,
     });
-    // Thẻ hướng A (07/12/2026): ảnh hay khung trống, tên (nút mở hộp chi tiết), "N cỡ gói" hay nhãn của gói duy nhất,
-    // giá "Từ …" (một gói: giá), rồi nút "Chọn gói" hay chữ tạm hết; hàng gói, giá từng gói, ô chọn, gu, cách dùng, link
-    // sang phần thịt nằm trong hộp chi tiết (popover, đóng khi mới vào trang).
+    // Thẻ bản 30/12/2026: ảnh hay khung trống, tên (nút mở hộp chi tiết), dòng ngắn, giá mỗi 100 g (khi mọi cỡ cùng một giá),
+    // nút cỡ (từ hai cỡ đặt được, cỡ rẻ nhất chọn sẵn — dấu * ở đây) hay nhãn của gói duy nhất, rồi nút "Thêm {giá}" của cỡ
+    // đang chọn; hàng gói, giá từng gói, ô chọn, gu, cách dùng, link sang phần thịt nằm trong hộp chi tiết (popover, đóng khi
+    // mới vào trang). Thẻ không gói nào đặt được: cỡ, giá "Từ …" và chữ tạm hết ngay trên thẻ.
     const docThe = p => p.evaluate(() => [...document.querySelectorAll('#chon-goi article')].map(a => {
-      const nut = a.querySelector('[data-mtv-mo-hop]');
+      const chu = e => (e?.textContent ?? '').replace(/\s+/g, ' ').trim();
       const hop = a.querySelector('[data-mtv-hop]');
+      const co = n => [...n.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent).join('').replace(/\s+/g, ' ').trim();
       return {
-        ten: a.querySelector('h3')?.textContent.trim() ?? '',
+        ten: chu(a.querySelector('h3')),
         lang: a.querySelector('h3')?.getAttribute('lang') ?? null,
+        gon: chu(a.querySelector('.mtv-the-chu > .mtv-gon')),
+        gia100: chu(a.querySelector('.mtv-the-chu > [data-mtv-gia-100]')),
+        co: [...a.querySelectorAll('.mtv-the-chan [data-mtv-co]')].map(n => `${co(n)}${n.getAttribute('aria-pressed') === 'true' ? '*' : ''}`),
+        nut: [...a.querySelectorAll('.mtv-the-chan [data-mtv-mo-hop]')].filter(n => n.checkVisibility()).map(n => `${n.dataset.mtvMotCham} ${chu(n)}`),
         lienKet: a.querySelector('.mtv-ve-phan a')?.getAttribute('href') ?? null,
-        giaTu: (a.querySelector('.mtv-gia-tu')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
-        nut: !!nut && nut.checkVisibility(),
+        giaTu: chu(a.querySelector('.mtv-gia-tu')),
         tamHetThe: a.querySelector('.mtv-the-chan [data-mtv-tam-het]')?.textContent.trim() ?? null,
         hopDong: !hop || !hop.checkVisibility(),
         nhan: [...a.querySelectorAll('.mtv-goi .mtv-nhan-goi')].map(e => e.textContent.trim()),
         gia: [...a.querySelectorAll('.mtv-goi .mtv-gia[data-tien]')].map(e => e.textContent.trim()),
         tamHet: [...a.querySelectorAll('.mtv-goi [data-mtv-tam-het]')].map(e => e.textContent.trim()),
         o: [...a.querySelectorAll('select.mtv-so')].map(e => e.name),
-        coGoi: (a.querySelector(':scope > .mtv-co-goi')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        coGoi: chu(a.querySelector('.mtv-the-chu > .mtv-co-goi, .mtv-the-chan > .mtv-co-goi')),
         gu: a.querySelector('.mtv-gu')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
         cachDung: a.querySelector('[data-mtv-hop] .mtv-cach-dung')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
       };
@@ -1869,31 +1878,34 @@ try {
       const coHop = coOChon && datDuoc.length > 0;
       const re = (datDuoc.length ? datDuoc : sp.goi).reduce((a, b) => (b.gia < a.gia ? b : a));
       const gu = boTaiQuayTheoGu(kichBan, nn).find(x => x.san_pham_ma === sp.ma)?.gu ?? [];
+      const moi100 = new Set((datDuoc.length ? datDuoc : sp.goi).map(g => (g.gia * 100) / g.soGam));
       return {
         ten: tenHienThi(sp, nn),
         // Tên đã đổi sang tên Việt / Hàn thì không còn là tên tiếng Việt lạc giữa trang khác: không lang="vi".
         lang: tenHienThi(sp, nn) === sp.ten && nn !== 'vi' && sp.ten === sp.tenVi ? 'vi' : null,
+        gon: chuGon(sp, nn) ?? '',
+        gia100: sp.loai === 'thit' && moi100.size === 1 ? `${dinhDangTien([...moi100][0])} / 100 g` : '',
+        co: coHop && datDuoc.length > 1 ? datDuoc.map(g => `${g.soGam} g${g === re ? '*' : ''}`) : [],
+        nut: coHop ? [`${re.khoa} ${THEM[nn]} ${dinhDangTien(re.gia)}: ${nhanGoi(sp.donVi, re.soGam, nn)}, ${tenHienThi(sp, nn)}`] : [],
         lienKet: lienKetPhanThit(sp, nn),
-        giaTu: sp.goi.length === 1 ? dinhDangTien(re.gia) : `${TU[nn]} ${dinhDangTien(re.gia)}`,
-        nut: coHop,
+        giaTu: coHop ? '' : sp.goi.length === 1 ? dinhDangTien(re.gia) : `${TU[nn]} ${dinhDangTien(re.gia)}`,
         tamHetThe: coHop ? null : TAM_HET[nn],
         hopDong: true,
         nhan: coHop ? sp.goi.map(g => nhanGoi(sp.donVi, g.soGam, nn)) : [],
         gia: coHop ? sp.goi.map(g => dinhDangTien(g.gia)) : [],
         tamHet: coHop ? sp.goi.filter(g => g.tamHet).map(() => TAM_HET[nn]) : [],
         o: coHop ? datDuoc.map(g => g.khoa) : [],
-        coGoi: sp.goi.length === 1 ? nhanGoi(sp.donVi, re.soGam, nn) : SO_CO[sp.donVi][nn](sp.goi.length),
+        coGoi: coHop ? (datDuoc.length > 1 ? '' : nhanGoi(sp.donVi, datDuoc[0].soGam, nn))
+          : sp.goi.length === 1 ? nhanGoi(sp.donVi, re.soGam, nn) : SO_CO[sp.donVi][nn](sp.goi.length),
         gu: sp.loai === 'thit' && gu.length ? `${GU_LA[nn]} ${gu.map(g => TEN_GU[g][nn]).join(' · ')}` : null,
         cachDung: coHop && sp.cachDung ? `${CACH_DUNG[nn]} ${sp.cachDung}` : null,
       };
     });
-    /** Mở hộp chi tiết của thẻ có gói `khoa`, làm `viec(hop)` trong hộp, rồi bấm Xong. Sản phẩm nhiều cỡ: nút "Chọn gói".
-     *  Sản phẩm một cỡ (hướng A): nút đó là một chạm (đặt 1 gói), nên mở bằng tên — cũng là popovertarget, chạy cả khi
-     *  tắt JavaScript. */
+    /** Mở hộp chi tiết của thẻ có gói `khoa` bằng nút tên (popovertarget, chạy cả khi tắt JavaScript), làm `viec(hop)` trong
+     *  hộp, rồi bấm Xong. */
     const trongHop = async (p, khoa, viec) => {
       const the = p.locator('#chon-goi article', { has: p.locator(`select.mtv-so[name="${khoa}"]`) });
-      const nutChon = the.locator('[data-mtv-mo-hop]:not([data-mtv-mot-cham])');
-      await (await nutChon.count() ? nutChon : the.locator('[data-mtv-mo-chi-tiet]')).click();
+      await the.locator('[data-mtv-mo-chi-tiet]').click();
       const hop = the.locator('[data-mtv-hop]');
       await hop.locator(`select.mtv-so[name="${khoa}"]`).waitFor({ state: 'visible', timeout: 5000 });
       await viec(hop);
@@ -1948,7 +1960,7 @@ try {
           const tot = [
             ok(`${nhan}: HTTP 200, một h1, không lỗi JavaScript`, r?.status() === 200 && await p.locator('h1').count() === 1 && !loiJs.length,
                `HTTP ${r?.status()} ${loiJs.slice(0, 2).join(' | ')}`),
-            ok(`${nhan}: thẻ gọn đúng nhóm (tên, "Từ" + giá rẻ nhất, nút "Chọn gói", hộp đóng); trong hộp đúng nhãn gói, giá trong [data-tien], gói tạm hết có giá không ô chọn`,
+            ok(`${nhan}: thẻ đúng nhóm (tên, dòng ngắn, giá mỗi 100 g, nút cỡ với cỡ rẻ nhất chọn sẵn hay nhãn gói, một nút "${THEM[nn]}" mang giá của cỡ đó, hộp đóng); trong hộp đúng nhãn gói, giá trong [data-tien], gói tạm hết có giá không ô chọn`,
                JSON.stringify(the) === JSON.stringify(theMong(menu, nn, true, 'mua-thit-mo')),
                (() => { const m = theMong(menu, nn, true, 'mua-thit-mo'); const i = the.findIndex((t, j) => JSON.stringify(t) !== JSON.stringify(m[j]));
                         return i < 0 ? `${the.length} thẻ, cần ${m.length}` : `thẻ ${i}: thấy ${JSON.stringify(the[i])} · cần ${JSON.stringify(m[i])}`; })()),
@@ -1972,12 +1984,11 @@ try {
           };
           const saiThe = await saiGd();
           tot.push(ok(`${nhan}: thẻ gọn đúng ${Object.keys(PHEP_DO).length} phép đo của do-giao-dien.mjs`, saiThe.length === 0, saiThe.slice(0, 5).join(' | ')));
-          await p.locator('[data-mtv-mo-hop]').first().click();
+          await p.locator('[data-mtv-mo-chi-tiet]').first().click();
           await p.locator('[data-mtv-hop]:popover-open').waitFor({ timeout: 5000 });
-          // Nền mờ sau hộp không giữ con trỏ (popover không chặn trang phía sau): từ 600px hộp nằm giữa màn, không phủ lên
-          // nút vừa bấm, nên con trỏ để lại trên "Chọn gói" giữ nút ở màu di chuột (xám E2) — đưa con trỏ ra góc rồi đo;
-          // doGiaoDien chờ nút chuyển màu về trắng xong (choDungYen). Trước đây phép đo chạy ngay sau cú bấm: máy rảnh thì
-          // đạt nhờ chuyển màu sang xám chưa kịp chạy, máy bận thì đo được màu đang chuyển dở (rgb(253, 253, 253)).
+          // Nền mờ sau hộp không giữ con trỏ (popover không chặn trang phía sau): từ 600px hộp nằm giữa màn, con trỏ để lại chỗ
+          // vừa bấm có thể nằm trên một nút của thẻ và giữ nút ở màu di chuột — đưa con trỏ ra góc rồi đo; doGiaoDien chờ hộp
+          // trượt lên và nút chuyển màu xong (choDungYen).
           await p.mouse.move(0, 0);
           const saiHop = await saiGd();
           const tranHop = await tranNgang(p);
@@ -1989,15 +2000,15 @@ try {
           const phuGio = motDong(await p.locator('.mtv-ba-dieu li').nth(2).locator('.mtv-dieu-phu').innerText().catch(() => ''));
           tot.push(ok(`${nhan}: dải ba điều — ${BA_DIEU[nn].join(' · ')}; dòng phụ thứ ba là giờ giao đã công bố`,
                       JSON.stringify(dieu) === JSON.stringify(BA_DIEU[nn]) && phuGio === motDong(GIO_NHAN_THU[nn]), `${JSON.stringify(dieu)} · ${phuGio}`));
-          // Hướng A (07/12/2026) · màn đầu: đầu trang chỉ tiêu đề, câu dẫn (và dòng giá khi có) — không nút "Xem các gói",
-          // không dòng tóm tắt giao hàng. Ở 390 × 844 hàng gói đầu (hai thẻ, cả nút) nằm trên thanh điều hướng đáy khi chưa
-          // cuộn. Link "Chi tiết giao hàng" là một dòng riêng dưới dải ba điều. JSON-LD: mọi Product / Offer có sku và url có
+          // Màn đầu (30/12/2026): một ảnh thịt thật, tiêu đề, câu dẫn (và dòng giá khi có) — không nút, không link. Ở 390 × 844
+          // ảnh màn đầu nằm trọn trong màn và ảnh của thẻ đầu ló ra ít nhất 64px trên thanh điều hướng đáy khi chưa cuộn: khách
+          // thấy ngay bên dưới còn gói thịt. Link "Chi tiết giao hàng" là một dòng riêng dưới dải ba điều. JSON-LD: mọi Product / Offer có sku và url có
           // neo có thật trong trang; máy thử chưa cài VNPay nên trang không in "Giá gói đã gồm phí giao" → không
           // shippingDetails. Chép tay.
           await napMotDongLink(p);
           const seoMua = await p.evaluate(() => {
             const dau = document.querySelector('.mtv-dau');
-            const the = [...document.querySelectorAll('#chon-goi article')].slice(0, 2).map(a => a.getBoundingClientRect());
+            const anhDau = dau?.querySelector('.mtv-dau-anh figure.anh')?.getBoundingClientRect();
             const day = document.querySelector('.dieu-huong-day');
             const tom = document.querySelector('.mtv-chi-tiet-giao');
             const khoi = [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent)).find(j => j['@graph']?.some(x => x['@type'] === 'Product'));
@@ -2006,9 +2017,10 @@ try {
             return {
               dauKhongNut: !!dau && dau.querySelectorAll('a, button').length === 0,
               dauThe: document.querySelector('#chon-goi article')?.id,
-              // Vị trí trên TRANG (cộng scrollY): các bước trước đã mở hộp chi tiết nên trang có thể đã cuộn. Đáy hàng đầu so
-              // với đỉnh thanh điều hướng đáy (thanh dính đáy màn hình; không có thanh thì đáy màn hình).
-              dayHangDau: Math.round(Math.max(...the.map(k => k.bottom)) + scrollY),
+              // Vị trí trên TRANG (cộng scrollY): các bước trước đã mở hộp chi tiết nên trang có thể đã cuộn. So với đỉnh thanh
+              // điều hướng đáy (thanh dính đáy màn hình; không có thanh thì đáy màn hình).
+              dayAnhDau: anhDau ? Math.round(anhDau.bottom + scrollY) : null,
+              dinhAnhThe: Math.round((document.querySelector('#chon-goi article .mtv-anh')?.getBoundingClientRect().top ?? Infinity) + scrollY),
               dinhThanhDay: Math.round(day && day.checkVisibility() ? day.getBoundingClientRect().top : innerHeight),
               giaoTom: tom?.textContent.replace(/\s+/g, ' ').trim(), linkGiao: tom?.querySelector('a')?.getAttribute('href'),
               giaoMotDong: window.motDongLink(tom?.querySelector('a')),
@@ -2018,8 +2030,9 @@ try {
             };
           });
           const CHI_TIET_GIAO = ba('Chi tiết giao hàng', 'Delivery details', '배달 안내 보기');
-          tot.push(ok(`${nhan}: đầu trang không nút, không link${rong < 600 ? `; hàng gói đầu nằm trọn trên thanh điều hướng đáy khi chưa cuộn (đáy ${seoMua.dayHangDau}px, thanh ${seoMua.dinhThanhDay}px)` : ''}; thẻ đầu có neo goi-…; dòng "${CHI_TIET_GIAO[nn]}" một dòng, link ${duongDanTuongUng('/giao-hang', nn)}`,
-                      seoMua.dauKhongNut && /^goi-/.test(seoMua.dauThe ?? '') && (rong >= 600 || seoMua.dayHangDau <= seoMua.dinhThanhDay)
+          tot.push(ok(`${nhan}: đầu trang có ảnh, không nút, không link${rong < 600 ? `; chưa cuộn thì ảnh màn đầu nằm trọn trong màn (đáy ${seoMua.dayAnhDau}px), ảnh của thẻ đầu (đỉnh ${seoMua.dinhAnhThe}px) ló ra ≥ 64px trên thanh điều hướng đáy (${seoMua.dinhThanhDay}px)` : ''}; thẻ đầu có neo goi-…; dòng "${CHI_TIET_GIAO[nn]}" một dòng, link ${duongDanTuongUng('/giao-hang', nn)}`,
+                      seoMua.dauKhongNut && /^goi-/.test(seoMua.dauThe ?? '') && seoMua.dayAnhDau !== null
+                        && (rong >= 600 || (seoMua.dayAnhDau <= seoMua.dinhThanhDay && seoMua.dinhAnhThe <= seoMua.dinhThanhDay - 64))
                         && seoMua.giaoTom === CHI_TIET_GIAO[nn] && seoMua.linkGiao === duongDanTuongUng('/giao-hang', nn) && seoMua.giaoMotDong,
                       JSON.stringify(seoMua)));
           tot.push(ok(`${nhan}: JSON-LD — mọi Product và Offer có sku, url có neo có thật trong trang; đổi trả có; chưa cài VNPay thì không phí giao`,
@@ -2083,10 +2096,10 @@ try {
 
     // ---- Phép đo giao diện chờ trang đứng yên (do-giao-dien.mjs: choDungYen) ------------------------------------------
     // Lỗi chập chờn 15/11/2026: máy bận, "hộp chọn đang mở" ở trên đỏ với nền nút rgb(253, 253, 253) — phép đo bắt đúng
-    // khung hình đầu của chuyển màu trắng → xám E2 (180ms) lúc con trỏ còn trên nút "Chọn gói"; trang không sai. Ở đây
+    // khung hình đầu của chuyển màu trắng → xám E2 (180ms) lúc con trỏ còn trên nút "Chọn gói" cũ; trang không sai. Ở đây
     // kiểm chính phép đo, không phụ thuộc máy nhanh hay chậm: chuyển màu của nút kéo dài 1,5 giây, nên lúc gọi phép đo
     // nút CHẮC CHẮN đang giữa chừng — phép đo phải chờ xong rồi mới đo. Rồi nền nút đứng yên ở rgb(253, 253, 253): phép đo
-    // vẫn phải báo — chờ không được làm cùn phép kiểm.
+    // vẫn phải báo — chờ không được làm cùn phép kiểm. Nút để thử là nút Đặt hàng (từ 30/12/2026; thẻ gói không còn nút .nut).
     {
       mayGia.datKichBan('mua-thit-mo');
       const { c, p } = await mo(duongMua('vi'), { rong: 1440 });
@@ -2096,24 +2109,25 @@ try {
           const gd = await p.evaluate(doGiaoDien);
           return Object.keys(PHEP_DO).flatMap(khoa => (gd[khoa] ?? ['không đo được']).map(x => `[${khoa}] ${x}`));
         };
-        const nut = p.locator('[data-mtv-mo-hop]').first();
+        const nut = nutDat(p);
+        const nenGoc = await nut.evaluate(n => getComputedStyle(n).backgroundColor);
         await p.addStyleTag({ content: '.ck .nut { transition-duration: 1500ms !important; }' });
         await nut.hover();
-        await p.evaluate(choDungYen);   // nền đã sang màu di chuột (không còn trắng): nút đang được di chuột
+        await p.evaluate(choDungYen);   // nền đã sang màu di chuột (khác màu gốc): nút đang được di chuột
         const lucDiChuot = await nut.evaluate(n => `${n.matches(':hover')} ${getComputedStyle(n).backgroundColor}`);
-        await p.mouse.move(0, 0);       // con trỏ rời nút: nền bắt đầu về trắng, mất 1,5 giây
+        await p.mouse.move(0, 0);       // con trỏ rời nút: nền bắt đầu về màu gốc, mất 1,5 giây
         const giuaChung = await saiGd();
-        await p.addStyleTag({ content: '.ck .mtv-mo-hop { background-color: rgb(253, 253, 253) !important; transition: none !important; }' });
+        await p.addStyleTag({ content: '.ck [data-mtv-nut-dat] { background-color: rgb(253, 253, 253) !important; transition: none !important; }' });
         const nenDungYen = await saiGd();
         const tot = [
-          ok(`${nhan}: nút "Chọn gói" vừa hết di chuột, nền đang về trắng (chuyển màu kéo dài 1,5 giây) — phép đo chờ xong rồi mới đo, đủ ${Object.keys(PHEP_DO).length} phép đo`,
-             // Tiền đề: con trỏ thật sự đang trên nút và nền đã rời màu trắng — không thì lượt chuyển về trắng không có gì
-             // để chờ. Không ghi cứng màu di chuột: đổi token màu di chuột không được làm kiểm tra này đỏ.
-             lucDiChuot.startsWith('true ') && lucDiChuot !== 'true rgb(255, 255, 255)' && giuaChung.length === 0,
-             `lúc di chuột: ${lucDiChuot} · ${giuaChung.slice(0, 3).join(' | ')}`),
+          ok(`${nhan}: nút Đặt hàng vừa hết di chuột, nền đang về màu gốc (chuyển màu kéo dài 1,5 giây) — phép đo chờ xong rồi mới đo, đủ ${Object.keys(PHEP_DO).length} phép đo`,
+             // Tiền đề: con trỏ thật sự đang trên nút và nền đã rời màu gốc — không thì lượt chuyển về không có gì để chờ.
+             // Không ghi cứng màu di chuột: đổi token màu di chuột không được làm kiểm tra này đỏ.
+             lucDiChuot.startsWith('true ') && lucDiChuot !== `true ${nenGoc}` && giuaChung.length === 0,
+             `gốc ${nenGoc} · lúc di chuột: ${lucDiChuot} · ${giuaChung.slice(0, 3).join(' | ')}`),
           ok(`${nhan}: nền nút đứng yên ở rgb(253, 253, 253) — phép đo vẫn báo ở nenTrongBang và nut (chờ không làm cùn phép kiểm)`,
-             nenDungYen.some(x => x.startsWith('[nenTrongBang] rgb(253, 253, 253) ở <button.nut.nut-vien.nut-nho.mtv-mo-hop>'))
-               && nenDungYen.some(x => x.startsWith('[nut] <button.nut.nut-vien.nut-nho.mtv-mo-hop>') && x.includes('nền rgb(253, 253, 253)')),
+             nenDungYen.some(x => x.startsWith('[nenTrongBang] rgb(253, 253, 253) ở <button.nut.nut-chinh>'))
+               && nenDungYen.some(x => x.startsWith('[nut] <button.nut.nut-chinh>') && x.includes('nền rgb(253, 253, 253)')),
              nenDungYen.slice(0, 3).join(' | ')),
         ];
         if (tot.includes(false)) await chupP(p, 'phep-do-cho-dung-yen');
@@ -2122,16 +2136,18 @@ try {
       }
     }
 
-    // ---- Hướng A (07/12/2026): một chạm, "Xem đơn", nút Đặt hàng trong tầm mắt, hộp chi tiết, ảnh gói ---------------
-    // Gói một cỡ (Lõi vai bò 400 g): bấm "Chọn gói" là 1 gói — nút thành −, số, +; thẻ viền đậm cùng "Đã chọn"; dòng đơn
-    // và thanh "Xem đơn" khớp; về 0 thì nút trở lại. Gói nhiều cỡ (Đầu thăn ngoại còn nắp) mở hộp chi tiết, không đặt số.
-    // Thanh chỉ một nút "Xem đơn"; chỉ nút gửi mới mang chữ "Đặt hàng". Bấm "Xem đơn" xong nút Đặt hàng đã trong màn hình,
-    // và còn trong màn hình khi từng ô giao hàng đang trên màn hình. Ảnh: bảng ảnh gói chép tay (lib/anh-goi.ts), khung
-    // trống cho mọi gói khác, không nhãn ảnh, không ảnh cấm, đúng một ảnh tải ngay.
+    // ---- Hướng A (07/12/2026), giao diện 30/12/2026: một chạm, đổi cỡ trên thẻ, "Xem đơn", nút Đặt hàng, hộp, ảnh ------
+    // Gói một cỡ (Lõi vai bò 400 g): bấm "Thêm" là 1 gói — nút thành −, số, +; thẻ viền đỏ cùng câu "Đã chọn" cho trình đọc
+    // màn hình; dòng đơn (có ảnh nhỏ) và thanh "Xem đơn" khớp; về 0 thì nút trở lại. Gói nhiều cỡ (Đầu thăn ngoại còn nắp):
+    // bấm nút cỡ đổi cỡ và giá trên nút Thêm, một chạm đặt đúng cỡ đó, không mở hộp; tên và ảnh mở hộp chi tiết. Thanh chỉ một
+    // nút "Xem đơn"; chỉ nút gửi mới mang chữ "Đặt hàng". Bấm "Xem đơn" xong nút Đặt hàng đã trong màn hình, và còn trong màn
+    // hình khi từng ô giao hàng đang trên màn hình. Ảnh: hai bảng ảnh gói chép tay (lib/anh-goi.ts), khung trống cho mọi gói
+    // khác, không nhãn ảnh, không ảnh cấm, đúng một ảnh tải ngay (ảnh màn đầu). Phần thân nhiều nhất bốn cỡ chữ; ngoài tiêu đề hai độ đậm.
     {
       const XEM_DON = ba('Xem đơn', 'View order', '주문 보기');
-      const ANH_GOI_THU = { 'ribeye with cap': 'phan-bo-dau-than-ngoai', 'outside skirt': 'phan-bo-diem-than', 'top blade': 'phan-bo-loi-vai-nguyen-gan',
-        galbisal: 'phan-bo-de-suon' };
+      // [miếng thịt trên nền đen của thẻ, khay có tem cân của hộp chi tiết]
+      const ANH_GOI_THU = { 'ribeye with cap': ['goi-dau-than-ngoai', 'phan-bo-dau-than-ngoai'], 'outside skirt': ['goi-diem-than', 'phan-bo-diem-than'],
+        'top blade': ['goi-loi-vai-nguyen-gan', 'phan-bo-loi-vai-nguyen-gan'], galbisal: ['goi-de-suon', 'phan-bo-de-suon'] };
       const ANH_CAM = /phan-bo-loi-vai-4x3|mua-thit-mat|mua-thit-dong-lanh|mua-kim-chi/;
       const chuanTen = t => t.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
       for (const nn of NGON_NGU) {
@@ -2143,22 +2159,40 @@ try {
           const anh = await p.evaluate(() => ({
             the: [...document.querySelectorAll('#chon-goi article')].map(a => {
               const img = a.querySelector('.mtv-anh figure.anh img');
-              return { ma: a.dataset.mtvThe, anh: img ? (img.getAttribute('src').match(/\/([a-z0-9-]+)-4x3-\d+\.\w+$/)?.[1] ?? img.getAttribute('src')) : null,
-                       trong: !!a.querySelector('.mtv-anh [data-mtv-anh-trong]'), tai: img?.getAttribute('loading') ?? null };
+              const id = i => i.getAttribute('src').match(/\/([a-z0-9-]+)-4x3-\d+\.\w+$/)?.[1] ?? i.getAttribute('src');
+              return { ma: a.dataset.mtvThe, anh: img ? id(img) : null, hop: [...a.querySelectorAll('.mtv-hop-anh figure.anh img')].map(id),
+                       trong: !!a.querySelector('.mtv-anh [data-mtv-anh-trong]'), lazy: [...a.querySelectorAll('figure.anh img')].every(i => i.getAttribute('loading') === 'lazy') };
             }),
-            taiNgay: document.querySelectorAll('img[loading="eager"]').length,
+            taiNgay: [...document.querySelectorAll('img[loading="eager"]')].map(i => i.getAttribute('src')),
             nhanAnh: document.querySelectorAll('#chon-goi figcaption, #chon-goi .chu-thich-anh').length,
             nguon: [...document.querySelectorAll('#chon-goi img, #chon-goi source')].map(e => `${e.getAttribute('src') ?? ''} ${e.getAttribute('srcset') ?? ''}`).join(' '),
           }));
           const sp = chiaNhom(menu).flatMap(n => n.sanPham);
           const anhMong = sp.map(x => (x.loai === 'thit' ? ANH_GOI_THU[chuanTen(x.tenVi)] ?? null : null));
-          const dauAnh = anhMong.findIndex(Boolean);
-          const anhDung = anh.the.length === sp.length && anh.the.every((t, i) => t.ma === sp[i].ma && t.anh === anhMong[i] && t.trong === !anhMong[i]
-            && (t.anh ? t.tai === (i === dauAnh ? 'eager' : 'lazy') : t.tai === null));
+          const anhDung = anh.the.length === sp.length && anh.the.every((t, i) => t.ma === sp[i].ma && t.anh === (anhMong[i]?.[0] ?? null)
+            && JSON.stringify(t.hop) === JSON.stringify(anhMong[i] ?? []) && t.trong === !anhMong[i] && t.lazy);
           const tot = [
-            ok(`${nhan}: ảnh gói đúng bảng (${Object.values(ANH_GOI_THU).join(', ')}), khung trống cho mọi gói khác, không nhãn ảnh, không ảnh cấm, đúng một ảnh tải ngay (ảnh đầu của lưới)`,
-               dauAnh >= 0 && anhDung && anh.taiNgay === 1 && anh.nhanAnh === 0 && !ANH_CAM.test(anh.nguon), JSON.stringify({ the: anh.the, taiNgay: anh.taiNgay, nhanAnh: anh.nhanAnh })),
+            ok(`${nhan}: ảnh gói đúng bảng (thẻ: ${Object.values(ANH_GOI_THU).map(x => x[0]).join(', ')}; hộp chi tiết: thêm ảnh khay), khung trống cho mọi gói khác, không nhãn ảnh, không ảnh cấm; đúng một ảnh tải ngay là ảnh màn đầu, ảnh gói tải sau`,
+               anhMong.some(Boolean) && anhDung && anh.taiNgay.length === 1 && /\/anh-goi\/goi-dau-trang-3x2-\d+\.\w+$/.test(anh.taiNgay[0])
+                 && anh.nhanAnh === 0 && !ANH_CAM.test(anh.nguon), JSON.stringify({ the: anh.the, taiNgay: anh.taiNgay, nhanAnh: anh.nhanAnh })),
           ];
+
+          // Khánh 30/12/2026: "hạn chế xài quá nhiều size chữ khác nhau". Mọi chữ thấy được trong <main>: h1, 20, 16, 14px; đậm 400,
+          // 700 (h1, h2 giữ độ đậm 800 của mọi trang).
+          const chuTrang = () => p.evaluate(() => {
+            const co = new Map(), dam = new Map();
+            for (const e of document.querySelectorAll('main *')) {
+              if (!e.checkVisibility() || e.closest('h1, .an-chu, script, style, option') || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+              const cs = getComputedStyle(e);
+              const ten = `${e.tagName.toLowerCase()}.${typeof e.className === 'string' ? e.className : ''}`;
+              if (!co.has(cs.fontSize)) co.set(cs.fontSize, ten);
+              if (!e.closest('h2') && !dam.has(cs.fontWeight)) dam.set(cs.fontWeight, ten);
+            }
+            return { co: [...co], dam: [...dam] };
+          });
+          const chu1 = await chuTrang();
+          tot.push(ok(`${nhan}: ngoài h1 chỉ ba cỡ chữ 20, 16, 14px, ngoài tiêu đề chỉ hai độ đậm 400, 700 trong phần thân trang`,
+            chu1.co.every(([x]) => ['20px', '16px', '14px'].includes(x)) && chu1.dam.every(([x]) => ['400', '700'].includes(x)), JSON.stringify(chu1)));
 
           // Một chạm.
           const theMot = p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="top-blade_400"]') });
@@ -2168,20 +2202,23 @@ try {
             buoc: await theMot.locator('[data-mtv-buoc-the]').isVisible(),
             so: motDong(await theMot.locator('[data-mtv-so-the]').innerText().catch(() => '')),
             chon: await theMot.evaluate(a => a.classList.contains('mtv-the-chon')),
-            daChon: await theMot.locator('.mtv-the-chan [data-mtv-da-chon]').isVisible() ? motDong(await theMot.locator('.mtv-the-chan [data-mtv-da-chon]').innerText()) : null,
+            // Câu "Đã chọn: …" của thẻ chỉ cho trình đọc màn hình (.an-chu): đọc hidden và chữ, không đọc cái mắt thấy.
+            daChon: await theMot.locator('.mtv-the-chan [data-mtv-da-chon]').evaluate(e => (e.hidden ? null : e.textContent.replace(/\s+/g, ' ').trim())),
             hop: await theMot.locator('[data-mtv-hop]').isVisible(),
             o: await p.locator('select.mtv-so[name="top-blade_400"]').inputValue(),
             dong: await docDong(p),
             soDong: await docSoDong(p),
+            anhDong: await p.locator('[data-mtv-dong-don] li .mtv-dong-anh img').evaluateAll(is => is.map(i => i.getAttribute('src').match(/\/([a-z0-9-]+)-4x3-/)?.[1] ?? '')),
             conTro: await p.evaluate(() => document.activeElement?.dataset?.mtvBuoc ?? document.activeElement?.tagName ?? null),
           });
           await nutMot.click();
           await cho(200);
           const sauMot = await docMot();
           const donMot = tinhDon(docGio([['top-blade_400', '1']], menu).gio, menu, 0, THUE_SUAT_THU);
-          tot.push(ok(`${nhan}: một chạm (gói một cỡ) — 1 gói, nút thành −, 1, + (con trỏ sang +), thẻ viền đậm cùng "${CHU_DON.daChon[nn](1, 0)}", dòng đơn đúng, hộp không mở`,
+          tot.push(ok(`${nhan}: một chạm (gói một cỡ) — 1 gói, nút thành −, 1, + (con trỏ sang +), thẻ viền đỏ cùng "${CHU_DON.daChon[nn](1, 0)}", dòng đơn đúng, có ảnh của gói, hộp không mở`,
             !sauMot.nut && sauMot.buoc && sauMot.so === '1' && sauMot.chon && sauMot.daChon === CHU_DON.daChon[nn](1, 0) && !sauMot.hop && sauMot.o === '1'
-              && sauMot.conTro === '1' && JSON.stringify(sauMot.dong) === JSON.stringify(dongMong(donMot, nn)) && JSON.stringify(sauMot.soDong) === '["1"]', JSON.stringify(sauMot)));
+              && sauMot.conTro === '1' && JSON.stringify(sauMot.dong) === JSON.stringify(dongMong(donMot, nn)) && JSON.stringify(sauMot.soDong) === '["1"]'
+              && JSON.stringify(sauMot.anhDong) === '["goi-loi-vai-nguyen-gan"]', JSON.stringify(sauMot)));
           await p.evaluate(() => window.scrollTo(0, 0));
           await cho(250);
           const thanh = await p.evaluate(() => {
@@ -2196,12 +2233,12 @@ try {
             thanh.hien && thanh.chu.includes(dinhDangTien(donMot.tong)) && JSON.stringify(thanh.nut) === JSON.stringify([XEM_DON[nn]])
               && datHangLa.length >= 1 && datHangLa.every(x => x === 'button:submit:mtv-dat'), JSON.stringify({ thanh, datHangLa })));
 
-          // Về 0: bấm − của thẻ → nút "Chọn gói" trở lại (con trỏ về nút), thẻ hết viền đậm, đơn trống.
+          // Về 0: bấm − của thẻ → nút "Thêm" trở lại (con trỏ về nút), thẻ hết viền đỏ, đơn trống.
           await theMot.locator('[data-mtv-buoc-the] [data-mtv-buoc="-1"]').click();
           await cho(200);
           const veKhong = await docMot();
           const conTroNut = await nutMot.evaluate(n => n === document.activeElement);
-          tot.push(ok(`${nhan}: bấm − tới 0 — nút "Chọn gói" trở lại (con trỏ trên nút), thẻ hết viền đậm, không "Đã chọn", không dòng đơn`,
+          tot.push(ok(`${nhan}: bấm − tới 0 — nút "${THEM[nn]}" trở lại (con trỏ trên nút), thẻ hết viền đỏ, không "Đã chọn", không dòng đơn`,
             veKhong.nut && !veKhong.buoc && !veKhong.chon && veKhong.daChon === null && veKhong.o === '0' && veKhong.dong.length === 0 && conTroNut,
             JSON.stringify({ veKhong, conTroNut })));
 
@@ -2240,26 +2277,51 @@ try {
           tot.push(ok(`${nhan}: ô họ tên, số điện thoại, địa chỉ, ghi chú — ô nào đang trên màn hình thì nút ${DAT_HANG[nn]} cũng trong màn hình, không che ô`,
             oNhin.every(x => x.nut[0] >= 0 && x.nut[1] <= x.dinh + 0.5 && x.o[1] <= x.nut[0] + 0.5 && x.o[0] >= 0), JSON.stringify(oNhin)));
 
-          // Gói nhiều cỡ: "Chọn gói" mở hộp chi tiết, không đặt số; Esc đóng, con trỏ về nút. Bấm ảnh cũng mở hộp; Xong đóng,
-          // con trỏ về tên.
+          // Gói nhiều cỡ (200 và 400 g): bấm nút cỡ đổi cỡ đang chọn và giá trên nút Thêm, không mở hộp, không đổi đơn; một chạm
+          // đặt 1 gói của đúng cỡ đó, nút cỡ có chấm đếm; sang cỡ kia thì nút Thêm của cỡ kia, đơn giữ nguyên.
           await p.evaluate(() => window.scrollTo(0, 0));
           const theNhieu = p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="ribeye-cap_200"]') });
-          const nutNhieu = theNhieu.locator('[data-mtv-mo-hop]');
-          await nutNhieu.click();
+          const nutCo = khoa => theNhieu.locator(`[data-mtv-co="${khoa}"]`);
+          const docCo = () => theNhieu.evaluate(a => ({
+            co: [...a.querySelectorAll('[data-mtv-co]')].map(n => `${n.dataset.mtvCo} ${n.getAttribute('aria-pressed')} ${n.querySelector('[data-mtv-co-so]').hidden ? '-' : n.querySelector('[data-mtv-co-so]').textContent}`).join(', '),
+            nut: [...a.querySelectorAll('[data-mtv-mot-cham]')].filter(n => n.checkVisibility()).map(n => `${n.dataset.mtvMotCham} ${n.querySelector('[data-tien]').textContent.trim()}`).join(', '),
+            buoc: [...a.querySelectorAll('[data-mtv-buoc-the]')].filter(n => n.checkVisibility()).map(n => n.querySelector('[data-mtv-so-the]').textContent.trim()).join(', '),
+            o: [...a.querySelectorAll('select.mtv-so')].map(x => x.value).join(' '), chon: a.classList.contains('mtv-the-chon'), hop: a.querySelector('[data-mtv-hop]').checkVisibility(),
+          }));
+          const giaCo = soGam => dinhDangTien(menu.find(x => x.ma === 'ribeye-cap').goi.find(g => g.soGam === soGam).gia);
+          const luc = { dau: await docCo() };
+          await nutCo('ribeye-cap_400').click();
+          luc.doi = await docCo();
+          await theNhieu.locator('[data-mtv-mot-cham="ribeye-cap_400"]').click();
+          await cho(200);
+          luc.them = await docCo();
+          await nutCo('ribeye-cap_200').click();
+          luc.ve = await docCo();
+          const lucMong = {
+            dau: { co: 'ribeye-cap_200 true -, ribeye-cap_400 false -', nut: `ribeye-cap_200 ${giaCo(200)}`, buoc: '', o: '0 0', chon: false, hop: false },
+            doi: { co: 'ribeye-cap_200 false -, ribeye-cap_400 true -', nut: `ribeye-cap_400 ${giaCo(400)}`, buoc: '', o: '0 0', chon: false, hop: false },
+            them: { co: 'ribeye-cap_200 false -, ribeye-cap_400 true 1', nut: '', buoc: '1', o: '0 1', chon: true, hop: false },
+            ve: { co: 'ribeye-cap_200 true -, ribeye-cap_400 false 1', nut: `ribeye-cap_200 ${giaCo(200)}`, buoc: '', o: '0 1', chon: true, hop: false },
+          };
+          tot.push(ok(`${nhan}: gói nhiều cỡ — nút cỡ đổi cỡ và giá trên nút "${THEM[nn]}", không mở hộp, không đổi đơn; một chạm đặt 1 gói 400 g, chấm đếm ở nút cỡ; về cỡ 200 g đơn giữ nguyên`,
+            JSON.stringify(luc) === JSON.stringify(lucMong), JSON.stringify(luc)));
+
+          // Hộp chi tiết: bấm tên mở, không đặt số; Esc đóng, con trỏ về tên. Bấm ảnh cũng mở; Xong đóng, con trỏ về tên.
+          const nutTen = theNhieu.locator('[data-mtv-mo-chi-tiet]');
+          await nutTen.click();
           await theNhieu.locator('[data-mtv-hop]:popover-open').waitFor({ timeout: 5000 }).catch(() => {});
-          const moNhieu = { hop: await theNhieu.locator('[data-mtv-hop]').isVisible(), o: await p.locator('select.mtv-so[name="ribeye-cap_200"]').inputValue(),
-                            chon: await theNhieu.evaluate(a => a.classList.contains('mtv-the-chon')) };
+          const moTen = { hop: await theNhieu.locator('[data-mtv-hop]').isVisible(), o: (await docCo()).o };
           await p.keyboard.press('Escape');
           await cho(200);
-          const veNut = await nutNhieu.evaluate(n => n === document.activeElement);
+          const veNut = await nutTen.evaluate(n => n === document.activeElement);
           await theNhieu.locator('[data-mtv-mo-anh]').click();
           await theNhieu.locator('[data-mtv-hop]:popover-open').waitFor({ timeout: 5000 }).catch(() => {});
           const moAnh = await theNhieu.locator('[data-mtv-hop]').isVisible();
           await theNhieu.locator('[data-mtv-hop] .nut-chinh[data-mtv-dong-hop]').click();
           await cho(200);
-          const veTen = await theNhieu.locator('[data-mtv-mo-chi-tiet]').evaluate(n => n === document.activeElement);
-          tot.push(ok(`${nhan}: gói nhiều cỡ — "Chọn gói" mở hộp chi tiết, không đặt số; Esc đóng, con trỏ về nút; bấm ảnh mở hộp, Xong đóng, con trỏ về tên`,
-            moNhieu.hop && moNhieu.o === '0' && !moNhieu.chon && veNut && moAnh && veTen, JSON.stringify({ moNhieu, veNut, moAnh, veTen })));
+          const veTen = await nutTen.evaluate(n => n === document.activeElement);
+          tot.push(ok(`${nhan}: hộp chi tiết — bấm tên mở, không đặt số; Esc đóng, con trỏ về tên; bấm ảnh mở hộp, Xong đóng, con trỏ về tên`,
+            moTen.hop && moTen.o === '0 1' && veNut && moAnh && veTen, JSON.stringify({ moTen, veNut, moAnh, veTen })));
           tot.push(ok(`${nhan}: không lỗi JavaScript`, !loiJs.length, loiJs.slice(0, 2).join(' | ')));
           if (tot.includes(false)) await chupP(p, `huong-a-${nn}`);
         } finally {
@@ -2277,7 +2339,7 @@ try {
           const cot = await p.evaluate(() => getComputedStyle(document.querySelector('.mtv-luoi-the')).gridTemplateColumns.split(' ').length);
           const tranDau = await tranNgang(p);
           const theNhieu = p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="ribeye-cap_200"]') });
-          await theNhieu.locator('[data-mtv-mo-hop]').click();
+          await theNhieu.locator('[data-mtv-mo-chi-tiet]').click();
           await theNhieu.locator('[data-mtv-hop]:popover-open').waitFor({ timeout: 5000 }).catch(() => {});
           await napMotDongLink(p);
           const vePhan = await p.evaluate(() => window.motDongLink(document.querySelector('[data-mtv-hop]:popover-open .mtv-ve-phan a')));
@@ -2293,9 +2355,18 @@ try {
                      cach: Math.round(Math.max(cong.left - tru.right, cong.top - tru.bottom)) };
           });
           const tranBuoc = await tranNgang(p);
-          ok(`${nhan}: hai cột thẻ, không tràn ngang (lúc đầu, hộp chi tiết mở, thẻ đang có −/+); "Xem phần thịt này" một dòng; − và + 48px trong thẻ, cách ≥ 8px`,
-             cot === 2 && tranDau <= 0 && tranHop <= 0 && tranBuoc <= 0 && vePhan && buoc.trong && buoc.cach >= 8,
-             JSON.stringify({ cot, tranDau, tranHop, tranBuoc, vePhan, buoc }));
+          // Nút cỡ (thẻ Thăn ngoại có ba cỡ, chữ dài nhất "1000 g"): trong thẻ, 48 × 48px trở lên, không đè nhau, chữ một dòng.
+          const nutCo = await p.evaluate(() => [...document.querySelectorAll('#chon-goi article')].filter(a => a.querySelector('[data-mtv-co]')).map(a => {
+            const k = a.querySelector('.mtv-the-chu').getBoundingClientRect();
+            const n = [...a.querySelectorAll('[data-mtv-co]')];
+            const r = n.map(x => x.getBoundingClientRect());
+            const motDong = x => { const v = document.createRange(); v.selectNodeContents(x.firstChild); return v.getClientRects().length === 1; };
+            return { ma: a.dataset.mtvThe, so: n.length, dung: r.every((x, i) => x.left >= k.left && x.right <= k.right && x.width >= 47.5 && x.height >= 47.5
+              && r.every((y, j) => i === j || x.right <= y.left || y.right <= x.left || x.bottom <= y.top || y.bottom <= x.top)) && n.every(motDong) };
+          }));
+          ok(`${nhan}: hai cột thẻ, không tràn ngang (lúc đầu, hộp chi tiết mở, thẻ đang có −/+); "Xem phần thịt này" một dòng; − và + 48px trong thẻ, cách ≥ 8px; nút cỡ ≥ 48px trong thẻ, không đè nhau`,
+             cot === 2 && tranDau <= 0 && tranHop <= 0 && tranBuoc <= 0 && vePhan && buoc.trong && buoc.cach >= 8 && nutCo.length >= 2 && nutCo.every(x => x.dung),
+             JSON.stringify({ cot, tranDau, tranHop, tranBuoc, vePhan, buoc, nutCo }));
         } finally {
           await c.close();
         }
@@ -2494,7 +2565,7 @@ try {
       const { c, p, loiJs } = await mo(duong);
       const nhan = `mua-thit-mo ${duong} · đặt hàng`;
       try {
-        // Hộp chọn: mở bằng nút "Chọn gói", con trỏ vào ô chọn đầu, bấm + hai lần, "Đã chọn" ở chân hộp, Xong đóng hộp.
+        // Hộp chọn: mở bằng nút tên, con trỏ vào ô chọn đầu, bấm + hai lần, "Đã chọn" ở chân hộp, Xong đóng hộp.
         const theRibeye = p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="ribeye-cap_200"]') });
         let hopMo = null;
         await trongHop(p, 'ribeye-cap_200', async hop => {
@@ -2512,9 +2583,10 @@ try {
             khung: await hop.boundingBox(),
           };
         });
-        const daChonThe = motDong(await theRibeye.locator('.mtv-the-chan [data-mtv-da-chon]').innerText().catch(() => ''));
+        const daChonThe = await theRibeye.locator('.mtv-the-chan [data-mtv-da-chon]').evaluate(e => (e.hidden ? '' : e.textContent.replace(/\s+/g, ' ').trim()));
+        const soThe = motDong(await theRibeye.locator('[data-mtv-mua="ribeye-cap_200"] [data-mtv-so-the]').innerText().catch(() => ''));
         // Esc đóng hộp (popover tự đóng) — ô chọn vẫn giữ số.
-        await theRibeye.locator('[data-mtv-mo-hop]').click();
+        await theRibeye.locator('[data-mtv-mo-chi-tiet]').click();
         await p.keyboard.press('Escape');
         const escDong = await theRibeye.locator('[data-mtv-hop]').isHidden();
         await chonSo(p, 'kim-chi-cai-thao_500', '1');
@@ -2537,10 +2609,10 @@ try {
         const goi = goiDat();
         const ts = goi[0]?.thamSo ?? {};
         const tot = [
-          ok(`${nhan}: hộp chọn mở bằng "Chọn gói" (con trỏ vào ô chọn đầu, nằm trọn trong màn 390px), "Đã chọn: 2 gói" ở chân hộp và trên thẻ, Esc đóng hộp`,
-             hopMo?.focus === 'ribeye-cap_200' && hopMo.daChon === CHU_DON.daChon[nn](2, 0) && daChonThe === CHU_DON.daChon[nn](2, 0)
+          ok(`${nhan}: hộp chọn mở bằng tên (con trỏ vào ô chọn đầu, nằm trọn trong màn 390px), "Đã chọn: 2 gói" ở chân hộp và trên thẻ, số 2 giữa − và + của thẻ, Esc đóng hộp`,
+             hopMo?.focus === 'ribeye-cap_200' && hopMo.daChon === CHU_DON.daChon[nn](2, 0) && daChonThe === CHU_DON.daChon[nn](2, 0) && soThe === '2'
                && hopMo.khung && hopMo.khung.x >= 0 && hopMo.khung.x + hopMo.khung.width <= 390 + 0.5 && hopMo.khung.y >= 0 && hopMo.khung.y + hopMo.khung.height <= 844 + 0.5
-               && escDong, JSON.stringify({ hopMo, daChonThe, escDong })),
+               && escDong, JSON.stringify({ hopMo, daChonThe, soThe, escDong })),
           ok(`${nhan}: "Đơn của bạn" đúng từng dòng của lib; tạm tính ${dinhDangTien(don.tamTinh)}`,
              JSON.stringify(dongTrang) === JSON.stringify(dongMong(don, nn)) && tamTinh.endsWith(dinhDangTien(don.tamTinh)),
              `${JSON.stringify(dongTrang)} · ${tamTinh}`),
@@ -2611,14 +2683,18 @@ try {
       ok('Tắt JavaScript: không nút lọc nhóm, mọi thẻ cùng hiện', !locKhongJs && theKhongJs, JSON.stringify({ locKhongJs, theKhongJs }));
       await chonSo(p, 'top-blade_400', '2').catch(() => {});
       await trongHop(p, 'top-blade_400', async hop => { buocHien = await hop.locator('[data-mtv-buoc]').first().isVisible(); }).catch(() => {});
-      // Hướng A: không script thì nút "Chọn gói" của gói một cỡ vẫn là popovertarget — mở hộp chi tiết, số không đổi.
+      // Không script thì nút "Thêm" và nút cỡ của thẻ vẫn là popovertarget — mở hộp chi tiết, số không đổi.
       const theMotKhongJs = p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="top-blade_400"]') });
       await theMotKhongJs.locator('[data-mtv-mot-cham]').click().catch(() => {});
       const motChamKhongJs = { hop: await theMotKhongJs.locator('[data-mtv-hop]').isVisible(), buocThe: await theMotKhongJs.locator('[data-mtv-buoc-the]').isVisible(),
                                o: await p.locator('select.mtv-so[name="top-blade_400"]').inputValue() };
       await p.keyboard.press('Escape');
-      ok('Tắt JavaScript: nút "Chọn gói" của gói một cỡ mở hộp chi tiết (popovertarget), số giữ nguyên, cụm −/+ của thẻ không hiện',
-         motChamKhongJs.hop && !motChamKhongJs.buocThe && motChamKhongJs.o === '2', JSON.stringify(motChamKhongJs));
+      const theNhieuKhongJs = p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="ribeye-cap_200"]') });
+      await theNhieuKhongJs.locator('[data-mtv-co="ribeye-cap_400"]').click().catch(() => {});
+      const nutCoKhongJs = await theNhieuKhongJs.locator('[data-mtv-hop]').isVisible();
+      await p.keyboard.press('Escape');
+      ok('Tắt JavaScript: nút "Thêm" và nút cỡ của thẻ mở hộp chi tiết (popovertarget), số giữ nguyên, cụm −/+ của thẻ không hiện',
+         motChamKhongJs.hop && !motChamKhongJs.buocThe && motChamKhongJs.o === '2' && nutCoKhongJs, JSON.stringify({ ...motChamKhongJs, nutCoKhongJs }));
       await dien(p);
       await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), nutDat(p).click()]);
       const ts = goiDat()[0]?.thamSo ?? {};
@@ -2820,7 +2896,7 @@ try {
     for (const nn of NGON_NGU) {
       const { c, p } = await mo(duongMua(nn));
       const the = await docThe(p);
-      ok(`mua-thit-het-quay ${duongMua(nn)}: mọi thẻ có giá "Từ" và "${TAM_HET[nn]}", không nút chọn, không hộp, không ô chọn, không khối Đặt hàng, có câu tạm hết`,
+      ok(`mua-thit-het-quay ${duongMua(nn)}: mọi thẻ có giá "Từ" và "${TAM_HET[nn]}", không nút cỡ, không nút Thêm, không hộp, không ô chọn, không khối Đặt hàng, có câu tạm hết`,
          JSON.stringify(the) === JSON.stringify(theMong(menuCua('mua-thit-het-quay', nn), nn, false, 'mua-thit-het-quay'))
            && await p.locator('#dat-hang').count() === 0 && (await p.locator('main').innerText()).includes(HET_QUAY[nn]));
       await c.close();
@@ -2832,11 +2908,11 @@ try {
         const { c, p } = await mo(duongMua(nn), { rong });
         await p.evaluate(() => document.fonts.ready);
         const tran = await tranNgang(p);
-        const link = await p.locator('.mtv-the > .mtv-ve-phan a').evaluateAll(as => as.map(a => {
-          const the = a.closest('.mtv-the'), s = getComputedStyle(the);
-          const mep = the.getBoundingClientRect().right - parseFloat(s.paddingRight) - parseFloat(s.borderRightWidth);
+        const link = await p.locator('.mtv-the-chu > .mtv-ve-phan a').evaluateAll(as => as.map(a => {
+          const chu = a.closest('.mtv-the-chu');
+          const mep = chu.getBoundingClientRect().right - parseFloat(getComputedStyle(chu).paddingRight);
           const qua = Math.max(a.getBoundingClientRect().right, a.querySelector('svg').getBoundingClientRect().right) - mep;
-          return { ma: the.dataset.mtvThe, qua: Math.round(qua * 10) / 10, cao: Math.round(a.getBoundingClientRect().height) };
+          return { ma: a.closest('.mtv-the').dataset.mtvThe, qua: Math.round(qua * 10) / 10, cao: Math.round(a.getBoundingClientRect().height) };
         }));
         ok(`mua-thit-het-quay ${duongMua(nn)} ${rong}px: không cuộn ngang; link sang phần thịt trên thẻ nằm trong thẻ (cả mũi tên), cao ≥ 48px`,
            tran <= 0 && link.length > 0 && link.every(l => l.qua <= 0.5 && l.cao >= 48), `tràn ${tran}px · ${JSON.stringify(link)}`);
@@ -3032,9 +3108,9 @@ try {
       await p.locator('form[data-mtv-form] [data-mtv-nut-dat]').click();
       await cho(300);
       const sauRong = tenSuKien(lenh);
-      // Hộp chọn gói (popover của thẻ): mở bằng "Chọn gói", chọn số, Xong.
+      // Hộp chi tiết (popover của thẻ): mở bằng tên, chọn số, Xong.
       const theRibeye = p.locator('#chon-goi article', { has: p.locator('select.mtv-so[name="ribeye-cap_200"]') });
-      await theRibeye.locator('[data-mtv-mo-hop]').click();
+      await theRibeye.locator('[data-mtv-mo-chi-tiet]').click();
       await theRibeye.locator('select.mtv-so[name="ribeye-cap_200"]').selectOption('2');
       await theRibeye.locator('[data-mtv-hop] .nut-chinh').click();
       await Promise.all([
@@ -4538,16 +4614,23 @@ try {
               chuMain: (document.querySelector('main')?.textContent ?? '').replace(/\s+/g, ' '),
             };
           });
-          // Thẻ của cùng gói trên trang Mua thịt về cùng thứ tiếng, cùng kịch bản (đọc HTML trang đó, không chép tay).
-          const theMua = kq.mtt ? await page.evaluate(async ({ url, cacMa }) => {
+          // Thẻ của cùng gói trên trang Mua thịt về cùng thứ tiếng, cùng kịch bản (đọc HTML trang đó, không chép tay). Thẻ có nút
+          // cỡ và giá của cỡ đang chọn; "2 cỡ gói" và "Từ …" của trang chủ so với các hàng gói trong hộp chi tiết của thẻ.
+          const theMua = kq.mtt ? await page.evaluate(async ({ url, cacMa, tu, coGoi }) => {
             const html = await (await fetch(url)).text();
             const d = new DOMParser().parseFromString(html, 'text/html');
             const chu = e => (e?.textContent ?? '').replace(/\s+/g, ' ').trim();
             return { dongGia: !!d.querySelector('[data-mtv-dong-gia]'), the: cacMa.map(ma => {
               const t = d.getElementById(`goi-${ma}`);
-              return t && { ten: chu(t.querySelector('h3')), co: chu(t.querySelector('.mtv-co-goi')), gia: chu(t.querySelector('.mtv-gia-tu')) };
+              if (!t) return null;
+              const hang = [...t.querySelectorAll('.mtv-goi')];
+              const gia = hang.filter(h => h.querySelector('select')).map(h => chu(h.querySelector('[data-tien]')))
+                .reduce((a, b) => (Number(b.replace(/\D/g, '')) < Number(a.replace(/\D/g, '')) ? b : a));
+              return { ten: chu(t.querySelector('h3')), co: hang.length === 1 ? chu(hang[0].querySelector('.mtv-nhan-goi')) : coGoi.replace('#', String(hang.length)),
+                       gia: hang.length === 1 ? gia : `${tu} ${gia}` };
             }) };
-          }, { url: goc + duongDanTuongUng('/mua-thit-ve', nn), cacMa: kq.mtt.o.map(o => o.href.split('#goi-')[1] ?? '') }) : null;
+          }, { url: goc + duongDanTuongUng('/mua-thit-ve', nn), cacMa: kq.mtt.o.map(o => o.href.split('#goi-')[1] ?? ''),
+               tu: { vi: 'Từ', en: 'From', ko: '최저' }[nn], coGoi: { vi: '# cỡ gói', en: '# pack sizes', ko: '팩 크기 #가지' }[nn] }) : null;
           const oMongDoi = [{ href: duongDanTuongUng('/thuc-don', nn), ten: t.xemMenu, phu: t.phuThucDon },
             ...(oMong ? [{ href: duongDanTuongUng('/mua-thit-ve', nn), ten: t.muaThitVe, phu: oMong === 'nam_goi_150' ? t.phuMuaThitNamGoi : t.phuMuaThitChung }] : [])];
           const tot = [
@@ -5272,10 +5355,10 @@ try {
       { ten: 'Đặt bàn', duong: '/dat-ban', kb: 'day-du', tu600: CHUNG },
       { ten: 'Đến Beeftown', duong: '/den-beeftown', kb: 'day-du', tu600: CHUNG },
       { ten: 'Đến Beeftown, chưa công bố gì', duong: '/den-beeftown', kb: 'rong', tu600: CHUNG },
-      { ten: 'Mua thịt về, đang nhận đơn', duong: '/mua-thit-ve', kb: 'mua-thit-nam-goi', tu600: { vua: '64px 16px', rong: '64px 16px' } },
-      // Hết quầy: link «Xem phần thịt này: …» của một thẻ gói đã tràn ngang sẵn (13px ở 390px, 48px ở 320px, đo trên main
-      // 3196e23) — không thuộc đầu trang, nên ở trạng thái này chỉ đo tràn ngang của chính đầu trang.
-      { ten: 'Mua thịt về, hết quầy', duong: '/mua-thit-ve', kb: 'mua-thit-het-quay', tu600: { vua: '64px 16px', rong: '64px 16px' }, chiDoTranDau: true },
+      // Mua thịt về (30/12/2026): ảnh thịt tràn hết mép trên trên điện thoại nên đầu trang không đệm trên; từ 600px đệm nằm ở
+      // phần chữ, ảnh cao hết đầu trang.
+      { ten: 'Mua thịt về, đang nhận đơn', duong: '/mua-thit-ve', kb: 'mua-thit-nam-goi', duoi600: '0px 24px', tu600: { vua: '0px 0px', rong: '0px 0px' } },
+      { ten: 'Mua thịt về, hết quầy', duong: '/mua-thit-ve', kb: 'mua-thit-het-quay', duoi600: '0px 24px', tu600: { vua: '0px 0px', rong: '0px 0px' } },
       { ten: 'Mua thịt về, chưa mở', duong: '/mua-thit-ve', kb: 'rong', tu600: CHUNG },
       { ten: 'Kết quả VNPay', duong: '/mua-thit-ve/ket-qua', kb: 'mua-thit-nam-goi', tu600: CHUNG },
       { ten: 'Các phần thịt bò', duong: '/phan-thit-bo', kb: 'day-du', tu600: { vua: '48px 24px', rong: '64px 32px' } },
@@ -5302,6 +5385,7 @@ try {
       for (const t of TRANG_DAU) {
         mayGia.datKichBan(t.kb);
         await p.goto(goc + t.duong, { waitUntil: 'load' });
+        await p.evaluate(choDungYen);   // ảnh màn đầu của Mua thịt về vào trang bằng một nhịp phóng nhẹ: đo khi đã đứng yên
         const nho = [], lon = [];
         for (const rong of [320, 360, 390, 599, 600, 768, 899, 900, 1440]) {
           await p.setViewportSize({ width: rong, height: rong < 600 ? 844 : 900 });
@@ -5309,8 +5393,9 @@ try {
           if (rong < 600) nho.push({ rong, ...d });
           else lon.push({ rong, mong: rong < 900 ? t.tu600.vua : t.tu600.rong, ...d });
         }
-        ok(`${t.ten} ${t.duong} · dưới 600px (320, 360, 390, 599): đầu trang đệm 24px trên, 16px dưới, dòng cuối không lề dưới, không tràn ngang`,
-           nho.every(d => d.dem === '24px 16px' && d.leCuoi === '0px' && (t.chiDoTranDau ? d.tranDau <= 0 : d.tran <= 0)), JSON.stringify(nho));
+        const demNho = t.duoi600 ?? '24px 16px';
+        ok(`${t.ten} ${t.duong} · dưới 600px (320, 360, 390, 599): đầu trang đệm trên và dưới ${demNho}, dòng cuối không lề dưới, không tràn ngang`,
+           nho.every(d => d.dem === demNho && d.leCuoi === '0px' && d.tran <= 0 && (!t.duoi600 || d.tranDau <= 0)), JSON.stringify(nho));
         ok(`${t.ten} ${t.duong} · từ 600px (600, 768, 899, 900, 1440): đệm đầu trang như trước (${t.tu600.vua}; từ 900px ${t.tu600.rong})`,
            lon.every(d => d.dem === d.mong), JSON.stringify(lon));
       }
